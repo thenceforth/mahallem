@@ -589,6 +589,19 @@ em { font-style: normal; }
 .linkbtn { display: inline-flex; align-items: center; gap: 4px; font-size: 11.9px; font-weight: 650; color: var(--brand); text-decoration: underline; text-underline-offset: 2px; }
 .comp-note { display: flex; align-items: flex-start; gap: 6px; font-size: 11.8px; color: var(--ink-3); margin: 2px 0 10px; line-height: 1.45; }
 .comp-note .ic { margin-top: 1px; flex: none; }
+
+/* ---------------- kayıt / gizlilik ---------------- */
+.flabel { display: block; font-size: 11.2px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 7px; }
+.privacy-note { display: flex; align-items: flex-start; gap: 6px; margin-top: 14px; font-size: 11.9px; color: var(--ink-3); line-height: 1.5; }
+.privacy-note .ic { margin-top: 1px; flex: none; }
+.code-row .inp:disabled { background: #F7F4ED; color: var(--ink-3); }
+.datums { display: flex; flex-direction: column; margin-bottom: 14px; }
+.datums li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--line-2); font-size: 13.2px; color: var(--ink-2); }
+.datums li:last-child { border-bottom: 0; }
+.datums b { color: var(--ink); font-weight: 650; text-align: right; }
+.nope { background: #FFF9F6; border: 1px solid #F3DCD3; border-radius: 12px; padding: 12px 14px; }
+.nope-t { display: flex; align-items: center; gap: 6px; font-size: 11.4px; font-weight: 700; letter-spacing: .02em; color: #B03A2E; margin-bottom: 6px; }
+.nope p { font-size: 12.4px; color: var(--ink-2); line-height: 1.5; }
 .nav-sep { height: 1px; background: var(--line); margin: 14px 12px; }
 
 .sec-h { font-size: 14.5px; letter-spacing: -.01em; margin: 22px 0 10px; display: flex; align-items: center; gap: 10px; }

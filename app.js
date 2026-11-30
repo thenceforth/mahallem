@@ -23,6 +23,7 @@
     heart: '<path d="M12 20.2s-7.4-4.6-7.4-9.6a4.1 4.1 0 0 1 7.4-2.5 4.1 4.1 0 0 1 7.4 2.5c0 5-7.4 9.6-7.4 9.6z"/>',
     hand: '<path d="M8 12.6V6.2a1.6 1.6 0 0 1 3.2 0v5.6"/><path d="M11.2 11.4V5.2a1.6 1.6 0 0 1 3.2 0v6.2"/><path d="M14.4 11.6V7a1.6 1.6 0 0 1 3.2 0v7.2a5.4 5.4 0 0 1-5.4 5.4h-1.1a5.4 5.4 0 0 1-4.7-2.8L5 14.2a1.6 1.6 0 0 1 2.7-1.7l1.5 2.1"/>',
     msg: '<path d="M20.2 11.6a7.7 7.7 0 0 1-11.3 6.9L4 19.8l1.3-4.3a7.7 7.7 0 1 1 14.9-3.9z"/>',
+    mail: '<rect x="3.2" y="5.4" width="17.6" height="13.2" rx="2.2"/><path d="m3.8 7.2 8.2 5.8 8.2-5.8"/>',
     plus: '<path d="M12 5.2v13.6M5.2 12h13.6"/>',
     check: '<path d="m5 12.6 4.6 4.6L19 6.6"/>',
     arrow: '<path d="M4.6 12h14.2"/><path d="m13.6 6.8 5.2 5.2-5.2 5.2"/>',
@@ -58,7 +59,7 @@
     'İşletme':  { c: '#8A5A2B', s: '#F7EEE1' }
   };
 
-  var METHOD_ICON = { 'e-Devlet': 'doc', 'Komşu onayı': 'users', 'Muhtar daveti': 'key' };
+  var VIA_ICON = { 'Komşu onayı': 'users', 'Muhtar daveti': 'key' };
 
   var AV = ['#2F7D5D', '#B4632C', '#4A6FA5', '#8A5BB0', '#B0553C', '#3E7E8C', '#7C6A3B'];
 
@@ -187,7 +188,7 @@
     return {
       view: 'welcome',
       step: 1,
-      join: { method: null, verified: false, scanning: false, vouches: [], q: '' },
+      join: { email: '', codeSent: false, emailVerified: false, verified: false, vouches: [], q: '', done: false },
       user: null,
       hood: clone(D.hood),
       posts: clone(D.posts),
@@ -202,7 +203,7 @@
       composer: { open: false, cat: 'duyuru', text: '' },
       comments: {},
       drafts: {},
-      settings: { waBridge: true, allowShare: false },
+      settings: { emailDigest: true, allowShare: false },
       mahReady: false, mahLoading: false, mahCount: 0
     };
   }
@@ -293,7 +294,7 @@
             '<ul class="hero-stats">' +
               '<li><b>' + num(D.hood.verified) + '</b><span>doğrulanmış komşu</span></li>' +
               '<li><b>32.000</b><span>mahalle, 81 il</span></li>' +
-              '<li><b>0</b><span>profil fotoğrafı, 0 takipçi</span></li>' +
+              '<li><b>2</b><span>toplanan bilgi: e-posta, mahalle</span></li>' +
             '</ul>' +
           '</div>' +
           '<div class="hero-r">' + previewCard() + '</div>' +
@@ -373,16 +374,16 @@
         '<div class="join-wrap">' +
           stepper(step) +
           '<div class="join-card">' +
-            (step === 1 ? stepHood() : step === 2 ? stepVerify() : stepDone()) +
+            (state.join.done ? stepDone() : step === 1 ? stepHood() : step === 2 ? stepEmail() : stepOnay()) +
           '</div>' +
           '<p class="join-foot">' + icon('lock', 14) +
-            'Adres bilgisi mahalle düzeyinde tutulur; sokak, bina ve daire istenmez.</p>' +
+            ' Kayıtta yalnızca e-posta ve mahalle alınır. Telefon, adres, daire istenmez.</p>' +
         '</div>' +
       '</div>';
   }
 
   function stepper(step) {
-    var labels = ['Mahalle', 'Doğrulama', 'Tanışma'];
+    var labels = ['Mahalle', 'E-posta', 'Onay'];
     return '<ol class="stepper">' + labels.map(function (l, i) {
       var n = i + 1;
       var cls = step > n ? 'done' : step === n ? 'now' : '';
@@ -438,75 +439,66 @@
       '</div>';
   }
 
-  function stepVerify() {
+  function stepEmail() {
     var j = state.join;
     return '' +
-      '<h2>Kendini doğrula</h2>' +
-      '<p class="sub"><b>Caferağa</b>, Kadıköy. Bu mahallede oturduğunu üç yoldan biriyle kanıtla. ' +
-        'Sokak ve daire bilgisi istenmez.</p>' +
-      '<div class="methods">' +
-        methodCard('edevlet', 'doc', 'e-Devlet belgesi',
-          'Yerleşim Yeri Belgesi PDF’ini yükle. En hızlı ve en güvenilir yol.', true) +
-        methodCard('komsu', 'users', 'İki komşu onayı',
-          'Mahalleden iki doğrulanmış komşu seni tanıyor ve onay veriyor.', false) +
-        methodCard('muhtar', 'key', 'Muhtar daveti',
-          'Muhtarlığın WhatsApp’tan gönderdiği davet kodunu gir.', false) +
+      '<h2>E-posta ile kayıt</h2>' +
+      '<p class="sub"><b>Caferağa</b>, Kadıköy. Senden istediğimiz tek bilgi e-posta adresin. ' +
+        'Telefon, adres, daire, konum sormuyoruz.</p>' +
+      '<label class="flabel" for="email">E-posta</label>' +
+      '<div class="code-row">' +
+        '<input class="inp" id="email" type="email" data-bind="email" placeholder="ornek@eposta.com" value="' +
+          esc(j.email || '') + '" ' + (j.codeSent ? 'disabled' : '') + ' autocomplete="email">' +
+        (j.codeSent
+          ? '<button class="btn btn-ghost" data-action="email-reset">Değiştir</button>'
+          : '<button class="btn btn-primary" data-action="email-send">Kod gönder</button>') +
       '</div>' +
-      (j.method ? '<div class="panel">' + methodPanel(j.method) + '</div>' : '') +
-      (j.verified
-        ? '<div class="join-actions"><span class="okline">' + icon('check', 15) + 'Doğrulandı</span>' +
-          '<button class="btn btn-primary" data-action="to-step3">Devam ' + icon('arrow', 17) + '</button></div>'
-        : '');
+      (j.codeSent
+        ? '<div class="panel">' +
+            '<p class="panel-t">' + esc(j.email) + ' adresine 6 haneli kod gönderdik. ' +
+              'Demo kodu: <b>482915</b></p>' +
+            '<div class="code-row"><input class="inp" data-bind="join-code" inputmode="numeric" ' +
+              'maxlength="6" placeholder="6 haneli kod" value="482915">' +
+              '<button class="btn btn-primary" data-action="email-verify">Doğrula</button></div>' +
+          '</div>'
+        : '') +
+      '<p class="privacy-note">' + icon('lock', 13) +
+        ' E-posta yalnızca giriş ve bildirim için kullanılır; komşularına gösterilmez.</p>';
   }
 
-  function methodCard(id, ic, title, text, rec) {
-    var on = state.join.method === id;
-    return '<button class="method ' + (on ? 'on' : '') + '" data-action="method" data-m="' + id + '">' +
-      '<span class="m-ic">' + icon(ic, 19) + '</span>' +
-      '<span class="m-b"><b>' + esc(title) + '</b><small>' + esc(text) + '</small></span>' +
-      (rec ? '<span class="m-tag">Önerilen</span>' : '') +
-      '</button>';
-  }
-
-  function methodPanel(m) {
+  function stepOnay() {
     var j = state.join;
-    if (j.verified) {
-      return '<div class="verified">' + icon('shield', 20) +
-        '<div><b>Mahalle sakini doğrulandı</b><small>' + esc(methodLabel(m)) + ' · Caferağa, Kadıköy</small></div></div>';
-    }
-    if (m === 'edevlet') {
-      return '' +
-        '<div class="up' + (j.scanning ? ' busy' : '') + '" data-action="verify-edevlet">' +
-          '<span class="up-ic">' + icon('doc', 22) + '</span>' +
-          '<b>' + (j.scanning ? 'Belge okunuyor…' : 'Yerleşim Yeri Belgesi (PDF)') + '</b>' +
-          '<small>' + (j.scanning ? 'Mahalle ve isim eşleştiriliyor' : 'e-Devlet üzerinden indirdiğin belgeyi seç') + '</small>' +
-          '<span class="up-btn">' + (j.scanning ? 'İşleniyor' : 'Belge seç (demo)') + '</span>' +
-        '</div>';
-    }
-    if (m === 'komsu') {
-      var list = state.members.filter(function (x) {
-        return x.method !== 'Muhtar daveti' && x.name !== D.me.name;
-      }).slice(0, 4);
-      return '' +
-        '<p class="panel-t">Seni tanıyan iki komşuyu seç. Onlara bildirim gider.</p>' +
-        '<div class="vouch">' + list.map(function (x) {
-          var on = j.vouches.indexOf(x.name) > -1;
-          return '<button class="vrow ' + (on ? 'on' : '') + '" data-action="vouch" data-name="' + esc(x.name) + '">' +
-            av(x.name, 'sm') + '<span><b>' + esc(x.display) + '</b><small>' +
-            (x.role ? esc(x.role) : 'Caferağa sakini') + '</small></span>' +
-            '<span class="vcheck">' + (on ? icon('check', 13) : '') + '</span></button>';
-        }).join('') + '</div>' +
-        '<button class="btn btn-ghost btn-sm" data-action="verify-komsu">Onay isteği gönder (' +
-          j.vouches.length + '/2)</button>';
-    }
+    var list = state.members.filter(function (x) {
+      return x.via !== 'Muhtar daveti' && x.name !== D.me.name;
+    }).slice(0, 4);
     return '' +
-      '<p class="panel-t">Muhtarlık sana <b>CAFERAGA-12</b> kodunu gönderdi.</p>' +
-      '<div class="code-row"><input class="inp" data-bind="join-code" value="CAFERAGA-12" spellcheck="false">' +
-      '<button class="btn btn-primary" data-action="verify-muhtar">Doğrula</button></div>';
+      '<h2>Mahalleden iki komşu</h2>' +
+      '<p class="sub">E-postan doğrulandı. Şimdi seni tanıyan iki komşu onay versin; onay gelene kadar ' +
+        'akış kapalı kalır. Bu, mahalleyi yabancıya kapalı tutmanın tek yolu.</p>' +
+      '<div class="vouch">' + list.map(function (x) {
+        var on = j.vouches.indexOf(x.name) > -1;
+        return '<button class="vrow ' + (on ? 'on' : '') + '" data-action="vouch" data-name="' + esc(x.name) + '">' +
+          av(x.name, 'sm') + '<span><b>' + esc(x.display) + '</b><small>' +
+          (x.role ? esc(x.role) : 'Caferağa sakini') + '</small></span>' +
+          '<span class="vcheck">' + (on ? icon('check', 13) : '') + '</span></button>';
+      }).join('') + '</div>' +
+      '<button class="btn btn-ghost btn-sm" data-action="verify-komsu">Onay isteği gönder (' +
+        j.vouches.length + '/2)</button>' +
+      (j.verified
+        ? '<div class="join-actions"><span class="okline">' + icon('check', 15) + 'İki komşu onayladı</span>' +
+          '<button class="btn btn-primary" data-action="finish">Mahalleye katıl ' + icon('arrow', 17) + '</button></div>'
+        : '') +
+      '<p class="privacy-note">' + icon('lock', 13) +
+        ' Onay veren komşu yalnızca görünen adını görür; e-posta adresin kimseyle paylaşılmaz.</p>';
   }
 
-  function methodLabel(m) {
-    return m === 'edevlet' ? 'e-Devlet belgesi' : m === 'komsu' ? 'İki komşu onayı' : 'Muhtar daveti';
+  function displayFromEmail(email) {
+    var local = String(email || '').split('@')[0] || '';
+    var parts = local.split(/[._\-+]/).filter(Boolean);
+    if (!parts.length) return 'Komşu';
+    var first = parts[0].charAt(0).toUpperCase() + parts[0].slice(1).toLowerCase();
+    if (parts[1]) return first + ' ' + parts[1].charAt(0).toUpperCase() + '.';
+    return first;
   }
 
   function stepDone() {
@@ -515,16 +507,16 @@
       '<div class="done">' +
         '<div class="done-ic">' + icon('check', 26) + '</div>' +
         '<h2>Hoş geldin, ' + esc(String(u.display).split(' ')[0]) + '.</h2>' +
-        '<p class="sub">Caferağa, Kadıköy. Bundan sonra bu akışı sadece mahalledeki ' +
-          num(state.hood.verified) + ' doğrulanmış komşu ve komşu mahalleler görüyor.</p>' +
+        '<p class="sub">Caferağa, Kadıköy. Kaydında iki bilgi var: e-posta ve mahalle. ' +
+          'Bundan sonra bu akışı sadece mahalledeki ' + num(state.hood.verified) + ' komşu görüyor.</p>' +
         '<div class="done-stats">' +
-          '<div><b>' + num(state.hood.verified) + '</b><span>doğrulanmış komşu</span></div>' +
-          '<div><b>3</b><span>komşu mahalle</span></div>' +
-          '<div><b>0</b><span>profil fotoğrafı</span></div>' +
+          '<div><b>2</b><span>toplanan bilgi</span></div>' +
+          '<div><b>0</b><span>telefon / adres</span></div>' +
+          '<div><b>' + num(state.hood.verified) + '</b><span>komşu</span></div>' +
         '</div>' +
         '<button class="btn btn-primary btn-lg" data-action="enter">Akışa git ' + icon('arrow', 18) + '</button>' +
-        '<p class="done-note">' + icon('msg', 14) +
-          ' Bildirimler mahallenin WhatsApp grubuna özet olarak köprülenir.</p>' +
+        '<p class="done-note">' + icon('mail', 14) +
+          ' Bildirimler yalnızca e-posta ile gelir. WhatsApp, SMS veya telefon yok.</p>' +
       '</div>';
   }
 
@@ -547,7 +539,7 @@
   function shell(view) {
     return '' +
       '<div class="mtop">' + brand() +
-        '<button class="mav" data-action="goto" data-view="profile">' + av(me().name, 'sm') + '</button></div>' +
+        '<button class="mav" data-action="goto" data-view="profile">' + av(me().display, 'sm') + '</button></div>' +
       '<div class="shell">' +
         '<aside class="side">' +
           brand() +
@@ -566,7 +558,7 @@
               icon(n.ic, 19) + '<span>' + n.l + '</span></button>';
           }).join('') + '</nav>' +
           '<button class="ucard" data-action="goto" data-view="profile">' +
-            av(me().name) +
+            av(me().display) +
             '<span><b>' + esc(me().display) + '</b><small>Caferağa · doğrulanmış</small></span>' +
           '</button>' +
         '</aside>' +
@@ -608,16 +600,16 @@
         ? '<div class="card rcard">' +
             '<div class="rcard-t">' + icon('shield', 16) + 'Onay bekliyor</div>' +
             state.approvals.slice(0, 2).map(function (a) {
-              return '<div class="mini-p"><b>' + esc(a.name) + '</b><small>' + esc(a.place) +
+              return '<div class="mini-p"><b>' + esc(a.name) + '</b><small>' + esc(a.via) +
                 ' · ' + esc(a.when) + '</small></div>';
             }).join('') +
             '<button class="btn btn-ghost btn-sm" data-action="goto" data-view="members">İncele</button>' +
           '</div>'
         : '') +
       '<div class="card rcard">' +
-        '<div class="rcard-t">' + icon('msg', 16) + 'WhatsApp köprüsü</div>' +
-        '<p>Yeni gönderiler mahallenin WhatsApp grubuna özet olarak düşer. Grup yaşamaya devam eder.</p>' +
-        toggleRow('waBridge', 'Köprü açık', '', state.settings.waBridge) +
+        '<div class="rcard-t">' + icon('lock', 16) + 'Kayıtta ne var?</div>' +
+        '<p>İki bilgi: <b>e-posta</b> ve <b>mahalle</b>. Telefon, adres, daire, konum, fotoğraf istenmez.</p>' +
+        '<button class="btn btn-ghost btn-sm" data-action="goto" data-view="hood">Gizlilik detayları</button>' +
       '</div>';
   }
 
@@ -659,7 +651,7 @@
   function composer() {
     return '' +
       '<div class="card composer">' +
-        '<div class="comp-top">' + av(me().name) +
+        '<div class="comp-top">' + av(me().display) +
           '<div><b>' + esc(me().display) + '</b><small>Sadece Caferağa sakinleri görecek</small></div></div>' +
         '<textarea data-bind="composer" rows="3" placeholder="Mahalleye bir şey söyle…">' +
           esc(state.composer.text) + '</textarea>' +
@@ -699,10 +691,8 @@
             icon('hand', 17) + (p.helps > 0
               ? '<em>Ben de varım</em><span>' + p.helps + '</span>'
               : '<span>0</span>') + '</button>' +
-          '<button class="act" data-action="comments" data-id="' + p.id + '">' +
+          '<button class="act last" data-action="comments" data-id="' + p.id + '">' +
             icon('msg', 17) + '<span>' + p.comments.length + '</span></button>' +
-          '<button class="act last" data-action="wa" data-id="' + p.id + '" title="WhatsApp’a aktar">' +
-            icon('share', 16) + '</button>' +
         '</div>' +
         (open ? commentBlock(p)
           : (p.comments.length ? '<button class="cm-more" data-action="comments" data-id="' + p.id + '">' +
@@ -808,8 +798,8 @@
             '<span class="sight">' + icon('eye', 14) + l.sightings + ' komşu gördü</span>' +
             (isFound ? '' :
               '<button class="btn btn-ghost btn-sm" data-action="sighting" data-id="' + l.id + '">Gördüm</button>' +
-              '<button class="btn btn-primary btn-sm" data-action="wa-lost" data-id="' + l.id + '">' +
-                icon('msg', 15) + 'Haber ver</button>') +
+              '<button class="btn btn-primary btn-sm" data-action="msg-lost" data-id="' + l.id + '">' +
+                icon('msg', 15) + 'Mesaj</button>') +
           '</div>' +
         '</div>' +
       '</article>';
@@ -912,7 +902,7 @@
     return '' +
       '<div class="appr">' + av(a.name) +
         '<div class="appr-b"><b>' + esc(a.name) + '</b>' +
-          '<small>' + esc(a.place) + ' · ' + esc(a.method) + ' · ' + esc(a.when) + '</small>' +
+          '<small>' + esc(a.via) + ' · ' + esc(a.when) + '</small>' +
           '<p>' + esc(a.note) + '</p></div>' +
         '<div class="appr-a">' +
           '<button class="btn btn-primary btn-sm" data-action="approve" data-id="' + a.id + '">Onayla</button>' +
@@ -927,7 +917,7 @@
         av(m.name, 'lg') +
         '<b class="mname">' + esc(m.display) + '</b>' +
         '<span class="mdaire">' + (m.role || 'Caferağa sakini') + '</span>' +
-        '<span class="mver">' + icon(METHOD_ICON[m.method] || 'shield', 12) + esc(m.method) + '</span>' +
+        '<span class="mver">' + icon(VIA_ICON[m.via] || 'shield', 12) + esc(m.via) + '</span>' +
         '<span class="mhello">Merhaba de</span>' +
       '</button>';
   }
@@ -981,7 +971,7 @@
           '<div class="pro-job">' + esc(s.kind) + ' · ' + s.since + '’den beri · ' + s.ads + ' reklam</div>' +
           '<p>' + esc(s.note) + '</p>' +
           '<div class="pro-f"><span class="softpill">' + s.recs + ' komşu önerdi</span>' +
-            '<button class="btn btn-ghost btn-sm" data-action="pro-act" data-id="' + s.id + '">' + icon('msg', 15) + 'WhatsApp</button>' +
+            '<button class="btn btn-ghost btn-sm" data-action="pro-act" data-id="' + s.id + '">' + icon('msg', 15) + 'Mesaj</button>' +
           '</div>' +
         '</div>' +
       '</article>';
@@ -996,7 +986,7 @@
           '<div class="pro-job">' + esc(p.kind) + ' · ' + p.recs + ' komşu önerdi</div>' +
           '<p>' + esc(p.note) + '</p>' +
           '<div class="pro-f"><span class="softpill">Mahalle önerisi</span>' +
-            '<button class="btn btn-ghost btn-sm" data-action="pro-act" data-id="' + p.id + '">' + icon('phone', 15) + 'Ara</button>' +
+            '<button class="btn btn-ghost btn-sm" data-action="pro-act" data-id="' + p.id + '">' + icon('msg', 15) + 'Mesaj</button>' +
           '</div>' +
         '</div>' +
       '</article>';
@@ -1029,7 +1019,7 @@
           '<button class="btn btn-ghost btn-sm" data-action="invite">' + icon('share', 15) + 'Davet linkini kopyala</button>' +
         '</section>' +
         '<section class="card pad">' +
-          '<h3>Doğrulama yolları</h3>' +
+          '<h3>Onay yolları</h3>' +
           '<ul class="mbars">' + methods.map(function (k) {
             return '<li><span>' + esc(k) + '</span><div class="mini-bar"><i style="width:' +
               Math.round((D.methods[k] / sum) * 100) + '%"></i></div><b>' + num(D.methods[k]) + '</b></li>';
@@ -1063,10 +1053,10 @@
         '<section class="card pad">' +
           '<h3>Gizlilik</h3>' +
           '<ul class="priv">' +
-            '<li>' + icon('check', 13) + 'Adres yalnızca mahalle düzeyinde</li>' +
-            '<li>' + icon('check', 13) + 'Sokak, bina, daire istenmez</li>' +
-            '<li>' + icon('check', 13) + 'Profil fotoğrafı yok</li>' +
-            '<li>' + icon('check', 13) + 'Telefon yalnızca onay sonrası</li>' +
+            '<li>' + icon('check', 13) + 'Kayıtta yalnızca e-posta ve mahalle</li>' +
+            '<li>' + icon('check', 13) + 'Telefon, adres, sokak, bina, daire yok</li>' +
+            '<li>' + icon('check', 13) + 'Konum toplanmaz, profil fotoğrafı yok</li>' +
+            '<li>' + icon('check', 13) + 'E-posta komşulara gösterilmez</li>' +
             '<li>' + icon('check', 13) + 'Reklamlar kişiselleştirilmez</li>' +
           '</ul>' +
         '</section>' +
@@ -1075,7 +1065,7 @@
       '<section class="card pad">' +
         '<h3>Muhtar</h3>' +
         '<div class="muhtar">' + av('Hüseyin Akgün', 'lg') +
-          '<div><b>Hüseyin Akgün</b><small>Caferağa Muhtarı · Muhtarlık, Moda Cad. No:1</small>' +
+          '<div><b>Hüseyin Akgün</b><small>Caferağa Muhtarı</small>' +
           '<p>Doğrulanmış muhtar hesabı: mahalle duyurusu yayınlar, afet panosunu yönetir, ' +
           'yeni sakinleri davet eder, belediye taleplerini iletir.</p></div>' +
         '</div>' +
@@ -1105,16 +1095,36 @@
   /* ------------------------------------------------------------------ */
   /* profil                                                              */
   /* ------------------------------------------------------------------ */
+  function maskEmail(e) {
+    var s = String(e || '');
+    var at = s.indexOf('@');
+    if (at < 1) return s;
+    var local = s.slice(0, at), domain = s.slice(at);
+    return local.slice(0, 2) + '***' + domain;
+  }
+
   function viewProfile() {
     var u = me();
     return '' +
       '<div class="page-h"><div><p class="crumb">Hesap</p><h1>Profil</h1></div></div>' +
 
       '<section class="card me">' +
-        '<div class="me-l">' + av(u.name, 'lg') +
+        '<div class="me-l">' + av(u.display, 'lg') +
           '<div><h2>' + esc(u.display) + '</h2>' +
-          '<p>' + esc(u.name) + ' · Caferağa, Kadıköy · sakin hesabı</p></div></div>' +
-        '<span class="pill ok">' + icon('shield', 13) + 'Doğrulanmış</span>' +
+          '<p>' + esc(maskEmail(u.email)) + ' · Caferağa, Kadıköy · sakin hesabı</p></div></div>' +
+        '<span class="pill ok">' + icon('shield', 13) + 'Onaylı</span>' +
+      '</section>' +
+
+      '<section class="card pad">' +
+        '<h3>Toplanan veriler</h3>' +
+        '<ul class="datums">' +
+          '<li><span>E-posta</span><b>' + esc(maskEmail(u.email)) + '</b></li>' +
+          '<li><span>Mahalle</span><b>Caferağa, Kadıköy</b></li>' +
+        '</ul>' +
+        '<div class="nope">' +
+          '<div class="nope-t">' + icon('ban', 14) + 'İstemediğimiz bilgiler</div>' +
+          '<p>Telefon · adres · sokak · bina · daire · konum · profil fotoğrafı · doğum tarihi</p>' +
+        '</div>' +
       '</section>' +
 
       '<section class="card pad note-card">' + icon('eye', 16) +
@@ -1122,20 +1132,20 @@
         'hedef gösterme riskini azaltır; mahremiyet için bilinçli tercih.</p></section>' +
 
       '<section class="card pad">' +
-        '<h3>Doğrulama katmanları</h3>' +
+        '<h3>Doğrulama</h3>' +
         '<ul class="layers">' +
-          '<li><span class="lk">' + icon('check', 13) + '</span><div><b>Mahalle sakini</b>' +
-            '<small>e-Devlet belgesi · Caferağa, Kadıköy</small></div></li>' +
-          '<li><span class="lk">' + icon('check', 13) + '</span><div><b>Telefon doğrulandı</b>' +
-            '<small>+90 5** *** ** 42 · yalnızca onay verdiğin komşuya görünür</small></div></li>' +
+          '<li><span class="lk">' + icon('check', 13) + '</span><div><b>E-posta doğrulandı</b>' +
+            '<small>' + esc(maskEmail(u.email)) + ' · 6 haneli kod</small></div></li>' +
+          '<li><span class="lk">' + icon('check', 13) + '</span><div><b>Mahalle</b>' +
+            '<small>Caferağa, Kadıköy · beyan + iki komşu onayı</small></div></li>' +
           '<li><span class="lk">' + icon('check', 13) + '</span><div><b>Adres düzeyi</b>' +
-            '<small>Mahalle · sokak ve bina bilgisi yok</small></div></li>' +
+            '<small>Yalnızca mahalle · sokak, bina, daire yok</small></div></li>' +
         '</ul>' +
       '</section>' +
 
       '<section class="card pad">' +
         '<h3>Mahremiyet</h3>' +
-        toggleRow('waBridge', 'WhatsApp köprüsü', 'Yeni gönderi özeti mahallenin grubuna düşer.', state.settings.waBridge) +
+        toggleRow('emailDigest', 'Haftalık e-posta özeti', 'Yeni gönderiler tek e-postada toplanır. Uygulama içi bildirim yok.', state.settings.emailDigest) +
         toggleRow('allowShare', 'Gönderilerim paylaşılabilsin', 'Kapalıyken ekran görüntüsü paylaşımı bildirilir.', state.settings.allowShare) +
       '</section>' +
 
@@ -1151,7 +1161,7 @@
       '<section class="card pad">' +
         '<h3>Demo</h3>' +
         '<div class="demo-btns">' +
-          '<button class="btn btn-ghost btn-sm" data-action="join">Doğrulama akışını gör</button>' +
+          '<button class="btn btn-ghost btn-sm" data-action="join">Kayıt akışını gör</button>' +
           '<button class="btn btn-ghost btn-sm" data-action="reset">Demoyu sıfırla</button>' +
         '</div>' +
       '</section>';
@@ -1179,7 +1189,9 @@
   /* eylemler                                                            */
   /* ------------------------------------------------------------------ */
   function demoLogin() {
-    state.user = { name: D.me.name, display: D.me.display, account: 'sakin', since: D.me.since };
+    state.user = {
+      email: D.me.email, display: D.me.display, account: 'sakin', since: D.me.since
+    };
     state.view = 'feed';
     save();
     render();
@@ -1190,7 +1202,7 @@
     'demo': demoLogin,
     'join': function () {
       state.step = 1;
-      state.join = { method: null, verified: false, scanning: false, vouches: [], q: '' };
+      state.join = { email: '', codeSent: false, emailVerified: false, verified: false, vouches: [], q: '', done: false };
       state.view = 'join';
       loadMahalle();
       render();
@@ -1203,23 +1215,6 @@
       toast('Konum: Caferağa, Kadıköy — pilot mahalle açık.');
       setTimeout(function () { state.step = 2; render(); }, 700);
     },
-    'method': function (el) {
-      state.join.method = el.dataset.m;
-      state.join.verified = false;
-      state.join.scanning = false;
-      render();
-    },
-    'verify-edevlet': function () {
-      if (state.join.scanning || state.join.verified) return;
-      state.join.scanning = true;
-      render();
-      setTimeout(function () {
-        state.join.scanning = false;
-        state.join.verified = true;
-        render();
-        toast('Belge doğrulandı · Yerleşim Yeri Belgesi');
-      }, 1000);
-    },
     'vouch': function (el) {
       var n = el.dataset.name;
       var i = state.join.vouches.indexOf(n);
@@ -1228,32 +1223,59 @@
       else { toast('En fazla iki komşu seçebilirsin.'); return; }
       render();
     },
+    'email-send': function () {
+      var inp = document.querySelector('[data-bind="email"]');
+      var v = (inp ? inp.value : '').trim();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) { toast('Geçerli bir e-posta yaz.'); return; }
+      state.join.email = v;
+      state.join.codeSent = true;
+      render();
+      toast('Kod gönderildi (demo): 482915');
+    },
+    'email-reset': function () {
+      state.join.codeSent = false;
+      state.join.emailVerified = false;
+      render();
+      var inp = document.querySelector('[data-bind="email"]');
+      if (inp) inp.focus();
+    },
+    'email-verify': function () {
+      var inp = document.querySelector('[data-bind="join-code"]');
+      var v = (inp ? inp.value : '').replace(/\s/g, '');
+      if (v === '482915') {
+        state.join.emailVerified = true;
+        render();
+        toast('E-posta doğrulandı.');
+      } else { toast('Kod hatalı. Demo kodu: 482915'); }
+    },
+    'to-step3': function () {
+      if (!state.join.emailVerified) { toast('Önce e-postanı doğrula.'); return; }
+      state.step = 3;
+      render();
+    },
     'verify-komsu': function () {
       if (state.join.vouches.length < 2) { toast('İki komşu seçmen gerekiyor.'); return; }
       state.join.verified = true;
       render();
       toast(state.join.vouches.map(function (n) { return n.split(' ')[0]; }).join(' ve ') + ' onayladı.');
     },
-    'verify-muhtar': function () {
-      var inp = document.querySelector('[data-bind="join-code"]');
-      var v = (inp ? inp.value : '').toUpperCase().replace(/\s/g, '');
-      if (v === 'CAFERAGA-12' || v === 'CAFERAGA12') {
-        state.join.verified = true;
-        render();
-        toast('Muhtar daveti doğrulandı.');
-      } else { toast('Kod hatalı. İpucu: CAFERAGA-12'); }
-    },
-    'to-step3': function () {
-      var names = { edevlet: 'e-Devlet', komsu: 'Komşu onayı', muhtar: 'Muhtar daveti' };
-      if (!state.user) {
-        state.user = { name: D.me.name, display: D.me.display, account: 'sakin',
-          method: names[state.join.method] || 'e-Devlet', since: 'bugün' };
-        if (!state.members.filter(function (x) { return x.name === D.me.name; }).length) {
-          state.members.unshift({ name: D.me.name, display: D.me.display, role: '',
-            method: state.user.method, since: 'bugün' });
-        }
+    'finish': function () {
+      if (!state.join.emailVerified) { toast('Önce e-postanı doğrula.'); return; }
+      if (!state.join.verified) { toast('İki komşu onayı gerekiyor.'); return; }
+      var email = state.join.email;
+      state.user = {
+        email: email,
+        display: displayFromEmail(email),
+        account: 'sakin',
+        since: 'bugün'
+      };
+      if (!state.members.filter(function (x) { return x.byEmail === email; }).length) {
+        state.members.unshift({
+          name: state.user.display, display: state.user.display, role: '',
+          via: 'Komşu onayı', since: 'bugün', byEmail: email
+        });
       }
-      state.step = 3;
+      state.join.done = true;
       save(); render();
     },
     'enter': function () {
@@ -1318,7 +1340,6 @@
       state.drafts[id] = '';
       save(); render();
     },
-    'wa': function () { toast('Gönderi WhatsApp’a aktarıldı (demo).'); },
 
     'checkin': function () {
       if (state.afet.checked) { toast('Zaten “güvendeyim” bildirdin.'); return; }
@@ -1343,9 +1364,9 @@
       save(); render();
       toast('Gördüğün bildirildi. İlan sahibine haber gitti.');
     },
-    'wa-lost': function (el) {
+    'msg-lost': function (el) {
       var l = find(state.lost, el.dataset.id);
-      toast((l ? l.name : 'İlan') + ' sahibiyle WhatsApp üzerinden yazışma açıldı (demo).');
+      toast((l ? l.name : 'İlan') + ' sahibine uygulama içi mesaj gönderildi (demo).');
     },
     'lost-new': function () { toast('İlan verme formu demoda kapalı.'); },
     'join-event': function (el) {
@@ -1354,7 +1375,7 @@
       if (e.joined >= e.cap) { toast('Kontenjan dolu.'); return; }
       e.attended = true; e.joined += 1;
       save(); render();
-      toast('Katıldın. Yer ve saat bilgisi WhatsApp’tan gönderildi.');
+      toast('Katıldın. Yer ve saat bilgisi e-posta ile gönderildi.');
     },
     'borrow': function (el) {
       var o = find(state.odunc, el.dataset.id);
@@ -1374,7 +1395,7 @@
       state.hood.reached += 1;
       state.members.unshift({
         name: a.name, display: a.name.split(' ')[0] + ' ' + (a.name.split(' ')[1] || '').charAt(0) + '.',
-        role: '', method: a.method, since: 'bugün'
+        role: '', via: a.via, since: 'bugün'
       });
       save(); render();
       toast(a.name.split(' ')[0] + ' mahalleye katıldı. ' + num(state.hood.verified) + ' doğrulanmış komşu.');
@@ -1453,8 +1474,12 @@
       if (btn) { e.preventDefault(); ACTIONS['comment-send']({ dataset: { id: el.dataset.id } }); }
     }
     if (el.getAttribute && el.getAttribute('data-bind') === 'join-code') {
-      var b = document.querySelector('[data-action="verify-muhtar"]');
-      if (b) { e.preventDefault(); ACTIONS['verify-muhtar'](); }
+      var b = document.querySelector('[data-action="email-verify"]');
+      if (b) { e.preventDefault(); ACTIONS['email-verify'](); }
+    }
+    if (el.getAttribute && el.getAttribute('data-bind') === 'email') {
+      var eb = document.querySelector('[data-action="email-send"]');
+      if (eb) { e.preventDefault(); ACTIONS['email-send'](); }
     }
   });
 
@@ -1471,7 +1496,6 @@
     if (q.has('demo') && !state.user) demoLogin();
     if (q.get('view') && state.user) state.view = q.get('view');
     if (q.get('scope')) state.scope = q.get('scope');
-    if (q.get('method')) { state.join.method = q.get('method'); state.step = 2; state.view = 'join'; loadMahalle(); }
     if (q.has('join')) { state.step = 1; state.view = 'join'; loadMahalle(); }
     if (q.get('mq')) { state.join.q = q.get('mq'); state.step = 1; state.view = 'join'; loadMahalle(); }
     if (q.get('step')) state.step = Math.max(1, Math.min(3, parseInt(q.get('step'), 10) || 1));
