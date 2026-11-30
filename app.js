@@ -6,7 +6,7 @@
   var D = window.KAPI_DATA;
   var KEY = 'kapi.prototype.v3';
   var PILOT = 'Caferağa';
-  window.MAHALLEM_VERSION = 16;
+  window.MAHALLEM_VERSION = 17;
   var SITE = 'https://thenceforth.github.io/mahallem/';
   var DAVET_CODES = ['CAFERAGA-7X2', 'DAVET-2026'];
 
@@ -96,7 +96,8 @@
     trafik:         { label: 'Yol / trafik',    c: '#3F6BA8', s: '#E9EFF9' },
     kayip:          { label: 'Kayıp kişi',      c: '#B0553C', s: '#FBEAE4' },
     dolandiricilik: { label: 'Dolandırıcılık',  c: '#6B5B95', s: '#F0ECF8' },
-    afet:           { label: 'Afet',            c: '#B03A2E', s: '#FBEAE7' }
+    hizmet:         { label: 'Hizmet duyurusu', c: '#2F7D5D', s: '#E8F2EC' },
+  afet:           { label: 'Afet',            c: '#B03A2E', s: '#FBEAE7' }
   };
 
   var OFF_KIND = {
@@ -307,6 +308,8 @@
       admin: { authed: false, tab: 'ozet', q: '', il: '', page: 0, code: '' },
       demoRole: 'sakin',
       wideTab: 'etkinlik',
+      kaynakOk: [],
+      kaynakNo: [],
       promo: { used: 0, cap: 1 },
       promoText: '',
       offForm: { cat: 'trafik', title: '', text: '', urgent: false },
@@ -337,7 +340,7 @@
         offFilter: state.offFilter, queue: state.queue, hood: state.hood,
         afet: state.afet, settings: state.settings, scope: state.scope, filter: state.filter, view: state.view,
     hoodOff: state.hoodOff, acc: state.acc,
-    demoRole: state.demoRole, promo: state.promo,
+    demoRole: state.demoRole, promo: state.promo, kaynakOk: state.kaynakOk, kaynakNo: state.kaynakNo,
     admin: { authed: state.admin.authed, tab: state.admin.tab, il: state.admin.il }
       }));
     } catch (e) { /* file:// kısıtı */ }
@@ -367,6 +370,8 @@
       s.acc = d.acc || { kurum: {}, esnaf: {} };
       s.demoRole = d.demoRole || 'sakin';
       s.promo = d.promo || { used: 0, cap: 1 };
+      s.kaynakOk = d.kaynakOk || [];
+      s.kaynakNo = d.kaynakNo || [];
       if (d.admin) {
         s.admin = {
           authed: !!d.admin.authed, tab: d.admin.tab || 'ozet',
@@ -1324,9 +1329,17 @@
         '</div>' +
         '<h3>' + esc(o.title) + '</h3>' +
         '<p>' + esc(o.text) + '</p>' +
+        (o.source
+          ? '<div class="off-src">' + icon('shield', 12) +
+              ' Kaynak: <a href="' + esc(o.source.url) + '" target="_blank" rel="noopener">' +
+              esc(o.source.domain) + '</a> · otomatik aktarıldı</div>'
+          : '') +
         '<div class="off-f">' +
-          '<span class="off-ver">' + icon('check', 12) + 'Kurumsal e-posta doğrulandı</span>' +
-          '<span class="off-sig">' + icon('key', 12) + 'Makam hesabı · 2 imza</span>' +
+          (o.source
+            ? '<span class="off-ver">' + icon('refresh', 12) + 'Kaynağından alındı</span>' +
+              '<span class="off-sig">' + icon('check', 12) + 'Yönetici onaylı</span>'
+            : '<span class="off-ver">' + icon('check', 12) + 'Kurumsal e-posta doğrulandı</span>' +
+              '<span class="off-sig">' + icon('key', 12) + 'Makam hesabı · 2 imza</span>') +
           '<span class="off-112">' + icon('alert', 12) + 'Acil durumda 112</span>' +
         '</div>' +
       '</article>';
@@ -2066,7 +2079,7 @@
       return '<div class="page-h"><div><p class="crumb">Yönetici</p><h1>Panel</h1></div></div>' +
         '<div class="card pad"><p class="muted">Mahalle verisi yükleniyor…</p></div>';
     }
-    var tabs = [['ozet', 'Özet'], ['mahalleler', 'Mahalleler'], ['moderasyon', 'Moderasyon'], ['hesaplar', 'Hesaplar']];
+    var tabs = [['ozet', 'Özet'], ['mahalleler', 'Mahalleler'], ['moderasyon', 'Moderasyon'], ['kaynaklar', 'Kaynaklar'], ['hesaplar', 'Hesaplar']];
     return '' +
       '<div class="page-h"><div><p class="crumb">Yönetici · tüm Türkiye</p><h1>Panel</h1></div>' +
         '<button class="btn btn-ghost btn-sm" data-action="adm-logout">' + icon('lock', 15) + 'Çıkış</button></div>' +
@@ -2077,7 +2090,8 @@
       (state.admin.tab === 'ozet' ? admOzet()
         : state.admin.tab === 'mahalleler' ? admMahalleler()
           : state.admin.tab === 'moderasyon' ? admMod()
-            : admHesaplar());
+            : state.admin.tab === 'kaynaklar' ? admKaynaklar()
+              : admHesaplar());
   }
 
   function admLogin() {
@@ -2189,6 +2203,80 @@
         '<p class="privacy-note">' + icon('lock', 13) +
           ' Her kaldırma gerekçesiyle kaydedilir; kullanıcı itiraz edebilir. Bu demo kuyruğu kurgusaldır.</p>' +
       '</section>';
+  }
+
+  function kaynakData() {
+    return window.KAPI_KAYNAKLAR || { fetchedAt: null, sources: [], items: [] };
+  }
+  function kaynakItems() { return kaynakData().items || []; }
+  function kaynakPending() {
+    return kaynakItems().filter(function (it) {
+      return state.kaynakOk.indexOf(it.id) < 0 && state.kaynakNo.indexOf(it.id) < 0;
+    });
+  }
+  function kaynakApproved() {
+    return kaynakItems().filter(function (it) { return state.kaynakOk.indexOf(it.id) > -1; });
+  }
+
+  function admKaynaklar() {
+    var d = kaynakData();
+    var pend = kaynakPending();
+    var ap = kaynakApproved();
+    var srcs = d.sources || [];
+    var okCount = srcs.filter(function (s) { return s.ok; }).length;
+    return '<div class="adm-stats">' +
+        '<div class="adm-stat"><b>' + srcs.length + '</b><span>kaynak site</span></div>' +
+        '<div class="adm-stat"><b>' + okCount + '</b><span>sağlıklı</span></div>' +
+        '<div class="adm-stat"><b>' + pend.length + '</b><span>onay bekleyen</span></div>' +
+        '<div class="adm-stat"><b>' + ap.length + '</b><span>aktarılan</span></div>' +
+      '</div>' +
+
+      '<section class="card pad">' +
+        '<h3>Kaynaklar</h3>' +
+        '<div class="adm-rows">' + (srcs.length ? srcs.map(function (s) {
+          var when = s.checkedAt ? new Date(s.checkedAt).toLocaleString('tr-TR', {
+            day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'
+          }) : '—';
+          return '<div class="adm-row' + (s.ok ? '' : ' off') + '">' +
+              '<div class="adm-r-b"><b>' + esc(s.name) + '</b><small>' + esc(s.domain) +
+                ' · ' + esc(when) + (s.ok ? ' · ' + s.count + ' duyuru' : ' · ' + esc(s.error || 'hata')) +
+              '</small></div>' +
+              '<span class="adm-badge ' + (s.ok ? 'open' : 'closed') + '">' + (s.ok ? 'Çekildi' : 'Hata') + '</span>' +
+              '<a class="btn btn-ghost btn-xs" href="' + esc(s.list) + '" target="_blank" rel="noopener">Kaynağı aç</a>' +
+            '</div>';
+        }).join('') : '<p class="muted">Kaynak tanımlı değil.</p>') + '</div>' +
+        '<p class="privacy-note">' + icon('lock', 13) +
+          ' Yalnızca allowlist’teki domainlerden, yalnızca başlık + bağlantı alınır. Tam metin kopyalanmaz; ' +
+          'her aktarım kaynağıyla etiketlenir ve yönetici onayı ister.</p>' +
+      '</section>' +
+
+      '<section class="card pad">' +
+        '<h3>Bekleyen aktarımlar · ' + pend.length + '</h3>' +
+        (pend.length
+          ? '<div class="adm-rows">' + pend.map(function (it) {
+            return '<div class="adm-row">' +
+                '<div class="adm-r-b"><b>' + esc(it.title) + '</b><small>' + esc(it.source) + ' · ' +
+                  esc(it.domain) + '</small></div>' +
+                '<button class="btn btn-ghost btn-xs" data-action="adm-src-no" data-id="' + esc(it.id) + '">Reddet</button>' +
+                '<button class="btn btn-primary btn-xs" data-action="adm-src-ok" data-id="' + esc(it.id) + '">Resmî kanala al</button>' +
+              '</div>';
+          }).join('') + '</div>'
+          : '<p class="muted">Bekleyen aktarım yok. Yeni duyurular çekim sonrası burada listelenir.</p>') +
+      '</section>' +
+
+      (ap.length
+        ? '<section class="card pad"><h3>Aktarılanlar · ' + ap.length + '</h3>' +
+          '<div class="adm-rows">' + ap.map(function (it) {
+            return '<div class="adm-row"><div class="adm-r-b"><b>' + esc(it.title) + '</b><small>' +
+              esc(it.domain) + '</small></div>' +
+              '<span class="adm-badge open">Resmî kanalda</span></div>';
+          }).join('') + '</div></section>'
+        : '') +
+
+      ((state.kaynakOk.length || state.kaynakNo.length)
+        ? '<p class="scope-note">' + icon('refresh', 13) +
+          ' <button class="linkbtn" data-action="adm-src-reset">Onay/red kararlarını sıfırla</button></p>'
+        : '');
   }
 
   function admHesaplar() {
@@ -2725,6 +2813,38 @@
       if (a === 'kaldir') D.moderation.removed += 1;
       save(); render();
       toast(a === 'kaldir' ? 'İçerik kaldırıldı, gerekçe kaydedildi.' : 'Bildirim reddedildi.');
+    },
+    'adm-src-ok': function (el) {
+      var id = el.dataset.id;
+      var it = kaynakItems().filter(function (x) { return x.id === id; })[0];
+      if (!it) { toast('Kayıt bulunamadı.'); return; }
+      if (state.kaynakOk.indexOf(id) < 0) state.kaynakOk.push(id);
+      state.official.unshift({
+        id: 'o' + Date.now(),
+        inst: it.source,
+        kind: 'Belediye',
+        cat: 'hizmet',
+        area: 'ilce',
+        urgent: false,
+        when: 'az önce',
+        title: it.title,
+        text: 'Kaynağından aktarıldı. Ayrıntı ve güncel bilgi için kaynak bağlantısını açın.',
+        source: { domain: it.domain, url: it.url }
+      });
+      save(); render();
+      toast('Duyuru Resmî kanala alındı · kaynak etiketiyle yayınlandı.');
+    },
+    'adm-src-no': function (el) {
+      var id = el.dataset.id;
+      if (state.kaynakNo.indexOf(id) < 0) state.kaynakNo.push(id);
+      save(); render();
+      toast('Aktarım reddedildi.');
+    },
+    'adm-src-reset': function () {
+      state.kaynakOk = [];
+      state.kaynakNo = [];
+      save(); render();
+      toast('Onay/red kararları sıfırlandı.');
     },
     'adm-acc': function (el) {
       var k = el.dataset.k;

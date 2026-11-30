@@ -71,6 +71,21 @@ Doğrudan bağlantı: `?demo=1&role=kurum` / `?demo=1&role=isletme`.
   **günde 1 promosyon** hakkı. Yayınlanan promosyon akışa **"Reklam"** etiketiyle düşer.
 - İki görünümde de üstte rol bandı + "Sakin görünümüne dön"; sol menüye panel linki eklenir.
 
+### Kurum kaynakları (otomatik aktarım)
+
+Kayıt olmayan belediyelerin **kendi sitelerindeki duyuruları** aktarılır — ama otomatik yayın değil,
+**otomatik çekim + yönetici onayı**:
+
+- `kaynak-cek.py` allowlist'teki sayfaları çeker (başlık + bağlantı; tam metin kopyalanmaz) ve
+  `kaynaklar.js` üretir. `.github/workflows/kaynaklar.yml` günde 3 kez çalıştırır, değişiklik varsa
+  commit eder. Çekim boş dönerse **dosya korunur**, iş hata verir (sessiz bozulma yok).
+- Admin → **Kaynaklar** sekmesi: kaynak sağlığı (son çekim, duyuru sayısı, hata) + **bekleyen aktarımlar**.
+  Her kayıt **Reddet** veya **Resmî kanala al** ile karara bağlanır.
+- Onaylanan aktarım Resmî kanala düşer: **"Hizmet duyurusu"** kategorisi, "Kaynağından alındı · Yönetici
+  onaylı" altbilgisi ve **"Kaynak: kadikoy.bel.tr · otomatik aktarıldı"** bağlantısı.
+- Yeni kaynak eklemek için `kaynak-cek.py` içindeki `SOURCES` listesine domain + liste URL'si + desen eklenir.
+- Sınır: site yapısı değişince parser kırılır; Action hata verir ve yayındaki son iyi veri kalır.
+
 ### Yönetici paneli
 
 `?admin=1` — demo kodu **202600** (`?admin=1&code=202600` ile doğrudan panel).

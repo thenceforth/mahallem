@@ -1,0 +1,41 @@
+name: kurum kaynakları
+
+# Belediye sitelerinden duyuru çeker, kaynaklar.js dosyasını günceller.
+# Çekim boş dönerse script hata verir ve dosya değişmez (sessiz bozulma yok).
+
+on:
+  schedule:
+    - cron: '15 5,11,17 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: kaynaklar
+  cancel-in-progress: false
+
+jobs:
+  cek:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Kaynakları çek
+        run: python kaynak-cek.py
+
+      - name: Değişiklik varsa commit et
+        run: |
+          git config user.name "mahallem-bot"
+          git config user.email "mahallem-bot@users.noreply.github.com"
+          git add kaynaklar.js
+          if git diff --cached --quiet; then
+            echo "Yeni duyuru yok."
+          else
+            git commit -m "kaynaklar: otomatik güncelleme ($(date -u +%Y-%m-%dT%H:%MZ))"
+            git push
+          fi
