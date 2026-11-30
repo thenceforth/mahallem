@@ -861,6 +861,38 @@ em { font-style: normal; }
 .act.rep { opacity: .5; }
 .act.rep:hover { opacity: 1; color: #B03A2E; }
 
+/* berber randevu */
+.rv-head { padding: 18px 20px; }
+.rv-biz { display: flex; align-items: center; gap: 12px; }
+.rv-emoji { width: 46px; height: 46px; border-radius: 13px; display: grid; place-items: center; font-size: 23px; background: #F4EFE6; flex: none; }
+.rv-biz b { display: block; font-size: 16px; }
+.rv-biz small { color: var(--ink-3); font-size: 12px; }
+.rv-biz .stars { margin-left: auto; }
+.rv-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.rv-chip { display: flex; flex-direction: column; gap: 2px; padding: 9px 12px; border-radius: 11px; border: 1px solid var(--line); background: #fff; text-align: left; cursor: pointer; font: inherit; }
+.rv-chip b { font-size: 13px; }
+.rv-chip small { font-size: 11px; color: var(--ink-3); }
+.rv-chip.on { border-color: var(--brand); background: var(--brand-soft); }
+.rv-chip.sm { padding: 7px 12px; }
+.rv-days { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.rv-day { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: 11px; border: 1px solid var(--line); background: #fff; cursor: pointer; font: inherit; text-align: center; }
+.rv-day small { color: var(--ink-3); font-size: 11px; }
+.rv-day.on { border-color: var(--brand); background: var(--brand-soft); color: var(--brand-ink); }
+.slots { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; }
+.slot { position: relative; padding: 9px 4px; border-radius: 10px; border: 1px solid var(--line); background: #fff; font: inherit; font-size: 12.4px; font-weight: 650; cursor: pointer; }
+.slot.on { border-color: var(--brand); background: var(--brand); color: #fff; }
+.slot.dolu { color: var(--ink-3); background: var(--bg); cursor: not-allowed; text-decoration: line-through; }
+.slot small { display: block; font-size: 9.6px; font-weight: 600; text-decoration: none; opacity: .8; }
+.rv-sum { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 14px; background: #fff; margin-bottom: 14px; }
+.rv-sum b { display: block; font-size: 14px; }
+.rv-sum small { color: var(--ink-3); font-size: 12px; }
+.rv-panel-h { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
+@media (max-width: 560px) {
+  .slots { grid-template-columns: repeat(4, 1fr); }
+  .rv-days { grid-template-columns: 1fr; }
+  .rv-sum { flex-direction: column; align-items: stretch; }
+}
+
 /* ---------------- composer sekmeleri ---------------- */
 .comp-tabs { display: flex; gap: 6px; margin: 2px 0 12px; }
 .comp-tab { display: inline-flex; align-items: center; gap: 5px; padding: 7px 13px; border-radius: 9px; background: var(--bg); border: 1px solid transparent; font-size: 12.4px; font-weight: 650; color: var(--ink-2); }

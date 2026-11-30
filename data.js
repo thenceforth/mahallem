@@ -150,7 +150,7 @@ window.KAPI_DATA = {
       ]
     },
     {
-      id: 'p9', cat: 'reklam', scope: 'mahalle', author: 'Bakkal Nuri', account: 'İşletme', sponsored: true, time: 'Dün',
+      id: 'p9', cat: 'reklam', scope: 'mahalle', author: 'Hasan Usta Berber', account: 'İşletme', sponsored: true, time: 'Dün',
       likes: 12, helps: 1, liked: false, helped: false,
       text: 'Hafta sonu mahalleliye indirim: zeytinyağı ve bakliyatta %15. Kapıya teslim var, siparişi uygulamadan geçin.',
       comments: [{ author: 'Ayşe D.', text: 'İki kilo nohut ayırır mısın?' }]
@@ -264,10 +264,10 @@ odunc: [
   },
 
   esnaf: [
-    { id: 'e1', name: 'Bakkal Nuri', kind: 'Bakkal', emoji: '🥬', since: '1987', rating: 4.9, recs: 186, wa: '905320000101',
-      plan: 'Ücretli hesap', ads: 2, addr: 'Moda Cad. No:34', addressOk: true,
-      allowed: ['Çalışma saati', 'Kapanış', 'Promosyon'], promo: { used: 1, cap: 1 },
-      note: 'Mahallenin en eski bakkalı. Kapıya teslim var, veresiye defteri hâlâ duruyor.' },
+    { id: 'e1', name: 'Hasan Usta Berber', kind: 'Berber', emoji: '💈', since: '1994', rating: 4.9, recs: 176, wa: '905320000101',
+      plan: 'Ücretli hesap', ads: 1, addr: 'Moda Cad. No:34', addressOk: true,
+      allowed: ['Randevu', 'Çalışma saati', 'Kapanış', 'Promosyon'], promo: { used: 1, cap: 1 },
+      note: 'Mahallenin berberi. Randevuyla çalışır; saç, sakal ve çocuk kesimi var. Pazartesi kapalı.' },
     { id: 'e2', name: 'Sarıyer Fırını', kind: 'Fırın', emoji: '🥖', since: '2004', rating: 4.8, recs: 142, wa: '905320000102',
       plan: 'Ücretli hesap', ads: 1, addr: 'Moda Cad. No:56', addressOk: true,
       allowed: ['Çalışma saati', 'Kapanış', 'Promosyon'], promo: { used: 0, cap: 1 },
@@ -280,6 +280,42 @@ odunc: [
       plan: 'Ücretsiz hesap', ads: 0, addr: 'Moda Cad. No:41', addressOk: true, duty: true,
       allowed: ['Nöbetçi eczane', 'Çalışma saati', 'Kapanış'], promo: { used: 0, cap: 0 },
       note: 'Nöbetçi olduğu günleri mahalle panosuna yazıyor. Bu gece nöbetçi.' }
+  ],
+
+  randevu: {
+    isletmeId: 'e1',
+    services: [
+      { id: 'sac', name: 'Saç kesimi', min: 30, price: '250 ₺' },
+      { id: 'sakal', name: 'Sakal tıraşı', min: 15, price: '120 ₺' },
+      { id: 'sac-sakal', name: 'Saç + sakal', min: 45, price: '330 ₺' },
+      { id: 'cocuk', name: 'Çocuk kesimi', min: 20, price: '150 ₺' }
+    ],
+    staff: [
+      { id: 'hasan', name: 'Hasan Usta' },
+      { id: 'emre', name: 'Emre (çırak)' }
+    ],
+    days: [
+      { id: 'bugun', name: 'Bugün', sub: 'Çarşamba' },
+      { id: 'yarin', name: 'Yarın', sub: 'Perşembe' },
+      { id: 'cmt', name: 'Cumartesi', sub: 'Yoğun gün' }
+    ],
+    hours: ['09:00', '09:30', '10:00', '10:30', '11:00', '11:30', '12:00', '12:30',
+      '13:00', '13:30', '14:00', '14:30', '15:00', '15:30', '16:00', '16:30',
+      '17:00', '17:30', '18:00', '18:30', '19:00'],
+    note: 'Randevu 30 dakikalık dilimlerle alınır. 10 dakikadan fazla gecikmede sıra kaybedilir; ' +
+      'haber vermeden gelinmezse bir sonraki randevu için öncelik verilmez.'
+  },
+  randevular: [
+    { id: 'ap1', day: 'bugun', time: '10:00', staff: 'hasan', service: 'sac', who: 'Mert K.', durum: 'onayli', mine: false },
+    { id: 'ap2', day: 'bugun', time: '10:30', staff: 'hasan', service: 'sac-sakal', who: 'Selin K.', durum: 'onayli', mine: false },
+    { id: 'ap3', day: 'bugun', time: '11:00', staff: 'hasan', service: 'sakal', who: 'Ali D.', durum: 'onayli', mine: false },
+    { id: 'ap4', day: 'bugun', time: '13:00', staff: 'hasan', service: 'sac', who: 'Rezerve', durum: 'onayli', mine: false },
+    { id: 'ap5', day: 'bugun', time: '15:30', staff: 'hasan', service: 'cocuk', who: 'Derya Y.', durum: 'onayli', mine: false },
+    { id: 'ap6', day: 'bugun', time: '16:00', staff: 'hasan', service: 'sac', who: 'Zeynep A.', durum: 'bekliyor', mine: false },
+    { id: 'ap7', day: 'bugun', time: '09:30', staff: 'emre', service: 'sac', who: 'Burak T.', durum: 'onayli', mine: false },
+    { id: 'ap8', day: 'bugun', time: '10:30', staff: 'emre', service: 'sakal', who: 'Kerem S.', durum: 'onayli', mine: false },
+    { id: 'ap9', day: 'yarin', time: '11:00', staff: 'hasan', service: 'sac', who: 'Ayşe N.', durum: 'onayli', mine: false },
+    { id: 'ap10', day: 'yarin', time: '14:00', staff: 'emre', service: 'sac-sakal', who: 'Cem Y.', durum: 'bekliyor', mine: false }
   ],
 
   hizmet: [

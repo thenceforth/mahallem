@@ -6,7 +6,7 @@
   var D = window.KAPI_DATA;
   var KEY = 'mahallemiz.state.v1';
   var PILOT = 'Caferağa';
-  window.MAHALLEM_VERSION = 20;
+  window.MAHALLEM_VERSION = 21;
   var SITE = 'https://thenceforth.github.io/mahallem/';
   var DAVET_CODES = ['CAFERAGA-7X2', 'DAVET-2026'];
 
@@ -314,6 +314,8 @@
       demoRole: 'sakin',
       wideTab: 'etkinlik',
       kaynakOk: [],
+      randevular: clone(D.randevular),
+      rv: { day: 'bugun', service: 'sac', staff: 'hasan', time: null },
       kaynakNo: [],
       promo: { used: 0, cap: 1 },
       promoText: '',
@@ -346,7 +348,7 @@
         afet: state.afet, settings: state.settings, scope: state.scope, filter: state.filter, view: state.view,
     hoodOff: state.hoodOff, acc: state.acc,
     demoRole: state.demoRole, promo: state.promo, kaynakOk: state.kaynakOk, kaynakNo: state.kaynakNo,
-    audit: state.audit, reports: state.reports, evidence: state.evidence,
+    audit: state.audit, reports: state.reports, evidence: state.evidence, randevular: state.randevular,
     admin: { authed: state.admin.authed, tab: state.admin.tab, il: state.admin.il,
       fails: state.admin.fails, lockUntil: state.admin.lockUntil, at: state.admin.at }
       }));
@@ -382,6 +384,7 @@
       s.audit = d.audit || [];
       s.reports = d.reports || [];
       s.evidence = d.evidence || [];
+      s.randevular = d.randevular || clone(D.randevular);
       if (d.admin) {
         s.admin = {
           authed: !!d.admin.authed, tab: d.admin.tab || 'ozet',
@@ -451,7 +454,7 @@
             '</div>' +
             '<p class="demo-alt">Farklı hesapla gör: ' +
               '<button data-action="demo-role" data-r="kurum">kurum (belediye)</button> · ' +
-              '<button data-action="demo-role" data-r="isletme">işletme (bakkal)</button></p>' +
+              '<button data-action="demo-role" data-r="isletme">işletme (berber)</button></p>' +
             '<ul class="hero-stats">' +
               '<li><b>' + num(D.hood.verified) + '</b><span>doğrulanmış komşu</span></li>' +
               '<li><b>32.000</b><span>mahalle, 81 il</span></li>' +
@@ -743,7 +746,8 @@
     { v: 'isletmeler', ic: 'store', l: 'İşletmeler', sub: [
       { v: 'acil', l: '7/24 Acil hizmetler' },
       { v: 'eczane', l: 'Nöbetçi eczane' },
-      { v: 'taksi', l: 'Taksi durağı' }
+      { v: 'taksi', l: 'Taksi durağı' },
+      { v: 'randevu', l: 'Berber randevusu' }
     ] }
   ];
 
@@ -842,6 +846,7 @@
     switch (view) {
       case 'afet': return viewAfet();
       case 'resmi': return viewResmi();
+      case 'randevu': return viewRandevu();
       case 'eczane': return viewEczane();
       case 'taksi': return viewTaksi();
       case 'acil': return viewAcil();
@@ -1357,6 +1362,122 @@
           '<span class="off-112">' + icon('alert', 12) + 'Acil durumda 112</span>' +
         '</div>' +
       '</article>';
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* berber randevu                                                      */
+  /* ------------------------------------------------------------------ */
+  function rvCfg() { return D.randevu; }
+  function rvService(id) {
+    var l = rvCfg().services.filter(function (x) { return x.id === id; });
+    return l[0] || rvCfg().services[0];
+  }
+  function rvStaff(id) {
+    var l = rvCfg().staff.filter(function (x) { return x.id === id; });
+    return l[0] || rvCfg().staff[0];
+  }
+  function rvTaken(day, staff, time) {
+    return state.randevular.some(function (a) {
+      return a.day === day && a.staff === staff && a.time === time && a.durum !== 'iptal';
+    });
+  }
+  function rvMine() {
+    return state.randevular.filter(function (a) { return a.mine && a.durum !== 'iptal'; });
+  }
+
+  function viewRandevu() {
+    var rv = state.rv, c = rvCfg();
+    var svc = rvService(rv.service), st = rvStaff(rv.staff);
+    var day = c.days.filter(function (x) { return x.id === rv.day; })[0] || c.days[0];
+    var mine = rvMine();
+    return '' +
+      '<div class="page-h"><div><p class="crumb">' + esc(state.hood.name) + ' · randevu</p>' +
+        '<h1>Berber randevusu</h1></div>' +
+        '<span class="count">' + mine.length + ' randevun</span></div>' +
+
+      '<section class="card rv-head">' +
+        '<div class="rv-biz"><span class="rv-emoji">💈</span>' +
+          '<div><b>Hasan Usta Berber</b><small>Berber · Moda Cad. No:34 · 1994’ten beri</small></div>' +
+          '<span class="stars">' + icon('star', 12) + '4.9</span></div>' +
+        '<p class="lead-p" style="margin:10px 0 0">' + esc(c.note) + '</p>' +
+      '</section>' +
+
+      '<section class="card pad">' +
+        '<h3>Hizmet</h3>' +
+        '<div class="rv-chips">' + c.services.map(function (x) {
+          return '<button class="rv-chip' + (rv.service === x.id ? ' on' : '') +
+            '" data-action="rv-service" data-s="' + x.id + '"><b>' + esc(x.name) + '</b>' +
+            '<small>' + x.min + ' dk · ' + esc(x.price) + '</small></button>';
+        }).join('') + '</div>' +
+        '<h3 style="margin-top:18px">Kim kesiyor</h3>' +
+        '<div class="rv-chips">' + c.staff.map(function (x) {
+          return '<button class="rv-chip sm' + (rv.staff === x.id ? ' on' : '') +
+            '" data-action="rv-staff" data-s="' + x.id + '"><b>' + esc(x.name) + '</b></button>';
+        }).join('') + '</div>' +
+      '</section>' +
+
+      '<section class="card pad">' +
+        '<h3>Gün</h3>' +
+        '<div class="rv-days">' + c.days.map(function (x) {
+          return '<button class="rv-day' + (rv.day === x.id ? ' on' : '') +
+            '" data-action="rv-day" data-d="' + x.id + '"><b>' + esc(x.name) + '</b>' +
+            '<small>' + esc(x.sub) + '</small></button>';
+        }).join('') + '</div>' +
+        '<h3 style="margin-top:18px">Saat <span class="muted">· ' + esc(day.name) + ' · ' + esc(st.name) + '</span></h3>' +
+        '<div class="slots">' + c.hours.map(function (h) {
+          var taken = rvTaken(rv.day, rv.staff, h);
+          return '<button class="slot' + (taken ? ' dolu' : (rv.time === h ? ' on' : '')) + '"' +
+            (taken ? ' disabled' : ' data-action="rv-slot" data-t="' + h + '"') + '>' +
+            h + (taken ? '<small>dolu</small>' : '') + '</button>';
+        }).join('') + '</div>' +
+      '</section>' +
+
+      '<div class="rv-sum">' +
+        '<div><b>' + (rv.time ? esc(day.name) + ' ' + rv.time : 'Saat seç') + '</b>' +
+          '<small>' + esc(svc.name) + ' · ' + svc.min + ' dk · ' + esc(st.name) + ' · ' + esc(svc.price) + '</small></div>' +
+        '<button class="btn btn-primary btn-sm" data-action="rv-send"' + (rv.time ? '' : ' disabled') +
+          '>Randevu al</button>' +
+      '</div>' +
+
+      (mine.length
+        ? '<section class="card pad"><h3>Randevularım</h3><div class="adm-rows">' + mine.map(function (a) {
+            var d2 = c.days.filter(function (x) { return x.id === a.day; })[0] || c.days[0];
+            return '<div class="adm-row"><div class="adm-r-b"><b>' + esc(d2.name) + ' ' + a.time + ' · ' +
+                esc(rvService(a.service).name) + '</b><small>' + esc(rvStaff(a.staff).name) + ' · ' +
+                (a.durum === 'onayli' ? 'onaylandı' : 'onay bekliyor') + '</small></div>' +
+              '<button class="btn btn-ghost btn-xs" data-action="rv-cancel" data-id="' + a.id + '">İptal et</button></div>';
+          }).join('') + '</div></section>'
+        : '') +
+
+      '<p class="scope-note">' + icon('lock', 13) +
+        ' Randevu yalnızca görünen adın ve e-postan ile alınır; telefon numarası istenmez. ' +
+        'Berber iptal ederse e-posta ile haber verilir.</p>';
+  }
+
+  function rvPanel(s) {
+    var c = rvCfg();
+    var bugun = state.randevular.filter(function (a) { return a.day === 'bugun' && a.durum !== 'iptal'; })
+      .slice().sort(function (a, b) { return a.time < b.time ? -1 : 1; });
+    var bekleyen = bugun.filter(function (a) { return a.durum === 'bekliyor'; });
+    return '<section class="card pad">' +
+        '<div class="rv-panel-h"><h3>Randevular · bugün</h3>' +
+          '<span class="count">' + bugun.length + ' kayıt · ' + bekleyen.length + ' onay bekliyor</span></div>' +
+        (bugun.length
+          ? '<div class="adm-rows">' + bugun.map(function (a) {
+              var svc = rvService(a.service);
+              return '<div class="adm-row"><div class="adm-r-b"><b>' + a.time + ' · ' + esc(a.who) + '</b>' +
+                  '<small>' + esc(svc.name) + ' · ' + esc(rvStaff(a.staff).name) + '</small></div>' +
+                (a.durum === 'bekliyor'
+                  ? '<button class="btn btn-ghost btn-xs" data-action="rv-no" data-id="' + a.id + '">İptal</button>' +
+                    '<button class="btn btn-primary btn-xs" data-action="rv-ok" data-id="' + a.id + '">Onayla</button>'
+                  : '<span class="adm-badge open">Onaylı</span>') +
+              '</div>';
+            }).join('') + '</div>'
+          : '<p class="muted">Bugün randevu yok.</p>') +
+        '<p class="comp-note">' + icon('mail', 13) +
+          ' Sakinler yalnızca e-posta ile bilgilendirilir; uygulama telefon numarası istemez veya saklamaz.</p>' +
+        '<button class="btn btn-ghost btn-sm" data-action="rv-link">Randevu bağlantısını kopyala</button>' +
+      '</section>';
   }
 
   /* ------------------------------------------------------------------ */
@@ -1923,6 +2044,9 @@
           '</div>' +
           '<p>' + esc(s.note) + '</p>' +
           '<div class="pro-f"><span class="softpill">' + s.recs + ' komşu önerdi</span>' +
+            ((s.allowed || []).indexOf('Randevu') > -1
+              ? '<button class="btn btn-primary btn-sm" data-action="goto" data-view="randevu">Randevu al</button>'
+              : '') +
             waBtn(s, 'btn-wa btn-sm') +
           '</div>' +
         '</div>' +
@@ -2398,7 +2522,7 @@
   var DEMO_ACCOUNTS = {
     sakin: { email: 'merve.kaya@ornek.com', display: 'Merve K.', account: 'sakin', since: '2024' },
     kurum: { email: 'basin@kadikoy.bel.tr', display: 'Kadıköy Belediyesi', account: 'Belediye', since: '2023' },
-    isletme: { email: 'info@bakkalnuri.example', display: 'Bakkal Nuri', account: 'İşletme', since: '2022' }
+    isletme: { email: 'info@hasanustaberber.example', display: 'Hasan Usta Berber', account: 'İşletme', since: '1994' }
   };
 
   function demoAs(role) {
@@ -2409,7 +2533,7 @@
     save(); render();
     window.scrollTo(0, 0);
     toast(role === 'kurum' ? 'Kurum görünümü: Kadıköy Belediyesi'
-      : role === 'isletme' ? 'İşletme görünümü: Bakkal Nuri'
+      : role === 'isletme' ? 'İşletme görünümü: Hasan Usta Berber'
         : 'Sakin görünümüne dönüldü.');
   }
 
@@ -2529,6 +2653,8 @@
         '<div class="rc-mini"><b>Ücretli hesap</b><span>Aylık 349 ₺ · günde 1 promosyon</span></div>' +
       '</div>' +
 
+      rvPanel(s) +
+
       '<section class="card composer">' +
         '<div class="comp-top">' + av(me().display) +
           '<div><b>Promosyon yayınla</b><small>Akışta “Reklam” etiketiyle görünür · ' +
@@ -2624,7 +2750,7 @@
           '<button class="btn btn-ghost btn-sm' + (state.demoRole === 'kurum' ? ' sel' : '') +
             '" data-action="demo-role" data-r="kurum">Kurum · Belediye</button>' +
           '<button class="btn btn-ghost btn-sm' + (state.demoRole === 'isletme' ? ' sel' : '') +
-            '" data-action="demo-role" data-r="isletme">İşletme · Bakkal</button>' +
+            '" data-action="demo-role" data-r="isletme">İşletme · Berber</button>' +
         '</div>' +
       '</section>' +
 
@@ -2967,6 +3093,60 @@
       render();
       window.scrollTo(0, 0);
       toast('Hesap ve tüm veriler bu cihazdan silindi.');
+    },
+    'rv-day': function (el) { state.rv.day = el.dataset.d; state.rv.time = null; render(); },
+    'rv-service': function (el) { state.rv.service = el.dataset.s; render(); },
+    'rv-staff': function (el) { state.rv.staff = el.dataset.s; state.rv.time = null; render(); },
+    'rv-slot': function (el) { state.rv.time = el.dataset.t; render(); },
+    'rv-send': function () {
+      var rv = state.rv;
+      if (!rv.time) { toast('Önce bir saat seç.'); return; }
+      if (rvTaken(rv.day, rv.staff, rv.time)) { toast('Bu saat az önce doldu. Başka saat seç.'); render(); return; }
+      state.randevular.push({
+        id: 'ap' + Date.now(),
+        day: rv.day, time: rv.time, staff: rv.staff, service: rv.service,
+        who: me().display, durum: 'bekliyor', mine: true
+      });
+      audit('randevu-al', rv.day + ' ' + rv.time + ' · ' + rvService(rv.service).name);
+      state.rv.time = null;
+      save(); render();
+      toast('Randevu alındı · onay bekliyor.');
+    },
+    'rv-cancel': function (el) {
+      var id = el.dataset.id;
+      state.randevular = state.randevular.filter(function (a) { return a.id !== id; });
+      audit('randevu-iptal', id);
+      save(); render();
+      toast('Randevu iptal edildi.');
+    },
+    'rv-ok': function (el) {
+      var id = el.dataset.id;
+      state.randevular.forEach(function (a) { if (a.id === id) a.durum = 'onayli'; });
+      audit('randevu-onay', id);
+      save(); render();
+      toast('Randevu onaylandı.');
+    },
+    'rv-no': function (el) {
+      var id = el.dataset.id;
+      state.randevular.forEach(function (a) { if (a.id === id) a.durum = 'iptal'; });
+      audit('randevu-red', id);
+      save(); render();
+      toast('Randevu iptal edildi.');
+    },
+    'rv-link': function () {
+      var url = location.origin + location.pathname + '?view=randevu';
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(url);
+        } else {
+          var ta = document.createElement('textarea');
+          ta.value = url; document.body.appendChild(ta); ta.select();
+          document.execCommand('copy'); ta.remove();
+        }
+        toast('Randevu bağlantısı kopyalandı.');
+      } catch (e) {
+        toast('Bağlantı: ' + url);
+      }
     },
     'report-open': function (el) {
       state.report = { open: true, postId: el.dataset.id, reason: 'siyasi' };

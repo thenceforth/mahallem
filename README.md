@@ -22,7 +22,7 @@ doğrulanmış kurumlar duyuru yayınlar.
 ### İşletmeler ve taksi durakları
 
 Sol menüde **Kurumlar · Mahalle · İşletmeler** ayrımı var; **İşletmeler**'in altında
-**7/24 Acil hizmetler**, **Nöbetçi eczane** ve **Taksi durağı** alt menüsü durur.
+**7/24 Acil hizmetler**, **Nöbetçi eczane**, **Taksi durağı** ve **Berber randevusu** alt menüsü durur.
 
 Mobilde alt sekme dört buton: **Akış · İşletmeler · Kurumlar · Menü**. "İşletmeler" ve
 "Menü" alttan açılan sayfa (bottom sheet) açar — ilki yalnızca işletme bağlantılarını,
@@ -43,6 +43,22 @@ ile doğrudan açılabilir.
 yıkama, boya & tadilat. Sayfanın üstünde **"Şu an ulaşılabilir"** şeridi: açık olan işletmeler
 yeşil nokta, yanıt süresi ve tek dokunuşla mesaj. Filtreler: Tümü · Acil 7/24 · Tamir ·
 Ev & servis · Sağlık.
+
+### Berber randevu (`?view=randevu`)
+
+İşletme hesaplarının **randevu** modülü. Pilot işletme **Hasan Usta Berber** (`e1`): hizmetler
+(saç 30 dk · sakal 15 dk · saç+sakal 45 dk · çocuk 20 dk, fiyatlı), iki personel (Hasan Usta,
+Emre), 3 gün (bugün / yarın / cumartesi) ve **30 dakikalık saat dilimleri**.
+
+- **Sakin tarafı**: hizmet → personel → gün → saat seç, "Randevu al". Dolu dilimler
+  `dolu` etiketiyle kapalı; seçim özeti (hizmet · süre · personel · ücret) en altta.
+  Alınan randevu **"Randevularım"** listesinde, iptal edilebilir.
+- **İşletme tarafı** (İşletme paneli): **Randevular · bugün** listesi — saat, komşu, hizmet,
+  personel; bekleyenler **Onayla / İptal**. "Randevu bağlantısını kopyala" ile paylaşılabilir link.
+- **Gizlilik**: randevu yalnızca görünen ad + e-posta ile alınır; **telefon numarası istenmez**,
+  berber iptalinde e-posta ile haber verilir. Randevu ve onay/iptal kararları **işlem günlüğüne**
+  yazılır.
+- Durum: `bekliyor → onayli` (berber onayı) veya `iptal`. Demo başlangıçta 10 örnek randevu içerir.
 
 ### Mesajlar WhatsApp'a gider
 
