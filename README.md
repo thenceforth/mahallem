@@ -3,18 +3,26 @@
 Mahalle ölçekli, adres doğrulamalı komşuluk ağı için **çalışan prototip**.
 Build yok, npm yok, sunucu yok: `index.html`'e çift tıkla, açılır.
 
-> `nebenan.de`'nin çekirdeği (doğrulanmış adres + kapalı yerel ağ) alınıp
-> Türkiye'ye uyarlandı: birim **mahalle**, ama tek akış değil — **üç halka**
-> (mahalle / sokak / bina), **muhtar** ve **esnaf** eksenleri, doğrulama için
-> e-Devlet / komşu onayı / muhtar daveti üçlüsü.
-
-![Mahalle akışı](shot-feed.png)
+![Kapı — karşılama](shot-landing.png)
 
 <p>
-  <img src="shot-landing.png" width="49%" alt="Karşılama ekranı">
-  <img src="shot-mobile.png" width="24%" alt="Mobil görünüm">
-  <img src="shot-esnaf.png" width="24%" alt="Mahalle esnafı">
+  <img src="shot-afet.png" width="32%" alt="Afet panosu">
+  <img src="shot-aile.png" width="32%" alt="Çocuk ve aile etkinlikleri">
+  <img src="shot-esnaf.png" width="32%" alt="Esnaf ve kurum hesapları">
 </p>
+
+---
+
+## Ne değişti (v3)
+
+| Önce | Şimdi |
+|---|---|
+| Halkalar: mahalle / sokak / bina | **Sadece mahalle** + **komşu mahalleler**. Sokak, bina, daire yok. |
+| 4 modül ara sekmede | **Afet, Kayıp, Aile, Ödünç** ana navigasyonda, kendi ekranlarıyla |
+| Tek hesap türü | **Sakin (ücretsiz) · İşletme (ücretli) · Belediye (kurumsal)** |
+| Profil fotoğrafı yok deniyordu | **Hiç yok** — herkes baş harfleriyle, kural olarak yazılı |
+| — | **Siyasi içerik yasağı**: kural, yazma anında kontrol, moderasyon sayacı |
+| — | **Türkiye'nin 32.000 mahallesi** uygulama içinde, aranabilir |
 
 ---
 
@@ -24,69 +32,67 @@ Build yok, npm yok, sunucu yok: `index.html`'e çift tıkla, açılır.
 
 | Kısayol | Ne yapar |
 |---|---|
-| `index.html` | Karşılama ekranı |
-| `index.html?demo=1` | Doğrudan doğrulanmış demo hesapla (Merve K., Moda Cad.) |
-| `index.html?demo=1&view=items` | Mahalle pazarı |
-| `index.html?demo=1&view=esnaf` | Esnaf ve ustalar |
-| `index.html?demo=1&view=members` | Komşular + onay kuyruğu |
-| `index.html?demo=1&view=hood` | Mahalle: yoğunluk, nabız, muhtar |
-| `index.html?demo=1&view=profile` | Profil, mahremiyet, demo kontrolleri |
-| `index.html?demo=1&ring=bina` | Akışı tek halkaya indir (`mahalle`, `sokak`, `bina`) |
-| `index.html?demo=1&view=join&method=edevlet` | Doğrulama akışı (`edevlet`, `komsu`, `muhtar`) |
-| `index.html?reset=1` | Kayıtlı demo durumunu sıfırla |
-
-Durum `localStorage`'da tutulur; "Demoyu sıfırla" ile temizlenir.
+| `index.html` | Karşılama |
+| `index.html?demo=1` | Doğrudan doğrulanmış demo hesabı |
+| `?demo=1&view=afet` \| `kayip` \| `aile` \| `odunc` | Dört dayanışma modülü |
+| `?demo=1&view=members` \| `esnaf` \| `hood` \| `profile` | Komşular, hesaplar, mahalle, profil |
+| `?demo=1&scope=komsu` | Komşu mahalleler akışı |
+| `?join=1` | Katılma akışı (mahalle arama) |
+| `?join=1&mq=kadikoy` | Aramayı "kadikoy" ile aç (Türkçe karakter duyarsız) |
+| `?view=join&method=edevlet` \| `komsu` \| `muhtar` | Doğrulama adımı |
+| `?reset=1` | Demo durumunu sıfırla |
 
 ---
 
 ## 5 dakikalık tur
 
-1. **Karşılama** → *Mahallene katıl*.
-2. **Mahalle seçimi**: yalnızca eşiği geçmiş mahalle açık. `Osmanağa` (142/250) ve
-   `Rasimpaşa` (61/250) kilitli — tıklayınca "eşiğe ulaşınca açılıyor" der.
-3. **Doğrulama**: üç yolu da dene.
-   - *e-Devlet belgesi* → "Belge seç (demo)" → 1 saniyelik doğrulama.
-   - *İki komşu onayı* → iki komşu seç → "Onay isteği gönder".
-   - *Muhtar daveti* → kod hazır: `CAFERAGA-12`.
-4. **Akış**: üstteki **halkalar**ı değiştir — `Tüm mahalle` (9 gönderi),
-   `Sokağım` (5), `Binam` (3). Sonra bir gönderiyi beğen, "Yardım edebilirim"e
-   bas, yorum yaz; **Gönderi** ile yeni bir şey paylaş (kime görüneceğini sen seç).
-5. **Komşular**: "Onay bekleyen" kişilerden birini **Onayla** → kişi listeye girer,
-   mahalle sayacı `1.284`ten `1.285`e çıkar; `Mahalle` sekmesindeki yoğunluk güncellenir.
-6. **Esnaf**: bakkal/fırın profillerinde **Esnaf üyeliği** etiketi = paralı profil;
-   ustalar komşu önerisiyle sıralı. Para modeli burada, reklamda değil.
-7. **Profil**: *Sokak adresim görünsün*, *Doğrulama akışını gör*, *Demoyu sıfırla*.
+1. **Mahallene katıl** → arama kutusuna `kadikoy` yaz. Kadıköy'ün 21 mahallesi gelir,
+   **Caferağa "Açık"**, diğerleri "Sırada". Açık olmayana tıklayınca eşik bilgisi çıkar.
+2. **Doğrula**: e-Devlet belgesi (simülasyon), iki komşu onayı ya da muhtar kodu `CAFERAGA-12`.
+3. **Akış**: `Mahallem` ↔ `Komşu mahalleler` arasında geç. Komşu mahallelerde yalnızca
+   herkese açık yayınlar var; sohbet ve komşu listeleri mahalle dışına çıkmıyor.
+4. **Afet**: "Güvendeyim"e bas, sayaç artar. Toplanma alanları, acil ihtiyaç panosu (+1), afet ekibi.
+5. **Kayıp**: ilanlarda "Gördüm"e bas; Osmanağa'dan gelen ilan komşu mahalle etiketiyle görünür.
+6. **Aile**: etkinliğe "Katıl" → kontenjan dolar, dolduysa buton kapanır.
+7. **Ödünç**: "Ödünç iste" → eşya sana ayrılır; iade puanı ve ödünç sayısı görünür.
+8. **Esnaf**: üç hesap planı, ücretli işletme profilleri, belediye hesabı.
+9. **Mahalle**: moderasyon sayaçları (9 siyasi içerik kaldırıldı), gizlilik maddeleri, muhtar, kural listesi.
 
 ---
 
-## Üç halka neden var
+## Ürün kuralları → prototipteki karşılığı
 
-Mahalle tek akış olsa, 1.284 kişinin kayıp kedisi ve ampulü arasında kimse
-konuşmaz. Bu yüzden kapsam mahalle, **görünürlük halkalı**:
-
-| Halka | Kim görür | Tipik içerik |
-|---|---|---|
-| Tüm mahalle | 1.284 doğrulanmış komşu | muhtar duyurusu, belediye, etkinlik, kayıp, esnaf |
-| Sokağım | 96 komşu (Moda Cad.) | gürültü, otopark, sokak temizliği, kayıp evcil |
-| Binam | 18 komşu (Deniz Apt.) | ampul, asansör, komşuya göz kulak olma, ödünç eşya |
-
-Gönderi yazarken halkayı sen seçersin; filtre de aynı üç düğme. Bu, "mahalle
-olsun ama gürültü olmasın" derdine verilen cevap.
-
----
-
-## Hangi tezi gösteriyor
-
-| Üründeki karar | Prototipte karşılığı |
+| Kural | Nasıl uygulandı |
 |---|---|
-| Doğrulama bir kapı, form değil | Doğrulanmadan mahalle akışı render edilmiyor |
-| Mahalle = kapsam | Tek mahalle (Caferağa), 42 sokak, 3.400 hane; başka mahalle eşik altında kapalı |
-| Gürültü = churn | Üç halka: mahalle / sokak / bina, hem filtre hem yazma seçeneği |
-| Mahremiyet varsayılan | Sokak ve daire kapalı; görünen ad "Merve K." |
-| Kurumsal ayak | Muhtar doğrulanmış hesap, belediye duyurusu, dernek üyesi rozeti |
-| Para: reklam değil | Esnaf üyeliği (paralı profil) + usta lead'i; akışta reklam yok |
-| Yoğunluk = hayatta kalma | `%19 hane` göstergesi ve davet linki her ekranda |
-| WhatsApp'ı yenmemek | Mahalle/bina gruplarına köprü; her gönderide "WhatsApp'a aktar" |
+| Yüksek duygusal/pratik değer önce | Afet, Kayıp, Aile, Ödünç ana menüde; akışta kategori olarak da var |
+| Bina/sokak yok | Adres yalnızca mahalle düzeyinde; doğrulamada sokak/daire istenmez |
+| Yalnızca kendi + komşu mahalle | `Mahallem` / `Komşu mahalleler`; komşuda sadece yayınlar, komşu listesi kapalı |
+| Profil fotoğrafı yok | Her yerde baş harf avatarı; profilde gerekçesi yazılı |
+| İşletme = ücretli hesap | "Ücretli hesap" etiketi, aylık 349 ₺ planı, reklam ve etkinlik hakkı |
+| Belediye = ayrı hesap | Kurumsal hesap; duyuru, reklam, etkinlik, mahalle raporu |
+| Reklam şeffaf | Yalnızca işletme/belediye; gönderide "REKLAM" etiketi; akışta hedefleme yok |
+| Siyasi yorum yasak | Kural metni + yazma anında anahtar kelime kontrolü + moderasyon sayacı |
+| Gizlilik | Telefon onay sonrası, reklam kişiselleştirme yok, adres düzeyi mahalle |
+
+---
+
+## Türkiye mahalle verisi
+
+`mahalleler.js` içinde **81 il, 1.010 ilçe, 32.000 mahalle** var (396 KB, tembel yüklenir —
+ana sayfa yüklenirken indirilmez, yalnızca mahalle arama ekranı açılınca gelir).
+
+- Arama Türkçe karakter duyarsız: `caferaga` → Caferağa, `kadikoy` → Kadıköy mahalleleri.
+- İl veya ilçe adı tam yazılırsa o ilçenin mahalleleri listelenir (en kalabalık ilçe önce).
+- Veri yalnızca **isim** içerir: koordinat, nüfus, adres kodu, sokak yok.
+
+**Kaynak ve lisans:** [bertugfahriozer/il_ilce_mahalle](https://github.com/bertugfahriozer/il_ilce_mahalle)
+(TÜİK/İçişleri derlemesi). Kaynak repoda **lisans belirtilmemiş**; yalnızca resmî idari yer
+adları listesi. Ticari kullanımdan önce lisansı doğrula ya da resmî kaynaktan (TÜİK / NVİ
+adres verisi, UAVT) yeniden üret. `veri-uret.py` dönüşümü yeniden çalıştırır:
+
+```bash
+python veri-uret.py il_ilce_mahalle.json mahalleler.js
+```
 
 ---
 
@@ -94,29 +100,29 @@ olsun ama gürültü olmasın" derdine verilen cevap.
 
 ```
 kapi/
-  index.html    iskelet
-  data.js       örnek veri (kurgusal kişi/adres)
-  app.js        durum, görünümler, olaylar (bağımlılıksız)
-  styles.css    tasarım sistemi + responsive
+  index.html      iskelet
+  data.js         örnek veri (kurgusal kişi/adres)
+  mahalleler.js   81 il / 1.010 ilçe / 32.000 mahalle (tembel yüklenir)
+  app.js          durum, görünümler, olaylar (bağımlılıksız)
+  styles.css      tasarım sistemi + responsive
+  veri-uret.py    veri dönüştürme betiği
 ```
 
 ---
 
 ## Bilinçli sınırlar
 
-- Tüm veriler **kurgusal**; gerçek kişi, adres, muhtar veya esnaf yok.
-- Doğrulama **simülasyon**: e-Devlet belgesi okunmuyor, kod istemci tarafında
-  kontrol ediliyor. Gerçek üründe belge QR'ı sunucuda doğrulanmalı.
-- 1.284 komşunun 18'i listeleniyor ("Tümünü gör" demoda kapalı).
-- Kimlik doğrulama, ödeme, bildirim ve moderasyon yok.
-- `localStorage` file:// kısıtı olan tarayıcılarda sessizce devre dışı kalır.
+- Tüm kişi, adres ve kurum verileri **kurgusal**.
+- Doğrulama **simülasyon**: e-Devlet belgesi okunmuyor, kod istemci tarafında kontrol ediliyor.
+- Siyasi içerik kontrolü **anahtar kelime** düzeyinde; gerçek üründe moderasyon kuyruğu + itiraz gerekir.
+- Ödeme, bildirim, mesajlaşma ve gerçek reklam altyapısı yok.
+- `localStorage` file:// kısıtı olan tarayıcılarda devre dışı kalır, demo yine çalışır.
 
 ## Gerçek MVP'ye giderken ilk üç iş
 
-1. **Doğrulama sunucusu**: mahalle bazlı davet kodu, e-Devlet belgesi QR
-   doğrulaması, telefon OTP. (KVKK: adres = kişisel veri; saklama süresi ve
-   aydınlatma metni baştan tasarlanmalı.)
-2. **Yoğunluk kapısı**: mahalle 250 doğrulanmış komşuya ulaşmadan akış açılmaz.
-   Pilot: Kadıköy'de 1–2 mahalle, muhtarlık ve esnaf üzerinden.
-3. **Muhtar ve esnaf onboarding'i**: muhtara doğrulanmış hesap (belge/iletişim
-   kontrolü), esnafa ücretsiz profil + isteğe bağlı aylık üyelik.
+1. **Doğrulama sunucusu**: e-Devlet belgesi QR doğrulaması, telefon OTP, muhtar davet kodu.
+   KVKK: adres mahalle düzeyinde bile kişisel veri — saklama süresi ve aydınlatma baştan.
+2. **Yoğunluk kapısı**: mahalle 250 doğrulanmış komşuya ulaşmadan açılmaz. Pilot: Kadıköy'de
+   1 mahalle, muhtarlık + 3 esnaf üzerinden.
+3. **Moderasyon hattı**: siyasi içerik için insan incelemesi, 24 saat SLA, itiraz akışı;
+   olmadan mahalle ölçeğinde topluluk yönetilemez.
