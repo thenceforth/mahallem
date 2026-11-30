@@ -275,6 +275,7 @@
       ikinciEl: clone(D.ikinciEl),
       official: clone(D.official),
       offFilter: 'hepsi',
+      hizFilter: 'hepsi',
       ielFilter: 'hepsi',
       queue: clone(D.queue),
       afet: clone(D.afet),
@@ -1289,12 +1290,17 @@
   /* ------------------------------------------------------------------ */
   function viewIsletmeler() {
     var h = state.hood;
+    var groups = [['hepsi', 'Tümü'], ['acil', 'Acil 7/24'], ['tamir', 'Tamir'], ['ev', 'Ev & servis'], ['saglik', 'Sağlık']];
+    var list = D.hizmet.filter(function (x) {
+      return state.hizFilter === 'hepsi' || x.group === state.hizFilter;
+    });
+    var openNow = D.hizmet.filter(function (x) { return x.open; });
     return '' +
       '<div class="page-h"><div><p class="crumb">' + esc(h.name) + ' · kayıtlı işletmeler</p>' +
         '<h1>İşletmeler</h1></div>' +
-        '<span class="count">' + (D.esnaf.length + state.taksi.length + D.usta.length) + ' hesap</span></div>' +
-      '<p class="lead-p">Hesap açmak için mahalle sınırı içinde kayıtlı adres şartı var. Paylaşım türleri sınırlı: ' +
-        'çalışma saati, kapanış, nöbetçi eczane ve günde bir promosyon.</p>' +
+        '<span class="count">' + (D.esnaf.length + D.hizmet.length + state.taksi.length) + ' hesap</span></div>' +
+      '<p class="lead-p">Hesap açmak için mahalle sınırı içinde kayıtlı adres şartı var. ' +
+        'Dükkânlar, hizmet işletmeleri ve taksi durakları aynı kurallara tabi.</p>' +
 
       '<section class="card pad">' +
         '<h3>İşletme hesabı kuralları</h3>' +
@@ -1310,20 +1316,64 @@
         '</div>' +
       '</section>' +
 
+      '<h2 class="sec-h">Şu an ulaşılabilir · ' + openNow.length + '</h2>' +
+      '<div class="hrows">' + openNow.map(hizmetRow).join('') + '</div>' +
+
+      '<h2 class="sec-h">Hizmet işletmeleri · ' + D.hizmet.length + '</h2>' +
+      '<p class="lead-p">Kapıda kalma, su kaçağı, tüp gaz, temizlik, tamir, veteriner… ' +
+        'Mahalle içinde, kayıtlı adresi olan hizmet işletmeleri.</p>' +
+      '<div class="filters">' + groups.map(function (g) {
+        return '<button class="chip ' + (state.hizFilter === g[0] ? 'on' : '') +
+          '" data-action="hiz-filter" data-g="' + g[0] + '">' + g[1] + '</button>';
+      }).join('') + '</div>' +
+      '<div class="pros">' + (list.length ? list.map(hizmetCard).join('')
+        : emptyState('Bu kategoride işletme yok', 'Başka bir kategori seç.')) + '</div>' +
+
       '<h2 class="sec-h">Dükkânlar</h2>' +
       '<div class="pros">' + D.esnaf.map(shopCard).join('') + '</div>' +
 
       '<h2 class="sec-h">Taksi durakları</h2>' +
-      '<p class="lead-p">Duraklar da işletme hesabı açar; mahalle içi kayıtlı adres şartı onlarda da geçerli. ' +
-        'Araç sayısı ve çalışma saatini durak kendisi günceller.</p>' +
+      '<p class="lead-p">Duraklar da işletme hesabı açar; araç sayısı ve çalışma saatini durak kendisi günceller.</p>' +
       '<div class="pros">' + state.taksi.map(taksiCard).join('') + '</div>' +
-
-      '<h2 class="sec-h">Ustalar</h2>' +
-      '<div class="pros">' + D.usta.map(proCard).join('') + '</div>' +
 
       '<p class="scope-note">' + icon('bank', 13) +
         ' Kurumsal hesaplar (belediye, emniyet, itfaiye, AFAD) ve yetki matrisi: ' +
         '<button class="linkbtn" data-action="goto" data-view="esnaf">Kurumlar sayfası</button></p>';
+  }
+
+  function hizmetRow(x) {
+    return '<div class="hrow">' +
+      '<span class="hdot"></span>' +
+      '<span class="hrow-ic">' + x.emoji + '</span>' +
+      '<div><b>' + esc(x.name) + '</b><small>' + esc(x.kind) + ' · ' + esc(x.resp) + ' · ' + esc(x.hours) + '</small></div>' +
+      '<button class="btn btn-ghost btn-xs" data-action="pro-act" data-id="' + x.id + '">' + icon('msg', 13) + 'Mesaj</button>' +
+      '</div>';
+  }
+
+  function hizmetCard(x) {
+    return '' +
+      '<article class="card pro">' +
+        '<div class="pro-av">' + x.emoji + '</div>' +
+        '<div class="pro-b">' +
+          '<div class="pro-h"><b>' + esc(x.name) + '</b>' +
+            '<span class="stars">' + icon('star', 12) + x.rating + '</span>' +
+            '<span class="openpill ' + (x.open ? 'on' : 'off') + '">' + (x.open ? 'Açık' : 'Kapalı') + '</span>' +
+          '</div>' +
+          '<div class="pro-job">' + esc(x.kind) + ' · ' + esc(x.addr) + ' · ' + esc(x.hours) + '</div>' +
+          '<p>' + esc(x.note) + '</p>' +
+          '<div class="krow">' +
+            '<span class="kchip ok">' + icon('check', 11) + 'Mahalle içi kayıtlı adres</span>' +
+            '<span class="kchip">Yanıt: ' + esc(x.resp) + '</span>' +
+            '<span class="kchip">' + x.recs + ' komşu önerdi</span>' +
+            (x.group === 'acil' ? '<span class="kchip acil">' + icon('alert', 10) + 'Acil çağrı</span>' : '') +
+          '</div>' +
+          '<div class="pro-f">' +
+            '<span class="softpill">' + esc(x.hours) + '</span>' +
+            '<button class="btn btn-ghost btn-sm" data-action="pro-act" data-id="' + x.id + '">' +
+              icon('msg', 15) + 'Mesaj</button>' +
+          '</div>' +
+        '</div>' +
+      '</article>';
   }
 
   var KTYPE = {
@@ -1426,21 +1476,6 @@
           '<p>' + esc(s.note) + '</p>' +
           '<div class="pro-f"><span class="softpill">' + s.recs + ' komşu önerdi</span>' +
             '<button class="btn btn-ghost btn-sm" data-action="pro-act" data-id="' + s.id + '">' + icon('msg', 15) + 'Mesaj</button>' +
-          '</div>' +
-        '</div>' +
-      '</article>';
-  }
-
-  function proCard(p) {
-    return '' +
-      '<article class="card pro">' +
-        '<div class="pro-av">' + p.emoji + '</div>' +
-        '<div class="pro-b">' +
-          '<div class="pro-h"><b>' + esc(p.name) + '</b><span class="stars">' + icon('star', 12) + p.rating + '</span></div>' +
-          '<div class="pro-job">' + esc(p.kind) + ' · ' + p.recs + ' komşu önerdi</div>' +
-          '<p>' + esc(p.note) + '</p>' +
-          '<div class="pro-f"><span class="softpill">Mahalle önerisi</span>' +
-            '<button class="btn btn-ghost btn-sm" data-action="pro-act" data-id="' + p.id + '">' + icon('msg', 15) + 'Mesaj</button>' +
           '</div>' +
         '</div>' +
       '</article>';
@@ -1865,6 +1900,7 @@
     },
     'iel-filter': function (el) { state.ielFilter = el.dataset.t; save(); render(); },
     'off-filter': function (el) { state.offFilter = el.dataset.c; save(); render(); },
+    'hiz-filter': function (el) { state.hizFilter = el.dataset.g; save(); render(); },
     'contact-item': function (el) {
       var x = find(state.ikinciEl, el.dataset.id);
       if (!x) return;
@@ -1876,8 +1912,8 @@
     'odunc-new': function () { toast('Eşya verme formu demoda kapalı.'); },
 
     'pro-act': function (el) {
-      var p = find(D.esnaf, el.dataset.id) || find(D.usta, el.dataset.id);
-      toast((p ? p.name : 'Kurum') + ' ile iletişim… (demo)');
+      var p = find(D.esnaf, el.dataset.id) || find(D.hizmet, el.dataset.id) || find(state.taksi, el.dataset.id);
+      toast((p ? p.name : 'İşletme') + ' ile iletişim… (demo)');
     },
     'invite': function () {
       var link = 'mahallem.app/m/' + fold(state.hood.name).replace(/[^a-z0-9]+/g, '-');

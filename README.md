@@ -18,9 +18,15 @@ Build yok, npm yok, sunucu yok: `index.html`'e çift tıkla, açılır.
 Sol menüde **Kurumlar · Mahalle · İşletmeler** ayrımı var:
 
 - **Kurumlar**: belediye, emniyet, itfaiye, AFAD, muhtarlık, dernek + yetki matrisi.
-- **İşletmeler**: dükkânlar, **taksi durakları** ve ustalar. Hepsi mahalle içi kayıtlı adres
-  şartına tabi; izinli paylaşım türleri (çalışma saati, kapanış, nöbetçi eczane, günde 1
-  promosyon) ve promosyon sayacı kartlarda görünür.
+- **İşletmeler**: dükkânlar, **hizmet işletmeleri** ve **taksi durakları**. Hepsi mahalle içi
+  kayıtlı adres şartına tabi; izinli paylaşım türleri (çalışma saati, kapanış, nöbetçi eczane,
+  günde 1 promosyon) ve promosyon sayacı kartlarda görünür.
+
+**Hizmet işletmeleri (12):** çilingir, elektrikçi, tesisatçı (7/24 · acil çağrı), eve servis
+(market/damacana/tüp), nakliye, temizlik, veteriner, anahtarcı, terzi, klima & kombi, halı
+yıkama, boya & tadilat. Sayfanın üstünde **"Şu an ulaşılabilir"** şeridi: açık olan işletmeler
+yeşil nokta, yanıt süresi ve tek dokunuşla mesaj. Filtreler: Tümü · Acil 7/24 · Tamir ·
+Ev & servis · Sağlık.
 
 Taksi duraklarının kendi sayfası da var (`?view=taksi`): en yakın durak, araç sayısı,
 çalışma saati, mesafe. Araç çağırma uygulaması değil — bilgi ve uygulama içi mesaj.
