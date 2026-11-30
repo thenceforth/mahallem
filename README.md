@@ -8,7 +8,7 @@ Build yok, npm yok, sunucu yok: `index.html`'e çift tıkla, açılır.
 <p>
   <img src="shot-join.png" width="32%" alt="Mahalle arama">
   <img src="shot-email.png" width="32%" alt="E-posta ile kayıt">
-  <img src="shot-onay.png" width="32%" alt="Komşu onayı">
+  <img src="shot-onay.png" width="32%" alt="Davet kodu">
 </p>
 
 ---
@@ -21,10 +21,14 @@ Build yok, npm yok, sunucu yok: `index.html`'e çift tıkla, açılır.
 | **Mahalle** (beyan) | Adres, sokak, bina, daire, konum |
 | | Profil fotoğrafı, doğum tarihi |
 | | Gerçek ad (görünen ad e-postadan türetilir) |
+| | **Komşu listesi** — sakinler listelenmez, aranamaz |
 
-Akış üç adım: **mahalle seç → e-posta kodu → iki komşu onayı**.
-Onay gelene kadar mahalle akışı görünmez; onaydan sonra da e-posta adresi
-komşulara gösterilmez.
+Akış üç adım: **mahalle seç → e-posta kodu → davet kodu**.
+Davet kodu doğrulanmış bir komşudan ya da muhtardan gelir; kod olmadan mahalle
+akışı görünmez. Kodu verenin adı sende görünmez, senin adın hiçbir listede yayınlanmaz.
+
+**Listelenen tek şey kurumsal hesaplar:** belediye, muhtarlık, dernek ve işletmeler.
+Mahalle sakinleri için dizin, arama veya toplu görünüm yok.
 
 <p>
   <img src="shot-afet.png" width="49%" alt="Afet panosu">
@@ -53,11 +57,11 @@ komşulara gösterilmez.
 | `index.html` | Karşılama |
 | `index.html?demo=1` | Doğrudan demo hesabı (e-posta ile giriş yapılmış) |
 | `?demo=1&view=afet` \| `kayip` \| `aile` \| `odunc` | Dört modül |
-| `?demo=1&view=members` \| `esnaf` \| `hood` \| `profile` | Komşular, hesaplar, mahalle, profil |
+| `?demo=1&view=esnaf` \| `hood` \| `profile` | Kurumlar, mahalle, profil |
 | `?demo=1&scope=komsu` | Komşu mahalleler akışı |
 | `?join=1` | Kayıt akışı — 1. adım |
 | `?join=1&step=2` | E-posta adımı |
-| `?join=1&step=3` | Komşu onayı adımı |
+| `?join=1&step=3` | Davet kodu adımı |
 | `?join=1&mq=kadikoy` | Mahalle aramasını "kadikoy" ile aç |
 | `?reset=1` | Demo durumunu sıfırla |
 
@@ -69,7 +73,7 @@ komşulara gösterilmez.
    **Caferağa "Açık"**, diğerleri "Sırada". Açık olmayana tıklayınca eşik bilgisi çıkar.
 2. **E-posta**: bir adres yaz, "Kod gönder" → demo kodu `482915` → doğrula.
    Bu ekranda senden başka hiçbir bilgi istenmez.
-3. **Onay**: iki komşu seç, "Onay isteği gönder" → mahalleye katıl.
+3. **Davet kodu**: `CAFERAGA-7X2` → doğrula → mahalleye katıl.
 4. **Akış**: `Mahallem` ↔ `Komşu mahalleler` geçişi; komşuda yalnızca yayınlar var.
 5. **Afet**: "Güvendeyim" → sayaç artar. **Kayıp**: "Gördüm" → sayaç artar.
    **Aile**: "Katıl" → kontenjan dolar. **Ödünç**: "Ödünç iste" → eşya sana ayrılır.
@@ -83,6 +87,7 @@ komşulara gösterilmez.
 |---|---|
 | Yüksek duygusal/pratik değer önce | Afet, Kayıp, Aile, Ödünç ana menüde |
 | Sadece mahalle + e-posta | Kayıt ekranı iki alan; profil "Toplanan veriler" kartı |
+| Sakin listesi yok | Komşular dizini kaldırıldı; yalnızca kurumlar listelenir |
 | Telefon / adres / daire yok | Hiçbir formda yok; veri modelinde de yok (`No:` içeren alan kalmadı) |
 | WhatsApp yok | Uygulamada WhatsApp referansı ve köprüsü yok; bildirim yalnızca e-posta |
 | Bina/sokak yok | Mahalle dışında kapsam yok; komşu mahalleler sadece yayın görür |
@@ -131,8 +136,8 @@ kapi/
 
 - Tüm kişi ve kurum verileri **kurgusal**.
 - E-posta doğrulaması **simülasyon**: kod ekranda yazıyor, gerçekte gönderilmiyor.
-- Mahalle doğrulaması **komşu onayı**: gerçek üründe davet bağlantısı + kötüye kullanım
-  limiti (kişi başı ayda 2 onay) gerekir.
+- Mahalle doğrulaması **davet kodu**: kod üretimi demoda sayaçla sınırlı (ayda 2);
+  gerçek üründe kod tek kullanımlık, 7 gün geçerli ve üreten kişiye bağlı olmalı.
 - Siyasi içerik kontrolü **anahtar kelime** düzeyinde; gerçek üründe moderasyon kuyruğu + itiraz.
 - Ödeme, e-posta gönderimi ve mesajlaşma altyapısı yok.
 - `localStorage` file:// kısıtı olan tarayıcılarda devre dışı kalır, demo yine çalışır.

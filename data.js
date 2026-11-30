@@ -13,7 +13,7 @@ window.KAPI_DATA = {
 
   me: { name: 'Merve Kaya', display: 'Merve K.', email: 'merve.kaya@ornek.com', account: 'sakin', since: 'Mart 2025' },
 
-  methods: { 'Komşu onayı': 846, 'Muhtar daveti': 438 },
+  methods: { 'Davet kodu': 846, 'Muhtar daveti': 438 },
 
   pulse: [
     { k: 'Gönderi', v: '42', s: 'bu hafta' },
@@ -33,33 +33,7 @@ window.KAPI_DATA = {
     'Şikâyet 24 saat içinde incelenir. Üç ihlalde mahalle erişimi kalıcı kapanır.'
   ],
 
-  members: [
-    { name: 'Hüseyin Akgün', display: 'Hüseyin A.', role: 'Muhtar', via: 'Muhtar daveti', since: 'Oca 2025' },
-    { name: 'Ayşe Demir',    display: 'Ayşe D.',    role: 'Afet gönüllüsü', via: 'Komşu onayı', since: 'Oca 2025' },
-    { name: 'Merve Kaya',    display: 'Merve K.',   role: '', via: 'Komşu onayı', since: 'Mar 2025' },
-    { name: 'Nazlı Erdem',   display: 'Nazlı E.',   role: '', via: 'Komşu onayı', since: 'Nis 2025' },
-    { name: 'Hakan Çelik',   display: 'Hakan Ç.',   role: '', via: 'Muhtar daveti', since: 'Mar 2025' },
-    { name: 'Elif Şahin',    display: 'Elif Ş.',    role: 'Çocuk grubu', via: 'Komşu onayı', since: 'Şub 2025' },
-    { name: 'Emre Doğan',    display: 'Emre D.',    role: '', via: 'Komşu onayı', since: 'Şub 2025' },
-    { name: 'Gizem Aksoy',   display: 'Gizem A.',   role: '', via: 'Komşu onayı', since: 'Eyl 2025' },
-    { name: 'Onur Polat',    display: 'Onur P.',    role: '', via: 'Komşu onayı', since: 'Eki 2025' },
-    { name: 'Melis Ünsal',   display: 'Melis Ü.',   role: '', via: 'Komşu onayı', since: 'Şub 2026' },
-    { name: 'Burak Aydın',   display: 'Burak A.',   role: '', via: 'Komşu onayı', since: 'Nis 2025' },
-    { name: 'Selin Korkmaz', display: 'Selin K.',   role: '', via: 'Komşu onayı', since: 'May 2025' },
-    { name: 'Zeynep Arslan', display: 'Zeynep A.',  role: 'Kedi besleyici', via: 'Komşu onayı', since: 'Haz 2025' },
-    { name: 'Kerem Şimşek',  display: 'Kerem Ş.',   role: '', via: 'Komşu onayı', since: 'Kas 2025' },
-    { name: 'Mert Koç',      display: 'Mert K.',    role: '', via: 'Komşu onayı', since: 'Ağu 2025' },
-    { name: 'Derya Yıldız',  display: 'Derya Y.',   role: 'Dernek üyesi', via: 'Komşu onayı', since: 'Tem 2025' },
-    { name: 'Sude Barut',    display: 'Sude B.',    role: '', via: 'Muhtar daveti', since: 'Ara 2025' },
-    { name: 'Barış Tunç',    display: 'Barış T.',   role: '', via: 'Komşu onayı', since: 'Oca 2026' }
-  ],
-
-  approvals: [
-    { id: 'a1', name: 'Can Toprak', via: 'Komşu onayı', when: '2 saat önce',
-      note: 'Mahalleye yeni katıldı. Elif Ş. tanıyor, ikinci komşu onayı bekliyor.' },
-    { id: 'a2', name: 'İrem Sarı', via: 'Komşu onayı', when: '5 saat önce',
-      note: 'E-posta doğrulandı, iki komşu onayı bekliyor.' }
-  ],
+  queue: { pending: 23, quota: 2, used: 1 },
 
   posts: [
     {

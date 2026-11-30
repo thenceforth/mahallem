@@ -59,8 +59,6 @@
     'İşletme':  { c: '#8A5A2B', s: '#F7EEE1' }
   };
 
-  var VIA_ICON = { 'Komşu onayı': 'users', 'Muhtar daveti': 'key' };
-
   var AV = ['#2F7D5D', '#B4632C', '#4A6FA5', '#8A5BB0', '#B0553C', '#3E7E8C', '#7C6A3B'];
 
   /* ------------------------------------------------------------------ */
@@ -188,15 +186,14 @@
     return {
       view: 'welcome',
       step: 1,
-      join: { email: '', codeSent: false, emailVerified: false, verified: false, vouches: [], q: '', done: false },
+      join: { email: '', codeSent: false, emailVerified: false, verified: false, q: '', done: false },
       user: null,
       hood: clone(D.hood),
       posts: clone(D.posts),
       lost: clone(D.lost),
       events: clone(D.events),
       odunc: clone(D.odunc),
-      approvals: clone(D.approvals),
-      members: clone(D.members),
+      queue: clone(D.queue),
       afet: clone(D.afet),
       scope: 'mahalle',
       filter: 'hepsi',
@@ -214,7 +211,7 @@
     try {
       localStorage.setItem(KEY, JSON.stringify({
         user: state.user, posts: state.posts, lost: state.lost, events: state.events,
-        odunc: state.odunc, members: state.members, approvals: state.approvals, hood: state.hood,
+        odunc: state.odunc, queue: state.queue, hood: state.hood,
         afet: state.afet, settings: state.settings, scope: state.scope, filter: state.filter, view: state.view
       }));
     } catch (e) { /* file:// kısıtı */ }
@@ -232,8 +229,7 @@
       s.lost = d.lost || s.lost;
       s.events = d.events || s.events;
       s.odunc = d.odunc || s.odunc;
-      s.members = d.members || s.members;
-      s.approvals = d.approvals || s.approvals;
+      s.queue = d.queue || s.queue;
       s.hood = d.hood || s.hood;
       s.afet = d.afet || s.afet;
       s.settings = d.settings || s.settings;
@@ -468,28 +464,23 @@
 
   function stepOnay() {
     var j = state.join;
-    var list = state.members.filter(function (x) {
-      return x.via !== 'Muhtar daveti' && x.name !== D.me.name;
-    }).slice(0, 4);
     return '' +
-      '<h2>Mahalleden iki komşu</h2>' +
-      '<p class="sub">E-postan doğrulandı. Şimdi seni tanıyan iki komşu onay versin; onay gelene kadar ' +
-        'akış kapalı kalır. Bu, mahalleyi yabancıya kapalı tutmanın tek yolu.</p>' +
-      '<div class="vouch">' + list.map(function (x) {
-        var on = j.vouches.indexOf(x.name) > -1;
-        return '<button class="vrow ' + (on ? 'on' : '') + '" data-action="vouch" data-name="' + esc(x.name) + '">' +
-          av(x.name, 'sm') + '<span><b>' + esc(x.display) + '</b><small>' +
-          (x.role ? esc(x.role) : 'Caferağa sakini') + '</small></span>' +
-          '<span class="vcheck">' + (on ? icon('check', 13) : '') + '</span></button>';
-      }).join('') + '</div>' +
-      '<button class="btn btn-ghost btn-sm" data-action="verify-komsu">Onay isteği gönder (' +
-        j.vouches.length + '/2)</button>' +
-      (j.verified
-        ? '<div class="join-actions"><span class="okline">' + icon('check', 15) + 'İki komşu onayladı</span>' +
-          '<button class="btn btn-primary" data-action="finish">Mahalleye katıl ' + icon('arrow', 17) + '</button></div>'
-        : '') +
+      '<h2>Davet kodu</h2>' +
+      '<p class="sub">E-postan doğrulandı. Mahalleye girmek için doğrulanmış bir komşunun ya da muhtarın ' +
+        'sana verdiği davet kodunu gir. Kod olmadan kimse mahalle akışını göremez.</p>' +
+      '<label class="flabel" for="davet">Davet kodu</label>' +
+      '<div class="code-row">' +
+        '<input class="inp" id="davet" data-bind="davet" placeholder="CAFERAGA-XXXX" spellcheck="false" ' +
+          'value="' + esc(j.davet || '') + '" autocomplete="off">' +
+        '<button class="btn btn-primary" data-action="verify-davet">Doğrula</button>' +
+      '</div>' +
       '<p class="privacy-note">' + icon('lock', 13) +
-        ' Onay veren komşu yalnızca görünen adını görür; e-posta adresin kimseyle paylaşılmaz.</p>';
+        ' Kodu veren komşunun adı sende görünmez; senin adın da hiçbir listede yayınlanmaz. ' +
+        'Mahalle sakinleri listelenmez.</p>' +
+      (j.verified
+        ? '<div class="join-actions"><span class="okline">' + icon('check', 15) + 'Davet kodu doğrulandı</span>' +
+          '<button class="btn btn-primary" data-action="finish">Mahalleye katıl ' + icon('arrow', 17) + '</button></div>'
+        : '');
   }
 
   function displayFromEmail(email) {
@@ -531,8 +522,7 @@
     { v: 'odunc', ic: 'box', l: 'Ödünç' }
   ];
   var NAV2 = [
-    { v: 'members', ic: 'users', l: 'Komşular' },
-    { v: 'esnaf', ic: 'store', l: 'Esnaf' },
+    { v: 'esnaf', ic: 'store', l: 'Kurumlar' },
     { v: 'hood', ic: 'map', l: 'Mahalle' }
   ];
 
@@ -577,7 +567,6 @@
       case 'kayip': return viewKayip();
       case 'aile': return viewAile();
       case 'odunc': return viewOdunc();
-      case 'members': return viewMembers();
       case 'esnaf': return viewEsnaf();
       case 'hood': return viewHood();
       case 'profile': return viewProfile();
@@ -596,19 +585,19 @@
           'Toplam ' + num(h.verified) + ' komşu.</p>' +
         '<button class="btn btn-ghost btn-sm" data-action="invite">' + icon('share', 15) + 'Davet linkini kopyala</button>' +
       '</div>' +
-      (state.approvals.length
-        ? '<div class="card rcard">' +
-            '<div class="rcard-t">' + icon('shield', 16) + 'Onay bekliyor</div>' +
-            state.approvals.slice(0, 2).map(function (a) {
-              return '<div class="mini-p"><b>' + esc(a.name) + '</b><small>' + esc(a.via) +
-                ' · ' + esc(a.when) + '</small></div>';
-            }).join('') +
-            '<button class="btn btn-ghost btn-sm" data-action="goto" data-view="members">İncele</button>' +
-          '</div>'
-        : '') +
+      '<div class="card rcard">' +
+        '<div class="rcard-t">' + icon('key', 16) + 'Davet kodun</div>' +
+        (state.queue.code
+          ? '<div class="invcode">' + esc(state.queue.code) + '</div>' +
+            '<p>Bu kodu mahalleden bir komşuya ver. Kod tek kullanımlık, 7 gün geçerli.</p>'
+          : '<p>Mahalleye yeni biri girecekse onaylamadan değil, <b>kodla</b> girer. ' +
+            'Bu ay ' + state.queue.used + '/' + state.queue.quota + ' davet kullandın.</p>' +
+            '<button class="btn btn-ghost btn-sm" data-action="gen-code">' + icon('plus', 14) + 'Davet kodu üret</button>') +
+      '</div>' +
       '<div class="card rcard">' +
         '<div class="rcard-t">' + icon('lock', 16) + 'Kayıtta ne var?</div>' +
-        '<p>İki bilgi: <b>e-posta</b> ve <b>mahalle</b>. Telefon, adres, daire, konum, fotoğraf istenmez.</p>' +
+        '<p>İki bilgi: <b>e-posta</b> ve <b>mahalle</b>. Telefon, adres, daire, konum, fotoğraf istenmez. ' +
+          'Komşu listesi tutulmaz.</p>' +
         '<button class="btn btn-ghost btn-sm" data-action="goto" data-view="hood">Gizlilik detayları</button>' +
       '</div>';
   }
@@ -879,66 +868,21 @@
   /* ------------------------------------------------------------------ */
   /* komşular                                                            */
   /* ------------------------------------------------------------------ */
-  function viewMembers() {
-    return '' +
-      '<div class="page-h">' +
-        '<div><p class="crumb">Caferağa · ' + state.hood.streets + ' sokak</p><h1>Komşular</h1></div>' +
-        '<span class="count">' + num(state.hood.verified) + ' doğrulanmış</span>' +
-      '</div>' +
-      (state.approvals.length
-        ? '<section class="pending">' +
-            '<div class="pending-h">' + icon('shield', 17) + '<b>Onay bekleyen ' + state.approvals.length + ' kişi</b></div>' +
-            '<p class="muted">Bunlar mahallede oturduğunu henüz kanıtlamadı. Onay verirsen mahalle akışını görebilirler. ' +
-              'Adresleri gösterilmez, yalnızca beyan ettikleri sokak.</p>' +
-            state.approvals.map(approvalCard).join('') +
-          '</section>'
-        : '') +
-      '<div class="members">' + state.members.map(memberCard).join('') + '</div>' +
-      '<div class="more-row">' + num(state.hood.verified) + ' komşudan ' + state.members.length +
-        '’i gösteriliyor<button class="btn btn-ghost btn-sm" data-action="more">Tümünü gör</button></div>';
-  }
-
-  function approvalCard(a) {
-    return '' +
-      '<div class="appr">' + av(a.name) +
-        '<div class="appr-b"><b>' + esc(a.name) + '</b>' +
-          '<small>' + esc(a.via) + ' · ' + esc(a.when) + '</small>' +
-          '<p>' + esc(a.note) + '</p></div>' +
-        '<div class="appr-a">' +
-          '<button class="btn btn-primary btn-sm" data-action="approve" data-id="' + a.id + '">Onayla</button>' +
-          '<button class="btn btn-ghost btn-sm" data-action="reject" data-id="' + a.id + '">Reddet</button>' +
-        '</div>' +
-      '</div>';
-  }
-
-  function memberCard(m) {
-    return '' +
-      '<button class="card mcard" data-action="hello" data-id="' + esc(m.name) + '">' +
-        av(m.name, 'lg') +
-        '<b class="mname">' + esc(m.display) + '</b>' +
-        '<span class="mdaire">' + (m.role || 'Caferağa sakini') + '</span>' +
-        '<span class="mver">' + icon(VIA_ICON[m.via] || 'shield', 12) + esc(m.via) + '</span>' +
-        '<span class="mhello">Merhaba de</span>' +
-      '</button>';
-  }
 
   /* ------------------------------------------------------------------ */
-  /* esnaf                                                               */
+  /* esnaf / kurumlar                                                    */
   /* ------------------------------------------------------------------ */
   function viewEsnaf() {
     return '' +
-      '<div class="page-h"><div><p class="crumb">Caferağa · hesap türleri</p><h1>Esnaf & kurumlar</h1></div></div>' +
-      '<p class="lead-p">Üç ayrı hesap türü var: sakin (ücretsiz), işletme (ücretli) ve belediye (kurumsal). ' +
-        'Reklam ve etkinlik yalnızca işletme ve belediye hesaplarından yayınlanır ve etiketlenir.</p>' +
+      '<div class="page-h"><div><p class="crumb">Caferağa · sadece kurumsal hesaplar</p><h1>Kurumlar</h1></div></div>' +
+      '<p class="lead-p">Burada yalnızca kurumsal hesaplar listelenir: belediye, muhtarlık, dernek ve işletmeler. ' +
+        'Mahalle sakinleri listelenmez, aranamaz, toplu görünmez.</p>' +
 
       '<div class="plans">' +
         planCard('Sakin', 'Ücretsiz', 'Doğrulanmış mahalle sakini. Gönderi, yorum, ödünç, etkinliğe katılım.', false) +
         planCard('İşletme', 'Aylık 349 ₺', 'Ücretli profil, reklam yayını, etkinlik oluşturma, gelen talep kutusu.', true) +
         planCard('Belediye', 'Kurumsal', 'Duyuru, reklam, etkinlik planlama ve mahalle bazlı raporlama.', false) +
       '</div>' +
-
-      '<h2 class="sec-h">İşletme hesapları</h2>' +
-      '<div class="pros">' + D.esnaf.map(shopCard).join('') + '</div>' +
 
       '<h2 class="sec-h">Belediye</h2>' +
       '<div class="pros"><article class="card pro">' +
@@ -949,6 +893,29 @@
         '<div class="pro-f"><span class="softpill">Kurumsal hesap</span>' +
         '<button class="btn btn-ghost btn-sm" data-action="pro-act" data-id="belediye">' + icon('msg', 15) + 'İletişim</button>' +
         '</div></div></article></div>' +
+
+      '<h2 class="sec-h">Muhtarlık ve dernek</h2>' +
+      '<div class="pros">' +
+        '<article class="card pro">' +
+          '<div class="pro-av">🗝️</div>' +
+          '<div class="pro-b"><div class="pro-h"><b>Caferağa Muhtarlığı</b>' + tag('Doğrulanmış kurum', '#16694C', '#E7F1EA') + '</div>' +
+          '<div class="pro-job">Muhtar hesabı · Hüseyin Akgün</div>' +
+          '<p>Mahalle duyurusu yayınlar, afet panosunu yönetir, davet kodu üretir, belediye taleplerini iletir.</p>' +
+          '<div class="pro-f"><span class="softpill">Kurumsal hesap</span>' +
+          '<button class="btn btn-ghost btn-sm" data-action="pro-act" data-id="muhtar">' + icon('msg', 15) + 'İletişim</button>' +
+          '</div></div></article>' +
+        '<article class="card pro">' +
+          '<div class="pro-av">🤝</div>' +
+          '<div class="pro-b"><div class="pro-h"><b>Caferağa Mahalle Derneği</b>' + tag('Doğrulanmış kurum', '#6B5B95', '#F0ECF8') + '</div>' +
+          '<div class="pro-job">Dernek hesabı · 124 üye</div>' +
+          '<p>Mahalle temizliği, dayanışma sandığı ve etkinlikleri düzenler. Bağış ve gönüllülük duyuruları buradan.</p>' +
+          '<div class="pro-f"><span class="softpill">Kurumsal hesap</span>' +
+          '<button class="btn btn-ghost btn-sm" data-action="pro-act" data-id="dernek">' + icon('msg', 15) + 'İletişim</button>' +
+          '</div></div></article>' +
+      '</div>' +
+
+      '<h2 class="sec-h">İşletmeler</h2>' +
+      '<div class="pros">' + D.esnaf.map(shopCard).join('') + '</div>' +
 
       '<h2 class="sec-h">Ustalar</h2>' +
       '<div class="pros">' + D.usta.map(proCard).join('') + '</div>';
@@ -1024,6 +991,8 @@
             return '<li><span>' + esc(k) + '</span><div class="mini-bar"><i style="width:' +
               Math.round((D.methods[k] / sum) * 100) + '%"></i></div><b>' + num(D.methods[k]) + '</b></li>';
           }).join('') + '</ul>' +
+          '<p class="muted">Şu an <b>' + state.queue.pending + '</b> kişi davet kodu bekliyor. ' +
+            'Kod olmadan kimse akışı göremez; bekleyenlerin listesi tutulmaz.</p>' +
         '</section>' +
       '</div>' +
 
@@ -1152,8 +1121,7 @@
       '<section class="card pad">' +
         '<h3>Diğer sayfalar</h3>' +
         '<div class="demo-btns">' +
-          '<button class="btn btn-ghost btn-sm" data-action="goto" data-view="members">Komşular</button>' +
-          '<button class="btn btn-ghost btn-sm" data-action="goto" data-view="esnaf">Esnaf & kurumlar</button>' +
+          '<button class="btn btn-ghost btn-sm" data-action="goto" data-view="esnaf">Kurumlar</button>' +
           '<button class="btn btn-ghost btn-sm" data-action="goto" data-view="hood">Mahalle</button>' +
         '</div>' +
       '</section>' +
@@ -1202,7 +1170,7 @@
     'demo': demoLogin,
     'join': function () {
       state.step = 1;
-      state.join = { email: '', codeSent: false, emailVerified: false, verified: false, vouches: [], q: '', done: false };
+      state.join = { email: '', codeSent: false, emailVerified: false, verified: false, q: '', done: false };
       state.view = 'join';
       loadMahalle();
       render();
@@ -1214,14 +1182,6 @@
     'gps': function () {
       toast('Konum: Caferağa, Kadıköy — pilot mahalle açık.');
       setTimeout(function () { state.step = 2; render(); }, 700);
-    },
-    'vouch': function (el) {
-      var n = el.dataset.name;
-      var i = state.join.vouches.indexOf(n);
-      if (i > -1) state.join.vouches.splice(i, 1);
-      else if (state.join.vouches.length < 2) state.join.vouches.push(n);
-      else { toast('En fazla iki komşu seçebilirsin.'); return; }
-      render();
     },
     'email-send': function () {
       var inp = document.querySelector('[data-bind="email"]');
@@ -1253,30 +1213,33 @@
       state.step = 3;
       render();
     },
-    'verify-komsu': function () {
-      if (state.join.vouches.length < 2) { toast('İki komşu seçmen gerekiyor.'); return; }
-      state.join.verified = true;
-      render();
-      toast(state.join.vouches.map(function (n) { return n.split(' ')[0]; }).join(' ve ') + ' onayladı.');
+    'verify-davet': function () {
+      var inp = document.querySelector('[data-bind="davet"]');
+      var v = (inp ? inp.value : '').toUpperCase().replace(/\s/g, '');
+      if (v === 'CAFERAGA-7X2' || v === 'CAFERAGA7X2') {
+        state.join.verified = true;
+        render();
+        toast('Davet kodu doğrulandı.');
+      } else { toast('Kod geçersiz. Demo kodu: CAFERAGA-7X2'); }
     },
     'finish': function () {
       if (!state.join.emailVerified) { toast('Önce e-postanı doğrula.'); return; }
-      if (!state.join.verified) { toast('İki komşu onayı gerekiyor.'); return; }
-      var email = state.join.email;
+      if (!state.join.verified) { toast('Davet kodu gerekiyor.'); return; }
       state.user = {
-        email: email,
-        display: displayFromEmail(email),
+        email: state.join.email,
+        display: displayFromEmail(state.join.email),
         account: 'sakin',
         since: 'bugün'
       };
-      if (!state.members.filter(function (x) { return x.byEmail === email; }).length) {
-        state.members.unshift({
-          name: state.user.display, display: state.user.display, role: '',
-          via: 'Komşu onayı', since: 'bugün', byEmail: email
-        });
-      }
       state.join.done = true;
       save(); render();
+    },
+    'gen-code': function () {
+      if (state.queue.used >= state.queue.quota) { toast('Bu ay davet hakkın doldu (2/2).'); return; }
+      state.queue.used += 1;
+      state.queue.code = 'CAFERAGA-' + (Math.floor(Math.random() * 900) + 100);
+      save(); render();
+      toast('Davet kodu üretildi · 7 gün geçerli, tek kullanımlık.');
     },
     'enter': function () {
       if (!state.user) demoLogin();
@@ -1386,27 +1349,6 @@
     },
     'odunc-new': function () { toast('Eşya verme formu demoda kapalı.'); },
 
-    'approve': function (el) {
-      var id = el.dataset.id;
-      var a = find(state.approvals, id);
-      if (!a) return;
-      state.approvals = state.approvals.filter(function (x) { return x.id !== id; });
-      state.hood.verified += 1;
-      state.hood.reached += 1;
-      state.members.unshift({
-        name: a.name, display: a.name.split(' ')[0] + ' ' + (a.name.split(' ')[1] || '').charAt(0) + '.',
-        role: '', via: a.via, since: 'bugün'
-      });
-      save(); render();
-      toast(a.name.split(' ')[0] + ' mahalleye katıldı. ' + num(state.hood.verified) + ' doğrulanmış komşu.');
-    },
-    'reject': function (el) {
-      state.approvals = state.approvals.filter(function (x) { return x.id !== el.dataset.id; });
-      save(); render();
-      toast('Reddedildi. Kişiye gerekçe gösterilmez.');
-    },
-    'hello': function (el) { toast(el.dataset.id.split(' ')[0] + '’e merhaba gönderildi.'); },
-    'more': function () { toast('1.284 komşunun tamamı demoda yüklenmiyor.'); },
     'pro-act': function (el) {
       var p = find(D.esnaf, el.dataset.id) || find(D.usta, el.dataset.id);
       toast((p ? p.name : 'Kurum') + ' ile iletişim… (demo)');
@@ -1455,6 +1397,7 @@
     if (bind === 'composer') state.composer.text = el.value;
     else if (bind === 'draft') state.drafts[el.dataset.id] = el.value;
     else if (bind === 'mahalle') { state.join.q = el.value; renderMres(); }
+    else if (bind === 'davet') state.join.davet = el.value;
   });
 
   document.addEventListener('change', function (e) {
@@ -1480,6 +1423,10 @@
     if (el.getAttribute && el.getAttribute('data-bind') === 'email') {
       var eb = document.querySelector('[data-action="email-send"]');
       if (eb) { e.preventDefault(); ACTIONS['email-send'](); }
+    }
+    if (el.getAttribute && el.getAttribute('data-bind') === 'davet') {
+      var db = document.querySelector('[data-action="verify-davet"]');
+      if (db) { e.preventDefault(); ACTIONS['verify-davet'](); }
     }
   });
 
