@@ -15,6 +15,7 @@
     pill: '<path d="M10.6 3.6a4.3 4.3 0 0 1 6.1 6.1l-7 7a4.3 4.3 0 0 1-6.1-6.1z"/><path d="m7.6 6.6 6.1 6.1"/>',
     bank: '<path d="M3.6 9.4 12 4.2l8.4 5.2"/><path d="M5.2 9.6v9.8M9.2 9.6v9.8M14.8 9.6v9.8M18.8 9.6v9.8"/><path d="M3.2 20.4h17.6"/>',
     car: '<path d="M3.8 16.4v-3.1l1.9-4.5a1.7 1.7 0 0 1 1.6-1h9.4a1.7 1.7 0 0 1 1.6 1l1.9 4.5v3.1z"/><path d="M5.6 16.4v2.3M18.4 16.4v2.3"/><circle cx="7.6" cy="13.4" r="1.05"/><circle cx="16.4" cy="13.4" r="1.05"/>',
+    wa: '<path d="M20.3 11.9a8.3 8.3 0 0 1-12.2 7.4L3.8 20.3l1.1-4.2A8.3 8.3 0 1 1 20.3 11.9z"/><path d="M9.1 8.6c0 2.9 2.3 5.2 5.2 5.2.5 0 .9-.4.9-.9v-.7l-1.8-.8-.7.8c-1-.4-1.8-1.2-2.2-2.2l.8-.7-.8-1.8h-.7c-.4 0-.7.4-.7.9z"/>',
     alert: '<path d="M12 4.2 21 19.4H3z"/><path d="M12 10.2v3.9"/><path d="M12 17h.01"/>',
     paw: '<circle cx="7.2" cy="9.4" r="1.7"/><circle cx="12" cy="7.4" r="1.7"/><circle cx="16.8" cy="9.4" r="1.7"/><path d="M12 12.2c-2.6 0-4.6 1.7-4.6 3.6 0 1.5 1.3 2.4 2.8 2.2 1.2-.2 2.4-.2 3.6 0 1.5.2 2.8-.7 2.8-2.2 0-1.9-2-3.6-4.6-3.6z"/>',
     child: '<circle cx="12" cy="6.2" r="2.6"/><path d="M12 8.8v5.4"/><path d="m8.4 12 3.6-1.2 3.6 1.2"/><path d="m9.4 20 2.6-5.8 2.6 5.8"/>',
@@ -1069,7 +1070,7 @@
         '</div>' +
         '<div class="ecznow-f">' +
           '<button class="btn btn-ghost btn-sm" data-action="pro-act" data-id="e4">' + icon('pin', 15) + 'Yol tarifi</button>' +
-          '<button class="btn btn-primary btn-sm" data-action="pro-act" data-id="e4">' + icon('msg', 15) + 'Mesaj</button>' +
+          waBtn(find(D.esnaf, 'e4'), 'btn-wa btn-sm') +
         '</div>' +
       '</section>' +
 
@@ -1121,7 +1122,7 @@
         '</div>' +
         '<div class="ecznow-f">' +
           '<button class="btn btn-ghost btn-sm" data-action="pro-act" data-id="t1">' + icon('pin', 15) + 'Yol tarifi</button>' +
-          '<button class="btn btn-primary btn-sm" data-action="pro-act" data-id="t1">' + icon('msg', 15) + 'Mesaj</button>' +
+          waBtn(state.taksi[0], 'btn-wa btn-sm') +
         '</div>' +
       '</section>' +
 
@@ -1144,10 +1145,36 @@
           '<span class="kchip">' + x.cars + ' araç bekliyor</span>' +
         '</div>' +
         '<div class="pro-f"><span class="softpill">Durak · ' + esc(x.hours) + '</span>' +
-          '<button class="btn btn-ghost btn-sm" data-action="pro-act" data-id="' + x.id + '">' +
-            icon('msg', 15) + 'Mesaj</button>' +
+          waBtn(x, 'btn-wa btn-sm') +
         '</div>' +
       '</div></article>';
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* whatsapp: işletmeye mesaj                                           */
+  /* ------------------------------------------------------------------ */
+  var WA_TEXT = {
+    'Eczane': 'Nöbetçi misiniz? Mahalle: ',
+    'Çilingir': 'Kapıda kaldım, çilingir lazım. Mahalle: ',
+    'Elektrikçi': 'Elektrik arızası için yardım lazım. Mahalle: ',
+    'Tesisatçı': 'Su kaçağı / tıkanıklık için yardım lazım. Mahalle: ',
+    'Eve servis': 'Sipariş vermek istiyorum. Mahalle: ',
+    'Veteriner': 'Evcil hayvanım için randevu istiyorum. Mahalle: '
+  };
+
+  function waText(x) {
+    var base = x.cars ? 'Araç var mı? Mahalle: '
+      : (WA_TEXT[x.kind] || 'Merhaba, Mahallem üzerinden yazıyorum. Mahalle: ');
+    return base + state.hood.name + ' — ' + x.name;
+  }
+
+  function waLink(x) {
+    return 'https://wa.me/' + (x.wa || '') + '?text=' + encodeURIComponent(waText(x));
+  }
+
+  function waBtn(x, cls, label) {
+    return '<a class="btn ' + (cls || 'btn-wa btn-sm') + '" href="' + waLink(x) +
+      '" target="_blank" rel="noopener">' + icon('wa', 15) + (label || 'WhatsApp') + '</a>';
   }
 
   /* ------------------------------------------------------------------ */
@@ -1325,6 +1352,10 @@
           '<span class="kchip">Aylık 349 ₺ · ücretli hesap</span>' +
           '<span class="kchip ok">' + icon('check', 11) + 'Mahalle içi kayıtlı adres</span>' +
         '</div>' +
+        '<p class="wa-note">' + icon('wa', 14) +
+          'Mesajlar WhatsApp’a hazır taslakla gider: “Kapıda kaldım, çilingir lazım. Mahalle: Caferağa”. ' +
+          'Numaranız yalnızca o işletmeyle paylaşılır; uygulama telefon numaranızı istemez veya saklamaz. ' +
+          'Demo numaraları kurgusaldır.</p>' +
       '</section>' +
 
       '<h2 class="sec-h">Şu an ulaşılabilir · ' + openNow.length + '</h2>' +
@@ -1357,10 +1388,8 @@
       '<span class="hdot"></span>' +
       '<span class="hrow-ic">' + x.emoji + '</span>' +
       '<div><b>' + esc(x.name) + '</b><small>' + esc(x.kind) + ' · ' + esc(x.resp) + '</small></div>' +
-      '<button class="btn btn-ghost btn-xs" data-action="pro-act" data-id="' + x.id + '">' + icon('msg', 13) + 'Mesaj</button>' +
-      '</div>';
+      waBtn(x, 'btn-wa btn-xs', 'Yaz') + '</div>';
   }
-
   function hizmetCard(x) {
     return '' +
       '<article class="card pro">' +
@@ -1380,8 +1409,7 @@
           '</div>' +
           '<div class="pro-f">' +
             '<span class="softpill">' + esc(x.hours) + '</span>' +
-            '<button class="btn btn-ghost btn-sm" data-action="pro-act" data-id="' + x.id + '">' +
-              icon('msg', 15) + 'Mesaj</button>' +
+            waBtn(x, 'btn-wa btn-sm') +
           '</div>' +
         '</div>' +
       '</article>';
@@ -1486,7 +1514,7 @@
           '</div>' +
           '<p>' + esc(s.note) + '</p>' +
           '<div class="pro-f"><span class="softpill">' + s.recs + ' komşu önerdi</span>' +
-            '<button class="btn btn-ghost btn-sm" data-action="pro-act" data-id="' + s.id + '">' + icon('msg', 15) + 'Mesaj</button>' +
+            waBtn(s, 'btn-wa btn-sm') +
           '</div>' +
         '</div>' +
       '</article>';
@@ -1923,8 +1951,12 @@
     'odunc-new': function () { toast('Eşya verme formu demoda kapalı.'); },
 
     'pro-act': function (el) {
-      var p = find(D.esnaf, el.dataset.id) || find(D.hizmet, el.dataset.id) || find(state.taksi, el.dataset.id);
-      toast((p ? p.name : 'İşletme') + ' ile iletişim… (demo)');
+      var id = el.dataset.id;
+      if (id === 'muhtar' || id === 'dernek') {
+        toast('Kurumsal hesaba iletişim talebi gönderildi (demo).');
+        return;
+      }
+      toast('Yol tarifi açıldı (demo).');
     },
     'invite': function () {
       var link = 'mahallem.app/m/' + fold(state.hood.name).replace(/[^a-z0-9]+/g, '-');

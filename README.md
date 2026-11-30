@@ -29,6 +29,15 @@ yıkama, boya & tadilat. Sayfanın üstünde **"Şu an ulaşılabilir"** şeridi
 yeşil nokta, yanıt süresi ve tek dokunuşla mesaj. Filtreler: Tümü · Acil 7/24 · Tamir ·
 Ev & servis · Sağlık.
 
+### Mesajlar WhatsApp'a gider
+
+İşletme kartlarındaki buton `wa.me` bağlantısı açar; mesaj taslağı hazır gelir. Şablon hizmet
+türüne göre değişir: *"Kapıda kaldım, çilingir lazım. Mahalle: Caferağa — Mehmet Usta"*,
+*"Araç var mı? Mahalle: Caferağa — Moda Taksi Durağı"*, *"Nöbetçi misiniz? …"*.
+
+Uygulama telefon numarası **istemez ve saklamaz**; WhatsApp açıldığında kendi numaran
+karşı tarafla paylaşılır. Demo numaraları kurgusaldır — gerçek numara işletme hesabına eklenir.
+
 Taksi duraklarının kendi sayfası da var (`?view=taksi`): en yakın durak, araç sayısı,
 çalışma saati, mesafe. Araç çağırma uygulaması değil — bilgi ve uygulama içi mesaj.
 
