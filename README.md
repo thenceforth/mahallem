@@ -62,13 +62,14 @@ Mahalle sakinleri için dizin, arama veya toplu görünüm yok.
 
 | Sekme | İçinde ne var |
 |---|---|
-| **Akış** | Duyuru, kayıp, etkinlik, yardım ve reklam tek akışta. Üstte iki giriş kartı: **Kayıp ilanları** ve **Çocuk & aile**. |
+| **Akış** | Duyuru, kayıp, etkinlik, yardım ve reklam tek akışta. Üstte üç kısayol: **Resmî kanal**, **Nöbetçi eczane**, **Taksi durağı**. |
 | **Afet** | "Güvendeyim" bildirimi (sayaç), toplanma alanları, acil ihtiyaç panosu (+1), afet ekibi, 112 uyarısı |
 | **İkinci el** | Satılık / ücretsiz / takas ilanları, durum etiketi, "İlgileniyorum" |
 | **Ödünç** | Araç gereç ödünç: iade puanı, ödünç sayısı, müsaitlik, "Ödünç iste" |
 
-Kayıp evcil hayvan ve çocuk etkinlikleri ayrı sekme değil; akışın içinde hem
-kategori filtresi hem de kendi ekranlarına giriş kartı olarak duruyor.
+Kayıp evcil hayvan ve çocuk etkinlikleri ayrı sekme değil; akışın içinde kategori
+filtresiyle görünür. Kendi ekranları (`?view=kayip`, `?view=aile`) duruyor ama akışta
+giriş kartı yok — varsayılan yol akış ve filtreler.
 
 ### Nöbetçi eczane
 

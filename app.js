@@ -722,18 +722,6 @@
         '<h1>Mahalle akışı</h1></div>' +
         '<button class="btn btn-primary btn-sm" data-action="post-open">' + icon('plus', 17) + 'Gönderi</button>' +
       '</div>' +
-      '<div class="modlinks">' +
-        '<button class="modlink" data-action="goto" data-view="kayip">' +
-          '<span class="ml-ic" style="color:#B0553C;background:#FBEAE4">' + icon('paw', 17) + '</span>' +
-          '<span class="ml-b"><b>Kayıp ilanları</b><small>' +
-            (state.lost.length ? state.lost.filter(function (l) { return l.status === 'kayip'; }).length +
-              ' aktif · komşu mahallelere de düşer' : 'Henüz ilan yok') + '</small></span>' + icon('arrow', 16) + '</button>' +
-        '<button class="modlink" data-action="goto" data-view="aile">' +
-          '<span class="ml-ic" style="color:#3F6BA8;background:#E9EFF9">' + icon('child', 17) + '</span>' +
-          '<span class="ml-b"><b>Çocuk & aile</b><small>' + (state.events.length
-            ? 'Bu hafta ' + state.events.length + ' etkinlik · yaş grubuna göre'
-            : 'Henüz etkinlik yok') + '</small></span>' + icon('arrow', 16) + '</button>' +
-      '</div>' +
       '<div class="strip3">' +
         '<button class="offbanner" data-action="goto" data-view="resmi">' +
           '<span class="ob-ic">' + icon('shield', 16) + '</span>' +
