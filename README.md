@@ -8,7 +8,7 @@ Build yok, npm yok, sunucu yok: `index.html`'e çift tıkla, açılır.
 <p>
   <img src="shot-join.png" width="32%" alt="Mahalle arama">
   <img src="shot-email.png" width="32%" alt="E-posta ile kayıt">
-  <img src="shot-onay.png" width="32%" alt="Davet kodu">
+  <img src="shot-onay.png" width="32%" alt="Davet linki">
 </p>
 
 ---
@@ -53,9 +53,11 @@ Taksi duraklarının kendi sayfası da var (`?view=taksi`): en yakın durak, ara
 | | Gerçek ad (görünen ad e-postadan türetilir) |
 | | **Komşu listesi** — sakinler listelenmez, aranamaz |
 
-Akış üç adım: **mahalle seç → e-posta kodu → davet kodu**.
-Davet kodu doğrulanmış bir komşudan ya da muhtardan gelir; kod olmadan mahalle
-akışı görünmez. Kodu verenin adı sende görünmez, senin adın hiçbir listede yayınlanmaz.
+Akış üç adım: **mahalle seç → e-posta kodu → davet linki**.
+Davet linki doğrulanmış bir komşudan ya da muhtardan **WhatsApp** ile gelir; link olmadan
+mahalle akışı görünmez. Linki verenin adı sende görünmez, senin adın hiçbir listede
+yayınlanmaz. Sağ sütundaki “Davet linki” kartı mesajı hazır oluşturur:
+`https://wa.me/?text=…` — kişiyi seç, gönder.
 
 **Listelenen tek şey kurumsal hesaplar:** belediye, muhtarlık, dernek ve işletmeler.
 Mahalle sakinleri için dizin, arama veya toplu görünüm yok.
@@ -161,7 +163,7 @@ nöbetçi eczane ve **günde bir promosyon**. Promosyon sayacı kartta görünü
 | `?demo=1&scope=komsu` | Komşu mahalleler akışı |
 | `?join=1` | Kayıt akışı — 1. adım |
 | `?join=1&step=2` | E-posta adımı |
-| `?join=1&step=3` | Davet kodu adımı |
+| `?join=1&step=3` | Davet linki adımı |
 | `?join=1&mq=kadikoy` | Mahalle aramasını "kadikoy" ile aç |
 | `?reset=1` | Demo durumunu sıfırla |
 
@@ -173,7 +175,7 @@ nöbetçi eczane ve **günde bir promosyon**. Promosyon sayacı kartta görünü
    **Caferağa "Açık"**, diğerleri "Sırada". Açık olmayana tıklayınca eşik bilgisi çıkar.
 2. **E-posta**: bir adres yaz, "Kod gönder" → demo kodu `482915` → doğrula.
    Bu ekranda senden başka hiçbir bilgi istenmez.
-3. **Davet kodu**: `CAFERAGA-7X2` → doğrula → mahalleye katıl.
+3. **Davet linki**: demo linkini (`?davet=CAFERAGA-7X2&join=1`) yapıştır → aç → mahalleye katıl.
 4. **Akış**: `Mahallem` ↔ `Komşu mahalleler` geçişi; komşuda yalnızca yayınlar var.
 5. **Afet**: "Güvendeyim" → sayaç artar. **İkinci el**: "İlgileniyorum" → ilan sana ayrılır.
    **Ödünç**: "Ödünç iste" → eşya sana ayrılır. **Akış** üstünden kayıp ilanlarına ve aile etkinliklerine geç.

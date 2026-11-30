@@ -6,6 +6,29 @@
   var D = window.KAPI_DATA;
   var KEY = 'kapi.prototype.v3';
   var PILOT = 'Caferağa';
+  var SITE = 'https://thenceforth.github.io/mahallem/';
+  var DAVET_CODES = ['CAFERAGA-7X2', 'DAVET-2026'];
+
+  function davetCode() {
+    var pilot = (state.join && state.join.sel && state.join.sel.m === PILOT) ||
+      (!state.join.sel && state.hood.name === PILOT);
+    return pilot ? DAVET_CODES[0] : DAVET_CODES[1];
+  }
+
+  function davetLink() {
+    return SITE + '?davet=' + encodeURIComponent(davetCode()) + '&join=1';
+  }
+
+  function waInvite() {
+    var txt = 'Merhaba! ' + state.hood.name + ' mahallesinin komşuluk ağına davetlisin. ' +
+      'Tek dokunuşla katıl: ' + davetLink();
+    return 'https://wa.me/?text=' + encodeURIComponent(txt);
+  }
+
+  function davetOk(val) {
+    var s = fold(String(val || ''));
+    return DAVET_CODES.some(function (c) { return s.indexOf(fold(c)) > -1; });
+  }
 
   /* ------------------------------------------------------------------ */
   /* ikonlar                                                             */
@@ -232,7 +255,7 @@
       { id: 'n1', cat: 'duyuru', scope: 'mahalle', author: h.name + ' Muhtarlığı', account: 'Muhtar',
         time: 'bugün', likes: 0, helps: 0, liked: false, helped: false,
         text: h.name + ' Mahallesi sakinleri, mahalle ağımız yeni açıldı. İlk duyuru muhtarlıktan: ' +
-          'mahallemizde oturan herkesi bekliyoruz. Davet kodunu komşularınla paylaş, mahalleyi birlikte büyütelim.',
+          'mahallemizde oturan herkesi bekliyoruz. Davet linkini komşularınla paylaş, mahalleyi birlikte büyütelim.',
         comments: [] },
       { id: 'n2', cat: 'duyuru', scope: 'mahalle', author: h.ilce + ' Belediyesi', account: 'Belediye',
         time: 'bugün', likes: 0, helps: 0, liked: false, helped: false,
@@ -470,7 +493,7 @@
   }
 
   function stepper(step) {
-    var labels = ['Mahalle', 'E-posta', 'Onay'];
+    var labels = ['Mahalle', 'E-posta', 'Davet linki'];
     return '<ol class="stepper">' + labels.map(function (l, i) {
       var n = i + 1;
       var cls = step > n ? 'done' : step === n ? 'now' : '';
@@ -551,24 +574,25 @@
 
   function stepOnay() {
     var j = state.join;
-    var code = (j.sel && j.sel.m === PILOT) ? 'CAFERAGA-7X2' : 'DAVET-2026';
+    var link = davetLink();
     return '' +
-      '<h2>Davet kodu</h2>' +
+      '<h2>Davet linki</h2>' +
       '<p class="sub">E-postan doğrulandı. Mahalleye girmek için doğrulanmış bir komşunun ya da muhtarın ' +
-        'sana verdiği davet kodunu gir. Kod olmadan kimse mahalle akışını göremez.</p>' +
-      '<label class="flabel" for="davet">Davet kodu</label>' +
-      '<div class="code-row">' +
-        '<input class="inp" id="davet" data-bind="davet" placeholder="DAVET-XXXX" spellcheck="false" ' +
-          'value="' + esc(j.davet || '') + '" autocomplete="off">' +
-        '<button class="btn btn-primary" data-action="verify-davet">Doğrula</button>' +
-      '</div>' +
-      '<p class="privacy-note">' + icon('lock', 13) +
-        ' Demo kodu: <b>' + code + '</b>. Kodu veren komşunun adı sende görünmez; senin adın da hiçbir listede ' +
-        'yayınlanmaz. Mahalle sakinleri listelenmez.</p>' +
+        'WhatsApp’tan gönderdiği davet linkini aç. Link olmadan kimse mahalle akışını göremez.</p>' +
       (j.verified
-        ? '<div class="join-actions"><span class="okline">' + icon('check', 15) + 'Davet kodu doğrulandı</span>' +
-          '<button class="btn btn-primary" data-action="finish">Mahalleye katıl ' + icon('arrow', 17) + '</button></div>'
-        : '');
+        ? '<div class="invite-ok">' + icon('check', 16) + 'Davet linki doğrulandı · ' + esc(state.hood.name) + '</div>' +
+          '<div class="join-actions"><button class="btn btn-primary" data-action="finish">Mahalleye katıl ' +
+            icon('arrow', 17) + '</button></div>'
+        : '<label class="flabel" for="davet">Davet linkini yapıştır</label>' +
+          '<div class="code-row">' +
+            '<input class="inp" id="davet" data-bind="davet" placeholder="https://thenceforth.github.io/mahallem/?davet=…" ' +
+              'spellcheck="false" value="' + esc(j.davet || '') + '" autocomplete="off">' +
+            '<button class="btn btn-primary" data-action="verify-davet">Aç</button>' +
+          '</div>' +
+          '<p class="privacy-note">' + icon('lock', 13) +
+            ' Linki veren komşunun adı sende görünmez; senin adın da hiçbir listede yayınlanmaz. ' +
+            'Mahalle sakinleri listelenmez.</p>' +
+          '<div class="join-demo"><span>Demo davet linki</span><b>' + esc(link) + '</b></div>');
   }
 
   function displayFromEmail(email) {
@@ -589,7 +613,7 @@
         '<p class="sub">' + esc(state.hood.name) + ', ' + esc(state.hood.ilce) +
           '. Kaydında iki bilgi var: e-posta ve mahalle. ' +
           (state.hood.pilot ? 'Bundan sonra bu akışı sadece mahalledeki ' + num(state.hood.verified) + ' komşu görüyor.'
-            : 'Mahalle yeni açıldı; ilk komşulardan birisin. Davet kodunu paylaşarak büyüt.') + '</p>' +
+            : 'Mahalle yeni açıldı; ilk komşulardan birisin. Davet linkini paylaşarak büyüt.') + '</p>' +
         '<div class="done-stats">' +
           '<div><b>2</b><span>toplanan bilgi</span></div>' +
           '<div><b>0</b><span>telefon / adres</span></div>' +
@@ -690,16 +714,14 @@
         '<div class="bar"><i style="width:' + pct + '%"></i></div>' +
         '<p>' + num(h.households) + ' hanenin ' + num(h.reached) + '’inde en az bir kişi doğrulandı. ' +
           'Toplam ' + num(h.verified) + ' komşu.</p>' +
-        '<button class="btn btn-ghost btn-sm" data-action="invite">' + icon('share', 15) + 'Davet linkini kopyala</button>' +
       '</div>' +
       '<div class="card rcard">' +
-        '<div class="rcard-t">' + icon('key', 16) + 'Davet kodun</div>' +
-        (state.queue.code
-          ? '<div class="invcode">' + esc(state.queue.code) + '</div>' +
-            '<p>Bu kodu mahalleden bir komşuya ver. Kod tek kullanımlık, 7 gün geçerli.</p>'
-          : '<p>Mahalleye yeni biri girecekse onaylamadan değil, <b>kodla</b> girer. ' +
-            'Bu ay ' + state.queue.used + '/' + state.queue.quota + ' davet kullandın.</p>' +
-            '<button class="btn btn-ghost btn-sm" data-action="gen-code">' + icon('plus', 14) + 'Davet kodu üret</button>') +
+        '<div class="rcard-t">' + icon('wa', 16) + 'Davet linki</div>' +
+        '<p>WhatsApp’tan gönderdiğin komşu linke dokununca mahalleye katılır. Kod yazmaya gerek yok.</p>' +
+        '<a class="btn btn-wa btn-sm" href="' + waInvite() + '" target="_blank" rel="noopener">' +
+          icon('wa', 15) + 'WhatsApp’tan davet et</a>' +
+        '<button class="btn btn-ghost btn-sm" data-action="invite">' + icon('share', 15) + 'Linki kopyala</button>' +
+        '<div class="invlink">' + esc(davetLink()) + '</div>' +
       '</div>' +
       '<div class="card rcard">' +
         '<div class="rcard-t">' + icon('lock', 16) + 'Kayıtta ne var?</div>' +
@@ -878,7 +900,7 @@
         : '<section class="card pad">' +
             '<h3>Afet planı henüz yok</h3>' +
             '<p class="muted">Bu mahallede toplanma alanları ve afet ekibi henüz tanımlanmadı. ' +
-              'Muhtarlığa davet kodu göndererek planı başlatabilirsin. Güvendeyim bildirimi yine çalışır.</p>' +
+              'Muhtarlığa davet linki göndererek planı başlatabilirsin. Güvendeyim bildirimi yine çalışır.</p>' +
             '<button class="btn btn-ghost btn-sm" data-action="goto" data-view="esnaf">' +
               icon('msg', 15) + 'Muhtarlığa ilet</button>' +
           '</section>') +
@@ -1289,7 +1311,7 @@
           '<div class="pro-av">🗝️</div>' +
           '<div class="pro-b"><div class="pro-h"><b>' + esc(h.name) + ' Muhtarlığı</b>' + tag('Doğrulanmış kurum', '#16694C', '#E7F1EA') + '</div>' +
           '<div class="pro-job">Muhtar hesabı' + (h.pilot ? ' · Hüseyin Akgün' : ' · henüz doğrulanmadı') + '</div>' +
-          '<p>Mahalle duyurusu yayınlar, afet panosunu yönetir, davet kodu üretir, belediye taleplerini iletir.</p>' +
+          '<p>Mahalle duyurusu yayınlar, afet panosunu yönetir, davet linki üretir, belediye taleplerini iletir.</p>' +
           '<div class="pro-f"><span class="softpill">Kurumsal hesap</span>' +
           '<button class="btn btn-ghost btn-sm" data-action="pro-act" data-id="muhtar">' + icon('msg', 15) + 'İletişim</button>' +
           '</div></div></article>' +
@@ -1526,7 +1548,7 @@
   function methodStats(h) {
     if (h.pilot) return D.methods;
     var a = Math.round(h.verified * 0.65);
-    return { 'Davet kodu': a, 'Muhtar daveti': Math.max(0, h.verified - a) };
+    return { 'Davet linki': a, 'Muhtar daveti': Math.max(0, h.verified - a) };
   }
 
   function viewHood() {
@@ -1551,7 +1573,7 @@
           '<div class="bar big"><i style="width:' + pct + '%"></i></div>' +
           '<p class="muted">' + num(h.households) + ' hanenin ' + num(h.reached) + '’inde en az bir kişi var (%' + pct +
             '). ' + (h.pilot ? 'Mahalle açık; yoğunluk arttıkça daha çok iş görür.'
-              : 'Mahalle yeni açıldı. Davet kodunu paylaşarak komşularını ekle.') + '</p>' +
+              : 'Mahalle yeni açıldı. Davet linkini paylaşarak komşularını ekle.') + '</p>' +
           '<button class="btn btn-ghost btn-sm" data-action="invite">' + icon('share', 15) + 'Davet linkini kopyala</button>' +
         '</section>' +
         '<section class="card pad">' +
@@ -1561,9 +1583,9 @@
               Math.round((ms[k] / sum) * 100) + '%"></i></div><b>' + num(ms[k]) + '</b></li>';
           }).join('') + '</ul>' +
           '<p class="muted">' + (state.queue.pending
-            ? 'Şu an <b>' + state.queue.pending + '</b> kişi davet kodu bekliyor. Kod olmadan kimse akışı göremez; ' +
+            ? 'Şu an <b>' + state.queue.pending + '</b> kişi davet linki bekliyor. Link olmadan kimse akışı göremez; ' +
               'bekleyenlerin listesi tutulmaz.'
-            : 'Davet kodu bekleyen yok. Kod olmadan kimse akışı göremez; bekleyenlerin listesi tutulmaz.') + '</p>' +
+            : 'Davet linki bekleyen yok. Link olmadan kimse akışı göremez; bekleyenlerin listesi tutulmaz.') + '</p>' +
         '</section>' +
       '</div>' +
 
@@ -1608,7 +1630,7 @@
           '<div><b>' + (h.pilot ? 'Hüseyin Akgün' : esc(h.name) + ' Muhtarlığı') + '</b>' +
           '<small>' + (h.pilot ? esc(h.name) + ' Muhtarı' : 'Muhtar hesabı henüz doğrulanmadı') + '</small>' +
           '<p>Doğrulanmış muhtar hesabı: mahalle duyurusu yayınlar, afet panosunu yönetir, ' +
-          'davet kodu üretir, belediye taleplerini iletir.</p></div>' +
+          'davet linki üretir, belediye taleplerini iletir.</p></div>' +
         '</div>' +
         '<div class="chiprow">' + (h.pilot
           ? '<span class="softpill">' + icon('check', 12) + 'Muhtar doğrulandı</span>' +
@@ -1678,7 +1700,7 @@
           '<li><span class="lk">' + icon('check', 13) + '</span><div><b>E-posta doğrulandı</b>' +
             '<small>' + esc(maskEmail(u.email)) + ' · 6 haneli kod</small></div></li>' +
           '<li><span class="lk">' + icon('check', 13) + '</span><div><b>Mahalle</b>' +
-            '<small>' + esc(state.hood.name) + ', ' + esc(state.hood.ilce) + ' · beyan + davet kodu</small></div></li>' +
+            '<small>' + esc(state.hood.name) + ', ' + esc(state.hood.ilce) + ' · beyan + davet linki</small></div></li>' +
           '<li><span class="lk">' + icon('check', 13) + '</span><div><b>Adres düzeyi</b>' +
             '<small>Yalnızca mahalle · sokak, bina, daire yok</small></div></li>' +
         '</ul>' +
@@ -1791,17 +1813,19 @@
     },
     'verify-davet': function () {
       var inp = document.querySelector('[data-bind="davet"]');
-      var v = (inp ? inp.value : '').toUpperCase().replace(/\s/g, '');
-      var code = (state.join.sel && state.join.sel.m === PILOT) ? 'CAFERAGA-7X2' : 'DAVET-2026';
-      if (v === code || v === code.replace('-', '') || v === 'CAFERAGA-7X2') {
+      var v = (inp ? inp.value : '').trim();
+      if (davetOk(v)) {
+        state.join.davet = v;
         state.join.verified = true;
         render();
-        toast('Davet kodu doğrulandı.');
-      } else { toast('Kod geçersiz. Demo kodu: ' + code); }
+        toast('Davet linki doğrulandı.');
+      } else {
+        toast('Davet linki geçersiz. Demo linkini kullanabilirsin.');
+      }
     },
     'finish': function () {
       if (!state.join.emailVerified) { toast('Önce e-postanı doğrula.'); return; }
-      if (!state.join.verified) { toast('Davet kodu gerekiyor.'); return; }
+      if (!state.join.verified) { toast('Davet linki gerekiyor.'); return; }
       var s = state.join.sel || { m: PILOT, i: 'Kadıköy', il: 'İstanbul' };
       var h = buildHood(s.m, s.i, s.il);
       state.user = {
@@ -1822,14 +1846,6 @@
       state.comments = {}; state.drafts = {};
       state.join.done = true;
       save(); render();
-    },
-    'gen-code': function () {
-      if (state.queue.used >= state.queue.quota) { toast('Bu ay davet hakkın doldu (2/2).'); return; }
-      state.queue.used += 1;
-      state.queue.code = fold(state.hood.name).toUpperCase().replace(/[^A-Z]/g, '').slice(0, 8) +
-        '-' + (Math.floor(Math.random() * 900) + 100);
-      save(); render();
-      toast('Davet kodu üretildi · 7 gün geçerli, tek kullanımlık.');
     },
     'enter': function () {
       if (!state.user) demoLogin();
@@ -1959,12 +1975,12 @@
       toast('Yol tarifi açıldı (demo).');
     },
     'invite': function () {
-      var link = 'mahallem.app/m/' + fold(state.hood.name).replace(/[^a-z0-9]+/g, '-');
+      var link = davetLink();
       var done = false;
       try {
         if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(link); done = true; }
       } catch (e) { done = false; }
-      toast(done ? 'Davet linki kopyalandı: ' + link : 'Davet linki: ' + link);
+      toast(done ? 'Davet linki kopyalandı.' : 'Davet linki: ' + link);
     },
     'reset': function () {
       try { localStorage.removeItem(KEY); } catch (e) {}
@@ -2061,6 +2077,13 @@
     if (q.get('scope')) state.scope = q.get('scope');
     if (q.has('join')) { state.step = 1; state.view = 'join'; loadMahalle(); }
     if (q.get('mq')) { state.join.q = q.get('mq'); state.step = 1; state.view = 'join'; loadMahalle(); }
+    if (q.get('davet')) {
+      state.join.davet = q.get('davet');
+      state.view = 'join';
+      state.step = 3;
+      if (davetOk(state.join.davet)) state.join.verified = true;
+      loadMahalle();
+    }
     if (q.get('step')) state.step = Math.max(1, Math.min(3, parseInt(q.get('step'), 10) || 1));
     if ((state.view !== 'welcome' && state.view !== 'join') && !state.user) state.view = 'welcome';
     render();
