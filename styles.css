@@ -447,6 +447,36 @@ em { font-style: normal; }
 
 .demo-btns { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
 
+/* ---------------- halkalar (mahalle / sokak / bina) ---------------- */
+.rings { display: flex; gap: 5px; background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 5px; margin-bottom: 12px; }
+.ring { flex: 1; display: flex; flex-direction: column; gap: 1px; padding: 8px 11px; border-radius: 10px; text-align: left; font-size: 13px; font-weight: 650; color: var(--ink-2); transition: background .14s, color .14s; }
+.ring:hover { background: var(--bg); }
+.ring small { font-size: 11px; font-weight: 550; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ring.on { background: var(--brand-soft); color: var(--brand-ink); }
+.ring.on small { color: #4C8369; }
+
+.post-ring { display: inline-flex; align-items: center; gap: 4px; font-size: 11.4px; font-weight: 600; color: var(--ink-3); margin-left: 6px; white-space: nowrap; }
+
+.sec-h { font-size: 14.5px; letter-spacing: -.01em; margin: 22px 0 10px; display: flex; align-items: center; gap: 10px; }
+.sec-h::after { content: ''; flex: 1; height: 1px; background: var(--line); }
+.paidtag { font-size: 10px; font-weight: 700; color: #8A5A2B; background: #F7EEE1; padding: 2px 7px; border-radius: 5px; white-space: nowrap; }
+.pulse { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+.pulse div { display: flex; flex-direction: column; }
+.pulse b { font-size: 24px; font-weight: 750; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.pulse span { font-size: 12.5px; font-weight: 600; color: var(--ink-2); }
+.pulse small { font-size: 11px; color: var(--ink-3); }
+.muhtar { display: flex; gap: 14px; align-items: flex-start; margin-bottom: 14px; }
+.muhtar > div { min-width: 0; }
+.muhtar b { font-size: 15px; }
+.muhtar small { display: block; font-size: 12.2px; color: var(--ink-3); }
+.muhtar p { font-size: 13.4px; color: var(--ink-2); line-height: 1.55; margin-top: 8px; }
+.chiprow { display: flex; gap: 8px; flex-wrap: wrap; }
+.chiprow .softpill { display: inline-flex; align-items: center; gap: 5px; }
+.more-row { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 16px; font-size: 12.8px; color: var(--ink-3); flex-wrap: wrap; }
+.comp-rows { margin-bottom: 10px; }
+.comp-label { font-size: 11.5px; font-weight: 650; color: var(--ink-3); margin-bottom: 6px; }
+.pv-ring { margin-left: auto; font-size: 11px; color: var(--ink-3); }
+
 /* ---------------- sağ sütun ---------------- */
 .rcard { padding: 15px 16px; }
 .rcard-h { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 10px; }
@@ -514,6 +544,9 @@ em { font-style: normal; }
   .appr { flex-wrap: wrap; }
   .appr-a { flex-direction: row; width: 100%; }
   .dues-h { flex-direction: column; }
+  .pulse { grid-template-columns: repeat(2, 1fr); }
+  .post-ring { display: none; }
+  .ring small { display: none; }
 }
 
 /* ---------------- toast ---------------- */
