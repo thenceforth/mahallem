@@ -63,7 +63,8 @@ Doğrudan bağlantı: `?demo=1&role=kurum` / `?demo=1&role=isletme`.
 
 - **Kurum paneli** (`?view=kurum`): makam hesabı bandı, Resmî kanal **duyuru formu**
   (kategori, acil sabitleme, şüpheli tarif yasağı), yayınlanan duyurular ve yetki özeti.
-  Yayınlanan duyuru Resmî kanala düşer.
+  **Belediye hesapları ayrıca etkinlik paylaşır**: başlık, tarih, saat, konum, açıklama,
+  kontenjan ve 'kimler için'. Etkinlik Etkinlikler sayfasında ve akışta kart olarak görünür.
 - **İşletme paneli** (`?view=isletme`): puan/öneri sayısı, kayıtlı adres, ücretli hesap ve
   **günde 1 promosyon** hakkı. Yayınlanan promosyon akışa **"Reklam"** etiketiyle düşer.
 - İki görünümde de üstte rol bandı + "Sakin görünümüne dön"; sol menüye panel linki eklenir.
