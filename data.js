@@ -275,28 +275,6 @@ window.KAPI_DATA = {
     ]
   },
 
-  kasa: {
-    month: 'Aralık 2026',
-    collected: 3218,
-    supporters: 63,
-    businesses: 2,
-    expenses: [
-      { k: 'Sunucu + veritabanı', v: 1100, n: '2 vCPU, 4 GB' },
-      { k: 'E-posta servisi', v: 600, n: 'doğrulama + haftalık özet' },
-      { k: 'Domain, SSL, CDN', v: 150, n: 'yıllık / 12' },
-      { k: 'Moderasyon (yarı zamanlı)', v: 2400, n: '20 saat/ay' }
-    ],
-    income: [
-      { k: 'Destek üyeliği', v: 2520, n: '63 kişi × 40 ₺' },
-      { k: 'İşletme abonelikleri', v: 698, n: '2 işletme × 349 ₺' }
-    ],
-    history: [
-      { m: 'Ekim', g: 4250, c: 3900 },
-      { m: 'Kasım', g: 4250, c: 3480 },
-      { m: 'Aralık', g: 4250, c: 3218 }
-    ]
-  },
-
   esnaf: [
     { id: 'e1', name: 'Bakkal Nuri', kind: 'Bakkal', emoji: '🥬', since: '1987', rating: 4.9, recs: 186,
       plan: 'Ücretli hesap', ads: 2, addr: 'Moda Cad. No:34', addressOk: true,

@@ -13,16 +13,17 @@ Build yok, npm yok, sunucu yok: `index.html`'e çift tıkla, açılır.
 
 ---
 
-### Mahalle kasası (finans)
+### İşletmeler ve taksi durakları
 
-`?demo=1&view=kasa` — aylık gider kalemleri (sunucu, e-posta, domain, moderasyon),
-gelir dağılımı (destek üyeliği + işletme aboneliği), hedef çubuğu, son üç ay ve
-destek üyeliği akışı. Destekçi **ismi yayınlanmaz**, tutarlar kişiye bağlanmaz.
+Sol menüde **Kurumlar · Mahalle · İşletmeler** ayrımı var:
 
-**Bağış değil:** bağış toplamak 2860 sayılı Kanun’a tabidir ve izne bağlıdır (izinsiz
-toplama internette tespit edilirse içerik kaldırılır). Platform yalnızca **destek
-üyeliği** satar; izinli bağış kampanyası mahalle derneği hesabı üzerinden yürür.
-Ödeme sağlayıcısı bağlı değil — akış demoda onay ekranında bitiyor.
+- **Kurumlar**: belediye, emniyet, itfaiye, AFAD, muhtarlık, dernek + yetki matrisi.
+- **İşletmeler**: dükkânlar, **taksi durakları** ve ustalar. Hepsi mahalle içi kayıtlı adres
+  şartına tabi; izinli paylaşım türleri (çalışma saati, kapanış, nöbetçi eczane, günde 1
+  promosyon) ve promosyon sayacı kartlarda görünür.
+
+Taksi duraklarının kendi sayfası da var (`?view=taksi`): en yakın durak, araç sayısı,
+çalışma saati, mesafe. Araç çağırma uygulaması değil — bilgi ve uygulama içi mesaj.
 
 ---
 
@@ -139,7 +140,7 @@ nöbetçi eczane ve **günde bir promosyon**. Promosyon sayacı kartta görünü
 | `index.html` | Karşılama |
 | `index.html?demo=1` | Doğrudan demo hesabı (e-posta ile giriş yapılmış) |
 | `?demo=1&view=afet` \| `ikinciel` \| `odunc` | Dört sekme |
-| `?demo=1&view=kayip` \| `aile` \| `resmi` \| `eczane` \| `taksi` \| `kasa` \| `esnaf` \| `hood` \| `profile` | Akış içi ekranlar, kanal, eczane, taksi, kasa, kurumlar, mahalle, profil |
+| `?demo=1&view=kayip` \| `aile` \| `resmi` \| `eczane` \| `taksi` \| `esnaf` \| `isletmeler` \| `hood` \| `profile` | Akış içi ekranlar, kanal, eczane, taksi, kurumlar, işletmeler, mahalle, profil |
 | `?demo=1&scope=komsu` | Komşu mahalleler akışı |
 | `?join=1` | Kayıt akışı — 1. adım |
 | `?join=1&step=2` | E-posta adımı |

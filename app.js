@@ -13,7 +13,7 @@
   var ICONS = {
     home: '<path d="M3.5 10.6 12 3.2l8.5 7.4"/><path d="M5.6 9.6V20h4.9v-5.6h3V20h4.9V9.6"/>',
     pill: '<path d="M10.6 3.6a4.3 4.3 0 0 1 6.1 6.1l-7 7a4.3 4.3 0 0 1-6.1-6.1z"/><path d="m7.6 6.6 6.1 6.1"/>',
-    money: '<rect x="3.2" y="6.6" width="17.6" height="10.8" rx="2.4"/><path d="M3.2 10.4h17.6"/><circle cx="16.4" cy="14.2" r="1.1"/>',
+    bank: '<path d="M3.6 9.4 12 4.2l8.4 5.2"/><path d="M5.2 9.6v9.8M9.2 9.6v9.8M14.8 9.6v9.8M18.8 9.6v9.8"/><path d="M3.2 20.4h17.6"/>',
     car: '<path d="M3.8 16.4v-3.1l1.9-4.5a1.7 1.7 0 0 1 1.6-1h9.4a1.7 1.7 0 0 1 1.6 1l1.9 4.5v3.1z"/><path d="M5.6 16.4v2.3M18.4 16.4v2.3"/><circle cx="7.6" cy="13.4" r="1.05"/><circle cx="16.4" cy="13.4" r="1.05"/>',
     alert: '<path d="M12 4.2 21 19.4H3z"/><path d="M12 10.2v3.9"/><path d="M12 17h.01"/>',
     paw: '<circle cx="7.2" cy="9.4" r="1.7"/><circle cx="12" cy="7.4" r="1.7"/><circle cx="16.8" cy="9.4" r="1.7"/><path d="M12 12.2c-2.6 0-4.6 1.7-4.6 3.6 0 1.5 1.3 2.4 2.8 2.2 1.2-.2 2.4-.2 3.6 0 1.5.2 2.8-.7 2.8-2.2 0-1.9-2-3.6-4.6-3.6z"/>',
@@ -272,7 +272,6 @@
       odunc: clone(D.odunc),
       eczane: clone(D.eczane),
       taksi: clone(D.taksi),
-      kasa: clone(D.kasa),
       ikinciEl: clone(D.ikinciEl),
       official: clone(D.official),
       offFilter: 'hepsi',
@@ -609,9 +608,9 @@
     { v: 'odunc', ic: 'tool', l: 'Ödünç' }
   ];
   var NAV2 = [
-    { v: 'esnaf', ic: 'store', l: 'Kurumlar' },
+    { v: 'esnaf', ic: 'bank', l: 'Kurumlar' },
     { v: 'hood', ic: 'map', l: 'Mahalle' },
-    { v: 'kasa', ic: 'money', l: 'Kasa' }
+    { v: 'isletmeler', ic: 'store', l: 'İşletmeler' }
   ];
 
   function shell(view) {
@@ -661,7 +660,7 @@
       case 'odunc': return viewOdunc();
       case 'esnaf': return viewEsnaf();
       case 'hood': return viewHood();
-      case 'kasa': return viewKasa();
+      case 'isletmeler': return viewIsletmeler();
       case 'profile': return viewProfile();
       default: return viewFeed();
     }
@@ -1275,9 +1274,42 @@
           '</div></div></article>' +
       '</div>' +
 
-      '<h2 class="sec-h">İşletmeler</h2>' +
-      '<p class="lead-p">Hesap açmak için işletmenin mahalle sınırı içinde kayıtlı adresi olmalı. ' +
-        'Paylaşım türleri sınırlı: çalışma saati, kapanış, nöbetçi eczane ve günde bir promosyon.</p>' +
+      '<h2 class="sec-h">İşletmeler ve ustalar</h2>' +
+      '<p class="lead-p">Dükkânlar, taksi durakları ve ustaların kendi sayfası var: kayıtlı adres şartı, ' +
+        'izinli paylaşım türleri ve promosyon limiti orada.</p>' +
+      '<button class="btn btn-ghost btn-sm" data-action="goto" data-view="isletmeler">' +
+        icon('store', 15) + 'İşletmelere git</button>' +
+
+      matrixCard();
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* işletmeler                                                          */
+  /* ------------------------------------------------------------------ */
+  function viewIsletmeler() {
+    var h = state.hood;
+    return '' +
+      '<div class="page-h"><div><p class="crumb">' + esc(h.name) + ' · kayıtlı işletmeler</p>' +
+        '<h1>İşletmeler</h1></div>' +
+        '<span class="count">' + (D.esnaf.length + state.taksi.length + D.usta.length) + ' hesap</span></div>' +
+      '<p class="lead-p">Hesap açmak için mahalle sınırı içinde kayıtlı adres şartı var. Paylaşım türleri sınırlı: ' +
+        'çalışma saati, kapanış, nöbetçi eczane ve günde bir promosyon.</p>' +
+
+      '<section class="card pad">' +
+        '<h3>İşletme hesabı kuralları</h3>' +
+        '<ul class="priv">' +
+          '<li>' + icon('check', 13) + 'Kayıtlı adres mahalle sınırı içinde olmalı</li>' +
+          '<li>' + icon('check', 13) + 'İzinli paylaşım: çalışma saati, kapanış, nöbetçi eczane</li>' +
+          '<li>' + icon('check', 13) + 'Promosyon günde 1, akışta “Reklam” etiketiyle</li>' +
+          '<li>' + icon('check', 13) + 'Sakin gönderisini kaldıramaz, yorum silemez</li>' +
+        '</ul>' +
+        '<div class="krow">' +
+          '<span class="kchip">Aylık 349 ₺ · ücretli hesap</span>' +
+          '<span class="kchip ok">' + icon('check', 11) + 'Mahalle içi kayıtlı adres</span>' +
+        '</div>' +
+      '</section>' +
+
+      '<h2 class="sec-h">Dükkânlar</h2>' +
       '<div class="pros">' + D.esnaf.map(shopCard).join('') + '</div>' +
 
       '<h2 class="sec-h">Taksi durakları</h2>' +
@@ -1288,7 +1320,9 @@
       '<h2 class="sec-h">Ustalar</h2>' +
       '<div class="pros">' + D.usta.map(proCard).join('') + '</div>' +
 
-      matrixCard();
+      '<p class="scope-note">' + icon('bank', 13) +
+        ' Kurumsal hesaplar (belediye, emniyet, itfaiye, AFAD) ve yetki matrisi: ' +
+        '<button class="linkbtn" data-action="goto" data-view="esnaf">Kurumlar sayfası</button></p>';
   }
 
   var KTYPE = {
@@ -1525,93 +1559,6 @@
         }).join('') + '</ul>' +
       '</section>';
   }
-
-  /* ------------------------------------------------------------------ */
-  /* mahalle kasası                                                      */
-  /* ------------------------------------------------------------------ */
-  function viewKasa() {
-    var k = state.kasa;
-    var exp = k.expenses.reduce(function (a, x) { return a + x.v; }, 0);
-    var pct = Math.round((k.collected / exp) * 100);
-    var gap = Math.max(0, exp - k.collected);
-    return '' +
-      '<div class="page-h"><div><p class="crumb">' + esc(state.hood.name) + ' · şeffaf kasa</p>' +
-        '<h1>Mahalle kasası</h1></div>' +
-        '<span class="count">' + esc(k.month) + '</span></div>' +
-
-      '<p class="lead-p">Sunucu, e-posta ve moderasyon parası buradan çıkıyor. Destekçi ismi yayınlanmaz; ' +
-        'her ay gider ve gelir kalemleri açık yazılır.</p>' +
-
-      '<section class="card kasa">' +
-        '<div class="kasa-h"><span>Bu ay toplanan</span><b>' + num(k.collected) + ' ₺</b></div>' +
-        '<div class="bar big"><i style="width:' + Math.min(100, pct) + '%"></i></div>' +
-        '<div class="kasa-f"><span>Hedef ' + num(exp) + ' ₺</span>' +
-          '<span class="' + (gap ? 'gap' : 'ok') + '">' +
-          (gap ? 'Açık ' + num(gap) + ' ₺' : 'Hedef tamam') + '</span></div>' +
-        '<div class="kstat">' +
-          '<div><b>' + k.supporters + '</b><span>destekçi</span></div>' +
-          '<div><b>' + k.businesses + '</b><span>işletme abonesi</span></div>' +
-          '<div><b>%' + pct + '</b><span>gider karşılama</span></div>' +
-        '</div>' +
-      '</section>' +
-
-      '<div class="grid2">' +
-        '<section class="card pad">' +
-          '<h3>Bu ay gider</h3>' +
-          '<ul class="ledger">' + k.expenses.map(function (x) {
-            return '<li><div><b>' + esc(x.k) + '</b><small>' + esc(x.n) + '</small></div>' +
-              '<span>' + num(x.v) + ' ₺</span></li>';
-          }).join('') + '</ul>' +
-          '<div class="ledger-tot"><span>Toplam gider</span><b>' + num(exp) + ' ₺</b></div>' +
-        '</section>' +
-        '<section class="card pad">' +
-          '<h3>Bu ay gelir</h3>' +
-          '<ul class="ledger">' + k.income.map(function (x) {
-            return '<li><div><b>' + esc(x.k) + '</b><small>' + esc(x.n) + '</small></div>' +
-              '<span>' + num(x.v) + ' ₺</span></li>';
-          }).join('') + '</ul>' +
-          '<div class="ledger-tot"><span>Toplam gelir</span><b>' + num(k.collected) + ' ₺</b></div>' +
-          '<p class="muted" style="margin-top:10px">' + (gap
-            ? 'Hedefe ' + num(gap) + ' ₺ kaldı — yaklaşık ' + Math.ceil(gap / 40) + ' destekçi.'
-            : 'Bu ay hedef tamam. Fazlası gelecek aya devrediyor.') + '</p>' +
-        '</section>' +
-      '</div>' +
-
-      '<section class="card pad">' +
-        '<h3>Son üç ay</h3>' +
-        '<table class="ledger-t"><thead><tr><th>Ay</th><th>Hedef</th><th>Toplanan</th><th>Karşılama</th></tr></thead><tbody>' +
-        k.history.map(function (h) {
-          return '<tr><td><b>' + esc(h.m) + '</b></td><td>' + num(h.g) + ' ₺</td><td>' + num(h.c) + ' ₺</td>' +
-            '<td>' + Math.round((h.c / h.g) * 100) + '%</td></tr>';
-        }).join('') + '</tbody></table>' +
-      '</section>' +
-
-      '<section class="card pad">' +
-        '<h3>Destek üyeliği</h3>' +
-        '<p class="muted">İsteğe bağlı, aylık, istediğin an iptal. Karşılığında bir şey satın almıyorsun — ' +
-          'altyapıyı ayakta tutuyorsun. Destek vermeden kullanmaya devam edebilirsin.</p>' +
-        (k.supported
-          ? '<div class="kasa-ok">' + icon('check', 15) +
-              'Destek talebin alındı · ödeme bağlantısı e-posta ile gelecek (demo)</div>'
-          : '<div class="plans kasa-plans">' +
-              planCard('Destekçi', '40 ₺ / ay', 'Bir komşunun altyapı payı. En çok seçilen.', false) +
-              planCard('Sürdüren', '100 ₺ / ay', 'Moderasyonun altıda biri. İki ücretsiz alan.', true) +
-              planCard('Tek seferlik', 'Tutar serbest', 'Bir kerelik katkı, taahhüt yok.', false) +
-            '</div>' +
-            '<button class="btn btn-primary btn-sm" data-action="support">' +
-              icon('heart', 15) + 'Aylık 40 ₺ ile destek ol</button>') +
-        '<p class="privacy-note">' + icon('lock', 13) +
-          ' Destekçi listesi yayınlanmaz, tutarlar kişiye bağlanmaz. Ödeme sağlayıcısı henüz bağlı değil.</p>' +
-      '</section>' +
-
-      '<section class="card pad note-card">' + icon('ban', 16) +
-        '<p><b>Bu bir bağış kampanyası değil.</b> Bağış toplamak 2860 sayılı Kanun’a tabidir ve izne bağlıdır; ' +
-        'izinsiz toplama internette tespit edilirse içerik kaldırılır. Platform yalnızca <b>destek üyeliği</b> satar. ' +
-        'Bağış yapmak isteyenler için izinli kampanya ' + esc(state.hood.name) + ' Mahalle Derneği hesabı üzerinden yürür.</p>' +
-      '</section>';
-  }
-
-  /* ------------------------------------------------------------------ */
   /* profil                                                              */
   /* ------------------------------------------------------------------ */
   function maskEmail(e) {
@@ -1673,7 +1620,7 @@
         '<div class="demo-btns">' +
           '<button class="btn btn-ghost btn-sm" data-action="goto" data-view="esnaf">Kurumlar</button>' +
           '<button class="btn btn-ghost btn-sm" data-action="goto" data-view="hood">Mahalle</button>' +
-          '<button class="btn btn-ghost btn-sm" data-action="goto" data-view="kasa">Kasa</button>' +
+          '<button class="btn btn-ghost btn-sm" data-action="goto" data-view="isletmeler">İşletmeler</button>' +
           '<button class="btn btn-ghost btn-sm" data-action="goto" data-view="taksi">Taksi durakları</button>' +
         '</div>' +
       '</section>' +
@@ -1938,16 +1885,6 @@
         if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(link); done = true; }
       } catch (e) { done = false; }
       toast(done ? 'Davet linki kopyalandı: ' + link : 'Davet linki: ' + link);
-    },
-    'support': function () {
-      if (state.kasa.supported) { toast('Zaten destekçisin.'); return; }
-      state.kasa.supported = true;
-      state.kasa.supporters += 1;
-      state.kasa.collected += 40;
-      state.kasa.income[0].v += 40;
-      state.kasa.income[0].n = state.kasa.supporters + ' kişi × 40 ₺';
-      save(); render();
-      toast('Teşekkürler. Ödeme bağlantısı e-posta ile gelecek (demo).');
     },
     'reset': function () {
       try { localStorage.removeItem(KEY); } catch (e) {}
