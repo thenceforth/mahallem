@@ -122,6 +122,20 @@ Mahalle sakinleri için dizin, arama veya toplu görünüm yok.
 | **İkinci el** | Satılık / ücretsiz / takas ilanları, durum etiketi, "İlgileniyorum" |
 | **Ödünç** | Araç gereç ödünç: iade puanı, ödünç sayısı, müsaitlik, "Ödünç iste" |
 
+### Kapsam: mahalle · komşu · ilçe · il
+
+Akışın üstündeki kapsam çubuğu dört seviye sunar:
+
+- **Mahallem** — komşuların gönderileri + kurum duyuruları (tam akış, varsayılan)
+- **Komşu mahalle** — sınır mahallelerin yalnızca herkese açık yayınları
+- **İlçe** / **İl** — yalnızca **etkinlikler** ve **doğrulanmış kurum duyuruları**.
+  Bu alandaki **kullanıcı paylaşımları görünmez**; tanımadığın kişilerin içeriği açılmaz.
+  İlçe/il görünümünde gönderi yazma kutusu, filtreler ve beğeni/yorum kapalıdır.
+
+Etkinlikler ve duyurular rea alanıyla etiketlenir (mahalle / ilce / il);
+etkinlik kartında hangi alana ait olduğu rozetle görünür. Yeni oluşturulan komşu etkinlikleri
+mahalle, kurum etkinlik/duyuruları hesabın türüne göre ilce veya il olarak işaretlenir.
+
 ### Etkinlikler
 
 `?view=etkinlik` — mahalle içinde **etkinlik paylaşımı**: başlık, **tarih**, **saat**, **konum**

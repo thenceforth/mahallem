@@ -839,6 +839,13 @@ em { font-style: normal; }
 .rcard .row-sw { padding: 10px 0 0; border-top: 1px solid var(--line-2); }
 .rcard .btn-sm { width: 100%; margin-top: 10px; }
 
+/* ilçe / il geniş görünümü */
+.widenote { display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px; margin: 4px 0 16px; border-radius: 12px; background: #F3F6FB; border: 1px solid #DCE5F2; color: #2F5E8C; font-size: 12.6px; }
+.widenote > .ic { flex: none; margin-top: 1px; }
+.widenote div { display: flex; flex-direction: column; gap: 2px; }
+.widenote b { font-size: 13px; }
+.widenote span { font-size: 11.8px; opacity: .9; }
+
 /* ---------------- composer sekmeleri ---------------- */
 .comp-tabs { display: flex; gap: 6px; margin: 2px 0 12px; }
 .comp-tab { display: inline-flex; align-items: center; gap: 5px; padding: 7px 13px; border-radius: 9px; background: var(--bg); border: 1px solid transparent; font-size: 12.4px; font-weight: 650; color: var(--ink-2); }
@@ -1002,6 +1009,9 @@ em { font-style: normal; }
   .dues-h { flex-direction: column; }
   .pulse { grid-template-columns: repeat(2, 1fr); }
   .scope-b small { display: none; }
+  .scope { padding: 4px; gap: 4px; }
+  .scope-b { padding: 7px 6px; align-items: center; text-align: center; }
+  .scope-b b { font-size: 11.6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
   .mods { grid-template-columns: 1fr; }
   .plans { grid-template-columns: 1fr; }
   .modlinks { grid-template-columns: 1fr; }

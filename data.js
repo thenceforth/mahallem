@@ -55,27 +55,27 @@ window.KAPI_DATA = {
   ],
 
   official: [
-    { id: 'o6', inst: 'Kadıköy İtfaiyesi', kind: 'İtfaiye', cat: 'afet', urgent: true, when: '15 dk önce',
+    { id: 'o6', area: 'ilce', inst: 'Kadıköy İtfaiyesi', kind: 'İtfaiye', cat: 'afet', urgent: true, when: '15 dk önce',
       title: 'Kontrollü yangın tatbikatı — Moda sahilinde duman görülebilir',
       text: 'Bugün 15:00–15:30 arası Moda sahilinde kontrollü tatbikat yapılacak. Duman ve itfaiye ' +
         'araçları normaldir; 112’yi aramayın. Tatbikat bitince bu duyuru kaldırılacak.' },
-    { id: 'o1', inst: 'Kadıköy İlçe Emniyet Müdürlüğü', kind: 'Emniyet', cat: 'trafik', when: '40 dk önce',
+    { id: 'o1', area: 'ilce', inst: 'Kadıköy İlçe Emniyet Müdürlüğü', kind: 'Emniyet', cat: 'trafik', when: '40 dk önce',
       title: 'Moda Caddesi’nde geçici trafik kapanması',
       text: 'Yol bakım çalışması nedeniyle Moda Caddesi 14:00–17:00 arası tek yönlü kapalı. ' +
         'Alternatif güzergâh: Bahariye Caddesi. Araçlarınızı cadde üzerinden çekmeniz rica olunur.' },
-    { id: 'o2', inst: 'Kadıköy İlçe Emniyet Müdürlüğü', kind: 'Emniyet', cat: 'dolandiricilik', when: '3 saat önce',
+    { id: 'o2', area: 'ilce', inst: 'Kadıköy İlçe Emniyet Müdürlüğü', kind: 'Emniyet', cat: 'dolandiricilik', when: '3 saat önce',
       title: '“Kartınız kopyalandı” aramaları',
       text: 'Son günlerde kendini banka görevlisi olarak tanıtan aramalar arttı. Hiçbir kurum telefonda ' +
         'şifre, SMS kodu veya kart bilgisi istemez. Şüpheli aramayı 112’ye bildirin.' },
-    { id: 'o3', inst: 'Kadıköy İlçe Emniyet Müdürlüğü', kind: 'Emniyet', cat: 'kayip', when: 'Dün',
+    { id: 'o3', area: 'ilce', inst: 'Kadıköy İlçe Emniyet Müdürlüğü', kind: 'Emniyet', cat: 'kayip', when: 'Dün',
       title: 'Resmî kayıp ilanı: 72 yaşında Ali K.',
       text: 'Dün 18:00’den beri Caferağa’da görülmedi. Gri mont, koyu renk bere. Gören olursa 112’yi arasın; ' +
         'doğrulanmamış bilgi yayılmasın diye lütfen sosyal medyada paylaşmayın.' },
-    { id: 'o4', inst: 'Kadıköy İtfaiyesi', kind: 'İtfaiye', cat: 'afet', when: 'Dün',
+    { id: 'o4', area: 'ilce', inst: 'Kadıköy İtfaiyesi', kind: 'İtfaiye', cat: 'afet', when: 'Dün',
       title: 'Baca ve kombi uyarısı',
       text: 'Kış aylarında baca tıkanıklığı kaynaklı yangınlar artıyor. Kombi ve soba bacalarınızı yetkili ' +
         'servise kontrol ettirin. İtfaiye olarak mahalle randevusuyla ücretsiz baca kontrolü yapıyoruz.' },
-    { id: 'o5', inst: 'İstanbul AFAD', kind: 'AFAD', cat: 'afet', when: '2 gün önce',
+    { id: 'o5', area: 'il', inst: 'İstanbul AFAD', kind: 'AFAD', cat: 'afet', when: '2 gün önce',
       title: '12 Aralık deprem tatbikatı',
       text: 'Caferağa’da 12 Aralık 11:00’de tahliye tatbikatı yapılacak. Toplanma alanı: Moda Parkı. ' +
         'Tatbikat yaklaşık 20 dakika sürecek, panik yapmayın.' }
@@ -182,18 +182,24 @@ window.KAPI_DATA = {
   ],
 
   events: [
-    { id: 'ev1', title: 'Bebek & oyun grubu', age: '0–3 yaş', place: 'Caferağa Kütüphanesi bahçesi',
+    { id: 'ev1', area: 'mahalle', title: 'Bebek & oyun grubu', age: '0–3 yaş', place: 'Caferağa Kütüphanesi bahçesi',
       when: 'Cumartesi 10:00', host: 'Elif Ş.', hostType: 'sakin', cap: 12, joined: 9,
       note: 'Battaniye ve oyuncak getirin. Veli gözetimi zorunlu, fotoğraf çekmek yok.' },
-    { id: 'ev2', title: 'Park buluşması', age: '4–7 yaş', place: 'Moda Parkı, büyük salıncak yanı',
+    { id: 'ev2', area: 'mahalle', title: 'Park buluşması', age: '4–7 yaş', place: 'Moda Parkı, büyük salıncak yanı',
       when: 'Pazar 11:00', host: 'Derya Y.', hostType: 'sakin', cap: 20, joined: 14,
       note: 'Top, ip ve su getirin. Hava yağmurluysa kütüphane salonuna geçiyoruz.' },
-    { id: 'ev3', title: 'Masal saati', age: '3–6 yaş', place: 'Caferağa Kütüphanesi',
+    { id: 'ev3', area: 'ilce', title: 'Masal saati', age: '3–6 yaş', place: 'Caferağa Kütüphanesi',
       when: 'Cumartesi 10:00', host: 'Kadıköy Belediyesi', hostType: 'belediye', cap: 20, joined: 20,
       note: 'Kontenjan doldu. Belediye ikinci bir seans açarsa mahalle panosuna düşecek.' },
-    { id: 'ev4', title: 'Yüzme kursu kaydı', age: '7–12 yaş', place: 'Caferağa Spor Salonu',
+    { id: 'ev4', area: 'ilce', title: 'Yüzme kursu kaydı', age: '7–12 yaş', place: 'Caferağa Spor Salonu',
       when: 'Başvuru 5 Aralık’a kadar', host: 'Moda Spor Kulübü', hostType: 'isletme', cap: 30, joined: 18,
-      note: 'İşletme hesabından açılan etkinlik. Ücret ve veli onayı kayıt sırasında belirtilir.' }
+      note: 'İşletme hesabından açılan etkinlik. Ücret ve veli onayı kayıt sırasında belirtilir.' },
+    { id: 'ev5', area: 'il', title: 'İstanbul geneli deprem tatbikatı', age: 'Herkes', place: 'Şehir geneli — mahalle toplanma alanları',
+      when: '12 Aralık 10:00', host: 'İstanbul AFAD', hostType: 'afad', cap: null, joined: 0,
+      note: 'Tüm İstanbul’da aynı anda tatbikat. Mahalle toplanma alanında buluşulur; çanta kontrolü yapılır.' },
+    { id: 'ev6', area: 'il', title: 'Boğaz bisiklet turu', age: '18+', place: 'İstanbul — sahil güzergâhı',
+      when: '15 Aralık 09:00', host: 'İstanbul Büyükşehir Belediyesi', hostType: 'belediye', cap: 200, joined: 96,
+      note: 'Şehir geneli etkinlik. Kayıt ücretsiz, kask zorunlu. Buluşma noktası mahalle panosunda.' }
   ],
 
   ikinciEl: [

@@ -6,7 +6,7 @@
   var D = window.KAPI_DATA;
   var KEY = 'kapi.prototype.v3';
   var PILOT = 'Caferağa';
-  window.MAHALLEM_VERSION = 13;
+  window.MAHALLEM_VERSION = 14;
   var SITE = 'https://thenceforth.github.io/mahallem/';
   var DAVET_CODES = ['CAFERAGA-7X2', 'DAVET-2026'];
 
@@ -883,21 +883,26 @@
   /* akış                                                                */
   /* ------------------------------------------------------------------ */
   function viewFeed() {
+    var wide = state.scope === 'ilce' || state.scope === 'il';
     var list = state.posts.filter(function (p) {
       return p.scope === state.scope && (state.filter === 'hepsi' || p.cat === state.filter);
     });
     var filters = ['hepsi'].concat(Object.keys(CATS).filter(function (k) { return k !== 'reklam'; }));
+    function scopeBtn(s, title, sub) {
+      return '<button class="scope-b ' + (state.scope === s ? 'on' : '') +
+        '" data-action="scope" data-s="' + s + '"><b>' + title + '</b><small>' + sub + '</small></button>';
+    }
     return '' +
       '<div class="page-h">' +
         '<div><p class="crumb">' + esc(state.hood.name) + ' · ' + esc(state.hood.ilce) + '</p>' +
-        '<h1>Mahalle akışı</h1></div>' +
-        '<button class="btn btn-primary btn-sm" data-action="post-open">' + icon('plus', 17) + 'Gönderi</button>' +
+        '<h1>' + (wide ? esc(state.scope === 'ilce' ? state.hood.ilce : state.hood.il) + ' akışı' : 'Mahalle akışı') + '</h1></div>' +
+        (wide ? '' : '<button class="btn btn-primary btn-sm" data-action="post-open">' + icon('plus', 17) + 'Gönderi</button>') +
       '</div>' +
       '<div class="feedrow">' +
         '<button class="evbanner" data-action="goto" data-view="etkinlik">' +
           '<span class="ob-ic ev">' + icon('calendar', 16) + '</span>' +
           '<span class="ob-b"><b>Etkinlikler</b><small>' + (state.events.length
-            ? state.events.length + ' etkinlik · mahalle içinde'
+            ? state.events.length + ' etkinlik · mahalle, ilçe, il'
             : 'Henüz etkinlik yok') + '</small></span>' +
           icon('arrow', 16) + '</button>' +
         '<button class="offbanner" data-action="goto" data-view="resmi">' +
@@ -908,24 +913,42 @@
           icon('arrow', 16) + '</button>' +
       '</div>' +
       '<div class="scope">' +
-        '<button class="scope-b ' + (state.scope === 'mahalle' ? 'on' : '') + '" data-action="scope" data-s="mahalle">' +
-          '<b>Mahallem</b><small>' + esc(state.hood.name) + ' · ' + num(state.hood.verified) + '</small></button>' +
-        '<button class="scope-b ' + (state.scope === 'komsu' ? 'on' : '') + '" data-action="scope" data-s="komsu">' +
-          '<b>Komşu mahalleler</b><small>' + neighborsFor(state.hood).length + ' mahalle · sadece yayınlar</small></button>' +
+        scopeBtn('mahalle', 'Mahallem', esc(state.hood.name) + ' · ' + num(state.hood.verified)) +
+        scopeBtn('komsu', 'Komşu mahalle', neighborsFor(state.hood).length + ' mahalle') +
+        scopeBtn('ilce', esc(state.hood.ilce), 'etkinlik + duyuru') +
+        scopeBtn('il', esc(state.hood.il), 'etkinlik + duyuru') +
       '</div>' +
-      '<div class="filters">' + filters.map(function (f) {
-        return '<button class="chip ' + (state.filter === f ? 'on' : '') + '" data-action="filter" data-f="' + f + '">' +
-          (f === 'hepsi' ? 'Hepsi' : CATS[f].label) + '</button>';
-      }).join('') + '</div>' +
-      (state.composer.open ? composer() : '') +
-      '<div class="feed">' +
-        (list.length ? list.map(postCard).join('') : emptyState('Bu filtrede gönderi yok', 'Başka bir tür seç ya da ilk gönderiyi sen paylaş.')) +
-      '</div>' +
-      (state.scope === 'komsu'
-        ? '<p class="scope-note">' + icon('lock', 13) +
-          ' Komşu mahallelerde yalnızca herkese açık yayınlar görünür: kayıp, afet, etkinlik ve duyuru. ' +
-          'Sohbet ve komşu listeleri mahalle dışına açılmaz.</p>'
-        : '');
+      (wide
+        ? wideArea(state.scope)
+        : '<div class="filters">' + filters.map(function (f) {
+            return '<button class="chip ' + (state.filter === f ? 'on' : '') + '" data-action="filter" data-f="' + f + '">' +
+              (f === 'hepsi' ? 'Hepsi' : CATS[f].label) + '</button>';
+          }).join('') + '</div>' +
+          (state.composer.open ? composer() : '') +
+          '<div class="feed">' +
+            (list.length ? list.map(postCard).join('') : emptyState('Bu filtrede gönderi yok', 'Başka bir tür seç ya da ilk gönderiyi sen paylaş.')) +
+          '</div>' +
+          (state.scope === 'komsu'
+            ? '<p class="scope-note">' + icon('lock', 13) +
+              ' Komşu mahallelerde yalnızca herkese açık yayınlar görünür: kayıp, afet, etkinlik ve duyuru. ' +
+              'Sohbet ve komşu listeleri mahalle dışına açılmaz.</p>'
+            : ''));
+  }
+
+  function wideArea(scope) {
+    var label = scope === 'ilce' ? state.hood.ilce : state.hood.il;
+    var evs = state.events.filter(function (e) { return e.area === scope; });
+    var offs = state.official.filter(function (o) { return o.area === scope; })
+      .slice().sort(function (a, b) { return (b.urgent ? 1 : 0) - (a.urgent ? 1 : 0); });
+    return '<div class="widenote">' + icon('lock', 16) +
+        '<div><b>' + esc(label) + ' görünümü</b><span>Yalnızca etkinlikler ve doğrulanmış kurum duyuruları görünür. ' +
+        'İlçe ve il genelindeki komşu paylaşımları açılmaz.</span></div></div>' +
+      '<h2 class="sec-h">' + esc(label) + ' etkinlikleri · ' + evs.length + '</h2>' +
+      '<div class="events">' + (evs.length ? evs.map(eventCard).join('')
+        : emptyState('Bu alanda etkinlik yok', 'İlçe ve il geneli etkinlikler burada listelenir.')) + '</div>' +
+      '<h2 class="sec-h">Kurum duyuruları · ' + offs.length + '</h2>' +
+      '<div class="offs">' + (offs.length ? offs.map(officialCard).join('')
+        : emptyState('Bu alanda duyuru yok', 'Kurum duyuruları burada listelenir.')) + '</div>';
   }
 
   function evFields(p, f, withCap) {
@@ -1185,10 +1208,14 @@
     var pct = e.cap ? Math.round((e.joined / e.cap) * 100) : 0;
     var hostTag = e.hostType === 'belediye' ? tag('Belediye', '#3F6BA8', '#E9EFF9')
       : e.hostType === 'isletme' ? tag('İşletme', '#8A5A2B', '#F7EEE1')
-        : e.mine ? tag('Senin etkinliğin', '#16694C', '#E7F1EA') : '';
+        : e.hostType === 'afad' ? tag('AFAD', '#B03A2E', '#FBEAE7')
+          : e.hostType === 'kurum' ? tag('Kurum', '#2F5E8C', '#E4ECF8')
+            : e.mine ? tag('Senin etkinliğin', '#16694C', '#E7F1EA') : '';
+    var areaTag = e.area === 'il' ? tag(esc(state.hood.il), '#6B5B95', '#F0ECF8')
+      : e.area === 'ilce' ? tag(esc(state.hood.ilce), '#3F6BA8', '#E9EFF9') : '';
     return '' +
       '<article class="card ev">' +
-        '<div class="ev-h"><b>' + esc(e.title) + '</b>' +
+        '<div class="ev-h"><b>' + esc(e.title) + '</b>' + areaTag +
           (e.age ? tag(e.age, '#6B5B95', '#F0ECF8') : '') + '</div>' +
         '<div class="ev-meta"><span>' + icon('calendar', 13) + esc(evWhen(e)) + '</span>' +
           '<span>' + icon('pin', 13) + esc(e.place) + '</span></div>' +
@@ -2555,6 +2582,7 @@
           age: ef.who === 'Herkes' ? '' : ef.who,
           host: me().display,
           hostType: me().account === 'Belediye' ? 'belediye' : 'kurum',
+          area: me().account === 'AFAD' ? 'il' : 'ilce',
           joined: 0, cap: (capn > 0 ? capn : null), mine: false
         };
         state.events.unshift(ev);
@@ -2579,6 +2607,7 @@
       }
       state.official.unshift({
         id: 'o' + Date.now(), inst: me().display, kind: me().account, cat: f.cat,
+        area: me().account === 'AFAD' ? 'il' : 'ilce',
         urgent: !!f.urgent, when: 'şimdi',
         title: f.title.trim().slice(0, 90), text: f.text.trim().slice(0, 400)
       });
@@ -2789,7 +2818,8 @@
         place: f.place.trim().slice(0, 60),
         note: f.note.trim().slice(0, 280),
         age: f.who === 'Herkes' ? '' : f.who,
-        host: me().display, hostType: 'sakin', joined: 0, cap: null, mine: true
+        host: me().display, hostType: 'sakin', joined: 0, cap: null, mine: true,
+        area: 'mahalle', ilce: state.hood.ilce, il: state.hood.il
       };
       state.events.unshift(ev);
       state.posts.unshift({
@@ -2823,7 +2853,8 @@
           date: f.date, time: f.time, place: f.place.trim().slice(0, 60),
           note: f.note.trim().slice(0, 280),
           age: f.who === 'Herkes' ? '' : f.who,
-          host: me().display, hostType: 'sakin', joined: 0, cap: null, mine: true
+          host: me().display, hostType: 'sakin', joined: 0, cap: null, mine: true,
+          area: 'mahalle', ilce: state.hood.ilce, il: state.hood.il
         };
         state.events.unshift(ev);
         state.posts.unshift({
