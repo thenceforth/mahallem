@@ -61,6 +61,21 @@
     'İşletme':  { c: '#8A5A2B', s: '#F7EEE1' }
   };
 
+  /* Resmî kanal: yalnızca kurumlar, yalnızca 4 kategori, etkileşim kapalı */
+  var OFF_CATS = {
+    trafik:         { label: 'Yol / trafik',    c: '#3F6BA8', s: '#E9EFF9' },
+    kayip:          { label: 'Kayıp kişi',      c: '#B0553C', s: '#FBEAE4' },
+    dolandiricilik: { label: 'Dolandırıcılık',  c: '#6B5B95', s: '#F0ECF8' },
+    afet:           { label: 'Afet',            c: '#B03A2E', s: '#FBEAE7' }
+  };
+
+  var OFF_KIND = {
+    'Emniyet': { c: '#3F6BA8', s: '#E9EFF9' },
+    'İtfaiye': { c: '#B03A2E', s: '#FBEAE7' },
+    'AFAD':    { c: '#A9701A', s: '#FBF1DE' },
+    'Zabıta':  { c: '#16694C', s: '#E7F1EA' }
+  };
+
   var AV = ['#2F7D5D', '#B4632C', '#4A6FA5', '#8A5BB0', '#B0553C', '#3E7E8C', '#7C6A3B'];
 
   /* ------------------------------------------------------------------ */
@@ -196,6 +211,8 @@
       events: clone(D.events),
       odunc: clone(D.odunc),
       ikinciEl: clone(D.ikinciEl),
+      official: clone(D.official),
+      offFilter: 'hepsi',
       ielFilter: 'hepsi',
       queue: clone(D.queue),
       afet: clone(D.afet),
@@ -215,7 +232,8 @@
     try {
       localStorage.setItem(KEY, JSON.stringify({
         user: state.user, posts: state.posts, lost: state.lost, events: state.events,
-        odunc: state.odunc, ikinciEl: state.ikinciEl, ielFilter: state.ielFilter, queue: state.queue, hood: state.hood,
+        odunc: state.odunc, ikinciEl: state.ikinciEl, official: state.official,
+        offFilter: state.offFilter, ielFilter: state.ielFilter, queue: state.queue, hood: state.hood,
         afet: state.afet, settings: state.settings, scope: state.scope, filter: state.filter, view: state.view
       }));
     } catch (e) { /* file:// kısıtı */ }
@@ -234,6 +252,8 @@
       s.events = d.events || s.events;
       s.odunc = d.odunc || s.odunc;
       s.ikinciEl = d.ikinciEl || s.ikinciEl;
+      s.official = d.official || s.official;
+      s.offFilter = d.offFilter || 'hepsi';
       s.ielFilter = d.ielFilter || 'hepsi';
       s.queue = d.queue || s.queue;
       s.hood = d.hood || s.hood;
@@ -570,6 +590,7 @@
     switch (view) {
       case 'afet': return viewAfet();
       case 'ikinciel': return viewIkinciEl();
+      case 'resmi': return viewResmi();
       case 'kayip': return viewKayip();
       case 'aile': return viewAile();
       case 'odunc': return viewOdunc();
@@ -633,6 +654,11 @@
           '<span class="ml-b"><b>Çocuk & aile</b><small>Bu hafta ' + state.events.length +
             ' etkinlik · yaş grubuna göre</small></span>' + icon('arrow', 16) + '</button>' +
       '</div>' +
+      '<button class="offbanner" data-action="goto" data-view="resmi">' +
+        '<span class="ob-ic">' + icon('shield', 16) + '</span>' +
+        '<span class="ob-b"><b>Resmî kanal</b><small>' + state.official.length +
+          ' duyuru · Emniyet, İtfaiye, AFAD · yorum kapalı</small></span>' +
+        icon('arrow', 16) + '</button>' +
       '<div class="scope">' +
         '<button class="scope-b ' + (state.scope === 'mahalle' ? 'on' : '') + '" data-action="scope" data-s="mahalle">' +
           '<b>Mahallem</b><small>Caferağa · ' + num(state.hood.verified) + '</small></button>' +
@@ -850,6 +876,61 @@
   }
 
   /* ------------------------------------------------------------------ */
+  /* resmî kanal                                                         */
+  /* ------------------------------------------------------------------ */
+  function viewResmi() {
+    var cats = ['hepsi'].concat(Object.keys(OFF_CATS));
+    var list = state.official.filter(function (o) {
+      return state.offFilter === 'hepsi' || o.cat === state.offFilter;
+    });
+    return '' +
+      '<div class="page-h">' +
+        '<div><p class="crumb">Caferağa · yalnızca doğrulanmış kurumlar</p><h1>Resmî kanal</h1></div>' +
+        '<span class="count">' + state.official.length + ' duyuru</span>' +
+      '</div>' +
+      '<section class="card chan">' +
+        '<div class="chan-h">' + icon('shield', 18) + '<b>Tek yönlü kanal</b></div>' +
+        '<p>Burada yalnızca doğrulanmış kurumlar duyuru yayınlar: <b>yorum, beğeni ve mesaj yok</b>. ' +
+          'Kategoriler sabit — yol/trafik, kayıp kişi, dolandırıcılık, afet. <b>Şüpheli kişi tarifi yasak.</b></p>' +
+        '<div class="chiprow">' +
+          '<span class="softpill">' + icon('check', 12) + 'Kurumsal e-posta doğrulandı</span>' +
+          '<span class="softpill">Yayın geçmişi açık</span>' +
+          '<span class="softpill">112’nin yerine geçmez</span>' +
+        '</div>' +
+      '</section>' +
+      '<div class="filters">' + cats.map(function (c) {
+        var lbl = c === 'hepsi' ? 'Hepsi' : OFF_CATS[c].label;
+        return '<button class="chip ' + (state.offFilter === c ? 'on' : '') +
+          '" data-action="off-filter" data-c="' + c + '">' + lbl + '</button>';
+      }).join('') + '</div>' +
+      '<div class="offs">' +
+        (list.length ? list.map(officialCard).join('') : emptyState('Bu kategoride duyuru yok', 'Başka bir kategori seç.')) +
+      '</div>' +
+      '<p class="scope-note">' + icon('lock', 13) +
+        ' Duyurular bildirim olarak gönderilmez; yalnızca bu sayfada görünür. Komşular yanıt yazamaz.</p>';
+  }
+
+  function officialCard(o) {
+    var k = OFF_KIND[o.kind] || OFF_KIND['Zabıta'];
+    var c = OFF_CATS[o.cat] || OFF_CATS.afet;
+    return '' +
+      '<article class="card off">' +
+        '<div class="off-h">' +
+          '<span class="off-kind" style="color:' + k.c + ';background:' + k.s + '">' +
+            esc(String(o.kind).toLocaleUpperCase('tr')) + '</span>' +
+          '<div class="off-b"><b>' + esc(o.inst) + '</b><small>' + esc(o.when) + '</small></div>' +
+          tag(c.label, c.c, c.s) +
+        '</div>' +
+        '<h3>' + esc(o.title) + '</h3>' +
+        '<p>' + esc(o.text) + '</p>' +
+        '<div class="off-f">' +
+          '<span class="off-ver">' + icon('check', 12) + 'Kurumsal e-posta doğrulandı</span>' +
+          '<span class="off-112">' + icon('alert', 12) + 'Acil durumda 112</span>' +
+        '</div>' +
+      '</article>';
+  }
+
+  /* ------------------------------------------------------------------ */
   /* ikinci el                                                           */
   /* ------------------------------------------------------------------ */
   function viewIkinciEl() {
@@ -959,6 +1040,29 @@
         '<button class="btn btn-ghost btn-sm" data-action="pro-act" data-id="belediye">' + icon('msg', 15) + 'İletişim</button>' +
         '</div></div></article></div>' +
 
+      '<h2 class="sec-h">Belediye alt birimleri</h2>' +
+      '<div class="pros">' +
+        unitCard('🚒', 'Kadıköy İtfaiyesi', 'İtfaiye',
+          'Baca kontrolü, yangın tatbikatı ve acil durum duyurusu. Afet panosuna da yazabilir.') +
+        unitCard('🛡️', 'Kadıköy Zabıta', 'Zabıta',
+          'Pazar yeri, gürültü ve işgal bildirimleri. Yaptırım değil, bilgilendirme yapar.') +
+        unitCard('🆘', 'İstanbul AFAD', 'AFAD',
+          'Tatbikat, toplanma alanı ve deprem hazırlığı duyuruları.') +
+      '</div>' +
+
+      '<h2 class="sec-h">Emniyet</h2>' +
+      '<div class="pros"><article class="card pro">' +
+        '<div class="pro-av">🚓</div>' +
+        '<div class="pro-b"><div class="pro-h"><b>Kadıköy İlçe Emniyet Müdürlüğü</b>' +
+          tag('Sadece Resmî kanal', '#3F6BA8', '#E9EFF9') + '</div>' +
+        '<div class="pro-job">Emniyet hesabı · etkileşim kapalı</div>' +
+        '<p>Yalnızca Resmî kanalda duyuru yayınlayabilir: yol/trafik, kayıp kişi, dolandırıcılık. ' +
+          'Yorum alamaz, beğeni alamaz, komşuya mesaj gönderemez, kişi listesi göremez.</p>' +
+        '<div class="pro-f"><span class="softpill">' + icon('lock', 11) + 'Yetki kısıtlı</span>' +
+        '<button class="btn btn-ghost btn-sm" data-action="goto" data-view="resmi">' +
+          icon('shield', 15) + 'Resmî kanalı aç</button>' +
+        '</div></div></article></div>' +
+
       '<h2 class="sec-h">Muhtarlık ve dernek</h2>' +
       '<div class="pros">' +
         '<article class="card pro">' +
@@ -989,6 +1093,15 @@
   function planCard(name, price, text, hot) {
     return '<article class="plan ' + (hot ? 'hot' : '') + '">' +
       '<b>' + esc(name) + '</b><strong>' + esc(price) + '</strong><p>' + esc(text) + '</p></article>';
+  }
+
+  function unitCard(emoji, name, kind, text) {
+    return '<article class="card pro">' +
+      '<div class="pro-av">' + emoji + '</div>' +
+      '<div class="pro-b"><div class="pro-h"><b>' + esc(name) + '</b>' + tag('Alt hesap', '#16694C', '#E7F1EA') + '</div>' +
+      '<div class="pro-job">' + esc(kind) + ' · Kadıköy Belediyesi alt birimi</div>' +
+      '<p>' + esc(text) + '</p>' +
+      '<div class="pro-f"><span class="softpill">Duyuru yetkisi · yorum yok</span></div></div></article>';
   }
 
   function shopCard(s) {
@@ -1413,6 +1526,7 @@
       toast(o.owner + '’e ödünç isteği gitti.');
     },
     'iel-filter': function (el) { state.ielFilter = el.dataset.t; save(); render(); },
+    'off-filter': function (el) { state.offFilter = el.dataset.c; save(); render(); },
     'contact-item': function (el) {
       var x = find(state.ikinciEl, el.dataset.id);
       if (!x) return;

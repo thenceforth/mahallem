@@ -49,6 +49,20 @@ Mahalle sakinleri için dizin, arama veya toplu görünüm yok.
 Kayıp evcil hayvan ve çocuk etkinlikleri ayrı sekme değil; akışın içinde hem
 kategori filtresi hem de kendi ekranlarına giriş kartı olarak duruyor.
 
+### Resmî kanal (ayrı, tek yönlü)
+
+Akışın üstündeki şeritten açılır. **Yalnızca doğrulanmış kurumlar** duyuru yayınlar:
+
+| | |
+|---|---|
+| Kim yazar | Belediye, belediye alt birimleri (İtfaiye, Zabıta, AFAD), muhtarlık, emniyet |
+| Ne yazabilir | Yol/trafik, kayıp kişi, dolandırıcılık, afet — dört kategori, sabit |
+| Ne yapamaz | Yorum, beğeni, mesaj, komşu listesi, kişiye bildirim |
+| Kural | **Şüpheli kişi tarifi yasak**; her duyuruda "acil durumda 112" satırı |
+
+Emniyet hesabı bu kanalın dışına çıkamaz: mahalle akışına gönderi atamaz, kimseye
+ulaşamaz. Duyurular bildirim olarak gönderilmez, yalnızca bu sayfada görünür.
+
 ---
 
 ## Açmak
@@ -60,7 +74,7 @@ kategori filtresi hem de kendi ekranlarına giriş kartı olarak duruyor.
 | `index.html` | Karşılama |
 | `index.html?demo=1` | Doğrudan demo hesabı (e-posta ile giriş yapılmış) |
 | `?demo=1&view=afet` \| `ikinciel` \| `odunc` | Dört sekme |
-| `?demo=1&view=kayip` \| `aile` \| `esnaf` \| `hood` \| `profile` | Akış içi ekranlar, kurumlar, mahalle, profil |
+| `?demo=1&view=kayip` \| `aile` \| `resmi` \| `esnaf` \| `hood` \| `profile` | Akış içi ekranlar, resmî kanal, kurumlar, mahalle, profil |
 | `?demo=1&scope=komsu` | Komşu mahalleler akışı |
 | `?join=1` | Kayıt akışı — 1. adım |
 | `?join=1&step=2` | E-posta adımı |
@@ -96,7 +110,8 @@ kategori filtresi hem de kendi ekranlarına giriş kartı olarak duruyor.
 | Bina/sokak yok | Mahalle dışında kapsam yok; komşu mahalleler sadece yayın görür |
 | Profil fotoğrafı yok | Baş harf avatarı; profilde gerekçesi yazılı |
 | İşletme = ücretli hesap | Aylık 349 ₺, reklam + etkinlik hakkı, "Ücretli hesap" etiketi |
-| Belediye = ayrı hesap | Kurumsal hesap: duyuru, reklam, etkinlik |
+| Belediye = ayrı hesap | Kurumsal hesap: duyuru, reklam, etkinlik. Alt birimler (İtfaiye, Zabıta, AFAD) ayrı alt hesap |
+| Emniyet = kısıtlı | Yalnızca tek yönlü Resmî kanal; yorum, beğeni, mesaj ve kişi listesi yok |
 | Reklam şeffaf | Yalnızca işletme/belediye, "REKLAM" etiketi, hedefleme yok |
 | Siyasi yorum yasak | Kural + yazma anında kontrol + moderasyon sayacı (9 kaldırma) |
 
@@ -142,6 +157,8 @@ kapi/
 - Mahalle doğrulaması **davet kodu**: kod üretimi demoda sayaçla sınırlı (ayda 2);
   gerçek üründe kod tek kullanımlık, 7 gün geçerli ve üreten kişiye bağlı olmalı.
 - Siyasi içerik kontrolü **anahtar kelime** düzeyinde; gerçek üründe moderasyon kuyruğu + itiraz.
+- Kurum doğrulaması demoda **etiket**; gerçek üründe kurumsal e-posta domain doğrulaması
+  (`@kadikoy.bel.tr` vb.) + yazılı teyit gerekir. Sahte "İtfaiye" hesabı afet anında en büyük risk.
 - Ödeme, e-posta gönderimi ve mesajlaşma altyapısı yok.
 - `localStorage` file:// kısıtı olan tarayıcılarda devre dışı kalır, demo yine çalışır.
 

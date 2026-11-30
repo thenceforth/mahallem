@@ -30,7 +30,31 @@ window.KAPI_DATA = {
     'Siyasi parti, aday veya ideoloji içerikli paylaşım yasaktır. Kaldırılır, tekrarında hesap kapanır.',
     'Profil fotoğrafı yok. Herkes baş harfleriyle görünür; yüz tanıma ve ekran görüntüsü riski azalır.',
     'Reklam yalnızca doğrulanmış işletme ve belediye hesaplarından, "Reklam" etiketiyle yayınlanır.',
+    'Kurum hesapları yalnızca Resmî kanalda duyuru yayınlar: yorum, beğeni ve mesaj kapalıdır. Şüpheli kişi tarifi yasaktır.',
     'Şikâyet 24 saat içinde incelenir. Üç ihlalde mahalle erişimi kalıcı kapanır.'
+  ],
+
+  official: [
+    { id: 'o1', inst: 'Kadıköy İlçe Emniyet Müdürlüğü', kind: 'Emniyet', cat: 'trafik', when: '40 dk önce',
+      title: 'Moda Caddesi’nde geçici trafik kapanması',
+      text: 'Yol bakım çalışması nedeniyle Moda Caddesi 14:00–17:00 arası tek yönlü kapalı. ' +
+        'Alternatif güzergâh: Bahariye Caddesi. Araçlarınızı cadde üzerinden çekmeniz rica olunur.' },
+    { id: 'o2', inst: 'Kadıköy İlçe Emniyet Müdürlüğü', kind: 'Emniyet', cat: 'dolandiricilik', when: '3 saat önce',
+      title: '“Kartınız kopyalandı” aramaları',
+      text: 'Son günlerde kendini banka görevlisi olarak tanıtan aramalar arttı. Hiçbir kurum telefonda ' +
+        'şifre, SMS kodu veya kart bilgisi istemez. Şüpheli aramayı 112’ye bildirin.' },
+    { id: 'o3', inst: 'Kadıköy İlçe Emniyet Müdürlüğü', kind: 'Emniyet', cat: 'kayip', when: 'Dün',
+      title: 'Resmî kayıp ilanı: 72 yaşında Ali K.',
+      text: 'Dün 18:00’den beri Caferağa’da görülmedi. Gri mont, koyu renk bere. Gören olursa 112’yi arasın; ' +
+        'doğrulanmamış bilgi yayılmasın diye lütfen sosyal medyada paylaşmayın.' },
+    { id: 'o4', inst: 'Kadıköy İtfaiyesi', kind: 'İtfaiye', cat: 'afet', when: 'Dün',
+      title: 'Baca ve kombi uyarısı',
+      text: 'Kış aylarında baca tıkanıklığı kaynaklı yangınlar artıyor. Kombi ve soba bacalarınızı yetkili ' +
+        'servise kontrol ettirin. İtfaiye olarak mahalle randevusuyla ücretsiz baca kontrolü yapıyoruz.' },
+    { id: 'o5', inst: 'İstanbul AFAD', kind: 'AFAD', cat: 'afet', when: '2 gün önce',
+      title: '12 Aralık deprem tatbikatı',
+      text: 'Caferağa’da 12 Aralık 11:00’de tahliye tatbikatı yapılacak. Toplanma alanı: Moda Parkı. ' +
+        'Tatbikat yaklaşık 20 dakika sürecek, panik yapmayın.' }
   ],
 
   queue: { pending: 23, quota: 2, used: 1 },
