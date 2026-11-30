@@ -303,7 +303,7 @@
       official: clone(D.official),
       offFilter: 'hepsi',
       hizFilter: 'hepsi',
-      menuOpen: false,
+      sheet: null,
       ielFilter: 'hepsi',
       queue: clone(D.queue),
       afet: clone(D.afet),
@@ -649,9 +649,8 @@
   ];
 
   function shell(view) {
-    var inMenu = NAV2.some(function (n) {
-      return n.v === view || (n.sub && n.sub.filter(function (s) { return s.v === view; }).length);
-    });
+    var inBizz = ['isletmeler', 'acil', 'eczane', 'taksi'].indexOf(view) > -1;
+    var inMenu = !inBizz && ['feed', 'ikinciel'].indexOf(view) < 0;
     return '' +
       '<div class="mtop">' + brand() +
         '<button class="mav" data-action="goto" data-view="profile">' + av(me().display, 'sm') + '</button></div>' +
@@ -689,41 +688,53 @@
         '<main class="main">' + mainFor(view) + '</main>' +
         '<aside class="rail">' + rail() + '</aside>' +
       '</div>' +
-      '<nav class="tabbar">' + NAV.map(function (n) {
-        return '<button class="' + (view === n.v ? 'on' : '') + '" data-action="goto" data-view="' + n.v + '">' +
-          icon(n.ic, 20) + '<span>' + n.l + '</span></button>';
-      }).join('') +
-        '<button class="' + (inMenu ? 'on' : '') + '" data-action="menu-open">' +
+      '<nav class="tabbar">' +
+        '<button class="' + (view === 'feed' ? 'on' : '') + '" data-action="goto" data-view="feed">' +
+          icon('home', 20) + '<span>Akış</span></button>' +
+        '<button class="' + (inBizz ? 'on' : '') + '" data-action="sheet-open" data-k="isletmeler">' +
+          icon('store', 20) + '<span>İşletmeler</span></button>' +
+        '<button class="' + (view === 'ikinciel' ? 'on' : '') + '" data-action="goto" data-view="ikinciel">' +
+          icon('box', 20) + '<span>İkinci el</span></button>' +
+        '<button class="' + (inMenu ? 'on' : '') + '" data-action="sheet-open" data-k="menu">' +
           icon('menu', 20) + '<span>Menü</span></button>' +
       '</nav>' +
-      (state.menuOpen ? sheet(view) : '');
+      (state.sheet ? sheet(view, state.sheet) : '');
   }
 
-  function sheet(view) {
+  var SHEET_BIZ = [
+    { v: 'isletmeler', ic: 'store', l: 'Tüm işletmeler' },
+    { v: 'acil', ic: 'alert', l: '7/24 Acil hizmetler' },
+    { v: 'eczane', ic: 'pill', l: 'Nöbetçi eczane' },
+    { v: 'taksi', ic: 'car', l: 'Taksi durağı' }
+  ];
+
+  function sheet(view, kind) {
     function sec(title, items) {
       return '<p class="sheet-t">' + title + '</p>' + items.map(function (it) {
         return '<button class="sheet-item' + (view === it.v ? ' on' : '') + '" data-action="goto" data-view="' + it.v + '">' +
           icon(it.ic, 17) + '<span>' + it.l + '</span></button>';
       }).join('');
     }
+    var biz = kind === 'isletmeler';
     return '<div class="sheetwrap">' +
-      '<div class="sheet-bd" data-action="menu-close"></div>' +
-      '<div class="sheet" role="dialog" aria-modal="true" aria-label="Menü">' +
-        '<div class="sheet-h"><b>Menü</b>' +
-          '<button class="sheet-x" data-action="menu-close" aria-label="Kapat">' + icon('x', 18) + '</button></div>' +
-        sec('Kurumlar & mahalle', [
-          { v: 'esnaf', ic: 'bank', l: 'Kurumlar' },
-          { v: 'hood', ic: 'map', l: 'Mahalle' }
-        ]) +
-        sec('İşletmeler', [
-          { v: 'isletmeler', ic: 'store', l: 'Tüm işletmeler' },
-          { v: 'acil', ic: 'alert', l: '7/24 Acil hizmetler' },
-          { v: 'eczane', ic: 'pill', l: 'Nöbetçi eczane' },
-          { v: 'taksi', ic: 'car', l: 'Taksi durağı' }
-        ]) +
-        sec('Hesap', [
-          { v: 'profile', ic: 'users', l: 'Profil' }
-        ]) +
+      '<div class="sheet-bd" data-action="sheet-close"></div>' +
+      '<div class="sheet" role="dialog" aria-modal="true" aria-label="' + (biz ? 'İşletmeler' : 'Menü') + '">' +
+        '<div class="sheet-h"><b>' + (biz ? 'İşletmeler' : 'Menü') + '</b>' +
+          '<button class="sheet-x" data-action="sheet-close" aria-label="Kapat">' + icon('x', 18) + '</button></div>' +
+        (biz
+          ? sec('İşletmeler', SHEET_BIZ)
+          : sec('Sekmeler', [
+              { v: 'afet', ic: 'alert', l: 'Afet' },
+              { v: 'odunc', ic: 'tool', l: 'Ödünç' }
+            ]) +
+            sec('Kurumlar & mahalle', [
+              { v: 'esnaf', ic: 'bank', l: 'Kurumlar' },
+              { v: 'hood', ic: 'map', l: 'Mahalle' }
+            ]) +
+            sec('İşletmeler', SHEET_BIZ) +
+            sec('Hesap', [
+              { v: 'profile', ic: 'users', l: 'Profil' }
+            ])) +
       '</div></div>';
   }
 
@@ -1903,7 +1914,7 @@
   function go(view) {
     state.view = view;
     state.composer.open = false;
-    state.menuOpen = false;
+    state.sheet = null;
     render();
     window.scrollTo({ top: 0, behavior: 'auto' });
   }
@@ -2014,8 +2025,8 @@
     },
 
     'goto': function (el) { go(el.dataset.view); },
-    'menu-open': function () { state.menuOpen = true; render(); },
-    'menu-close': function () { state.menuOpen = false; render(); },
+    'sheet-open': function (el) { state.sheet = el.dataset.k || 'menu'; render(); },
+    'sheet-close': function () { state.sheet = null; render(); },
     'scope': function (el) { state.scope = el.dataset.s; save(); render(); },
     'filter': function (el) { state.filter = el.dataset.f; save(); render(); },
 
@@ -2236,7 +2247,8 @@
     }
     if (q.get('view') && state.user) state.view = q.get('view');
     if (q.get('scope')) state.scope = q.get('scope');
-    if (q.get('menu')) state.menuOpen = true;
+    if (q.get('menu')) state.sheet = 'menu';
+    if (q.get('sheet')) state.sheet = q.get('sheet');
     if (q.has('join')) { state.step = 1; state.view = 'join'; loadMahalle(); }
     if (q.get('mq')) { state.join.q = q.get('mq'); state.step = 1; state.view = 'join'; loadMahalle(); }
     if (q.get('davet')) {
