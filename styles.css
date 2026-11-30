@@ -250,6 +250,14 @@ em { font-style: normal; }
 .nav button:hover { background: rgba(255, 255, 255, .7); color: var(--ink); }
 .nav button.on { background: #fff; color: var(--ink); font-weight: 650; box-shadow: inset 0 0 0 1px var(--line), 0 1px 2px rgba(21, 32, 25, .03); }
 .nav button.on .ic { color: var(--brand); }
+.nav .parent-on { color: var(--ink); font-weight: 650; }
+.nav .parent-on .ic { color: var(--brand); }
+.nav-sub { display: flex; flex-direction: column; gap: 2px; margin: 2px 0 4px 21px; padding-left: 10px; border-left: 1px solid var(--line); }
+.nav-sub button { display: flex; align-items: center; gap: 8px; padding: 6px 9px; border-radius: 9px; font-size: 13px; font-weight: 550; color: var(--ink-2); text-align: left; }
+.nav-sub button:hover { background: rgba(255, 255, 255, .7); color: var(--ink); }
+.nav-sub button.on { background: #fff; color: var(--ink); font-weight: 650; box-shadow: inset 0 0 0 1px var(--line); }
+.nav-sub .dot { width: 5px; height: 5px; border-radius: 50%; background: #CFC6B4; flex: none; }
+.nav-sub button.on .dot { background: var(--brand); }
 
 .ucard { display: flex; align-items: center; gap: 10px; width: 100%; margin-top: 20px; padding: 9px 10px; border-radius: 13px; background: #fff; border: 1px solid var(--line); text-align: left; }
 .ucard span { min-width: 0; display: flex; flex-direction: column; }
@@ -514,7 +522,7 @@ em { font-style: normal; }
 
 /* hizmet işletmeleri */
 .hrows { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 6px; }
-.hrow { display: flex; align-items: center; gap: 9px; padding: 10px 12px; background: #fff; border: 1px solid var(--line); border-radius: 12px; }
+.hrow { display: flex; align-items: center; gap: 9px; min-width: 0; padding: 10px 12px; background: #fff; border: 1px solid var(--line); border-radius: 12px; }
 .hdot { width: 7px; height: 7px; border-radius: 50%; background: #2C9A6F; box-shadow: 0 0 0 3px rgba(44, 154, 111, .15); flex: none; }
 .hrow-ic { width: 28px; height: 28px; border-radius: 8px; background: var(--bg); display: grid; place-items: center; font-size: 15px; flex: none; }
 .hrow > div { flex: 1; min-width: 0; display: flex; flex-direction: column; }

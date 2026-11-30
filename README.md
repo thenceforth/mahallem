@@ -15,7 +15,8 @@ Build yok, npm yok, sunucu yok: `index.html`'e çift tıkla, açılır.
 
 ### İşletmeler ve taksi durakları
 
-Sol menüde **Kurumlar · Mahalle · İşletmeler** ayrımı var:
+Sol menüde **Kurumlar · Mahalle · İşletmeler** ayrımı var; **İşletmeler**'in altında
+**Nöbetçi eczane** ve **Taksi durağı** alt menüsü durur.
 
 - **Kurumlar**: belediye, emniyet, itfaiye, AFAD, muhtarlık, dernek + yetki matrisi.
 - **İşletmeler**: dükkânlar, **hizmet işletmeleri** ve **taksi durakları**. Hepsi mahalle içi

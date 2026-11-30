@@ -612,7 +612,10 @@
   var NAV2 = [
     { v: 'esnaf', ic: 'bank', l: 'Kurumlar' },
     { v: 'hood', ic: 'map', l: 'Mahalle' },
-    { v: 'isletmeler', ic: 'store', l: 'İşletmeler' }
+    { v: 'isletmeler', ic: 'store', l: 'İşletmeler', sub: [
+      { v: 'eczane', l: 'Nöbetçi eczane' },
+      { v: 'taksi', l: 'Taksi durağı' }
+    ] }
   ];
 
   function shell(view) {
@@ -633,8 +636,17 @@
           }).join('') + '</nav>' +
           '<div class="nav-sep"></div>' +
           '<nav class="nav">' + NAV2.map(function (n) {
-            return '<button class="' + (view === n.v ? 'on' : '') + '" data-action="goto" data-view="' + n.v + '">' +
+            var isParent = !!(n.sub && n.sub.filter(function (s) { return s.v === view; }).length);
+            var cls = view === n.v ? 'on' : isParent ? 'parent-on' : '';
+            var out = '<button class="' + cls + '" data-action="goto" data-view="' + n.v + '">' +
               icon(n.ic, 19) + '<span>' + n.l + '</span></button>';
+            if (n.sub) {
+              out += '<div class="nav-sub">' + n.sub.map(function (s) {
+                return '<button class="' + (view === s.v ? 'on' : '') + '" data-action="goto" data-view="' + s.v + '">' +
+                  '<span class="dot"></span>' + s.l + '</button>';
+              }).join('') + '</div>';
+            }
+            return out;
           }).join('') + '</nav>' +
           '<button class="ucard" data-action="goto" data-view="profile">' +
             av(me().display) +
@@ -1302,6 +1314,17 @@
       '<p class="lead-p">Hesap açmak için mahalle sınırı içinde kayıtlı adres şartı var. ' +
         'Dükkânlar, hizmet işletmeleri ve taksi durakları aynı kurallara tabi.</p>' +
 
+      '<div class="modlinks">' +
+        '<button class="modlink" data-action="goto" data-view="eczane">' +
+          '<span class="ml-ic" style="color:#B03A2E;background:#FBE7E3">' + icon('pill', 17) + '</span>' +
+          '<span class="ml-b"><b>Nöbetçi eczane</b><small>' + esc(eczaneToday().name) + ' · ' +
+            esc(D.eczane.hours) + '</small></span>' + icon('arrow', 16) + '</button>' +
+        '<button class="modlink" data-action="goto" data-view="taksi">' +
+          '<span class="ml-ic" style="color:#8A5A2B;background:#F7EEE1">' + icon('car', 17) + '</span>' +
+          '<span class="ml-b"><b>Taksi durağı</b><small>' + esc(state.taksi[0].name) + ' · ' +
+            state.taksi[0].cars + ' araç</small></span>' + icon('arrow', 16) + '</button>' +
+      '</div>' +
+
       '<section class="card pad">' +
         '<h3>İşletme hesabı kuralları</h3>' +
         '<ul class="priv">' +
@@ -1345,7 +1368,7 @@
     return '<div class="hrow">' +
       '<span class="hdot"></span>' +
       '<span class="hrow-ic">' + x.emoji + '</span>' +
-      '<div><b>' + esc(x.name) + '</b><small>' + esc(x.kind) + ' · ' + esc(x.resp) + ' · ' + esc(x.hours) + '</small></div>' +
+      '<div><b>' + esc(x.name) + '</b><small>' + esc(x.kind) + ' · ' + esc(x.resp) + '</small></div>' +
       '<button class="btn btn-ghost btn-xs" data-action="pro-act" data-id="' + x.id + '">' + icon('msg', 13) + 'Mesaj</button>' +
       '</div>';
   }
