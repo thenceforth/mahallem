@@ -239,8 +239,8 @@ kapi/
 
 - Tüm kişi ve kurum verileri **kurgusal**.
 - E-posta doğrulaması **simülasyon**: kod ekranda yazıyor, gerçekte gönderilmiyor.
-- Mahalle doğrulaması **davet kodu**: kod üretimi demoda sayaçla sınırlı (ayda 2);
-  gerçek üründe kod tek kullanımlık, 7 gün geçerli ve üreten kişiye bağlı olmalı.
+- Mahalle doğrulaması **davet linki**: demoda link tek kullanımlık değil ve kimseye bağlı
+  değil; gerçek üründe imzalı, tek kullanımlık, 7 gün geçerli token olmalı.
 - Siyasi içerik kontrolü **anahtar kelime** düzeyinde; gerçek üründe moderasyon kuyruğu + itiraz.
 - Kurum doğrulaması demoda **etiket**; gerçek üründe kurumsal e-posta domain doğrulaması
   (`@kadikoy.bel.tr` vb.) + yazılı teyit gerekir. Sahte "İtfaiye" hesabı afet anında en büyük risk.
