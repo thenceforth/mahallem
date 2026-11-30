@@ -815,6 +815,27 @@ em { font-style: normal; }
   }
   .tabbar button { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 6px 2px; border-radius: 10px; font-size: 10.5px; font-weight: 600; color: var(--ink-3); }
   .tabbar button.on { color: var(--brand); }
+
+  /* mobil menü sayfası */
+  .sheetwrap { position: fixed; inset: 0; z-index: 60; display: flex; align-items: flex-end; }
+  .sheet-bd { position: absolute; inset: 0; background: rgba(20, 28, 23, .45); animation: bdin .18s ease-out; }
+  .sheet {
+    position: relative; width: 100%; max-height: 84vh; overflow-y: auto;
+    background: var(--bg); border-radius: 20px 20px 0 0;
+    padding: 14px 16px calc(22px + env(safe-area-inset-bottom));
+    box-shadow: 0 -12px 40px rgba(20, 28, 23, .18);
+    animation: sheetup .24s cubic-bezier(.2, .8, .3, 1);
+  }
+  .sheet-h { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
+  .sheet-h b { font-size: 16px; letter-spacing: -.01em; }
+  .sheet-x { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: #fff; border: 1px solid var(--line); color: var(--ink-2); }
+  .sheet-t { font-size: 10.6px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; color: var(--ink-3); margin: 16px 0 7px; }
+  .sheet-item { display: flex; align-items: center; gap: 11px; width: 100%; padding: 12px 13px; margin-bottom: 6px; text-align: left; background: #fff; border: 1px solid var(--line); border-radius: 12px; font-size: 14px; font-weight: 600; color: var(--ink); }
+  .sheet-item .ic { color: var(--ink-3); flex: none; }
+  .sheet-item.on { border-color: var(--brand); color: var(--brand); background: var(--brand-soft); }
+  .sheet-item.on .ic { color: var(--brand); }
+  @keyframes sheetup { from { transform: translateY(24px); opacity: .6; } to { transform: translateY(0); opacity: 1; } }
+  @keyframes bdin { from { opacity: 0; } to { opacity: 1; } }
   .page-h { margin-top: 16px; }
   .grid2 { grid-template-columns: 1fr; }
   .post-f .act em { display: none; }

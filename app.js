@@ -39,6 +39,8 @@
     bank: '<path d="M3.6 9.4 12 4.2l8.4 5.2"/><path d="M5.2 9.6v9.8M9.2 9.6v9.8M14.8 9.6v9.8M18.8 9.6v9.8"/><path d="M3.2 20.4h17.6"/>',
     car: '<path d="M3.8 16.4v-3.1l1.9-4.5a1.7 1.7 0 0 1 1.6-1h9.4a1.7 1.7 0 0 1 1.6 1l1.9 4.5v3.1z"/><path d="M5.6 16.4v2.3M18.4 16.4v2.3"/><circle cx="7.6" cy="13.4" r="1.05"/><circle cx="16.4" cy="13.4" r="1.05"/>',
     wa: '<path d="M20.3 11.9a8.3 8.3 0 0 1-12.2 7.4L3.8 20.3l1.1-4.2A8.3 8.3 0 1 1 20.3 11.9z"/><path d="M9.1 8.6c0 2.9 2.3 5.2 5.2 5.2.5 0 .9-.4.9-.9v-.7l-1.8-.8-.7.8c-1-.4-1.8-1.2-2.2-2.2l.8-.7-.8-1.8h-.7c-.4 0-.7.4-.7.9z"/>',
+    menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
+    x: '<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>',
     alert: '<path d="M12 4.2 21 19.4H3z"/><path d="M12 10.2v3.9"/><path d="M12 17h.01"/>',
     paw: '<circle cx="7.2" cy="9.4" r="1.7"/><circle cx="12" cy="7.4" r="1.7"/><circle cx="16.8" cy="9.4" r="1.7"/><path d="M12 12.2c-2.6 0-4.6 1.7-4.6 3.6 0 1.5 1.3 2.4 2.8 2.2 1.2-.2 2.4-.2 3.6 0 1.5.2 2.8-.7 2.8-2.2 0-1.9-2-3.6-4.6-3.6z"/>',
     child: '<circle cx="12" cy="6.2" r="2.6"/><path d="M12 8.8v5.4"/><path d="m8.4 12 3.6-1.2 3.6 1.2"/><path d="m9.4 20 2.6-5.8 2.6 5.8"/>',
@@ -301,6 +303,7 @@
       official: clone(D.official),
       offFilter: 'hepsi',
       hizFilter: 'hepsi',
+      menuOpen: false,
       ielFilter: 'hepsi',
       queue: clone(D.queue),
       afet: clone(D.afet),
@@ -646,6 +649,9 @@
   ];
 
   function shell(view) {
+    var inMenu = NAV2.some(function (n) {
+      return n.v === view || (n.sub && n.sub.filter(function (s) { return s.v === view; }).length);
+    });
     return '' +
       '<div class="mtop">' + brand() +
         '<button class="mav" data-action="goto" data-view="profile">' + av(me().display, 'sm') + '</button></div>' +
@@ -686,7 +692,39 @@
       '<nav class="tabbar">' + NAV.map(function (n) {
         return '<button class="' + (view === n.v ? 'on' : '') + '" data-action="goto" data-view="' + n.v + '">' +
           icon(n.ic, 20) + '<span>' + n.l + '</span></button>';
-      }).join('') + '</nav>';
+      }).join('') +
+        '<button class="' + (inMenu ? 'on' : '') + '" data-action="menu-open">' +
+          icon('menu', 20) + '<span>Menü</span></button>' +
+      '</nav>' +
+      (state.menuOpen ? sheet(view) : '');
+  }
+
+  function sheet(view) {
+    function sec(title, items) {
+      return '<p class="sheet-t">' + title + '</p>' + items.map(function (it) {
+        return '<button class="sheet-item' + (view === it.v ? ' on' : '') + '" data-action="goto" data-view="' + it.v + '">' +
+          icon(it.ic, 17) + '<span>' + it.l + '</span></button>';
+      }).join('');
+    }
+    return '<div class="sheetwrap">' +
+      '<div class="sheet-bd" data-action="menu-close"></div>' +
+      '<div class="sheet" role="dialog" aria-modal="true" aria-label="Menü">' +
+        '<div class="sheet-h"><b>Menü</b>' +
+          '<button class="sheet-x" data-action="menu-close" aria-label="Kapat">' + icon('x', 18) + '</button></div>' +
+        sec('Kurumlar & mahalle', [
+          { v: 'esnaf', ic: 'bank', l: 'Kurumlar' },
+          { v: 'hood', ic: 'map', l: 'Mahalle' }
+        ]) +
+        sec('İşletmeler', [
+          { v: 'isletmeler', ic: 'store', l: 'Tüm işletmeler' },
+          { v: 'acil', ic: 'alert', l: '7/24 Acil hizmetler' },
+          { v: 'eczane', ic: 'pill', l: 'Nöbetçi eczane' },
+          { v: 'taksi', ic: 'car', l: 'Taksi durağı' }
+        ]) +
+        sec('Hesap', [
+          { v: 'profile', ic: 'users', l: 'Profil' }
+        ]) +
+      '</div></div>';
   }
 
   function mainFor(view) {
@@ -1865,6 +1903,7 @@
   function go(view) {
     state.view = view;
     state.composer.open = false;
+    state.menuOpen = false;
     render();
     window.scrollTo({ top: 0, behavior: 'auto' });
   }
@@ -1975,6 +2014,8 @@
     },
 
     'goto': function (el) { go(el.dataset.view); },
+    'menu-open': function () { state.menuOpen = true; render(); },
+    'menu-close': function () { state.menuOpen = false; render(); },
     'scope': function (el) { state.scope = el.dataset.s; save(); render(); },
     'filter': function (el) { state.filter = el.dataset.f; save(); render(); },
 
@@ -2195,6 +2236,7 @@
     }
     if (q.get('view') && state.user) state.view = q.get('view');
     if (q.get('scope')) state.scope = q.get('scope');
+    if (q.get('menu')) state.menuOpen = true;
     if (q.has('join')) { state.step = 1; state.view = 'join'; loadMahalle(); }
     if (q.get('mq')) { state.join.q = q.get('mq'); state.step = 1; state.view = 'join'; loadMahalle(); }
     if (q.get('davet')) {

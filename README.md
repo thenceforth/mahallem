@@ -17,6 +17,8 @@ Build yok, npm yok, sunucu yok: `index.html`'e çift tıkla, açılır.
 
 Sol menüde **Kurumlar · Mahalle · İşletmeler** ayrımı var; **İşletmeler**'in altında
 **7/24 Acil hizmetler**, **Nöbetçi eczane** ve **Taksi durağı** alt menüsü durur.
+Mobilde sol menü yerine alt sekmede **Menü** butonu var: alt sayfa (bottom sheet) olarak
+aynı bağlantıları açar; `?menu=1` ile doğrudan açılabilir.
 
 - **7/24 Acil hizmetler** (`?view=acil`): çilingir, elektrikçi, tesisatçı — gece/tatil
   ulaşılabilen, acil çağrı alan işletmeler. Üstte "hayati acil durumda 112" uyarısı, altta
