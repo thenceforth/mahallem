@@ -537,6 +537,7 @@ em { font-style: normal; }
 
 /* akış üst şeritleri */
 .feedrow { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+.feedrow > button { min-width: 0; }
 .feedrow .offbanner { margin-bottom: 0; }
 .evbanner { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; padding: 10px 13px; background: #F3F8F5; border: 1px solid #D6E6DC; border-radius: 13px; transition: border-color .15s; }
 .evbanner:hover { border-color: #B9D3C4; }
@@ -858,6 +859,7 @@ em { font-style: normal; }
   @keyframes bdin { from { opacity: 0; } to { opacity: 1; } }
   .page-h { margin-top: 16px; }
   .grid2 { grid-template-columns: 1fr; }
+  .feedrow { grid-template-columns: 1fr; }
   .post-f .act em { display: none; }
 }
 
