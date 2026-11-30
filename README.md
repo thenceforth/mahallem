@@ -62,6 +62,44 @@ Akışın üstündeki şeritten açılır. **Yalnızca doğrulanmış kurumlar**
 
 Emniyet hesabı bu kanalın dışına çıkamaz: mahalle akışına gönderi atamaz, kimseye
 ulaşamaz. Duyurular bildirim olarak gönderilmez, yalnızca bu sayfada görünür.
+Acil duyurular listenin en üstüne sabitlenir ("Acil · sabit" etiketiyle).
+
+### Kurum ↔ mahalle: çoka-çok
+
+Bir mahalle tek belediyeye bağlıdır ama **polis ve itfaiye bölgeleri mahalle
+sınırıyla örtüşmez**. Model çoka-çok:
+
+- Kurum, duyurusunu **kapsadığı mahalle listesine** gönderir.
+- Bir mahalle **birden fazla kurum** görür. Demoda Caferağa'ya 5 kurum bakıyor:
+  belediye, ilçe emniyet, **Caferağa Karakolu** (ikinci polis birimi), itfaiye, AFAD.
+- Kurum kartında kapsam yazar: "Kadıköy geneli" ya da "Caferağa, Osmanağa, Rasimpaşa… · 5 mahalle".
+
+### Yetki matrisi
+
+| Hesap | Yayın | Kaldırma yetkisi |
+|---|---|---|
+| Belediye | Duyuru, etkinlik, reklam | Hizmet & altyapı kategorisindeki sakin gönderisi |
+| Emniyet | Yalnızca Resmî kanal | Güvenlik, tehdit, kişisel veri ifşası |
+| İtfaiye | Duyuru + acil (sabitleme) | Yok — yalnızca yayınlar |
+| İşletme | Profil, etkinlik, günde 1 promosyon | Yok |
+
+**Çıkar çatışması kuralı:** hiçbir kurum kendisini eleştiren gönderiyi kaldıramaz;
+talep bağımsız moderatöre (platform veya mahalle gönüllüsü) gider. Bu kural olmadan
+uygulama sansür aracı sayılır.
+
+### Kurum hesapları: makam, kişi değil
+
+Her kurum hesabı çok kullanıcılı ve **iki imza** kuralına bağlı: biri hazırlar, biri
+onaylar. Yayınlayan / hazırlayan / onaylayan bilgisi **iç kayıtta** tutulur, kamuya
+yalnızca "Makam hesabı · 2 imza" etiketi görünür. Personel değişince ya da hesap ele
+geçirilince risk azalır.
+
+### İşletme hesabı şartı
+
+İşletmenin **mahalle sınırı içinde kayıtlı adresi** olmalı (demoda adres ve
+"Mahalle içi kayıtlı adres" etiketi görünür — bu, kişi adresinden farklı olarak
+kamuya açık işletme bilgisidir). İzinli paylaşım türleri: çalışma saati, kapanış,
+nöbetçi eczane ve **günde bir promosyon**. Promosyon sayacı kartta görünür.
 
 ---
 

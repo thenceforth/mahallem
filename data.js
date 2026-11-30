@@ -1,7 +1,7 @@
 /* Kapı — mahalle ölçekli, doğrulanmış komşuluk ağı. Örnek veri; kurgusaldır. */
 window.KAPI_DATA = {
   hood: {
-    name: 'Caferağa', ilce: 'Kadıköy', il: 'İstanbul',
+    name: 'Caferağa', ilce: 'Kadıköy', il: 'İstanbul', pilot: true,
     households: 3400, verified: 1284, reached: 640, streets: 42
   },
 
@@ -34,7 +34,30 @@ window.KAPI_DATA = {
     'Şikâyet 24 saat içinde incelenir. Üç ihlalde mahalle erişimi kalıcı kapanır.'
   ],
 
+  kurumlar: [
+    { id: 'belediye', name: 'Kadıköy Belediyesi', type: 'Belediye', emoji: '🏛️',
+      covers: 'ilce', officers: 4, last: 'Dün 14:20', prepared: 'M.Y.', approved: 'S.K.',
+      can: 'Duyuru, etkinlik, reklam', remove: 'Hizmet & altyapı kategorisindeki sakin gönderisi' },
+    { id: 'emniyet1', name: 'Kadıköy İlçe Emniyet Müdürlüğü', type: 'Emniyet', emoji: '🚓',
+      covers: ['Caferağa', 'Osmanağa', 'Rasimpaşa', 'Bostancı', 'Caddebostan'],
+      officers: 3, last: '40 dk önce', prepared: 'A.C.', approved: 'M.K.',
+      can: 'Yalnızca Resmî kanal duyurusu', remove: 'Güvenlik, tehdit, kişisel veri ifşası' },
+    { id: 'emniyet2', name: 'Caferağa Karakolu', type: 'Emniyet', emoji: '🚓',
+      covers: ['Caferağa', 'Osmanağa'], officers: 2, last: '2 gün önce', prepared: 'H.T.', approved: 'B.Y.',
+      can: 'Yalnızca Resmî kanal duyurusu', remove: 'Güvenlik, tehdit, kişisel veri ifşası' },
+    { id: 'itfaiye', name: 'Kadıköy İtfaiyesi', type: 'İtfaiye', emoji: '🚒',
+      covers: 'ilce', officers: 3, last: '15 dk önce', prepared: 'R.G.', approved: 'E.D.',
+      can: 'Duyuru + acil durum (en üste sabitlenir)', remove: 'Yok — yalnızca yayınlar' },
+    { id: 'afad', name: 'İstanbul AFAD', type: 'AFAD', emoji: '🆘',
+      covers: 'il', officers: 5, last: '2 gün önce', prepared: 'S.A.', approved: 'N.T.',
+      can: 'Duyuru + tatbikat', remove: 'Yok' }
+  ],
+
   official: [
+    { id: 'o6', inst: 'Kadıköy İtfaiyesi', kind: 'İtfaiye', cat: 'afet', urgent: true, when: '15 dk önce',
+      title: 'Kontrollü yangın tatbikatı — Moda sahilinde duman görülebilir',
+      text: 'Bugün 15:00–15:30 arası Moda sahilinde kontrollü tatbikat yapılacak. Duman ve itfaiye ' +
+        'araçları normaldir; 112’yi aramayın. Tatbikat bitince bu duyuru kaldırılacak.' },
     { id: 'o1', inst: 'Kadıköy İlçe Emniyet Müdürlüğü', kind: 'Emniyet', cat: 'trafik', when: '40 dk önce',
       title: 'Moda Caddesi’nde geçici trafik kapanması',
       text: 'Yol bakım çalışması nedeniyle Moda Caddesi 14:00–17:00 arası tek yönlü kapalı. ' +
@@ -233,13 +256,21 @@ window.KAPI_DATA = {
 
   esnaf: [
     { id: 'e1', name: 'Bakkal Nuri', kind: 'Bakkal', emoji: '🥬', since: '1987', rating: 4.9, recs: 186,
-      plan: 'Ücretli hesap', ads: 2, note: 'Mahallenin en eski bakkalı. Kapıya teslim var, veresiye defteri hâlâ duruyor.' },
+      plan: 'Ücretli hesap', ads: 2, addr: 'Moda Cad. No:34', addressOk: true,
+      allowed: ['Çalışma saati', 'Kapanış', 'Promosyon'], promo: { used: 1, cap: 1 },
+      note: 'Mahallenin en eski bakkalı. Kapıya teslim var, veresiye defteri hâlâ duruyor.' },
     { id: 'e2', name: 'Sarıyer Fırını', kind: 'Fırın', emoji: '🥖', since: '2004', rating: 4.8, recs: 142,
-      plan: 'Ücretli hesap', ads: 1, note: 'Sabah 6’da açılıyor. Akşam 20:00’den sonra ekmek yarı fiyat.' },
+      plan: 'Ücretli hesap', ads: 1, addr: 'Moda Cad. No:56', addressOk: true,
+      allowed: ['Çalışma saati', 'Kapanış', 'Promosyon'], promo: { used: 0, cap: 1 },
+      note: 'Sabah 6’da açılıyor. Akşam 20:00’den sonra ekmek yarı fiyat.' },
     { id: 'e3', name: 'Kahveci Kemal', kind: 'Kahve', emoji: '☕', since: '2011', rating: 4.7, recs: 98,
-      plan: 'Ücretsiz hesap', ads: 0, note: 'Mahalle kahvesi. Emekli komşular sabah 9’da burada, çay 15 lira.' },
+      plan: 'Ücretsiz hesap', ads: 0, addr: 'Şair Nefi Sk. No:2', addressOk: true,
+      allowed: ['Çalışma saati', 'Kapanış'], promo: { used: 0, cap: 0 },
+      note: 'Mahalle kahvesi. Emekli komşular sabah 9’da burada, çay 15 lira.' },
     { id: 'e4', name: 'Moda Eczanesi', kind: 'Eczane', emoji: '💊', since: '1998', rating: 4.9, recs: 121,
-      plan: 'Ücretsiz hesap', ads: 0, note: 'Nöbetçi olduğu günleri mahalle panosuna yazıyor.' }
+      plan: 'Ücretsiz hesap', ads: 0, addr: 'Moda Cad. No:41', addressOk: true,
+      allowed: ['Nöbetçi eczane', 'Çalışma saati', 'Kapanış'], promo: { used: 0, cap: 0 },
+      note: 'Nöbetçi olduğu günleri mahalle panosuna yazıyor.' }
   ],
 
   usta: [

@@ -165,6 +165,7 @@
       state.mahLoading = false;
       state.mahReady = true;
       if (state.view === 'join') render();
+      else if (state.user) render();
     };
     s.onerror = function () { state.mahLoading = false; toast('Mahalle listesi yüklenemedi.'); };
     document.head.appendChild(s);
@@ -197,13 +198,69 @@
   }
 
   /* ------------------------------------------------------------------ */
+  /* mahalle: her mahalle açık, istatistikler isimden türetilir          */
+  /* ------------------------------------------------------------------ */
+  function hash(s) {
+    var h = 0;
+    for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 100003;
+    return h;
+  }
+
+  function buildHood(mahalle, ilce, il) {
+    if (mahalle === PILOT && ilce === 'Kadıköy') {
+      var p = clone(D.hood);
+      p.pilot = true;
+      return p;
+    }
+    var h = hash(mahalle + '|' + ilce);
+    var households = 600 + (h % 3400);
+    var verified = 1 + (h % 7);
+    return {
+      name: mahalle, ilce: ilce, il: il,
+      households: households, verified: verified, reached: verified,
+      streets: 6 + (h % 40), pilot: false
+    };
+  }
+
+  function seedPosts(h) {
+    if (h.pilot) return clone(D.posts);
+    return [
+      { id: 'n1', cat: 'duyuru', scope: 'mahalle', author: h.name + ' Muhtarlığı', account: 'Muhtar',
+        time: 'bugün', likes: 0, helps: 0, liked: false, helped: false,
+        text: h.name + ' Mahallesi sakinleri, mahalle ağımız yeni açıldı. İlk duyuru muhtarlıktan: ' +
+          'mahallemizde oturan herkesi bekliyoruz. Davet kodunu komşularınla paylaş, mahalleyi birlikte büyütelim.',
+        comments: [] },
+      { id: 'n2', cat: 'duyuru', scope: 'mahalle', author: h.ilce + ' Belediyesi', account: 'Belediye',
+        time: 'bugün', likes: 0, helps: 0, liked: false, helped: false,
+        text: h.name + ' için mahalle panosu açıldı. Su kesintisi, yol çalışması ve etkinlik duyurularını ' +
+          'buradan paylaşacağız. Resmî kanaldan da takip edebilirsin.',
+        comments: [] }
+    ];
+  }
+
+  function neighborsFor(h) {
+    if (h.pilot) return D.neighbors;
+    var out = [];
+    var M = window.KAPI_MAHALLE;
+    if (M && M[h.il] && M[h.il][h.ilce]) {
+      var arr = M[h.il][h.ilce];
+      for (var i = 0; i < arr.length && out.length < 3; i++) {
+        if (arr[i] === h.name) continue;
+        out.push({ name: arr[i], ilce: h.ilce, distance: 'aynı ilçe', verified: 40 + (hash(arr[i]) % 400) });
+      }
+    }
+    return out;
+  }
+
+  /* ------------------------------------------------------------------ */
   /* durum                                                               */
   /* ------------------------------------------------------------------ */
   function fresh() {
     return {
       view: 'welcome',
       step: 1,
-      join: { email: '', codeSent: false, emailVerified: false, verified: false, q: '', done: false },
+      join: { email: '', codeSent: false, emailVerified: false, verified: false, q: '', done: false,
+        sel: null },
       user: null,
       hood: clone(D.hood),
       posts: clone(D.posts),
@@ -419,38 +476,33 @@
       if (!IDX) return '<div class="mhint">Türkiye listesi yükleniyor…</div>';
       var res = searchMahalle(q, 8);
       if (!res.length) return '<div class="mhint">“' + esc(q) + '” bulunamadı. İlçe adıyla da deneyebilirsin.</div>';
-      return res.map(function (r) {
-        var open = r.m === PILOT && r.i === 'Kadıköy';
-        return '<button class="mres ' + (open ? 'ok' : '') + '" data-action="pick-mahalle" data-m="' + esc(r.m) +
-          '" data-i="' + esc(r.i) + '" data-il="' + esc(r.il) + '">' +
-          '<span class="mres-ic">' + icon('pin', 15) + '</span>' +
-          '<span class="mres-b"><b>' + esc(r.m) + '</b><small>' + esc(r.i) + ', ' + esc(r.il) + '</small></span>' +
-          (open ? '<span class="ok-tag">Açık</span>' : '<span class="soon-tag">Sırada</span>') +
-          '</button>';
-      }).join('');
+      return res.map(mresRow).join('');
     }
     var def = [
-      { m: PILOT, i: 'Kadıköy', il: 'İstanbul', open: true },
-      { m: 'Osmanağa', i: 'Kadıköy', il: 'İstanbul', open: false },
-      { m: 'Rasimpaşa', i: 'Kadıköy', il: 'İstanbul', open: false }
+      { m: PILOT, i: 'Kadıköy', il: 'İstanbul' },
+      { m: 'Osmanağa', i: 'Kadıköy', il: 'İstanbul' },
+      { m: 'Rasimpaşa', i: 'Kadıköy', il: 'İstanbul' }
     ];
-    return def.map(function (r) {
-      return '<button class="mres ' + (r.open ? 'ok' : '') + '" data-action="pick-mahalle" data-m="' + esc(r.m) +
-        '" data-i="' + esc(r.i) + '" data-il="' + esc(r.il) + '">' +
-        '<span class="mres-ic">' + icon('pin', 15) + '</span>' +
-        '<span class="mres-b"><b>' + esc(r.m) + '</b><small>' + esc(r.i) + ', ' + esc(r.il) + '</small></span>' +
-        (r.open ? '<span class="ok-tag">Açık</span>' : '<span class="soon-tag">Sırada</span>') +
-        '</button>';
-    }).join('');
+    return def.map(mresRow).join('');
+  }
+
+  function mresRow(r) {
+    var pilot = r.m === PILOT && r.i === 'Kadıköy';
+    return '<button class="mres ok" data-action="pick-mahalle" data-m="' + esc(r.m) +
+      '" data-i="' + esc(r.i) + '" data-il="' + esc(r.il) + '">' +
+      '<span class="mres-ic">' + icon('pin', 15) + '</span>' +
+      '<span class="mres-b"><b>' + esc(r.m) + '</b><small>' + esc(r.i) + ', ' + esc(r.il) + '</small></span>' +
+      (pilot ? '<span class="ok-tag">Dolu örnek</span>' : '') + icon('arrow', 15) +
+      '</button>';
   }
 
   function stepHood() {
     return '' +
       '<h2>Hangi mahallede oturuyorsun?</h2>' +
-      '<p class="sub">Türkiye’nin 81 ilinden 32.000 mahalle listesi içeride. Şimdilik yalnızca eşiği ' +
-        'geçmiş mahalleler açık — boş mahalle açmıyoruz.</p>' +
+      '<p class="sub">Türkiye’nin 81 ilinden 32.000 mahalle açık. Kendi mahalleni ara ve katıl — ' +
+        'mahallenin büyüklüğüne bakmıyoruz.</p>' +
       '<div class="searchbox">' + icon('search', 18) +
-        '<input class="inp" data-bind="mahalle" placeholder="Mahalle, ilçe veya il ara: Caferağa, Moda, Kadıköy…" value="' +
+        '<input class="inp" data-bind="mahalle" placeholder="Mahalle, ilçe veya il ara: Caferaga, Moda, Kadıköy…" value="' +
         esc(state.join.q) + '" autocomplete="off"></div>' +
       '<div class="mres-list" id="mres">' + mahalleResults() + '</div>' +
       '<div class="searchmeta">' +
@@ -463,9 +515,10 @@
 
   function stepEmail() {
     var j = state.join;
+    var s = j.sel || { m: PILOT, i: 'Kadıköy', il: 'İstanbul' };
     return '' +
       '<h2>E-posta ile kayıt</h2>' +
-      '<p class="sub"><b>Caferağa</b>, Kadıköy. Senden istediğimiz tek bilgi e-posta adresin. ' +
+      '<p class="sub"><b>' + esc(s.m) + '</b>, ' + esc(s.i) + '. Senden istediğimiz tek bilgi e-posta adresin. ' +
         'Telefon, adres, daire, konum sormuyoruz.</p>' +
       '<label class="flabel" for="email">E-posta</label>' +
       '<div class="code-row">' +
@@ -490,19 +543,20 @@
 
   function stepOnay() {
     var j = state.join;
+    var code = (j.sel && j.sel.m === PILOT) ? 'CAFERAGA-7X2' : 'DAVET-2026';
     return '' +
       '<h2>Davet kodu</h2>' +
       '<p class="sub">E-postan doğrulandı. Mahalleye girmek için doğrulanmış bir komşunun ya da muhtarın ' +
         'sana verdiği davet kodunu gir. Kod olmadan kimse mahalle akışını göremez.</p>' +
       '<label class="flabel" for="davet">Davet kodu</label>' +
       '<div class="code-row">' +
-        '<input class="inp" id="davet" data-bind="davet" placeholder="CAFERAGA-XXXX" spellcheck="false" ' +
+        '<input class="inp" id="davet" data-bind="davet" placeholder="DAVET-XXXX" spellcheck="false" ' +
           'value="' + esc(j.davet || '') + '" autocomplete="off">' +
         '<button class="btn btn-primary" data-action="verify-davet">Doğrula</button>' +
       '</div>' +
       '<p class="privacy-note">' + icon('lock', 13) +
-        ' Kodu veren komşunun adı sende görünmez; senin adın da hiçbir listede yayınlanmaz. ' +
-        'Mahalle sakinleri listelenmez.</p>' +
+        ' Demo kodu: <b>' + code + '</b>. Kodu veren komşunun adı sende görünmez; senin adın da hiçbir listede ' +
+        'yayınlanmaz. Mahalle sakinleri listelenmez.</p>' +
       (j.verified
         ? '<div class="join-actions"><span class="okline">' + icon('check', 15) + 'Davet kodu doğrulandı</span>' +
           '<button class="btn btn-primary" data-action="finish">Mahalleye katıl ' + icon('arrow', 17) + '</button></div>'
@@ -524,8 +578,10 @@
       '<div class="done">' +
         '<div class="done-ic">' + icon('check', 26) + '</div>' +
         '<h2>Hoş geldin, ' + esc(String(u.display).split(' ')[0]) + '.</h2>' +
-        '<p class="sub">Caferağa, Kadıköy. Kaydında iki bilgi var: e-posta ve mahalle. ' +
-          'Bundan sonra bu akışı sadece mahalledeki ' + num(state.hood.verified) + ' komşu görüyor.</p>' +
+        '<p class="sub">' + esc(state.hood.name) + ', ' + esc(state.hood.ilce) +
+          '. Kaydında iki bilgi var: e-posta ve mahalle. ' +
+          (state.hood.pilot ? 'Bundan sonra bu akışı sadece mahalledeki ' + num(state.hood.verified) + ' komşu görüyor.'
+            : 'Mahalle yeni açıldı; ilk komşulardan birisin. Davet kodunu paylaşarak büyüt.') + '</p>' +
         '<div class="done-stats">' +
           '<div><b>2</b><span>toplanan bilgi</span></div>' +
           '<div><b>0</b><span>telefon / adres</span></div>' +
@@ -574,7 +630,7 @@
           }).join('') + '</nav>' +
           '<button class="ucard" data-action="goto" data-view="profile">' +
             av(me().display) +
-            '<span><b>' + esc(me().display) + '</b><small>Caferağa · doğrulanmış</small></span>' +
+            '<span><b>' + esc(me().display) + '</b><small>' + esc(state.hood.name) + ' · doğrulanmış</small></span>' +
           '</button>' +
         '</aside>' +
         '<main class="main">' + mainFor(view) + '</main>' +
@@ -647,23 +703,25 @@
         '<button class="modlink" data-action="goto" data-view="kayip">' +
           '<span class="ml-ic" style="color:#B0553C;background:#FBEAE4">' + icon('paw', 17) + '</span>' +
           '<span class="ml-b"><b>Kayıp ilanları</b><small>' +
-            state.lost.filter(function (l) { return l.status === 'kayip'; }).length +
-            ' aktif · komşu mahallelere de düşer</small></span>' + icon('arrow', 16) + '</button>' +
+            (state.lost.length ? state.lost.filter(function (l) { return l.status === 'kayip'; }).length +
+              ' aktif · komşu mahallelere de düşer' : 'Henüz ilan yok') + '</small></span>' + icon('arrow', 16) + '</button>' +
         '<button class="modlink" data-action="goto" data-view="aile">' +
           '<span class="ml-ic" style="color:#3F6BA8;background:#E9EFF9">' + icon('child', 17) + '</span>' +
-          '<span class="ml-b"><b>Çocuk & aile</b><small>Bu hafta ' + state.events.length +
-            ' etkinlik · yaş grubuna göre</small></span>' + icon('arrow', 16) + '</button>' +
+          '<span class="ml-b"><b>Çocuk & aile</b><small>' + (state.events.length
+            ? 'Bu hafta ' + state.events.length + ' etkinlik · yaş grubuna göre'
+            : 'Henüz etkinlik yok') + '</small></span>' + icon('arrow', 16) + '</button>' +
       '</div>' +
       '<button class="offbanner" data-action="goto" data-view="resmi">' +
         '<span class="ob-ic">' + icon('shield', 16) + '</span>' +
-        '<span class="ob-b"><b>Resmî kanal</b><small>' + state.official.length +
-          ' duyuru · Emniyet, İtfaiye, AFAD · yorum kapalı</small></span>' +
+        '<span class="ob-b"><b>Resmî kanal</b><small>' + (state.official.length
+          ? state.official.length + ' duyuru · Emniyet, İtfaiye, AFAD · yorum kapalı'
+          : 'Bu mahallede henüz kurum duyurusu yok') + '</small></span>' +
         icon('arrow', 16) + '</button>' +
       '<div class="scope">' +
         '<button class="scope-b ' + (state.scope === 'mahalle' ? 'on' : '') + '" data-action="scope" data-s="mahalle">' +
-          '<b>Mahallem</b><small>Caferağa · ' + num(state.hood.verified) + '</small></button>' +
+          '<b>Mahallem</b><small>' + esc(state.hood.name) + ' · ' + num(state.hood.verified) + '</small></button>' +
         '<button class="scope-b ' + (state.scope === 'komsu' ? 'on' : '') + '" data-action="scope" data-s="komsu">' +
-          '<b>Komşu mahalleler</b><small>' + D.neighbors.length + ' mahalle · sadece yayınlar</small></button>' +
+          '<b>Komşu mahalleler</b><small>' + neighborsFor(state.hood).length + ' mahalle · sadece yayınlar</small></button>' +
       '</div>' +
       '<div class="filters">' + filters.map(function (f) {
         return '<button class="chip ' + (state.filter === f ? 'on' : '') + '" data-action="filter" data-f="' + f + '">' +
@@ -684,7 +742,7 @@
     return '' +
       '<div class="card composer">' +
         '<div class="comp-top">' + av(me().display) +
-          '<div><b>' + esc(me().display) + '</b><small>Sadece Caferağa sakinleri görecek</small></div></div>' +
+          '<div><b>' + esc(me().display) + '</b><small>Sadece ' + esc(state.hood.name) + ' sakinleri görecek</small></div></div>' +
         '<textarea data-bind="composer" rows="3" placeholder="Mahalleye bir şey söyle…">' +
           esc(state.composer.text) + '</textarea>' +
         '<div class="comp-rows"><div class="comp-label">Tür</div>' +
@@ -752,13 +810,16 @@
   /* ------------------------------------------------------------------ */
   function viewAfet() {
     var a = state.afet;
+    var planned = state.hood.pilot;
     return '' +
-      '<div class="page-h"><div><p class="crumb">Caferağa · Afet panosu</p><h1>Afet dayanışması</h1></div></div>' +
+      '<div class="page-h"><div><p class="crumb">' + esc(state.hood.name) + ' · Afet panosu</p><h1>Afet dayanışması</h1></div></div>' +
 
       '<section class="card status">' +
         '<div class="status-l">' +
           '<span class="status-dot ok"></span>' +
-          '<div><b>Mahalle durumu: Hazır</b><small>Son tatbikat ' + esc(a.lastDrill) + ' · 4 gönüllü · 3 alan</small></div>' +
+          '<div><b>Mahalle durumu: ' + (planned ? 'Hazır' : 'Plan kuruluyor') + '</b><small>' +
+            (planned ? 'Son tatbikat ' + esc(a.lastDrill) + ' · 4 gönüllü · 3 alan'
+              : 'Muhtarlık toplanma alanlarını girince burası dolacak') + '</small></div>' +
         '</div>' +
         '<div class="status-r">' +
           '<div class="checkin"><b>' + num(a.checkin) + '</b><span>komşu “güvendeyim” dedi</span></div>' +
@@ -767,31 +828,38 @@
         '</div>' +
       '</section>' +
 
-      '<div class="grid2">' +
-        '<section class="card pad">' +
-          '<h3>Toplanma alanları</h3>' +
-          '<ul class="areas">' + a.areas.map(function (x) {
-            return '<li><span class="area-ic ' + (x.open ? '' : 'off') + '">' + icon('pin', 14) + '</span>' +
-              '<div><b>' + esc(x.name) + '</b><small>' + esc(x.dist) + ' · ' + esc(x.cap) +
-              (x.open ? '' : ' · bakımda') + '</small></div></li>';
-          }).join('') + '</ul>' +
-        '</section>' +
-        '<section class="card pad">' +
-          '<h3>Acil ihtiyaç panosu</h3>' +
-          '<ul class="needs">' + a.needs.map(function (n) {
-            return '<li><div class="n-b"><b>' + esc(n.k) + '</b><small><span class="need-n">' + n.need +
-              ' ihtiyaç</span> · <em>' + n.give + ' verebilirim</em></small></div>' +
-              '<button class="btn btn-ghost btn-xs" data-action="need" data-k="' + esc(n.k) + '">+1</button></li>';
-          }).join('') + '</ul>' +
-        '</section>' +
-      '</div>' +
-
-      '<section class="card pad">' +
-        '<h3>Mahalle afet ekibi</h3>' +
-        '<div class="team">' + a.team.map(function (t) {
-          return '<div class="team-i">' + av(t.n, 'sm') + '<div><b>' + esc(t.n) + '</b><small>' + esc(t.r) + '</small></div></div>';
-        }).join('') + '</div>' +
-      '</section>' +
+      (planned
+        ? '<div class="grid2">' +
+            '<section class="card pad">' +
+              '<h3>Toplanma alanları</h3>' +
+              '<ul class="areas">' + a.areas.map(function (x) {
+                return '<li><span class="area-ic ' + (x.open ? '' : 'off') + '">' + icon('pin', 14) + '</span>' +
+                  '<div><b>' + esc(x.name) + '</b><small>' + esc(x.dist) + ' · ' + esc(x.cap) +
+                  (x.open ? '' : ' · bakımda') + '</small></div></li>';
+              }).join('') + '</ul>' +
+            '</section>' +
+            '<section class="card pad">' +
+              '<h3>Acil ihtiyaç panosu</h3>' +
+              '<ul class="needs">' + a.needs.map(function (n) {
+                return '<li><div class="n-b"><b>' + esc(n.k) + '</b><small><span class="need-n">' + n.need +
+                  ' ihtiyaç</span> · <em>' + n.give + ' verebilirim</em></small></div>' +
+                  '<button class="btn btn-ghost btn-xs" data-action="need" data-k="' + esc(n.k) + '">+1</button></li>';
+              }).join('') + '</ul>' +
+            '</section>' +
+          '</div>' +
+          '<section class="card pad">' +
+            '<h3>Mahalle afet ekibi</h3>' +
+            '<div class="team">' + a.team.map(function (t) {
+              return '<div class="team-i">' + av(t.n, 'sm') + '<div><b>' + esc(t.n) + '</b><small>' + esc(t.r) + '</small></div></div>';
+            }).join('') + '</div>' +
+          '</section>'
+        : '<section class="card pad">' +
+            '<h3>Afet planı henüz yok</h3>' +
+            '<p class="muted">Bu mahallede toplanma alanları ve afet ekibi henüz tanımlanmadı. ' +
+              'Muhtarlığa davet kodu göndererek planı başlatabilirsin. Güvendeyim bildirimi yine çalışır.</p>' +
+            '<button class="btn btn-ghost btn-sm" data-action="goto" data-view="esnaf">' +
+              icon('msg', 15) + 'Muhtarlığa ilet</button>' +
+          '</section>') +
 
       '<section class="card pad note-card">' +
         icon('alert', 16) +
@@ -807,11 +875,13 @@
     var active = state.lost.filter(function (l) { return l.status === 'kayip'; });
     var found = state.lost.filter(function (l) { return l.status === 'bulundu'; });
     return '' +
-      '<div class="page-h"><div><p class="crumb">Caferağa + 3 komşu mahalle</p><h1>Kayıp ilanları</h1></div>' +
+      '<div class="page-h"><div><p class="crumb">' + esc(state.hood.name) + ' + ' +
+        neighborsFor(state.hood).length + ' komşu mahalle</p><h1>Kayıp ilanları</h1></div>' +
         '<button class="btn btn-primary btn-sm" data-action="lost-new">' + icon('plus', 17) + 'İlan ver</button></div>' +
       '<p class="lead-p">İlanlar komşu mahallelere otomatik yayılır; kayıp evcil hayvan sınır tanımaz. ' +
         'Gören komşu tek dokunuşla haber verir.</p>' +
-      '<div class="losts">' + active.map(lostCard).join('') + '</div>' +
+      '<div class="losts">' + (active.length ? active.map(lostCard).join('')
+        : emptyState('Henüz kayıp ilanı yok', 'Mahallende kaybolan bir evcil hayvan varsa ilk ilanı sen ver.')) + '</div>' +
       (found.length ? '<h2 class="sec-h">Bulundu</h2><div class="losts">' + found.map(lostCard).join('') + '</div>' : '');
   }
 
@@ -822,7 +892,7 @@
         '<div class="lost-av">' + l.emoji + '</div>' +
         '<div class="lost-b">' +
           '<div class="lost-h"><b>' + esc(l.name) + '</b><span class="kind">' + esc(l.kind) + '</span>' +
-            (l.hood !== 'Caferağa' ? '<span class="komsu">' + esc(l.hood) + '</span>' : '') +
+            (l.hood !== state.hood.name ? '<span class="komsu">' + esc(l.hood) + '</span>' : '') +
             (isFound ? '<span class="foundtag">Bulundu</span>' : '') + '</div>' +
           '<p>' + esc(l.desc) + '</p>' +
           '<small class="lost-meta">' + icon('pin', 12) + esc(l.place) + ' · ' + esc(l.when) + '</small>' +
@@ -842,11 +912,12 @@
   /* ------------------------------------------------------------------ */
   function viewAile() {
     return '' +
-      '<div class="page-h"><div><p class="crumb">Caferağa · ' + state.events.length + ' etkinlik</p>' +
+      '<div class="page-h"><div><p class="crumb">' + esc(state.hood.name) + ' · ' + state.events.length + ' etkinlik</p>' +
         '<h1>Çocuk & aile</h1></div></div>' +
       '<p class="lead-p">Yaş grubuna göre etkinlik. Kontenjan ve yer açık yazılır; veli gözetimi zorunlu, ' +
         'etkinlikte fotoğraf çekilmez.</p>' +
-      '<div class="events">' + state.events.map(eventCard).join('') + '</div>' +
+      '<div class="events">' + (state.events.length ? state.events.map(eventCard).join('')
+        : emptyState('Bu hafta etkinlik yok', 'Oyun grubu veya park buluşması düzenleyen ilk komşu sen ol.')) + '</div>' +
       '<p class="scope-note">' + icon('store', 13) +
         ' Belediye ve işletme hesapları etkinlik oluşturabilir; her etkinlikte kim düzenlediği açıkça yazar.</p>';
   }
@@ -882,21 +953,25 @@
     var cats = ['hepsi'].concat(Object.keys(OFF_CATS));
     var list = state.official.filter(function (o) {
       return state.offFilter === 'hepsi' || o.cat === state.offFilter;
-    });
+    }).slice().sort(function (a, b) { return (b.urgent ? 1 : 0) - (a.urgent ? 1 : 0); });
+    var kurumlar = kurumlarFor(state.hood);
     return '' +
       '<div class="page-h">' +
-        '<div><p class="crumb">Caferağa · yalnızca doğrulanmış kurumlar</p><h1>Resmî kanal</h1></div>' +
+        '<div><p class="crumb">' + esc(state.hood.name) + ' · yalnızca doğrulanmış kurumlar</p><h1>Resmî kanal</h1></div>' +
         '<span class="count">' + state.official.length + ' duyuru</span>' +
       '</div>' +
       '<section class="card chan">' +
         '<div class="chan-h">' + icon('shield', 18) + '<b>Tek yönlü kanal</b></div>' +
         '<p>Burada yalnızca doğrulanmış kurumlar duyuru yayınlar: <b>yorum, beğeni ve mesaj yok</b>. ' +
-          'Kategoriler sabit — yol/trafik, kayıp kişi, dolandırıcılık, afet. <b>Şüpheli kişi tarifi yasak.</b></p>' +
+          'Kategoriler sabit — yol/trafik, kayıp kişi, dolandırıcılık, afet. <b>Şüpheli kişi tarifi yasak.</b> ' +
+          'Acil duyurular en üste sabitlenir.</p>' +
         '<div class="chiprow">' +
           '<span class="softpill">' + icon('check', 12) + 'Kurumsal e-posta doğrulandı</span>' +
-          '<span class="softpill">Yayın geçmişi açık</span>' +
+          '<span class="softpill">' + icon('key', 12) + 'Makam hesabı · 2 imza</span>' +
+          '<span class="softpill">' + icon('layers', 12) + 'Bu mahalleye ' + kurumlar.length + ' kurum bakıyor</span>' +
           '<span class="softpill">112’nin yerine geçmez</span>' +
         '</div>' +
+        '<p class="cov">Kapsam: ' + kurumlar.map(function (k) { return esc(k.name); }).join(' · ') + '</p>' +
       '</section>' +
       '<div class="filters">' + cats.map(function (c) {
         var lbl = c === 'hepsi' ? 'Hepsi' : OFF_CATS[c].label;
@@ -914,17 +989,19 @@
     var k = OFF_KIND[o.kind] || OFF_KIND['Zabıta'];
     var c = OFF_CATS[o.cat] || OFF_CATS.afet;
     return '' +
-      '<article class="card off">' +
+      '<article class="card off ' + (o.urgent ? 'urgent' : '') + '">' +
         '<div class="off-h">' +
           '<span class="off-kind" style="color:' + k.c + ';background:' + k.s + '">' +
             esc(String(o.kind).toLocaleUpperCase('tr')) + '</span>' +
           '<div class="off-b"><b>' + esc(o.inst) + '</b><small>' + esc(o.when) + '</small></div>' +
+          (o.urgent ? '<span class="pin">' + icon('bell', 11) + 'Acil · sabit</span>' : '') +
           tag(c.label, c.c, c.s) +
         '</div>' +
         '<h3>' + esc(o.title) + '</h3>' +
         '<p>' + esc(o.text) + '</p>' +
         '<div class="off-f">' +
           '<span class="off-ver">' + icon('check', 12) + 'Kurumsal e-posta doğrulandı</span>' +
+          '<span class="off-sig">' + icon('key', 12) + 'Makam hesabı · 2 imza</span>' +
           '<span class="off-112">' + icon('alert', 12) + 'Acil durumda 112</span>' +
         '</div>' +
       '</article>';
@@ -940,7 +1017,7 @@
     });
     return '' +
       '<div class="page-h">' +
-        '<div><p class="crumb">Caferağa · ' + state.ikinciEl.length + ' ilan</p><h1>İkinci el</h1></div>' +
+        '<div><p class="crumb">' + esc(state.hood.name) + ' · ' + state.ikinciEl.length + ' ilan</p><h1>İkinci el</h1></div>' +
         '<button class="btn btn-primary btn-sm" data-action="iel-new">' + icon('plus', 17) + 'İlan ver</button>' +
       '</div>' +
       '<p class="lead-p">Mahalle içinde sat, takas et veya bedava ver. Kargo yok, elden teslim; ' +
@@ -983,12 +1060,13 @@
   /* ------------------------------------------------------------------ */
   function viewOdunc() {
     return '' +
-      '<div class="page-h"><div><p class="crumb">Caferağa · ' + state.odunc.length + ' eşya</p>' +
+      '<div class="page-h"><div><p class="crumb">' + esc(state.hood.name) + ' · ' + state.odunc.length + ' eşya</p>' +
         '<h1>Komşudan ödünç</h1></div>' +
         '<button class="btn btn-primary btn-sm" data-action="odunc-new">' + icon('plus', 17) + 'Eşya ver</button></div>' +
       '<p class="lead-p">Satın alma değil, ödünç alma. İade puanı komşunun geçmişini gösterir; ' +
         'eşya mahalle içinde elden teslim edilir.</p>' +
-      '<div class="items">' + state.odunc.map(oduncCard).join('') + '</div>';
+      '<div class="items">' + (state.odunc.length ? state.odunc.map(oduncCard).join('')
+        : emptyState('Henüz ödünç eşya yok', 'Matkap, çadır, merdiven… verebileceğin bir şey varsa ekle.')) + '</div>';
   }
 
   function oduncCard(o) {
@@ -1019,63 +1097,35 @@
   /* esnaf / kurumlar                                                    */
   /* ------------------------------------------------------------------ */
   function viewEsnaf() {
+    var h = state.hood;
+    var list = kurumlarFor(h);
     return '' +
-      '<div class="page-h"><div><p class="crumb">Caferağa · sadece kurumsal hesaplar</p><h1>Kurumlar</h1></div></div>' +
-      '<p class="lead-p">Burada yalnızca kurumsal hesaplar listelenir: belediye, muhtarlık, dernek ve işletmeler. ' +
-        'Mahalle sakinleri listelenmez, aranamaz, toplu görünmez.</p>' +
+      '<div class="page-h"><div><p class="crumb">' + esc(h.name) + ' · sadece kurumsal hesaplar</p><h1>Kurumlar</h1></div></div>' +
+      '<p class="lead-p">Yalnızca kurumsal hesaplar listelenir. Bir mahalleye birden fazla kurum bakabilir: ' +
+        'karakol ve itfaiye bölgeleri mahalle sınırıyla birebir örtüşmez.</p>' +
 
       '<div class="plans">' +
         planCard('Sakin', 'Ücretsiz', 'Doğrulanmış mahalle sakini. Gönderi, yorum, ödünç, etkinliğe katılım.', false) +
-        planCard('İşletme', 'Aylık 349 ₺', 'Ücretli profil, reklam yayını, etkinlik oluşturma, gelen talep kutusu.', true) +
-        planCard('Belediye', 'Kurumsal', 'Duyuru, reklam, etkinlik planlama ve mahalle bazlı raporlama.', false) +
+        planCard('İşletme', 'Aylık 349 ₺', 'Mahalle içi kayıtlı adres şartı. Günde 1 promosyon, etkinlik, profil.', true) +
+        planCard('Kurum', 'Ücretsiz', 'Belediye, emniyet, itfaiye, AFAD: makam hesabı, iki imza kuralı.', false) +
       '</div>' +
 
-      '<h2 class="sec-h">Belediye</h2>' +
-      '<div class="pros"><article class="card pro">' +
-        '<div class="pro-av">🏛️</div>' +
-        '<div class="pro-b"><div class="pro-h"><b>Kadıköy Belediyesi</b>' + tag('Doğrulanmış kurum', '#3F6BA8', '#E9EFF9') + '</div>' +
-        '<div class="pro-job">Belediye hesabı · Caferağa sorumlusu: Fen İşleri</div>' +
-        '<p>Duyuru, reklam ve etkinlik yayınlayabilir. Bu ay 6 duyuru, 2 etkinlik, 1 reklam yayınladı.</p>' +
-        '<div class="pro-f"><span class="softpill">Kurumsal hesap</span>' +
-        '<button class="btn btn-ghost btn-sm" data-action="pro-act" data-id="belediye">' + icon('msg', 15) + 'İletişim</button>' +
-        '</div></div></article></div>' +
-
-      '<h2 class="sec-h">Belediye alt birimleri</h2>' +
-      '<div class="pros">' +
-        unitCard('🚒', 'Kadıköy İtfaiyesi', 'İtfaiye',
-          'Baca kontrolü, yangın tatbikatı ve acil durum duyurusu. Afet panosuna da yazabilir.') +
-        unitCard('🛡️', 'Kadıköy Zabıta', 'Zabıta',
-          'Pazar yeri, gürültü ve işgal bildirimleri. Yaptırım değil, bilgilendirme yapar.') +
-        unitCard('🆘', 'İstanbul AFAD', 'AFAD',
-          'Tatbikat, toplanma alanı ve deprem hazırlığı duyuruları.') +
-      '</div>' +
-
-      '<h2 class="sec-h">Emniyet</h2>' +
-      '<div class="pros"><article class="card pro">' +
-        '<div class="pro-av">🚓</div>' +
-        '<div class="pro-b"><div class="pro-h"><b>Kadıköy İlçe Emniyet Müdürlüğü</b>' +
-          tag('Sadece Resmî kanal', '#3F6BA8', '#E9EFF9') + '</div>' +
-        '<div class="pro-job">Emniyet hesabı · etkileşim kapalı</div>' +
-        '<p>Yalnızca Resmî kanalda duyuru yayınlayabilir: yol/trafik, kayıp kişi, dolandırıcılık. ' +
-          'Yorum alamaz, beğeni alamaz, komşuya mesaj gönderemez, kişi listesi göremez.</p>' +
-        '<div class="pro-f"><span class="softpill">' + icon('lock', 11) + 'Yetki kısıtlı</span>' +
-        '<button class="btn btn-ghost btn-sm" data-action="goto" data-view="resmi">' +
-          icon('shield', 15) + 'Resmî kanalı aç</button>' +
-        '</div></div></article></div>' +
+      '<h2 class="sec-h">Bu mahalleyi kapsayan ' + list.length + ' kurum</h2>' +
+      '<div class="pros">' + list.map(kurumCard).join('') + '</div>' +
 
       '<h2 class="sec-h">Muhtarlık ve dernek</h2>' +
       '<div class="pros">' +
         '<article class="card pro">' +
           '<div class="pro-av">🗝️</div>' +
-          '<div class="pro-b"><div class="pro-h"><b>Caferağa Muhtarlığı</b>' + tag('Doğrulanmış kurum', '#16694C', '#E7F1EA') + '</div>' +
-          '<div class="pro-job">Muhtar hesabı · Hüseyin Akgün</div>' +
+          '<div class="pro-b"><div class="pro-h"><b>' + esc(h.name) + ' Muhtarlığı</b>' + tag('Doğrulanmış kurum', '#16694C', '#E7F1EA') + '</div>' +
+          '<div class="pro-job">Muhtar hesabı' + (h.pilot ? ' · Hüseyin Akgün' : ' · henüz doğrulanmadı') + '</div>' +
           '<p>Mahalle duyurusu yayınlar, afet panosunu yönetir, davet kodu üretir, belediye taleplerini iletir.</p>' +
           '<div class="pro-f"><span class="softpill">Kurumsal hesap</span>' +
           '<button class="btn btn-ghost btn-sm" data-action="pro-act" data-id="muhtar">' + icon('msg', 15) + 'İletişim</button>' +
           '</div></div></article>' +
         '<article class="card pro">' +
           '<div class="pro-av">🤝</div>' +
-          '<div class="pro-b"><div class="pro-h"><b>Caferağa Mahalle Derneği</b>' + tag('Doğrulanmış kurum', '#6B5B95', '#F0ECF8') + '</div>' +
+          '<div class="pro-b"><div class="pro-h"><b>' + esc(h.name) + ' Mahalle Derneği</b>' + tag('Doğrulanmış kurum', '#6B5B95', '#F0ECF8') + '</div>' +
           '<div class="pro-job">Dernek hesabı · 124 üye</div>' +
           '<p>Mahalle temizliği, dayanışma sandığı ve etkinlikleri düzenler. Bağış ve gönüllülük duyuruları buradan.</p>' +
           '<div class="pro-f"><span class="softpill">Kurumsal hesap</span>' +
@@ -1084,10 +1134,77 @@
       '</div>' +
 
       '<h2 class="sec-h">İşletmeler</h2>' +
+      '<p class="lead-p">Hesap açmak için işletmenin mahalle sınırı içinde kayıtlı adresi olmalı. ' +
+        'Paylaşım türleri sınırlı: çalışma saati, kapanış, nöbetçi eczane ve günde bir promosyon.</p>' +
       '<div class="pros">' + D.esnaf.map(shopCard).join('') + '</div>' +
 
       '<h2 class="sec-h">Ustalar</h2>' +
-      '<div class="pros">' + D.usta.map(proCard).join('') + '</div>';
+      '<div class="pros">' + D.usta.map(proCard).join('') + '</div>' +
+
+      matrixCard();
+  }
+
+  var KTYPE = {
+    'Belediye': ['#3F6BA8', '#E9EFF9'],
+    'Emniyet': ['#2F5E8C', '#E4ECF8'],
+    'İtfaiye': ['#B03A2E', '#FBEAE7'],
+    'AFAD': ['#A9701A', '#FBF1DE'],
+    'Zabıta': ['#16694C', '#E7F1EA']
+  };
+
+  function coversHood(k, h) {
+    if (k.covers === 'il' || k.covers === 'ilce') return true;
+    return k.covers.indexOf(h.name) > -1;
+  }
+
+  function kurumlarFor(h) {
+    return D.kurumlar.filter(function (k) { return coversHood(k, h); });
+  }
+
+  function coverLabel(k, h) {
+    if (k.covers === 'il') return esc(h.il) + ' geneli';
+    if (k.covers === 'ilce') return esc(h.ilce) + ' geneli · tüm mahalleler';
+    var extra = k.covers.length > 3 ? '…' : '';
+    return esc(k.covers.slice(0, 3).join(', ')) + extra + ' · ' + k.covers.length + ' mahalle';
+  }
+
+  function kurumCard(k) {
+    var c = KTYPE[k.type] || KTYPE['Zabıta'];
+    return '<article class="card pro">' +
+      '<div class="pro-av">' + k.emoji + '</div>' +
+      '<div class="pro-b">' +
+        '<div class="pro-h"><b>' + esc(k.name) + '</b>' + tag(k.type, c[0], c[1]) + '</div>' +
+        '<div class="pro-job">' + coverLabel(k, state.hood) + ' · makam hesabı · ' + k.officers +
+          ' yetkili · 2 imza kuralı</div>' +
+        '<div class="krow">' +
+          '<span class="kchip">Yayın: ' + esc(k.can) + '</span>' +
+          '<span class="kchip ' + (k.remove === 'Yok' || k.remove === 'Yok — yalnızca yayınlar' ? 'off' : '') + '">' +
+            'Kaldırma: ' + esc(k.remove) + '</span>' +
+        '</div>' +
+        '<p class="klog">Son yayın ' + esc(k.last) + ' · hazırlayan ' + esc(k.prepared) +
+          ' · onaylayan ' + esc(k.approved) + ' <span class="klog-n">(iç kayıt, isim yayınlanmaz)</span></p>' +
+      '</div></article>';
+  }
+
+  function matrixCard() {
+    var rows = [
+      ['Belediye', 'Duyuru, etkinlik, reklam', 'Hizmet &amp; altyapı kategorisindeki sakin gönderisi'],
+      ['Emniyet', 'Yalnızca Resmî kanal', 'Güvenlik, tehdit, kişisel veri ifşası'],
+      ['İtfaiye', 'Duyuru + acil (en üste sabitlenir)', 'Yok — yalnızca yayınlar'],
+      ['İşletme', 'Profil, etkinlik, günde 1 promosyon', 'Yok']
+    ];
+    return '<section class="card pad mt">' +
+      '<h3>Kim neyi kaldırabilir?</h3>' +
+      '<table class="matrix"><thead><tr><th>Hesap</th><th>Yayın</th><th>Kaldırma yetkisi</th></tr></thead><tbody>' +
+      rows.map(function (r) {
+        return '<tr><td><b>' + r[0] + '</b></td><td>' + r[1] + '</td><td>' + r[2] + '</td></tr>';
+      }).join('') +
+      '</tbody></table>' +
+      '<div class="conflict">' + icon('ban', 16) +
+        '<p><b>Çıkar çatışması kuralı:</b> Hiçbir kurum kendisini eleştiren gönderiyi kaldıramaz. ' +
+        'Böyle bir talep bağımsız moderatöre (platform veya mahalle gönüllüsü) gider. ' +
+        'Bu kural olmadan uygulama sansür aracı olarak görülür.</p></div>' +
+      '</section>';
   }
 
   function planCard(name, price, text, hot) {
@@ -1099,13 +1216,14 @@
     return '<article class="card pro">' +
       '<div class="pro-av">' + emoji + '</div>' +
       '<div class="pro-b"><div class="pro-h"><b>' + esc(name) + '</b>' + tag('Alt hesap', '#16694C', '#E7F1EA') + '</div>' +
-      '<div class="pro-job">' + esc(kind) + ' · Kadıköy Belediyesi alt birimi</div>' +
+      '<div class="pro-job">' + esc(kind) + ' · ' + esc(state.hood.ilce) + ' Belediyesi alt birimi</div>' +
       '<p>' + esc(text) + '</p>' +
       '<div class="pro-f"><span class="softpill">Duyuru yetkisi · yorum yok</span></div></div></article>';
   }
 
   function shopCard(s) {
     var paid = s.plan === 'Ücretli hesap';
+    var left = (s.promo ? s.promo.cap - s.promo.used : 0);
     return '' +
       '<article class="card pro">' +
         '<div class="pro-av">' + s.emoji + '</div>' +
@@ -1113,7 +1231,14 @@
           '<div class="pro-h"><b>' + esc(s.name) + '</b>' +
             '<span class="stars">' + icon('star', 12) + s.rating + '</span>' +
             (paid ? '<span class="paidtag">Ücretli hesap</span>' : '<span class="softtag">Ücretsiz hesap</span>') + '</div>' +
-          '<div class="pro-job">' + esc(s.kind) + ' · ' + s.since + '’den beri · ' + s.ads + ' reklam</div>' +
+          '<div class="pro-job">' + esc(s.kind) + ' · ' + esc(s.addr) + ' · ' + s.since + '’den beri</div>' +
+          '<div class="krow">' +
+            '<span class="kchip ok">' + icon('check', 11) + 'Mahalle içi kayıtlı adres</span>' +
+            '<span class="kchip">İzinli: ' + s.allowed.map(esc).join(' · ') + '</span>' +
+            (s.promo && s.promo.cap
+              ? '<span class="kchip ' + (left ? '' : 'off') + '">Promosyon ' + s.promo.used + '/' + s.promo.cap + '</span>'
+              : '') +
+          '</div>' +
           '<p>' + esc(s.note) + '</p>' +
           '<div class="pro-f"><span class="softpill">' + s.recs + ' komşu önerdi</span>' +
             '<button class="btn btn-ghost btn-sm" data-action="pro-act" data-id="' + s.id + '">' + icon('msg', 15) + 'Mesaj</button>' +
@@ -1140,11 +1265,18 @@
   /* ------------------------------------------------------------------ */
   /* mahalle                                                             */
   /* ------------------------------------------------------------------ */
+  function methodStats(h) {
+    if (h.pilot) return D.methods;
+    var a = Math.round(h.verified * 0.65);
+    return { 'Davet kodu': a, 'Muhtar daveti': Math.max(0, h.verified - a) };
+  }
+
   function viewHood() {
     var h = state.hood;
     var pct = Math.round((h.reached / h.households) * 100);
-    var methods = Object.keys(D.methods);
-    var sum = methods.reduce(function (a, k) { return a + D.methods[k]; }, 0) || 1;
+    var ms = methodStats(h);
+    var methods = Object.keys(ms);
+    var sum = methods.reduce(function (a, k) { return a + ms[k]; }, 0) || 1;
     var m = D.moderation;
     return '' +
       '<div class="page-h"><div><p class="crumb">' + esc(h.ilce) + ' · ' + esc(h.il) + '</p><h1>Mahalle</h1></div></div>' +
@@ -1160,23 +1292,26 @@
           '<h3>Yoğunluk</h3>' +
           '<div class="bar big"><i style="width:' + pct + '%"></i></div>' +
           '<p class="muted">' + num(h.households) + ' hanenin ' + num(h.reached) + '’inde en az bir kişi var (%' + pct +
-            '). Mahalle eşiği 250 komşu: altında kalan mahalleyi açmıyoruz.</p>' +
+            '). ' + (h.pilot ? 'Mahalle açık; yoğunluk arttıkça daha çok iş görür.'
+              : 'Mahalle yeni açıldı. Davet kodunu paylaşarak komşularını ekle.') + '</p>' +
           '<button class="btn btn-ghost btn-sm" data-action="invite">' + icon('share', 15) + 'Davet linkini kopyala</button>' +
         '</section>' +
         '<section class="card pad">' +
           '<h3>Onay yolları</h3>' +
           '<ul class="mbars">' + methods.map(function (k) {
             return '<li><span>' + esc(k) + '</span><div class="mini-bar"><i style="width:' +
-              Math.round((D.methods[k] / sum) * 100) + '%"></i></div><b>' + num(D.methods[k]) + '</b></li>';
+              Math.round((ms[k] / sum) * 100) + '%"></i></div><b>' + num(ms[k]) + '</b></li>';
           }).join('') + '</ul>' +
-          '<p class="muted">Şu an <b>' + state.queue.pending + '</b> kişi davet kodu bekliyor. ' +
-            'Kod olmadan kimse akışı göremez; bekleyenlerin listesi tutulmaz.</p>' +
+          '<p class="muted">' + (state.queue.pending
+            ? 'Şu an <b>' + state.queue.pending + '</b> kişi davet kodu bekliyor. Kod olmadan kimse akışı göremez; ' +
+              'bekleyenlerin listesi tutulmaz.'
+            : 'Davet kodu bekleyen yok. Kod olmadan kimse akışı göremez; bekleyenlerin listesi tutulmaz.') + '</p>' +
         '</section>' +
       '</div>' +
 
       '<section class="card pad">' +
         '<h3>Komşu mahalleler</h3>' +
-        '<ul class="nb">' + D.neighbors.map(function (n) {
+        '<ul class="nb">' + neighborsFor(h).map(function (n) {
           return '<li><b>' + esc(n.name) + '</b><small>' + esc(n.ilce) + ' · ' + esc(n.distance) + '</small>' +
             '<span>' + num(n.verified) + ' komşu</span></li>';
         }).join('') + '</ul>' +
@@ -1211,13 +1346,16 @@
 
       '<section class="card pad">' +
         '<h3>Muhtar</h3>' +
-        '<div class="muhtar">' + av('Hüseyin Akgün', 'lg') +
-          '<div><b>Hüseyin Akgün</b><small>Caferağa Muhtarı</small>' +
+        '<div class="muhtar">' + av(state.hood.pilot ? 'Hüseyin Akgün' : state.hood.name + ' Muhtarlığı', 'lg') +
+          '<div><b>' + (h.pilot ? 'Hüseyin Akgün' : esc(h.name) + ' Muhtarlığı') + '</b>' +
+          '<small>' + (h.pilot ? esc(h.name) + ' Muhtarı' : 'Muhtar hesabı henüz doğrulanmadı') + '</small>' +
           '<p>Doğrulanmış muhtar hesabı: mahalle duyurusu yayınlar, afet panosunu yönetir, ' +
-          'yeni sakinleri davet eder, belediye taleplerini iletir.</p></div>' +
+          'davet kodu üretir, belediye taleplerini iletir.</p></div>' +
         '</div>' +
-        '<div class="chiprow"><span class="softpill">' + icon('check', 12) + 'Muhtar doğrulandı</span>' +
-          '<span class="softpill">Kadıköy Belediyesi ile hat açık</span></div>' +
+        '<div class="chiprow">' + (h.pilot
+          ? '<span class="softpill">' + icon('check', 12) + 'Muhtar doğrulandı</span>' +
+            '<span class="softpill">' + esc(h.ilce) + ' Belediyesi ile hat açık</span>'
+          : '<span class="softpill">' + icon('clock', 12) + 'Muhtarlık daveti bekleniyor</span>') + '</div>' +
       '</section>' +
 
       '<section class="card pad">' +
@@ -1226,9 +1364,9 @@
           '<div><b>81</b><span>il</span><small>tamamı</small></div>' +
           '<div><b>1.010</b><span>ilçe</span><small>tamamı</small></div>' +
           '<div><b>32.000</b><span>mahalle</span><small>arama hazır</small></div>' +
-          '<div><b>41</b><span>komşu mahalle</span><small>Kadıköy</small></div>' +
+          '<div><b>' + neighborsFor(h).length + '</b><span>komşu mahalle</span><small>' + esc(h.ilce) + '</small></div>' +
         '</div>' +
-        '<p class="muted">Liste uygulamanın içinde; katılırken mahalleni arayarak bulursun. Açılma sırası yoğunluğa göre.</p>' +
+        '<p class="muted">Liste uygulamanın içinde; katılırken mahalleni arayarak bulursun. Her mahalle açık.</p>' +
       '</section>' +
 
       '<section class="card pad">' +
@@ -1258,7 +1396,7 @@
       '<section class="card me">' +
         '<div class="me-l">' + av(u.display, 'lg') +
           '<div><h2>' + esc(u.display) + '</h2>' +
-          '<p>' + esc(maskEmail(u.email)) + ' · Caferağa, Kadıköy · sakin hesabı</p></div></div>' +
+          '<p>' + esc(maskEmail(u.email)) + ' · ' + esc(state.hood.name) + ', ' + esc(state.hood.ilce) + ' · sakin hesabı</p></div></div>' +
         '<span class="pill ok">' + icon('shield', 13) + 'Onaylı</span>' +
       '</section>' +
 
@@ -1266,7 +1404,7 @@
         '<h3>Toplanan veriler</h3>' +
         '<ul class="datums">' +
           '<li><span>E-posta</span><b>' + esc(maskEmail(u.email)) + '</b></li>' +
-          '<li><span>Mahalle</span><b>Caferağa, Kadıköy</b></li>' +
+          '<li><span>Mahalle</span><b>' + esc(state.hood.name) + ', ' + esc(state.hood.ilce) + '</b></li>' +
         '</ul>' +
         '<div class="nope">' +
           '<div class="nope-t">' + icon('ban', 14) + 'İstemediğimiz bilgiler</div>' +
@@ -1284,7 +1422,7 @@
           '<li><span class="lk">' + icon('check', 13) + '</span><div><b>E-posta doğrulandı</b>' +
             '<small>' + esc(maskEmail(u.email)) + ' · 6 haneli kod</small></div></li>' +
           '<li><span class="lk">' + icon('check', 13) + '</span><div><b>Mahalle</b>' +
-            '<small>Caferağa, Kadıköy · beyan + iki komşu onayı</small></div></li>' +
+            '<small>' + esc(state.hood.name) + ', ' + esc(state.hood.ilce) + ' · beyan + davet kodu</small></div></li>' +
           '<li><span class="lk">' + icon('check', 13) + '</span><div><b>Adres düzeyi</b>' +
             '<small>Yalnızca mahalle · sokak, bina, daire yok</small></div></li>' +
         '</ul>' +
@@ -1348,18 +1486,20 @@
     'demo': demoLogin,
     'join': function () {
       state.step = 1;
-      state.join = { email: '', codeSent: false, emailVerified: false, verified: false, q: '', done: false };
+      state.join = { email: '', codeSent: false, emailVerified: false, verified: false, q: '', done: false, sel: null };
       state.view = 'join';
       loadMahalle();
       render();
     },
     'pick-mahalle': function (el) {
-      if (el.dataset.m === PILOT && el.dataset.i === 'Kadıköy') { state.step = 2; render(); return; }
-      toast(el.dataset.m + ': eşik dolmadı. Yoğunluk 250 komşuya ulaşınca açılıyor.');
+      state.join.sel = { m: el.dataset.m, i: el.dataset.i, il: el.dataset.il };
+      state.step = 2;
+      render();
     },
     'gps': function () {
-      toast('Konum: Caferağa, Kadıköy — pilot mahalle açık.');
-      setTimeout(function () { state.step = 2; render(); }, 700);
+      state.join.sel = { m: PILOT, i: 'Kadıköy', il: 'İstanbul' };
+      toast('Konum: Caferağa, Kadıköy.');
+      setTimeout(function () { state.step = 2; render(); }, 600);
     },
     'email-send': function () {
       var inp = document.querySelector('[data-bind="email"]');
@@ -1394,28 +1534,42 @@
     'verify-davet': function () {
       var inp = document.querySelector('[data-bind="davet"]');
       var v = (inp ? inp.value : '').toUpperCase().replace(/\s/g, '');
-      if (v === 'CAFERAGA-7X2' || v === 'CAFERAGA7X2') {
+      var code = (state.join.sel && state.join.sel.m === PILOT) ? 'CAFERAGA-7X2' : 'DAVET-2026';
+      if (v === code || v === code.replace('-', '') || v === 'CAFERAGA-7X2') {
         state.join.verified = true;
         render();
         toast('Davet kodu doğrulandı.');
-      } else { toast('Kod geçersiz. Demo kodu: CAFERAGA-7X2'); }
+      } else { toast('Kod geçersiz. Demo kodu: ' + code); }
     },
     'finish': function () {
       if (!state.join.emailVerified) { toast('Önce e-postanı doğrula.'); return; }
       if (!state.join.verified) { toast('Davet kodu gerekiyor.'); return; }
+      var s = state.join.sel || { m: PILOT, i: 'Kadıköy', il: 'İstanbul' };
+      var h = buildHood(s.m, s.i, s.il);
       state.user = {
         email: state.join.email,
         display: displayFromEmail(state.join.email),
         account: 'sakin',
         since: 'bugün'
       };
+      state.hood = h;
+      state.posts = seedPosts(h);
+      var fresh = h.pilot;
+      state.lost = fresh ? clone(D.lost) : [];
+      state.events = fresh ? clone(D.events) : [];
+      state.odunc = fresh ? clone(D.odunc) : [];
+      state.ikinciEl = fresh ? clone(D.ikinciEl) : [];
+      state.official = fresh ? clone(D.official) : [];
+      state.queue = { pending: fresh ? 23 : 0, quota: 2, used: 0, code: null };
+      state.comments = {}; state.drafts = {};
       state.join.done = true;
       save(); render();
     },
     'gen-code': function () {
       if (state.queue.used >= state.queue.quota) { toast('Bu ay davet hakkın doldu (2/2).'); return; }
       state.queue.used += 1;
-      state.queue.code = 'CAFERAGA-' + (Math.floor(Math.random() * 900) + 100);
+      state.queue.code = fold(state.hood.name).toUpperCase().replace(/[^A-Z]/g, '').slice(0, 8) +
+        '-' + (Math.floor(Math.random() * 900) + 100);
       save(); render();
       toast('Davet kodu üretildi · 7 gün geçerli, tek kullanımlık.');
     },
@@ -1449,7 +1603,7 @@
       state.scope = 'mahalle';
       state.filter = 'hepsi';
       save(); render();
-      toast('Paylaşıldı · Caferağa’daki ' + num(state.hood.verified) + ' komşuya gitti.');
+      toast('Paylaşıldı · ' + esc(state.hood.name) + '’deki ' + num(state.hood.verified) + ' komşuya gitti.');
     },
     'like': function (el) {
       var p = find(state.posts, el.dataset.id);
@@ -1629,6 +1783,17 @@
       if (saved) state = saved;
     }
     if (q.has('demo') && !state.user) demoLogin();
+    if (q.get('mah')) {
+      var hh = buildHood(q.get('mah'), q.get('ilce') || 'Kadıköy', q.get('il') || 'İstanbul');
+      state.hood = hh;
+      state.posts = seedPosts(hh);
+      if (!hh.pilot) {
+        state.lost = []; state.events = []; state.odunc = []; state.ikinciEl = []; state.official = [];
+        state.queue = { pending: 0, quota: 2, used: 0, code: null };
+      }
+      if (!state.user) state.user = { email: 'demo@ornek.com', display: 'Demo K.', account: 'sakin', since: 'bugün' };
+      state.view = q.get('view') || 'feed';
+    }
     if (q.get('view') && state.user) state.view = q.get('view');
     if (q.get('scope')) state.scope = q.get('scope');
     if (q.has('join')) { state.step = 1; state.view = 'join'; loadMahalle(); }
@@ -1636,5 +1801,6 @@
     if (q.get('step')) state.step = Math.max(1, Math.min(3, parseInt(q.get('step'), 10) || 1));
     if ((state.view !== 'welcome' && state.view !== 'join') && !state.user) state.view = 'welcome';
     render();
+    if (state.user) loadMahalle();
   })();
 })();
