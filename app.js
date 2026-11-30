@@ -747,22 +747,12 @@
         '<h1>Mahalle akışı</h1></div>' +
         '<button class="btn btn-primary btn-sm" data-action="post-open">' + icon('plus', 17) + 'Gönderi</button>' +
       '</div>' +
-      '<div class="strip3">' +
-        '<button class="offbanner" data-action="goto" data-view="resmi">' +
-          '<span class="ob-ic">' + icon('shield', 16) + '</span>' +
-          '<span class="ob-b"><b>Resmî kanal</b><small>' + (state.official.length
-            ? state.official.length + ' duyuru'
-            : 'Henüz duyuru yok') + '</small></span>' +
-          '</button>' +
-        '<button class="eczbanner" data-action="goto" data-view="eczane">' +
-          '<span class="ob-ic ecz">' + icon('pill', 16) + '</span>' +
-          '<span class="ob-b"><b>Nöbetçi eczane</b><small>' + esc(state.eczane.hours) + '</small></span>' +
-          '</button>' +
-        '<button class="eczbanner taksib" data-action="goto" data-view="taksi">' +
-          '<span class="ob-ic tak">' + icon('car', 16) + '</span>' +
-          '<span class="ob-b"><b>Taksi durağı</b><small>' + esc(state.taksi[0].name) + '</small></span>' +
-          '</button>' +
-      '</div>' +
+      '<button class="offbanner" data-action="goto" data-view="resmi">' +
+        '<span class="ob-ic">' + icon('shield', 16) + '</span>' +
+        '<span class="ob-b"><b>Resmî kanal</b><small>' + (state.official.length
+          ? state.official.length + ' duyuru · belediye, emniyet, itfaiye, AFAD'
+          : 'Henüz duyuru yok') + '</small></span>' +
+        icon('arrow', 16) + '</button>' +
       '<div class="scope">' +
         '<button class="scope-b ' + (state.scope === 'mahalle' ? 'on' : '') + '" data-action="scope" data-s="mahalle">' +
           '<b>Mahallem</b><small>' + esc(state.hood.name) + ' · ' + num(state.hood.verified) + '</small></button>' +

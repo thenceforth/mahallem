@@ -77,7 +77,7 @@ Mahalle sakinleri için dizin, arama veya toplu görünüm yok.
 
 | Sekme | İçinde ne var |
 |---|---|
-| **Akış** | Duyuru, kayıp, etkinlik, yardım ve reklam tek akışta. Üstte üç kısayol: **Resmî kanal**, **Nöbetçi eczane**, **Taksi durağı**. |
+| **Akış** | Duyuru, kayıp, etkinlik, yardım ve reklam tek akışta. Üstte tek kısayol: **Resmî kanal**. Eczane ve taksi İşletmeler alt menüsünde. |
 | **Afet** | "Güvendeyim" bildirimi (sayaç), toplanma alanları, acil ihtiyaç panosu (+1), afet ekibi, 112 uyarısı |
 | **İkinci el** | Satılık / ücretsiz / takas ilanları, durum etiketi, "İlgileniyorum" |
 | **Ödünç** | Araç gereç ödünç: iade puanı, ödünç sayısı, müsaitlik, "Ödünç iste" |
