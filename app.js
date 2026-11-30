@@ -6,7 +6,7 @@
   var D = window.KAPI_DATA;
   var KEY = 'kapi.prototype.v3';
   var PILOT = 'Caferağa';
-  window.MAHALLEM_VERSION = 17;
+  window.MAHALLEM_VERSION = 18;
   var SITE = 'https://thenceforth.github.io/mahallem/';
   var DAVET_CODES = ['CAFERAGA-7X2', 'DAVET-2026'];
 
@@ -2568,11 +2568,19 @@
   /* render                                                              */
   /* ------------------------------------------------------------------ */
   function render() {
-    if ((state.view !== 'welcome' && state.view !== 'join') && !state.user) state.view = 'welcome';
+    if ((state.view !== 'welcome' && state.view !== 'join' && state.view !== 'admin') && !state.user) state.view = 'welcome';
     var app = document.getElementById('app');
     if (state.view === 'welcome') app.innerHTML = viewWelcome();
     else if (state.view === 'join') app.innerHTML = viewJoin();
+    else if (state.view === 'admin' && !state.user) app.innerHTML = '<div class="land">' + adminStandalone() + '</div>';
     else app.innerHTML = shell(state.view);
+  }
+
+  function adminStandalone() {
+    return '<header class="top">' + brand() +
+        '<div class="top-r"><button class="btn btn-ghost btn-sm" data-action="goto" data-view="feed">' +
+          icon('arrow', 15) + 'Siteye dön</button></div></header>' +
+      '<div class="admin-standalone">' + viewAdmin() + '</div>';
   }
 
   function go(view) {
@@ -3228,7 +3236,7 @@
       loadMahalle();
     }
     if (q.get('step')) state.step = Math.max(1, Math.min(3, parseInt(q.get('step'), 10) || 1));
-    if ((state.view !== 'welcome' && state.view !== 'join') && !state.user) state.view = 'welcome';
+    if ((state.view !== 'welcome' && state.view !== 'join' && state.view !== 'admin') && !state.user) state.view = 'welcome';
     render();
     if (state.user) loadMahalle();
   })();
