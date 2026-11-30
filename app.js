@@ -1263,6 +1263,7 @@
         '<div class="pro-job">' + coverLabel(k, state.hood) + ' · makam hesabı · ' + k.officers +
           ' yetkili · 2 imza kuralı</div>' +
         '<div class="krow">' +
+          '<span class="kchip ok">' + icon('check', 11) + '@' + esc(k.domain) + ' doğrulandı</span>' +
           '<span class="kchip">Yayın: ' + esc(k.can) + '</span>' +
           '<span class="kchip ' + (k.remove === 'Yok' || k.remove === 'Yok — yalnızca yayınlar' ? 'off' : '') + '">' +
             'Kaldırma: ' + esc(k.remove) + '</span>' +

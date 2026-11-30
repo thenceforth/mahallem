@@ -36,20 +36,21 @@ window.KAPI_DATA = {
 
   kurumlar: [
     { id: 'belediye', name: 'Kadıköy Belediyesi', type: 'Belediye', emoji: '🏛️',
-      covers: 'ilce', officers: 4, last: 'Dün 14:20', prepared: 'M.Y.', approved: 'S.K.',
+      covers: 'ilce', officers: 4, last: 'Dün 14:20', prepared: 'M.Y.', approved: 'S.K.', domain: 'kadikoy.bel.tr',
       can: 'Duyuru, etkinlik, reklam', remove: 'Hizmet & altyapı kategorisindeki sakin gönderisi' },
     { id: 'emniyet1', name: 'Kadıköy İlçe Emniyet Müdürlüğü', type: 'Emniyet', emoji: '🚓',
       covers: ['Caferağa', 'Osmanağa', 'Rasimpaşa', 'Bostancı', 'Caddebostan'],
-      officers: 3, last: '40 dk önce', prepared: 'A.C.', approved: 'M.K.',
+      officers: 3, last: '40 dk önce', prepared: 'A.C.', approved: 'M.K.', domain: 'emniyet.gov.tr',
       can: 'Yalnızca Resmî kanal duyurusu', remove: 'Güvenlik, tehdit, kişisel veri ifşası' },
     { id: 'emniyet2', name: 'Caferağa Karakolu', type: 'Emniyet', emoji: '🚓',
-      covers: ['Caferağa', 'Osmanağa'], officers: 2, last: '2 gün önce', prepared: 'H.T.', approved: 'B.Y.',
+      covers: ['Caferağa', 'Osmanağa'], domain: 'emniyet.gov.tr',
+      officers: 2, last: '2 gün önce', prepared: 'H.T.', approved: 'B.Y.',
       can: 'Yalnızca Resmî kanal duyurusu', remove: 'Güvenlik, tehdit, kişisel veri ifşası' },
     { id: 'itfaiye', name: 'Kadıköy İtfaiyesi', type: 'İtfaiye', emoji: '🚒',
-      covers: 'ilce', officers: 3, last: '15 dk önce', prepared: 'R.G.', approved: 'E.D.',
+      covers: 'ilce', officers: 3, last: '15 dk önce', prepared: 'R.G.', approved: 'E.D.', domain: 'kadikoy.bel.tr',
       can: 'Duyuru + acil durum (en üste sabitlenir)', remove: 'Yok — yalnızca yayınlar' },
     { id: 'afad', name: 'İstanbul AFAD', type: 'AFAD', emoji: '🆘',
-      covers: 'il', officers: 5, last: '2 gün önce', prepared: 'S.A.', approved: 'N.T.',
+      covers: 'il', officers: 5, last: '2 gün önce', prepared: 'S.A.', approved: 'N.T.', domain: 'afad.gov.tr',
       can: 'Duyuru + tatbikat', remove: 'Yok' }
   ],
 
