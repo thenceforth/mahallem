@@ -516,7 +516,7 @@
         '</div>' +
         '<button class="btn btn-primary btn-lg" data-action="enter">Akışa git ' + icon('arrow', 18) + '</button>' +
         '<p class="done-note">' + icon('mail', 14) +
-          ' Bildirimler yalnızca e-posta ile gelir. WhatsApp, SMS veya telefon yok.</p>' +
+          ' Bildirimler yalnızca e-posta ile gelir. Telefon numarası, SMS veya anlık mesajlaşma yok.</p>' +
       '</div>';
   }
 
