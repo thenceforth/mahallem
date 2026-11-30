@@ -148,6 +148,27 @@ window.KAPI_DATA = {
       note: 'İşletme hesabından açılan etkinlik. Ücret ve veli onayı kayıt sırasında belirtilir.' }
   ],
 
+  ikinciEl: [
+    { id: 's1', title: 'Çocuk bisikleti 16"', type: 'Satılık', price: '1.200 ₺', cond: 'İyi', emoji: '🚲', tint: '#EAF2EA',
+      owner: 'Mert K.', time: '2 saat önce', interested: 3, contacted: false,
+      note: '6–8 yaş. Lastikler yeni, selesi alçaltılabilir. Mahalle içinde elden teslim.' },
+    { id: 's2', title: 'Bebek arabası', type: 'Ücretsiz', price: '', cond: 'İyi', emoji: '👶', tint: '#F3EFE5',
+      owner: 'Selin K.', time: '4 saat önce', interested: 5, contacted: false,
+      note: 'İki yıl kullandık, temiz. İhtiyacı olan komşuya, geri istemiyorum.' },
+    { id: 's3', title: 'Koltuk takımı (2+1)', type: 'Satılık', price: '4.500 ₺', cond: 'Kullanılmış', emoji: '🛋️', tint: '#F5EEE4',
+      owner: 'Onur P.', time: 'Dün', interested: 2, contacted: false,
+      note: 'Kumaşı sağlam, iki yıl kullanıldı. Taşınıyoruz, asansöre sığmıyor, alıcı taşıyacak.' },
+    { id: 's4', title: 'Mutfak robotu', type: 'Satılık', price: '1.100 ₺', cond: 'Yeni gibi', emoji: '🍳', tint: '#F4EFE6',
+      owner: 'Melis Ü.', time: 'Dün', interested: 4, contacted: false,
+      note: 'Hediye geldi, iki kez kullanıldı. Kutusu ve bütün aparatları tam.' },
+    { id: 's5', title: 'Klasik roman seti (14 kitap)', type: 'Takas', price: '', cond: 'İyi', emoji: '📚', tint: '#F1EDF4',
+      owner: 'Nazlı E.', time: '2 gün önce', interested: 1, contacted: false,
+      note: 'Takas: saksı bitkisi veya fide. Kitaplar okundu, kenarları hafif yıpranmış.' },
+    { id: 's6', title: 'Kışlık çocuk montu (8–9 yaş)', type: 'Ücretsiz', price: '', cond: 'İyi', emoji: '🧥', tint: '#EDEFE9',
+      owner: 'Gizem A.', time: '3 gün önce', interested: 2, contacted: false,
+      note: 'Bir sezon giyildi. Mahallede ihtiyacı olan bir çocuk varsa yönlendirin.' }
+  ],
+
   odunc: [
     { id: 'o1', title: 'Matkap + uç seti', cat: 'Alet', emoji: '🔧', tint: '#EAEFF4',
       owner: 'Emre D.', score: 4.9, loans: 14, avail: 'Müsait', note: 'Ucuyla birlikte. Hafta sonu alın, pazartesi bırakın.' },

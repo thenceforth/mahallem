@@ -458,6 +458,17 @@ em { font-style: normal; }
 .scope-note .ic { margin-top: 2px; }
 
 .tag { font-size: 11.2px; font-weight: 700; padding: 4px 9px; border-radius: 7px; white-space: nowrap; letter-spacing: .01em; }
+
+/* ---------------- akış modül girişleri ---------------- */
+.modlinks { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+.modlink { display: flex; align-items: center; gap: 10px; text-align: left; padding: 11px 13px; background: #fff; border: 1px solid var(--line); border-radius: 13px; transition: border-color .15s, transform .15s; }
+.modlink:hover { border-color: #CFC5AF; transform: translateY(-1px); }
+.ml-ic { width: 32px; height: 32px; border-radius: 9px; display: grid; place-items: center; flex: none; }
+.ml-b { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.ml-b b { font-size: 13.4px; }
+.ml-b small { font-size: 11.4px; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.modlink > .ic { color: var(--ink-3); flex: none; }
+.cond { margin-left: auto; font-size: 10.6px; font-weight: 650; color: var(--ink-2); background: var(--bg); padding: 3px 7px; border-radius: 6px; white-space: nowrap; }
 .sp { font-size: 9.6px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: #8A5A2B; background: #F7EEE1; padding: 3px 6px; border-radius: 5px; }
 .komsu { font-size: 10.6px; font-weight: 700; color: #3F6BA8; background: #E9EFF9; padding: 2px 6px; border-radius: 5px; }
 
@@ -697,6 +708,7 @@ em { font-style: normal; }
   .scope-b small { display: none; }
   .mods { grid-template-columns: 1fr; }
   .plans { grid-template-columns: 1fr; }
+  .modlinks { grid-template-columns: 1fr; }
   .lost { flex-direction: column; }
   .status { grid-template-columns: 1fr; }
   .status-r { width: 100%; justify-content: space-between; }

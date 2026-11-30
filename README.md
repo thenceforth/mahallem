@@ -37,14 +37,17 @@ Mahalle sakinleri için dizin, arama veya toplu görünüm yok.
 
 ---
 
-## Dört dayanışma modülü
+## Dört sekme
 
-| Modül | İçinde ne var |
+| Sekme | İçinde ne var |
 |---|---|
+| **Akış** | Duyuru, kayıp, etkinlik, yardım ve reklam tek akışta. Üstte iki giriş kartı: **Kayıp ilanları** ve **Çocuk & aile**. |
 | **Afet** | "Güvendeyim" bildirimi (sayaç), toplanma alanları, acil ihtiyaç panosu (+1), afet ekibi, 112 uyarısı |
-| **Kayıp** | Kayıp/bulundu ilanları, "Gördüm" sayacı, ilanlar **komşu mahallelere** otomatik yayılır |
-| **Aile** | Yaş grubuna göre etkinlik, kontenjan, veli kuralları, belediye/işletme etkinlikleri |
-| **Ödünç** | İade puanı, ödünç sayısı, müsaitlik durumu, "Ödünç iste" |
+| **İkinci el** | Satılık / ücretsiz / takas ilanları, durum etiketi, "İlgileniyorum" |
+| **Ödünç** | Araç gereç ödünç: iade puanı, ödünç sayısı, müsaitlik, "Ödünç iste" |
+
+Kayıp evcil hayvan ve çocuk etkinlikleri ayrı sekme değil; akışın içinde hem
+kategori filtresi hem de kendi ekranlarına giriş kartı olarak duruyor.
 
 ---
 
@@ -56,8 +59,8 @@ Mahalle sakinleri için dizin, arama veya toplu görünüm yok.
 |---|---|
 | `index.html` | Karşılama |
 | `index.html?demo=1` | Doğrudan demo hesabı (e-posta ile giriş yapılmış) |
-| `?demo=1&view=afet` \| `kayip` \| `aile` \| `odunc` | Dört modül |
-| `?demo=1&view=esnaf` \| `hood` \| `profile` | Kurumlar, mahalle, profil |
+| `?demo=1&view=afet` \| `ikinciel` \| `odunc` | Dört sekme |
+| `?demo=1&view=kayip` \| `aile` \| `esnaf` \| `hood` \| `profile` | Akış içi ekranlar, kurumlar, mahalle, profil |
 | `?demo=1&scope=komsu` | Komşu mahalleler akışı |
 | `?join=1` | Kayıt akışı — 1. adım |
 | `?join=1&step=2` | E-posta adımı |
@@ -75,8 +78,8 @@ Mahalle sakinleri için dizin, arama veya toplu görünüm yok.
    Bu ekranda senden başka hiçbir bilgi istenmez.
 3. **Davet kodu**: `CAFERAGA-7X2` → doğrula → mahalleye katıl.
 4. **Akış**: `Mahallem` ↔ `Komşu mahalleler` geçişi; komşuda yalnızca yayınlar var.
-5. **Afet**: "Güvendeyim" → sayaç artar. **Kayıp**: "Gördüm" → sayaç artar.
-   **Aile**: "Katıl" → kontenjan dolar. **Ödünç**: "Ödünç iste" → eşya sana ayrılır.
+5. **Afet**: "Güvendeyim" → sayaç artar. **İkinci el**: "İlgileniyorum" → ilan sana ayrılır.
+   **Ödünç**: "Ödünç iste" → eşya sana ayrılır. **Akış** üstünden kayıp ilanlarına ve aile etkinliklerine geç.
 6. **Profil**: "Toplanan veriler" kartı — istenmeyenler listesi dahil.
 
 ---
@@ -85,7 +88,7 @@ Mahalle sakinleri için dizin, arama veya toplu görünüm yok.
 
 | Kural | Nasıl uygulandı |
 |---|---|
-| Yüksek duygusal/pratik değer önce | Afet, Kayıp, Aile, Ödünç ana menüde |
+| Yüksek duygusal/pratik değer önce | Afet, İkinci el, Ödünç sekmeleri; kayıp ve aile akışın üstünde giriş kartı |
 | Sadece mahalle + e-posta | Kayıt ekranı iki alan; profil "Toplanan veriler" kartı |
 | Sakin listesi yok | Komşular dizini kaldırıldı; yalnızca kurumlar listelenir |
 | Telefon / adres / daire yok | Hiçbir formda yok; veri modelinde de yok (`No:` içeren alan kalmadı) |

@@ -16,6 +16,7 @@
     paw: '<circle cx="7.2" cy="9.4" r="1.7"/><circle cx="12" cy="7.4" r="1.7"/><circle cx="16.8" cy="9.4" r="1.7"/><path d="M12 12.2c-2.6 0-4.6 1.7-4.6 3.6 0 1.5 1.3 2.4 2.8 2.2 1.2-.2 2.4-.2 3.6 0 1.5.2 2.8-.7 2.8-2.2 0-1.9-2-3.6-4.6-3.6z"/>',
     child: '<circle cx="12" cy="6.2" r="2.6"/><path d="M12 8.8v5.4"/><path d="m8.4 12 3.6-1.2 3.6 1.2"/><path d="m9.4 20 2.6-5.8 2.6 5.8"/>',
     box: '<path d="M3.6 7.9 12 3.4l8.4 4.5v8.2L12 20.6l-8.4-4.5z"/><path d="M3.6 7.9 12 12.4l8.4-4.5"/><path d="M12 12.4v8.2"/>',
+    tool: '<path d="M20 6.4a4.6 4.6 0 0 1-6.1 4.4l-7 7a2 2 0 1 1-2.8-2.8l7-7A4.6 4.6 0 0 1 17.6 3.5l-2.5 2.5 1.4 1.4z"/>',
     store: '<path d="M4.2 9.6 5.8 4h12.4l1.6 5.6"/><path d="M4.2 9.6h15.6V20H4.2z"/><path d="M9.6 20v-5.6h4.8V20"/><path d="M4.2 9.6a2.6 2.6 0 0 0 5.2 0 2.6 2.6 0 0 0 5.2 0 2.6 2.6 0 0 0 5.2 0"/>',
     users: '<circle cx="9.5" cy="8" r="3.4"/><path d="M3.5 20v-1.2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4V20"/><path d="M16 4.9a3.4 3.4 0 0 1 0 6.2"/><path d="M17.5 14.4a4 4 0 0 1 3 3.9V20"/>',
     map: '<path d="M9 4.6 3.6 6.6v12.8L9 17.4l6 2 5.4-2V4.6l-5.4 2z"/><path d="M9 4.6v12.8M15 6.6v12.8"/>',
@@ -49,6 +50,7 @@
     kayip:    { label: 'Kayıp',    c: '#B0553C', s: '#FBEAE4' },
     etkinlik: { label: 'Etkinlik', c: '#3F6BA8', s: '#E9EFF9' },
     odunc:    { label: 'Ödünç',    c: '#2F7D5D', s: '#E8F2EC' },
+    ikinciel: { label: 'İkinci el', c: '#6B5B95', s: '#F0ECF8' },
     yardim:   { label: 'Yardım',   c: '#C0562B', s: '#FBECE5' },
     reklam:   { label: 'Reklam',   c: '#8A5A2B', s: '#F7EEE1' }
   };
@@ -193,6 +195,8 @@
       lost: clone(D.lost),
       events: clone(D.events),
       odunc: clone(D.odunc),
+      ikinciEl: clone(D.ikinciEl),
+      ielFilter: 'hepsi',
       queue: clone(D.queue),
       afet: clone(D.afet),
       scope: 'mahalle',
@@ -211,7 +215,7 @@
     try {
       localStorage.setItem(KEY, JSON.stringify({
         user: state.user, posts: state.posts, lost: state.lost, events: state.events,
-        odunc: state.odunc, queue: state.queue, hood: state.hood,
+        odunc: state.odunc, ikinciEl: state.ikinciEl, ielFilter: state.ielFilter, queue: state.queue, hood: state.hood,
         afet: state.afet, settings: state.settings, scope: state.scope, filter: state.filter, view: state.view
       }));
     } catch (e) { /* file:// kısıtı */ }
@@ -229,6 +233,8 @@
       s.lost = d.lost || s.lost;
       s.events = d.events || s.events;
       s.odunc = d.odunc || s.odunc;
+      s.ikinciEl = d.ikinciEl || s.ikinciEl;
+      s.ielFilter = d.ielFilter || 'hepsi';
       s.queue = d.queue || s.queue;
       s.hood = d.hood || s.hood;
       s.afet = d.afet || s.afet;
@@ -298,9 +304,9 @@
 
         '<section class="mods">' +
           modCard('alert', 'Afet dayanışması', 'Güvendeyim bildirimi, toplanma alanları, acil ihtiyaç panosu.', '#B03A2E', '#FBEAE7') +
-          modCard('paw', 'Kayıp evcil hayvan', 'İlan komşu mahallelere de düşer; gören tek dokunuşla haber verir.', '#B0553C', '#FBEAE4') +
-          modCard('child', 'Çocuklu aileler', 'Yaş grubuna göre etkinlik, kontenjan ve veli kuralları belli.', '#3F6BA8', '#E9EFF9') +
-          modCard('box', 'Komşudan ödünç', 'Matkap, çadır, projeksiyon: satın alma değil, ödünç alma.', '#2F7D5D', '#E8F2EC') +
+          modCard('box', 'İkinci el pazarı', 'Sat, takas et ya da bedava ver. Kargo yok, alıcı kapı komşu.', '#6B5B95', '#F0ECF8') +
+          modCard('tool', 'Ödünç araç gereç', 'Matkap, çadır, projeksiyon: satın alma değil, ödünç alma.', '#2F7D5D', '#E8F2EC') +
+          modCard('paw', 'Akışta kayıp & aile', 'Kayıp evcil hayvan, çocuk etkinlikleri ve duyurular tek akışta.', '#3F6BA8', '#E9EFF9') +
         '</section>' +
 
         '<section class="why">' +
@@ -517,9 +523,8 @@
   var NAV = [
     { v: 'feed', ic: 'home', l: 'Akış' },
     { v: 'afet', ic: 'alert', l: 'Afet' },
-    { v: 'kayip', ic: 'paw', l: 'Kayıp' },
-    { v: 'aile', ic: 'child', l: 'Aile' },
-    { v: 'odunc', ic: 'box', l: 'Ödünç' }
+    { v: 'ikinciel', ic: 'box', l: 'İkinci el' },
+    { v: 'odunc', ic: 'tool', l: 'Ödünç' }
   ];
   var NAV2 = [
     { v: 'esnaf', ic: 'store', l: 'Kurumlar' },
@@ -564,6 +569,7 @@
   function mainFor(view) {
     switch (view) {
       case 'afet': return viewAfet();
+      case 'ikinciel': return viewIkinciEl();
       case 'kayip': return viewKayip();
       case 'aile': return viewAile();
       case 'odunc': return viewOdunc();
@@ -615,6 +621,17 @@
         '<div><p class="crumb">' + esc(state.hood.name) + ' · ' + esc(state.hood.ilce) + '</p>' +
         '<h1>Mahalle akışı</h1></div>' +
         '<button class="btn btn-primary btn-sm" data-action="post-open">' + icon('plus', 17) + 'Gönderi</button>' +
+      '</div>' +
+      '<div class="modlinks">' +
+        '<button class="modlink" data-action="goto" data-view="kayip">' +
+          '<span class="ml-ic" style="color:#B0553C;background:#FBEAE4">' + icon('paw', 17) + '</span>' +
+          '<span class="ml-b"><b>Kayıp ilanları</b><small>' +
+            state.lost.filter(function (l) { return l.status === 'kayip'; }).length +
+            ' aktif · komşu mahallelere de düşer</small></span>' + icon('arrow', 16) + '</button>' +
+        '<button class="modlink" data-action="goto" data-view="aile">' +
+          '<span class="ml-ic" style="color:#3F6BA8;background:#E9EFF9">' + icon('child', 17) + '</span>' +
+          '<span class="ml-b"><b>Çocuk & aile</b><small>Bu hafta ' + state.events.length +
+            ' etkinlik · yaş grubuna göre</small></span>' + icon('arrow', 16) + '</button>' +
       '</div>' +
       '<div class="scope">' +
         '<button class="scope-b ' + (state.scope === 'mahalle' ? 'on' : '') + '" data-action="scope" data-s="mahalle">' +
@@ -680,7 +697,7 @@
             icon('hand', 17) + (p.helps > 0
               ? '<em>Ben de varım</em><span>' + p.helps + '</span>'
               : '<span>0</span>') + '</button>' +
-          '<button class="act last" data-action="comments" data-id="' + p.id + '">' +
+          '<button class="act" data-action="comments" data-id="' + p.id + '">' +
             icon('msg', 17) + '<span>' + p.comments.length + '</span></button>' +
         '</div>' +
         (open ? commentBlock(p)
@@ -829,6 +846,54 @@
           : full
             ? '<button class="btn btn-ghost btn-sm" disabled>Kontenjan dolu</button>'
             : '<button class="btn btn-primary btn-sm" data-action="join-event" data-id="' + e.id + '">Katıl</button>') +
+      '</article>';
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* ikinci el                                                           */
+  /* ------------------------------------------------------------------ */
+  function viewIkinciEl() {
+    var types = ['hepsi', 'Satılık', 'Ücretsiz', 'Takas'];
+    var list = state.ikinciEl.filter(function (x) {
+      return state.ielFilter === 'hepsi' || x.type === state.ielFilter;
+    });
+    return '' +
+      '<div class="page-h">' +
+        '<div><p class="crumb">Caferağa · ' + state.ikinciEl.length + ' ilan</p><h1>İkinci el</h1></div>' +
+        '<button class="btn btn-primary btn-sm" data-action="iel-new">' + icon('plus', 17) + 'İlan ver</button>' +
+      '</div>' +
+      '<p class="lead-p">Mahalle içinde sat, takas et veya bedava ver. Kargo yok, elden teslim; ' +
+        'alıcı kapı komşu.</p>' +
+      '<div class="filters">' + types.map(function (t) {
+        var lbl = t === 'hepsi' ? 'Hepsi' : t;
+        return '<button class="chip ' + (state.ielFilter === t ? 'on' : '') +
+          '" data-action="iel-filter" data-t="' + t + '">' + lbl + '</button>';
+      }).join('') + '</div>' +
+      '<div class="items">' +
+        (list.length ? list.map(ielCard).join('') : emptyState('Bu filtrede ilan yok', 'Başka bir tür seç ya da ilk ilanı sen ver.')) +
+      '</div>' +
+      '<p class="scope-note">' + icon('lock', 13) +
+        ' İlanlar mahalle dışına çıkmaz, ödeme uygulama üzerinden yapılmaz. Anlaşma elden.</p>';
+  }
+
+  function ielCard(x) {
+    var col = x.type === 'Satılık' ? ['#A9701A', '#FBF1DE']
+      : x.type === 'Ücretsiz' ? ['#16694C', '#E7F1EA'] : ['#6B5B95', '#F0ECF8'];
+    return '' +
+      '<article class="card item ' + (x.contacted ? 'busy' : '') + '">' +
+        '<div class="it-thumb" style="background:' + (x.tint || '#F1EDE4') + '"><span>' + x.emoji + '</span></div>' +
+        '<div class="it-b">' +
+          '<div class="it-top"><h3>' + esc(x.title) + '</h3>' + tag(x.type, col[0], col[1]) + '</div>' +
+          '<p>' + esc(x.note) + '</p>' +
+          '<div class="it-meta">' + av(x.owner, 'xs') +
+            '<span>' + esc(x.owner) + ' · ' + esc(x.time) + '</span>' +
+            '<span class="cond">' + esc(x.cond) + '</span></div>' +
+          (x.contacted
+            ? '<div class="it-claim">' + icon('check', 15) + 'İletildi · uygulama içi mesaj</div>'
+            : '<div class="it-f"><b class="price">' + esc(x.price || 'Ücretsiz') + '</b>' +
+              '<button class="btn btn-ghost btn-sm" data-action="contact-item" data-id="' + x.id + '">' +
+              'İlgileniyorum</button></div>') +
+        '</div>' +
       '</article>';
   }
 
@@ -1347,6 +1412,15 @@
       save(); render();
       toast(o.owner + '’e ödünç isteği gitti.');
     },
+    'iel-filter': function (el) { state.ielFilter = el.dataset.t; save(); render(); },
+    'contact-item': function (el) {
+      var x = find(state.ikinciEl, el.dataset.id);
+      if (!x) return;
+      x.contacted = true;
+      save(); render();
+      toast(x.owner + '’e ilgilendiğin iletildi. Uygulama içi mesaj açıldı (demo).');
+    },
+    'iel-new': function () { toast('İlan verme formu demoda kapalı.'); },
     'odunc-new': function () { toast('Eşya verme formu demoda kapalı.'); },
 
     'pro-act': function (el) {
