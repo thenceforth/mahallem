@@ -295,6 +295,7 @@
       events: clone(D.events),
       odunc: clone(D.odunc),
       eczane: clone(D.eczane),
+      nobet: { status: 'idle', data: null, at: 0 },
       taksi: clone(D.taksi),
       ikinciEl: clone(D.ikinciEl),
       official: clone(D.official),
@@ -1044,76 +1045,163 @@
   }
 
   /* ------------------------------------------------------------------ */
-  /* nöbetçi eczane                                                      */
+  /* nöbetçi eczane — canlı veri (Eczane Adresi API, kaynak TİTCK)        */
   /* ------------------------------------------------------------------ */
-  var GUNLER = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];
+  var NOBET_API = 'https://eczaneadresi.com/api/public/v1/duty-pharmacies';
+
+  function trTime(iso) {
+    if (!iso) return '';
+    try {
+      return new Intl.DateTimeFormat('tr-TR', {
+        timeZone: 'Europe/Istanbul', hour: '2-digit', minute: '2-digit'
+      }).format(new Date(iso));
+    } catch (e) { return ''; }
+  }
+
+  function dutyHours(p) {
+    var a = trTime(p.dutyStart), b = trTime(p.dutyEnd);
+    return (a && b) ? a + '–' + b : '';
+  }
+
+  function mahalleOf(p) {
+    var m = String(p.address || '').match(/^(.+?)\s+(?:MAH|Mah)\.?/);
+    return m ? m[1].trim() : String(p.address || '').split(',')[0].slice(0, 30);
+  }
+
+  function inHood(p) {
+    return fold(p.address || '').indexOf(fold(state.hood.name)) > -1;
+  }
 
   function eczaneToday() {
+    var n = state.nobet;
+    if (n.status === 'ok' && n.data && n.data.pharmacies && n.data.pharmacies.length) {
+      var list = n.data.pharmacies;
+      var near = list.filter(inHood)[0] || list[0];
+      return { name: near.name, addr: near.address, hours: dutyHours(near) || 'gece boyunca', live: true };
+    }
     return state.eczane.list.filter(function (x) { return x.duty; })[0] || state.eczane.list[0];
   }
 
-  function eczaneWeek() {
-    var out = [];
-    var base = new Date();
-    var ph = state.eczane.list;
-    for (var i = 0; i < 7; i++) {
-      var d = new Date(base.getTime() + i * 86400000);
-      out.push({
-        label: i === 0 ? 'Bugün' : i === 1 ? 'Yarın' : GUNLER[d.getDay()],
-        date: d.getDate() + '.' + (d.getMonth() + 1),
-        name: ph[i % ph.length].name,
-        active: i === 0
-      });
+  function loadNobet() {
+    var city = fold(state.hood.il || 'İstanbul');
+    var dist = fold(state.hood.ilce || '');
+    var key = 'kapi.nobet.' + city + '.' + dist;
+    var cache = null;
+    try { cache = JSON.parse(localStorage.getItem(key) || 'null'); } catch (e) { cache = null; }
+    if (cache && cache.at && (Date.now() - cache.at) < 15 * 60 * 1000 && cache.data) {
+      state.nobet = { status: 'ok', data: cache.data, at: cache.at };
+      return;
     }
-    return out;
+    state.nobet = { status: 'loading', data: null, at: 0 };
+    var url = NOBET_API + '?city=' + encodeURIComponent(city) +
+      (dist ? '&district=' + encodeURIComponent(dist) : '') + '&limit=50';
+    fetch(url, { headers: { Accept: 'application/json' } })
+      .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
+      .then(function (d) {
+        state.nobet = { status: 'ok', data: d, at: Date.now() };
+        try { localStorage.setItem(key, JSON.stringify({ at: Date.now(), data: d })); } catch (e) {}
+        render();
+      })
+      .catch(function () {
+        state.nobet = { status: 'error', data: null, at: 0 };
+        render();
+      });
+  }
+
+  function nobetCard(p) {
+    return '' +
+      '<article class="card pro">' +
+        '<div class="pro-av">💊</div>' +
+        '<div class="pro-b">' +
+          '<div class="pro-h"><b>' + esc(p.name) + ' Eczanesi</b>' +
+            (inHood(p) ? tag('Mahallende', '#16694C', '#E7F1EA') : '<span class="openpill on">Nöbetçi</span>') +
+          '</div>' +
+          '<div class="pro-job">' + esc(p.address) + '</div>' +
+          '<div class="krow">' +
+            '<span class="kchip ok">' + icon('clock', 11) + (dutyHours(p) || 'gece boyunca') + '</span>' +
+            '<span class="kchip">' + esc(mahalleOf(p)) + '</span>' +
+            (p.phone ? '<span class="kchip">' + esc(p.phone) + '</span>' : '') +
+          '</div>' +
+          '<div class="pro-f">' +
+            (p.phoneE164 ? '<a class="btn btn-primary btn-sm" href="tel:' + p.phoneE164 + '">' +
+              icon('phone', 15) + 'Ara</a>' : '') +
+            (p.mapsUrl ? '<a class="btn btn-ghost btn-sm" href="' + p.mapsUrl + '" target="_blank" rel="noopener">' +
+              icon('pin', 15) + 'Yol tarifi</a>' : '') +
+          '</div>' +
+        '</div>' +
+      '</article>';
   }
 
   function viewEczane() {
-    var e = state.eczane;
-    var today = eczaneToday();
+    if (state.nobet.status === 'idle') loadNobet();
+    var n = state.nobet;
+    var live = n.status === 'ok' && n.data && n.data.pharmacies;
+    var list = live ? n.data.pharmacies : [];
+    var near = list.filter(inHood);
+    var hero = near[0] || list[0];
+    var synced = live ? new Date(n.data.syncedAt || n.at) : null;
+    var syncedTxt = synced ? synced.toLocaleString('tr-TR', {
+      day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'
+    }) : '';
+
     return '' +
-      '<div class="page-h"><div><p class="crumb">' + esc(state.hood.name) + ' · eczane nöbet listesi</p>' +
-        '<h1>Nöbetçi eczane</h1></div></div>' +
+      '<div class="page-h"><div><p class="crumb">' + esc(state.hood.name) + ' · ' +
+        esc(state.hood.ilce) + '</p><h1>Nöbetçi eczane</h1></div>' +
+        (live ? '<span class="count">' + list.length + ' eczane</span>' : '') + '</div>' +
 
-      '<section class="card ecznow">' +
-        '<div class="ecznow-ic">' + icon('pill', 24) + '</div>' +
-        '<div class="ecznow-b">' +
-          '<span class="dutytag">' + icon('clock', 11) + 'Bu gece nöbetçi</span>' +
-          '<h2>' + esc(today.name) + '</h2>' +
-          '<p>' + esc(today.addr) + ' · ' + esc(today.dist) + ' · <b>' + esc(e.hours) + '</b></p>' +
-        '</div>' +
-        '<div class="ecznow-f">' +
-          '<button class="btn btn-ghost btn-sm" data-action="pro-act" data-id="e4">' + icon('pin', 15) + 'Yol tarifi</button>' +
-          waBtn(find(D.esnaf, 'e4'), 'btn-wa btn-sm') +
-        '</div>' +
-      '</section>' +
+      (n.status === 'loading'
+        ? '<section class="card pad"><p class="muted">Nöbet listesi alınıyor…</p></section>' : '') +
 
-      '<section class="card pad">' +
-        '<h3>Bu hafta kim nöbetçi?</h3>' +
-        '<ul class="week">' + eczaneWeek().map(function (d) {
-          return '<li class="' + (d.active ? 'on' : '') + '"><span class="wd">' + esc(d.label) +
-            '<small>' + esc(d.date) + '</small></span><b>' + esc(d.name) + '</b>' +
-            '<span class="wh">' + esc(e.hours) + '</span></li>';
-        }).join('') + '</ul>' +
-      '</section>' +
+      (live && hero
+        ? '<section class="card ecznow">' +
+            '<div class="ecznow-ic">' + icon('pill', 24) + '</div>' +
+            '<div class="ecznow-b">' +
+              '<span class="dutytag">' + icon('clock', 11) +
+                (near.length ? 'Mahallende nöbetçi' : 'İlçede nöbetçi') + '</span>' +
+              '<h2>' + esc(hero.name) + ' Eczanesi</h2>' +
+              '<p>' + esc(hero.address) +
+                (dutyHours(hero) ? ' · <b style="white-space:nowrap">' + esc(dutyHours(hero)) + '</b>' : '') + '</p>' +
+            '</div>' +
+            '<div class="ecznow-f">' +
+              (hero.phoneE164
+                ? '<a class="btn btn-primary btn-sm" href="tel:' + hero.phoneE164 + '">' +
+                  icon('phone', 15) + 'Ara</a>' : '') +
+              (hero.mapsUrl
+                ? '<a class="btn btn-ghost btn-sm" href="' + hero.mapsUrl + '" target="_blank" rel="noopener">' +
+                  icon('pin', 15) + 'Yol tarifi</a>' : '') +
+            '</div>' +
+          '</section>' : '') +
 
-      '<section class="card pad">' +
-        '<h3>Mahalledeki eczaneler</h3>' +
-        '<ul class="pharm">' + e.list.map(function (p) {
-          return '<li><span class="ph-ic ' + (p.duty ? 'on' : '') + '">' + icon('pill', 14) + '</span>' +
-            '<div><b>' + esc(p.name) + '</b><small>' + esc(p.addr) + ' · ' + esc(p.dist) + '</small></div>' +
-            (p.duty ? '<span class="dutytag sm">Nöbetçi</span>' : '') + '</li>';
-        }).join('') + '</ul>' +
-      '</section>' +
+      (live && list.length
+        ? '<h2 class="sec-h">' + esc(state.hood.ilce) + ' nöbetçi eczaneleri · ' + list.length + '</h2>' +
+          '<div class="pros">' + list.map(nobetCard).join('') + '</div>'
+        : '') +
+
+      (live && !list.length
+        ? '<section class="card pad"><p class="muted">' +
+          (n.data.status === 'pending'
+            ? 'Bugünün resmî nöbet listesi henüz yayınlanmadı. Biraz sonra tekrar dene.'
+            : 'Bu ilçe için bugün nöbetçi eczane kaydı yok.') + '</p></section>' : '') +
+
+      (n.status === 'error'
+        ? '<section class="card pad">' +
+            '<p class="muted"><b>Canlı liste alınamadı</b> (ağ veya API). Aşağıdaki kayıtlar demo verisidir; ' +
+            'gerçek nöbet bilgisi için eczaneyi ara.</p></section>' +
+          '<section class="card pad"><h3>Mahalledeki eczaneler (demo)</h3>' +
+            '<ul class="pharm">' + state.eczane.list.map(function (p) {
+              return '<li><span class="ph-ic' + (p.duty ? ' on' : '') + '">' + icon('pill', 14) + '</span>' +
+                '<div><b>' + esc(p.name) + '</b><small>' + esc(p.addr) + ' · ' + esc(p.dist) + '</small></div></li>';
+            }).join('') + '</ul></section>'
+        : '') +
 
       '<section class="card pad note-card">' + icon('alert', 16) +
-        '<p><b>Gece acil ilaç için önce nöbetçi eczaneyi ara.</b> Liste Eczacı Odası’ndan gelir; ' +
-          'değişiklik olursa belediye duyurusu mahalle panosuna ve Resmî kanala düşer. ' +
-          'Acil sağlık durumunda 112.</p>' +
-      '</section>' +
+        '<p><b>Gitmeden önce eczaneyi arayıp teyit edin.</b> Liste resmî kaynaktan alınır ama nöbet ' +
+          'değişebilir. Acil sağlık durumunda 112.</p></section>' +
 
-      '<p class="scope-note">' + icon('store', 13) +
-        ' Nöbet listesi, mahalle içinde kayıtlı adresi olan işletme hesaplarından yayınlanır.</p>';
+      '<p class="scope-note">' + icon('shield', 13) +
+        ' Veri: <a href="https://eczaneadresi.com" target="_blank" rel="noopener">Eczane Adresi</a> ' +
+        '· kaynak e-Devlet/TİTCK' + (syncedTxt ? ' · son senkron ' + esc(syncedTxt) : '') +
+        ' · CC BY 4.0</p>';
   }
 
   /* ------------------------------------------------------------------ */
@@ -1216,7 +1304,7 @@
         '<button class="modlink" data-action="goto" data-view="eczane">' +
           '<span class="ml-ic" style="color:#B03A2E;background:#FBE7E3">' + icon('pill', 17) + '</span>' +
           '<span class="ml-b"><b>Nöbetçi eczane</b><small>' + esc(eczaneToday().name) + ' · ' +
-            esc(D.eczane.hours) + '</small></span>' + icon('arrow', 16) + '</button>' +
+            esc(eczaneToday().hours || D.eczane.hours) + '</small></span>' + icon('arrow', 16) + '</button>' +
         '<button class="modlink" data-action="goto" data-view="taksi">' +
           '<span class="ml-ic" style="color:#8A5A2B;background:#F7EEE1">' + icon('car', 17) + '</span>' +
           '<span class="ml-b"><b>Taksi durağı</b><small>' + esc(state.taksi[0].name) + ' · ' +
@@ -1384,7 +1472,7 @@
         '<button class="modlink" data-action="goto" data-view="eczane">' +
           '<span class="ml-ic" style="color:#B03A2E;background:#FBE7E3">' + icon('pill', 17) + '</span>' +
           '<span class="ml-b"><b>Nöbetçi eczane</b><small>' + esc(eczaneToday().name) + ' · ' +
-            esc(D.eczane.hours) + '</small></span>' + icon('arrow', 16) + '</button>' +
+            esc(eczaneToday().hours || D.eczane.hours) + '</small></span>' + icon('arrow', 16) + '</button>' +
         '<button class="modlink" data-action="goto" data-view="taksi">' +
           '<span class="ml-ic" style="color:#8A5A2B;background:#F7EEE1">' + icon('car', 17) + '</span>' +
           '<span class="ml-b"><b>Taksi durağı</b><small>' + esc(state.taksi[0].name) + ' · ' +

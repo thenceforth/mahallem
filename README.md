@@ -86,7 +86,19 @@ Kayıp evcil hayvan ve çocuk etkinlikleri ayrı sekme değil; akışın içinde
 filtresiyle görünür. Kendi ekranları (`?view=kayip`, `?view=aile`) duruyor ama akışta
 giriş kartı yok — varsayılan yol akış ve filtreler.
 
-### Nöbetçi eczane
+### Nöbetçi eczane (canlı veri)
+
+`?view=eczane` **gerçek nöbet listesini** gösterir: bugünün ilçe listesi, mahalle rozeti,
+çalışma saati, adres, telefon (`tel:`) ve yol tarifi.
+
+- **Kaynak**: [Eczane Adresi](https://eczaneadresi.com) public API'si
+  (`/api/public/v1/duty-pharmacies`), veriyi **e-Devlet / TİTCK**'ten alıyor.
+  Anahtarsız, CORS açık, **CC BY 4.0** — atıf sayfada görünür.
+- **Önbellek**: 15 dakika (localStorage); erişilemezse demo listesine düşer ve
+  "canlı liste alınamadı" uyarısı verir.
+- **Teyit uyarısı**: nöbet değişebilir; sayfada "gitmeden önce eczaneyi ara" notu var.
+- **Gizlilik**: istek kullanıcının tarayıcısından üçüncü tarafa gider (IP görünür).
+  Üretimde sunucu tarafı önbellek/proxy tercih edilmeli.
 
 Akışın üstündeki kırmızı şeritten açılır: **bu gece nöbetçi eczane** (adres, mesafe,
 20:00–08:00), **7 günlük nöbet listesi** (tarihler çalışma anına göre üretilir) ve
