@@ -269,6 +269,7 @@
       events: clone(D.events),
       odunc: clone(D.odunc),
       eczane: clone(D.eczane),
+      kasa: clone(D.kasa),
       ikinciEl: clone(D.ikinciEl),
       official: clone(D.official),
       offFilter: 'hepsi',
@@ -606,7 +607,8 @@
   ];
   var NAV2 = [
     { v: 'esnaf', ic: 'store', l: 'Kurumlar' },
-    { v: 'hood', ic: 'map', l: 'Mahalle' }
+    { v: 'hood', ic: 'map', l: 'Mahalle' },
+    { v: 'kasa', ic: 'money', l: 'Kasa' }
   ];
 
   function shell(view) {
@@ -655,6 +657,7 @@
       case 'odunc': return viewOdunc();
       case 'esnaf': return viewEsnaf();
       case 'hood': return viewHood();
+      case 'kasa': return viewKasa();
       case 'profile': return viewProfile();
       default: return viewFeed();
     }
@@ -1462,6 +1465,91 @@
   }
 
   /* ------------------------------------------------------------------ */
+  /* mahalle kasası                                                      */
+  /* ------------------------------------------------------------------ */
+  function viewKasa() {
+    var k = state.kasa;
+    var exp = k.expenses.reduce(function (a, x) { return a + x.v; }, 0);
+    var pct = Math.round((k.collected / exp) * 100);
+    var gap = Math.max(0, exp - k.collected);
+    return '' +
+      '<div class="page-h"><div><p class="crumb">' + esc(state.hood.name) + ' · şeffaf kasa</p>' +
+        '<h1>Mahalle kasası</h1></div>' +
+        '<span class="count">' + esc(k.month) + '</span></div>' +
+
+      '<p class="lead-p">Sunucu, e-posta ve moderasyon parası buradan çıkıyor. Destekçi ismi yayınlanmaz; ' +
+        'her ay gider ve gelir kalemleri açık yazılır.</p>' +
+
+      '<section class="card kasa">' +
+        '<div class="kasa-h"><span>Bu ay toplanan</span><b>' + num(k.collected) + ' ₺</b></div>' +
+        '<div class="bar big"><i style="width:' + Math.min(100, pct) + '%"></i></div>' +
+        '<div class="kasa-f"><span>Hedef ' + num(exp) + ' ₺</span>' +
+          '<span class="' + (gap ? 'gap' : 'ok') + '">' +
+          (gap ? 'Açık ' + num(gap) + ' ₺' : 'Hedef tamam') + '</span></div>' +
+        '<div class="kstat">' +
+          '<div><b>' + k.supporters + '</b><span>destekçi</span></div>' +
+          '<div><b>' + k.businesses + '</b><span>işletme abonesi</span></div>' +
+          '<div><b>%' + pct + '</b><span>gider karşılama</span></div>' +
+        '</div>' +
+      '</section>' +
+
+      '<div class="grid2">' +
+        '<section class="card pad">' +
+          '<h3>Bu ay gider</h3>' +
+          '<ul class="ledger">' + k.expenses.map(function (x) {
+            return '<li><div><b>' + esc(x.k) + '</b><small>' + esc(x.n) + '</small></div>' +
+              '<span>' + num(x.v) + ' ₺</span></li>';
+          }).join('') + '</ul>' +
+          '<div class="ledger-tot"><span>Toplam gider</span><b>' + num(exp) + ' ₺</b></div>' +
+        '</section>' +
+        '<section class="card pad">' +
+          '<h3>Bu ay gelir</h3>' +
+          '<ul class="ledger">' + k.income.map(function (x) {
+            return '<li><div><b>' + esc(x.k) + '</b><small>' + esc(x.n) + '</small></div>' +
+              '<span>' + num(x.v) + ' ₺</span></li>';
+          }).join('') + '</ul>' +
+          '<div class="ledger-tot"><span>Toplam gelir</span><b>' + num(k.collected) + ' ₺</b></div>' +
+          '<p class="muted" style="margin-top:10px">' + (gap
+            ? 'Hedefe ' + num(gap) + ' ₺ kaldı — yaklaşık ' + Math.ceil(gap / 40) + ' destekçi.'
+            : 'Bu ay hedef tamam. Fazlası gelecek aya devrediyor.') + '</p>' +
+        '</section>' +
+      '</div>' +
+
+      '<section class="card pad">' +
+        '<h3>Son üç ay</h3>' +
+        '<table class="ledger-t"><thead><tr><th>Ay</th><th>Hedef</th><th>Toplanan</th><th>Karşılama</th></tr></thead><tbody>' +
+        k.history.map(function (h) {
+          return '<tr><td><b>' + esc(h.m) + '</b></td><td>' + num(h.g) + ' ₺</td><td>' + num(h.c) + ' ₺</td>' +
+            '<td>' + Math.round((h.c / h.g) * 100) + '%</td></tr>';
+        }).join('') + '</tbody></table>' +
+      '</section>' +
+
+      '<section class="card pad">' +
+        '<h3>Destek üyeliği</h3>' +
+        '<p class="muted">İsteğe bağlı, aylık, istediğin an iptal. Karşılığında bir şey satın almıyorsun — ' +
+          'altyapıyı ayakta tutuyorsun. Destek vermeden kullanmaya devam edebilirsin.</p>' +
+        (k.supported
+          ? '<div class="kasa-ok">' + icon('check', 15) +
+              'Destek talebin alındı · ödeme bağlantısı e-posta ile gelecek (demo)</div>'
+          : '<div class="plans kasa-plans">' +
+              planCard('Destekçi', '40 ₺ / ay', 'Bir komşunun altyapı payı. En çok seçilen.', false) +
+              planCard('Sürdüren', '100 ₺ / ay', 'Moderasyonun altıda biri. İki ücretsiz alan.', true) +
+              planCard('Tek seferlik', 'Tutar serbest', 'Bir kerelik katkı, taahhüt yok.', false) +
+            '</div>' +
+            '<button class="btn btn-primary btn-sm" data-action="support">' +
+              icon('heart', 15) + 'Aylık 40 ₺ ile destek ol</button>') +
+        '<p class="privacy-note">' + icon('lock', 13) +
+          ' Destekçi listesi yayınlanmaz, tutarlar kişiye bağlanmaz. Ödeme sağlayıcısı henüz bağlı değil.</p>' +
+      '</section>' +
+
+      '<section class="card pad note-card">' + icon('ban', 16) +
+        '<p><b>Bu bir bağış kampanyası değil.</b> Bağış toplamak 2860 sayılı Kanun’a tabidir ve izne bağlıdır; ' +
+        'izinsiz toplama internette tespit edilirse içerik kaldırılır. Platform yalnızca <b>destek üyeliği</b> satar. ' +
+        'Bağış yapmak isteyenler için izinli kampanya ' + esc(state.hood.name) + ' Mahalle Derneği hesabı üzerinden yürür.</p>' +
+      '</section>';
+  }
+
+  /* ------------------------------------------------------------------ */
   /* profil                                                              */
   /* ------------------------------------------------------------------ */
   function maskEmail(e) {
@@ -1523,6 +1611,7 @@
         '<div class="demo-btns">' +
           '<button class="btn btn-ghost btn-sm" data-action="goto" data-view="esnaf">Kurumlar</button>' +
           '<button class="btn btn-ghost btn-sm" data-action="goto" data-view="hood">Mahalle</button>' +
+          '<button class="btn btn-ghost btn-sm" data-action="goto" data-view="kasa">Kasa</button>' +
         '</div>' +
       '</section>' +
 
@@ -1786,6 +1875,16 @@
         if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(link); done = true; }
       } catch (e) { done = false; }
       toast(done ? 'Davet linki kopyalandı: ' + link : 'Davet linki: ' + link);
+    },
+    'support': function () {
+      if (state.kasa.supported) { toast('Zaten destekçisin.'); return; }
+      state.kasa.supported = true;
+      state.kasa.supporters += 1;
+      state.kasa.collected += 40;
+      state.kasa.income[0].v += 40;
+      state.kasa.income[0].n = state.kasa.supporters + ' kişi × 40 ₺';
+      save(); render();
+      toast('Teşekkürler. Ödeme bağlantısı e-posta ile gelecek (demo).');
     },
     'reset': function () {
       try { localStorage.removeItem(KEY); } catch (e) {}

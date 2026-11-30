@@ -13,6 +13,19 @@ Build yok, npm yok, sunucu yok: `index.html`'e çift tıkla, açılır.
 
 ---
 
+### Mahalle kasası (finans)
+
+`?demo=1&view=kasa` — aylık gider kalemleri (sunucu, e-posta, domain, moderasyon),
+gelir dağılımı (destek üyeliği + işletme aboneliği), hedef çubuğu, son üç ay ve
+destek üyeliği akışı. Destekçi **ismi yayınlanmaz**, tutarlar kişiye bağlanmaz.
+
+**Bağış değil:** bağış toplamak 2860 sayılı Kanun’a tabidir ve izne bağlıdır (izinsiz
+toplama internette tespit edilirse içerik kaldırılır). Platform yalnızca **destek
+üyeliği** satar; izinli bağış kampanyası mahalle derneği hesabı üzerinden yürür.
+Ödeme sağlayıcısı bağlı değil — akış demoda onay ekranında bitiyor.
+
+---
+
 ## Kayıt: iki bilgi
 
 | Alınan | Alınmayan |
