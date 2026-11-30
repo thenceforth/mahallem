@@ -255,6 +255,15 @@ window.KAPI_DATA = {
     ]
   },
 
+  taksi: [
+    { id: 't1', name: 'Moda Taksi Durağı', addr: 'Moda Cad. No:12 yanı', dist: '300 m', cars: 4, hours: '7/24',
+      note: 'Durakta genelde 3–4 araç bekliyor. Havaalanı için sabit tarife sorulabilir.' },
+    { id: 't2', name: 'Caferağa Taksi', addr: 'Moda Cad. No:47', dist: '550 m', cars: 6, hours: '06:00–01:00',
+      note: 'Akşam saatlerinde en kalabalık durak. Bagajlı yolculuk için büyük araç istenebilir.' },
+    { id: 't3', name: 'Bahariye Taksi', addr: 'Bahariye Cad. No:70', dist: '800 m', cars: 3, hours: '7/24',
+      note: 'Gece nöbetçi durak; 01:00’den sonra mahallede araç bulunan tek durak.' }
+  ],
+
   eczane: {
     hours: '20:00–08:00',
     note: 'Nöbet listesi Kadıköy Eczacı Odası’ndan gelir; değişirse belediye duyurusu mahalle panosuna düşer.',

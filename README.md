@@ -69,6 +69,13 @@ Akışın üstündeki kırmızı şeritten açılır: **bu gece nöbetçi eczane
 mahalledeki dört eczane. Liste, mahalle içinde kayıtlı adresi olan işletme hesabından
 yayınlanır; gece acil ilaç notu ve 112 hatırlatması eşlik eder.
 
+### Taksi durakları
+
+Akışın üstündeki üçüncü şeritten açılır (`?view=taksi`): en yakın durak, araç sayısı,
+çalışma saati ve mesafe. Duraklar **işletme hesabıdır** — mahalle içi kayıtlı adres şartı
+onlarda da geçerli. Araç çağırma uygulaması değil; bilgi ve uygulama içi mesaj.
+Kurumlar sayfasında ayrı bölüm olarak da listelenir.
+
 ### Resmî kanal (ayrı, tek yönlü)
 
 Akışın üstündeki şeritten açılır. **Yalnızca doğrulanmış kurumlar** duyuru yayınlar:
@@ -132,7 +139,7 @@ nöbetçi eczane ve **günde bir promosyon**. Promosyon sayacı kartta görünü
 | `index.html` | Karşılama |
 | `index.html?demo=1` | Doğrudan demo hesabı (e-posta ile giriş yapılmış) |
 | `?demo=1&view=afet` \| `ikinciel` \| `odunc` | Dört sekme |
-| `?demo=1&view=kayip` \| `aile` \| `resmi` \| `eczane` \| `esnaf` \| `hood` \| `profile` | Akış içi ekranlar, resmî kanal, eczane, kurumlar, mahalle, profil |
+| `?demo=1&view=kayip` \| `aile` \| `resmi` \| `eczane` \| `taksi` \| `kasa` \| `esnaf` \| `hood` \| `profile` | Akış içi ekranlar, kanal, eczane, taksi, kasa, kurumlar, mahalle, profil |
 | `?demo=1&scope=komsu` | Komşu mahalleler akışı |
 | `?join=1` | Kayıt akışı — 1. adım |
 | `?join=1&step=2` | E-posta adımı |

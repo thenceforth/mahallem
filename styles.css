@@ -480,8 +480,15 @@ em { font-style: normal; }
 .offbanner > .ic { color: #3F6BA8; flex: none; }
 
 /* ---------------- nöbetçi eczane ---------------- */
-.strip2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
-.strip2 .offbanner { margin-bottom: 0; }
+.strip3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 12px; }
+.strip3 > button { min-width: 0; }
+.strip3 .offbanner, .strip3 .eczbanner { margin-bottom: 0; }
+.ob-ic.tak { background: #F7EEE1; color: #8A5A2B; }
+.eczbanner.taksib { background: #FDFAF4; border-color: #EDE1CB; }
+.eczbanner.taksib:hover { border-color: #DCC9A6; }
+.eczbanner.taksib > .ic { color: #8A5A2B; }
+.ecznow-ic.tak { background: #F7EEE1; color: #8A5A2B; }
+.card.taksi-now { background: #FDFAF4; border-color: #EDE1CB; }
 .eczbanner { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; padding: 10px 13px; background: #FEF7F5; border: 1px solid #F2DDD7; border-radius: 13px; transition: border-color .15s; }
 .eczbanner:hover { border-color: #E4BFB4; }
 .eczbanner > .ic { color: #B03A2E; flex: none; }
@@ -775,6 +782,9 @@ em { font-style: normal; }
   .rail { display: none; }
 }
 
+@media (max-width: 1180px) {
+  .strip3 { grid-template-columns: 1fr 1fr; }
+}
 @media (max-width: 900px) {
   .hero { grid-template-columns: 1fr; gap: 40px; padding: 26px 0 40px; }
   .hero-r { max-width: 480px; }
@@ -827,7 +837,7 @@ em { font-style: normal; }
   .mods { grid-template-columns: 1fr; }
   .plans { grid-template-columns: 1fr; }
   .modlinks { grid-template-columns: 1fr; }
-  .strip2 { grid-template-columns: 1fr; }
+  .strip3 { grid-template-columns: 1fr; }
   .week li { grid-template-columns: 76px minmax(0, 1fr); }
   .week .wh { display: none; }
   .lost { flex-direction: column; }

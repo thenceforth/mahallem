@@ -13,6 +13,8 @@
   var ICONS = {
     home: '<path d="M3.5 10.6 12 3.2l8.5 7.4"/><path d="M5.6 9.6V20h4.9v-5.6h3V20h4.9V9.6"/>',
     pill: '<path d="M10.6 3.6a4.3 4.3 0 0 1 6.1 6.1l-7 7a4.3 4.3 0 0 1-6.1-6.1z"/><path d="m7.6 6.6 6.1 6.1"/>',
+    money: '<rect x="3.2" y="6.6" width="17.6" height="10.8" rx="2.4"/><path d="M3.2 10.4h17.6"/><circle cx="16.4" cy="14.2" r="1.1"/>',
+    car: '<path d="M3.8 16.4v-3.1l1.9-4.5a1.7 1.7 0 0 1 1.6-1h9.4a1.7 1.7 0 0 1 1.6 1l1.9 4.5v3.1z"/><path d="M5.6 16.4v2.3M18.4 16.4v2.3"/><circle cx="7.6" cy="13.4" r="1.05"/><circle cx="16.4" cy="13.4" r="1.05"/>',
     alert: '<path d="M12 4.2 21 19.4H3z"/><path d="M12 10.2v3.9"/><path d="M12 17h.01"/>',
     paw: '<circle cx="7.2" cy="9.4" r="1.7"/><circle cx="12" cy="7.4" r="1.7"/><circle cx="16.8" cy="9.4" r="1.7"/><path d="M12 12.2c-2.6 0-4.6 1.7-4.6 3.6 0 1.5 1.3 2.4 2.8 2.2 1.2-.2 2.4-.2 3.6 0 1.5.2 2.8-.7 2.8-2.2 0-1.9-2-3.6-4.6-3.6z"/>',
     child: '<circle cx="12" cy="6.2" r="2.6"/><path d="M12 8.8v5.4"/><path d="m8.4 12 3.6-1.2 3.6 1.2"/><path d="m9.4 20 2.6-5.8 2.6 5.8"/>',
@@ -269,6 +271,7 @@
       events: clone(D.events),
       odunc: clone(D.odunc),
       eczane: clone(D.eczane),
+      taksi: clone(D.taksi),
       kasa: clone(D.kasa),
       ikinciEl: clone(D.ikinciEl),
       official: clone(D.official),
@@ -652,6 +655,7 @@
       case 'ikinciel': return viewIkinciEl();
       case 'resmi': return viewResmi();
       case 'eczane': return viewEczane();
+      case 'taksi': return viewTaksi();
       case 'kayip': return viewKayip();
       case 'aile': return viewAile();
       case 'odunc': return viewOdunc();
@@ -717,18 +721,21 @@
             ? 'Bu hafta ' + state.events.length + ' etkinlik · yaş grubuna göre'
             : 'Henüz etkinlik yok') + '</small></span>' + icon('arrow', 16) + '</button>' +
       '</div>' +
-      '<div class="strip2">' +
+      '<div class="strip3">' +
         '<button class="offbanner" data-action="goto" data-view="resmi">' +
           '<span class="ob-ic">' + icon('shield', 16) + '</span>' +
           '<span class="ob-b"><b>Resmî kanal</b><small>' + (state.official.length
-            ? state.official.length + ' duyuru · yorum kapalı'
-            : 'Bu mahallede henüz kurum duyurusu yok') + '</small></span>' +
-          icon('arrow', 16) + '</button>' +
+            ? state.official.length + ' duyuru'
+            : 'Henüz duyuru yok') + '</small></span>' +
+          '</button>' +
         '<button class="eczbanner" data-action="goto" data-view="eczane">' +
           '<span class="ob-ic ecz">' + icon('pill', 16) + '</span>' +
-          '<span class="ob-b"><b>Nöbetçi eczane</b><small>' + esc(eczaneToday().name) + ' · ' +
-            esc(state.eczane.hours) + ' · ' + esc(eczaneToday().dist) + '</small></span>' +
-          icon('arrow', 16) + '</button>' +
+          '<span class="ob-b"><b>Nöbetçi eczane</b><small>' + esc(state.eczane.hours) + '</small></span>' +
+          '</button>' +
+        '<button class="eczbanner taksib" data-action="goto" data-view="taksi">' +
+          '<span class="ob-ic tak">' + icon('car', 16) + '</span>' +
+          '<span class="ob-b"><b>Taksi durağı</b><small>' + esc(state.taksi[0].name) + '</small></span>' +
+          '</button>' +
       '</div>' +
       '<div class="scope">' +
         '<button class="scope-b ' + (state.scope === 'mahalle' ? 'on' : '') + '" data-action="scope" data-s="mahalle">' +
@@ -1094,6 +1101,55 @@
   }
 
   /* ------------------------------------------------------------------ */
+  /* taksi durakları                                                     */
+  /* ------------------------------------------------------------------ */
+  function viewTaksi() {
+    var t = state.taksi;
+    var near = t[0];
+    return '' +
+      '<div class="page-h"><div><p class="crumb">' + esc(state.hood.name) + ' · taksi durakları</p>' +
+        '<h1>Taksi durakları</h1></div></div>' +
+
+      '<section class="card ecznow taksi-now">' +
+        '<div class="ecznow-ic tak">' + icon('car', 24) + '</div>' +
+        '<div class="ecznow-b">' +
+          '<span class="dutytag sm">' + icon('pin', 11) + 'En yakın durak</span>' +
+          '<h2>' + esc(near.name) + '</h2>' +
+          '<p>' + esc(near.addr) + ' · ' + esc(near.dist) + ' · <b>' + near.cars + ' araç</b> · ' +
+            esc(near.hours) + '</p>' +
+        '</div>' +
+        '<div class="ecznow-f">' +
+          '<button class="btn btn-ghost btn-sm" data-action="pro-act" data-id="t1">' + icon('pin', 15) + 'Yol tarifi</button>' +
+          '<button class="btn btn-primary btn-sm" data-action="pro-act" data-id="t1">' + icon('msg', 15) + 'Mesaj</button>' +
+        '</div>' +
+      '</section>' +
+
+      '<div class="pros">' + t.map(taksiCard).join('') + '</div>' +
+
+      '<p class="scope-note">' + icon('store', 13) +
+        ' Duraklar işletme hesabıdır: mahalle içi kayıtlı adres şartı onlarda da geçerli. ' +
+        'Araç çağırma uygulaması değil; bilgi ve mesaj içindir.</p>';
+  }
+
+  function taksiCard(x) {
+    return '<article class="card pro">' +
+      '<div class="pro-av">🚕</div>' +
+      '<div class="pro-b">' +
+        '<div class="pro-h"><b>' + esc(x.name) + '</b>' + tag('İşletme · Taksi durağı', '#8A5A2B', '#F7EEE1') + '</div>' +
+        '<div class="pro-job">' + esc(x.addr) + ' · ' + esc(x.dist) + ' · ' + esc(x.hours) + '</div>' +
+        '<p>' + esc(x.note) + '</p>' +
+        '<div class="krow">' +
+          '<span class="kchip ok">' + icon('check', 11) + 'Mahalle içi kayıtlı adres</span>' +
+          '<span class="kchip">' + x.cars + ' araç bekliyor</span>' +
+        '</div>' +
+        '<div class="pro-f"><span class="softpill">Durak · ' + esc(x.hours) + '</span>' +
+          '<button class="btn btn-ghost btn-sm" data-action="pro-act" data-id="' + x.id + '">' +
+            icon('msg', 15) + 'Mesaj</button>' +
+        '</div>' +
+      '</div></article>';
+  }
+
+  /* ------------------------------------------------------------------ */
   /* ikinci el                                                           */
   /* ------------------------------------------------------------------ */
   function viewIkinciEl() {
@@ -1223,6 +1279,11 @@
       '<p class="lead-p">Hesap açmak için işletmenin mahalle sınırı içinde kayıtlı adresi olmalı. ' +
         'Paylaşım türleri sınırlı: çalışma saati, kapanış, nöbetçi eczane ve günde bir promosyon.</p>' +
       '<div class="pros">' + D.esnaf.map(shopCard).join('') + '</div>' +
+
+      '<h2 class="sec-h">Taksi durakları</h2>' +
+      '<p class="lead-p">Duraklar da işletme hesabı açar; mahalle içi kayıtlı adres şartı onlarda da geçerli. ' +
+        'Araç sayısı ve çalışma saatini durak kendisi günceller.</p>' +
+      '<div class="pros">' + state.taksi.map(taksiCard).join('') + '</div>' +
 
       '<h2 class="sec-h">Ustalar</h2>' +
       '<div class="pros">' + D.usta.map(proCard).join('') + '</div>' +
@@ -1613,6 +1674,7 @@
           '<button class="btn btn-ghost btn-sm" data-action="goto" data-view="esnaf">Kurumlar</button>' +
           '<button class="btn btn-ghost btn-sm" data-action="goto" data-view="hood">Mahalle</button>' +
           '<button class="btn btn-ghost btn-sm" data-action="goto" data-view="kasa">Kasa</button>' +
+          '<button class="btn btn-ghost btn-sm" data-action="goto" data-view="taksi">Taksi durakları</button>' +
         '</div>' +
       '</section>' +
 
