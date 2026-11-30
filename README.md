@@ -50,6 +50,20 @@ karşı tarafla paylaşılır. Demo numaraları kurgusaldır — gerçek numara 
 Taksi duraklarının kendi sayfası da var (`?view=taksi`): en yakın durak, araç sayısı,
 çalışma saati, mesafe. Araç çağırma uygulaması değil — bilgi ve uygulama içi mesaj.
 
+### Yönetici paneli
+
+`?admin=1` — demo kodu **202600** (`?admin=1&code=202600` ile doğrudan panel).
+Dört sekme:
+
+- **Özet**: 32.000 mahalle, yayında/kapalı sayıları, il dağılımı (ilk 10), "kapalıları yeniden aç".
+- **Mahalleler**: tüm Türkiye listesi — mahalle/ilçe/il arama, il filtresi, sayfalama (40/sayfa),
+  her satırda **Kapat/Aç**. Kapatılan mahalleye kayıt engellenir (`hoodOff` → localStorage).
+- **Moderasyon**: kaldırma istatistikleri + bekleyen bildirimler (Bırak / Kaldır).
+- **Hesaplar**: kurum doğrulamasını askıya alma, işletmeyi ücretli/ücretsiz yapma.
+
+Gerçek üründe bu panel **2FA + kurum SSO**, rol ayrımı (moderatör/editör/admin),
+değiştirilemez işlem günlüğü ve sunucu tarafı yetki kontrolü gerektirir; demo tamamen tarayıcıda.
+
 ---
 
 ## Kayıt: iki bilgi

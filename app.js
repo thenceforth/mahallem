@@ -6,7 +6,7 @@
   var D = window.KAPI_DATA;
   var KEY = 'kapi.prototype.v3';
   var PILOT = 'Caferağa';
-  window.MAHALLEM_VERSION = 5;
+  window.MAHALLEM_VERSION = 6;
   var SITE = 'https://thenceforth.github.io/mahallem/';
   var DAVET_CODES = ['CAFERAGA-7X2', 'DAVET-2026'];
 
@@ -195,7 +195,7 @@
       buildIdx();
       state.mahLoading = false;
       state.mahReady = true;
-      if (state.view === 'join') render();
+      if (state.view === 'join' || state.view === 'admin') render();
       else if (state.user) render();
     };
     s.onerror = function () { state.mahLoading = false; toast('Mahalle listesi yüklenemedi.'); };
@@ -306,6 +306,9 @@
       offFilter: 'hepsi',
       hizFilter: 'hepsi',
       sheet: null,
+      admin: { authed: false, tab: 'ozet', q: '', il: '', page: 0, code: '' },
+      hoodOff: {},
+      acc: { kurum: {}, esnaf: {} },
       ielFilter: 'hepsi',
       queue: clone(D.queue),
       afet: clone(D.afet),
@@ -328,7 +331,9 @@
         user: state.user, posts: state.posts, lost: state.lost, events: state.events,
         odunc: state.odunc, ikinciEl: state.ikinciEl, official: state.official,
         offFilter: state.offFilter, ielFilter: state.ielFilter, queue: state.queue, hood: state.hood,
-        afet: state.afet, settings: state.settings, scope: state.scope, filter: state.filter, view: state.view
+        afet: state.afet, settings: state.settings, scope: state.scope, filter: state.filter, view: state.view,
+    hoodOff: state.hoodOff, acc: state.acc,
+    admin: { authed: state.admin.authed, tab: state.admin.tab, il: state.admin.il }
       }));
     } catch (e) { /* file:// kısıtı */ }
   }
@@ -355,6 +360,14 @@
       s.settings = d.settings || s.settings;
       s.scope = d.scope || 'mahalle';
       s.filter = d.filter || 'hepsi';
+      s.hoodOff = d.hoodOff || {};
+      s.acc = d.acc || { kurum: {}, esnaf: {} };
+      if (d.admin) {
+        s.admin = {
+          authed: !!d.admin.authed, tab: d.admin.tab || 'ozet',
+          q: '', il: d.admin.il || '', page: 0, code: ''
+        };
+      }
       s.view = d.view === 'welcome' || d.view === 'join' ? 'feed' : (d.view || 'feed');
       return s;
     } catch (e) { return null; }
@@ -759,6 +772,7 @@
       case 'esnaf': return viewEsnaf();
       case 'hood': return viewHood();
       case 'isletmeler': return viewIsletmeler();
+      case 'admin': return viewAdmin();
       case 'profile': return viewProfile();
       default: return viewFeed();
     }
@@ -1906,6 +1920,210 @@
         }).join('') + '</ul>' +
       '</section>';
   }
+  /* ------------------------------------------------------------------ */
+  /* yönetici paneli                                                     */
+  /* ------------------------------------------------------------------ */
+  var ADMIN_CODE = '202600';
+  var ADM_QUEUE = [
+    { id: 'q1', mah: 'Caferağa', text: 'Bugün 21:00’de toplantı var, herkes gelsin.', reason: 'Siyasi içerik şüphesi' },
+    { id: 'q2', mah: 'Osmanağa', text: 'Kayıp cüzdan buldum, Moda Parkı yanında.', reason: 'Kişisel veri olabilir' },
+    { id: 'q3', mah: 'Rasimpaşa', text: 'Bu mahallede çok gürültü var, belediye ne yapıyor?', reason: 'Hakaret bildirimi' }
+  ];
+
+  function admKey(il, ilce, mah) { return il + '|' + ilce + '|' + mah; }
+  function admOff(k) { return !!state.hoodOff[k]; }
+
+  var ADM_INDEX = null;
+  function admIndex() {
+    if (ADM_INDEX) return ADM_INDEX;
+    var M = window.KAPI_MAHALLE || {};
+    var out = [];
+    Object.keys(M).forEach(function (il) {
+      Object.keys(M[il]).forEach(function (ilce) {
+        M[il][ilce].forEach(function (mah) {
+          out.push({ il: il, ilce: ilce, mah: mah, hay: fold(il + ' ' + ilce + ' ' + mah) });
+        });
+      });
+    });
+    out.sort(function (a, b) {
+      if (a.il !== b.il) return a.il.localeCompare(b.il, 'tr');
+      if (a.ilce !== b.ilce) return a.ilce.localeCompare(b.ilce, 'tr');
+      return a.mah.localeCompare(b.mah, 'tr');
+    });
+    ADM_INDEX = out;
+    return out;
+  }
+
+  function admFiltered() {
+    var q = fold(state.admin.q || '').trim();
+    var il = state.admin.il;
+    return admIndex().filter(function (r) {
+      if (il && r.il !== il) return false;
+      return !q || r.hay.indexOf(q) > -1;
+    });
+  }
+
+  function viewAdmin() {
+    if (!window.KAPI_MAHALLE) loadMahalle();
+    if (!state.admin.authed) return admLogin();
+    if (!window.KAPI_MAHALLE) {
+      return '<div class="page-h"><div><p class="crumb">Yönetici</p><h1>Panel</h1></div></div>' +
+        '<div class="card pad"><p class="muted">Mahalle verisi yükleniyor…</p></div>';
+    }
+    var tabs = [['ozet', 'Özet'], ['mahalleler', 'Mahalleler'], ['moderasyon', 'Moderasyon'], ['hesaplar', 'Hesaplar']];
+    return '' +
+      '<div class="page-h"><div><p class="crumb">Yönetici · tüm Türkiye</p><h1>Panel</h1></div>' +
+        '<button class="btn btn-ghost btn-sm" data-action="adm-logout">' + icon('lock', 15) + 'Çıkış</button></div>' +
+      '<div class="adm-tabs">' + tabs.map(function (t) {
+        return '<button class="adm-tab' + (state.admin.tab === t[0] ? ' on' : '') +
+          '" data-action="adm-tab" data-t="' + t[0] + '">' + t[1] + '</button>';
+      }).join('') + '</div>' +
+      (state.admin.tab === 'ozet' ? admOzet()
+        : state.admin.tab === 'mahalleler' ? admMahalleler()
+          : state.admin.tab === 'moderasyon' ? admMod()
+            : admHesaplar());
+  }
+
+  function admLogin() {
+    return '<div class="join-wrap"><div class="join-card">' +
+      '<div class="jbrand">' + brandMark() + '<span>Mahallem</span></div>' +
+      '<h2>Yönetici paneli</h2>' +
+      '<p class="sub">Tüm Türkiye’deki mahalleleri aç/kapat, pilot seç, kurum ve işletme hesaplarını ' +
+        'yönet, moderasyon kuyruğunu gör.</p>' +
+      '<label class="flabel" for="admcode">Yönetici kodu</label>' +
+      '<div class="code-row">' +
+        '<input class="inp" id="admcode" data-bind="adm-code" inputmode="numeric" maxlength="6" ' +
+          'placeholder="6 haneli kod" value="' + esc(state.admin.code || '') + '">' +
+        '<button class="btn btn-primary" data-action="adm-login">Giriş</button>' +
+      '</div>' +
+      '<p class="privacy-note">' + icon('lock', 13) + ' Demo kodu: <b>' + ADMIN_CODE + '</b>. ' +
+        'Gerçek üründe 2FA, kurum SSO ve değiştirilemez işlem günlüğü gerekir.</p>' +
+      '</div></div>';
+  }
+
+  function admOzet() {
+    var idx = admIndex();
+    var closed = 0, byIl = {};
+    idx.forEach(function (r) {
+      byIl[r.il] = (byIl[r.il] || 0) + 1;
+      if (admOff(admKey(r.il, r.ilce, r.mah))) closed++;
+    });
+    var top = Object.keys(byIl).sort(function (a, b) { return byIl[b] - byIl[a]; }).slice(0, 10);
+    var max = byIl[top[0]] || 1;
+    return '<div class="adm-stats">' +
+        '<div class="adm-stat"><b>' + num(idx.length) + '</b><span>mahalle</span></div>' +
+        '<div class="adm-stat"><b>' + num(idx.length - closed) + '</b><span>yayında</span></div>' +
+        '<div class="adm-stat"><b>' + num(closed) + '</b><span>kapalı</span></div>' +
+        '<div class="adm-stat"><b>81</b><span>il · 1.010 ilçe</span></div>' +
+      '</div>' +
+      '<section class="card pad">' +
+        '<h3>İl dağılımı · ilk 10</h3>' +
+        '<ul class="adm-il-list">' + top.map(function (il) {
+          return '<li><span>' + esc(il) + '</span><i style="width:' + Math.round((byIl[il] / max) * 100) + '%"></i>' +
+            '<b>' + num(byIl[il]) + '</b></li>';
+        }).join('') + '</ul>' +
+        (closed ? '<button class="btn btn-primary btn-sm" data-action="adm-open-all">' +
+          'Kapalı ' + num(closed) + ' mahalleyi yeniden aç</button>' : '') +
+      '</section>';
+  }
+
+  function admMahalleler() {
+    var ils = Object.keys(window.KAPI_MAHALLE || {}).sort(function (a, b) { return a.localeCompare(b, 'tr'); });
+    return '<div class="adm-bar">' +
+        '<input class="inp" id="adm-q" data-bind="adm-q" placeholder="Mahalle, ilçe veya il ara…" value="' +
+          esc(state.admin.q) + '" autocomplete="off">' +
+        '<select class="inp adm-sel" data-bind="adm-il">' +
+          '<option value="">Tüm iller</option>' + ils.map(function (i) {
+            return '<option value="' + esc(i) + '"' + (state.admin.il === i ? ' selected' : '') + '>' +
+              esc(i) + '</option>';
+          }).join('') + '</select>' +
+      '</div>' +
+      '<div id="adm-list">' + admList() + '</div>';
+  }
+
+  function admList() {
+    var rows = admFiltered();
+    var per = 40;
+    var maxPage = Math.max(1, Math.ceil(rows.length / per));
+    var page = Math.min(Math.max(0, state.admin.page), maxPage - 1);
+    var slice = rows.slice(page * per, page * per + per);
+    return '<div class="adm-count">' + num(rows.length) + ' mahalle' +
+        (rows.length ? ' · ' + (page * per + 1) + '–' + Math.min(rows.length, (page + 1) * per) : '') + '</div>' +
+      '<div class="adm-rows">' + slice.map(function (r) {
+        var k = admKey(r.il, r.ilce, r.mah);
+        var off = admOff(k);
+        var pilot = r.il === 'İstanbul' && r.ilce === 'Kadıköy' && r.mah === PILOT;
+        return '<div class="adm-row' + (off ? ' off' : '') + '">' +
+            '<div class="adm-r-b"><b>' + esc(r.mah) + '</b><small>' + esc(r.ilce) + ', ' + esc(r.il) + '</small></div>' +
+            (pilot ? '<span class="adm-badge pilot">Pilot</span>' : '') +
+            '<span class="adm-badge ' + (off ? 'closed' : 'open') + '">' + (off ? 'Kapalı' : 'Yayında') + '</span>' +
+            '<button class="btn btn-ghost btn-xs" data-action="adm-toggle" data-k="' + esc(k) + '">' +
+              (off ? 'Aç' : 'Kapat') + '</button>' +
+          '</div>';
+      }).join('') + '</div>' +
+      '<div class="adm-pager">' +
+        '<button class="btn btn-ghost btn-sm" data-action="adm-page" data-p="' + (page - 1) + '"' +
+          (page <= 0 ? ' disabled' : '') + '>← Önceki</button>' +
+        '<span>' + (page + 1) + ' / ' + maxPage + '</span>' +
+        '<button class="btn btn-ghost btn-sm" data-action="adm-page" data-p="' + (page + 1) + '"' +
+          (page >= maxPage - 1 ? ' disabled' : '') + '>Sonraki →</button>' +
+      '</div>';
+  }
+
+  function admMod() {
+    var m = D.moderation;
+    return '<div class="adm-stats">' +
+        '<div class="adm-stat"><b>' + num(m.removed) + '</b><span>bu ay kaldırılan</span></div>' +
+        '<div class="adm-stat"><b>' + num(m.political) + '</b><span>siyasi</span></div>' +
+        '<div class="adm-stat"><b>' + num(m.insult) + '</b><span>hakaret</span></div>' +
+        '<div class="adm-stat"><b>' + num(m.spam) + '</b><span>spam</span></div>' +
+      '</div>' +
+      '<section class="card pad">' +
+        '<h3>Bekleyen bildirimler · ' + ADM_QUEUE.length + '</h3>' +
+        (ADM_QUEUE.length
+          ? '<div class="adm-rows">' + ADM_QUEUE.map(function (q) {
+            return '<div class="adm-row">' +
+                '<div class="adm-r-b"><b>' + esc(q.text) + '</b><small>' + esc(q.mah) + ' · ' +
+                  esc(q.reason) + '</small></div>' +
+                '<button class="btn btn-ghost btn-xs" data-action="adm-mod" data-id="' + q.id + '" data-a="birak">Bırak</button>' +
+                '<button class="btn btn-primary btn-xs" data-action="adm-mod" data-id="' + q.id + '" data-a="kaldir">Kaldır</button>' +
+              '</div>';
+          }).join('') + '</div>'
+          : '<p class="muted">Kuyruk temiz. Yeni bildirim yok.</p>') +
+        '<p class="privacy-note">' + icon('lock', 13) +
+          ' Her kaldırma gerekçesiyle kaydedilir; kullanıcı itiraz edebilir. Bu demo kuyruğu kurgusaldır.</p>' +
+      '</section>';
+  }
+
+  function admHesaplar() {
+    return '<section class="card pad">' +
+        '<h3>Kurum hesapları</h3>' +
+        '<div class="adm-rows">' + D.kurumlar.map(function (k) {
+          var on = state.acc.kurum[k.id] !== false;
+          return '<div class="adm-row' + (on ? '' : ' off') + '">' +
+              '<div class="adm-r-b"><b>' + esc(k.name) + '</b><small>' + esc(k.type) + ' · @' +
+                esc(k.domain) + '</small></div>' +
+              '<span class="adm-badge ' + (on ? 'open' : 'closed') + '">' + (on ? 'Doğrulanmış' : 'Askıda') + '</span>' +
+              '<button class="btn btn-ghost btn-xs" data-action="adm-acc" data-k="' + k.id + '">' +
+                (on ? 'Askıya al' : 'Geri aç') + '</button>' +
+            '</div>';
+        }).join('') + '</div>' +
+      '</section>' +
+      '<section class="card pad">' +
+        '<h3>İşletme hesapları</h3>' +
+        '<div class="adm-rows">' + D.esnaf.map(function (s) {
+          var paid = state.acc.esnaf[s.id] !== false;
+          return '<div class="adm-row' + (paid ? '' : ' off') + '">' +
+              '<div class="adm-r-b"><b>' + esc(s.name) + '</b><small>' + esc(s.kind) + ' · ' +
+                esc(s.addr) + '</small></div>' +
+              '<span class="adm-badge ' + (paid ? 'open' : 'closed') + '">' + (paid ? 'Ücretli' : 'Ücretsiz') + '</span>' +
+              '<button class="btn btn-ghost btn-xs" data-action="adm-paid" data-k="' + s.id + '">' +
+                (paid ? 'Ücretsize al' : 'Ücretli yap') + '</button>' +
+            '</div>';
+        }).join('') + '</div>' +
+      '</section>';
+  }
+
   /* profil                                                              */
   /* ------------------------------------------------------------------ */
   function maskEmail(e) {
@@ -1969,6 +2187,7 @@
           '<button class="btn btn-ghost btn-sm" data-action="goto" data-view="hood">Mahalle</button>' +
           '<button class="btn btn-ghost btn-sm" data-action="goto" data-view="isletmeler">İşletmeler</button>' +
           '<button class="btn btn-ghost btn-sm" data-action="goto" data-view="taksi">Taksi durakları</button>' +
+          '<button class="btn btn-ghost btn-sm" data-action="goto" data-view="admin">' + icon('lock', 14) + 'Yönetici paneli</button>' +
         '</div>' +
       '</section>' +
 
@@ -2078,6 +2297,10 @@
       if (!state.join.emailVerified) { toast('Önce e-postanı doğrula.'); return; }
       if (!state.join.verified) { toast('Davet linki gerekiyor.'); return; }
       var s = state.join.sel || { m: PILOT, i: 'Kadıköy', il: 'İstanbul' };
+      if (state.hoodOff[admKey(s.il, s.i, s.m)]) {
+        toast('Bu mahalle şu an yayında değil. Başka bir mahalle seç ya da daha sonra tekrar dene.');
+        return;
+      }
       var h = buildHood(s.m, s.i, s.il);
       state.user = {
         email: state.join.email,
@@ -2106,6 +2329,61 @@
     },
 
     'goto': function (el) { go(el.dataset.view); },
+    'adm-login': function () {
+      if (String(state.admin.code || '').trim() !== ADMIN_CODE) {
+        toast('Yönetici kodu geçersiz. Demo kodu: ' + ADMIN_CODE);
+        return;
+      }
+      state.admin.authed = true;
+      save(); render(); window.scrollTo(0, 0);
+      toast('Yönetici paneli açıldı.');
+    },
+    'adm-logout': function () {
+      state.admin.authed = false; state.admin.code = '';
+      save(); render();
+      toast('Yönetici oturumu kapandı.');
+    },
+    'adm-tab': function (el) { state.admin.tab = el.dataset.t; state.admin.page = 0; save(); render(); },
+    'adm-page': function (el) {
+      state.admin.page = Math.max(0, parseInt(el.dataset.p, 10) || 0);
+      render();
+      var box = document.getElementById('adm-list');
+      if (box) box.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    },
+    'adm-toggle': function (el) {
+      var k = el.dataset.k;
+      var off = !!state.hoodOff[k];
+      if (off) delete state.hoodOff[k]; else state.hoodOff[k] = true;
+      save();
+      var box = document.getElementById('adm-list');
+      if (box) box.innerHTML = admList(); else render();
+      toast(off ? 'Mahalle yeniden yayında.' : 'Mahalle yayından kapatıldı.');
+    },
+    'adm-open-all': function () {
+      state.hoodOff = {};
+      save(); render();
+      toast('Tüm mahalleler yeniden yayında.');
+    },
+    'adm-mod': function (el) {
+      var id = el.dataset.id, a = el.dataset.a;
+      var i = ADM_QUEUE.findIndex(function (q) { return q.id === id; });
+      if (i > -1) ADM_QUEUE.splice(i, 1);
+      if (a === 'kaldir') D.moderation.removed += 1;
+      save(); render();
+      toast(a === 'kaldir' ? 'İçerik kaldırıldı, gerekçe kaydedildi.' : 'Bildirim reddedildi.');
+    },
+    'adm-acc': function (el) {
+      var k = el.dataset.k;
+      state.acc.kurum[k] = (state.acc.kurum[k] === false) ? true : false;
+      save(); render();
+      toast('Kurum hesabı güncellendi.');
+    },
+    'adm-paid': function (el) {
+      var k = el.dataset.k;
+      state.acc.esnaf[k] = (state.acc.esnaf[k] === false) ? true : false;
+      save(); render();
+      toast('İşletme hesabı güncellendi.');
+    },
     'sheet-open': function (el) { state.sheet = el.dataset.k || 'menu'; render(); },
     'sheet-close': function () { state.sheet = null; render(); },
     'scope': function (el) { state.scope = el.dataset.s; save(); render(); },
@@ -2321,10 +2599,25 @@
     else if (bind === 'ev-time') state.evForm.time = el.value;
     else if (bind === 'ev-place') state.evForm.place = el.value;
     else if (bind === 'ev-note') state.evForm.note = el.value;
+    else if (bind === 'adm-code') state.admin.code = el.value;
+    else if (bind === 'adm-q') {
+      state.admin.q = el.value;
+      state.admin.page = 0;
+      var admBox = document.getElementById('adm-list');
+      if (admBox) admBox.innerHTML = admList();
+    }
   });
 
   document.addEventListener('change', function (e) {
-    var key = e.target && e.target.getAttribute && e.target.getAttribute('data-toggle');
+    var el = e.target;
+    var bind = el && el.getAttribute && el.getAttribute('data-bind');
+    if (bind === 'adm-il') {
+      state.admin.il = el.value;
+      state.admin.page = 0;
+      render();
+      return;
+    }
+    var key = el && el.getAttribute && el.getAttribute('data-toggle');
     if (!key) return;
     state.settings[key] = e.target.checked;
     save();
@@ -2380,6 +2673,12 @@
     if (q.get('menu')) state.sheet = 'menu';
     if (q.get('sheet')) state.sheet = q.get('sheet');
     if (q.get('ev')) { state.view = 'etkinlik'; state.evForm.open = true; evDefaults(state.evForm); }
+    if (q.get('admin')) {
+      state.view = 'admin';
+      if (q.get('code') === ADMIN_CODE) state.admin.authed = true;
+      if (q.get('atab')) state.admin.tab = q.get('atab');
+      loadMahalle();
+    }
     if (q.has('join')) { state.step = 1; state.view = 'join'; loadMahalle(); }
     if (q.get('mq')) { state.join.q = q.get('mq'); state.step = 1; state.view = 'join'; loadMahalle(); }
     if (q.get('davet')) {
