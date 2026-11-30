@@ -6,7 +6,7 @@
   var D = window.KAPI_DATA;
   var KEY = 'kapi.prototype.v3';
   var PILOT = 'Caferağa';
-  window.MAHALLEM_VERSION = 9;
+  window.MAHALLEM_VERSION = 11;
   var SITE = 'https://thenceforth.github.io/mahallem/';
   var DAVET_CODES = ['CAFERAGA-7X2', 'DAVET-2026'];
 
@@ -432,7 +432,8 @@
               '<em>kurumsal hesap · 2 imza</em></p>' +
             '<div class="hero-cta">' +
               '<button class="btn btn-primary btn-lg" data-action="join">Mahallene katıl ' + icon('arrow', 18) + '</button>' +
-              '<button class="btn btn-ghost btn-lg" data-action="demo">Demo hesapla gez</button>' +
+              '<button class="btn btn-ghost btn-lg btn-demo-live" data-action="demo">' +
+                '<span class="live-dot"></span><span class="live-lbl">Demo hesapla gez</span></button>' +
             '</div>' +
             '<p class="demo-alt">Farklı hesapla gör: ' +
               '<button data-action="demo-role" data-r="kurum">kurum (belediye)</button> · ' +
