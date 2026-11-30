@@ -61,10 +61,12 @@ Taksi duraklarının kendi sayfası da var (`?view=taksi`): en yakın durak, ara
 Profil → **Demo görünümü** ile üç hesap arasında geçiş: **Sakin · Kurum · İşletme**.
 Doğrudan bağlantı: `?demo=1&role=kurum` / `?demo=1&role=isletme`.
 
-- **Kurum paneli** (`?view=kurum`): makam hesabı bandı, Resmî kanal **duyuru formu**
-  (kategori, acil sabitleme, şüpheli tarif yasağı), yayınlanan duyurular ve yetki özeti.
-  **Belediye hesapları ayrıca etkinlik paylaşır**: başlık, tarih, saat, konum, açıklama,
-  kontenjan ve 'kimler için'. Etkinlik Etkinlikler sayfasında ve akışta kart olarak görünür.
+- **Kurum paneli** (`?view=kurum`): makam hesabı bandı, yetki özeti ve **iki sekmeli composer**:
+  - **Duyuru** → Resmî kanal (kategori, acil sabitleme, şüpheli tarif yasağı)
+  - **Etkinlik** → başlık, tarih, saat, konum, açıklama, kontenjan, "kimler için"
+  Yayınlanan etkinlik Etkinlikler sayfasına ve mahalle akışına düşer.
+- **Composer sekmeleri her yerde**: sakin akışındaki *Gönderi* kutusunda da **Gönderi | Etkinlik**
+  sekmeleri var; komşular tek yerden hem gönderi hem etkinlik paylaşır.
 - **İşletme paneli** (`?view=isletme`): puan/öneri sayısı, kayıtlı adres, ücretli hesap ve
   **günde 1 promosyon** hakkı. Yayınlanan promosyon akışa **"Reklam"** etiketiyle düşer.
 - İki görünümde de üstte rol bandı + "Sakin görünümüne dön"; sol menüye panel linki eklenir.

@@ -6,7 +6,7 @@
   var D = window.KAPI_DATA;
   var KEY = 'kapi.prototype.v3';
   var PILOT = 'Caferağa';
-  window.MAHALLEM_VERSION = 12;
+  window.MAHALLEM_VERSION = 13;
   var SITE = 'https://thenceforth.github.io/mahallem/';
   var DAVET_CODES = ['CAFERAGA-7X2', 'DAVET-2026'];
 
@@ -319,7 +319,8 @@
       afet: clone(D.afet),
       scope: 'mahalle',
       filter: 'hepsi',
-      composer: { open: false, cat: 'duyuru', text: '' },
+      composer: { open: false, cat: 'duyuru', text: '', mode: 'gonderi' },
+      offMode: 'duyuru',
       evForm: { open: false, title: '', date: '', time: '', place: '', note: '', who: 'Herkes' },
       comments: {},
       drafts: {},
@@ -927,23 +928,62 @@
         : '');
   }
 
+  function evFields(p, f, withCap) {
+    return '<div class="ev-grid">' +
+        '<label class="ev-f ev-f-wide"><span>Başlık</span>' +
+          '<input class="inp" data-bind="' + p + 'title" maxlength="70" placeholder="Örn. Moda Parkı çocuk buluşması" value="' +
+            esc(f.title) + '"></label>' +
+        '<label class="ev-f"><span>Tarih</span>' +
+          '<input class="inp" type="date" data-bind="' + p + 'date" value="' + esc(f.date) + '"></label>' +
+        '<label class="ev-f"><span>Saat</span>' +
+          '<input class="inp" type="time" data-bind="' + p + 'time" value="' + esc(f.time) + '"></label>' +
+        '<label class="ev-f ev-f-wide"><span>Konum <small>mahalle içi buluşma noktası</small></span>' +
+          '<input class="inp" data-bind="' + p + 'place" maxlength="60" placeholder="Örn. Moda Parkı, havuz yanı" value="' +
+            esc(f.place) + '"></label>' +
+        '<label class="ev-f ev-f-wide"><span>Açıklama</span>' +
+          '<textarea class="inp" rows="3" data-bind="' + p + 'note" maxlength="280" ' +
+            'placeholder="Ne yapılacak, ne getirilsin, kimler katılabilir…">' + esc(f.note) + '</textarea></label>' +
+        (withCap ? '<label class="ev-f"><span>Kontenjan <small>boş bırakılabilir</small></span>' +
+          '<input class="inp" type="number" min="0" data-bind="' + p + 'cap" placeholder="Örn. 200" value="' +
+            esc(f.cap) + '"></label>' : '') +
+      '</div>' +
+      '<div class="comp-rows"><div class="comp-label">Kimler için</div>' +
+        '<div class="comp-cats">' + ['Herkes', 'Çocuklu aileler', 'Gençler', 'Emekliler'].map(function (w) {
+          return '<button class="chip sm ' + (f.who === w ? 'on' : '') +
+            '" data-action="ev-who" data-f="' + (p === 'oev-' ? 'oev' : 'ev') + '" data-w="' + w + '">' + w + '</button>';
+        }).join('') + '</div></div>';
+  }
+
   function composer() {
+    var m = state.composer.mode || 'gonderi';
     return '' +
       '<div class="card composer">' +
         '<div class="comp-top">' + av(me().display) +
-          '<div><b>' + esc(me().display) + '</b><small>Sadece ' + esc(state.hood.name) + ' sakinleri görecek</small></div></div>' +
-        '<textarea data-bind="composer" rows="3" placeholder="Mahalleye bir şey söyle…">' +
-          esc(state.composer.text) + '</textarea>' +
-        '<div class="comp-rows"><div class="comp-label">Tür</div>' +
-          '<div class="comp-cats">' + Object.keys(CATS).filter(function (k) { return k !== 'reklam'; }).map(function (k) {
-            return '<button class="chip sm ' + (state.composer.cat === k ? 'on' : '') +
-              '" data-action="comp-cat" data-c="' + k + '">' + CATS[k].label + '</button>';
-          }).join('') + '</div></div>' +
+          '<div><b>' + (m === 'etkinlik' ? 'Yeni etkinlik' : 'Yeni gönderi') + '</b>' +
+          '<small>Sadece ' + esc(state.hood.name) + ' sakinleri görecek</small></div></div>' +
+        '<div class="comp-tabs">' +
+          '<button class="comp-tab' + (m === 'gonderi' ? ' on' : '') +
+            '" data-action="comp-mode" data-m="gonderi">' + icon('msg', 14) + 'Gönderi</button>' +
+          '<button class="comp-tab' + (m === 'etkinlik' ? ' on' : '') +
+            '" data-action="comp-mode" data-m="etkinlik">' + icon('calendar', 14) + 'Etkinlik</button>' +
+        '</div>' +
+        (m === 'etkinlik'
+          ? evFields('ev-', state.evForm, false)
+          : '<textarea data-bind="composer" rows="3" placeholder="Mahalleye bir şey söyle…">' +
+              esc(state.composer.text) + '</textarea>' +
+            '<div class="comp-rows"><div class="comp-label">Tür</div>' +
+              '<div class="comp-cats">' + Object.keys(CATS).filter(function (k) { return k !== 'reklam'; }).map(function (k) {
+                return '<button class="chip sm ' + (state.composer.cat === k ? 'on' : '') +
+                  '" data-action="comp-cat" data-c="' + k + '">' + CATS[k].label + '</button>';
+              }).join('') + '</div></div>') +
         '<p class="comp-note">' + icon('ban', 13) +
-          ' Siyasi parti, aday ve ideoloji içerikli paylaşım yasaktır. Fotoğraf yüklenemez.</p>' +
+          (m === 'etkinlik'
+            ? ' Adres ve telefon istenmez; fotoğraf yüklenemez. Siyasi içerik yasaktır.'
+            : ' Siyasi parti, aday ve ideoloji içerikli paylaşım yasaktır. Fotoğraf yüklenemez.') + '</p>' +
         '<div class="comp-f">' +
           '<button class="btn btn-ghost btn-sm" data-action="post-cancel">Vazgeç</button>' +
-          '<button class="btn btn-primary btn-sm" data-action="post-send">Paylaş</button>' +
+          '<button class="btn btn-primary btn-sm" data-action="post-send">' +
+            (m === 'etkinlik' ? 'Etkinliği yayınla' : 'Paylaş') + '</button>' +
         '</div>' +
       '</div>';
   }
@@ -2257,25 +2297,40 @@
 
       '<section class="card composer">' +
         '<div class="comp-top">' + av(me().display) +
-          '<div><b>Yeni duyuru</b><small>Resmî kanal · ' + esc(state.hood.name) +
-            ' ve kapsamdaki mahalleler</small></div></div>' +
-        '<div class="comp-rows"><div class="comp-label">Kategori</div>' +
-          '<div class="comp-cats">' + Object.keys(OFF_CATS).map(function (k) {
-            return '<button class="chip sm ' + (kat === k ? 'on' : '') +
-              '" data-action="off-cat" data-c="' + k + '">' + OFF_CATS[k].label + '</button>';
-          }).join('') + '</div></div>' +
-        '<input class="inp" data-bind="off-title" maxlength="90" placeholder="Başlık" value="' +
-          esc(state.offForm.title) + '">' +
-        '<textarea data-bind="off-text" rows="3" placeholder="Duyuru metni…">' + esc(state.offForm.text) + '</textarea>' +
-        '<div class="comp-cats">' +
-          '<button class="chip sm ' + (state.offForm.urgent ? 'on' : '') +
-            '" data-action="off-urgent">Acil · en üste sabitlenir</button>' +
+          '<div><b>' + (state.offMode === 'etkinlik' ? 'Yeni etkinlik' : 'Yeni duyuru') + '</b><small>' +
+            (state.offMode === 'etkinlik'
+              ? 'Belediye etkinliği · ' + esc(state.hood.name)
+              : 'Resmî kanal · ' + esc(state.hood.name) + ' ve kapsamdaki mahalleler') +
+          '</small></div></div>' +
+        '<div class="comp-tabs">' +
+          '<button class="comp-tab' + (state.offMode !== 'etkinlik' ? ' on' : '') +
+            '" data-action="off-mode" data-m="duyuru">' + icon('shield', 14) + 'Duyuru</button>' +
+          '<button class="comp-tab' + (state.offMode === 'etkinlik' ? ' on' : '') +
+            '" data-action="off-mode" data-m="etkinlik">' + icon('calendar', 14) + 'Etkinlik</button>' +
         '</div>' +
-        '<p class="comp-note">' + icon('ban', 13) +
-          ' Şüpheli kişi tarifi yasak. Acil durumda 112’yi ara; bu kanal onun yerine geçmez.</p>' +
+        (state.offMode === 'etkinlik'
+          ? evFields('oev-', state.offEv, true) +
+            '<p class="comp-note">' + icon('check', 13) +
+              ' Etkinlik Etkinlikler sayfasında ve mahalle akışında görünür. Katılımcı listesi yayınlanmaz.</p>'
+          : '<div class="comp-rows"><div class="comp-label">Kategori</div>' +
+              '<div class="comp-cats">' + Object.keys(OFF_CATS).map(function (k) {
+                return '<button class="chip sm ' + (kat === k ? 'on' : '') +
+                  '" data-action="off-cat" data-c="' + k + '">' + OFF_CATS[k].label + '</button>';
+              }).join('') + '</div></div>' +
+            '<input class="inp" data-bind="off-title" maxlength="90" placeholder="Başlık" value="' +
+              esc(state.offForm.title) + '">' +
+            '<textarea data-bind="off-text" rows="3" placeholder="Duyuru metni…">' +
+              esc(state.offForm.text) + '</textarea>' +
+            '<div class="comp-cats">' +
+              '<button class="chip sm ' + (state.offForm.urgent ? 'on' : '') +
+                '" data-action="off-urgent">Acil · en üste sabitlenir</button>' +
+            '</div>' +
+            '<p class="comp-note">' + icon('ban', 13) +
+              ' Şüpheli kişi tarifi yasak. Acil durumda 112’yi ara; bu kanal onun yerine geçmez.</p>') +
         '<div class="comp-f">' +
           '<button class="btn btn-ghost btn-sm" data-action="off-reset">Temizle</button>' +
-          '<button class="btn btn-primary btn-sm" data-action="off-send">Duyuruyu yayınla</button>' +
+          '<button class="btn btn-primary btn-sm" data-action="off-send">' +
+            (state.offMode === 'etkinlik' ? 'Etkinliği yayınla' : 'Duyuruyu yayınla') + '</button>' +
         '</div>' +
       '</section>' +
 
@@ -2288,51 +2343,15 @@
         '</article>';
       }).join('') + '</div>' +
 
-      (me().account === 'Belediye' ? kurumEtkinlik() : '') +
+      kurumEtkinlikList() +
 
       '<p class="scope-note">' + icon('lock', 13) +
         ' Bu ekran yalnızca doğrulanmış kurum hesaplarına açıktır.</p>';
   }
 
-  function kurumEtkinlik() {
-    var f = state.offEv;
-    var mine = state.events.filter(function (e) { return e.hostType === 'belediye'; });
-    return '<h2 class="sec-h">Etkinlik paylaş</h2>' +
-      '<p class="lead-p">Belediye etkinliği oluştur: tarih, saat, konum ve kontenjan. Etkinlik ' +
-        'Etkinlikler sayfasında ve mahalle akışında görünür.</p>' +
-      '<section class="card composer">' +
-        '<div class="comp-top">' + av(me().display) +
-          '<div><b>Yeni belediye etkinliği</b><small>Katılımcı listesi yayınlanmaz; yalnızca kontenjan görünür</small></div></div>' +
-        '<div class="ev-grid">' +
-          '<label class="ev-f ev-f-wide"><span>Başlık</span>' +
-            '<input class="inp" data-bind="oev-title" maxlength="70" placeholder="Örn. Mahalle iftarı" value="' +
-              esc(f.title) + '"></label>' +
-          '<label class="ev-f"><span>Tarih</span>' +
-            '<input class="inp" type="date" data-bind="oev-date" value="' + esc(f.date) + '"></label>' +
-          '<label class="ev-f"><span>Saat</span>' +
-            '<input class="inp" type="time" data-bind="oev-time" value="' + esc(f.time) + '"></label>' +
-          '<label class="ev-f ev-f-wide"><span>Konum <small>mahalle içi buluşma noktası</small></span>' +
-            '<input class="inp" data-bind="oev-place" maxlength="60" placeholder="Örn. Moda Parkı toplanma alanı" value="' +
-              esc(f.place) + '"></label>' +
-          '<label class="ev-f ev-f-wide"><span>Açıklama</span>' +
-            '<textarea class="inp" rows="3" data-bind="oev-note" maxlength="280" placeholder="Kimler katılabilir, ne getirilsin…">' +
-              esc(f.note) + '</textarea></label>' +
-          '<label class="ev-f"><span>Kontenjan <small>boş bırakılabilir</small></span>' +
-            '<input class="inp" type="number" min="0" data-bind="oev-cap" placeholder="Örn. 200" value="' +
-              esc(f.cap) + '"></label>' +
-        '</div>' +
-        '<div class="comp-rows"><div class="comp-label">Kimler için</div>' +
-          '<div class="comp-cats">' + ['Herkes', 'Çocuklu aileler', 'Gençler', 'Emekliler'].map(function (w) {
-            return '<button class="chip sm ' + (f.who === w ? 'on' : '') +
-              '" data-action="oev-who" data-w="' + w + '">' + w + '</button>';
-          }).join('') + '</div></div>' +
-        '<p class="comp-note">' + icon('ban', 13) +
-          ' Adres ve telefon istenmez; fotoğraf yüklenemez. Siyasi içerik yasaktır.</p>' +
-        '<div class="comp-f">' +
-          '<button class="btn btn-ghost btn-sm" data-action="oev-reset">Temizle</button>' +
-          '<button class="btn btn-primary btn-sm" data-action="oev-send">Etkinliği yayınla</button>' +
-        '</div>' +
-      '</section>' +
+  function kurumEtkinlikList() {
+    var mine = state.events.filter(function (e) { return e.host === me().display; });
+    return '<h2 class="sec-h">Bu hesabın etkinlikleri</h2>' +
       '<div class="pros">' + (mine.length ? mine.slice(0, 3).map(function (e) {
         return '<article class="card pad">' +
           '<div class="bcard-h">' + icon('calendar', 15) + '<b>' + esc(e.title) + '</b>' +
@@ -2340,7 +2359,7 @@
           '<p class="pb-sub">' + esc(evWhen(e)) + ' · ' + esc(e.place) +
             (e.cap ? ' · ' + e.joined + '/' + e.cap + ' kontenjan' : '') + '</p>' +
         '</article>';
-      }).join('') : '<p class="muted">Bu hesaptan henüz etkinlik yayınlanmadı.</p>') + '</div>';
+      }).join('') : '<p class="muted">Henüz etkinlik yayınlanmadı. Yukarıdaki “Etkinlik” sekmesinden ekleyebilirsin.</p>') + '</div>';
   }
 
   function viewIsletme() {
@@ -2514,46 +2533,44 @@
     'off-urgent': function () { state.offForm.urgent = !state.offForm.urgent; render(); },
     'off-reset': function () {
       state.offForm = { cat: 'trafik', title: '', text: '', urgent: false };
-      render();
-    },
-    'oev-who': function (el) { state.offEv.who = el.dataset.w; render(); },
-    'oev-reset': function () {
       state.offEv = evDefaults({ title: '', date: '', time: '', place: '', note: '', who: 'Herkes', cap: '' });
       render();
-    },
-    'oev-send': function () {
-      var f = state.offEv;
-      if (!f.title.trim()) { toast('Etkinliğe başlık yaz.'); return; }
-      if (!f.date) { toast('Tarih seç.'); return; }
-      if (!f.time) { toast('Saat seç.'); return; }
-      if (!f.place.trim()) { toast('Buluşma noktası yaz.'); return; }
-      if (/seçim|parti|aday|oy ver|iktidar|muhalefet/i.test(f.title + ' ' + f.note)) {
-        toast('Siyasi içerik paylaşılamaz.');
-        return;
-      }
-      var cap = parseInt(f.cap, 10);
-      var ev = {
-        id: 'e' + Date.now(), title: f.title.trim().slice(0, 70),
-        date: f.date, time: f.time, place: f.place.trim().slice(0, 60),
-        note: f.note.trim().slice(0, 280),
-        age: f.who === 'Herkes' ? '' : f.who,
-        host: me().display, hostType: 'belediye', joined: 0,
-        cap: (cap > 0 ? cap : null), mine: false
-      };
-      state.events.unshift(ev);
-      state.posts.unshift({
-        id: 'p' + Date.now(), cat: 'etkinlik', scope: 'mahalle',
-        author: me().display, account: 'Belediye', time: 'şimdi',
-        likes: 0, helps: 0, liked: false, helped: false,
-        text: ev.title + (ev.note ? ' — ' + ev.note : ''),
-        event: { when: evWhen(ev), place: ev.place },
-        comments: []
-      });
-      state.offEv = evDefaults({ title: '', date: '', time: '', place: '', note: '', who: 'Herkes', cap: '' });
-      save(); render();
-      toast('Etkinlik yayınlandı · Etkinlikler sayfasında ve akışta görünüyor.');
     },
     'off-send': function () {
+      if (state.offMode === 'etkinlik') {
+        var ef = state.offEv;
+        if (!ef.title.trim()) { toast('Etkinliğe başlık yaz.'); return; }
+        if (!ef.date) { toast('Tarih seç.'); return; }
+        if (!ef.time) { toast('Saat seç.'); return; }
+        if (!ef.place.trim()) { toast('Buluşma noktası yaz.'); return; }
+        if (/seçim|parti|aday|oy ver|iktidar|muhalefet/i.test(ef.title + ' ' + ef.note)) {
+          toast('Siyasi içerik paylaşılamaz.');
+          return;
+        }
+        var capn = parseInt(ef.cap, 10);
+        var ev = {
+          id: 'e' + Date.now(), title: ef.title.trim().slice(0, 70),
+          date: ef.date, time: ef.time, place: ef.place.trim().slice(0, 60),
+          note: ef.note.trim().slice(0, 280),
+          age: ef.who === 'Herkes' ? '' : ef.who,
+          host: me().display,
+          hostType: me().account === 'Belediye' ? 'belediye' : 'kurum',
+          joined: 0, cap: (capn > 0 ? capn : null), mine: false
+        };
+        state.events.unshift(ev);
+        state.posts.unshift({
+          id: 'p' + Date.now(), cat: 'etkinlik', scope: 'mahalle',
+          author: me().display, account: me().account, time: 'şimdi',
+          likes: 0, helps: 0, liked: false, helped: false,
+          text: ev.title + (ev.note ? ' — ' + ev.note : ''),
+          event: { when: evWhen(ev), place: ev.place },
+          comments: []
+        });
+        state.offEv = evDefaults({ title: '', date: '', time: '', place: '', note: '', who: 'Herkes', cap: '' });
+        save(); render();
+        toast('Etkinlik yayınlandı · Etkinlikler sayfasında ve akışta görünüyor.');
+        return;
+      }
       var f = state.offForm;
       if (!f.title.trim() || !f.text.trim()) { toast('Başlık ve duyuru metni gerekli.'); return; }
       if (/seçim|parti|aday|oy ver|iktidar|muhalefet/i.test(f.title + ' ' + f.text)) {
@@ -2791,6 +2808,39 @@
     'post-cancel': function () { state.composer.open = false; state.composer.text = ''; render(); },
     'comp-cat': function (el) { state.composer.cat = el.dataset.c; render(); },
     'post-send': function () {
+      if ((state.composer.mode || 'gonderi') === 'etkinlik') {
+        var f = state.evForm;
+        if (!f.title.trim()) { toast('Etkinliğe başlık yaz.'); return; }
+        if (!f.date) { toast('Tarih seç.'); return; }
+        if (!f.time) { toast('Saat seç.'); return; }
+        if (!f.place.trim()) { toast('Buluşma noktası yaz.'); return; }
+        if (/seçim|parti|aday|oy ver|iktidar|muhalefet/i.test(f.title + ' ' + f.note)) {
+          toast('Siyasi içerik paylaşılamaz.');
+          return;
+        }
+        var ev = {
+          id: 'e' + Date.now(), title: f.title.trim().slice(0, 70),
+          date: f.date, time: f.time, place: f.place.trim().slice(0, 60),
+          note: f.note.trim().slice(0, 280),
+          age: f.who === 'Herkes' ? '' : f.who,
+          host: me().display, hostType: 'sakin', joined: 0, cap: null, mine: true
+        };
+        state.events.unshift(ev);
+        state.posts.unshift({
+          id: 'p' + Date.now(), cat: 'etkinlik', scope: 'mahalle',
+          author: me().display, account: '', time: 'şimdi',
+          likes: 0, helps: 0, liked: false, helped: false,
+          text: ev.title + (ev.note ? ' — ' + ev.note : ''),
+          event: { when: evWhen(ev), place: ev.place },
+          comments: []
+        });
+        state.evForm = evDefaults({ open: false, title: '', date: '', time: '', place: '', note: '', who: 'Herkes' });
+        state.composer = { open: false, cat: 'duyuru', text: '', mode: 'gonderi' };
+        state.scope = 'mahalle'; state.filter = 'hepsi';
+        save(); render();
+        toast('Etkinlik yayınlandı · akışta ve Etkinlikler sayfasında görünüyor.');
+        return;
+      }
       var t = (state.composer.text || '').trim();
       if (!t) { toast('Bir şey yazman gerekiyor.'); return; }
       if (/seçim|parti|aday|oy ver|iktidar|muhalefet/i.test(t)) {
@@ -2802,11 +2852,26 @@
         author: me().display, account: '', time: 'şimdi', likes: 0, helps: 0,
         liked: false, helped: false, text: t, comments: []
       });
-      state.composer = { open: false, cat: 'duyuru', text: '' };
+      state.composer = { open: false, cat: 'duyuru', text: '', mode: 'gonderi' };
       state.scope = 'mahalle';
       state.filter = 'hepsi';
       save(); render();
       toast('Paylaşıldı · ' + esc(state.hood.name) + '’deki ' + num(state.hood.verified) + ' komşuya gitti.');
+    },
+    'comp-mode': function (el) {
+      state.composer.mode = el.dataset.m;
+      if (el.dataset.m === 'etkinlik') evDefaults(state.evForm);
+      render();
+    },
+    'off-mode': function (el) {
+      state.offMode = el.dataset.m;
+      if (el.dataset.m === 'etkinlik') evDefaults(state.offEv);
+      render();
+    },
+    'ev-who': function (el) {
+      var f = el.dataset.f === 'oev' ? state.offEv : state.evForm;
+      f.who = el.dataset.w;
+      render();
     },
     'like': function (el) {
       var p = find(state.posts, el.dataset.id);
@@ -3042,6 +3107,12 @@
     if (q.get('menu')) state.sheet = 'menu';
     if (q.get('sheet')) state.sheet = q.get('sheet');
     if (q.get('ev')) { state.view = 'etkinlik'; state.evForm.open = true; evDefaults(state.evForm); }
+    if (q.get('omode')) state.offMode = q.get('omode');
+    if (q.get('comp')) {
+      state.composer.open = true;
+      state.composer.mode = q.get('comp');
+      if (q.get('comp') === 'etkinlik') evDefaults(state.evForm);
+    }
     if (q.get('admin')) {
       state.view = 'admin';
       if (q.get('code') === ADMIN_CODE) state.admin.authed = true;

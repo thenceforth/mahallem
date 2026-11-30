@@ -839,6 +839,13 @@ em { font-style: normal; }
 .rcard .row-sw { padding: 10px 0 0; border-top: 1px solid var(--line-2); }
 .rcard .btn-sm { width: 100%; margin-top: 10px; }
 
+/* ---------------- composer sekmeleri ---------------- */
+.comp-tabs { display: flex; gap: 6px; margin: 2px 0 12px; }
+.comp-tab { display: inline-flex; align-items: center; gap: 5px; padding: 7px 13px; border-radius: 9px; background: var(--bg); border: 1px solid transparent; font-size: 12.4px; font-weight: 650; color: var(--ink-2); }
+.comp-tab .ic { color: var(--ink-3); }
+.comp-tab.on { background: #fff; border-color: var(--line); color: var(--ink); box-shadow: var(--shadow); }
+.comp-tab.on .ic { color: var(--brand); }
+
 /* ---------------- rol görünümleri (kurum / işletme) ---------------- */.rolebar { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 12px; margin-bottom: 14px; font-size: 12.6px; }
 .rolebar > .ic { flex: none; }
 .rolebar div { flex: 1; min-width: 0; display: flex; flex-direction: column; }
