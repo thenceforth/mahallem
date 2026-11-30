@@ -1,13 +1,13 @@
 /* Otomatik uretildi: kaynak-cek.py — elle duzenlemeyin. */
 window.KAPI_KAYNAKLAR = {
- "fetchedAt": "2026-11-30T13:23:59Z",
+ "fetchedAt": "2026-11-30T13:26:51Z",
  "sources": [
   {
    "id": "kadikoy",
    "name": "Kadıköy Belediyesi",
    "domain": "kadikoy.bel.tr",
    "list": "https://www.kadikoy.bel.tr/duyurular",
-   "checkedAt": "2026-11-30T13:23:59Z",
+   "checkedAt": "2026-11-30T13:26:51Z",
    "ok": true,
    "count": 8,
    "error": null
