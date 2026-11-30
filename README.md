@@ -86,6 +86,33 @@ Kayıt olmayan belediyelerin **kendi sitelerindeki duyuruları** aktarılır —
 - Yeni kaynak eklemek için `kaynak-cek.py` içindeki `SOURCES` listesine domain + liste URL'si + desen eklenir.
 - Sınır: site yapısı değişince parser kırılır; Action hata verir ve yayındaki son iyi veri kalır.
 
+### Güvenlik ve gizlilik (prototip düzeyi)
+
+**Yönetici erişimi**
+- Kod artık **SHA-256 hash** olarak karşılaştırılır; düz metin kod istemcide yok.
+- **5 hatalı denemede 60 sn kilit** (kilit durumu kalıcı), **20 dk oturum zaman aşımı**.
+- Kod artık URL'de taşınmaz (?code= kaldırıldı) ve hata mesajlarında gösterilmez.
+- **İşlem günlüğü**: giriş, kaldırma, bildirim reddi, kaynak onayı → Özet sekmesinde son 8 kayıt.
+
+**Şikayet ve moderasyon**
+- Gönderi altında **şikayet düğmesi** → gerekçe seç (siyasi / hakaret / spam / kişisel veri / yanıltıcı) → kuyruğa düşer.
+- Admin: **Kaldır + delil** → içerik gizlenir ve **delil paketi** üretir (no, içerik hash, gerekçe, zaman,
+  UA, saklama tarihi). Paket silinmez; yalnızca yetkili talep üzerine paylaşılır.
+
+**KVKK hakları (profil)**
+- **Verilerimi indir (JSON)** ve **Verilerimi sil** (iki aşamalı onay → localStorage temizlenir).
+
+**Uygulama sertleştirme**
+- **CSP** meta: script-src 'self', connect-src 'self' + eczane API, object-src 'none'; satır içi JS yok.
+- eferrer: strict-origin-when-cross-origin, tüm dış bağlantılarda el="noopener noreferrer".
+- Tüm kullanıcı metinleri sc() ile kaçırılır (XSS yüzeyi daraltıldı).
+- Depolama anahtarı mahallemiz.state.v1 (eski anahtar terk edildi → demo durumu sıfırlanır).
+
+**Sınır (önemli):** istemci tarafı güvenlik **güvenlik değildir** — kodu okuyan herkes istemci mantığını değiştirebilir.
+Gerçek üründe: sunucu tarafı oturum + 2FA, sunucu tarafı yetki/moderasyon, append-only denetim kaydı,
+trafik bilgisi (IP + zaman) saklama ve **HTTP güvenlik başlıkları** (CSP/HSTS; GitHub Pages başlık veremediği
+için meta CSP kullanıldı) gerekir.
+
 ### Yönetici paneli
 
 `?admin=1` — demo kodu **202600** (`?admin=1&code=202600` ile doğrudan panel).

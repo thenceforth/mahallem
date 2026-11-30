@@ -854,6 +854,11 @@ em { font-style: normal; }
 .off-src a { color: inherit; text-decoration: underline; }
 .off-src .ic { flex: none; }
 
+/* şikayet kutusu + güvenlik */
+.reportbox { border-color: #EBD8CF; background: #FFFCFB; }
+.act.rep { opacity: .5; }
+.act.rep:hover { opacity: 1; color: #B03A2E; }
+
 /* ---------------- composer sekmeleri ---------------- */
 .comp-tabs { display: flex; gap: 6px; margin: 2px 0 12px; }
 .comp-tab { display: inline-flex; align-items: center; gap: 5px; padding: 7px 13px; border-radius: 9px; background: var(--bg); border: 1px solid transparent; font-size: 12.4px; font-weight: 650; color: var(--ink-2); }

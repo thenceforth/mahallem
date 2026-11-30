@@ -4,9 +4,9 @@
   'use strict';
 
   var D = window.KAPI_DATA;
-  var KEY = 'kapi.prototype.v3';
+  var KEY = 'mahallemiz.state.v1';
   var PILOT = 'Caferağa';
-  window.MAHALLEM_VERSION = 18;
+  window.MAHALLEM_VERSION = 19;
   var SITE = 'https://thenceforth.github.io/mahallem/';
   var DAVET_CODES = ['CAFERAGA-7X2', 'DAVET-2026'];
 
@@ -305,7 +305,12 @@
       offFilter: 'hepsi',
       hizFilter: 'hepsi',
       sheet: null,
-      admin: { authed: false, tab: 'ozet', q: '', il: '', page: 0, code: '' },
+      admin: { authed: false, tab: 'ozet', q: '', il: '', page: 0, code: '', fails: 0, lockUntil: 0, at: 0 },
+      audit: [],
+      reports: [],
+      evidence: [],
+      report: { open: false, postId: null, reason: 'siyasi' },
+      confirmDelete: false,
       demoRole: 'sakin',
       wideTab: 'etkinlik',
       kaynakOk: [],
@@ -341,7 +346,9 @@
         afet: state.afet, settings: state.settings, scope: state.scope, filter: state.filter, view: state.view,
     hoodOff: state.hoodOff, acc: state.acc,
     demoRole: state.demoRole, promo: state.promo, kaynakOk: state.kaynakOk, kaynakNo: state.kaynakNo,
-    admin: { authed: state.admin.authed, tab: state.admin.tab, il: state.admin.il }
+    audit: state.audit, reports: state.reports, evidence: state.evidence,
+    admin: { authed: state.admin.authed, tab: state.admin.tab, il: state.admin.il,
+      fails: state.admin.fails, lockUntil: state.admin.lockUntil, at: state.admin.at }
       }));
     } catch (e) { /* file:// kısıtı */ }
   }
@@ -372,10 +379,14 @@
       s.promo = d.promo || { used: 0, cap: 1 };
       s.kaynakOk = d.kaynakOk || [];
       s.kaynakNo = d.kaynakNo || [];
+      s.audit = d.audit || [];
+      s.reports = d.reports || [];
+      s.evidence = d.evidence || [];
       if (d.admin) {
         s.admin = {
           authed: !!d.admin.authed, tab: d.admin.tab || 'ozet',
-          q: '', il: d.admin.il || '', page: 0, code: ''
+          q: '', il: d.admin.il || '', page: 0, code: '',
+          fails: d.admin.fails || 0, lockUntil: d.admin.lockUntil || 0, at: d.admin.at || 0
         };
       }
       s.view = d.view === 'welcome' || d.view === 'join' ? 'feed' : (d.view || 'feed');
@@ -862,7 +873,7 @@
       '<div class="card rcard">' +
         '<div class="rcard-t">' + icon('wa', 16) + 'Davet linki</div>' +
         '<p>WhatsApp’tan gönderdiğin komşu linke dokununca mahalleye katılır. Kod yazmaya gerek yok.</p>' +
-        '<a class="btn btn-wa btn-sm" href="' + waInvite() + '" target="_blank" rel="noopener">' +
+        '<a class="btn btn-wa btn-sm" href="' + waInvite() + '" target="_blank" rel="noopener noreferrer">' +
           icon('wa', 15) + 'WhatsApp’tan davet et</a>' +
         '<button class="btn btn-ghost btn-sm" data-action="invite">' + icon('share', 15) + 'Linki kopyala</button>' +
         '<div class="invlink">' + esc(davetLink()) + '</div>' +
@@ -881,7 +892,7 @@
   function viewFeed() {
     var wide = state.scope === 'ilce' || state.scope === 'il';
     var list = state.posts.filter(function (p) {
-      return p.scope === state.scope && (state.filter === 'hepsi' || p.cat === state.filter);
+      return !p.hidden && p.scope === state.scope && (state.filter === 'hepsi' || p.cat === state.filter);
     });
     var filters = ['hepsi'].concat(Object.keys(CATS).filter(function (k) { return k !== 'reklam'; }));
     function scopeBtn(s, title, sub) {
@@ -921,6 +932,7 @@
               (f === 'hepsi' ? 'Hepsi' : CATS[f].label) + '</button>';
           }).join('') + '</div>' +
           (state.composer.open ? composer() : '') +
+      (state.report.open ? reportSheet() : '') +
           '<div class="feed">' +
             (list.length ? list.map(postCard).join('') : emptyState('Bu filtrede gönderi yok', 'Başka bir tür seç ya da ilk gönderiyi sen paylaş.')) +
           '</div>' +
@@ -1047,6 +1059,8 @@
               : '<span>0</span>') + '</button>' +
           '<button class="act" data-action="comments" data-id="' + p.id + '">' +
             icon('msg', 17) + '<span>' + p.comments.length + '</span></button>' +
+          '<button class="act rep" data-action="report-open" data-id="' + p.id + '" title="Şikayet et">' +
+            icon('ban', 16) + '</button>' +
         '</div>' +
         (open ? commentBlock(p)
           : (p.comments.length ? '<button class="cm-more" data-action="comments" data-id="' + p.id + '">' +
@@ -1331,7 +1345,7 @@
         '<p>' + esc(o.text) + '</p>' +
         (o.source
           ? '<div class="off-src">' + icon('shield', 12) +
-              ' Kaynak: <a href="' + esc(o.source.url) + '" target="_blank" rel="noopener">' +
+              ' Kaynak: <a href="' + esc(o.source.url) + '" target="_blank" rel="noopener noreferrer">' +
               esc(o.source.domain) + '</a> · otomatik aktarıldı</div>'
           : '') +
         '<div class="off-f">' +
@@ -1426,7 +1440,7 @@
           '<div class="pro-f">' +
             (p.phoneE164 ? '<a class="btn btn-primary btn-sm" href="tel:' + p.phoneE164 + '">' +
               icon('phone', 15) + 'Ara</a>' : '') +
-            (p.mapsUrl ? '<a class="btn btn-ghost btn-sm" href="' + p.mapsUrl + '" target="_blank" rel="noopener">' +
+            (p.mapsUrl ? '<a class="btn btn-ghost btn-sm" href="' + p.mapsUrl + '" target="_blank" rel="noopener noreferrer">' +
               icon('pin', 15) + 'Yol tarifi</a>' : '') +
           '</div>' +
         '</div>' +
@@ -1468,7 +1482,7 @@
                 ? '<a class="btn btn-primary btn-sm" href="tel:' + hero.phoneE164 + '">' +
                   icon('phone', 15) + 'Ara</a>' : '') +
               (hero.mapsUrl
-                ? '<a class="btn btn-ghost btn-sm" href="' + hero.mapsUrl + '" target="_blank" rel="noopener">' +
+                ? '<a class="btn btn-ghost btn-sm" href="' + hero.mapsUrl + '" target="_blank" rel="noopener noreferrer">' +
                   icon('pin', 15) + 'Yol tarifi</a>' : '') +
             '</div>' +
           '</section>' : '') +
@@ -1500,7 +1514,7 @@
           'değişebilir. Acil sağlık durumunda 112.</p></section>' +
 
       '<p class="scope-note">' + icon('shield', 13) +
-        ' Veri: <a href="https://eczaneadresi.com" target="_blank" rel="noopener">Eczane Adresi</a> ' +
+        ' Veri: <a href="https://eczaneadresi.com" target="_blank" rel="noopener noreferrer">Eczane Adresi</a> ' +
         '· kaynak e-Devlet/TİTCK' + (syncedTxt ? ' · son senkron ' + esc(syncedTxt) : '') +
         ' · CC BY 4.0</p>';
   }
@@ -1577,7 +1591,7 @@
 
   function waBtn(x, cls, label) {
     return '<a class="btn ' + (cls || 'btn-wa btn-sm') + '" href="' + waLink(x) +
-      '" target="_blank" rel="noopener">' + icon('wa', 15) + (label || 'WhatsApp') + '</a>';
+      '" target="_blank" rel="noopener noreferrer">' + icon('wa', 15) + (label || 'WhatsApp') + '</a>';
   }
 
   /* ------------------------------------------------------------------ */
@@ -2032,12 +2046,11 @@
   /* ------------------------------------------------------------------ */
   /* yönetici paneli                                                     */
   /* ------------------------------------------------------------------ */
-  var ADMIN_CODE = '202600';
-  var ADM_QUEUE = [
-    { id: 'q1', mah: 'Caferağa', text: 'Bugün 21:00’de toplantı var, herkes gelsin.', reason: 'Siyasi içerik şüphesi' },
-    { id: 'q2', mah: 'Osmanağa', text: 'Kayıp cüzdan buldum, Moda Parkı yanında.', reason: 'Kişisel veri olabilir' },
-    { id: 'q3', mah: 'Rasimpaşa', text: 'Bu mahallede çok gürültü var, belediye ne yapıyor?', reason: 'Hakaret bildirimi' }
-  ];
+  var ADMIN_CODE_HASH = 'fc8c7b3df41155a624dc917f6cb4d0a8fe86c752f419131da8cc4b9dcc71cc53';
+  var ADMIN_SALT = 'mahallemiz|';
+  var ADMIN_SESSION_MS = 20 * 60 * 1000;
+  var ADMIN_LOCK_MS = 60 * 1000;
+  var ADMIN_MAX_FAILS = 5;
 
   function admKey(il, ilce, mah) { return il + '|' + ilce + '|' + mah; }
   function admOff(k) { return !!state.hoodOff[k]; }
@@ -2072,8 +2085,27 @@
     });
   }
 
+  async function sha256Hex(str) {
+    var buf = new TextEncoder().encode(str);
+    var d = await crypto.subtle.digest('SHA-256', buf);
+    return Array.prototype.map.call(new Uint8Array(d), function (b) {
+      return ('0' + b.toString(16)).slice(-2);
+    }).join('');
+  }
+
+  function audit(action, target) {
+    state.audit.unshift({ at: new Date().toISOString(), actor: 'admin', action: action, target: target || '' });
+    if (state.audit.length > 60) state.audit.length = 60;
+  }
+
   function viewAdmin() {
     if (!window.KAPI_MAHALLE) loadMahalle();
+    if (state.admin.authed && state.admin.at && (Date.now() - state.admin.at) > ADMIN_SESSION_MS) {
+      state.admin.authed = false;
+      audit('oturum-zaman-asimi', 'panel');
+      save();
+    }
+    if (state.admin.authed) state.admin.at = Date.now();
     if (!state.admin.authed) return admLogin();
     if (!window.KAPI_MAHALLE) {
       return '<div class="page-h"><div><p class="crumb">Yönetici</p><h1>Panel</h1></div></div>' +
@@ -2106,8 +2138,9 @@
           'placeholder="6 haneli kod" value="' + esc(state.admin.code || '') + '">' +
         '<button class="btn btn-primary" data-action="adm-login">Giriş</button>' +
       '</div>' +
-      '<p class="privacy-note">' + icon('lock', 13) + ' Demo kodu: <b>' + ADMIN_CODE + '</b>. ' +
-        'Gerçek üründe 2FA, kurum SSO ve değiştirilemez işlem günlüğü gerekir.</p>' +
+      '<p class="privacy-note">' + icon('lock', 13) +
+        ' Kod herkese açık değildir; demo kodu README dosyasında. ' +
+        'Bu kapı yalnızca arayüz kilidi — gerçek güvenlik sunucu tarafı oturum + 2FA ister.</p>' +
       '</div></div>';
   }
 
@@ -2134,6 +2167,18 @@
         }).join('') + '</ul>' +
         (closed ? '<button class="btn btn-primary btn-sm" data-action="adm-open-all">' +
           'Kapalı ' + num(closed) + ' mahalleyi yeniden aç</button>' : '') +
+      '</section>' +
+      '<section class="card pad">' +
+        '<h3>İşlem günlüğü · son ' + Math.min(8, state.audit.length) + '</h3>' +
+        (state.audit.length
+          ? '<div class="adm-rows">' + state.audit.slice(0, 8).map(function (a) {
+            return '<div class="adm-row"><div class="adm-r-b"><b>' + esc(a.action) + '</b>' +
+              '<small>' + esc(a.target) + ' · ' + esc(String(a.at).replace('T', ' ').slice(0, 19)) + '</small></div>' +
+              '<span class="adm-badge">' + esc(a.actor) + '</span></div>';
+          }).join('') + '</div>'
+          : '<p class="muted">Henüz kayıt yok. Giriş, kaldırma ve bildirim kararları buraya yazılır.</p>') +
+        '<p class="privacy-note">' + icon('lock', 13) +
+          ' Gerçek üründe bu kayıt değiştirilemez (append-only) olur ve sunucuda tutulur.</p>' +
       '</section>';
   }
 
@@ -2180,42 +2225,81 @@
       '</div>';
   }
 
-  function admMod() {
-    var m = D.moderation;
-    return '<div class="adm-stats">' +
-        '<div class="adm-stat"><b>' + num(m.removed) + '</b><span>bu ay kaldırılan</span></div>' +
-        '<div class="adm-stat"><b>' + num(m.political) + '</b><span>siyasi</span></div>' +
-        '<div class="adm-stat"><b>' + num(m.insult) + '</b><span>hakaret</span></div>' +
-        '<div class="adm-stat"><b>' + num(m.spam) + '</b><span>spam</span></div>' +
-      '</div>' +
-      '<section class="card pad">' +
-        '<h3>Bekleyen bildirimler · ' + ADM_QUEUE.length + '</h3>' +
-        (ADM_QUEUE.length
-          ? '<div class="adm-rows">' + ADM_QUEUE.map(function (q) {
-            return '<div class="adm-row">' +
-                '<div class="adm-r-b"><b>' + esc(q.text) + '</b><small>' + esc(q.mah) + ' · ' +
-                  esc(q.reason) + '</small></div>' +
-                '<button class="btn btn-ghost btn-xs" data-action="adm-mod" data-id="' + q.id + '" data-a="birak">Bırak</button>' +
-                '<button class="btn btn-primary btn-xs" data-action="adm-mod" data-id="' + q.id + '" data-a="kaldir">Kaldır</button>' +
-              '</div>';
-          }).join('') + '</div>'
-          : '<p class="muted">Kuyruk temiz. Yeni bildirim yok.</p>') +
-        '<p class="privacy-note">' + icon('lock', 13) +
-          ' Her kaldırma gerekçesiyle kaydedilir; kullanıcı itiraz edebilir. Bu demo kuyruğu kurgusaldır.</p>' +
+  var REASONS = {
+    siyasi: 'Siyasi içerik',
+    hakaret: 'Hakaret / tehdit',
+    spam: 'Spam / reklam',
+    kisisel: 'Kişisel veri ifşası',
+    yanlis: 'Yanıltıcı bilgi'
+  };
+
+  function reportSheet() {
+    var r = state.report;
+    return '<section class="card composer reportbox">' +
+        '<div class="comp-top">' + icon('ban', 18) +
+          '<div><b>Gönderiyi şikayet et</b><small>Bildirim moderasyon kuyruğuna düşer; kararı yönetici verir</small></div></div>' +
+        '<div class="comp-rows"><div class="comp-label">Gerekçe</div>' +
+          '<div class="comp-cats">' + Object.keys(REASONS).map(function (k) {
+            return '<button class="chip sm ' + (r.reason === k ? 'on' : '') +
+              '" data-action="report-reason" data-r="' + k + '">' + REASONS[k] + '</button>';
+          }).join('') + '</div></div>' +
+        '<p class="comp-note">' + icon('lock', 13) +
+          ' Bildirimin gönderi sahibine gösterilmez. Aynı gönderiyi bir kez bildirebilirsin.</p>' +
+        '<div class="comp-f">' +
+          '<button class="btn btn-ghost btn-sm" data-action="report-cancel">Vazgeç</button>' +
+          '<button class="btn btn-primary btn-sm" data-action="report-send">Bildir</button>' +
+        '</div>' +
       '</section>';
   }
 
-  function kaynakData() {
-    return window.KAPI_KAYNAKLAR || { fetchedAt: null, sources: [], items: [] };
+  function simpleHash(str) {
+    var h = 2166136261;
+    var t = String(str || '');
+    for (var i = 0; i < t.length; i++) {
+      h ^= t.charCodeAt(i);
+      h = (h * 16777619) >>> 0;
+    }
+    return 'h' + h.toString(16);
   }
-  function kaynakItems() { return kaynakData().items || []; }
-  function kaynakPending() {
-    return kaynakItems().filter(function (it) {
-      return state.kaynakOk.indexOf(it.id) < 0 && state.kaynakNo.indexOf(it.id) < 0;
-    });
-  }
-  function kaynakApproved() {
-    return kaynakItems().filter(function (it) { return state.kaynakOk.indexOf(it.id) > -1; });
+
+  function admMod() {
+    var m = D.moderation;
+    var reps = state.reports.map(function (r) {
+      var p2 = state.posts.filter(function (x) { return x.id === r.postId; })[0];
+      return { r: r, p: p2 };
+    }).filter(function (x) { return x.p; });
+    return '<div class="adm-stats">' +
+        '<div class="adm-stat"><b>' + num(m.removed) + '</b><span>bu ay kaldırılan</span></div>' +
+        '<div class="adm-stat"><b>' + num(m.political) + '</b><span>siyasi</span></div>' +
+        '<div class="adm-stat"><b>' + reps.length + '</b><span>bekleyen bildirim</span></div>' +
+        '<div class="adm-stat"><b>' + state.evidence.length + '</b><span>delil paketi</span></div>' +
+      '</div>' +
+
+      '<section class="card pad">' +
+        '<h3>Bekleyen bildirimler · ' + reps.length + '</h3>' +
+        (reps.length
+          ? '<div class="adm-rows">' + reps.map(function (x) {
+            return '<div class="adm-row">' +
+                '<div class="adm-r-b"><b>' + esc(x.p.text.slice(0, 90)) + (x.p.text.length > 90 ? '…' : '') + '</b>' +
+                  '<small>' + esc(x.p.author) + ' · ' + esc(REASONS[x.r.reason] || x.r.reason) + '</small></div>' +
+                '<button class="btn btn-ghost btn-xs" data-action="adm-rep-keep" data-id="' + x.r.id + '">Bırak</button>' +
+                '<button class="btn btn-primary btn-xs" data-action="adm-rep-remove" data-id="' + x.r.id + '">Kaldır + delil</button>' +
+              '</div>';
+          }).join('') + '</div>'
+          : '<p class="muted">Bekleyen bildirim yok. Sakinler gönderi altındaki şikayet düğmesini kullanır.</p>') +
+        '<p class="privacy-note">' + icon('lock', 13) +
+          ' Kaldırma kararı gerekçesiyle kaydedilir; kullanıcı itiraz edebilir. ' +
+          'Delil paketi silinmez, yalnızca yetkili talep üzerine paylaşılır.</p>' +
+      '</section>' +
+
+      (state.evidence.length
+        ? '<section class="card pad"><h3>Delil paketleri · ' + state.evidence.length + '</h3>' +
+          '<div class="adm-rows">' + state.evidence.slice(0, 6).map(function (ev) {
+            return '<div class="adm-row"><div class="adm-r-b"><b>' + esc(ev.no) + ' · ' + esc(ev.reason) + '</b>' +
+              '<small>İçerik ' + esc(ev.contentHash) + ' · IP ' + esc(ev.ip) + ' · ' + esc(ev.at) + '</small></div>' +
+              '<span class="adm-badge closed">Saklanıyor</span></div>';
+          }).join('') + '</div></section>'
+        : '');
   }
 
   function admKaynaklar() {
@@ -2242,7 +2326,7 @@
                 ' · ' + esc(when) + (s.ok ? ' · ' + s.count + ' duyuru' : ' · ' + esc(s.error || 'hata')) +
               '</small></div>' +
               '<span class="adm-badge ' + (s.ok ? 'open' : 'closed') + '">' + (s.ok ? 'Çekildi' : 'Hata') + '</span>' +
-              '<a class="btn btn-ghost btn-xs" href="' + esc(s.list) + '" target="_blank" rel="noopener">Kaynağı aç</a>' +
+              '<a class="btn btn-ghost btn-xs" href="' + esc(s.list) + '" target="_blank" rel="noopener noreferrer">Kaynağı aç</a>' +
             '</div>';
         }).join('') : '<p class="muted">Kaynak tanımlı değil.</p>') + '</div>' +
         '<p class="privacy-note">' + icon('lock', 13) +
@@ -2545,6 +2629,19 @@
       '</section>' +
 
       '<section class="card pad">' +
+        '<h3>Verilerin</h3>' +
+        '<p class="muted">Verilerini indirebilir veya tamamen silebilirsin. Şu an tüm veri bu cihazda ' +
+          'tutuluyor; sunucu yok, başka cihazda kopyası yok.</p>' +
+        '<div class="demo-btns">' +
+          '<button class="btn btn-ghost btn-sm" data-action="data-export">Verilerimi indir (JSON)</button>' +
+          (state.confirmDelete
+            ? '<button class="btn btn-primary btn-sm" data-action="data-delete-yes">Eminim, hepsini sil</button>' +
+              '<button class="btn btn-ghost btn-sm" data-action="confirm-cancel">Vazgeç</button>'
+            : '<button class="btn btn-ghost btn-sm" data-action="data-delete">Verilerimi sil</button>') +
+        '</div>' +
+      '</section>' +
+
+      '<section class="card pad">' +
         '<h3>Diğer sayfalar</h3>' +
         '<div class="demo-btns">' +
           '<button class="btn btn-ghost btn-sm" data-action="goto" data-view="esnaf">Kurumlar</button>' +
@@ -2779,12 +2876,38 @@
     },
 
     'goto': function (el) { go(el.dataset.view); },
-    'adm-login': function () {
-      if (String(state.admin.code || '').trim() !== ADMIN_CODE) {
-        toast('Yönetici kodu geçersiz. Demo kodu: ' + ADMIN_CODE);
+    'adm-login': async function () {
+      var now = Date.now();
+      if (state.admin.lockUntil && now < state.admin.lockUntil) {
+        toast('Çok fazla hatalı deneme. ' + Math.ceil((state.admin.lockUntil - now) / 1000) + ' sn sonra dene.');
         return;
       }
+      var code = String(state.admin.code || '').trim();
+      if (!code) { toast('Yönetici kodunu gir.'); return; }
+      var hex = null;
+      try { hex = await sha256Hex(ADMIN_SALT + code); } catch (e) { hex = null; }
+      if (!hex) { toast('Bu ortamda güvenli doğrulama yok (HTTPS gerekir).'); return; }
+      if (hex !== ADMIN_CODE_HASH) {
+        state.admin.fails = (state.admin.fails || 0) + 1;
+        state.admin.code = '';
+        if (state.admin.fails >= ADMIN_MAX_FAILS) {
+          state.admin.fails = 0;
+          state.admin.lockUntil = now + ADMIN_LOCK_MS;
+          state.admin.authed = false;
+          save(); render();
+          toast('Çok fazla hatalı deneme. 60 saniye kilitlendi.');
+        } else {
+          save(); render();
+          toast('Kod geçersiz.');
+        }
+        return;
+      }
+      state.admin.fails = 0;
+      state.admin.lockUntil = 0;
       state.admin.authed = true;
+      state.admin.at = now;
+      state.admin.code = '';
+      audit('admin-giris', 'panel');
       save(); render(); window.scrollTo(0, 0);
       toast('Yönetici paneli açıldı.');
     },
@@ -2814,13 +2937,91 @@
       save(); render();
       toast('Tüm mahalleler yeniden yayında.');
     },
-    'adm-mod': function (el) {
-      var id = el.dataset.id, a = el.dataset.a;
-      var i = ADM_QUEUE.findIndex(function (q) { return q.id === id; });
-      if (i > -1) ADM_QUEUE.splice(i, 1);
-      if (a === 'kaldir') D.moderation.removed += 1;
+    'data-export': function () {
+      var payload = {
+        exportedAt: new Date().toISOString(),
+        user: state.user, hood: state.hood, posts: state.posts, events: state.events,
+        odunc: state.odunc, lost: state.lost, official: state.official,
+        reports: state.reports, evidence: state.evidence, audit: state.audit
+      };
+      try {
+        var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'mahallemiz-verilerim.json';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        toast('Verilerin indirildi (JSON).');
+      } catch (e) {
+        toast('İndirme başarısız: ' + e.message);
+      }
+    },
+    'data-delete': function () { state.confirmDelete = true; render(); },
+    'confirm-cancel': function () { state.confirmDelete = false; render(); },
+    'data-delete-yes': function () {
+      try { localStorage.removeItem(KEY); } catch (e) { /* file:// kısıtı */ }
+      state = fresh();
+      state.view = 'welcome';
+      state.confirmDelete = false;
+      render();
+      window.scrollTo(0, 0);
+      toast('Hesap ve tüm veriler bu cihazdan silindi.');
+    },
+    'report-open': function (el) {
+      state.report = { open: true, postId: el.dataset.id, reason: 'siyasi' };
+      render();
+    },
+    'report-reason': function (el) {
+      state.report.reason = el.dataset.r;
+      render();
+    },
+    'report-cancel': function () {
+      state.report = { open: false, postId: null, reason: 'siyasi' };
+      render();
+    },
+    'report-send': function () {
+      var r = state.report;
+      if (!r.postId) { toast('Gönderi bulunamadı.'); return; }
+      var varMi = state.reports.some(function (x) { return x.postId === r.postId; });
+      if (varMi) { toast('Bu gönderiyi zaten bildirdin.'); state.report = { open: false, postId: null, reason: 'siyasi' }; render(); return; }
+      state.reports.unshift({ id: 'r' + Date.now(), postId: r.postId, reason: r.reason, at: new Date().toISOString() });
+      audit('sikayet', r.postId + ' · ' + r.reason);
+      state.report = { open: false, postId: null, reason: 'siyasi' };
       save(); render();
-      toast(a === 'kaldir' ? 'İçerik kaldırıldı, gerekçe kaydedildi.' : 'Bildirim reddedildi.');
+      toast('Bildirimin moderasyon kuyruğuna düştü.');
+    },
+    'adm-rep-keep': function (el) {
+      var id = el.dataset.id;
+      state.reports = state.reports.filter(function (x) { return x.id !== id; });
+      audit('bildirim-reddi', id);
+      save(); render();
+      toast('Bildirim reddedildi, içerik yayında kaldı.');
+    },
+    'adm-rep-remove': function (el) {
+      var id = el.dataset.id;
+      var r = state.reports.filter(function (x) { return x.id === id; })[0];
+      if (!r) { toast('Bildirim bulunamadı.'); return; }
+      var post = state.posts.filter(function (x) { return x.id === r.postId; })[0];
+      if (!post) { toast('Gönderi bulunamadı.'); return; }
+      post.hidden = true;
+      var no = 'DL-' + Date.now().toString(36).toUpperCase();
+      state.evidence.unshift({
+        no: no,
+        postId: post.id,
+        author: post.author,
+        reason: REASONS[r.reason] || r.reason,
+        contentHash: simpleHash(post.text),
+        at: new Date().toISOString(),
+        ip: 'kayıt: sunucu tarafı (demo)',
+        ua: String(navigator.userAgent || '').slice(0, 90),
+        retainedUntil: new Date(Date.now() + 365 * 86400000).toISOString().slice(0, 10)
+      });
+      state.reports = state.reports.filter(function (x) { return x.id !== id; });
+      state.moderation = state.moderation || {};
+      audit('icerik-kaldirma', no + ' · ' + post.id);
+      save(); render();
+      toast('İçerik kaldırıldı, delil paketi ' + no + ' olarak saklandı.');
     },
     'adm-src-ok': function (el) {
       var id = el.dataset.id;
@@ -3222,7 +3423,6 @@
     }
     if (q.get('admin')) {
       state.view = 'admin';
-      if (q.get('code') === ADMIN_CODE) state.admin.authed = true;
       if (q.get('atab')) state.admin.tab = q.get('atab');
       loadMahalle();
     }
@@ -3239,5 +3439,19 @@
     if ((state.view !== 'welcome' && state.view !== 'join' && state.view !== 'admin') && !state.user) state.view = 'welcome';
     render();
     if (state.user) loadMahalle();
+
+    try {
+      if (!sessionStorage.getItem('mh.reload') && typeof fetch === 'function') {
+        fetch('version.json', { cache: 'no-store' })
+          .then(function (r) { return r.json(); })
+          .then(function (v) {
+            if (v && v.v && window.MAHALLEM_VERSION && v.v !== window.MAHALLEM_VERSION) {
+              sessionStorage.setItem('mh.reload', '1');
+              location.reload();
+            }
+          })
+          .catch(function () {});
+      }
+    } catch (e) { /* file:// kısıtı */ }
   })();
 })();
