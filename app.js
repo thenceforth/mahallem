@@ -6,7 +6,7 @@
   var D = window.KAPI_DATA;
   var KEY = 'kapi.prototype.v3';
   var PILOT = 'Caferağa';
-  window.MAHALLEM_VERSION = 2;
+  window.MAHALLEM_VERSION = 3;
   var SITE = 'https://thenceforth.github.io/mahallem/';
   var DAVET_CODES = ['CAFERAGA-7X2', 'DAVET-2026'];
 
@@ -651,7 +651,7 @@
 
   function shell(view) {
     var inBizz = ['isletmeler', 'acil', 'eczane', 'taksi'].indexOf(view) > -1;
-    var inMenu = !inBizz && ['feed', 'ikinciel'].indexOf(view) < 0;
+    var inMenu = !inBizz && ['feed', 'ikinciel', 'esnaf'].indexOf(view) < 0;
     return '' +
       '<div class="mtop">' + brand() +
         '<button class="mav" data-action="goto" data-view="profile">' + av(me().display, 'sm') + '</button></div>' +
@@ -694,6 +694,8 @@
           icon('home', 20) + '<span>Akış</span></button>' +
         '<button class="' + (inBizz ? 'on' : '') + '" data-action="sheet-open" data-k="isletmeler">' +
           icon('store', 20) + '<span>İşletmeler</span></button>' +
+        '<button class="' + (view === 'esnaf' ? 'on' : '') + '" data-action="goto" data-view="esnaf">' +
+          icon('bank', 20) + '<span>Kurumlar</span></button>' +
         '<button class="' + (view === 'ikinciel' ? 'on' : '') + '" data-action="goto" data-view="ikinciel">' +
           icon('box', 20) + '<span>İkinci el</span></button>' +
         '<button class="' + (inMenu ? 'on' : '') + '" data-action="sheet-open" data-k="menu">' +
