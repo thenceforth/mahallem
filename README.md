@@ -5,6 +5,11 @@ Build yok, npm yok, sunucu yok: `index.html`'e çift tıkla, açılır.
 
 ![Mahallem — karşılama](shot-landing.png)
 
+**Anasayfa canlı panosu:** kayıt olmadan da mahallenin nabzı görünür — kurum duyuruları
+(belediye/emniyet/itfaiye, son 3), yaklaşan etkinlikler, **canlı nöbetçi eczane** (TİTCK
+kaynaklı API), taksi durağı ve komşuların son paylaşımları. Yorum/beğeni yok, yalnızca
+doğrulanmış kurumlar duyuru yayınlar.
+
 <p>
   <img src="shot-join.png" width="32%" alt="Mahalle arama">
   <img src="shot-email.png" width="32%" alt="E-posta ile kayıt">

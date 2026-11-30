@@ -6,7 +6,7 @@
   var D = window.KAPI_DATA;
   var KEY = 'kapi.prototype.v3';
   var PILOT = 'Caferağa';
-  window.MAHALLEM_VERSION = 6;
+  window.MAHALLEM_VERSION = 7;
   var SITE = 'https://thenceforth.github.io/mahallem/';
   var DAVET_CODES = ['CAFERAGA-7X2', 'DAVET-2026'];
 
@@ -401,6 +401,7 @@
   /* karşılama                                                           */
   /* ------------------------------------------------------------------ */
   function viewWelcome() {
+    if (state.nobet.status === 'idle') loadNobet();
     return '' +
       '<div class="land">' +
         '<header class="top">' + brand() +
@@ -428,6 +429,60 @@
             '</ul>' +
           '</div>' +
           '<div class="hero-r">' + previewCard() + '</div>' +
+        '</section>' +
+
+        '<section class="pb">' +
+          '<div class="pb-h"><h2>' + esc(D.hood.name) + '’da bugün</h2>' +
+            '<span class="pb-live"><i></i>canlı mahalle panosu</span></div>' +
+          '<div class="pb-g">' +
+            '<div class="pb-col">' +
+              '<article class="card pb-card">' +
+                '<div class="pb-ch">' + icon('shield', 17) + '<b>Kurum duyuruları</b>' +
+                  '<span class="pb-tag">Resmî kanal</span></div>' +
+                '<ul class="pb-list">' + D.official.slice(0, 3).map(function (o) {
+                  return '<li><span class="pb-dot' + (o.urgent ? ' urgent' : '') + '"></span>' +
+                    '<div><b>' + esc(o.title) + '</b><small>' + esc(o.inst) + ' · ' + esc(o.when) + '</small></div></li>';
+                }).join('') + '</ul>' +
+                '<p class="pb-note">Yorum ve beğeni yok · yalnızca doğrulanmış kurumlar yayınlar</p>' +
+              '</article>' +
+              '<article class="card pb-card">' +
+                '<div class="pb-ch">' + icon('calendar', 17) + '<b>Yaklaşan etkinlikler</b></div>' +
+                '<ul class="pb-list">' + D.events.slice(0, 2).map(function (e) {
+                  return '<li><span class="pb-dot ev"></span><div><b>' + esc(e.title) + '</b>' +
+                    '<small>' + esc(evWhen(e)) + ' · ' + esc(e.place) + '</small></div></li>';
+                }).join('') + '</ul>' +
+              '</article>' +
+            '</div>' +
+            '<div class="pb-col">' +
+              '<article class="card pb-card pb-livecard">' +
+                '<div class="pb-ch">' + icon('pill', 17) + '<b>Nöbetçi eczane</b>' +
+                  '<span class="pb-tag live">canlı</span></div>' +
+                '<p class="pb-big">' + esc(eczaneToday().name) + '</p>' +
+                '<p class="pb-sub">' + (function () {
+                  var e = eczaneToday();
+                  return esc(e.addr || e.dist || '') + (e.hours ? ' · ' + esc(e.hours) : '');
+                })() + '</p>' +
+              '</article>' +
+              '<article class="card pb-card">' +
+                '<div class="pb-ch">' + icon('car', 17) + '<b>Taksi durağı</b></div>' +
+                '<p class="pb-big">' + esc(D.taksi[0].name) + '</p>' +
+                '<p class="pb-sub">' + D.taksi[0].cars + ' araç · ' + esc(D.taksi[0].hours) +
+                  ' · ' + esc(D.taksi[0].dist) + '</p>' +
+              '</article>' +
+              '<article class="card pb-card">' +
+                '<div class="pb-ch">' + icon('users', 17) + '<b>Komşular paylaştı</b></div>' +
+                '<ul class="pb-list">' + D.posts.filter(function (p) {
+                  return p.cat !== 'duyuru' && p.cat !== 'reklam';
+                }).slice(0, 2).map(function (p) {
+                  return '<li><span class="pb-dot ' + p.cat + '"></span><div><b>' +
+                    esc(p.text.length > 74 ? p.text.slice(0, 72) + '…' : p.text) + '</b>' +
+                    '<small>' + esc(p.author) + ' · ' + esc(p.time) + ' · ' + p.likes + ' beğeni</small></div></li>';
+                }).join('') + '</ul>' +
+              '</article>' +
+            '</div>' +
+          '</div>' +
+          '<p class="pb-note pb-foot">' + icon('lock', 13) +
+            ' Pano mahalle sakinlerine açıktır · burada gördüklerin örnek veridir</p>' +
         '</section>' +
 
         '<section class="mods">' +

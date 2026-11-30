@@ -800,6 +800,37 @@ em { font-style: normal; }
 .rcard .row-sw { padding: 10px 0 0; border-top: 1px solid var(--line-2); }
 .rcard .btn-sm { width: 100%; margin-top: 10px; }
 
+/* ---------------- anasayfa canlı panosu ---------------- */
+.pb { padding: 34px 0 6px; }
+.pb-h { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
+.pb-h h2 { font-size: 22px; letter-spacing: -.02em; }
+.pb-live { display: inline-flex; align-items: center; gap: 6px; font-size: 10.6px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--brand); }
+.pb-live i { width: 7px; height: 7px; border-radius: 50%; background: var(--brand); box-shadow: 0 0 0 3px rgba(22, 105, 76, .15); }
+.pb-g { display: grid; grid-template-columns: 1.22fr 1fr; gap: 12px; }
+.pb-col { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.pb-card { padding: 15px 17px; }
+.pb-ch { display: flex; align-items: center; gap: 7px; margin-bottom: 10px; }
+.pb-ch .ic { color: var(--ink-3); flex: none; }
+.pb-ch b { font-size: 13.2px; }
+.pb-tag { margin-left: auto; font-size: 10px; font-weight: 750; padding: 3px 7px; border-radius: 5px; background: #E9EFF9; color: #3F6BA8; white-space: nowrap; }
+.pb-tag.live { background: var(--brand-soft); color: var(--brand); }
+.pb-livecard { background: #FBFDFB; border-color: #DCE8DF; }
+.pb-list { display: flex; flex-direction: column; gap: 9px; }
+.pb-list li { display: flex; gap: 9px; align-items: flex-start; min-width: 0; }
+.pb-dot { width: 7px; height: 7px; border-radius: 50%; margin-top: 6px; flex: none; background: #3F6BA8; }
+.pb-dot.urgent { background: #B03A2E; box-shadow: 0 0 0 3px rgba(176, 58, 46, .14); }
+.pb-dot.ev, .pb-dot.duyuru { background: var(--brand); }
+.pb-dot.afet { background: #B03A2E; }
+.pb-dot.kayip { background: #B0553C; }
+.pb-dot.etkinlik { background: #3F6BA8; }
+.pb-list b { display: block; font-size: 12.9px; font-weight: 600; line-height: 1.38; }
+.pb-list small { display: block; font-size: 11.1px; color: var(--ink-3); margin-top: 1px; }
+.pb-big { font-size: 15.6px; font-weight: 700; letter-spacing: -.02em; }
+.pb-sub { font-size: 12px; color: var(--ink-3); margin-top: 2px; }
+.pb-note { font-size: 10.8px; color: var(--ink-3); margin-top: 11px; padding-top: 9px; border-top: 1px solid var(--line-2); }
+.pb-foot { display: flex; align-items: center; gap: 6px; margin-top: 12px; border-top: 0; padding-top: 0; }
+@media (max-width: 900px) { .pb-g { grid-template-columns: 1fr; } }
+
 /* ---------------- yönetici paneli ---------------- */
 .adm-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
 .adm-tab { padding: 8px 14px; border-radius: 10px; background: #fff; border: 1px solid var(--line); font-size: 12.6px; font-weight: 650; color: var(--ink-2); }
