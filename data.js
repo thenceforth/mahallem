@@ -1,4 +1,4 @@
-/* Kapı — mahalle ölçekli, doğrulanmış komşuluk ağı. Örnek veri; kurgusaldır. */
+/* Mahallemı — mahalle ölçekli, doğrulanmış komşuluk ağı. Örnek veri; kurgusaldır. */
 window.KAPI_DATA = {
   hood: {
     name: 'Caferağa', ilce: 'Kadıköy', il: 'İstanbul', pilot: true,

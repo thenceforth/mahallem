@@ -1,4 +1,4 @@
-/* Kapı — prototip arayüzü. Sıfır bağımlılık. */
+/* Mahallemı — prototip arayüzü. Sıfır bağımlılık. */
 
 *, *::before, *::after { box-sizing: border-box; }
 

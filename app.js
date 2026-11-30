@@ -1,4 +1,4 @@
-/* Kapı — mahalle ölçekli, doğrulanmış komşuluk ağı prototipi.
+/* Mahallemı — mahalle ölçekli, doğrulanmış komşuluk ağı prototipi.
    Bağımlılık yok. Aç: index.html (veya index.html?demo=1) */
 (function () {
   'use strict';
@@ -333,10 +333,11 @@
   /* ------------------------------------------------------------------ */
   function brandMark() {
     return '<svg class="mark" viewBox="0 0 24 24" width="23" height="23" aria-hidden="true">' +
-      '<path d="M4.6 21V11.2C4.6 6.7 7.9 3.1 12 3.1s7.4 3.6 7.4 8.1V21" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/>' +
-      '<circle cx="12" cy="13.2" r="1.6" fill="currentColor"/></svg>';
+      '<path d="M2.6 20.4V11.4L8.4 6.4l5.8 5v9" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<path d="M13.2 20.4v-6.8l3.4-2.9 3.4 2.9v6.8" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<path d="M2 20.6h20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>';
   }
-  function brand() { return '<div class="brand">' + brandMark() + '<span>Kapı</span></div>'; }
+  function brand() { return '<div class="brand">' + brandMark() + '<span>Mahallem</span></div>'; }
   function toggleRow(key, label, sub, on) {
     return '<label class="row-sw"><div><b>' + esc(label) + '</b><small>' + esc(sub) + '</small></div>' +
       '<span class="sw"><input type="checkbox" data-toggle="' + key + '" ' + (on ? 'checked' : '') +
@@ -1879,7 +1880,7 @@
       toast((p ? p.name : 'Kurum') + ' ile iletişim… (demo)');
     },
     'invite': function () {
-      var link = 'kapi.app/m/' + fold(state.hood.name).replace(/[^a-z0-9]+/g, '-');
+      var link = 'mahallem.app/m/' + fold(state.hood.name).replace(/[^a-z0-9]+/g, '-');
       var done = false;
       try {
         if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(link); done = true; }

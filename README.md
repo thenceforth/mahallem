@@ -1,9 +1,9 @@
-# Kapı — mahalle, doğrulanmış
+# Mahallem — mahalle, doğrulanmış
 
 Mahalle ölçekli komşuluk ağı için **çalışan prototip**.
 Build yok, npm yok, sunucu yok: `index.html`'e çift tıkla, açılır.
 
-![Kapı — karşılama](shot-landing.png)
+![Mahallem — karşılama](shot-landing.png)
 
 <p>
   <img src="shot-join.png" width="32%" alt="Mahalle arama">
