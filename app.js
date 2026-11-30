@@ -6,7 +6,7 @@
   var D = window.KAPI_DATA;
   var KEY = 'kapi.prototype.v3';
   var PILOT = 'Caferağa';
-  window.MAHALLEM_VERSION = 8;
+  window.MAHALLEM_VERSION = 9;
   var SITE = 'https://thenceforth.github.io/mahallem/';
   var DAVET_CODES = ['CAFERAGA-7X2', 'DAVET-2026'];
 
@@ -417,21 +417,26 @@
             '<button class="btn btn-ghost btn-sm" data-action="demo">Demo hesapla gez</button>' +
           '</div>' +
         '</header>' +
-        '<p class="demo-alt">Demo görünümleri: ' +
-          '<button data-action="demo-role" data-r="kurum">kurum (belediye)</button> · ' +
-          '<button data-action="demo-role" data-r="isletme">işletme (bakkal)</button></p>' +
 
         '<section class="hero">' +
           '<div class="hero-l">' +
-            '<p class="eyebrow"><span class="dot"></span>Yalnızca doğrulanmış mahalle sakinleri</p>' +
+            '<p class="eyebrow"><span class="dot"></span>Doğrulanmış komşular ve kurumlar</p>' +
             '<h1>Mahalle,<br><em>doğrulanmış.</em></h1>' +
-            '<p class="lede">Afet dayanışması, kayıp evcil hayvan, çocuklu aileler için etkinlikler ve ' +
-              'komşudan ödünç alma — hepsi doğrulanmış tek bir mahalle ağında. Kendi mahallen ve ' +
-              'komşu mahalleler; ötesi yok.</p>' +
+            '<p class="lede">Mahallenin sosyal ağı: komşular birbirini bulur, <b>belediyeler ve kurumlar</b> ' +
+              'hesap açıp bilgilendirme paylaşır. Afet dayanışması, kayıp evcil hayvan, çocuk etkinlikleri ' +
+              've komşudan ödünç — hepsi tek doğrulanmış ağda. Kendi mahallen ve komşu mahalleler; ötesi yok.</p>' +
+            '<p class="hero-orgs">' +
+              ['Belediye', 'Emniyet', 'İtfaiye', 'AFAD', 'Muhtarlık', 'İşletme'].map(function (x) {
+                return '<span>' + x + '</span>';
+              }).join('') +
+              '<em>kurumsal hesap · 2 imza</em></p>' +
             '<div class="hero-cta">' +
               '<button class="btn btn-primary btn-lg" data-action="join">Mahallene katıl ' + icon('arrow', 18) + '</button>' +
               '<button class="btn btn-ghost btn-lg" data-action="demo">Demo hesapla gez</button>' +
             '</div>' +
+            '<p class="demo-alt">Farklı hesapla gör: ' +
+              '<button data-action="demo-role" data-r="kurum">kurum (belediye)</button> · ' +
+              '<button data-action="demo-role" data-r="isletme">işletme (bakkal)</button></p>' +
             '<ul class="hero-stats">' +
               '<li><b>' + num(D.hood.verified) + '</b><span>doğrulanmış komşu</span></li>' +
               '<li><b>32.000</b><span>mahalle, 81 il</span></li>' +

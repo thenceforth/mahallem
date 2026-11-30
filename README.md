@@ -1,6 +1,7 @@
 # Mahallem — mahalle, doğrulanmış
 
-Mahalle ölçekli komşuluk ağı için **çalışan prototip**.
+Mahalle ölçekli komşuluk ağı için **çalışan prototip** — komşular birbirini bulur,
+**belediyeler ve kurumlar** (emniyet, itfaiye, AFAD, muhtarlık) hesap açıp bilgilendirme paylaşır.
 Build yok, npm yok, sunucu yok: `index.html`'e çift tıkla, açılır.
 
 ![Mahallem — karşılama](shot-landing.png)
