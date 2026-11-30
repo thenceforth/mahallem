@@ -6,7 +6,7 @@
   var D = window.KAPI_DATA;
   var KEY = 'kapi.prototype.v3';
   var PILOT = 'Caferağa';
-  window.MAHALLEM_VERSION = 7;
+  window.MAHALLEM_VERSION = 8;
   var SITE = 'https://thenceforth.github.io/mahallem/';
   var DAVET_CODES = ['CAFERAGA-7X2', 'DAVET-2026'];
 
@@ -307,6 +307,10 @@
       hizFilter: 'hepsi',
       sheet: null,
       admin: { authed: false, tab: 'ozet', q: '', il: '', page: 0, code: '' },
+      demoRole: 'sakin',
+      promo: { used: 0, cap: 1 },
+      promoText: '',
+      offForm: { cat: 'trafik', title: '', text: '', urgent: false },
       hoodOff: {},
       acc: { kurum: {}, esnaf: {} },
       ielFilter: 'hepsi',
@@ -333,6 +337,7 @@
         offFilter: state.offFilter, ielFilter: state.ielFilter, queue: state.queue, hood: state.hood,
         afet: state.afet, settings: state.settings, scope: state.scope, filter: state.filter, view: state.view,
     hoodOff: state.hoodOff, acc: state.acc,
+    demoRole: state.demoRole, promo: state.promo,
     admin: { authed: state.admin.authed, tab: state.admin.tab, il: state.admin.il }
       }));
     } catch (e) { /* file:// kısıtı */ }
@@ -362,6 +367,8 @@
       s.filter = d.filter || 'hepsi';
       s.hoodOff = d.hoodOff || {};
       s.acc = d.acc || { kurum: {}, esnaf: {} };
+      s.demoRole = d.demoRole || 'sakin';
+      s.promo = d.promo || { used: 0, cap: 1 };
       if (d.admin) {
         s.admin = {
           authed: !!d.admin.authed, tab: d.admin.tab || 'ozet',
@@ -410,6 +417,9 @@
             '<button class="btn btn-ghost btn-sm" data-action="demo">Demo hesapla gez</button>' +
           '</div>' +
         '</header>' +
+        '<p class="demo-alt">Demo görünümleri: ' +
+          '<button data-action="demo-role" data-r="kurum">kurum (belediye)</button> · ' +
+          '<button data-action="demo-role" data-r="isletme">işletme (bakkal)</button></p>' +
 
         '<section class="hero">' +
           '<div class="hero-l">' +
@@ -738,7 +748,7 @@
               icon(n.ic, 19) + '<span>' + n.l + '</span></button>';
           }).join('') + '</nav>' +
           '<div class="nav-sep"></div>' +
-          '<nav class="nav">' + NAV2.map(function (n) {
+          '<nav class="nav">' + (isKurum() ? [{ v: 'kurum', ic: 'bank', l: 'Kurum paneli' }] : isIsletme() ? [{ v: 'isletme', ic: 'store', l: 'İşletme paneli' }] : []).concat(NAV2).map(function (n) {
             var isParent = !!(n.sub && n.sub.filter(function (s) { return s.v === view; }).length);
             var cls = view === n.v ? 'on' : isParent ? 'parent-on' : '';
             var out = '<button class="' + cls + '" data-action="goto" data-view="' + n.v + '">' +
@@ -756,7 +766,7 @@
             '<span><b>' + esc(me().display) + '</b><small>' + esc(state.hood.name) + ' · doğrulanmış</small></span>' +
           '</button>' +
         '</aside>' +
-        '<main class="main">' + mainFor(view) + '</main>' +
+        '<main class="main">' + roleBar() + mainFor(view) + '</main>' +
         '<aside class="rail">' + rail() + '</aside>' +
       '</div>' +
       '<nav class="tabbar">' +
@@ -828,6 +838,8 @@
       case 'hood': return viewHood();
       case 'isletmeler': return viewIsletmeler();
       case 'admin': return viewAdmin();
+      case 'kurum': return isKurum() ? viewKurum() : viewFeed();
+      case 'isletme': return isIsletme() ? viewIsletme() : viewFeed();
       case 'profile': return viewProfile();
       default: return viewFeed();
     }
@@ -2179,6 +2191,141 @@
       '</section>';
   }
 
+  /* ------------------------------------------------------------------ */
+  /* kurum / işletme demo görünümü                                       */
+  /* ------------------------------------------------------------------ */
+  var DEMO_ACCOUNTS = {
+    sakin: { email: 'merve.kaya@ornek.com', display: 'Merve K.', account: 'sakin', since: '2024' },
+    kurum: { email: 'basin@kadikoy.bel.tr', display: 'Kadıköy Belediyesi', account: 'Belediye', since: '2023' },
+    isletme: { email: 'info@bakkalnuri.example', display: 'Bakkal Nuri', account: 'İşletme', since: '2022' }
+  };
+
+  function demoAs(role) {
+    var a = DEMO_ACCOUNTS[role] || DEMO_ACCOUNTS.sakin;
+    state.user = clone(a);
+    state.demoRole = role;
+    state.view = role === 'kurum' ? 'kurum' : role === 'isletme' ? 'isletme' : 'feed';
+    save(); render();
+    window.scrollTo(0, 0);
+    toast(role === 'kurum' ? 'Kurum görünümü: Kadıköy Belediyesi'
+      : role === 'isletme' ? 'İşletme görünümü: Bakkal Nuri'
+        : 'Sakin görünümüne dönüldü.');
+  }
+
+  function isKurum() {
+    var a = state.user && state.user.account;
+    return a === 'Belediye' || a === 'Emniyet' || a === 'İtfaiye' || a === 'AFAD';
+  }
+  function isIsletme() { return state.user && state.user.account === 'İşletme'; }
+
+  function roleBar() {
+    if (!state.user) return '';
+    if (isKurum()) {
+      return '<div class="rolebar kurum">' + icon('bank', 16) +
+        '<div><b>Kurum görünümü</b><span>' + esc(me().display) +
+          ' · makam hesabı · 2 imza kuralı</span></div>' +
+        '<button class="btn btn-ghost btn-sm" data-action="demo-role" data-r="sakin">Sakin görünümüne dön</button></div>';
+    }
+    if (isIsletme()) {
+      return '<div class="rolebar isletme">' + icon('store', 16) +
+        '<div><b>İşletme görünümü</b><span>' + esc(me().display) +
+          ' · ücretli hesap · günde 1 promosyon</span></div>' +
+        '<button class="btn btn-ghost btn-sm" data-action="demo-role" data-r="sakin">Sakin görünümüne dön</button></div>';
+    }
+    return '';
+  }
+
+  function viewKurum() {
+    var kat = state.offForm.cat;
+    var mine = state.official.filter(function (o) { return o.inst === me().display; });
+    return '' +
+      '<div class="page-h"><div><p class="crumb">' + esc(me().display) + ' · makam hesabı</p>' +
+        '<h1>Kurum paneli</h1></div>' +
+        '<span class="count">' + mine.length + ' duyuru</span></div>' +
+      '<div class="rolecards">' +
+        '<div class="rc-mini"><b>Yetki</b><span>Resmî kanalda duyuru yayınla</span></div>' +
+        '<div class="rc-mini"><b>2 imza</b><span>Hazırlayan + onaylayan (demo tek adım)</span></div>' +
+        '<div class="rc-mini"><b>Kaldırma</b><span>Hizmet & altyapı gönderileri</span></div>' +
+      '</div>' +
+
+      '<section class="card composer">' +
+        '<div class="comp-top">' + av(me().display) +
+          '<div><b>Yeni duyuru</b><small>Resmî kanal · ' + esc(state.hood.name) +
+            ' ve kapsamdaki mahalleler</small></div></div>' +
+        '<div class="comp-rows"><div class="comp-label">Kategori</div>' +
+          '<div class="comp-cats">' + Object.keys(OFF_CATS).map(function (k) {
+            return '<button class="chip sm ' + (kat === k ? 'on' : '') +
+              '" data-action="off-cat" data-c="' + k + '">' + OFF_CATS[k].label + '</button>';
+          }).join('') + '</div></div>' +
+        '<input class="inp" data-bind="off-title" maxlength="90" placeholder="Başlık" value="' +
+          esc(state.offForm.title) + '">' +
+        '<textarea data-bind="off-text" rows="3" placeholder="Duyuru metni…">' + esc(state.offForm.text) + '</textarea>' +
+        '<div class="comp-cats">' +
+          '<button class="chip sm ' + (state.offForm.urgent ? 'on' : '') +
+            '" data-action="off-urgent">Acil · en üste sabitlenir</button>' +
+        '</div>' +
+        '<p class="comp-note">' + icon('ban', 13) +
+          ' Şüpheli kişi tarifi yasak. Acil durumda 112’yi ara; bu kanal onun yerine geçmez.</p>' +
+        '<div class="comp-f">' +
+          '<button class="btn btn-ghost btn-sm" data-action="off-reset">Temizle</button>' +
+          '<button class="btn btn-primary btn-sm" data-action="off-send">Duyuruyu yayınla</button>' +
+        '</div>' +
+      '</section>' +
+
+      '<h2 class="sec-h">Yayınlanan duyurular</h2>' +
+      '<div class="pros">' + state.official.slice(0, 4).map(function (o) {
+        return '<article class="card pad">' +
+          '<div class="bcard-h">' + icon('shield', 15) + '<b>' + esc(o.title) + '</b>' +
+            (o.urgent ? '<span class="pb-tag" style="background:#FBEAE7;color:#B03A2E">Acil</span>' : '') + '</div>' +
+          '<p class="pb-sub">' + esc(o.inst) + ' · ' + esc(o.when) + ' · ' + esc(OFF_CATS[o.cat] ? OFF_CATS[o.cat].label : o.cat) + '</p>' +
+        '</article>';
+      }).join('') + '</div>' +
+      '<p class="scope-note">' + icon('lock', 13) +
+        ' Bu ekran yalnızca doğrulanmış kurum hesaplarına açıktır.</p>';
+  }
+
+  function viewIsletme() {
+    var s = find(D.esnaf, 'e1') || D.esnaf[0];
+    var promo = state.promo;
+    return '' +
+      '<div class="page-h"><div><p class="crumb">' + esc(me().display) + ' · ücretli işletme hesabı</p>' +
+        '<h1>İşletme paneli</h1></div>' +
+        '<span class="count">' + (promo.cap - promo.used) + '/' + promo.cap + ' promosyon</span></div>' +
+      '<div class="rolecards">' +
+        '<div class="rc-mini"><b>' + s.rating + ' ★</b><span>' + s.recs + ' komşu önerdi</span></div>' +
+        '<div class="rc-mini"><b>Mahalle içi</b><span>' + esc(s.addr) + '</span></div>' +
+        '<div class="rc-mini"><b>Ücretli hesap</b><span>Aylık 349 ₺ · günde 1 promosyon</span></div>' +
+      '</div>' +
+
+      '<section class="card composer">' +
+        '<div class="comp-top">' + av(me().display) +
+          '<div><b>Promosyon yayınla</b><small>Akışta “Reklam” etiketiyle görünür · ' +
+            'bugün ' + promo.used + '/' + promo.cap + '</small></div></div>' +
+        '<textarea data-bind="promo-text" rows="3" placeholder="Örn. Hafta sonu mahalleliye %15 indirim…">' +
+          esc(state.promoText || '') + '</textarea>' +
+        '<p class="comp-note">' + icon('check', 13) +
+          ' İzinli paylaşım: çalışma saati, kapanış, nöbetçi eczane ve günde 1 promosyon. ' +
+          'Sakin gönderilerini kaldıramazsın.</p>' +
+        '<div class="comp-f">' +
+          '<span class="pb-sub">' + (promo.used >= promo.cap ? 'Bugünkü hakkın doldu' : 'Bugün 1 hakkın var') + '</span>' +
+          '<button class="btn btn-primary btn-sm" data-action="promo-send"' +
+            (promo.used >= promo.cap ? ' disabled' : '') + '>Promosyonu yayınla</button>' +
+        '</div>' +
+      '</section>' +
+
+      '<section class="card pad">' +
+        '<h3>İşletme bilgileri</h3>' +
+        '<ul class="priv">' +
+          '<li>' + icon('check', 13) + esc(s.name) + ' · ' + esc(s.kind) + ' · ' + esc(s.addr) + '</li>' +
+          '<li>' + icon('check', 13) + 'İzinli: ' + esc((s.allowed || []).join(' · ')) + '</li>' +
+          '<li>' + icon('check', 13) + 'İletişim WhatsApp üzerinden, uygulama içi mesaj yok</li>' +
+        '</ul>' +
+      '</section>' +
+      '<p class="scope-note">' + icon('lock', 13) +
+        ' Promosyonlar günde 1 ile sınırlı; sakinlerin gönderileri bu hesaptan kaldırılamaz.</p>';
+  }
+
+  /* ------------------------------------------------------------------ */
   /* profil                                                              */
   /* ------------------------------------------------------------------ */
   function maskEmail(e) {
@@ -2236,6 +2383,20 @@
       '</section>' +
 
       '<section class="card pad">' +
+        '<h3>Demo görünümü</h3>' +
+        '<p class="muted">Aynı mahalleyi üç farklı hesapla gör: sakin, kurum (makam hesabı) ve ' +
+          'işletme (ücretli hesap).</p>' +
+        '<div class="demo-btns">' +
+          '<button class="btn btn-ghost btn-sm' + (state.demoRole === 'sakin' ? ' sel' : '') +
+            '" data-action="demo-role" data-r="sakin">Sakin</button>' +
+          '<button class="btn btn-ghost btn-sm' + (state.demoRole === 'kurum' ? ' sel' : '') +
+            '" data-action="demo-role" data-r="kurum">Kurum · Belediye</button>' +
+          '<button class="btn btn-ghost btn-sm' + (state.demoRole === 'isletme' ? ' sel' : '') +
+            '" data-action="demo-role" data-r="isletme">İşletme · Bakkal</button>' +
+        '</div>' +
+      '</section>' +
+
+      '<section class="card pad">' +
         '<h3>Diğer sayfalar</h3>' +
         '<div class="demo-btns">' +
           '<button class="btn btn-ghost btn-sm" data-action="goto" data-view="esnaf">Kurumlar</button>' +
@@ -2289,6 +2450,48 @@
   var ACTIONS = {
     'home': function () { state.view = 'welcome'; render(); },
     'demo': demoLogin,
+    'demo-role': function (el) { demoAs(el.dataset.r); },
+    'off-cat': function (el) { state.offForm.cat = el.dataset.c; render(); },
+    'off-urgent': function () { state.offForm.urgent = !state.offForm.urgent; render(); },
+    'off-reset': function () {
+      state.offForm = { cat: 'trafik', title: '', text: '', urgent: false };
+      render();
+    },
+    'off-send': function () {
+      var f = state.offForm;
+      if (!f.title.trim() || !f.text.trim()) { toast('Başlık ve duyuru metni gerekli.'); return; }
+      if (/seçim|parti|aday|oy ver|iktidar|muhalefet/i.test(f.title + ' ' + f.text)) {
+        toast('Siyasi içerik paylaşılamaz.');
+        return;
+      }
+      state.official.unshift({
+        id: 'o' + Date.now(), inst: me().display, kind: me().account, cat: f.cat,
+        urgent: !!f.urgent, when: 'şimdi',
+        title: f.title.trim().slice(0, 90), text: f.text.trim().slice(0, 400)
+      });
+      state.offForm = { cat: 'trafik', title: '', text: '', urgent: false };
+      save(); render();
+      toast('Duyuru Resmî kanala yayınlandı · akışta sabitlendi.');
+    },
+    'promo-send': function () {
+      var t = (state.promoText || '').trim();
+      if (!t) { toast('Promosyon metni yaz.'); return; }
+      if (state.promo.used >= state.promo.cap) { toast('Bugünkü promosyon hakkın doldu.'); return; }
+      if (/seçim|parti|aday|oy ver|iktidar|muhalefet/i.test(t)) {
+        toast('Siyasi içerik paylaşılamaz.');
+        return;
+      }
+      state.posts.unshift({
+        id: 'p' + Date.now(), cat: 'reklam', scope: 'mahalle',
+        author: me().display, account: 'İşletme', since: me().since, time: 'şimdi',
+        likes: 0, helps: 0, liked: false, helped: false, sponsored: true, text: t, comments: []
+      });
+      state.promo.used += 1;
+      state.promoText = '';
+      state.view = 'feed'; state.filter = 'hepsi'; state.scope = 'mahalle';
+      save(); render();
+      toast('Promosyon akışa düştü · “Reklam” etiketiyle görünüyor.');
+    },
     'join': function () {
       state.step = 1;
       state.join = { email: '', codeSent: false, emailVerified: false, verified: false, q: '', done: false, sel: null };
@@ -2655,6 +2858,9 @@
     else if (bind === 'ev-place') state.evForm.place = el.value;
     else if (bind === 'ev-note') state.evForm.note = el.value;
     else if (bind === 'adm-code') state.admin.code = el.value;
+    else if (bind === 'off-title') state.offForm.title = el.value;
+    else if (bind === 'off-text') state.offForm.text = el.value;
+    else if (bind === 'promo-text') state.promoText = el.value;
     else if (bind === 'adm-q') {
       state.admin.q = el.value;
       state.admin.page = 0;
@@ -2712,6 +2918,12 @@
       if (saved) state = saved;
     }
     if (q.has('demo') && !state.user) demoLogin();
+    if (q.get('role')) {
+      var rl = q.get('role');
+      state.user = clone(DEMO_ACCOUNTS[rl] || DEMO_ACCOUNTS.sakin);
+      state.demoRole = rl;
+      state.view = rl === 'kurum' ? 'kurum' : rl === 'isletme' ? 'isletme' : (q.get('view') || 'feed');
+    }
     if (q.get('mah')) {
       var hh = buildHood(q.get('mah'), q.get('ilce') || 'Kadıköy', q.get('il') || 'İstanbul');
       state.hood = hh;

@@ -55,6 +55,18 @@ karşı tarafla paylaşılır. Demo numaraları kurgusaldır — gerçek numara 
 Taksi duraklarının kendi sayfası da var (`?view=taksi`): en yakın durak, araç sayısı,
 çalışma saati, mesafe. Araç çağırma uygulaması değil — bilgi ve uygulama içi mesaj.
 
+### Demo görünümleri: kurum ve işletme
+
+Profil → **Demo görünümü** ile üç hesap arasında geçiş: **Sakin · Kurum · İşletme**.
+Doğrudan bağlantı: `?demo=1&role=kurum` / `?demo=1&role=isletme`.
+
+- **Kurum paneli** (`?view=kurum`): makam hesabı bandı, Resmî kanal **duyuru formu**
+  (kategori, acil sabitleme, şüpheli tarif yasağı), yayınlanan duyurular ve yetki özeti.
+  Yayınlanan duyuru Resmî kanala düşer.
+- **İşletme paneli** (`?view=isletme`): puan/öneri sayısı, kayıtlı adres, ücretli hesap ve
+  **günde 1 promosyon** hakkı. Yayınlanan promosyon akışa **"Reklam"** etiketiyle düşer.
+- İki görünümde de üstte rol bandı + "Sakin görünümüne dön"; sol menüye panel linki eklenir.
+
 ### Yönetici paneli
 
 `?admin=1` — demo kodu **202600** (`?admin=1&code=202600` ile doğrudan panel).
