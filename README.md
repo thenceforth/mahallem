@@ -131,8 +131,11 @@ Akışın üstündeki kapsam çubuğu dört seviye sunar:
 
 - **Mahallem** — komşuların gönderileri + kurum duyuruları (tam akış, varsayılan)
 - **Komşu mahalle** — sınır mahallelerin yalnızca herkese açık yayınları
-- **İlçe** / **İl** — yalnızca **etkinlikler** ve **doğrulanmış kurum duyuruları**.
-  Bu alandaki **kullanıcı paylaşımları görünmez**; tanımadığın kişilerin içeriği açılmaz.
+- **İlçe** / **İl** — iki sekme:
+  - **Etkinlikler**: komşu, **işletme** ve kurum etkinlikleri (kontenjan + Katıl)
+  - **Kurum paylaşımları**: yalnızca doğrulanmış kurum duyuruları (Resmî kanal kartları)
+
+  Bu alandaki **kullanıcı gönderileri görünmez**; tanımadığın kişilerin içeriği açılmaz.
   İlçe/il görünümünde gönderi yazma kutusu, filtreler ve beğeni/yorum kapalıdır.
 
 Etkinlikler ve duyurular rea alanıyla etiketlenir (mahalle / ilce / il);

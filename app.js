@@ -6,7 +6,7 @@
   var D = window.KAPI_DATA;
   var KEY = 'kapi.prototype.v3';
   var PILOT = 'Caferağa';
-  window.MAHALLEM_VERSION = 15;
+  window.MAHALLEM_VERSION = 16;
   var SITE = 'https://thenceforth.github.io/mahallem/';
   var DAVET_CODES = ['CAFERAGA-7X2', 'DAVET-2026'];
 
@@ -306,6 +306,7 @@
       sheet: null,
       admin: { authed: false, tab: 'ozet', q: '', il: '', page: 0, code: '' },
       demoRole: 'sakin',
+      wideTab: 'etkinlik',
       promo: { used: 0, cap: 1 },
       promoText: '',
       offForm: { cat: 'trafik', title: '', text: '', urgent: false },
@@ -927,18 +928,30 @@
 
   function wideArea(scope) {
     var label = scope === 'ilce' ? state.hood.ilce : state.hood.il;
+    var tab = state.wideTab || 'etkinlik';
     var evs = state.events.filter(function (e) { return e.area === scope; });
     var offs = state.official.filter(function (o) { return o.area === scope; })
       .slice().sort(function (a, b) { return (b.urgent ? 1 : 0) - (a.urgent ? 1 : 0); });
+    var bizCount = evs.filter(function (e) { return e.hostType === 'isletme'; }).length;
     return '<div class="widenote">' + icon('lock', 16) +
         '<div><b>' + esc(label) + ' görünümü</b><span>Yalnızca etkinlikler ve doğrulanmış kurum duyuruları görünür. ' +
         'İlçe ve il genelindeki komşu paylaşımları açılmaz.</span></div></div>' +
-      '<h2 class="sec-h">' + esc(label) + ' etkinlikleri · ' + evs.length + '</h2>' +
-      '<div class="events">' + (evs.length ? evs.map(eventCard).join('')
-        : emptyState('Bu alanda etkinlik yok', 'İlçe ve il geneli etkinlikler burada listelenir.')) + '</div>' +
-      '<h2 class="sec-h">Kurum duyuruları · ' + offs.length + '</h2>' +
-      '<div class="offs">' + (offs.length ? offs.map(officialCard).join('')
-        : emptyState('Bu alanda duyuru yok', 'Kurum duyuruları burada listelenir.')) + '</div>';
+      '<div class="comp-tabs wtabs">' +
+        '<button class="comp-tab' + (tab === 'etkinlik' ? ' on' : '') +
+          '" data-action="wide-tab" data-t="etkinlik">' + icon('calendar', 14) +
+          'Etkinlikler <i>' + evs.length + '</i></button>' +
+        '<button class="comp-tab' + (tab === 'kurum' ? ' on' : '') +
+          '" data-action="wide-tab" data-t="kurum">' + icon('shield', 14) +
+          'Kurum paylaşımları <i>' + offs.length + '</i></button>' +
+      '</div>' +
+      (tab === 'kurum'
+        ? '<div class="offs">' + (offs.length ? offs.map(officialCard).join('')
+            : emptyState('Bu alanda duyuru yok', 'Kurum duyuruları burada listelenir.')) + '</div>'
+        : '<p class="scope-note" style="margin-top:0">' + icon('store', 13) +
+            ' Komşu etkinliklerinin yanında <b>işletme etkinlikleri</b>' +
+            (bizCount ? ' (' + bizCount + ' işletme)' : '') + ' de listelenir. Kurum duyuruları ayrı sekmede.</p>' +
+          '<div class="events">' + (evs.length ? evs.map(eventCard).join('')
+            : emptyState('Bu alanda etkinlik yok', 'İlçe ve il geneli etkinlikler burada listelenir.')) + '</div>');
   }
 
   function evFields(p, f, withCap) {
@@ -2728,6 +2741,7 @@
     'sheet-open': function (el) { state.sheet = el.dataset.k || 'menu'; render(); },
     'sheet-close': function () { state.sheet = null; render(); },
     'scope': function (el) { state.scope = el.dataset.s; save(); render(); },
+    'wide-tab': function (el) { state.wideTab = el.dataset.t; render(); },
     'filter': function (el) { state.filter = el.dataset.f; save(); render(); },
 
     'post-open': function () { state.composer.open = true; render(); },
@@ -3068,6 +3082,7 @@
     }
     if (q.get('view') && state.user) state.view = q.get('view');
     if (q.get('scope')) state.scope = q.get('scope');
+    if (q.get('wtab')) state.wideTab = q.get('wtab');
     if (q.get('menu')) state.sheet = 'menu';
     if (q.get('sheet')) state.sheet = q.get('sheet');
     if (q.get('ev')) { state.view = 'etkinlik'; state.evForm.open = true; evDefaults(state.evForm); }

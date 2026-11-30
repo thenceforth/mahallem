@@ -199,7 +199,10 @@ window.KAPI_DATA = {
       note: 'Tüm İstanbul’da aynı anda tatbikat. Mahalle toplanma alanında buluşulur; çanta kontrolü yapılır.' },
     { id: 'ev6', area: 'il', title: 'Boğaz bisiklet turu', age: '18+', place: 'İstanbul — sahil güzergâhı',
       when: '15 Aralık 09:00', host: 'İstanbul Büyükşehir Belediyesi', hostType: 'belediye', cap: 200, joined: 96,
-      note: 'Şehir geneli etkinlik. Kayıt ücretsiz, kask zorunlu. Buluşma noktası mahalle panosunda.' }
+      note: 'Şehir geneli etkinlik. Kayıt ücretsiz, kask zorunlu. Buluşma noktası mahalle panosunda.' },
+    { id: 'ev7', area: 'il', title: 'Sabah koşusu — Moda sahil', age: '18+', place: 'İstanbul — Moda sahil hattı',
+      when: 'Her Pazar 08:00', host: 'Moda Spor Kulübü', hostType: 'isletme', cap: 40, joined: 27,
+      note: 'İşletme etkinliği: 5 km tempolu koşu, başlangıç seviyesi var. Katılım ücretsiz, kayıt gerekmez.' }
   ],
 
 odunc: [

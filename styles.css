@@ -852,6 +852,9 @@ em { font-style: normal; }
 .comp-tab .ic { color: var(--ink-3); }
 .comp-tab.on { background: #fff; border-color: var(--line); color: var(--ink); box-shadow: var(--shadow); }
 .comp-tab.on .ic { color: var(--brand); }
+.comp-tab i { font-style: normal; font-size: 10.4px; font-weight: 750; padding: 1px 6px; border-radius: 20px; background: var(--bg); color: var(--ink-3); }
+.comp-tab.on i { background: var(--brand-soft); color: var(--brand); }
+.wtabs { margin: 0 0 14px; }
 
 /* ---------------- rol görünümleri (kurum / işletme) ---------------- */.rolebar { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 12px; margin-bottom: 14px; font-size: 12.6px; }
 .rolebar > .ic { flex: none; }
