@@ -73,7 +73,7 @@ Mahalle sakinleri için dizin, arama veya toplu görünüm yok.
 
 <p>
   <img src="shot-afet.png" width="49%" alt="Afet panosu">
-  <img src="shot-aile.png" width="49%" alt="Çocuk ve aile">
+  <img src="shot-etkinlik.png" width="49%" alt="Etkinlikler">
 </p>
 
 ---
@@ -82,14 +82,19 @@ Mahalle sakinleri için dizin, arama veya toplu görünüm yok.
 
 | Sekme | İçinde ne var |
 |---|---|
-| **Akış** | Duyuru, kayıp, etkinlik, yardım ve reklam tek akışta. Üstte tek kısayol: **Resmî kanal**. Eczane ve taksi İşletmeler alt menüsünde. |
+| **Akış** | Duyuru, kayıp, etkinlik, yardım ve reklam tek akışta. Üstte iki kısayol yan yana: **Etkinlikler** (sol) ve **Resmî kanal** (sağ). Eczane ve taksi İşletmeler alt menüsünde. |
 | **Afet** | "Güvendeyim" bildirimi (sayaç), toplanma alanları, acil ihtiyaç panosu (+1), afet ekibi, 112 uyarısı |
 | **İkinci el** | Satılık / ücretsiz / takas ilanları, durum etiketi, "İlgileniyorum" |
 | **Ödünç** | Araç gereç ödünç: iade puanı, ödünç sayısı, müsaitlik, "Ödünç iste" |
 
-Kayıp evcil hayvan ve çocuk etkinlikleri ayrı sekme değil; akışın içinde kategori
-filtresiyle görünür. Kendi ekranları (`?view=kayip`, `?view=aile`) duruyor ama akışta
-giriş kartı yok — varsayılan yol akış ve filtreler.
+### Etkinlikler
+
+`?view=etkinlik` — mahalle içinde **etkinlik paylaşımı**: başlık, **tarih**, **saat**, **konum**
+(mahalle içi buluşma noktası), açıklama ve "kimler için". Yayınlanan etkinlik hem Etkinlikler
+sayfasında hem **akışta** kart olarak görünür (tarih/saat/yer şeridiyle).
+
+Akışın üstünde solda **Etkinlikler**, sağda **Resmî kanal (duyuru)** kısayolu durur.
+Kayıp ilanları akışın kategori filtresinde yaşar (`?view=kayip`).
 
 ### Nöbetçi eczane (canlı veri)
 
@@ -180,7 +185,7 @@ nöbetçi eczane ve **günde bir promosyon**. Promosyon sayacı kartta görünü
 | `index.html` | Karşılama |
 | `index.html?demo=1` | Doğrudan demo hesabı (e-posta ile giriş yapılmış) |
 | `?demo=1&view=afet` \| `ikinciel` \| `odunc` | Dört sekme |
-| `?demo=1&view=kayip` \| `aile` \| `resmi` \| `eczane` \| `taksi` \| `esnaf` \| `isletmeler` \| `hood` \| `profile` | Akış içi ekranlar, kanal, eczane, taksi, kurumlar, işletmeler, mahalle, profil |
+| `?demo=1&view=kayip` \| `etkinlik` \| `resmi` \| `eczane` \| `taksi` \| `esnaf` \| `isletmeler` \| `hood` \| `profile` | Akış içi ekranlar, kanal, eczane, taksi, kurumlar, işletmeler, mahalle, profil |
 | `?demo=1&scope=komsu` | Komşu mahalleler akışı |
 | `?join=1` | Kayıt akışı — 1. adım |
 | `?join=1&step=2` | E-posta adımı |
@@ -199,7 +204,7 @@ nöbetçi eczane ve **günde bir promosyon**. Promosyon sayacı kartta görünü
 3. **Davet linki**: demo linkini (`?davet=CAFERAGA-7X2&join=1`) yapıştır → aç → mahalleye katıl.
 4. **Akış**: `Mahallem` ↔ `Komşu mahalleler` geçişi; komşuda yalnızca yayınlar var.
 5. **Afet**: "Güvendeyim" → sayaç artar. **İkinci el**: "İlgileniyorum" → ilan sana ayrılır.
-   **Ödünç**: "Ödünç iste" → eşya sana ayrılır. **Akış** üstünden kayıp ilanlarına ve aile etkinliklerine geç.
+   **Ödünç**: "Ödünç iste" → eşya sana ayrılır. **Etkinlikler**: "Etkinlik ekle" → tarih/saat/konum gir, akışta duyurulur.
 6. **Profil**: "Toplanan veriler" kartı — istenmeyenler listesi dahil.
 
 ---
@@ -208,7 +213,7 @@ nöbetçi eczane ve **günde bir promosyon**. Promosyon sayacı kartta görünü
 
 | Kural | Nasıl uygulandı |
 |---|---|
-| Yüksek duygusal/pratik değer önce | Afet, İkinci el, Ödünç sekmeleri; kayıp ve aile akışın üstünde giriş kartı |
+| Yüksek duygusal/pratik değer önce | Afet, İkinci el, Ödünç sekmeleri; kayıp ve etkinlikler akışın içinde |
 | Sadece mahalle + e-posta | Kayıt ekranı iki alan; profil "Toplanan veriler" kartı |
 | Sakin listesi yok | Komşular dizini kaldırıldı; yalnızca kurumlar listelenir |
 | Telefon / adres / daire yok | Hiçbir formda yok; veri modelinde de yok (`No:` içeren alan kalmadı) |

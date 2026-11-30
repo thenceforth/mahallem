@@ -535,6 +535,26 @@ em { font-style: normal; }
 .join-demo b { font-family: ui-monospace, Consolas, monospace; font-size: 10.6px; font-weight: 500; color: var(--ink-2); word-break: break-all; }
 .rcard .btn-wa { display: flex; width: 100%; justify-content: center; }
 
+/* akış üst şeritleri */
+.feedrow { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+.feedrow .offbanner { margin-bottom: 0; }
+.evbanner { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; padding: 10px 13px; background: #F3F8F5; border: 1px solid #D6E6DC; border-radius: 13px; transition: border-color .15s; }
+.evbanner:hover { border-color: #B9D3C4; }
+.evbanner > .ic { color: var(--brand); flex: none; }
+.ob-ic.ev { background: #E1EFE7; color: var(--brand); }
+.post-ev { display: flex; flex-wrap: wrap; gap: 14px; margin: 10px 0 2px; padding: 9px 11px; background: #F3F8F5; border: 1px solid #D9E8DF; border-radius: 10px; }
+.post-ev span { display: inline-flex; align-items: center; gap: 5px; font-size: 12.2px; font-weight: 600; color: #2F7D5D; }
+.post-ev .ic { color: var(--brand); }
+
+/* etkinlik formu */
+.ev-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 12px 0; }
+.ev-f { display: flex; flex-direction: column; gap: 5px; }
+.ev-f-wide { grid-column: 1 / -1; }
+.ev-f > span { font-size: 11px; font-weight: 750; letter-spacing: .05em; text-transform: uppercase; color: var(--ink-3); }
+.ev-f > span small { text-transform: none; letter-spacing: 0; font-weight: 500; }
+.ev-f .inp { width: 100%; }
+.ev-f textarea.inp { resize: vertical; min-height: 64px; font-family: inherit; }
+
 /* hizmet işletmeleri */
 .hrows { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 6px; }
 .hrow { display: flex; align-items: center; gap: 9px; min-width: 0; padding: 10px 12px; background: #fff; border: 1px solid var(--line); border-radius: 12px; }
