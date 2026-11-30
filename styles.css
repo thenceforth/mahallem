@@ -887,6 +887,12 @@ em { font-style: normal; }
 .rv-sum b { display: block; font-size: 14px; }
 .rv-sum small { color: var(--ink-3); font-size: 12px; }
 .rv-panel-h { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
+.rv-walk { margin: 10px 0 8px; }
+.rv-walk-form { display: grid; grid-template-columns: minmax(0, 1fr) 118px auto auto; gap: 8px; align-items: center; }
+@media (max-width: 560px) {
+  .rv-walk-form { grid-template-columns: 1fr 1fr; }
+  .rv-walk-form .btn { grid-column: span 2; }
+}
 @media (max-width: 560px) {
   .slots { grid-template-columns: repeat(4, 1fr); }
   .rv-days { grid-template-columns: 1fr; }

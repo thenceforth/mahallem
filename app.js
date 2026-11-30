@@ -6,7 +6,7 @@
   var D = window.KAPI_DATA;
   var KEY = 'mahallemiz.state.v1';
   var PILOT = 'Caferağa';
-  window.MAHALLEM_VERSION = 21;
+  window.MAHALLEM_VERSION = 22;
   var SITE = 'https://thenceforth.github.io/mahallem/';
   var DAVET_CODES = ['CAFERAGA-7X2', 'DAVET-2026'];
 
@@ -316,6 +316,7 @@
       kaynakOk: [],
       randevular: clone(D.randevular),
       rv: { day: 'bugun', service: 'sac', staff: 'hasan', time: null },
+      rvWalk: { open: false },
       kaynakNo: [],
       promo: { used: 0, cap: 1 },
       promoText: '',
@@ -771,12 +772,15 @@
           }).join('') + '</nav>' +
           '<div class="nav-sep"></div>' +
           '<nav class="nav">' + (isKurum() ? [{ v: 'kurum', ic: 'bank', l: 'Kurum paneli' }] : isIsletme() ? [{ v: 'isletme', ic: 'store', l: 'İşletme paneli' }] : []).concat(NAV2).map(function (n) {
-            var isParent = !!(n.sub && n.sub.filter(function (s) { return s.v === view; }).length);
+            var subs = (n.sub || []).filter(function (x) {
+              return !(x.v === 'randevu' && isIsletme());
+            });
+            var isParent = !!(subs.length && subs.filter(function (s) { return s.v === view; }).length);
             var cls = view === n.v ? 'on' : isParent ? 'parent-on' : '';
             var out = '<button class="' + cls + '" data-action="goto" data-view="' + n.v + '">' +
               icon(n.ic, 19) + '<span>' + n.l + '</span></button>';
-            if (n.sub) {
-              out += '<div class="nav-sub">' + n.sub.map(function (s) {
+            if (subs.length) {
+              out += '<div class="nav-sub">' + subs.map(function (s) {
                 return '<button class="' + (view === s.v ? 'on' : '') + '" data-action="goto" data-view="' + s.v + '">' +
                   '<span class="dot"></span>' + s.l + '</button>';
               }).join('') + '</div>';
@@ -1386,6 +1390,21 @@
   }
 
   function viewRandevu() {
+    if (me().account === 'İşletme') {
+      return '' +
+        '<div class="page-h"><div><p class="crumb">randevu</p><h1>Randevu yönetimi</h1></div></div>' +
+        '<section class="card pad">' +
+          '<h3>Bu ekran sakinler için</h3>' +
+          '<p class="lead-p">Akış şöyle: <b>randevuyu sakin alır</b>, <b>işletme onaylar</b>. ' +
+            'Sen işletme hesabındasın; gelen talepleri panelden yönetir, kapıdaki müşteriyi walk-in olarak eklersin.</p>' +
+          '<div class="demo-btns">' +
+            '<button class="btn btn-primary btn-sm" data-action="goto" data-view="isletme">Gelen randevulara git</button>' +
+            '<button class="btn btn-ghost btn-sm" data-action="rv-link">Randevu bağlantısını kopyala</button>' +
+          '</div>' +
+        '</section>' +
+        '<p class="scope-note">' + icon('lock', 13) +
+          ' Sakinler bu bağlantıyı kendi ekranından açar; senin hesabından randevu alınmaz.</p>';
+    }
     var rv = state.rv, c = rvCfg();
     var svc = rvService(rv.service), st = rvStaff(rv.staff);
     var day = c.days.filter(function (x) { return x.id === rv.day; })[0] || c.days[0];
@@ -1460,12 +1479,15 @@
       .slice().sort(function (a, b) { return a.time < b.time ? -1 : 1; });
     var bekleyen = bugun.filter(function (a) { return a.durum === 'bekliyor'; });
     return '<section class="card pad">' +
-        '<div class="rv-panel-h"><h3>Randevular · bugün</h3>' +
+        '<div class="rv-panel-h"><h3>Gelen randevular · bugün</h3>' +
           '<span class="count">' + bugun.length + ' kayıt · ' + bekleyen.length + ' onay bekliyor</span></div>' +
+        '<p class="lead-p" style="margin:-2px 0 12px">Randevuyu sakin alır; burada <b>onaylarsın</b> ya da iptal edersin. ' +
+          'Kapıya gelen müşteriyi walk-in olarak ekleyebilirsin.</p>' +
         (bugun.length
           ? '<div class="adm-rows">' + bugun.map(function (a) {
               var svc = rvService(a.service);
-              return '<div class="adm-row"><div class="adm-r-b"><b>' + a.time + ' · ' + esc(a.who) + '</b>' +
+              return '<div class="adm-row"><div class="adm-r-b"><b>' + a.time + ' · ' + esc(a.who) +
+                (a.walkin ? ' · walk-in' : '') + '</b>' +
                   '<small>' + esc(svc.name) + ' · ' + esc(rvStaff(a.staff).name) + '</small></div>' +
                 (a.durum === 'bekliyor'
                   ? '<button class="btn btn-ghost btn-xs" data-action="rv-no" data-id="' + a.id + '">İptal</button>' +
@@ -1476,6 +1498,18 @@
           : '<p class="muted">Bugün randevu yok.</p>') +
         '<p class="comp-note">' + icon('mail', 13) +
           ' Sakinler yalnızca e-posta ile bilgilendirilir; uygulama telefon numarası istemez veya saklamaz.</p>' +
+        '<div class="rv-walk">' +
+          (state.rvWalk.open
+            ? '<div class="rv-walk-form">' +
+                '<input class="inp" data-bind="rvwalk-name" maxlength="40" placeholder="Ad (walk-in)">' +
+                '<select class="inp" data-bind="rvwalk-time">' + c.hours.map(function (h) {
+                  return '<option value="' + h + '">' + h + '</option>';
+                }).join('') + '</select>' +
+                '<button class="btn btn-primary btn-sm" data-action="rv-walk-add">Ekle</button>' +
+                '<button class="btn btn-ghost btn-sm" data-action="rv-walk-close">Vazgeç</button>' +
+              '</div>'
+            : '<button class="btn btn-ghost btn-sm" data-action="rv-walk-open">+ Walk-in ekle</button>') +
+        '</div>' +
         '<button class="btn btn-ghost btn-sm" data-action="rv-link">Randevu bağlantısını kopyala</button>' +
       '</section>';
   }
@@ -3094,11 +3128,30 @@
       window.scrollTo(0, 0);
       toast('Hesap ve tüm veriler bu cihazdan silindi.');
     },
+    'rv-walk-open': function () { state.rvWalk.open = true; render(); },
+    'rv-walk-close': function () { state.rvWalk.open = false; render(); },
+    'rv-walk-add': function (el) {
+      var box = el.closest ? el.closest('.rv-walk-form') : null;
+      if (!box) { toast('Form bulunamadı.'); return; }
+      var nm = (box.querySelector('[data-bind="rvwalk-name"]').value || '').trim().slice(0, 40);
+      var tm = box.querySelector('[data-bind="rvwalk-time"]').value;
+      if (!tm) { toast('Saat seç.'); return; }
+      if (rvTaken('bugun', 'hasan', tm)) { toast('Bu saat dolu, başka saat seç.'); return; }
+      state.randevular.push({
+        id: 'ap' + Date.now(), day: 'bugun', time: tm, staff: 'hasan',
+        service: 'sac', who: nm || 'Walk-in', durum: 'onayli', walkin: true, mine: false
+      });
+      audit('walkin-ekle', tm + ' · ' + (nm || 'Walk-in'));
+      state.rvWalk.open = false;
+      save(); render();
+      toast('Walk-in sıraya eklendi.');
+    },
     'rv-day': function (el) { state.rv.day = el.dataset.d; state.rv.time = null; render(); },
     'rv-service': function (el) { state.rv.service = el.dataset.s; render(); },
     'rv-staff': function (el) { state.rv.staff = el.dataset.s; state.rv.time = null; render(); },
     'rv-slot': function (el) { state.rv.time = el.dataset.t; render(); },
     'rv-send': function () {
+      if (me().account === 'İşletme') { toast('Randevuyu sakin alır; işletme onaylar.'); return; }
       var rv = state.rv;
       if (!rv.time) { toast('Önce bir saat seç.'); return; }
       if (rvTaken(rv.day, rv.staff, rv.time)) { toast('Bu saat az önce doldu. Başka saat seç.'); render(); return; }

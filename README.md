@@ -53,8 +53,12 @@ Emre), 3 gün (bugün / yarın / cumartesi) ve **30 dakikalık saat dilimleri**.
 - **Sakin tarafı**: hizmet → personel → gün → saat seç, "Randevu al". Dolu dilimler
   `dolu` etiketiyle kapalı; seçim özeti (hizmet · süre · personel · ücret) en altta.
   Alınan randevu **"Randevularım"** listesinde, iptal edilebilir.
-- **İşletme tarafı** (İşletme paneli): **Randevular · bugün** listesi — saat, komşu, hizmet,
-  personel; bekleyenler **Onayla / İptal**. "Randevu bağlantısını kopyala" ile paylaşılabilir link.
+- **İşletme tarafı** (İşletme paneli): **Gelen randevular · bugün** listesi — saat, komşu, hizmet,
+  personel; bekleyenler **Onayla / İptal**."Randevu bağlantısını kopyala" ile paylaşılabilir link.
+- **Yön doğru**: randevuyu **sakin alır**, işletme **onaylar**. "Berber randevusu" menüsü yalnızca sakin
+  hesabında görünür; işletme hesabı ?view=randevu adresine girerse "Bu ekran sakinler için" bilgi ekranı
+  ve panele yönlendirme çıkar. İşletme yine de kapıya gelen müşteriyi **walk-in** olarak ekleyebilir
+  (ad + saat, doğrudan onaylı).
 - **Gizlilik**: randevu yalnızca görünen ad + e-posta ile alınır; **telefon numarası istenmez**,
   berber iptalinde e-posta ile haber verilir. Randevu ve onay/iptal kararları **işlem günlüğüne**
   yazılır.
