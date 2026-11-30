@@ -254,6 +254,17 @@ window.KAPI_DATA = {
     ]
   },
 
+  eczane: {
+    hours: '20:00–08:00',
+    note: 'Nöbet listesi Kadıköy Eczacı Odası’ndan gelir; değişirse belediye duyurusu mahalle panosuna düşer.',
+    list: [
+      { name: 'Moda Eczanesi', addr: 'Moda Cad. No:41', dist: '350 m', duty: true },
+      { name: 'Caferağa Eczanesi', addr: 'Moda Cad. No:18', dist: '500 m', duty: false },
+      { name: 'Bahariye Eczanesi', addr: 'Bahariye Cad. No:64', dist: '750 m', duty: false },
+      { name: 'Sahil Eczanesi', addr: 'Moda Cad. No:9', dist: '900 m', duty: false }
+    ]
+  },
+
   esnaf: [
     { id: 'e1', name: 'Bakkal Nuri', kind: 'Bakkal', emoji: '🥬', since: '1987', rating: 4.9, recs: 186,
       plan: 'Ücretli hesap', ads: 2, addr: 'Moda Cad. No:34', addressOk: true,
@@ -268,9 +279,9 @@ window.KAPI_DATA = {
       allowed: ['Çalışma saati', 'Kapanış'], promo: { used: 0, cap: 0 },
       note: 'Mahalle kahvesi. Emekli komşular sabah 9’da burada, çay 15 lira.' },
     { id: 'e4', name: 'Moda Eczanesi', kind: 'Eczane', emoji: '💊', since: '1998', rating: 4.9, recs: 121,
-      plan: 'Ücretsiz hesap', ads: 0, addr: 'Moda Cad. No:41', addressOk: true,
+      plan: 'Ücretsiz hesap', ads: 0, addr: 'Moda Cad. No:41', addressOk: true, duty: true,
       allowed: ['Nöbetçi eczane', 'Çalışma saati', 'Kapanış'], promo: { used: 0, cap: 0 },
-      note: 'Nöbetçi olduğu günleri mahalle panosuna yazıyor.' }
+      note: 'Nöbetçi olduğu günleri mahalle panosuna yazıyor. Bu gece nöbetçi.' }
   ],
 
   usta: [

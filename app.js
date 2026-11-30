@@ -12,6 +12,7 @@
   /* ------------------------------------------------------------------ */
   var ICONS = {
     home: '<path d="M3.5 10.6 12 3.2l8.5 7.4"/><path d="M5.6 9.6V20h4.9v-5.6h3V20h4.9V9.6"/>',
+    pill: '<path d="M10.6 3.6a4.3 4.3 0 0 1 6.1 6.1l-7 7a4.3 4.3 0 0 1-6.1-6.1z"/><path d="m7.6 6.6 6.1 6.1"/>',
     alert: '<path d="M12 4.2 21 19.4H3z"/><path d="M12 10.2v3.9"/><path d="M12 17h.01"/>',
     paw: '<circle cx="7.2" cy="9.4" r="1.7"/><circle cx="12" cy="7.4" r="1.7"/><circle cx="16.8" cy="9.4" r="1.7"/><path d="M12 12.2c-2.6 0-4.6 1.7-4.6 3.6 0 1.5 1.3 2.4 2.8 2.2 1.2-.2 2.4-.2 3.6 0 1.5.2 2.8-.7 2.8-2.2 0-1.9-2-3.6-4.6-3.6z"/>',
     child: '<circle cx="12" cy="6.2" r="2.6"/><path d="M12 8.8v5.4"/><path d="m8.4 12 3.6-1.2 3.6 1.2"/><path d="m9.4 20 2.6-5.8 2.6 5.8"/>',
@@ -267,6 +268,7 @@
       lost: clone(D.lost),
       events: clone(D.events),
       odunc: clone(D.odunc),
+      eczane: clone(D.eczane),
       ikinciEl: clone(D.ikinciEl),
       official: clone(D.official),
       offFilter: 'hepsi',
@@ -647,6 +649,7 @@
       case 'afet': return viewAfet();
       case 'ikinciel': return viewIkinciEl();
       case 'resmi': return viewResmi();
+      case 'eczane': return viewEczane();
       case 'kayip': return viewKayip();
       case 'aile': return viewAile();
       case 'odunc': return viewOdunc();
@@ -711,12 +714,19 @@
             ? 'Bu hafta ' + state.events.length + ' etkinlik · yaş grubuna göre'
             : 'Henüz etkinlik yok') + '</small></span>' + icon('arrow', 16) + '</button>' +
       '</div>' +
-      '<button class="offbanner" data-action="goto" data-view="resmi">' +
-        '<span class="ob-ic">' + icon('shield', 16) + '</span>' +
-        '<span class="ob-b"><b>Resmî kanal</b><small>' + (state.official.length
-          ? state.official.length + ' duyuru · Emniyet, İtfaiye, AFAD · yorum kapalı'
-          : 'Bu mahallede henüz kurum duyurusu yok') + '</small></span>' +
-        icon('arrow', 16) + '</button>' +
+      '<div class="strip2">' +
+        '<button class="offbanner" data-action="goto" data-view="resmi">' +
+          '<span class="ob-ic">' + icon('shield', 16) + '</span>' +
+          '<span class="ob-b"><b>Resmî kanal</b><small>' + (state.official.length
+            ? state.official.length + ' duyuru · yorum kapalı'
+            : 'Bu mahallede henüz kurum duyurusu yok') + '</small></span>' +
+          icon('arrow', 16) + '</button>' +
+        '<button class="eczbanner" data-action="goto" data-view="eczane">' +
+          '<span class="ob-ic ecz">' + icon('pill', 16) + '</span>' +
+          '<span class="ob-b"><b>Nöbetçi eczane</b><small>' + esc(eczaneToday().name) + ' · ' +
+            esc(state.eczane.hours) + ' · ' + esc(eczaneToday().dist) + '</small></span>' +
+          icon('arrow', 16) + '</button>' +
+      '</div>' +
       '<div class="scope">' +
         '<button class="scope-b ' + (state.scope === 'mahalle' ? 'on' : '') + '" data-action="scope" data-s="mahalle">' +
           '<b>Mahallem</b><small>' + esc(state.hood.name) + ' · ' + num(state.hood.verified) + '</small></button>' +
@@ -1008,6 +1018,79 @@
   }
 
   /* ------------------------------------------------------------------ */
+  /* nöbetçi eczane                                                      */
+  /* ------------------------------------------------------------------ */
+  var GUNLER = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];
+
+  function eczaneToday() {
+    return state.eczane.list.filter(function (x) { return x.duty; })[0] || state.eczane.list[0];
+  }
+
+  function eczaneWeek() {
+    var out = [];
+    var base = new Date();
+    var ph = state.eczane.list;
+    for (var i = 0; i < 7; i++) {
+      var d = new Date(base.getTime() + i * 86400000);
+      out.push({
+        label: i === 0 ? 'Bugün' : i === 1 ? 'Yarın' : GUNLER[d.getDay()],
+        date: d.getDate() + '.' + (d.getMonth() + 1),
+        name: ph[i % ph.length].name,
+        active: i === 0
+      });
+    }
+    return out;
+  }
+
+  function viewEczane() {
+    var e = state.eczane;
+    var today = eczaneToday();
+    return '' +
+      '<div class="page-h"><div><p class="crumb">' + esc(state.hood.name) + ' · eczane nöbet listesi</p>' +
+        '<h1>Nöbetçi eczane</h1></div></div>' +
+
+      '<section class="card ecznow">' +
+        '<div class="ecznow-ic">' + icon('pill', 24) + '</div>' +
+        '<div class="ecznow-b">' +
+          '<span class="dutytag">' + icon('clock', 11) + 'Bu gece nöbetçi</span>' +
+          '<h2>' + esc(today.name) + '</h2>' +
+          '<p>' + esc(today.addr) + ' · ' + esc(today.dist) + ' · <b>' + esc(e.hours) + '</b></p>' +
+        '</div>' +
+        '<div class="ecznow-f">' +
+          '<button class="btn btn-ghost btn-sm" data-action="pro-act" data-id="e4">' + icon('pin', 15) + 'Yol tarifi</button>' +
+          '<button class="btn btn-primary btn-sm" data-action="pro-act" data-id="e4">' + icon('msg', 15) + 'Mesaj</button>' +
+        '</div>' +
+      '</section>' +
+
+      '<section class="card pad">' +
+        '<h3>Bu hafta kim nöbetçi?</h3>' +
+        '<ul class="week">' + eczaneWeek().map(function (d) {
+          return '<li class="' + (d.active ? 'on' : '') + '"><span class="wd">' + esc(d.label) +
+            '<small>' + esc(d.date) + '</small></span><b>' + esc(d.name) + '</b>' +
+            '<span class="wh">' + esc(e.hours) + '</span></li>';
+        }).join('') + '</ul>' +
+      '</section>' +
+
+      '<section class="card pad">' +
+        '<h3>Mahalledeki eczaneler</h3>' +
+        '<ul class="pharm">' + e.list.map(function (p) {
+          return '<li><span class="ph-ic ' + (p.duty ? 'on' : '') + '">' + icon('pill', 14) + '</span>' +
+            '<div><b>' + esc(p.name) + '</b><small>' + esc(p.addr) + ' · ' + esc(p.dist) + '</small></div>' +
+            (p.duty ? '<span class="dutytag sm">Nöbetçi</span>' : '') + '</li>';
+        }).join('') + '</ul>' +
+      '</section>' +
+
+      '<section class="card pad note-card">' + icon('alert', 16) +
+        '<p><b>Gece acil ilaç için önce nöbetçi eczaneyi ara.</b> Liste Eczacı Odası’ndan gelir; ' +
+          'değişiklik olursa belediye duyurusu mahalle panosuna ve Resmî kanala düşer. ' +
+          'Acil sağlık durumunda 112.</p>' +
+      '</section>' +
+
+      '<p class="scope-note">' + icon('store', 13) +
+        ' Nöbet listesi, mahalle içinde kayıtlı adresi olan işletme hesaplarından yayınlanır.</p>';
+  }
+
+  /* ------------------------------------------------------------------ */
   /* ikinci el                                                           */
   /* ------------------------------------------------------------------ */
   function viewIkinciEl() {
@@ -1230,6 +1313,7 @@
         '<div class="pro-b">' +
           '<div class="pro-h"><b>' + esc(s.name) + '</b>' +
             '<span class="stars">' + icon('star', 12) + s.rating + '</span>' +
+            (s.duty ? '<span class="dutytag sm">' + icon('clock', 10) + 'Bu gece nöbetçi</span>' : '') +
             (paid ? '<span class="paidtag">Ücretli hesap</span>' : '<span class="softtag">Ücretsiz hesap</span>') + '</div>' +
           '<div class="pro-job">' + esc(s.kind) + ' · ' + esc(s.addr) + ' · ' + s.since + '’den beri</div>' +
           '<div class="krow">' +

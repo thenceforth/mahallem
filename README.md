@@ -49,6 +49,13 @@ Mahalle sakinleri için dizin, arama veya toplu görünüm yok.
 Kayıp evcil hayvan ve çocuk etkinlikleri ayrı sekme değil; akışın içinde hem
 kategori filtresi hem de kendi ekranlarına giriş kartı olarak duruyor.
 
+### Nöbetçi eczane
+
+Akışın üstündeki kırmızı şeritten açılır: **bu gece nöbetçi eczane** (adres, mesafe,
+20:00–08:00), **7 günlük nöbet listesi** (tarihler çalışma anına göre üretilir) ve
+mahalledeki dört eczane. Liste, mahalle içinde kayıtlı adresi olan işletme hesabından
+yayınlanır; gece acil ilaç notu ve 112 hatırlatması eşlik eder.
+
 ### Resmî kanal (ayrı, tek yönlü)
 
 Akışın üstündeki şeritten açılır. **Yalnızca doğrulanmış kurumlar** duyuru yayınlar:
@@ -112,7 +119,7 @@ nöbetçi eczane ve **günde bir promosyon**. Promosyon sayacı kartta görünü
 | `index.html` | Karşılama |
 | `index.html?demo=1` | Doğrudan demo hesabı (e-posta ile giriş yapılmış) |
 | `?demo=1&view=afet` \| `ikinciel` \| `odunc` | Dört sekme |
-| `?demo=1&view=kayip` \| `aile` \| `resmi` \| `esnaf` \| `hood` \| `profile` | Akış içi ekranlar, resmî kanal, kurumlar, mahalle, profil |
+| `?demo=1&view=kayip` \| `aile` \| `resmi` \| `eczane` \| `esnaf` \| `hood` \| `profile` | Akış içi ekranlar, resmî kanal, eczane, kurumlar, mahalle, profil |
 | `?demo=1&scope=komsu` | Komşu mahalleler akışı |
 | `?join=1` | Kayıt akışı — 1. adım |
 | `?join=1&step=2` | E-posta adımı |
