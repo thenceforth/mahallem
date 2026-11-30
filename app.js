@@ -6,7 +6,7 @@
   var D = window.KAPI_DATA;
   var KEY = 'kapi.prototype.v3';
   var PILOT = 'Caferağa';
-  window.MAHALLEM_VERSION = 14;
+  window.MAHALLEM_VERSION = 15;
   var SITE = 'https://thenceforth.github.io/mahallem/';
   var DAVET_CODES = ['CAFERAGA-7X2', 'DAVET-2026'];
 
@@ -81,7 +81,6 @@
     kayip:    { label: 'Kayıp',    c: '#B0553C', s: '#FBEAE4' },
     etkinlik: { label: 'Etkinlik', c: '#3F6BA8', s: '#E9EFF9' },
     odunc:    { label: 'Ödünç',    c: '#2F7D5D', s: '#E8F2EC' },
-    ikinciel: { label: 'İkinci el', c: '#6B5B95', s: '#F0ECF8' },
     yardim:   { label: 'Yardım',   c: '#C0562B', s: '#FBECE5' },
     reklam:   { label: 'Reklam',   c: '#8A5A2B', s: '#F7EEE1' }
   };
@@ -301,7 +300,6 @@
       eczane: clone(D.eczane),
       nobet: { status: 'idle', data: null, at: 0 },
       taksi: clone(D.taksi),
-      ikinciEl: clone(D.ikinciEl),
       official: clone(D.official),
       offFilter: 'hepsi',
       hizFilter: 'hepsi',
@@ -314,7 +312,6 @@
       offEv: evDefaults({ title: '', date: '', time: '', place: '', note: '', who: 'Herkes', cap: '' }),
       hoodOff: {},
       acc: { kurum: {}, esnaf: {} },
-      ielFilter: 'hepsi',
       queue: clone(D.queue),
       afet: clone(D.afet),
       scope: 'mahalle',
@@ -335,8 +332,8 @@
     try {
       localStorage.setItem(KEY, JSON.stringify({
         user: state.user, posts: state.posts, lost: state.lost, events: state.events,
-        odunc: state.odunc, ikinciEl: state.ikinciEl, official: state.official,
-        offFilter: state.offFilter, ielFilter: state.ielFilter, queue: state.queue, hood: state.hood,
+        odunc: state.odunc, official: state.official,
+        offFilter: state.offFilter, queue: state.queue, hood: state.hood,
         afet: state.afet, settings: state.settings, scope: state.scope, filter: state.filter, view: state.view,
     hoodOff: state.hoodOff, acc: state.acc,
     demoRole: state.demoRole, promo: state.promo,
@@ -357,10 +354,8 @@
       s.lost = d.lost || s.lost;
       s.events = d.events || s.events;
       s.odunc = d.odunc || s.odunc;
-      s.ikinciEl = d.ikinciEl || s.ikinciEl;
       s.official = d.official || s.official;
       s.offFilter = d.offFilter || 'hepsi';
-      s.ielFilter = d.ielFilter || 'hepsi';
       s.queue = d.queue || s.queue;
       s.hood = d.hood || s.hood;
       s.afet = d.afet || s.afet;
@@ -505,7 +500,6 @@
 
         '<section class="mods">' +
           modCard('alert', 'Afet dayanışması', 'Güvendeyim bildirimi, toplanma alanları, acil ihtiyaç panosu.', '#B03A2E', '#FBEAE7') +
-          modCard('box', 'İkinci el pazarı', 'Sat, takas et ya da bedava ver. Kargo yok, alıcı kapı komşu.', '#6B5B95', '#F0ECF8') +
           modCard('tool', 'Ödünç araç gereç', 'Matkap, çadır, projeksiyon: satın alma değil, ödünç alma.', '#2F7D5D', '#E8F2EC') +
           modCard('paw', 'Akışta kayıp & aile', 'Kayıp evcil hayvan, çocuk etkinlikleri ve duyurular tek akışta.', '#3F6BA8', '#E9EFF9') +
         '</section>' +
@@ -724,7 +718,6 @@
   var NAV = [
     { v: 'feed', ic: 'home', l: 'Akış' },
     { v: 'afet', ic: 'alert', l: 'Afet' },
-    { v: 'ikinciel', ic: 'box', l: 'İkinci el' },
     { v: 'odunc', ic: 'tool', l: 'Ödünç' }
   ];
   var NAV2 = [
@@ -739,7 +732,7 @@
 
   function shell(view) {
     var inBizz = ['isletmeler', 'acil', 'eczane', 'taksi'].indexOf(view) > -1;
-    var inMenu = !inBizz && ['feed', 'ikinciel', 'esnaf'].indexOf(view) < 0;
+    var inMenu = !inBizz && ['feed', 'esnaf'].indexOf(view) < 0;
     return '' +
       '<div class="mtop">' + brand() +
         '<button class="mav" data-action="goto" data-view="profile">' + av(me().display, 'sm') + '</button></div>' +
@@ -784,8 +777,6 @@
           icon('store', 20) + '<span>İşletmeler</span></button>' +
         '<button class="' + (view === 'esnaf' ? 'on' : '') + '" data-action="goto" data-view="esnaf">' +
           icon('bank', 20) + '<span>Kurumlar</span></button>' +
-        '<button class="' + (view === 'ikinciel' ? 'on' : '') + '" data-action="goto" data-view="ikinciel">' +
-          icon('box', 20) + '<span>İkinci el</span></button>' +
         '<button class="' + (inMenu ? 'on' : '') + '" data-action="sheet-open" data-k="menu">' +
           icon('menu', 20) + '<span>Menü</span></button>' +
       '</nav>' +
@@ -833,7 +824,6 @@
   function mainFor(view) {
     switch (view) {
       case 'afet': return viewAfet();
-      case 'ikinciel': return viewIkinciEl();
       case 'resmi': return viewResmi();
       case 'eczane': return viewEczane();
       case 'taksi': return viewTaksi();
@@ -1599,54 +1589,6 @@
       '<p class="scope-note">' + icon('store', 13) +
         ' Liste yalnızca 7/24 çalışan işletmeleri gösterir. Gündüz hizmetleri için ' +
         '<button class="linkbtn" data-action="goto" data-view="isletmeler">İşletmeler sayfası</button>.</p>';
-  }
-
-  /* ------------------------------------------------------------------ */
-  /* ikinci el                                                           */
-  /* ------------------------------------------------------------------ */
-  function viewIkinciEl() {
-    var types = ['hepsi', 'Satılık', 'Ücretsiz', 'Takas'];
-    var list = state.ikinciEl.filter(function (x) {
-      return state.ielFilter === 'hepsi' || x.type === state.ielFilter;
-    });
-    return '' +
-      '<div class="page-h">' +
-        '<div><p class="crumb">' + esc(state.hood.name) + ' · ' + state.ikinciEl.length + ' ilan</p><h1>İkinci el</h1></div>' +
-        '<button class="btn btn-primary btn-sm" data-action="iel-new">' + icon('plus', 17) + 'İlan ver</button>' +
-      '</div>' +
-      '<p class="lead-p">Mahalle içinde sat, takas et veya bedava ver. Kargo yok, elden teslim; ' +
-        'alıcı kapı komşu.</p>' +
-      '<div class="filters">' + types.map(function (t) {
-        var lbl = t === 'hepsi' ? 'Hepsi' : t;
-        return '<button class="chip ' + (state.ielFilter === t ? 'on' : '') +
-          '" data-action="iel-filter" data-t="' + t + '">' + lbl + '</button>';
-      }).join('') + '</div>' +
-      '<div class="items">' +
-        (list.length ? list.map(ielCard).join('') : emptyState('Bu filtrede ilan yok', 'Başka bir tür seç ya da ilk ilanı sen ver.')) +
-      '</div>' +
-      '<p class="scope-note">' + icon('lock', 13) +
-        ' İlanlar mahalle dışına çıkmaz, ödeme uygulama üzerinden yapılmaz. Anlaşma elden.</p>';
-  }
-
-  function ielCard(x) {
-    var col = x.type === 'Satılık' ? ['#A9701A', '#FBF1DE']
-      : x.type === 'Ücretsiz' ? ['#16694C', '#E7F1EA'] : ['#6B5B95', '#F0ECF8'];
-    return '' +
-      '<article class="card item ' + (x.contacted ? 'busy' : '') + '">' +
-        '<div class="it-thumb" style="background:' + (x.tint || '#F1EDE4') + '"><span>' + x.emoji + '</span></div>' +
-        '<div class="it-b">' +
-          '<div class="it-top"><h3>' + esc(x.title) + '</h3>' + tag(x.type, col[0], col[1]) + '</div>' +
-          '<p>' + esc(x.note) + '</p>' +
-          '<div class="it-meta">' + av(x.owner, 'xs') +
-            '<span>' + esc(x.owner) + ' · ' + esc(x.time) + '</span>' +
-            '<span class="cond">' + esc(x.cond) + '</span></div>' +
-          (x.contacted
-            ? '<div class="it-claim">' + icon('check', 15) + 'İletildi · uygulama içi mesaj</div>'
-            : '<div class="it-f"><b class="price">' + esc(x.price || 'Ücretsiz') + '</b>' +
-              '<button class="btn btn-ghost btn-sm" data-action="contact-item" data-id="' + x.id + '">' +
-              'İlgileniyorum</button></div>') +
-        '</div>' +
-      '</article>';
   }
 
   /* ------------------------------------------------------------------ */
@@ -2714,7 +2656,6 @@
       state.lost = fresh ? clone(D.lost) : [];
       state.events = fresh ? clone(D.events) : [];
       state.odunc = fresh ? clone(D.odunc) : [];
-      state.ikinciEl = fresh ? clone(D.ikinciEl) : [];
       state.official = fresh ? clone(D.official) : [];
       state.queue = { pending: fresh ? 23 : 0, quota: 2, used: 0, code: null };
       state.comments = {}; state.drafts = {};
@@ -2978,17 +2919,9 @@
       save(); render();
       toast(o.owner + '’e ödünç isteği gitti.');
     },
-    'iel-filter': function (el) { state.ielFilter = el.dataset.t; save(); render(); },
     'off-filter': function (el) { state.offFilter = el.dataset.c; save(); render(); },
     'hiz-filter': function (el) { state.hizFilter = el.dataset.g; save(); render(); },
-    'contact-item': function (el) {
-      var x = find(state.ikinciEl, el.dataset.id);
-      if (!x) return;
-      x.contacted = true;
-      save(); render();
-      toast(x.owner + '’e ilgilendiğin iletildi. Uygulama içi mesaj açıldı (demo).');
-    },
-    'iel-new': function () { toast('İlan verme formu demoda kapalı.'); },
+
     'odunc-new': function () { toast('Eşya verme formu demoda kapalı.'); },
 
     'pro-act': function (el) {
@@ -3127,7 +3060,7 @@
       state.hood = hh;
       state.posts = seedPosts(hh);
       if (!hh.pilot) {
-        state.lost = []; state.events = []; state.odunc = []; state.ikinciEl = []; state.official = [];
+        state.lost = []; state.events = []; state.odunc = []; state.official = [];
         state.queue = { pending: 0, quota: 2, used: 0, code: null };
       }
       if (!state.user) state.user = { email: 'demo@ornek.com', display: 'Demo K.', account: 'sakin', since: 'bugün' };
