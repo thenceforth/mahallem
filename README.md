@@ -16,7 +16,11 @@ Build yok, npm yok, sunucu yok: `index.html`'e çift tıkla, açılır.
 ### İşletmeler ve taksi durakları
 
 Sol menüde **Kurumlar · Mahalle · İşletmeler** ayrımı var; **İşletmeler**'in altında
-**Nöbetçi eczane** ve **Taksi durağı** alt menüsü durur.
+**7/24 Acil hizmetler**, **Nöbetçi eczane** ve **Taksi durağı** alt menüsü durur.
+
+- **7/24 Acil hizmetler** (`?view=acil`): çilingir, elektrikçi, tesisatçı — gece/tatil
+  ulaşılabilen, acil çağrı alan işletmeler. Üstte "hayati acil durumda 112" uyarısı, altta
+  nöbetçi eczane ve taksi kısayolları.
 
 - **Kurumlar**: belediye, emniyet, itfaiye, AFAD, muhtarlık, dernek + yetki matrisi.
 - **İşletmeler**: dükkânlar, **hizmet işletmeleri** ve **taksi durakları**. Hepsi mahalle içi

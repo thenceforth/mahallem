@@ -638,6 +638,7 @@
     { v: 'esnaf', ic: 'bank', l: 'Kurumlar' },
     { v: 'hood', ic: 'map', l: 'Mahalle' },
     { v: 'isletmeler', ic: 'store', l: 'İşletmeler', sub: [
+      { v: 'acil', l: '7/24 Acil hizmetler' },
       { v: 'eczane', l: 'Nöbetçi eczane' },
       { v: 'taksi', l: 'Taksi durağı' }
     ] }
@@ -694,6 +695,7 @@
       case 'resmi': return viewResmi();
       case 'eczane': return viewEczane();
       case 'taksi': return viewTaksi();
+      case 'acil': return viewAcil();
       case 'kayip': return viewKayip();
       case 'aile': return viewAile();
       case 'odunc': return viewOdunc();
@@ -1200,6 +1202,43 @@
   }
 
   /* ------------------------------------------------------------------ */
+  /* 7/24 acil hizmetler                                                 */
+  /* ------------------------------------------------------------------ */
+  function viewAcil() {
+    var list = D.hizmet.filter(function (x) { return x.group === 'acil'; });
+    return '' +
+      '<div class="page-h"><div><p class="crumb">' + esc(state.hood.name) + ' · 7/24 açık</p>' +
+        '<h1>7/24 Acil hizmetler</h1></div>' +
+        '<span class="count">' + list.length + ' işletme</span></div>' +
+      '<p class="lead-p">Gece yarısı kapıda kaldın, su bastı, sigorta attı: mahalle içinde 7/24 ' +
+        'ulaşılabilen, kayıtlı adresi olan işletmeler. Mesajlar WhatsApp’a hazır taslakla gider.</p>' +
+
+      '<section class="card pad note-card">' + icon('alert', 16) +
+        '<p><b>Hayati acil durumda 112’yi ara.</b> Bu sayfa anahtar, su, elektrik gibi gündelik ' +
+        'acil işler içindir. Yangın, yaralanma, boğulma, elektrik çarpması: önce 112.</p>' +
+      '</section>' +
+
+      '<h2 class="sec-h">Acil çağrı alan işletmeler</h2>' +
+      '<div class="pros">' + list.map(hizmetCard).join('') + '</div>' +
+
+      '<h2 class="sec-h">Diğer acil ihtiyaçlar</h2>' +
+      '<div class="modlinks">' +
+        '<button class="modlink" data-action="goto" data-view="eczane">' +
+          '<span class="ml-ic" style="color:#B03A2E;background:#FBE7E3">' + icon('pill', 17) + '</span>' +
+          '<span class="ml-b"><b>Nöbetçi eczane</b><small>' + esc(eczaneToday().name) + ' · ' +
+            esc(D.eczane.hours) + '</small></span>' + icon('arrow', 16) + '</button>' +
+        '<button class="modlink" data-action="goto" data-view="taksi">' +
+          '<span class="ml-ic" style="color:#8A5A2B;background:#F7EEE1">' + icon('car', 17) + '</span>' +
+          '<span class="ml-b"><b>Taksi durağı</b><small>' + esc(state.taksi[0].name) + ' · ' +
+            state.taksi[0].cars + ' araç</small></span>' + icon('arrow', 16) + '</button>' +
+      '</div>' +
+
+      '<p class="scope-note">' + icon('store', 13) +
+        ' Liste yalnızca 7/24 çalışan işletmeleri gösterir. Gündüz hizmetleri için ' +
+        '<button class="linkbtn" data-action="goto" data-view="isletmeler">İşletmeler sayfası</button>.</p>';
+  }
+
+  /* ------------------------------------------------------------------ */
   /* ikinci el                                                           */
   /* ------------------------------------------------------------------ */
   function viewIkinciEl() {
@@ -1382,6 +1421,9 @@
 
       '<h2 class="sec-h">Şu an ulaşılabilir · ' + openNow.length + '</h2>' +
       '<div class="hrows">' + openNow.map(hizmetRow).join('') + '</div>' +
+      '<p class="scope-note" style="margin-top:2px">' + icon('alert', 13) +
+        ' Gece, tatil, kapıda kalma: <button class="linkbtn" data-action="goto" data-view="acil">' +
+        '7/24 acil hizmetler</button></p>' +
 
       '<h2 class="sec-h">Hizmet işletmeleri · ' + D.hizmet.length + '</h2>' +
       '<p class="lead-p">Kapıda kalma, su kaçağı, tüp gaz, temizlik, tamir, veteriner… ' +
