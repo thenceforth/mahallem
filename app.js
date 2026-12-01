@@ -13,7 +13,7 @@
   };
   function bizModsDefault() { return JSON.parse(JSON.stringify(BIZ_MODS_DEFAULT)); }
   var PILOT = 'Caferağa';
-  window.MAHALLEM_VERSION = 32;
+  window.MAHALLEM_VERSION = 33;
   var SITE = 'https://thenceforth.github.io/mahallem/';
   var DAVET_CODES = ['CAFERAGA-7X2', 'DAVET-2026'];
 
@@ -1640,8 +1640,7 @@
   /* işletme modülleri  /* sakin tarafı işletme balonu                                        */
   /* ------------------------------------------------------------------ */
   function bizPop(b) {
-    return '<button class="biz-pop-btn" data-action="biz-pop-toggle" aria-label="İşletme menüsü">···</button>' +
-      '<div class="biz-pop" aria-hidden="true">' +
+    return '<div class="biz-pop" aria-hidden="true">' +
         '<span class="bp-h">' + esc(b.name) + '</span>' +
         '<button class="bp-i" data-action="msg-start" data-n="' + esc(b.name) +
           '" data-t="isletme" data-e="' + esc(b.emoji || '🏪') + '">' +
@@ -1649,6 +1648,16 @@
         '<button class="bp-i" data-action="biz-site" data-id="' + b.id + '">' +
           icon('doc', 15) + 'Web sitesi</button>' +
       '</div>';
+  }
+
+  function bizQuick(b, withMsg) {
+    return '<span class="biz-quick">' +
+        (withMsg === false
+          ? ''
+          : '<button class="bq" data-action="msg-start" data-n="' + esc(b.name) +
+              '" data-t="isletme" data-e="' + esc(b.emoji || '🏪') + '">' + icon('msg', 13) + 'Mesaj</button>') +
+        '<button class="bq" data-action="biz-site" data-id="' + b.id + '">' + icon('doc', 13) + 'Site</button>' +
+      '</span>';
   }
 
   var SITE_THEMES = ['yesil', 'mavi', 'kiremit'];
@@ -2367,6 +2376,7 @@
           '<span class="kchip">' + x.cars + ' araç bekliyor</span>' +
         '</div>' +
         '<div class="pro-f"><span class="softpill">Durak · ' + esc(x.hours) + '</span>' +
+        bizQuick(x) +
           waBtn(x, 'btn-wa btn-sm') +
         '</div>' +
       '</div></article>';
@@ -2576,6 +2586,7 @@
           '</div>' +
           '<div class="pro-f">' +
             '<span class="softpill">' + esc(x.hours) + '</span>' +
+            bizQuick(x) +
             waBtn(x, 'btn-wa btn-sm') +
           '</div>' +
         '</div>' +
@@ -2689,6 +2700,7 @@
           '</div>' +
           '<p>' + esc(s.note) + '</p>' +
           '<div class="pro-f"><span class="softpill">' + s.recs + ' komşu önerdi</span>' +
+            bizQuick(s, false) +
             ((s.allowed || []).indexOf('Randevu') > -1
               ? '<button class="btn btn-primary btn-sm" data-action="goto" data-view="randevu">Randevu al</button>'
               : '') +
@@ -4000,15 +4012,6 @@
       save(); render();
       toast('Walk-in eklendi · ' + tm + ' · ' + rvStaff(staff).name);
     },
-    'biz-pop-toggle': function (el) {
-      var card = el.closest ? el.closest('.pro') : null;
-      if (!card) return;
-      var wasOpen = card.classList.contains('pop-open');
-      Array.prototype.forEach.call(document.querySelectorAll('.pro.pop-open'), function (c) {
-        c.classList.remove('pop-open');
-      });
-      if (!wasOpen) card.classList.add('pop-open');
-    },
     'rv-day': function (el) { state.rv.day = el.dataset.d; state.rv.time = null; render(); },
     'rv-service': function (el) { state.rv.service = el.dataset.s; render(); },
     'rv-staff': function (el) { state.rv.staff = el.dataset.s; state.rv.time = null; render(); },
@@ -4406,14 +4409,6 @@
     var box = document.getElementById('mres');
     if (box) box.innerHTML = mahalleResults();
   }
-
-  document.addEventListener('click', function (e) {
-    var t = e.target;
-    if (t.closest && (t.closest('.biz-pop-btn') || t.closest('.biz-pop'))) return;
-    Array.prototype.forEach.call(document.querySelectorAll('.pro.pop-open'), function (c) {
-      c.classList.remove('pop-open');
-    });
-  }, true);
 
   document.addEventListener('input', function (e) {
     var el = e.target;

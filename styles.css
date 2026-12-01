@@ -1304,15 +1304,13 @@ em { font-style: normal; }
 .bp-i:hover { background: var(--bg); }
 .bp-i .ic { color: var(--brand); flex: none; }
 
-/* dokunmatik: üç nokta ile balon */
-.biz-pop-btn { display: none; }
+/* dokunmatik: doğrudan görünen hızlı aksiyonlar */
+.biz-quick { display: none; }
 @media (hover: none) {
-  .biz-pop-btn { display: inline-flex; align-items: center; justify-content: center; position: absolute;
-    top: 10px; right: 10px; z-index: 41; min-width: 34px; height: 26px; padding: 0 6px;
-    border-radius: 8px; border: 1px solid var(--line); background: #fff; color: var(--ink-2);
-    font-size: 14px; font-weight: 800; letter-spacing: 1px; line-height: 1; }
-  .biz-pop { top: 46px; right: 10px; display: flex; opacity: 0; visibility: hidden; transform: translateY(-4px); }
-  .pro.pop-open .biz-pop { opacity: 1; visibility: visible; transform: none; }
-  .pro:hover .biz-pop { opacity: 0; visibility: hidden; }
-  .pro.pop-open:hover .biz-pop { opacity: 1; visibility: visible; }
+  .biz-pop { display: none !important; }
+  .biz-quick { display: inline-flex; align-items: center; gap: 6px; margin-left: 2px; }
+  .biz-quick .bq { display: inline-flex; align-items: center; gap: 5px; padding: 7px 10px;
+    border-radius: 9px; border: 1px solid var(--line); background: #fff; font-size: 12px;
+    font-weight: 700; color: var(--ink-2); white-space: nowrap; }
+  .biz-quick .bq .ic { color: var(--brand); flex: none; }
 }
