@@ -112,7 +112,28 @@ Sipariş & teslim ₺99 · Masa & rezervasyon ₺179 · Kuyruk/sıra ₺79 · Em
 Aidat & taksit ₺199 · Stok & fiyat listesi ₺109 · Komşuya indirim ₺119 · Servis & arıza bildirimi ₺139 ·
 Kurs & yoklama ₺159 · Personel & vardiya ₺149 · Memnuniyet anketi ₺69 · Etkinlik & duyuru ₺89
 
-Demo hesapları: ?role=isletme (Hasan Usta Berber — randevu), ?role=isletme2 (Terzi Ayşe — durum takibi).
+**Demo hesapları:** ?role=isletme (berber), ?role=isletme2 (terzi) veya herhangi bir işletme için
+?role=isletme:<id> (ör. ?role=isletme:e6 oto servis). İşletmeler sayfasındaki her kartta **"Paneli gör"**
+düğmesi de o işletmenin panelini açar.
+
+### İşletmeler ve modül dağıtımı
+
+**28 işletme hesabı:** 13 dükkân + 12 hizmet işletmesi + 3 taksi durağı.
+
+| İşletme | Tür | Modüller |
+|---|---|---|
+| Hasan Usta Berber | Berber | Randevu · Web sayfası |
+| Kuaför Seda | Kuaför | Randevu · Web sayfası |
+| Terzi Ayşe | Terzi | Durum takibi · Web sayfası |
+| Saatçi Necati | Saatçi | Durum takibi · Web sayfası |
+| Turgut Oto Servis | Oto servis | Durum takibi · Web sayfası |
+| Moda Teknik Servis | Teknik servis | Durum takibi · Web sayfası |
+| Sarıyer Fırını · Moda Kahve · Deniz Petshop · Şair Nefi Kasabı · Nalbur Hüseyin · Moda Eczanesi · Kahveci Kemal | Fırın/kafe/petshop/kasap/nalbur/eczane | Web sayfası |
+
+- İşletme kartlarında sahip olduğu modüller **rozet** olarak görünür (🌐 Tek sayfa web sitesi, 📅 Randevu…).
+- Modül mağazası her işletmenin türüne göre **"Sana uygun"** rozeti gösterir ve modülün kaç işletmede
+  açık olduğunu yazar (4 işletme kullanıyor).
+- Yeni işletme eklemek: data.js → snaf dizisi; modül atamak: pp.js → BIZ_MODS_DEFAULT.
 
 ### İşletme tek sayfa web sitesi (`sayfa` modülü · ₺49/ay)
 

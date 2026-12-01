@@ -5,8 +5,15 @@
 
   var D = window.KAPI_DATA;
   var KEY = 'mahallemiz.state.v1';
+  var BIZ_MODS_DEFAULT = {
+    e1: ['randevu', 'sayfa'], e2: ['sayfa'], e3: ['sayfa'], e4: ['sayfa'],
+    e5: ['durum', 'sayfa'], e6: ['durum', 'sayfa'], e7: ['durum', 'sayfa'],
+    e8: ['randevu', 'sayfa'], e9: ['sayfa'], e10: ['sayfa'], e11: ['sayfa'],
+    e12: ['sayfa'], e13: ['durum', 'sayfa']
+  };
+  function bizModsDefault() { return JSON.parse(JSON.stringify(BIZ_MODS_DEFAULT)); }
   var PILOT = 'Caferağa';
-  window.MAHALLEM_VERSION = 26;
+  window.MAHALLEM_VERSION = 27;
   var SITE = 'https://thenceforth.github.io/mahallem/';
   var DAVET_CODES = ['CAFERAGA-7X2', 'DAVET-2026'];
 
@@ -322,7 +329,7 @@
       msgDraft: '',
       rvBizDay: 'bugun',
       apptSheet: { open: false, id: null },
-      bizModuller: { e1: ['randevu', 'sayfa'], e5: ['durum'] },
+      bizModuller: bizModsDefault(),
       sites: {},
       sitePage: null,
       modulTalep: {},
@@ -404,7 +411,7 @@
       s.randevular = d.randevular || clone(D.randevular);
       s.bildirimler = d.bildirimler || clone(D.bildirimler);
       s.threadler = d.threadler || clone(D.threadler);
-      s.bizModuller = d.bizModuller || { e1: ['randevu', 'sayfa'], e5: ['durum'] };
+      s.bizModuller = d.bizModuller || bizModsDefault();
       s.modulTalep = d.modulTalep || {};
       s.isler = d.isler || clone(D.isler);
       s.sites = d.sites || {};
@@ -1580,6 +1587,22 @@
     return D.moduller.filter(function (m) { return m.id === id; })[0];
   }
   function modulAktif(id) { return bizMods().indexOf(id) > -1; }
+  function modulShort(id) {
+    var m = modulById(id);
+    return m ? (m.emoji + ' ' + m.name.split(' ')[0]) : id;
+  }
+  function bizModChips(id) {
+    var arr = state.bizModuller[id] || [];
+    return arr.map(function (mid) {
+      var m = modulById(mid);
+      return m ? '<span class="kchip modchip">' + m.emoji + ' ' + esc(m.name) + '</span>' : '';
+    }).join('');
+  }
+  function modulKullanan(id) {
+    return Object.keys(state.bizModuller).filter(function (k) {
+      return (state.bizModuller[k] || []).indexOf(id) > -1;
+    }).length;
+  }
   function bizAylik() {
     return bizMods().reduce(function (t, id) {
       var m = modulById(id);
@@ -1598,10 +1621,14 @@
   function modulCard(m) {
     var on = modulAktif(m.id);
     var talep = state.modulTalep[m.id] || 0;
-    return '<article class="card mod">' +
+    var uygun = (m.for || []).indexOf('Tüm işletmeler') > -1 ||
+      (m.for || []).indexOf(bizRow().kind) > -1;
+    var kullanan = modulKullanan(m.id);
+    return '<article class="card mod' + (uygun ? ' uygun' : '') + '">' +
         '<div class="mod-h"><span class="mod-e">' + m.emoji + '</span>' +
-          '<div><b>' + esc(m.name) + '</b><small>' + esc(m.dur) + ' · ₺' + m.price + '/ay</small></div>' +
-          (on ? '<span class="adm-badge open">Aktif</span>' : '') +
+          '<div><b>' + esc(m.name) + '</b><small>' + esc(m.dur) + ' · ₺' + m.price + '/ay' +
+            (kullanan ? ' · ' + kullanan + ' işletme kullanıyor' : '') + '</small></div>' +
+          (on ? '<span class="adm-badge open">Aktif</span>' : uygun ? '<span class="adm-badge uygun-b">Sana uygun</span>' : '') +
         '</div>' +
         '<p class="mod-d">' + esc(m.desc) + '</p>' +
         '<div class="mod-f">' + m.features.map(function (f) {
@@ -2599,6 +2626,9 @@
             (s.duty ? '<span class="dutytag sm">' + icon('clock', 10) + 'Bu gece nöbetçi</span>' : '') +
             (paid ? '<span class="paidtag">Ücretli hesap</span>' : '<span class="softtag">Ücretsiz hesap</span>') + '</div>' +
           '<div class="pro-job">' + esc(s.kind) + ' · ' + esc(s.addr) + ' · ' + s.since + '’den beri</div>' +
+        (bizModChips(s.id)
+          ? '<div class="krow modrow">' + bizModChips(s.id) + '</div>'
+          : '') +
           '<div class="krow">' +
             '<span class="kchip ok">' + icon('check', 11) + 'Mahalle içi kayıtlı adres</span>' +
             '<span class="kchip">İzinli: ' + s.allowed.map(esc).join(' · ') + '</span>' +
@@ -2616,6 +2646,7 @@
                   '" data-t="isletme" data-e="' + s.emoji + '">' + icon('msg', 15) + 'Mesaj</button>'
               : '') +
             waBtn(s, 'btn-wa btn-sm') +
+            '<button class="btn btn-ghost btn-sm" data-action="demo-biz" data-id="' + s.id + '" title="Demo: bu işletmenin panelini gör">Paneli gör</button>' +
           '</div>' +
         '</div>' +
       '</article>';
@@ -3095,6 +3126,19 @@
   };
 
   function demoAs(role) {
+    if (role && role.indexOf('isletme:') === 0) {
+      var bid = role.split(':')[1];
+      var biz = find(D.esnaf, bid);
+      if (biz) {
+        state.user = { email: 'info@' + bid + '.example', display: biz.name, account: 'İşletme', since: biz.since, bizId: bid };
+        state.demoRole = 'isletme';
+        state.view = 'isletme';
+        save(); render();
+        window.scrollTo(0, 0);
+        toast('İşletme görünümü: ' + biz.name);
+        return;
+      }
+    }
     var a = DEMO_ACCOUNTS[role] || DEMO_ACCOUNTS.sakin;
     state.user = clone(a);
     state.demoRole = role;
@@ -3436,6 +3480,7 @@
   var ACTIONS = {
     'home': function () { state.view = 'welcome'; render(); },
     'demo': demoLogin,
+    'demo-biz': function (el) { demoAs('isletme:' + el.dataset.id); },
     'demo-role': function (el) { demoAs(el.dataset.r); },
     'off-cat': function (el) { state.offForm.cat = el.dataset.c; render(); },
     'off-urgent': function () { state.offForm.urgent = !state.offForm.urgent; render(); },
@@ -4390,9 +4435,20 @@
     if (q.has('demo') && !state.user) demoLogin();
     if (q.get('role')) {
       var rl = q.get('role');
-      state.user = clone(DEMO_ACCOUNTS[rl] || DEMO_ACCOUNTS.sakin);
-      state.demoRole = rl;
-      state.view = rl === 'kurum' ? 'kurum' : rl.indexOf('isletme') === 0 ? 'isletme' : (q.get('view') || 'feed');
+      if (rl.indexOf('isletme:') === 0) {
+        var biz = find(D.esnaf, rl.split(':')[1]);
+        if (biz) {
+          state.user = { email: 'info@' + biz.id + '.example', display: biz.name, account: 'İşletme', since: biz.since, bizId: biz.id };
+        } else {
+          state.user = clone(DEMO_ACCOUNTS.sakin);
+        }
+        state.demoRole = 'isletme';
+        state.view = 'isletme';
+      } else {
+        state.user = clone(DEMO_ACCOUNTS[rl] || DEMO_ACCOUNTS.sakin);
+        state.demoRole = rl;
+        state.view = rl === 'kurum' ? 'kurum' : rl.indexOf('isletme') === 0 ? 'isletme' : (q.get('view') || 'feed');
+      }
     }
     if (q.get('mah')) {
       var hh = buildHood(q.get('mah'), q.get('ilce') || 'Kadıköy', q.get('il') || 'İstanbul');

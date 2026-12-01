@@ -1228,3 +1228,9 @@ em { font-style: normal; }
 .sp-list li { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-bottom: 1px dashed rgba(0, 0, 0, .14); font-size: 14px; }
 .sp-foot { margin-top: auto; padding: 20px 20px 28px; display: flex; flex-direction: column; gap: 6px; align-items: center; font-size: 12px; opacity: .85; }
 .sp-foot a { color: inherit; text-decoration: underline; }
+
+/* işletme kartı modül rozetleri */
+.modrow { margin-bottom: 6px; }
+.kchip.modchip { background: #EEF5F1; color: #16694C; border: 1px solid #D8E9DF; }
+.mod.uygun { border-color: #CFE3D6; }
+.adm-badge.uygun-b { background: var(--brand-soft); color: var(--brand); }
