@@ -360,8 +360,12 @@ Mahalle sakinleri için dizin, arama veya toplu görünüm yok.
   canlı önizleme kartı + istatistikler (doğrulanmış komşu, 35 kayıtlı işletme, 2 toplanan bilgi).
 - **Neler var?** 7 özellik kartı: mahalle akışı, etkinlikler, resmî kanal,
   işletmeler + modüller, mesajlaşma, bildirimler, gizlilik.
+- **Kapsam**: 4 seviye kartı — Mahallem, Komşu mahalle, İlçe, İl; her seviyede ne göründüğü açıklanır.
 - **Canlı mahalle panosu**: kurum duyuruları, yaklaşan etkinlikler, nöbetçi eczane, taksi durağı,
   komşu paylaşımları.
+- **Akışta ne var?**: duyuru, kayıp, etkinlik, yardım olmak üzere 4 içerik türü + siyasi içerik filtresi notu.
+- **Sakinler için modüller**: randevu widget'ı, iş durumu widget'ı, bildirim — işletme sitesine girmeden.
+- **Personel modülleri**: personel & vardiya, iş atama & takip, mesai & izin (kullanıcı numarası ile).
 - **Mahalle işletmeleri için**: Randevu (₺149/ay), Durum takibi (₺129/ay), Tek sayfa web sitesi
   (₺49/ay) kartları + “İşletme panelini dene” / “Terzi panelini gör” demo bağlantıları.
 - **Kurumlar için**: resmî kanal, belediye sitesinden otomatik aktarım, 2 imza kuralı, etkinlik ve duyuru.
@@ -370,7 +374,12 @@ Mahalle sakinleri için dizin, arama veya toplu görünüm yok.
   kafe ve fırın. Randevu/durum modülü olanlarda widget sayfanın içinde çalışır; ayrıca kuaför,
   veteriner, diş kliniği ve oto servis panel demoları.
 - **Nasıl katılırım?** Üç adım — e-postanı doğrula → mahalleni seç → komşu onayıyla akışa gir.
+- **Moderasyon & güvenlik**: siyasi içerik filtresi, şikayet + kanıt, moderasyon istatistikleri,
+  kurumsal doğrulama (2 imza), KVKK veri kontrolü, yönetici denetimi.
+- **Bilinçli olarak yok**: alım-satım/ikinci el, ödünç/takas, komşuya DM, telefon/adres/konum,
+  profil fotoğrafı, sakin dizini.
 - **Kurallar net**: adres değil mahalle, siyasi içerik yasak, fotoğraf yok.
+- **Rakamlarla**: 81 il · 1.010 ilçe · 32.000 mahalle · 20 modül · 35 işletme · 4 kapsam seviyesi.
 
 ## Akış
 

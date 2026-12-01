@@ -16,7 +16,7 @@
   };
   function bizModsDefault() { return JSON.parse(JSON.stringify(BIZ_MODS_DEFAULT)); }
   var PILOT = 'Caferağa';
-  window.MAHALLEM_VERSION = 44;
+  window.MAHALLEM_VERSION = 45;
   var SITE = 'https://thenceforth.github.io/mahallem/';
   var DAVET_CODES = ['CAFERAGA-7X2', 'DAVET-2026'];
 
@@ -542,6 +542,23 @@
           '</div>' +
         '</section>' +
 
+        '<section class="scope-sec">' +
+          '<div class="sec-h2"><p class="eyebrow"><span class="dot"></span>Kapsam</p>' +
+            '<h2>Mahallen, komşu mahalleler, ilçe, il</h2>' +
+            '<p>Her seviyede ne göreceğin sabittir: yaklaştıkça daha çok paylaşım, uzaklaştıkça yalnızca ' +
+              'herkese açık bilgi. Adres ve bina düzeyi hiç yok.</p></div>' +
+          '<div class="scope-cards">' +
+            '<article class="sc on"><span class="sc-lv">1</span><b>Mahallem</b><small>Caferağa · 1.284 komşu</small>' +
+              '<p>Komşu gönderileri, kayıp ilanları, etkinlikler, kurum duyuruları. Tam akış.</p></article>' +
+            '<article class="sc"><span class="sc-lv">2</span><b>Komşu mahalle</b><small>3 sınır mahalle</small>' +
+              '<p>Yalnızca herkese açık yayınlar: kayıp, etkinlik, duyuru. Sohbet ve komşu listesi yok.</p></article>' +
+            '<article class="sc"><span class="sc-lv">3</span><b>İlçe · Kadıköy</b><small>etkinlik + kurum</small>' +
+              '<p>İlçe geneli etkinlikler ve kurum paylaşımları iki ayrı sekmede.</p></article>' +
+            '<article class="sc"><span class="sc-lv">4</span><b>İl · İstanbul</b><small>etkinlik + kurum</small>' +
+              '<p>İl geneli etkinlik ve duyurular; mahalle sohbeti burada açılmaz.</p></article>' +
+          '</div>' +
+        '</section>' +
+
         '<section class="pb">' +
           '<div class="pb-h"><h2>' + esc(D.hood.name) + '’da bugün</h2>' +
             '<span class="pb-live"><i></i>canlı mahalle panosu</span></div>' +
@@ -594,6 +611,65 @@
           '</div>' +
           '<p class="pb-note pb-foot">' + icon('lock', 13) +
             ' Pano mahalle sakinlerine açıktır · burada gördüklerin örnek veridir</p>' +
+        '</section>' +
+
+        '<section class="types-sec">' +
+          '<div class="sec-h2"><p class="eyebrow"><span class="dot"></span>Akışta ne var?</p>' +
+            '<h2>Dört içerik türü, tek akış</h2>' +
+            '<p>Her gönderi türüyle etiketlenir; filtreleyerek yalnızca ilgilendiğini görürsün. ' +
+              'İşletme promosyonu günde 1 ve “Reklam” etiketli.</p></div>' +
+          '<div class="types">' +
+            '<article class="type"><span class="type-e">📣</span><b>Duyuru</b><p>Mahalle kararı, su/elektrik kesintisi, toplantı çağrısı.</p></article>' +
+            '<article class="type"><span class="type-e">🐾</span><b>Kayıp</b><p>Evcil hayvan ilanı; fotoğraf yerine tür, renk ve tasma tarifi.</p></article>' +
+            '<article class="type"><span class="type-e">📅</span><b>Etkinlik</b><p>Komşu, işletme ve belediye etkinliği; kontenjanlı katılım.</p></article>' +
+            '<article class="type"><span class="type-e">🤝</span><b>Yardım</b><p>Dayanışma çağrısı: taşınma, alışveriş, çocuk bırakma.</p></article>' +
+          '</div>' +
+          '<p class="scope-note">' + icon('ban', 13) +
+            ' Siyasi içerik (parti, aday, ideoloji) her türde filtrelenir; kişiye yönelik suçlama ve ' +
+            'şüpheli kişi tarifi kaldırılır.</p>' +
+        '</section>' +
+
+        '<section class="biz-sec">' +
+          '<div class="sec-h2"><p class="eyebrow"><span class="dot"></span>Sakinler için modüller</p>' +
+            '<h2>İşletmenin modülünü kendi sayfana ekle</h2>' +
+            '<p>Randevu almak veya iş durumunu görmek için her seferinde işletmenin sitesine girmen gerekmez. ' +
+              'Modülü bir kez ekle; Modüllerim sayfanda widget olarak çalışsın.</p></div>' +
+          '<div class="modcards3">' +
+            '<article class="card mc3"><span class="feat-ic" style="color:#16694C;background:#E7F1EA">' + icon('calendar', 19) + '</span>' +
+              '<b>Randevu widget’ı</b><small>berber, kuaför, veteriner, klinik</small>' +
+              '<p>Hizmet, personel, gün ve saat seçimi doğrudan senin sayfanda; onay işletmeden gelir.</p></article>' +
+            '<article class="card mc3"><span class="feat-ic" style="color:#8A5A2B;background:#F7EEE1">' + icon('layers', 19) + '</span>' +
+              '<b>İş durumu widget’ı</b><small>terzi, oto servis, teknik servis</small>' +
+              '<p>İş emri kodunla alındı → işlemde → hazır → teslim aşamalarını görürsün.</p></article>' +
+            '<article class="card mc3"><span class="feat-ic" style="color:#2F5E8C;background:#E4ECF8">' + icon('bell', 19) + '</span>' +
+              '<b>Bildirim</b><small>randevu onayı, durum değişimi</small>' +
+              '<p>İşletme onaylayınca veya işin hazır olunca bildirim gelir; widget’ta güncel durum görünür.</p></article>' +
+          '</div>' +
+          '<div class="land-cta-row"><button class="btn btn-primary btn-sm" data-action="demo-role" data-r="sakin">Sakin demosunda gör</button></div>' +
+        '</section>' +
+
+        '<section class="biz-sec">' +
+          '<div class="sec-h2"><p class="eyebrow"><span class="dot"></span>Personel modülleri</p>' +
+            '<h2>İşletme ile personeli arasında iş takibi</h2>' +
+            '<p>İşletme personelini <b>kullanıcı numarasıyla</b> ekler: personel şehir veya alan dışında olsa da bulunur. ' +
+              'Telefon ve adres istenmez.</p></div>' +
+          '<div class="modcards3">' +
+            '<article class="card mc3"><span class="feat-ic" style="color:#6B5B95;background:#F0ECF8">' + icon('users', 19) + '</span>' +
+              '<b>Personel & vardiya</b><small>₺149/ay · kullanıcı numarası ile</small>' +
+              '<p>MH-4821 gibi numarayla personel ekle, rol ver, haftalık vardiya planını gör.</p></article>' +
+            '<article class="card mc3"><span class="feat-ic" style="color:#B0553C;background:#FBEAE4">' + icon('check', 19) + '</span>' +
+              '<b>İş atama & takip</b><small>₺149/ay · görev durumu</small>' +
+              '<p>İşletme görev verir; personel Bekliyor → İşlemde → Bitti olarak günceller, not ekler.</p></article>' +
+            '<article class="card mc3"><span class="feat-ic" style="color:#2F7D5D;background:#E8F2EC">' + icon('clock', 19) + '</span>' +
+              '<b>Mesai & izin</b><small>₺99/ay · onay akışı</small>' +
+              '<p>Personel izin talebi açar; işletme onaylar veya reddeder. Tümü yalnızca ikisi arasında.</p></article>' +
+          '</div>' +
+          '<div class="land-cta-row">' +
+            '<button class="btn btn-primary btn-sm" data-action="demo-role" data-r="isletme">Personel panelini dene</button>' +
+            '<button class="btn btn-ghost btn-sm" data-action="demo-role" data-r="sakin">Personel görünümünü gör</button>' +
+          '</div>' +
+          '<p class="scope-note">' + icon('lock', 13) +
+            ' Personel kayıtları akışa düşmez; yalnızca işletme ile personel arasında görünür.</p>' +
         '</section>' +
 
         '<section class="biz-sec">' +
@@ -653,6 +729,37 @@
           '<div class="land-cta-row"><button class="btn btn-primary btn-sm" data-action="demo-role" data-r="kurum">Kurum panelini dene</button></div>' +
         '</section>' +
 
+        '<section class="secure-sec">' +
+          '<div class="sec-h2"><p class="eyebrow"><span class="dot"></span>Moderasyon & güvenlik</p>' +
+            '<h2>Kurallar görünür, karar kayıtlı</h2>' +
+            '<p>Mahalle ağı kendi kendini denetler: şikayet edilir, kanıtla incelenir, karar istatistiğe dönüşür. ' +
+              'Kurumsal hesaplar ayrı ve doğrulanmıştır.</p></div>' +
+          '<div class="feats">' +
+            feat('ban', 'Siyasi içerik filtresi', 'Parti, aday, ideoloji içeren gönderi, etkinlik, duyuru ve mesaj yayınlanmaz; tekrarında hesap kapanır.', '#B03A2E', '#FBEAE7') +
+            feat('shield', 'Şikayet & kanıt', 'Şikayet edilen içerik için ekran görüntüsü/kanıt paketi; moderatör kararı gerekçeli.', '#2F5E8C', '#E4ECF8') +
+            feat('eye', 'Moderasyon istatistikleri', 'Mahalle sayfasında kaldırılan içerik, uyarı ve kapanan hesap sayıları açık.', '#16694C', '#E7F1EA') +
+            feat('key', 'Kurumsal doğrulama', 'Belediye, emniyet, itfaiye, AFAD ve muhtarlık: kurumsal e-posta + makam hesabı + 2 imza.', '#6B5B95', '#F0ECF8') +
+            feat('lock', 'KVKK & veri kontrolü', 'Verini indir, hesabını sil. İki bilgi dışında kişisel veri tutulmaz.', '#1F5C4A', '#E8F2EC') +
+            feat('users', 'Yönetici denetimi', 'Panel girişi hash + deneme kilidi; her işlem zaman damgalı denetim kaydında.', '#8A5A2B', '#F7EEE1') +
+          '</div>' +
+          '<p class="scope-note">' + icon('alert', 13) +
+            ' Acil durumda 112. Mahallem acil çağrı hattı değildir; resmî duyurular önceliklidir.</p>' +
+        '</section>' +
+
+        '<section class="nots-sec">' +
+          '<div class="sec-h2"><p class="eyebrow"><span class="dot"></span>Bilinçli olarak yok</p>' +
+            '<h2>Yapmadıklarımız da özellik</h2>' +
+            '<p>Mahalle ağını sosyal medyadan ayıran şey, dışarıda bıraktıklarıdır.</p></div>' +
+          '<div class="nots">' +
+            '<div class="not"><span>' + icon('ban', 15) + '</span><div><b>Alım-satım ve ikinci el yok</b><small>Fiyat, pazarlık, teslim ve dolandırıcılık yükü getiriyordu.</small></div></div>' +
+            '<div class="not"><span>' + icon('ban', 15) + '</span><div><b>Ödünç / takas yok</b><small>Eşya borcu komşuluk ilişkisini bozuyor; platformda hiç yok.</small></div></div>' +
+            '<div class="not"><span>' + icon('ban', 15) + '</span><div><b>Komşudan komşuya DM yok</b><small>Sakinler yalnızca kurum ve işletmelerle yazışır.</small></div></div>' +
+            '<div class="not"><span>' + icon('ban', 15) + '</span><div><b>Telefon, adres, konum yok</b><small>Kayıt yalnızca e-posta + mahalle; sokak/bina/daire istenmez.</small></div></div>' +
+            '<div class="not"><span>' + icon('ban', 15) + '</span><div><b>Profil fotoğrafı yok</b><small>Herkes baş harfleriyle görünür; yüz tanıma riski doğmaz.</small></div></div>' +
+            '<div class="not"><span>' + icon('ban', 15) + '</span><div><b>Sakin dizini yok</b><small>Komşu listesi ve arama yok; yalnızca kurumsal hesaplar listelenir.</small></div></div>' +
+          '</div>' +
+        '</section>' +
+
         '<section class="steps-sec">' +
           '<div class="sec-h2"><p class="eyebrow"><span class="dot"></span>Nasıl katılırım?</p>' +
             '<h2>Üç adım, iki bilgi</h2></div>' +
@@ -674,6 +781,15 @@
             whyItem('ban', 'Siyasi içerik yasak', 'Parti, aday ve ideoloji paylaşımı kaldırılır; tekrarında hesap kapanır.') +
             whyItem('eye', 'Fotoğraf yok', 'Herkes baş harfleriyle görünür. Yüz, ekran görüntüsü ve takip riski yok.') +
           '</div>' +
+        '</section>' +
+
+        '<section class="bignums">' +
+          '<div class="bn"><b>81</b><span>il</span></div>' +
+          '<div class="bn"><b>1.010</b><span>ilçe</span></div>' +
+          '<div class="bn"><b>32.000</b><span>mahalle</span></div>' +
+          '<div class="bn"><b>20</b><span>işletme modülü</span></div>' +
+          '<div class="bn"><b>35</b><span>kayıtlı işletme</span></div>' +
+          '<div class="bn"><b>4</b><span>kapsam seviyesi</span></div>' +
         '</section>' +
 
         '<footer class="land-f">' +

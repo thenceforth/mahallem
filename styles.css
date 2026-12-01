@@ -1425,3 +1425,29 @@ em { font-style: normal; }
 .userno { display: flex; align-items: center; gap: 10px; margin: 8px 0 6px; }
 .userno b { font-size: 20px; letter-spacing: .02em; color: var(--brand); }
 @media (max-width: 620px) { .perlist { grid-template-columns: 1fr; } }
+
+/* landing: detaylı tanıtım bölümleri */
+.scope-sec, .types-sec, .secure-sec, .nots-sec { padding: 30px 0 8px; border-top: 1px solid var(--line); margin-top: 26px; }
+.scope-cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.sc { position: relative; background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 16px; }
+.sc.on { border-color: var(--brand); background: linear-gradient(180deg, #F3F8F4, #fff 60%); }
+.sc-lv { position: absolute; top: 12px; right: 14px; font-size: 22px; font-weight: 800; color: var(--line-2); letter-spacing: -.03em; }
+.sc b { display: block; font-size: 14px; letter-spacing: -.01em; }
+.sc small { display: block; font-size: 11.2px; color: var(--ink-3); margin: 3px 0 7px; }
+.sc p { font-size: 12.4px; color: var(--ink-2); line-height: 1.5; margin: 0; }
+.types { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.type { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 15px 16px; }
+.type-e { font-size: 20px; }
+.type b { display: block; font-size: 13.8px; margin: 8px 0 4px; }
+.type p { font-size: 12.4px; color: var(--ink-2); line-height: 1.5; margin: 0; }
+.nots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.not { display: flex; gap: 10px; align-items: flex-start; background: #FFFDF8; border: 1px solid var(--line); border-radius: 12px; padding: 13px 14px; }
+.not > span { color: #B03A2E; flex: none; margin-top: 1px; }
+.not b { display: block; font-size: 13px; }
+.not small { display: block; font-size: 11.8px; color: var(--ink-2); line-height: 1.45; margin-top: 2px; }
+.bignums { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; margin: 34px 0 8px; padding: 18px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.bn { text-align: center; }
+.bn b { display: block; font-size: clamp(22px, 2.4vw, 30px); letter-spacing: -.04em; color: var(--brand-ink); }
+.bn span { font-size: 11.6px; color: var(--ink-3); }
+@media (max-width: 1000px) { .scope-cards, .types { grid-template-columns: repeat(2, 1fr); } .nots { grid-template-columns: repeat(2, 1fr); } .bignums { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 620px) { .scope-cards, .types, .nots { grid-template-columns: 1fr; } .bignums { grid-template-columns: repeat(2, 1fr); } }
