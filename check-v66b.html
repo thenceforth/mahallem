@@ -1,0 +1,28 @@
+<!doctype html><html><head><meta charset='utf-8'><style>body{font:11px monospace;padding:8px}pre{background:#f4f4f0;padding:8px}iframe{display:none}</style></head><body>
+<pre id='o'>bekleniyor…</pre><iframe id='f' src='index.html?role=sakin&view=gruplar'></iframe>
+<script>
+var f=document.getElementById('f');
+function log(t){document.getElementById('o').textContent+=t+'\n';}
+f.onload=function(){var d=f.contentDocument;
+setTimeout(function(){
+ d.querySelector('[data-action="grup-open"][data-id="gr4"]').click();
+ setTimeout(function(){
+   var t=d.querySelector('[data-action="grup-tab"][data-t="gorev"]');
+   log('[1] gorev tab='+!!t); if(t)t.click();
+   setTimeout(function(){
+     log('[2] aktif tab='+((d.querySelector('.gtabs button.on')||{}).textContent||''));
+     log('[3] tick='+d.querySelectorAll('.tick').length+' · card pad='+d.querySelectorAll('.card.pad.tick').length+' · tamamla='+d.querySelectorAll('[data-action="gorev-durum"]').length);
+     log('[4] panel metni='+((d.querySelector('.card.pad')||{}).textContent||'').replace(/\s+/g,' ').trim().slice(0,160));
+     d.querySelector('[data-action="grup-tab"][data-t="ozet"]').click();
+     setTimeout(function(){
+       var mod=Array.from(d.querySelectorAll('[data-action="grup-mod"]')).filter(function(x){return x.dataset.m==='anket';})[0];
+       log('[5] ozet modul dugmesi='+!!mod+' · sayi='+d.querySelectorAll('[data-action="grup-mod"]').length);
+       if(mod)mod.click();
+       setTimeout(function(){
+         log('[6] anket sekmesi='+!!d.querySelector('[data-action="grup-tab"][data-t="anket"]')+' · tabs='+Array.from(d.querySelectorAll('.gtabs button')).map(function(x){return x.textContent;}).join('|'));
+       },350);
+     },300);
+   },350);
+ },350);
+},900);};
+</script></body></html>

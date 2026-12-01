@@ -251,6 +251,22 @@ akışta/aramada listelenmez; yalnızca **kullanıcı numarasıyla davet edilen 
 - Demo hesap: `?role=sakin` → Merve, Moda Sitesi'nde kurucu/sayman yetkisiyle tüm modülleri dener.
 - Privacy: bina/daire bilgisi profilde tutulmaz; grup adı serbest metindir; üye listesi dışarıya kapalıdır; kasa yalnızca kayıttır.
 
+## İşletme ekip grupları ve grup modülleri (v66)
+
+İşletmeler personeliyle iletişimi artık kendi **ekip grubu** üzerinden yürütür. Gruplara modül eklenip çıkarılabilir.
+
+- **Grup türü**: “İşletme / personel grubu”. İşletme kurucu olur; personel kullanıcı numarasıyla davet edilir
+  (davet kabul edilince üye olur). Grup müşteriye kapalıdır.
+- **İşletme paneli → Ekip grubu**: üye sayısı, vardiya sayısı, açık görev özeti ve grubu açma düğmesi.
+  Grup yoksa “Ekip grubu kur” ile şablon modülleriyle oluşturulur; mevcut personel davet edilir.
+- **Grup modülleri**: yönetici Özet sekmesinden modül ekleyip çıkarabilir — Duyuru, **Vardiya**, **Görevler**,
+  **İzin / mesai**, Anket, Kasa, Şikayet, Arıza, Toplantı, Rezervasyon, Foto, Randevu. Sekme anında açılır/kapanır.
+- **Vardiya**: haftalık Pzt–Paz planı; personel seç, saat ve görev yaz. Personel kendi vardiyasını “Benim” etiketiyle görür.
+- **Görevler**: yönetici personele görev atar; atanan kişi “Tamamla” der, yönetici takip eder.
+- **İzin / mesai**: personel tarih+not ile talep açar; yönetici onaylar/reddeder.
+- Demo: `?role=isletme` (Hasan Usta Berber) → Gruplar → **Hasan Usta Berber · Ekip**; `?role=sakin` (Merve)
+  aynı grupta yönetici olarak kendi vardiyasını görür.
+
 ### Davet onayı ve davet bağlantıları (v65)
 
 - **Kullanıcı numarasıyla davet**: kurucu numarayı girer → davet **bekleyen** listeye düşer; davet edilen

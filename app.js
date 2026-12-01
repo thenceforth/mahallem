@@ -16,7 +16,7 @@
   };
   function bizModsDefault() { return JSON.parse(JSON.stringify(BIZ_MODS_DEFAULT)); }
   var PILOT = 'Caferağa';
-  window.MAHALLEM_VERSION = 65;
+  window.MAHALLEM_VERSION = 66;
   var SITE = 'https://thenceforth.github.io/mahallem/';
   var DAVET_CODES = ['CAFERAGA-7X2', 'DAVET-2026'];
 
@@ -422,7 +422,9 @@
         arizaBaslik: '', arizaYer: '', arizaKat: 'Asansör', toplantiGundem: '', toplantiKarar: '',
         rezAlan: 'Toplantı salonu', rezTarih: '', rezSaat: '', fotoCaption: '', fotoRenk: 'yesil', adayNo: '',
         duyuruBaslik: '', duyuruTarih: '', duyuruSaat: '', duyuruYer: '', duyuruNot: '',
-        slotTarih: '', slotSaat: '', rvSlot: '', rvKonu: '' },
+        slotTarih: '', slotSaat: '', rvSlot: '', rvKonu: '',
+        vardiyaGun: 'Pzt', vardiyaKisi: '', vardiyaSaat: '09:00–19:00', vardiyaRol: '',
+        gorevBaslik: '', gorevKime: '', mesaiTarih: '', mesaiNot: '' },
       trustVerdik: [], trustOpen: null,
       offEv: evDefaults({ title: '', date: '', time: '', place: '', note: '', who: 'Herkes', cap: '' }),
       hoodOff: {},
@@ -727,7 +729,7 @@
             feat('calendar', 'Etkinlikler', 'Mahalle/ilçe/il etkinlikleri, kontenjan, bekleme listesi ve takvime ekleme (.ics).', '#3F6BA8', '#E9EFF9') +
             feat('shield', 'Resmî kanal', 'Su/elektrik/gaz kesintisi, yol, hava, çöp & pazar; geçerlilik süresi, önem seviyesi, otomatik arşiv.', '#2F5E8C', '#E4ECF8') +
             feat('store', 'İşletmeler ve modüller', 'Randevu, durum takibi, tek sayfa web sitesi; 20 modül, istediğin an aç/kapat.', '#8A5A2B', '#F7EEE1') +
-            feat('users', 'Personel modülleri', 'Kullanıcı numarasıyla personel ekle; vardiya, iş atama ve izin takibi işletme ile personel arasında.', '#6B5B95', '#F0ECF8') +
+            feat('users', 'Personel ve ekip grubu', 'Kullanıcı numarasıyla personel ekle; ekip grubunda vardiya planı, görev atama ve izin/mesai takibi.', '#6B5B95', '#F0ECF8') +
             feat('check', 'Güven rozetleri', 'İyi komşu, yardımsever, güvenilir, esnaf dostu; Mahalle Dostu sertifikası. Puan yok.', '#A9701A', '#FBF1DE') +
             feat('bell', 'Takip ve bildirim', 'Duyuru türlerini ve işletmeleri takip et; anında, günlük özet ya da sessiz mod.', '#2F7D5D', '#E8F2EC') +
             feat('msg', 'Mesajlaşma', 'Sakinler yalnızca kurum ve işletmelerle yazışır; komşudan komşuya DM yok.', '#16694C', '#E7F1EA') +
@@ -848,11 +850,12 @@
 
         '<section class="biz-sec">' +
           '<div class="sec-h2"><p class="eyebrow"><span class="dot"></span>Sakinler için özel gruplar</p>' +
-            '<h2>Site yönetimi, veli grubu, mahalle girişimi</h2>' +
+            '<h2>Site yönetimi, veli grubu, işletme ekip grubu</h2>' +
             '<p>Gruplar herkese açık değil: yalnızca <b>üye numarasıyla</b> eklenen komşular görür. ' +
               'Kurucu/yönetici; kasa defteri, aidat, anket, öneri/şikayet, arıza, toplantı notu, ortak alan ' +
               'rezervasyonu ve yer tutucu fotoğrafları tek sayfada yönetir. Öğretmen–veli grubunda ' +
               'veli toplantısı duyurusu (katılım bildirimi) ve öğretmenden randevu takibi de var. ' +
+              'İşletmeler personeliyle kendi ekip grubunda vardiya, görev, izin/mesai ve duyuruları yönetir. ' +
               'Hazır şablonlar, QR/davet kodu ve grup bazlı bildirim özeti ile büyür.</p></div>' +
           '<div class="modcards3">' +
             '<article class="card mc3"><span class="feat-ic" style="color:#16694C;background:#E7F1EA">' + icon('users', 19) + '</span>' +
@@ -862,8 +865,8 @@
               '<b>Kasa + anket + takip</b><small>aidat, şikayet, arıza</small>' +
               '<p>Gelir/gider defteri, aidat durumu (yalnızca yöneticide), anketler ve durum takipli talepler.</p></article>' +
             '<article class="card mc3"><span class="feat-ic" style="color:#2F5E8C;background:#E4ECF8">' + icon('calendar', 19) + '</span>' +
-              '<b>Toplantı, rezervasyon, foto</b><small>karar defteri + yer tutucu foto</small>' +
-              '<p>Toplantı notları, ortak alan saatleri ve grup içi fotoğraflar. Gerçek fotoğraf yüklemesi backend ister.</p></article>' +
+              '<b>Toplantı, rezervasyon, vardiya</b><small>karar defteri + ekip planı</small>' +
+              '<p>Toplantı notları, ortak alan saatleri, ekip vardiyası ve grup içi fotoğraflar. Gerçek fotoğraf yüklemesi backend ister.</p></article>' +
           '</div>' +
           '<div class="land-cta-row"><button class="btn btn-primary btn-sm" data-action="demo-role" data-r="sakin">Grup demosunu aç</button>' +
             '<button class="btn btn-ghost btn-sm" data-action="goto" data-view="gruplar">Grupları gör</button></div>' +
@@ -1364,7 +1367,7 @@
     if (modulAktif('randevu')) subs.push({ v: 'randevular', l: 'Randevular' });
     if (modulAktif('durum')) subs.push({ v: 'isler', l: 'İş emirleri' });
     if (modulAktif('sayfa')) subs.push({ v: 'sayfa', l: 'Web sayfası' });
-    if (modulAktif('ekip')) { subs.push({ v: 'personel', l: 'Personel' }); subs.push({ v: 'ilanlar', l: 'İş ilanları' }); }
+    if (modulAktif('ekip')) { subs.push({ v: 'personel', l: 'Personel' }); subs.push({ v: 'gruplar', l: 'Ekip grubu' }); subs.push({ v: 'ilanlar', l: 'İş ilanları' }); }
     if (modulAktif('sira')) subs.push({ v: 'sira', l: 'Sıra' });
     subs.push({ v: 'talepler', l: 'Talep panosu' });
     subs.push({ v: 'paylasim', l: 'Paylaşım' });
@@ -5077,12 +5080,17 @@
   }
 
   var GRUP_MOD_LABEL = { kasa: 'Kasa', anket: 'Anket', sikayet: 'Öneri/şikayet', ariza: 'Arıza',
-    toplanti: 'Toplantı', rezervasyon: 'Rezervasyon', foto: 'Fotoğraf', duyuru: 'Duyuru', randevu: 'Randevu' };
+    toplanti: 'Toplantı', rezervasyon: 'Rezervasyon', foto: 'Fotoğraf', duyuru: 'Duyuru', randevu: 'Randevu',
+    vardiya: 'Vardiya', gorev: 'Görevler', mesai: 'İzin / mesai' };
+  var GRUP_MOD_KATALOG = ['duyuru', 'vardiya', 'gorev', 'mesai', 'anket', 'kasa', 'sikayet', 'ariza',
+    'toplanti', 'rezervasyon', 'foto', 'randevu'];
   var GRUP_SABLONLARI = {
     'Site Yönetimi': { desc: 'Kasa, aidat, şikayet, arıza, toplantı, rezervasyon, fotoğraf',
       mods: ['kasa', 'sikayet', 'ariza', 'toplanti', 'rezervasyon', 'foto'] },
     'Apartman Yönetimi': { desc: 'Kasa, arıza, toplantı, fotoğraf',
       mods: ['kasa', 'sikayet', 'ariza', 'toplanti', 'foto'] },
+    'İşletme / personel grubu': { desc: 'Vardiya, görev, izin/mesai, duyuru, fotoğraf',
+      mods: ['vardiya', 'gorev', 'mesai', 'duyuru', 'foto'] },
     'Veli grubu': { desc: 'Duyuru, anket, kasa, fotoğraf',
       mods: ['duyuru', 'anket', 'kasa', 'foto'] },
     'Sınıf / veli grubu': { desc: 'Duyuru, veli toplantısı, randevu, fotoğraf',
@@ -5128,14 +5136,20 @@
     if (!lines.length) lines.push('yeni hareket yok');
     return lines;
   }
+  function uyeKimlik() {
+    if (!me()) return '';
+    if (me().userNo) return me().userNo;
+    if (isIsletme() && me().bizId) return 'BIZ:' + me().bizId;
+    return '';
+  }
   function grupById(id) { return (state.gruplar || []).filter(function (g) { return g.id === id; })[0] || null; }
   function myGroups() {
     return (state.gruplar || []).filter(function (g) {
-      return (g.members || []).some(function (m) { return m.no === me().userNo; });
+      return (g.members || []).some(function (m) { return m.no === uyeKimlik(); });
     });
   }
   function grupMembership(g) {
-    return (g.members || []).filter(function (m) { return m.no === me().userNo; })[0] || null;
+    return (g.members || []).filter(function (m) { return m.no === uyeKimlik(); })[0] || null;
   }
   function isGrupAdmin(g) {
     var m = g && grupMembership(g);
@@ -5149,7 +5163,7 @@
     var out = [];
     (state.gruplar || []).forEach(function (g) {
       (g.invites || []).forEach(function (iv) {
-        if (iv.no === me().userNo) out.push({ g: g, iv: iv });
+        if (iv.no === uyeKimlik()) out.push({ g: g, iv: iv });
       });
     });
     return out;
@@ -5268,13 +5282,16 @@
     var admin = isGrupAdmin(g);
     var tab = state.grupTab || 'ozet';
     var tabsAll = [['ozet', 'Özet'], ['duyuru', 'Duyurular'], ['randevu', 'Randevu'], ['kasa', 'Kasa'], ['anket', 'Anket'], ['sikayet', 'Öneri / şikayet'],
-      ['ariza', 'Arıza'], ['toplanti', 'Toplantı'], ['rezervasyon', 'Rezervasyon'], ['foto', 'Fotoğraf'], ['uyeler', 'Üyeler']];
+      ['ariza', 'Arıza'], ['toplanti', 'Toplantı'], ['rezervasyon', 'Rezervasyon'],
+      ['vardiya', 'Vardiya'], ['gorev', 'Görevler'], ['mesai', 'İzin / mesai'],
+      ['foto', 'Fotoğraf'], ['uyeler', 'Üyeler']];
     var aktifMods = grupMods(g);
     var tabs = tabsAll.filter(function (t) {
       return t[0] === 'ozet' || t[0] === 'uyeler' || aktifMods.indexOf(t[0]) > -1;
     });
     if (!tabs.some(function (t) { return t[0] === tab; })) { tab = 'ozet'; state.grupTab = 'ozet'; }
     var f = state.grupF;
+    var ekipUyeler = (g.members || []).filter(function (m) { return String(m.no).indexOf('BIZ:') !== 0; });
     var body = '';
 
     if (tab === 'ozet') {
@@ -5307,7 +5324,89 @@
           x[1] + '</button>';
       }).join('') + '</div>' +
       '<p class="muted">Bu tercih yalnızca bu grup için geçerli. Sessizde grup bildirimi gönderilmez; ' +
-        'günlük özette bildirim “günlük özet” etiketiyle gelir.</p>';
+        'günlük özette bildirim “günlük özet” etiketiyle gelir.</p>' +
+      (isGrupAdmin(g)
+        ? '<div class="rv-panel-h" style="margin-top:10px"><h3>Grup modülleri</h3>' +
+            '<span class="softpill">' + grupMods(g).length + ' modül</span></div>' +
+          '<div class="followchips">' + GRUP_MOD_KATALOG.map(function (m) {
+            var on = grupMods(g).indexOf(m) > -1;
+            return '<button class="followbtn' + (on ? ' on' : '') + '" data-action="grup-mod" data-m="' + m + '">' +
+              (on ? '✓ ' : '+ ') + esc(GRUP_MOD_LABEL[m] || m) + '</button>';
+          }).join('') + '</div>' +
+          '<p class="muted">Modül ekle/çıkar; ilgili sekme anında açılır veya kapanır.</p>'
+        : '');
+    } else if (tab === 'vardiya') {
+      var vgunler = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
+      body = '<p class="comp-note">' + icon('calendar', 13) + ' Haftalık vardiya planı. Yönetici ekler; ' +
+          'personel kendi vardiyasını görür.</p>' +
+        (admin
+          ? '<div class="jobform">' +
+              '<div class="comp-cats">' + vgunler.map(function (d) {
+                return '<button class="chip sm ' + (f.vardiyaGun === d ? 'on' : '') +
+                  '" data-action="vardiya-gun" data-g="' + d + '">' + d + '</button>';
+              }).join('') + '</div>' +
+              '<div class="followchips">' + ekipUyeler.map(function (m) {
+                return '<button class="followbtn' + (f.vardiyaKisi === m.name ? ' on' : '') +
+                  '" data-action="vardiya-kisi" data-u="' + esc(m.name) + '">' + esc(m.name) + '</button>';
+              }).join('') + '</div>' +
+              '<div class="hourrow"><input class="inp" data-bind="g-vardiyaSaat" maxlength="20" ' +
+                'placeholder="Saat (ör. 09:00–19:00)" value="' + esc(f.vardiyaSaat) + '">' +
+                '<input class="inp" data-bind="g-vardiyaRol" maxlength="30" placeholder="Görev (ör. Kasa)" value="' + esc(f.vardiyaRol) + '"></div>' +
+              '<div class="jobform-a"><button class="btn btn-primary btn-sm" data-action="vardiya-add">Vardiya ekle</button></div></div>'
+          : '') +
+        '<div class="shifts">' + vgunler.map(function (d) {
+          var list = (g.vardiyalar || []).filter(function (v) { return v.gun === d; });
+          if (!list.length) return '';
+          return '<div class="shift-day"><b>' + d + '</b>' + list.map(function (v) {
+            return '<div class="shift-row' + (v.kisi === me().display ? ' mine' : '') + '">' +
+                '<b>' + esc(v.kisi) + '</b><span>' + esc(v.saat) + ' · ' + esc(v.rol) + '</span>' +
+                (v.kisi === me().display ? '<span class="task-st2">Benim</span>' : '') +
+                (admin ? '<button class="btn btn-ghost btn-xs" data-action="vardiya-del" data-id="' + v.id + '">Sil</button>' : '') +
+              '</div>';
+          }).join('') + '</div>';
+        }).join('') + ((g.vardiyalar || []).length ? '' : '<p class="muted">Henüz vardiya planı yok.</p>') + '</div>';
+    } else if (tab === 'gorev') {
+      body = '<p class="comp-note">' + icon('check', 13) + ' Ekip görevleri: yönetici atar, personel tamamlar.</p>' +
+        (g.gorevler || []).map(function (t) {
+          var bana = t.kime === me().display;
+          return '<div class="card pad tick"><div class="tick-h"><b>' + esc(t.baslik) + '</b>' +
+              tag(t.durum === 'tamam' ? 'Tamamlandı' : 'Açık', t.durum === 'tamam' ? '#16694C' : '#8A5A2B',
+                t.durum === 'tamam' ? '#E7F1EA' : '#F7EEE1') + '</div>' +
+            '<p>' + esc(t.kime) + ' · ' + esc(t.due || '—') + (t.by ? ' · ' + esc(t.by) : '') + '</p>' +
+            '<div class="job-a">' +
+              ((bana || admin) ? '<button class="btn btn-ghost btn-xs" data-action="gorev-durum" data-id="' + t.id + '">' +
+                (t.durum === 'tamam' ? 'Yeniden aç' : 'Tamamla') + '</button>' : '') +
+              (admin ? '<button class="btn btn-ghost btn-xs" data-action="gorev-del" data-id="' + t.id + '">Sil</button>' : '') +
+            '</div></div>';
+        }).join('') +
+        (admin
+          ? '<div class="jobform"><input class="inp" data-bind="g-gorevBaslik" maxlength="60" placeholder="Görev başlığı" value="' + esc(f.gorevBaslik) + '">' +
+              '<div class="followchips">' + ekipUyeler.map(function (m) {
+                return '<button class="followbtn' + (f.gorevKime === m.name ? ' on' : '') +
+                  '" data-action="gorev-kime" data-u="' + esc(m.name) + '">' + esc(m.name) + '</button>';
+              }).join('') + '</div>' +
+              '<div class="jobform-a"><button class="btn btn-primary btn-sm" data-action="gorev-add">Görev ata</button></div></div>'
+          : '');
+    } else if (tab === 'mesai') {
+      var benimMesai = (g.mesailer || []).filter(function (x) { return x.no === uyeKimlik(); })[0];
+      body = '<p class="comp-note">' + icon('clock', 13) + ' İzin/mesai talepleri. Yönetici onaylar; ' +
+          'onaylanan talepler izin kaydına döner.</p>' +
+        (g.mesailer || []).map(function (x) {
+          return '<div class="sadrow"><b>' + esc(x.from) + '</b>' +
+            '<small>' + esc(x.tarih) + ' · ' + esc(x.not) + '</small>' +
+            '<span class="task-st' + (x.durum === 'onaylandi' ? '2' : x.durum === 'reddedildi' ? 'red' : '0') + '">' +
+            (x.durum === 'onaylandi' ? 'Onaylandı' : x.durum === 'reddedildi' ? 'Reddedildi' : 'Bekliyor') + '</span>' +
+            (admin && x.durum === 'bekliyor'
+              ? '<button class="btn btn-primary btn-xs" data-action="mesai-durum" data-id="' + x.id + '" data-v="onayla">Onayla</button>' +
+                '<button class="btn btn-ghost btn-xs" data-action="mesai-durum" data-id="' + x.id + '" data-v="reddet">Reddet</button>'
+              : '') + '</div>';
+        }).join('') +
+        (benimMesai && benimMesai.durum === 'bekliyor'
+          ? '<p class="muted">Mevcut talebin onay bekliyor.</p>'
+          : '<div class="jobform"><div class="hourrow"><label class="flabel">Tarih</label>' +
+              '<input class="inp" type="date" data-bind="g-mesaiTarih" value="' + esc(f.mesaiTarih) + '"></div>' +
+              '<textarea data-bind="g-mesaiNot" rows="2" maxlength="180" placeholder="İzin/mesai notu">' + esc(f.mesaiNot) + '</textarea>' +
+              '<div class="jobform-a"><button class="btn btn-primary btn-sm" data-action="mesai-ekle">Talep gönder</button></div></div>');
     } else if (tab === 'duyuru') {
       body = '<p class="comp-note">' + icon('bell', 13) + ' Veli toplantıları ve sınıf duyuruları burada. ' +
           'Katılım bildirimi ver, takvime ekle.</p>' +
@@ -5925,6 +6024,31 @@
       '</section>' +
 
       (function () {
+        var ekip = (state.gruplar || []).filter(function (g) { return g.bizId === s.id; })[0];
+        if (ekip) {
+          var vd = (ekip.vardiyalar || []).length;
+          var gv = (ekip.gorevler || []).filter(function (x) { return x.durum !== 'tamam'; }).length;
+          return '<section class="card pad">' +
+            '<div class="rv-panel-h"><h3>Ekip grubu</h3><span class="softpill">' + (ekip.members || []).length + ' üye</span></div>' +
+            '<p class="lead-p" style="margin:-2px 0 10px">Personelle iletişim <b>' + esc(ekip.name) + '</b> grubunda: ' +
+              'vardiya, görev, izin/mesai ve duyurular. Müşteriye kapalı.</p>' +
+            '<div class="gc-meta" style="margin-bottom:10px">' +
+              '<span>' + icon('calendar', 12) + vd + ' vardiya</span>' +
+              '<span>' + icon('check', 12) + gv + ' açık görev</span>' +
+              '<span>' + icon('clock', 12) + ((ekip.vardiyalar || []).length ? 'Haftalık plan' : 'Plan yok') + '</span></div>' +
+            '<div class="job-a"><button class="btn btn-primary btn-sm" data-action="grup-open" data-id="' + ekip.id + '">' +
+              icon('users', 14) + 'Ekip grubunu aç</button>' +
+              '<button class="btn btn-ghost btn-sm" data-action="grup-tab" data-t="vardiya">Vardiya planı</button></div>' +
+          '</section>';
+        }
+        return '<section class="card pad"><div class="rv-panel-h"><h3>Ekip grubu</h3>' +
+            '<span class="softpill">Kurulmadı</span></div>' +
+          '<p class="lead-p" style="margin:-2px 0 10px">Personelle iletişim için işletme grubu kur: vardiya, görev, ' +
+            'izin/mesai ve duyuru modülleri hazır gelir. Personel, daveti kabul edince gruba katılır.</p>' +
+          '<button class="btn btn-primary btn-sm" data-action="biz-grup-kur">Ekip grubu kur</button></section>';
+      })() +
+
+      (function () {
         var cert = bizCert(s);
         return '<section class="card pad">' +
           '<div class="rv-panel-h"><h3>Mahalle Dostu sertifikası</h3>' +
@@ -6539,7 +6663,9 @@
         id: 'gr' + Date.now(), name: f.name.trim().slice(0, 60), type: f.type,
         desc: (f.desc || '').trim().slice(0, 200) || 'Özel grup', kurucu: me().display, createdAt: 'şimdi',
         kod: grupKodGen(f.name), mods: grupSablon(f.type).mods.slice(),
-        members: [{ no: me().userNo || 'MH-0000', name: me().display, role: 'kurucu', joined: 'şimdi' }],
+        bizId: isIsletme() ? me().bizId : undefined,
+        members: [{ no: uyeKimlik() || 'MH-0000', name: me().display, role: 'kurucu', joined: 'şimdi',
+          bizId: isIsletme() ? me().bizId : undefined }],
         invites: [], kasa: [], aidat: [], anketler: [], sikayetler: [], arizalar: [],
         toplantilar: [], rezervasyonlar: [], fotos: []
       };
@@ -6881,7 +7007,7 @@
         save(); render(); toast('Zaten bu grubun üyesisin.'); return;
       }
       g.members = g.members || [];
-      g.members.push({ no: me().userNo || 'MH-0000', name: me().display, role: 'üye', joined: 'şimdi', notif: 'aninda' });
+      g.members.push({ no: uyeKimlik() || 'MH-0000', name: me().display, role: 'üye', joined: 'şimdi', notif: 'aninda' });
       g.invites = (g.invites || []).filter(function (iv) { return iv.no !== me().userNo; });
       state.grupId = g.id; state.view = 'grup'; state.grupTab = 'ozet'; state.grupKodPrefill = '';
       audit('grup-katil', g.id);
@@ -6909,6 +7035,115 @@
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(no); toast('Kullanıcı numarası kopyalandı: ' + no);
       } else toast(no);
+    },
+    'grup-mod': function (el) {
+      var g = grupById(state.grupId);
+      if (!g || !isGrupAdmin(g)) return;
+      var m = el.dataset.m;
+      var mods = grupMods(g).slice();
+      var i = mods.indexOf(m);
+      if (i > -1) mods.splice(i, 1); else mods.push(m);
+      if (!mods.length) { toast('En az bir modül açık kalmalı.'); return; }
+      g.mods = mods;
+      if (mods.indexOf(state.grupTab) < 0 && ['ozet', 'uyeler'].indexOf(state.grupTab) < 0) state.grupTab = 'ozet';
+      save(); render();
+      toast((i > -1 ? 'Modül kapatıldı: ' : 'Modül eklendi: ') + (GRUP_MOD_LABEL[m] || m));
+    },
+    'biz-grup-kur': function () {
+      if (!isIsletme()) return;
+      var b = bizRow();
+      var mevcut = (state.gruplar || []).filter(function (g) { return g.bizId === b.id; })[0];
+      if (mevcut) {
+        state.grupId = mevcut.id; state.view = 'grup'; state.grupTab = 'vardiya';
+        save(); render(); return;
+      }
+      var sab = grupSablon('İşletme / personel grubu');
+      var g = {
+        id: 'gr' + Date.now(), name: b.name + ' · Ekip', type: 'İşletme / personel grubu',
+        desc: 'İşletme içi iletişim: vardiya, görev, izin/mesai ve duyurular. Müşteriye kapalı.',
+        kurucu: b.name, createdAt: 'şimdi', kod: grupKodGen(b.name), bizId: b.id,
+        mods: sab.mods.slice(),
+        members: [{ no: 'BIZ:' + b.id, name: b.name, role: 'kurucu', bizId: b.id, joined: 'şimdi' }],
+        invites: [], kasa: [], aidat: [], anketler: [], sikayetler: [], arizalar: [],
+        toplantilar: [], rezervasyonlar: [], fotos: [], duyurular: [], vardiyalar: [], gorevler: [], mesailer: []
+      };
+      perList(b.id).forEach(function (p) {
+        if (!p.userNo) return;
+        var u = userByNo(p.userNo);
+        g.invites.push({ no: p.userNo, name: (u && u.name) || p.name, at: 'şimdi' });
+      });
+      state.gruplar.unshift(g);
+      state.grupId = g.id; state.view = 'grup'; state.grupTab = 'vardiya';
+      audit('ekip-grubu-kur', g.id);
+      save(); render();
+      toast('Ekip grubu kuruldu · ' + g.invites.length + ' personel davet edildi (kabul edince üye olur).');
+    },
+    'vardiya-gun': function (el) { state.grupF.vardiyaGun = el.dataset.g; render(); },
+    'vardiya-kisi': function (el) { state.grupF.vardiyaKisi = el.dataset.u; render(); },
+    'vardiya-add': function () {
+      var g = grupById(state.grupId); var f = state.grupF;
+      if (!g || !isGrupAdmin(g)) return;
+      if (!f.vardiyaKisi) { toast('Personel seç.'); return; }
+      if (!(f.vardiyaSaat || '').trim()) { toast('Saat yaz.'); return; }
+      g.vardiyalar = g.vardiyalar || [];
+      g.vardiyalar.push({ id: 'v' + Date.now(), gun: f.vardiyaGun || 'Pzt', kisi: f.vardiyaKisi,
+        saat: f.vardiyaSaat.trim().slice(0, 20), rol: (f.vardiyaRol || '').trim().slice(0, 30) || 'Ekip' });
+      save(); render(); toast(f.vardiyaGun + ' · ' + f.vardiyaKisi + ' vardiyaya eklendi.');
+    },
+    'vardiya-del': function (el) {
+      var g = grupById(state.grupId);
+      if (!g || !isGrupAdmin(g)) return;
+      g.vardiyalar = (g.vardiyalar || []).filter(function (v) { return v.id !== el.dataset.id; });
+      save(); render(); toast('Vardiya kaldırıldı.');
+    },
+    'gorev-kime': function (el) { state.grupF.gorevKime = el.dataset.u; render(); },
+    'gorev-add': function () {
+      var g = grupById(state.grupId); var f = state.grupF;
+      if (!g || !isGrupAdmin(g)) return;
+      if (!(f.gorevBaslik || '').trim()) { toast('Görev başlığı yaz.'); return; }
+      if (!f.gorevKime) { toast('Kime atanacağını seç.'); return; }
+      g.gorevler = g.gorevler || [];
+      g.gorevler.unshift({ id: 'gg' + Date.now(), baslik: f.gorevBaslik.trim().slice(0, 60),
+        kime: f.gorevKime, due: '—', durum: 'acik', by: me().display });
+      state.grupF.gorevBaslik = '';
+      save(); render(); toast('Görev atandı: ' + f.gorevKime);
+    },
+    'gorev-durum': function (el) {
+      var g = grupById(state.grupId);
+      var t = g && (g.gorevler || []).filter(function (x) { return x.id === el.dataset.id; })[0];
+      if (!t) return;
+      if (!isGrupAdmin(g) && t.kime !== me().display) { toast('Bu görevi yalnızca atanan kişi tamamlar.'); return; }
+      t.durum = t.durum === 'tamam' ? 'acik' : 'tamam';
+      save(); render(); toast(t.durum === 'tamam' ? 'Görev tamamlandı.' : 'Görev yeniden açıldı.');
+    },
+    'gorev-del': function (el) {
+      var g = grupById(state.grupId);
+      if (!g || !isGrupAdmin(g)) return;
+      g.gorevler = (g.gorevler || []).filter(function (x) { return x.id !== el.dataset.id; });
+      save(); render(); toast('Görev silindi.');
+    },
+    'mesai-ekle': function () {
+      if (!canWrite()) { toast('Yazmak için mahalle doğrulaması gerekir.'); return; }
+      var g = grupById(state.grupId); var f = state.grupF;
+      if (!g) return;
+      if (!f.mesaiTarih) { toast('Tarih seç.'); return; }
+      g.mesailer = g.mesailer || [];
+      if (g.mesailer.some(function (x) { return x.no === uyeKimlik() && x.durum === 'bekliyor'; })) {
+        toast('Zaten onay bekleyen bir talebin var.'); return;
+      }
+      g.mesailer.unshift({ id: 'gm' + Date.now(), from: me().display, no: uyeKimlik(),
+        tarih: f.mesaiTarih, not: (f.mesaiNot || '').trim().slice(0, 180), durum: 'bekliyor', when: 'şimdi' });
+      state.grupF.mesaiTarih = ''; state.grupF.mesaiNot = '';
+      save(); render(); toast('İzin/mesai talebi gönderildi · yönetici onaylayacak.');
+    },
+    'mesai-durum': function (el) {
+      var g = grupById(state.grupId);
+      if (!g || !isGrupAdmin(g)) return;
+      var x = (g.mesailer || []).filter(function (i2) { return i2.id === el.dataset.id; })[0];
+      if (!x) return;
+      x.durum = el.dataset.v === 'onayla' ? 'onaylandi' : 'reddedildi';
+      save(); render();
+      toast(x.from + ' · talep ' + (x.durum === 'onaylandi' ? 'onaylandı' : 'reddedildi') + '.');
     },
     'trust-give': function () {
       var t = state.trustOpen;

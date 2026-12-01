@@ -660,6 +660,46 @@ taksi: [
         { id: 'gv1', from: 'Zeynep Arslan', no: 'MH-3345', slotId: 'gs1',
           konu: 'Okuma gelişimi hakkında görüşmek istiyorum.', durum: 'bekliyor', when: 'Dün' }
       ]
+    },
+    {
+      id: 'gr4', name: 'Hasan Usta Berber · Ekip', type: 'İşletme / personel grubu',
+      kod: 'HASAN-EKIP', bizId: 'e1',
+      desc: 'İşletme içi iletişim: vardiya, görev, izin/mesai ve duyurular. Yalnızca ekip görür; müşteriye kapalı.',
+      kurucu: 'Hasan Usta Berber', createdAt: '2 ay önce',
+      mods: ['vardiya', 'gorev', 'mesai', 'duyuru', 'foto'],
+      members: [
+        { no: 'BIZ:e1', name: 'Hasan Usta Berber', role: 'kurucu', bizId: 'e1', joined: '2 ay önce' },
+        { no: 'MH-4821', name: 'Merve K.', role: 'yönetici', joined: '2 ay önce' },
+        { no: 'MH-7312', name: 'Elif Kaya', role: 'üye', joined: '1 ay önce' },
+        { no: 'MH-9034', name: 'Barış Demir', role: 'üye', joined: '3 hafta önce' }
+      ],
+      invites: [],
+      kasa: [], aidat: [], sikayetler: [], arizalar: [], toplantilar: [],
+      rezervasyonlar: [], fotos: [], randevular: [], gorusmeSaatleri: [],
+      anketler: [
+        { id: 'an4', soru: 'Cumartesi kapanış saati 19:00 kalsın mı?', secenekler: ['Kalsın', '18:00 olsun'],
+          oylar: [2, 1], oyVeren: { 'MH-4821': 0 }, bitis: '2026-12-12', adminOnly: false }
+      ],
+      duyurular: [
+        { id: 'gd1', baslik: 'Hafta sonu vardiya değişikliği', tarih: '2026-12-06', saat: '09:00',
+          yer: 'Dükkân', by: 'Hasan Usta Berber', when: 'Dün',
+          not: 'Cumartesi 10:00–18:00; Elif 12:00’de geliyor. Merve kasada, Barış tezgâhta.', rsvp: {} }
+      ],
+      vardiyalar: [
+        { id: 'v1', gun: 'Pzt', kisi: 'Merve K.', saat: '09:00–19:00', rol: 'Kasa & karşılama' },
+        { id: 'v2', gun: 'Sal', kisi: 'Merve K.', saat: '09:00–19:00', rol: 'Kasa & karşılama' },
+        { id: 'v3', gun: 'Çar', kisi: 'Elif Kaya', saat: '12:00–19:00', rol: 'Yarı zamanlı berber' },
+        { id: 'v4', gun: 'Cmt', kisi: 'Elif Kaya', saat: '10:00–18:00', rol: 'Yarı zamanlı berber' },
+        { id: 'v5', gun: 'Cmt', kisi: 'Barış Demir', saat: '09:00–19:00', rol: 'Çırak' }
+      ],
+      gorevler: [
+        { id: 'gg1', baslik: 'Vitrin düzeni', kime: 'Merve K.', due: 'Bugün 17:00', durum: 'acik', by: 'Hasan Usta Berber' },
+        { id: 'gg2', baslik: 'Stok sayımı', kime: 'Merve K.', due: 'Yarın 10:00', durum: 'tamam', by: 'Hasan Usta Berber' },
+        { id: 'gg3', baslik: 'Hafta sonu vardiya onayı', kime: 'Elif Kaya', due: 'Cuma 18:00', durum: 'acik', by: 'Hasan Usta Berber' }
+      ],
+      mesailer: [
+        { id: 'gm1', from: 'Elif Kaya', no: 'MH-7312', tarih: '2026-12-12', not: 'Şehir dışındayım, dönüş Pazar.', durum: 'bekliyor', when: 'Dün' }
+      ]
     }
   ],
 
