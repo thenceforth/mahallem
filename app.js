@@ -13,7 +13,7 @@
   };
   function bizModsDefault() { return JSON.parse(JSON.stringify(BIZ_MODS_DEFAULT)); }
   var PILOT = 'Caferağa';
-  window.MAHALLEM_VERSION = 33;
+  window.MAHALLEM_VERSION = 34;
   var SITE = 'https://thenceforth.github.io/mahallem/';
   var DAVET_CODES = ['CAFERAGA-7X2', 'DAVET-2026'];
 
@@ -781,6 +781,17 @@
     ] }
   ];
 
+  function bizNavItems() {
+    var subs = [];
+    if (modulAktif('randevu')) subs.push({ v: 'randevular', l: 'Randevular' });
+    if (modulAktif('durum')) subs.push({ v: 'isler', l: 'İş emirleri' });
+    if (modulAktif('sayfa')) subs.push({ v: 'sayfa', l: 'Web sayfası' });
+    return [
+      { v: 'isletme', ic: 'store', l: 'İşletme paneli', sub: subs },
+      { v: 'moduller', ic: 'layers', l: 'Modüller' }
+    ];
+  }
+
   function shell(view) {
     var inBizz = ['isletmeler', 'acil', 'eczane', 'taksi'].indexOf(view) > -1;
     var inMenu = !inBizz && ['feed', 'esnaf'].indexOf(view) < 0;
@@ -806,7 +817,7 @@
               icon(n.ic, 19) + '<span>' + n.l + navBadge(n.v) + '</span></button>';
           }).join('') + '</nav>' +
           '<div class="nav-sep"></div>' +
-          '<nav class="nav">' + (isKurum() ? [{ v: 'kurum', ic: 'bank', l: 'Kurum paneli' }] : isIsletme() ? [{ v: 'isletme', ic: 'store', l: 'İşletme paneli' }, { v: 'moduller', ic: 'layers', l: 'Modüller' }] : []).concat(NAV2).map(function (n) {
+          '<nav class="nav">' + (isKurum() ? [{ v: 'kurum', ic: 'bank', l: 'Kurum paneli' }] : isIsletme() ? bizNavItems() : []).concat(NAV2).map(function (n) {
             var subs = (n.sub || []).filter(function (x) {
               if (isIsletme() && (x.v === 'randevu' || x.v === 'durum')) return false;
               return true;
@@ -877,6 +888,12 @@
               { v: 'hood', ic: 'map', l: 'Mahalle' }
             ]) +
             sec('İşletmeler', SHEET_BIZ) +
+            (isIsletme()
+              ? sec('İşletme', [{ v: 'isletme', ic: 'store', l: 'Panel' }, { v: 'moduller', ic: 'layers', l: 'Modüller' }]
+                .concat(modulAktif('randevu') ? [{ v: 'randevular', ic: 'calendar', l: 'Randevular' }] : [])
+                .concat(modulAktif('durum') ? [{ v: 'isler', ic: 'tool', l: 'İş emirleri' }] : [])
+                .concat(modulAktif('sayfa') ? [{ v: 'sayfa', ic: 'doc', l: 'Web sayfası' }] : []))
+              : '') +
             sec('Hesap', [
               { v: 'profile', ic: 'users', l: 'Profil' }
             ])) +
@@ -888,6 +905,8 @@
       case 'afet': return viewAfet();
       case 'resmi': return viewResmi();
       case 'randevu': return viewRandevu();
+      case 'randevular': return viewRandevular();
+      case 'isler': return viewIsler();
       case 'moduller': return viewModuller();
       case 'sayfa': return viewSayfa();
       case 'durum': return viewDurum();
@@ -1479,7 +1498,8 @@
     return '' +
       '<div class="page-h"><div><p class="crumb">' + esc(bizRow().name) + ' · web sayfası</p>' +
         '<h1>Tek sayfa web sitesi</h1></div>' +
-        '<span class="count">🌐 ₺49/ay</span></div>' +
+        '<div class="pg-actions"><button class="btn btn-ghost btn-sm" data-action="goto" data-view="isletme">' +
+          icon('arrow', 15) + ' İşletme paneli</button><span class="count">🌐 ₺49/ay</span></div></div>' +
       '<p class="lead-p">Domain ve hosting ücreti yok: sayfan Mahallem içinde barındırılır, ' +
         'tek linkle paylaşılır. Aylık modül ücreti dışında ödeme yok.</p>' +
       '<div class="site-edit">' +
@@ -1981,7 +2001,8 @@
   }
   function rvTaken(day, staff, time) {
     return state.randevular.some(function (a) {
-      return a.day === day && a.staff === staff && a.time === time && a.durum !== 'iptal';
+      return (a.biz || 'e1') === bizId() && a.day === day && a.staff === staff &&
+        a.time === time && a.durum !== 'iptal';
     });
   }
   function rvMine() {
@@ -2086,7 +2107,7 @@
     var staff = state.rvBizStaff || 'hasan';
     var dayObj = c.days.filter(function (d) { return d.id === day; })[0] || c.days[0];
     var list = state.randevular.filter(function (a) {
-      return a.day === day && a.staff === staff && a.durum !== 'iptal';
+      return (a.biz || 'e1') === bizId() && a.day === day && a.staff === staff && a.durum !== 'iptal';
     }).slice().sort(function (a, b) { return a.time < b.time ? -1 : 1; });
     var bekleyen = list.filter(function (a) { return a.durum === 'bekliyor'; });
     return '<section class="card pad">' +
@@ -2125,7 +2146,8 @@
         '<h4 class="rv-quick-h">Hızlı ekle · boş kutuya dokun (walk-in)</h4>' +
         '<div class="qslots">' + c.hours.map(function (h) {
           var appt = state.randevular.filter(function (a) {
-            return a.day === day && a.staff === staff && a.time === h && a.durum !== 'iptal';
+            return (a.biz || 'e1') === bizId() && a.day === day && a.staff === staff &&
+              a.time === h && a.durum !== 'iptal';
           })[0];
           return '<button class="qslot' + (appt ? ' dolu' : '') + '"' +
             (appt ? ' disabled' : ' data-action="rv-quick-add" data-t="' + h + '"') + '>' +
@@ -3328,9 +3350,76 @@
       }).join('') : '<p class="muted">Henüz etkinlik yayınlanmadı. Yukarıdaki “Etkinlik” sekmesinden ekleyebilirsin.</p>') + '</div>';
   }
 
+  function modulKapali(name, modId) {
+    return '' +
+      '<div class="page-h"><div><p class="crumb">modül</p><h1>' + esc(name) + '</h1></div>' +
+        '<button class="btn btn-ghost btn-sm" data-action="goto" data-view="isletme">' +
+          icon('arrow', 15) + ' İşletme paneli</button></div>' +
+      '<section class="card pad">' +
+        '<h3>Bu modül kapalı</h3>' +
+        '<p class="lead-p">' + esc(name) + ' modülünü açmak için mağazadan satın al. ' +
+          'Modül açıldığında bu sayfa işletme panelinde görünür.</p>' +
+        '<button class="btn btn-primary btn-sm" data-action="goto" data-view="moduller">Modül mağazası</button>' +
+      '</section>';
+  }
+
+  function viewRandevular() {
+    if (!isIsletme()) return viewFeed();
+    if (!modulAktif('randevu')) return modulKapali('Randevu yönetimi', 'randevu');
+    return '' +
+      '<div class="page-h"><div><p class="crumb">' + esc(bizRow().name) + ' · modül</p>' +
+        '<h1>Randevular</h1></div>' +
+        '<button class="btn btn-ghost btn-sm" data-action="goto" data-view="isletme">' +
+          icon('arrow', 15) + ' İşletme paneli</button></div>' +
+      rvPanel(bizRow()) +
+      '<p class="scope-note">' + icon('layers', 13) +
+        ' Randevu modülü: sakin kağıt üzerinde randevu alır, sen onaylarsın. Modülü kapatırsan bu sayfa gizlenir.</p>';
+  }
+
+  function viewIsler() {
+    if (!isIsletme()) return viewFeed();
+    if (!modulAktif('durum')) return modulKapali('Durum takibi', 'durum');
+    return '' +
+      '<div class="page-h"><div><p class="crumb">' + esc(bizRow().name) + ' · modül</p>' +
+        '<h1>İş emirleri</h1></div>' +
+        '<button class="btn btn-ghost btn-sm" data-action="goto" data-view="isletme">' +
+          icon('arrow', 15) + ' İşletme paneli</button></div>' +
+      durumPanel(bizRow()) +
+      '<p class="scope-note">' + icon('layers', 13) +
+        ' Durum takibi modülü: müşteri iş emri koduyla durumu sorgular. Modülü kapatırsan bu sayfa gizlenir.</p>';
+  }
+
+  function bmCard(id, rvBugun, rvBekleyen, acikIs) {
+    var m = modulById(id);
+    if (!m) return '';
+    var stat = 'Aktif';
+    var target = 'moduller';
+    if (id === 'randevu') {
+      target = 'randevular';
+      stat = rvBugun.length + ' randevu bugün' + (rvBekleyen.length ? ' · ' + rvBekleyen.length + ' onay bekliyor' : '');
+    } else if (id === 'durum') {
+      target = 'isler';
+      stat = acikIs.length + ' açık iş emri';
+    } else if (id === 'sayfa') {
+      target = 'sayfa';
+      stat = siteOf(bizId()) ? 'Yayında · tek sayfa' : 'Taslak — henüz yayınlamadın';
+    }
+    return '<button class="card bm" data-action="goto" data-view="' + target + '">' +
+        '<div class="bm-h"><span class="bm-e">' + m.emoji + '</span>' +
+          '<div><b>' + esc(m.name) + '</b><small>₺' + m.price + '/ay</small></div></div>' +
+        '<span class="bm-stat">' + esc(stat) + '</span>' +
+        '<span class="bm-a">Modülü aç ' + icon('arrow', 15) + '</span>' +
+      '</button>';
+  }
+
   function viewIsletme() {
     var s = bizRow();
     var promo = state.promo;
+    var rvBugun = state.randevular.filter(function (a) {
+      return (a.biz || 'e1') === bizId() && a.day === 'bugun' && a.durum !== 'iptal';
+    });
+    var rvBekleyen = rvBugun.filter(function (a) { return a.durum === 'bekliyor'; });
+    var acikIs = state.isler.filter(function (x) { return x.biz === bizId() && x.durum < 3; });
     return '' +
       '<div class="page-h"><div><p class="crumb">' + esc(me().display) + ' · ücretli işletme hesabı</p>' +
         '<h1>İşletme paneli</h1></div>' +
@@ -3341,34 +3430,20 @@
         '<div class="rc-mini"><b>Modüller</b><span>' + bizMods().length + ' aktif · ₺' + bizAylik() + '/ay</span></div>' +
       '</div>' +
 
-      '<section class="card pad">' +
-        '<div class="rv-panel-h"><h3>Aktif modüller</h3>' +
-          '<button class="btn btn-primary btn-sm" data-action="goto" data-view="moduller">Modül mağazası</button></div>' +
-        '<div class="rv-chips">' + (bizMods().length ? bizMods().map(function (id) {
-          var m = modulById(id);
-          return m ? '<span class="rv-chip sm on"><b>' + m.emoji + ' ' + esc(m.name) + '</b>' +
-            '<small>₺' + m.price + '/ay</small></span>' : '';
-        }).join('') : '<span class="muted">Henüz modül açmadın — mağazadan başlayabilirsin.</span>') + '</div>' +
-        '<p class="comp-note">' + icon('layers', 13) +
-          ' Modüller aylık; kapattığında o ekran panelden kalkar. Demo: ödeme alınmaz.</p>' +
-      '</section>' +
+      '<div class="rv-panel-h" style="margin:4px 0 10px"><h3>Modüllerim</h3>' +
+        '<button class="btn btn-ghost btn-sm" data-action="goto" data-view="moduller">Modül mağazası</button></div>' +
+      '<div class="bizmods">' +
+        bizMods().map(function (id) { return bmCard(id, rvBugun, rvBekleyen, acikIs); }).join('') +
+        '<button class="card bm bm-add" data-action="goto" data-view="moduller">' +
+          '<div class="bm-h"><span class="bm-e">+</span><div><b>Modül ekle</b>' +
+            '<small>Her modül kendi sayfasında açılır</small></div></div>' +
+          '<span class="bm-a">Mağazayı aç ' + icon('arrow', 15) + '</span>' +
+        '</button>' +
+      '</div>' +
+      '<p class="scope-note">' + icon('layers', 13) +
+        ' Modüller aylık ₺' + bizAylik() + ' · kapatınca ilgili sayfa panelden kalkar. Demo: ödeme alınmaz.</p>' +
 
-      (modulAktif('sayfa')
-        ? '<section class="card pad"><div class="rv-panel-h"><h3>Web sayfası</h3>' +
-            '<span class="count">' + (siteOf(s.id) ? 'Yayında' : 'Taslak') + '</span></div>' +
-            '<p class="lead-p" style="margin:-2px 0 10px">Tek sayfalık dijital vitrin; ' +
-              'alan adı ve hosting ücreti yok. Tek linkle paylaş.</p>' +
-            '<div class="rv-chips">' +
-              '<button class="btn btn-primary btn-sm" data-action="goto" data-view="sayfa">' + icon('doc', 14) + ' Sayfayı düzenle</button>' +
-              (siteOf(s.id) ? '<button class="btn btn-ghost btn-sm" data-action="site-link">Bağlantıyı kopyala</button>' : '') +
-            '</div>' +
-            (siteOf(s.id) ? '<p class="comp-note">' + icon('msg', 13) + ' ' + esc(siteLink(siteOf(s.id))).slice(0, 96) + '…</p>' : '') +
-          '</section>'
-        : '') +
-      (modulAktif('randevu') ? rvPanel(s) : '') +
-      (modulAktif('durum') ? durumPanel(s) : '') +
-
-      '<section class="card composer">' +
+      '<section class="card composer" style="margin-top:14px">' +
         '<div class="comp-top">' + av(me().display) +
           '<div><b>Promosyon yayınla</b><small>Akışta “Reklam” etiketiyle görünür · ' +
             'bugün ' + promo.used + '/' + promo.cap + '</small></div></div>' +
@@ -3389,7 +3464,8 @@
         '<ul class="priv">' +
           '<li>' + icon('check', 13) + esc(s.name) + ' · ' + esc(s.kind) + ' · ' + esc(s.addr) + '</li>' +
           '<li>' + icon('check', 13) + 'İzinli: ' + esc((s.allowed || []).join(' · ')) + '</li>' +
-          '<li>' + icon('check', 13) + 'İletişim WhatsApp üzerinden, uygulama içi mesaj yok</li>' +
+          '<li>' + icon('check', 13) + 'İletişim WhatsApp ve uygulama içi mesajla' +
+            (isKurum() ? '' : ' (sakinler işletmeye yazabilir)') + '</li>' +
         '</ul>' +
       '</section>' +
       '<p class="scope-note">' + icon('lock', 13) +
@@ -4005,7 +4081,7 @@
       var staff = state.rvBizStaff || 'hasan';
       if (rvTaken(day, staff, tm)) { toast('Bu kutu dolu.'); render(); return; }
       state.randevular.push({
-        id: 'ap' + Date.now(), day: day, time: tm, staff: staff,
+        id: 'ap' + Date.now(), day: day, time: tm, staff: staff, biz: bizId(),
         service: 'sac', who: 'Walk-in', durum: 'onayli', walkin: true, mine: false
       });
       audit('walkin-ekle', day + ' ' + tm + ' · ' + staff);
@@ -4023,7 +4099,7 @@
       if (rvTaken(rv.day, rv.staff, rv.time)) { toast('Bu saat az önce doldu. Başka saat seç.'); render(); return; }
       state.randevular.push({
         id: 'ap' + Date.now(),
-        day: rv.day, time: rv.time, staff: rv.staff, service: rv.service,
+        day: rv.day, time: rv.time, staff: rv.staff, service: rv.service, biz: bizId(),
         who: me().display, durum: 'bekliyor', mine: true
       });
       audit('randevu-al', rv.day + ' ' + rv.time + ' · ' + rvService(rv.service).name);

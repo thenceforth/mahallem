@@ -163,6 +163,23 @@ Sakin, **İşletmeler** sayfasında bir işletme kartının üzerine gelince kü
 Dokunmatik cihazlarda balon yerine **doğrudan görünen hızlı düğmeler** vardır: hizmet işletmelerinde
 **Mesaj · Site**, dükkânlarda **Site** (Mesaj düğmesi zaten kart altında). Böylece mobilde menü aramak gerekmez.
 
+### Modül sayfaları (işletme paneli)
+
+Her modül **kendi sayfasında** açılır; işletme paneli artık bir özet ekranı:
+
+- **Panel** (`?view=isletme`): puan/adres/modül özeti + **Modüllerim** kartları
+  (Randevu → *8 randevu bugün · 1 onay bekliyor*, Durum takibi → *3 açık iş emri*,
+  Web sayfası → *Yayında / Taslak*) + "Modül ekle" + promosyon.
+- **Randevular** (`?view=randevular`): yalnızca randevu modülü açıksa; gün/personel, onay-iptal,
+  walk-in kutuları, paylaşım linki.
+- **İş emirleri** (`?view=isler`): yalnızca durum takibi açıksa; iş emri listesi, "İlerlet", yeni iş emri.
+- **Web sayfası** (`?view=sayfa`): yalnızca web sitesi modülü açıksa; editör + adresler.
+- **Modül mağazası** (`?view=moduller`): satın al / kapat / talep et.
+
+Sol menüde **İşletme paneli** altında yalnızca açık modüllerin bağlantıları görünür; kapalı modül
+adresine girilirse "Bu modül kapalı" ekranı ve mağaza bağlantısı çıkar. Sakin hesabı bu sayfalara
+girdiğinde akışa döner.
+
 ### Bildirimler ve mesajlaşma
 
 **Bildirimler** (`?view=bildirim`)

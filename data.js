@@ -321,16 +321,16 @@ window.KAPI_DATA = {
       'haber vermeden gelinmezse bir sonraki randevu için öncelik verilmez.'
   },
   randevular: [
-    { id: 'ap1', day: 'bugun', time: '10:00', staff: 'hasan', service: 'sac', who: 'Mert K.', durum: 'onayli', mine: false },
-    { id: 'ap2', day: 'bugun', time: '10:30', staff: 'hasan', service: 'sac-sakal', who: 'Selin K.', durum: 'onayli', mine: false },
-    { id: 'ap3', day: 'bugun', time: '11:00', staff: 'hasan', service: 'sakal', who: 'Ali D.', durum: 'onayli', mine: false },
-    { id: 'ap4', day: 'bugun', time: '13:00', staff: 'hasan', service: 'sac', who: 'Rezerve', durum: 'onayli', mine: false },
-    { id: 'ap5', day: 'bugun', time: '15:30', staff: 'hasan', service: 'cocuk', who: 'Derya Y.', durum: 'onayli', mine: false },
-    { id: 'ap6', day: 'bugun', time: '16:00', staff: 'hasan', service: 'sac', who: 'Zeynep A.', durum: 'bekliyor', mine: false },
-    { id: 'ap7', day: 'bugun', time: '09:30', staff: 'emre', service: 'sac', who: 'Burak T.', durum: 'onayli', mine: false },
-    { id: 'ap8', day: 'bugun', time: '10:30', staff: 'emre', service: 'sakal', who: 'Kerem S.', durum: 'onayli', mine: false },
-    { id: 'ap9', day: 'yarin', time: '11:00', staff: 'hasan', service: 'sac', who: 'Ayşe N.', durum: 'onayli', mine: false },
-    { id: 'ap10', day: 'yarin', time: '14:00', staff: 'emre', service: 'sac-sakal', who: 'Cem Y.', durum: 'bekliyor', mine: false }
+    { id: 'ap1', day: 'bugun', time: '10:00', staff: 'hasan', service: 'sac', who: 'Mert K.', durum: 'onayli', mine: false, biz: 'e1' },
+    { id: 'ap2', day: 'bugun', time: '10:30', staff: 'hasan', service: 'sac-sakal', who: 'Selin K.', durum: 'onayli', mine: false, biz: 'e1' },
+    { id: 'ap3', day: 'bugun', time: '11:00', staff: 'hasan', service: 'sakal', who: 'Ali D.', durum: 'onayli', mine: false, biz: 'e1' },
+    { id: 'ap4', day: 'bugun', time: '13:00', staff: 'hasan', service: 'sac', who: 'Rezerve', durum: 'onayli', mine: false, biz: 'e1' },
+    { id: 'ap5', day: 'bugun', time: '15:30', staff: 'hasan', service: 'cocuk', who: 'Derya Y.', durum: 'onayli', mine: false, biz: 'e1' },
+    { id: 'ap6', day: 'bugun', time: '16:00', staff: 'hasan', service: 'sac', who: 'Zeynep A.', durum: 'bekliyor', mine: false, biz: 'e1' },
+    { id: 'ap7', day: 'bugun', time: '09:30', staff: 'emre', service: 'sac', who: 'Burak T.', durum: 'onayli', mine: false, biz: 'e1' },
+    { id: 'ap8', day: 'bugun', time: '10:30', staff: 'emre', service: 'sakal', who: 'Kerem S.', durum: 'onayli', mine: false, biz: 'e1' },
+    { id: 'ap9', day: 'yarin', time: '11:00', staff: 'hasan', service: 'sac', who: 'Ayşe N.', durum: 'onayli', mine: false, biz: 'e1' },
+    { id: 'ap10', day: 'yarin', time: '14:00', staff: 'emre', service: 'sac-sakal', who: 'Cem Y.', durum: 'bekliyor', mine: false, biz: 'e1' }
   ],
 
   bildirimler: [
