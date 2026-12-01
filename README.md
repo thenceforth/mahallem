@@ -229,6 +229,28 @@ Sayılar demo verisidir; gerçek üründe sunucu tarafı olay kaydından gelir v
 - **[BACKEND.md](BACKEND.md)** — gerçek ürüne geçiş: Supabase mimarisi, tablolar, RLS politikaları,
   Edge Functions, yetki matrisi, KVKK operasyonu, geçiş fazları ve maliyet.
 
+## Özel gruplar (v60)
+
+Sakinler site/apartman yönetimi, veli grubu, mahalle girişimi gibi **özel gruplar** kurar. Gruplar
+akışta/aramada listelenmez; yalnızca **kullanıcı numarasıyla davet edilen ve kabul eden** komşular görür.
+
+| Modül | Ayrıntı |
+|---|---|
+| **Üyelik ve roller** | Kurucu · yönetici/sayman · üye. Üye numarası ile davet (`MH-####`), kabul/reddet, rol değiştirme, üye çıkarma, gruptan ayrılma. |
+| **Kasa defteri** | Gelir/gider kaydı (kategori, açıklama, tutar), toplam gelir/gider/bakiye. **Ödeme almaz**, yalnızca defter. |
+| **Aidat durumu** | Kişi bazlı ödendi/bekliyor yalnızca yöneticide; diğer üyeler yalnızca “2/3 hane ödedi” toplamını görür. |
+| **Anket** | Soru + seçenekler (virgülle), bitiş tarihi, tek oy, canlı sonuç çubukları. |
+| **Öneri/şikayet** | Üye talep açar; yönetici durumu **Açık → İşlemde → Çözüldü** ilerletir, cevap görünür. |
+| **Arıza/bakım** | Kategori, yer, sorumlu ve durum takibi. |
+| **Toplantı notu / karar defteri** | Tarih, gündem, alınan kararlar. |
+| **Ortak alan rezervasyonu** | Toplantı salonu, çamaşırhane, mutfak, bahçe; tarih+saat, çakışma kontrolü, iptal. |
+| **Fotoğraf (demo)** | Yer tutucu renkli kartlar + açıklama + süreli silme notu. Gerçek yükleme yok; backend + moderasyon gerekir. |
+
+- Rotalar: `?view=gruplar` (liste + davetler + yeni grup), `?view=grup` (seçili grup, 9 sekme).
+- Sol menüde **Gruplar**, mobil menüde de var. Seed: **Moda Sitesi Yönetimi** (3 üye, kasa/anket/şikayet/arıza/toplantı/rezervasyon/foto) ve **Caferağa Veliler Grubu** (Merve üye).
+- Demo hesap: `?role=sakin` → Merve, Moda Sitesi'nde kurucu/sayman yetkisiyle tüm modülleri dener.
+- Privacy: bina/daire bilgisi profilde tutulmaz; grup adı serbest metindir; üye listesi dışarıya kapalıdır; kasa yalnızca kayıttır.
+
 ## Komşuluk skoru (görünmez) ve kalitatif geri bildirim
 
 - Mahalle için **sayısal komşuluk skoru** yalnızca algoritmada hesaplanır (doğrulanmış oran, rozet

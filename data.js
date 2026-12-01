@@ -557,6 +557,79 @@ taksi: [
     e2: { hedef: 5, kartlar: { 'Merve K.': 1 } }
   },
 
+  gruplar: [
+    {
+      id: 'gr1', name: 'Moda Sitesi Yönetimi', type: 'Site Yönetimi',
+      desc: 'A ve B blok ortak alanları, aidat ve bakım işleri için özel grup. Yalnızca üye numaralarıyla katılım.',
+      kurucu: 'Merve K.', createdAt: '3 hafta önce',
+      members: [
+        { no: 'MH-4821', name: 'Merve K.', role: 'kurucu', joined: '3 hafta önce' },
+        { no: 'MH-7312', name: 'Elif Kaya', role: 'sayman', joined: '3 hafta önce' },
+        { no: 'MH-9034', name: 'Barış Demir', role: 'üye', joined: '2 hafta önce' }
+      ],
+      invites: [{ no: 'MH-1187', name: 'Selin Ak', at: 'Dün' }],
+      kasa: [
+        { id: 'k1', tip: 'gelir', kat: 'Aidat', baslik: 'Aralık aidatı · 3 hane', tutar: 3600, tarih: '1 Aralık', by: 'Elif Kaya' },
+        { id: 'k2', tip: 'gider', kat: 'Bakım', baslik: 'Asansör bakımı', tutar: 1400, tarih: '28 Kasım', by: 'Elif Kaya' },
+        { id: 'k3', tip: 'gider', kat: 'Temizlik', baslik: 'Merdiven temizliği', tutar: 900, tarih: '25 Kasım', by: 'Elif Kaya' }
+      ],
+      aidat: [
+        { no: 'MH-4821', name: 'Merve K.', ay: 'Aralık', durum: 'odendi' },
+        { no: 'MH-7312', name: 'Elif Kaya', ay: 'Aralık', durum: 'odendi' },
+        { no: 'MH-9034', name: 'Barış Demir', ay: 'Aralık', durum: 'bekliyor' }
+      ],
+      anketler: [
+        { id: 'an1', soru: 'Ortak alan aydınlatması LED olsun mu?', secenekler: ['Evet, hemen geçilsin', 'Önce maliyet görülsün', 'Gerek yok'],
+          oylar: [2, 1, 0], oyVeren: { 'MH-4821': 0, 'MH-7312': 1 }, bitis: '2026-12-12', adminOnly: false },
+        { id: 'an2', soru: 'Aralık toplantısı hangi gün olsun?', secenekler: ['Cumartesi 18:00', 'Pazar 15:00'],
+          oylar: [3, 1], oyVeren: { 'MH-4821': 0 }, bitis: '2026-12-08', adminOnly: false }
+      ],
+      sikayetler: [
+        { id: 'sk1', from: 'Barış Demir', whoNo: 'MH-9034', baslik: 'B blok giriş kapısı kapanmıyor',
+          aciklama: 'Kilit yayı gevşemiş, gece açık kalıyor.', durum: 'islemde', when: 'Dün', cevap: 'Usta çağrıldı, perşembe bakılacak.' },
+        { id: 'sk2', from: 'Merve K.', whoNo: 'MH-4821', baslik: 'Otoparkta yabancı araçlar',
+          aciklama: 'Hafta sonu 2 araç sürekli park ediyor.', durum: 'acik', when: '2 gün önce', cevap: '' }
+      ],
+      arizalar: [
+        { id: 'ar1', baslik: 'A blok asansörü 3. katta duruyor', kategori: 'Asansör', yer: 'A blok',
+          durum: 'islemde', sorumlu: 'Elif Kaya', when: 'Dün' },
+        { id: 'ar2', baslik: 'Bahçe sulama musluğu akıyor', kategori: 'Tesisat', yer: 'Ortak bahçe',
+          durum: 'acik', sorumlu: 'Merve K.', when: '3 gün önce' }
+      ],
+      toplantilar: [
+        { id: 'tp1', tarih: '5 Aralık Cuma 19:00', gundem: 'Aralık aidatı, asansör bakımı, otopark kuralları',
+          kararlar: 'Asansör bakımı için 1.400 ₺ onaylandı. Otopark için sakin listesi yerine kart uygulamasına geçilecek.',
+          by: 'Elif Kaya', when: 'Dün' }
+      ],
+      rezervasyonlar: [
+        { id: 'rz1', alan: 'Toplantı salonu', tarih: '2026-12-06', saat: '18:00', by: 'Merve K.', when: 'Dün' },
+        { id: 'rz2', alan: 'Çamaşırhane', tarih: '2026-12-03', saat: '10:00', by: 'Elif Kaya', when: '2 saat önce' }
+      ],
+      fotos: [
+        { id: 'f1', from: 'Merve K.', caption: 'Asansör bakım etiketi', renk: 'yesil', when: 'Dün', expires: '4 gün sonra silinir' },
+        { id: 'f2', from: 'Elif Kaya', caption: 'Bahçe sulama noktası', renk: 'mavi', when: '2 gün önce', expires: '3 gün sonra silinir' }
+      ]
+    },
+    {
+      id: 'gr2', name: 'Caferağa Veliler Grubu', type: 'Veli grubu',
+      desc: 'Okul servisi, çocuk etkinlikleri ve veli buluşmaları için mahalle içi özel grup.',
+      kurucu: 'Derya Y.', createdAt: '1 hafta önce',
+      members: [
+        { no: 'MH-4821', name: 'Merve K.', role: 'üye', joined: '5 gün önce' },
+        { no: 'MH-6620', name: 'Kerem Yıldız', role: 'kurucu', joined: '1 hafta önce' },
+        { no: 'MH-3345', name: 'Zeynep Arslan', role: 'üye', joined: '4 gün önce' }
+      ],
+      invites: [],
+      kasa: [{ id: 'k4', tip: 'gelir', kat: 'Bağış', baslik: 'Etkinlik malzemesi', tutar: 600, tarih: 'Dün', by: 'Kerem Yıldız' }],
+      aidat: [], anketler: [
+        { id: 'an3', soru: 'Hafta sonu çocuk buluşması nerede olsun?', secenekler: ['Moda Parkı', 'Kütüphane bahçesi'],
+          oylar: [2, 1], oyVeren: {}, bitis: '2026-12-06', adminOnly: false }
+      ],
+      sikayetler: [], arizalar: [], toplantilar: [], rezervasyonlar: [],
+      fotos: [{ id: 'f3', from: 'Kerem Yıldız', caption: 'Etkinlik afişi', renk: 'kiremit', when: 'Dün', expires: '5 gün sonra silinir' }]
+    }
+  ],
+
   isIlanlari: [
     { id: 'j1', bizId: 'e1', bizName: 'Hasan Usta Berber', kind: 'Berber', emoji: '💈',
       title: 'Çırak / yarı zamanlı berber yardımcısı', type: 'Çırak',
