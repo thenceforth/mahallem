@@ -162,6 +162,25 @@ düğmesi de o işletmenin panelini açar.
 **Randevu alınabilir** filtreleri. Sonuç sayacı ve “Filtreleri temizle”. Dükkânlar ve hizmet işletmeleri
 birlikte filtrelenir; 20 dükkân + 12 hizmet işletmesi arasında çalışır.
 
+## Doğrulanmamış hesaplar
+
+Doğrulanmamış sakinler **okuyabilir** ama **akışa mesaj gönderemez**:
+
+| İşlem | Doğrulanmamış sakin |
+|---|---|
+| Akışı, etkinlikleri, resmî kanalı okuma | ✅ |
+| Gönderi paylaşma / etkinlik açma | ❌ (“Doğrulanmamış hesap” kartı gösterilir) |
+| Yorum yazma | ❌ |
+| Rozet verme | ❌ |
+| İşletme modülleri (randevu, durum), mesajlaşma (kurum/işletme) | ✅ |
+| Doğrulamayı tamamlama | ✅ (profil veya akış kartındaki “Doğrulamayı tamamla”) |
+
+- Akışta besteci yerine **uyarı kartı** çıkar: “Akışa gönderi yazmak ve yorum yapmak için mahalle
+  doğrulaması gerekir. Doğrulama e-posta + mahalle ile yapılır; telefon, adres veya kimlik istenmez.”
+- Doğrulama tamamlanınca kart kalkar, gönderi/yorum/rozet açılır (demo tek adım).
+- Profilde **“Doğrulanmamış”** rozeti ve kilit kartı görünür; doğrulanınca “Onaylı” olur.
+- Demo hesap: `?role=sakin2` — “Yeni Üye” (doğrulanmamış sakin).
+
 ## Güvenilirlik rozetleri ve puanlama
 
 - **Doğrulama rozeti değil**: “İyi komşu”, “Yardımsever”, “Güvenilir”, “Esnaf dostu” rozetleri komşuluk

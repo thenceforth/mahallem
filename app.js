@@ -16,7 +16,7 @@
   };
   function bizModsDefault() { return JSON.parse(JSON.stringify(BIZ_MODS_DEFAULT)); }
   var PILOT = 'Caferağa';
-  window.MAHALLEM_VERSION = 51;
+  window.MAHALLEM_VERSION = 52;
   var SITE = 'https://thenceforth.github.io/mahallem/';
   var DAVET_CODES = ['CAFERAGA-7X2', 'DAVET-2026'];
 
@@ -650,6 +650,7 @@
               '<button data-action="demo-role" data-r="isletme2">işletme (terzi)</button> · ' +
               '<button data-action="demo-role" data-r="isletme:e8">kuaför</button> · ' +
               '<button data-action="demo-role" data-r="isletme:e14">veteriner</button> · ' +
+              '<button data-action="demo-role" data-r="sakin2">doğrulanmamış sakin</button> · ' +
               '<button data-action="tour-start" data-r="sakin">rehberli tur</button></p>' +
             '<ul class="hero-stats">' +
               '<li><b>' + num(D.hood.verified) + '</b><span>doğrulanmış komşu</span></li>' +
@@ -1631,7 +1632,7 @@
             return '<button class="chip ' + (state.filter === f ? 'on' : '') + '" data-action="filter" data-f="' + f + '">' +
               (f === 'hepsi' ? 'Hepsi' : CATS[f].label) + '</button>';
           }).join('') + '</div>' +
-          (state.composer.open ? composer() : '') +
+          (!canWrite() ? verifyBlock() : (state.composer.open ? composer() : '')) +
       (state.report.open ? reportSheet() : '') +
           (arsivCount
             ? '<button class="off-arch-toggle" data-action="feed-arsiv">' + icon('clock', 14) +
@@ -1699,6 +1700,22 @@
           return '<button class="chip sm ' + (f.who === w ? 'on' : '') +
             '" data-action="ev-who" data-f="' + (p === 'oev-' ? 'oev' : 'ev') + '" data-w="' + w + '">' + w + '</button>';
         }).join('') + '</div></div>';
+  }
+
+  function canWrite() {
+    var u = me();
+    if (!u) return false;
+    if (u.account !== 'sakin') return true;
+    return u.verified !== false;
+  }
+  function verifyBlock() {
+    return '<section class="card verifylock">' +
+        '<span class="vl-ic">' + icon('lock', 19) + '</span>' +
+        '<div><b>Doğrulanmamış hesap</b>' +
+          '<p>Akışa gönderi yazmak ve yorum yapmak için mahalle doğrulaması gerekir. Doğrulama ' +
+            'e-posta + mahalle ile yapılır; telefon, adres veya kimlik istenmez.</p></div>' +
+        '<button class="btn btn-primary btn-sm" data-action="verify-complete">Doğrulamayı tamamla (demo)</button>' +
+      '</section>';
   }
 
   function composer() {
@@ -3571,6 +3588,7 @@
       return '<span class="trustgiven">' + icon('check', 11) + 'Rozet verdin</span>';
     }
     if (me().account !== 'sakin' && me().account !== 'İşletme' && !isKurum()) return '';
+    if (me().account === 'sakin' && !canWrite()) return '';
     return '<button class="trustbtn" data-action="trust-open" data-k="' + esc(key) + '" data-n="' + esc(name || '') + '">' +
       icon('shield', 11) + 'Rozet ver</button>';
   }
@@ -4302,7 +4320,8 @@
   /* kurum / işletme demo görünümü                                       */
   /* ------------------------------------------------------------------ */
   var DEMO_ACCOUNTS = {
-    sakin: { email: 'merve.kaya@ornek.com', display: 'Merve K.', account: 'sakin', since: '2024', userNo: 'MH-4821' },
+    sakin: { email: 'merve.kaya@ornek.com', display: 'Merve K.', account: 'sakin', since: '2024', userNo: 'MH-4821', verified: true },
+    sakin2: { email: 'yeni.uye@ornek.com', display: 'Yeni Üye', account: 'sakin', since: '2026', userNo: 'MH-9901', verified: false },
     kurum: { email: 'basin@kadikoy.bel.tr', display: 'Kadıköy Belediyesi', account: 'Belediye', since: '2023' },
     muhtar: { email: 'muhtar@caferaga.example', display: 'Caferağa Muhtarlığı', account: 'Muhtar', since: '2019' },
     isletme: { email: 'info@hasanustaberber.example', display: 'Hasan Usta Berber', account: 'İşletme', since: '1994', bizId: 'e1' },
@@ -4725,8 +4744,20 @@
         '<div class="me-l">' + av(u.display, 'lg') +
           '<div><h2>' + esc(u.display) + ' ' + vbadge('sakin') + '</h2>' +
           '<p>' + esc(maskEmail(u.email)) + ' · ' + esc(state.hood.name) + ', ' + esc(state.hood.ilce) + ' · sakin hesabı</p></div></div>' +
-        '<span class="pill ok">' + icon('shield', 13) + 'Onaylı</span>' +
+        (u.account !== 'sakin'
+          ? '<span class="pill ok">' + icon('shield', 13) + 'Onaylı</span>'
+          : u.verified === false
+            ? '<span class="pill warn">' + icon('ban', 13) + 'Doğrulanmamış</span>'
+            : '<span class="pill ok">' + icon('shield', 13) + 'Onaylı</span>') +
       '</section>' +
+      (u.account === 'sakin' && u.verified === false
+        ? '<section class="card verifylock">' +
+            '<span class="vl-ic">' + icon('lock', 19) + '</span>' +
+            '<div><b>Hesabın henüz doğrulanmadı</b><p>Doğrulanmamış hesaplar akışa gönderi gönderemez, ' +
+              'yorum yazamaz. Okuma ve işletme modülleri açık kalır.</p></div>' +
+            '<button class="btn btn-primary btn-sm" data-action="verify-complete">Doğrula (demo)</button>' +
+          '</section>'
+        : '') +
 
       '<section class="card pad">' +
         '<h3>Toplanan veriler</h3>' +
@@ -4977,6 +5008,10 @@
     'trust-give': function () {
       var t = state.trustOpen;
       if (!t) return;
+      if (me().account === 'sakin' && !canWrite()) {
+        toast('Rozet vermek için önce hesabını doğrula.');
+        state.trustOpen = null; render(); return;
+      }
       if ((state.trustVerdik || []).indexOf(t.key) > -1) {
         state.trustOpen = null; render(); toast('Bu kişiye zaten rozet verdin.'); return;
       }
@@ -5821,7 +5856,17 @@
     'wide-tab': function (el) { state.wideTab = el.dataset.t; render(); },
     'filter': function (el) { state.filter = el.dataset.f; save(); render(); },
 
-    'post-open': function () { state.composer.open = true; render(); },
+    'post-open': function () {
+      if (!canWrite()) { toast('Doğrulanmamış hesaplar paylaşım yapamaz. Önce doğrulamayı tamamla.'); render(); return; }
+      state.composer.open = true; render();
+    },
+    'verify-complete': function () {
+      if (!state.user) return;
+      state.user.verified = true;
+      audit('dogrulama-tamam', state.user.email || '');
+      save(); render();
+      toast('Doğrulama tamamlandı · artık gönderi ve yorum yazabilirsin.');
+    },
     'ev-open': function () {
       state.evForm.open = true;
       evDefaults(state.evForm);
@@ -5870,6 +5915,11 @@
     'post-cancel': function () { state.composer.open = false; state.composer.text = ''; render(); },
     'comp-cat': function (el) { state.composer.cat = el.dataset.c; render(); },
     'post-send': function () {
+      if (!canWrite()) {
+        toast('Doğrulanmamış hesaplar akışa gönderi gönderemez. Önce doğrulamayı tamamla.');
+        render();
+        return;
+      }
       if ((state.composer.mode || 'gonderi') === 'etkinlik') {
         var f = state.evForm;
         if (!f.title.trim()) { toast('Etkinliğe başlık yaz.'); return; }
@@ -5957,6 +6007,11 @@
       if (inp) inp.focus();
     },
     'comment-send': function (el) {
+      if (!canWrite()) {
+        toast('Yorum yazmak için mahalle doğrulaması gerekir. Önce doğrulamayı tamamla.');
+        render();
+        return;
+      }
       var id = el.dataset.id;
       var t = (state.drafts[id] || '').trim();
       if (!t) { toast('Yorum boş.'); return; }
