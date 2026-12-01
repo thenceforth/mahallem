@@ -117,7 +117,7 @@ düğmesi de o işletmenin panelini açar.
 
 ### İşletmeler ve modül dağıtımı
 
-**28 işletme hesabı:** 13 dükkân + 12 hizmet işletmesi + 3 taksi durağı.
+**35 işletme hesabı:** 20 dükkân + 12 hizmet işletmesi + 3 taksi durağı.
 
 | İşletme | Tür | Modüller |
 |---|---|---|
@@ -160,7 +160,8 @@ düğmesi de o işletmenin panelini açar.
 Modül artık buton değil, **gömülü widget**: randevu modülü hizmet/personel/gün/saat seçimiyle,
 durum takibi iş emri kodu sorgusu ve aşama çizelgesiyle sayfanın içinde çalışır.
 
-- **Modüllerim** (`?view=modullerim`): eklenen modüller **gömülü widget** olarak kartlarda durur;
+- **Modüllerim** (`?view=modullerim`): başlangıçta **2 modül ekli** gelir (Hasan Usta Berber randevu,
+  Terzi Ayşe durum takibi); eklenen modüller **gömülü widget** olarak kartlarda durur;
   sakin uygulamadan çıkmadan hizmet/gün/saat seçip **Randevu al** der, iş emri durumunu görür.
   "+ Ekle" ile yeni işletme modülü (randevu / durum takibi) eklenir, "Kaldır" ile silinir.
 - Widget'lar **yalnızca Modüllerim sayfasında** görünür; akış sade tutulur.
@@ -314,7 +315,7 @@ Mahalle sakinleri için dizin, arama veya toplu görünüm yok.
 `index.html` doğrudan tanıtım sayfasını açar; üye olmadan da tüm özellikler anlatılır:
 
 - **Hero**: “Mahalle, doğrulanmış.” + kısa açıklama + CTA (Mahallene katıl / Demo hesap) +
-  canlı önizleme kartı + istatistikler (doğrulanmış komşu, 28 kayıtlı işletme, 2 toplanan bilgi).
+  canlı önizleme kartı + istatistikler (doğrulanmış komşu, 35 kayıtlı işletme, 2 toplanan bilgi).
 - **Neler var?** 7 özellik kartı: mahalle akışı, etkinlikler, resmî kanal,
   işletmeler + modüller, mesajlaşma, bildirimler, gizlilik.
 - **Canlı mahalle panosu**: kurum duyuruları, yaklaşan etkinlikler, nöbetçi eczane, taksi durağı,

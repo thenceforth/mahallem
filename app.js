@@ -9,11 +9,14 @@
     e1: ['randevu', 'sayfa'], e2: ['sayfa'], e3: ['sayfa'], e4: ['sayfa'],
     e5: ['durum', 'sayfa'], e6: ['durum', 'sayfa'], e7: ['durum', 'sayfa'],
     e8: ['randevu', 'sayfa'], e9: ['sayfa'], e10: ['sayfa'], e11: ['sayfa'],
-    e12: ['sayfa'], e13: ['durum', 'sayfa']
+    e12: ['sayfa'], e13: ['durum', 'sayfa'],
+    e14: ['randevu', 'sayfa'], e15: ['randevu', 'sayfa'], e16: ['durum', 'sayfa'],
+    e17: ['durum', 'sayfa'], e18: ['durum', 'sayfa'], e19: ['durum', 'sayfa'],
+    e20: ['randevu', 'sayfa']
   };
   function bizModsDefault() { return JSON.parse(JSON.stringify(BIZ_MODS_DEFAULT)); }
   var PILOT = 'Caferağa';
-  window.MAHALLEM_VERSION = 41;
+  window.MAHALLEM_VERSION = 42;
   var SITE = 'https://thenceforth.github.io/mahallem/';
   var DAVET_CODES = ['CAFERAGA-7X2', 'DAVET-2026'];
 
@@ -320,7 +323,7 @@
       randevular: clone(D.randevular),
       rv: { day: 'bugun', service: 'sac', staff: 'hasan', time: null },
       rvBiz: 'e1',
-      sakinModuller: [{ bizId: 'e1', modId: 'randevu' }],
+      sakinModuller: [{ bizId: 'e1', modId: 'randevu' }, { bizId: 'e5', modId: 'durum' }],
       rvByBiz: {},
       bildirimler: clone(D.bildirimler),
       threadler: clone(D.threadler),
@@ -413,7 +416,7 @@
       s.modulTalep = d.modulTalep || {};
       s.isler = d.isler || clone(D.isler);
       s.sites = d.sites || {};
-      s.sakinModuller = d.sakinModuller || [{ bizId: 'e1', modId: 'randevu' }];
+      s.sakinModuller = d.sakinModuller || [{ bizId: 'e1', modId: 'randevu' }, { bizId: 'e5', modId: 'durum' }];
       if (d.admin) {
         s.admin = {
           authed: !!d.admin.authed, tab: d.admin.tab || 'ozet',
