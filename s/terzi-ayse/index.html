@@ -105,6 +105,7 @@ footer{border-top:1px solid var(--line);margin-top:44px;padding:26px 0 34px}
   .card{padding:19px}
   .hero-cta .btn{flex:1}
 }
+
 </style>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "LocalBusiness", "name": "Terzi Ayşe", "description": "Elbise boyu, pantolon paça, astar, fermuar ve tadilat işleri. Eşyanı bırakırken iş emri kodu veriyoruz; kodu Mahallem’de sorgulayarak işinin hangi aşamada olduğunu görebilirsin. Teslim tarihini birlikte belirleriz, söz verdiğimiz günde hazır olur.", "address": {"@type": "PostalAddress", "streetAddress": "Şair Nefi Sk. No:7", "addressLocality": "Caferağa", "addressRegion": "İstanbul", "addressCountry": "TR"}, "url": "", "image": "", "telephone": "+905320000105", "aggregateRating": {"@type": "AggregateRating", "ratingValue": "4.8", "reviewCount": "104", "bestRating": "5"}}</script>
 </head>
@@ -150,6 +151,25 @@ footer{border-top:1px solid var(--line);margin-top:44px;padding:26px 0 34px}
       </aside>
     </div>
   </section>
+
+
+  <section class="sec" id="durum">
+    <div class="wrap">
+      <div class="sec-h"><h2>İş durumu</h2><small>İş emri kodunla takip et</small></div>
+      <div class="card">
+        <p class="bk-lbl">İş emri kodu</p>
+        <form class="bk-row" action="../../" method="get" style="align-items:center">
+          <input type="hidden" name="view" value="durum">
+          <input type="hidden" name="biz" value="e5">
+          <input class="bk-input" name="kod" placeholder="Örn. TF-1042" style="flex:1;min-width:180px;
+            padding:10px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;font-size:14px">
+          <button class="btn btn-primary" type="submit">Durumu sorgula</button>
+        </form>
+        <p class="bk-note">Kodu Mahallem uygulamasında da görebilirsin; durum değişince bildirim gelir.</p>
+      </div>
+    </div>
+  </section>
+
 
   <section class="sec" id="hakkinda">
     <div class="wrap">

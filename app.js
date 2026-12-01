@@ -13,7 +13,7 @@
   };
   function bizModsDefault() { return JSON.parse(JSON.stringify(BIZ_MODS_DEFAULT)); }
   var PILOT = 'Caferağa';
-  window.MAHALLEM_VERSION = 37;
+  window.MAHALLEM_VERSION = 38;
   var SITE = 'https://thenceforth.github.io/mahallem/';
   var DAVET_CODES = ['CAFERAGA-7X2', 'DAVET-2026'];
 
@@ -323,6 +323,7 @@
       rv: { day: 'bugun', service: 'sac', staff: 'hasan', time: null },
       rvBiz: 'e1',
       sakinModuller: [{ bizId: 'e1', modId: 'randevu' }],
+      rvByBiz: {},
       bildirimler: clone(D.bildirimler),
       threadler: clone(D.threadler),
       msgOpen: null,
@@ -1060,23 +1061,22 @@
           icon('arrow', 16) + '</button>' +
       '</div>' +
       (smItems().length
-        ? '<section class="smstrip"><div class="smstrip-h"><b>Modüllerim</b>' +
-            '<button class="linkbtn" data-action="goto" data-view="modullerim">Tümü →</button></div>' +
-            '<div class="smstrip-g">' + smItems().slice(0, 3).map(function (it) {
+        ? '<section class="smwidgets">' +
+            '<div class="smw-h"><b>Widget’larım</b>' +
+              '<button class="linkbtn" data-action="goto" data-view="modullerim">Tümü →</button></div>' +
+            smItems().slice(0, 2).map(function (it) {
               var isRv = it.mod.id === 'randevu';
-              var ap = isRv ? smRandevu(it.biz.id) : null;
-              var isl = !isRv ? smIsler(it.biz.id) : [];
-              return '<button class="smchip" data-action="' + (isRv ? 'biz-randevu' : 'goto') + '"' +
-                (isRv ? ' data-id="' + it.biz.id + '"' : ' data-view="durum"') + '>' +
-                '<span class="smchip-e">' + it.biz.emoji + '</span>' +
-                '<span class="smchip-b"><b>' + esc(it.biz.name) + '</b>' +
-                  '<small>' + (isRv
-                    ? (ap ? ap.time + ' · ' + (ap.durum === 'onayli' ? 'onaylı' : 'onay bekliyor') : 'Randevu al')
-                    : (isl.length ? isl[0].kod + ' · ' + DURUM_ADIM[isl[0].durum] : 'Durum sorgula')) +
-                  '</small></span>' +
-              '</button>';
-            }).join('') + '</div>' +
-            '<p class="scope-note">' + icon('layers', 13) + ' Kendi sayfana eklediğin işletme modülleri</p>' +
+              return '<article class="card smwidget">' +
+                  '<div class="smw-top"><span class="rv-emoji sm">' + it.biz.emoji + '</span>' +
+                    '<div><b>' + esc(it.biz.name) + '</b><small>' + it.mod.emoji + ' ' + esc(it.mod.name) +
+                      ' · ' + esc(it.biz.kind) + '</small></div>' +
+                    '<button class="smw-x" data-action="sm-remove" data-b="' + it.biz.id +
+                      '" data-m="' + it.mod.id + '" title="Widget’ı kaldır">' + icon('x', 14) + '</button></div>' +
+                  (isRv ? smRandevuInline(it.biz) : smDurumInline(it.biz)) +
+                '</article>';
+            }).join('') +
+            '<p class="scope-note">' + icon('layers', 13) +
+              ' Ana sayfana eklediğin işletme widget’ları · Modüllerim’den yönet</p>' +
           '</section>'
         : '') +
       '<div class="scope">' +
@@ -1670,9 +1670,9 @@
     var siteMods = site.modules || [];
     var siteBizId = site.bizId || 'e1';
     var modBtn = siteMods.indexOf('randevu') > -1
-      ? '<button class="sp-btn sp-btn-primary" data-action="biz-randevu" data-id="' + esc(siteBizId) + '">Randevu al</button>'
+      ? '<a class="sp-btn sp-btn-primary" href="#sp-randevu">Randevu al</a>'
       : siteMods.indexOf('durum') > -1
-        ? '<button class="sp-btn sp-btn-primary" data-action="biz-durum">İş durumunu sorgula</button>'
+        ? '<a class="sp-btn sp-btn-primary" href="#sp-durum">İş durumunu sorgula</a>'
         : '';
     var ekleMod = siteMods.indexOf('randevu') > -1 ? 'randevu' : siteMods.indexOf('durum') > -1 ? 'durum' : '';
     var ekleBtn = ekleMod && me().account === 'sakin'
@@ -1684,7 +1684,10 @@
 
       '<header class="sp-top"><div class="sp-wrap sp-top-in">' +
         '<span class="sp-logo"><span class="sp-mono">' + esc(ini) + '</span><span>' + esc(site.name) + '</span></span>' +
-        '<nav class="sp-nav"><a href="#sp-hakkinda">Hakkında</a><a href="#sp-hizmetler">Hizmetler</a><a href="#sp-bilgiler">İletişim</a></nav>' +
+        '<nav class="sp-nav">' +
+          ((site.modules || []).indexOf('randevu') > -1 ? '<a href="#sp-randevu">Randevu</a>' : '') +
+          ((site.modules || []).indexOf('durum') > -1 ? '<a href="#sp-durum">İş durumu</a>' : '') +
+          '<a href="#sp-hakkinda">Hakkında</a><a href="#sp-hizmetler">Hizmetler</a><a href="#sp-bilgiler">İletişim</a></nav>' +
         (wa ? '<a class="sp-top-wa" href="https://wa.me/' + wa + '" target="_blank" rel="noopener noreferrer">WhatsApp</a>' : '') +
       '</div></header>' +
 
@@ -1715,6 +1718,20 @@
         '</aside>' +
       '</div></section>' +
 
+      ((site.modules || []).indexOf('randevu') > -1
+        ? '<section class="sp-sec" id="sp-randevu"><div class="sp-wrap">' +
+            '<div class="sp-sec-h"><h2>Randevu al</h2><small>Hizmeti ve saati seç, onaya gönder</small></div>' +
+            '<div class="sp-card sp-mod">' +
+              smRandevuInline(find(D.esnaf, site.bizId) || find(D.esnaf, 'e1') || bizRow()) +
+            '</div></div></section>'
+        : '') +
+      ((site.modules || []).indexOf('durum') > -1
+        ? '<section class="sp-sec" id="sp-durum"><div class="sp-wrap">' +
+            '<div class="sp-sec-h"><h2>İş durumu</h2><small>İş emri kodunla takip et</small></div>' +
+            '<div class="sp-card sp-mod">' +
+              smDurumInline(find(D.esnaf, site.bizId) || find(D.esnaf, 'e5') || bizRow()) +
+            '</div></div></section>'
+        : '') +
       '<section class="sp-sec" id="sp-hakkinda"><div class="sp-wrap">' +
         '<div class="sp-sec-h"><h2>Hakkında</h2><small>' + esc(site.kind || '') + ' · ' + esc(site.district || '') + '</small></div>' +
         '<div class="sp-two">' +
@@ -1747,7 +1764,7 @@
           '<article class="sp-card"><h3>İletişim</h3>' +
             '<p>Randevu, fiyat ve müsaitlik için WhatsApp’tan yazabilirsin. Mahallem üzerinden de mesaj gönderebilirsin.</p>' +
             '<div class="sp-cta-row">' + waBtn + '</div>' +
-            (modBtn ? '<div class="sp-cta-row" style="margin-top:10px">' + modBtn + '</div>' : '') +
+            (siteMods.indexOf('randevu') > -1 ? '<div class="sp-cta-row" style="margin-top:10px"><a class="sp-btn sp-btn-primary" href="#sp-randevu">Randevu al</a></div>' : '') +
             (ekleBtn ? '<div class="sp-cta-row" style="margin-top:8px">' + ekleBtn + '</div>' : '') +
             '<p class="sp-note">Bu sayfa Mahallem üzerinde barındırılır; işletme aylık küçük bir modül ücreti öder, ' +
             'yıllık domain/hosting maliyeti yoktur.</p></article>' +
@@ -2021,6 +2038,81 @@
     });
   }
 
+  function rvFor(bizId2) {
+    if (!state.rvByBiz) state.rvByBiz = {};
+    if (!state.rvByBiz[bizId2]) state.rvByBiz[bizId2] = { day: 'bugun', service: 'sac', staff: 'hasan', time: null };
+    return state.rvByBiz[bizId2];
+  }
+
+  function smRandevuInline(biz) {
+    var c = rvCfg();
+    var st = rvFor(biz.id);
+    var svc = rvService(st.service), staff = rvStaff(st.staff);
+    var day = c.days.filter(function (x) { return x.id === st.day; })[0] || c.days[0];
+    var mine = state.randevular.filter(function (a) {
+      return a.mine && (a.biz || 'e1') === biz.id && a.durum !== 'iptal';
+    });
+    return '<div class="rv-inline">' +
+        (mine.length
+          ? '<p class="rv-now">' + icon('calendar', 13) + ' Randevun: <b>' +
+              esc(mine[0].day === 'bugun' ? 'Bugün' : mine[0].day === 'yarin' ? 'Yarın' : 'Cumartesi') + ' ' +
+              mine[0].time + '</b> · ' +
+              (mine[0].durum === 'onayli' ? 'onaylandı' : 'onay bekliyor') + '</p>'
+          : '') +
+        '<div class="rv-lbl">Hizmet</div>' +
+        '<div class="rv-chips">' + c.services.map(function (x) {
+          return '<button class="rv-chip' + (st.service === x.id ? ' on' : '') + '" data-action="rv-i-service" data-b="' + biz.id +
+            '" data-s="' + x.id + '"><b>' + esc(x.name) + '</b><small>' + x.min + ' dk · ' + esc(x.price) + '</small></button>';
+        }).join('') + '</div>' +
+        '<div class="rv-lbl">Kim kesiyor</div>' +
+        '<div class="rv-chips">' + c.staff.map(function (x) {
+          return '<button class="rv-chip sm' + (st.staff === x.id ? ' on' : '') + '" data-action="rv-i-staff" data-b="' + biz.id +
+            '" data-s="' + x.id + '"><b>' + esc(x.name) + '</b></button>';
+        }).join('') + '</div>' +
+        '<div class="rv-lbl">Gün</div>' +
+        '<div class="rv-days">' + c.days.map(function (x) {
+          return '<button class="rv-day' + (st.day === x.id ? ' on' : '') + '" data-action="rv-i-day" data-b="' + biz.id +
+            '" data-d="' + x.id + '"><b>' + esc(x.name) + '</b><small>' + esc(x.sub) + '</small></button>';
+        }).join('') + '</div>' +
+        '<div class="rv-lbl">Saat · ' + esc(day.name) + ' · ' + esc(staff.name) + '</div>' +
+        '<div class="slots inline">' + c.hours.map(function (h) {
+          var taken = rvTakenFor(biz.id, st.day, st.staff, h);
+          return '<button class="slot' + (taken ? ' dolu' : (st.time === h ? ' on' : '')) + '"' +
+            (taken ? ' disabled' : ' data-action="rv-i-slot" data-b="' + biz.id + '" data-t="' + h + '"') + '>' +
+            h + (taken ? '<small>dolu</small>' : '') + '</button>';
+        }).join('') + '</div>' +
+        '<div class="rv-sum"><div><b>' + (st.time ? esc(day.name) + ' ' + st.time : 'Saat seç') + '</b>' +
+          '<small>' + esc(svc.name) + ' · ' + svc.min + ' dk · ' + esc(svc.price) + ' · ' + esc(staff.name) + '</small></div>' +
+          '<button class="btn btn-primary btn-sm" data-action="rv-i-send" data-b="' + biz.id + '"' +
+            (st.time ? '' : ' disabled') + '>Randevu al</button></div>' +
+      '</div>';
+  }
+
+  function smDurumInline(biz) {
+    var mine = smIsler(biz.id);
+    return '<div class="rv-inline">' +
+        '<div class="rv-lbl">İş emri kodu ile sorgula</div>' +
+        '<div class="kod-row"><input class="inp" data-bind="durum-kod" maxlength="12" placeholder="Örn. TF-1042" value="' +
+          esc(state.durumKod) + '"><button class="btn btn-primary btn-sm" data-action="durum-sorgu">Sorgula</button></div>' +
+        (state.durumSonuc
+          ? (function () {
+              var f = state.isler.filter(function (x) { return x.kod === state.durumSonuc; })[0];
+              if (!f) return '<p class="muted">Bu kodla iş emri bulunamadı.</p>';
+              return '<div class="kod-sonuc"><div class="rv-panel-h"><b>' + esc(f.kod) + ' · ' + esc(f.is_) + '</b>' +
+                '<span class="badge-st' + (f.durum >= 3 ? ' ok' : '') + '">' + DURUM_ADIM[f.durum] + '</span></div>' +
+                durumTimeline(f.durum) + '</div>';
+            })()
+          : '') +
+        (mine.length
+          ? mine.map(function (x) {
+              return '<div class="sm-order"><div class="rv-panel-h"><b>' + esc(x.kod) + ' · ' + esc(x.is_) + '</b>' +
+                '<span class="badge-st' + (x.durum >= 3 ? ' ok' : '') + '">' + DURUM_ADIM[x.durum] + '</span></div>' +
+                durumTimeline(x.durum) + '</div>';
+            }).join('')
+          : '<p class="comp-note">' + icon('store', 13) + ' Bu işletmede kayıtlı iş emrin yok.</p>') +
+      '</div>';
+  }
+
   /* bildirimler & mesajlar                                              */
   /* ------------------------------------------------------------------ */
   function audOf(u) {
@@ -2086,32 +2178,13 @@
       (items.length
         ? '<div class="mymods">' + items.map(function (it) {
             var isRv = it.mod.id === 'randevu';
-            var detay = '';
-            if (isRv) {
-              var ap = smRandevu(it.biz.id);
-              detay = ap
-                ? 'Sıradaki randevun: <b>' + esc(ap.day === 'bugun' ? 'Bugün' : ap.day === 'yarin' ? 'Yarın' : 'Cumartesi') +
-                  ' ' + ap.time + '</b> · ' + (ap.durum === 'onayli' ? 'onaylandı' : ap.durum === 'iptal' ? 'iptal' : 'onay bekliyor')
-                : 'Henüz randevun yok.';
-            } else {
-              var isl = smIsler(it.biz.id);
-              detay = isl.length
-                ? isl.map(function (x) {
-                    return esc(x.kod) + ' · ' + esc(x.is_) + ' → <b>' + DURUM_ADIM[x.durum] + '</b>';
-                  }).join('<br>')
-                : 'Bu işletmede kayıtlı iş emrin yok.';
-            }
             return '<article class="card bm mymod">' +
                 '<div class="bm-h"><span class="bm-e">' + it.biz.emoji + '</span>' +
-                  '<div><b>' + esc(it.biz.name) + '</b><small>' + it.mod.emoji + ' ' + esc(it.mod.name) + '</small></div></div>' +
-                '<p class="mymod-d">' + detay + '</p>' +
-                '<div class="mymod-a">' +
-                  (isRv
-                    ? '<button class="btn btn-primary btn-sm" data-action="biz-randevu" data-id="' + it.biz.id + '">Randevu al</button>'
-                    : '<button class="btn btn-primary btn-sm" data-action="goto" data-view="durum">İş durumum</button>') +
-                  '<button class="btn btn-ghost btn-sm" data-action="sm-remove" data-b="' + it.biz.id +
-                    '" data-m="' + it.mod.id + '">Kaldır</button>' +
-                '</div>' +
+                  '<div><b>' + esc(it.biz.name) + '</b><small>' + it.mod.emoji + ' ' + esc(it.mod.name) +
+                  ' · ' + esc(it.biz.kind) + '</small></div>' +
+                  '<button class="btn btn-ghost btn-xs mymod-x" data-action="sm-remove" data-b="' + it.biz.id +
+                    '" data-m="' + it.mod.id + '">Kaldır</button></div>' +
+                (isRv ? smRandevuInline(it.biz) : smDurumInline(it.biz)) +
               '</article>';
           }).join('') + '</div>'
         : '<section class="card pad"><h3>Henüz modül eklemedin</h3>' +
@@ -4190,6 +4263,25 @@
         toast('Alt alan adı kopyalandı — domain + wildcard hosting bağlanınca çalışır.');
       } catch (e) { toast('Adres: ' + url); }
     },
+    'rv-i-day': function (el) { var x = rvFor(el.dataset.b); x.day = el.dataset.d; x.time = null; render(); },
+    'rv-i-service': function (el) { rvFor(el.dataset.b).service = el.dataset.s; render(); },
+    'rv-i-staff': function (el) { var x = rvFor(el.dataset.b); x.staff = el.dataset.s; x.time = null; render(); },
+    'rv-i-slot': function (el) { rvFor(el.dataset.b).time = el.dataset.t; render(); },
+    'rv-i-send': function (el) {
+      var bId = el.dataset.b || 'e1';
+      var st = rvFor(bId);
+      if (!st.time) { toast('Önce bir saat seç.'); return; }
+      if (rvTakenFor(bId, st.day, st.staff, st.time)) { toast('Bu saat doldu, başka saat seç.'); render(); return; }
+      state.randevular.push({
+        id: 'ap' + Date.now(), day: st.day, time: st.time, staff: st.staff,
+        service: st.service, biz: bId, who: me().display, durum: 'bekliyor', mine: true
+      });
+      audit('randevu-al', bId + ' ' + st.day + ' ' + st.time);
+      notifAdd('isletme', 'randevu', me().display + ' · ' + st.time + ' için randevu istedi', 'isletme');
+      st.time = null;
+      save(); render();
+      toast('Randevu alındı · onay bekliyor.');
+    },
     'sm-add': function (el) {
       if (smAdd(el.dataset.b, el.dataset.m)) render();
       else toast('Bu modül zaten ekli.');
@@ -4197,20 +4289,6 @@
     'sm-remove': function (el) {
       smRemove(el.dataset.b, el.dataset.m);
       render();
-    },
-    'biz-randevu': function (el) {
-      var id = el.dataset.id || (state.sitePage && state.sitePage.bizId) || 'e1';
-      state.rvBiz = id;
-      state.sitePage = null;
-      state.view = 'randevu';
-      render();
-      window.scrollTo(0, 0);
-    },
-    'biz-durum': function () {
-      state.sitePage = null;
-      state.view = 'durum';
-      render();
-      window.scrollTo(0, 0);
     },
     'biz-site': function (el) {
       var id = el.dataset.id;
@@ -4861,6 +4939,10 @@
     if (q.get('view') && state.user) state.view = q.get('view');
     if (q.get('scope')) state.scope = q.get('scope');
     if (q.get('biz')) state.rvBiz = q.get('biz');
+    if (q.get('service')) rvFor(q.get('biz') || 'e1').service = q.get('service');
+    if (q.get('day')) rvFor(q.get('biz') || 'e1').day = q.get('day');
+    if (q.get('time')) rvFor(q.get('biz') || 'e1').time = q.get('time');
+    if (q.get('kod')) { state.durumKod = q.get('kod'); state.durumSonuc = q.get('kod'); }
     if (q.get('wtab')) state.wideTab = q.get('wtab');
     if (q.get('menu')) state.sheet = 'menu';
     if (q.get('sheet')) state.sheet = q.get('sheet');

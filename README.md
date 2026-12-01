@@ -155,7 +155,21 @@ düğmesi de o işletmenin panelini açar.
     GitHub Pages bunu desteklemez; Cloudflare Pages / Vercel / Netlify veya kendi sunucu gerekir.
     DNS'te `*.mahallemiz.com` ve wildcard sertifika ile aynı statik içerik sunulur.
 
-### Sakin modülleri: işletme modülünü kendi sayfana ekle
+### Sakin modülleri: işletme modülünü kendi sayfana **widget** olarak ekle
+
+Modül artık buton değil, **gömülü widget**: randevu modülü hizmet/personel/gün/saat seçimiyle,
+durum takibi iş emri kodu sorgusu ve aşama çizelgesiyle sayfanın içinde çalışır.
+
+- **Akış (ana sayfa)**: eklenen modüller **"Widget'larım"** alanında tam widget olarak görünür;
+  sakin uygulamadan çıkmadan hizmet/gün/saat seçip **Randevu al** der, iş emri durumunu görür.
+- **Modüllerim** (`?view=modullerim`): aynı widget'lar geniş kartlarda; "+ Ekle" ile yeni işletme modülü
+  (randevu / durum takibi) eklenir, "Kaldır" ile silinir.
+- **İşletme web sitesi**: randevu modülü olan işletmenin sayfasında **"Randevu al"** bölümü gömülüdür
+  (hizmet, personel, gün, saat; dolu saatler kapalı). Sakin, seçimini yapıp **Mahallem'de devam et** ile
+  uygulamaya döner; durum takibi olan işletmede iş emri kodu sorgu formu gömülüdür.
+- Statik işletme sayfalarında widget kendi kendine yeten küçük JS ile çalışır; dolu saatler `taken`
+  listesinden işaretlenir, seçim URL parametreleriyle uygulamaya aktarılır (`?view=randevu&biz=…&service=…&day=…&time=…`).
+
 
 Sakin, mahalle işletmesinin modülünü **kendi sayfasına** ekleyebilir; her seferinde işletmenin sitesine
 girmek zorunda kalmaz.

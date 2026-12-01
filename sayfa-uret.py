@@ -54,6 +54,154 @@ def stars(rating):
     return '★' * full + '☆' * (5 - full)
 
 
+
+BOOK_CSS = """
+.book .bk-row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.bk-chip{display:inline-flex;flex-direction:column;gap:2px;padding:9px 13px;border:1px solid var(--line);
+  border-radius:11px;background:#fff;cursor:pointer;font-family:inherit;font-size:13px;text-align:left;color:var(--ink)}
+.bk-chip small{font-size:11px;color:var(--ink2)}
+.bk-chip.on{border-color:var(--acc);background:var(--soft)}
+.bk-lbl{font-size:11.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--ink2);margin:0 0 7px}
+.bk-days{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px}
+.bk-day{display:flex;flex-direction:column;gap:2px;padding:10px;border:1px solid var(--line);border-radius:11px;
+  background:#fff;cursor:pointer;font-family:inherit;font-size:13px;color:var(--ink);text-align:center}
+.bk-day small{font-size:11px;color:var(--ink2)}
+.bk-day.on{border-color:var(--acc);background:var(--soft)}
+.bk-slots{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-bottom:16px}
+.bk-slot{padding:9px 3px;border:1px solid var(--line);border-radius:9px;background:#fff;font-family:inherit;
+  font-size:12.4px;font-weight:650;color:var(--ink);cursor:pointer}
+.bk-slot.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.bk-slot[disabled]{color:var(--ink2);background:#F2F0EA;text-decoration:line-through;cursor:not-allowed;opacity:.7}
+.bk-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  border-top:1px solid var(--line);padding-top:14px}
+.bk-foot small{font-size:12.6px;color:var(--ink2)}
+.bk-note{font-size:12px;color:var(--ink2);margin-top:10px}
+@media(max-width:640px){.bk-slots{grid-template-columns:repeat(4,1fr)}.bk-days{grid-template-columns:1fr}}
+"""
+
+
+def randevu_html(site):
+    rv = site.get('randevu') or {}
+    if not rv:
+        return '', ''
+    cfg = {
+        'root': '../../',
+        'biz': site.get('bizId') or 'e1',
+        'services': rv.get('services') or [],
+        'staff': rv.get('staff') or [],
+        'days': rv.get('days') or [],
+        'hours': rv.get('hours') or [],
+        'taken': set(rv.get('taken') or []),
+    }
+    import json as _json
+    html = """
+  <section class="sec" id="randevu">
+    <div class="wrap">
+      <div class="sec-h"><h2>Randevu al</h2><small>Hizmeti, günü ve saati seç</small></div>
+      <div class="card book" id="book">
+        <p class="bk-lbl">Hizmet</p><div class="bk-row" id="bk-svc"></div>
+        <p class="bk-lbl">Kim</p><div class="bk-row" id="bk-stf"></div>
+        <p class="bk-lbl">Gün</p><div class="bk-days" id="bk-day"></div>
+        <p class="bk-lbl">Saat</p><div class="bk-slots" id="bk-slot"></div>
+        <div class="bk-foot"><small id="bk-sum">Saat seç</small>
+          <a class="btn btn-primary" id="bk-go" href="#">Mahallem'de devam et</a></div>
+        <p class="bk-note">Seçimini Mahallem uygulamasında tamamlarsın; telefon numarası istenmez.</p>
+      </div>
+    </div>
+  </section>
+  <script>
+  (function () {
+    var CFG = %s;
+    var st = { service: %s, staff: %s, day: %s, time: null };
+    var root = CFG.root, biz = CFG.biz;
+    function el(id) { return document.getElementById(id); }
+    function taken(day, staff, time) { return CFG.taken.indexOf(day + '|' + staff + '|' + time) > -1; }
+    function nextFree() {
+      for (var i = 0; i < CFG.hours.length; i++) {
+        if (!taken(st.day, st.staff, CFG.hours[i])) return CFG.hours[i];
+      }
+      return null;
+    }
+    function sync() {
+      var url = root + '?view=randevu&biz=' + encodeURIComponent(biz) +
+        '&service=' + encodeURIComponent(st.service) + '&day=' + encodeURIComponent(st.day) +
+        '&time=' + encodeURIComponent(st.time || '');
+      el('bk-go').href = url;
+      el('bk-sum').textContent = st.time
+        ? (CFG.services.filter(function (x) { return x.id === st.service; })[0] || {}).name + ' · ' + st.time
+        : 'Saat seç';
+    }
+    function draw() {
+      el('bk-svc').innerHTML = CFG.services.map(function (x, i) {
+        return '<button type="button" class="bk-chip' + (x.id === st.service ? ' on' : '') + '" data-i="' + i + '">' +
+          '<b>' + x.name + '</b><small>' + x.min + ' dk · ' + x.price + '</small></button>';
+      }).join('');
+      Array.prototype.forEach.call(el('bk-svc').children, function (b) {
+        b.onclick = function () { st.service = CFG.services[+b.dataset.i].id; draw(); };
+      });
+      el('bk-stf').innerHTML = CFG.staff.map(function (x, i) {
+        return '<button type="button" class="bk-chip' + (x.id === st.staff ? ' on' : '') + '" data-i="' + i + '"><b>' + x.name + '</b></button>';
+      }).join('');
+      Array.prototype.forEach.call(el('bk-stf').children, function (b) {
+        b.onclick = function () { st.staff = CFG.staff[+b.dataset.i].id; st.time = null; draw(); };
+      });
+      el('bk-day').innerHTML = CFG.days.map(function (x, i) {
+        return '<button type="button" class="bk-day' + (x.id === st.day ? ' on' : '') + '" data-i="' + i + '">' +
+          '<b>' + x.name + '</b><small>' + x.sub + '</small></button>';
+      }).join('');
+      Array.prototype.forEach.call(el('bk-day').children, function (b) {
+        b.onclick = function () { st.day = CFG.days[+b.dataset.i].id; st.time = null; draw(); };
+      });
+      el('bk-slot').innerHTML = CFG.hours.map(function (h) {
+        var d = taken(st.day, st.staff, h);
+        return '<button type="button" class="bk-slot' + (st.time === h ? ' on' : '') + '"' +
+          (d ? ' disabled' : '') + ' data-t="' + h + '">' + h + '</button>';
+      }).join('');
+      Array.prototype.forEach.call(el('bk-slot').children, function (b) {
+        b.onclick = function () { st.time = b.dataset.t; draw(); };
+      });
+      sync();
+    }
+    if (!st.time) st.time = nextFree();
+    draw();
+  })();
+  </script>
+""" % (_json.dumps({'root': cfg['root'], 'biz': cfg['biz'],
+                     'services': cfg['services'], 'staff': cfg['staff'],
+                     'days': cfg['days'], 'hours': cfg['hours'],
+                     'taken': sorted(cfg['taken'])}, ensure_ascii=False),
+       _json.dumps(cfg['services'][0]['id'] if cfg['services'] else ''),
+       _json.dumps(cfg['staff'][0]['id'] if cfg['staff'] else ''),
+       _json.dumps(cfg['days'][0]['id'] if cfg['days'] else ''))
+    return html, BOOK_CSS
+
+
+def durum_html(site):
+    d = site.get('durum') or {}
+    if not d:
+        return '', ''
+    foto = d.get('ornek') or 'TF-1042'
+    html = """
+  <section class="sec" id="durum">
+    <div class="wrap">
+      <div class="sec-h"><h2>İş durumu</h2><small>İş emri kodunla takip et</small></div>
+      <div class="card">
+        <p class="bk-lbl">İş emri kodu</p>
+        <form class="bk-row" action="../../" method="get" style="align-items:center">
+          <input type="hidden" name="view" value="durum">
+          <input type="hidden" name="biz" value="%(biz)s">
+          <input class="bk-input" name="kod" placeholder="Örn. %(ornek)s" style="flex:1;min-width:180px;
+            padding:10px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;font-size:14px">
+          <button class="btn btn-primary" type="submit">Durumu sorgula</button>
+        </form>
+        <p class="bk-note">Kodu Mahallem uygulamasında da görebilirsin; durum değişince bildirim gelir.</p>
+      </div>
+    </div>
+  </section>
+""" % {'biz': esc(site.get('bizId') or 'e5'), 'ornek': esc(foto)}
+    return html, ''
+
+
 def page(site):
     t = THEME.get(site.get('theme'), THEME['yesil'])
     svc = services(site.get('services'))
@@ -66,6 +214,10 @@ def page(site):
     recs = site.get('recs') or ''
     since = site.get('since') or ''
     tags = site.get('tags') or []
+    rv_html, rv_css = randevu_html(site)
+    dur_html, _dcss = durum_html(site)
+    module_html = rv_html + dur_html
+    module_css = rv_css
     mods = site.get('modules') or []
     biz_id = site.get('bizId') or ''
     book_url = '../../?view=randevu&biz=' + biz_id
@@ -224,6 +376,7 @@ footer{border-top:1px solid var(--line);margin-top:44px;padding:26px 0 34px}
   .card{padding:19px}
   .hero-cta .btn{flex:1}
 }
+%(module_css)s
 </style>
 <script type="application/ld+json">%(ld)s</script>
 </head>
@@ -269,6 +422,8 @@ footer{border-top:1px solid var(--line);margin-top:44px;padding:26px 0 34px}
       </aside>
     </div>
   </section>
+
+%(module_html)s
 
   <section class="sec" id="hakkinda">
     <div class="wrap">
@@ -357,6 +512,8 @@ footer{border-top:1px solid var(--line);margin-top:44px;padding:26px 0 34px}
         'module_btn': ('<div style="margin-top:10px">%s</div>' % module_btn) if module_btn else '',
         'module_row': ('<div class="hc-row"><span>Modül</span><b>%s</b></div>' % esc(module_line)) if module_line else '',
         'ld': json.dumps(ld, ensure_ascii=False),
+        'module_css': module_css,
+        'module_html': module_html,
     }
 
 
