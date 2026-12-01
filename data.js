@@ -627,6 +627,36 @@ taksi: [
       ],
       sikayetler: [], arizalar: [], toplantilar: [], rezervasyonlar: [],
       fotos: [{ id: 'f3', from: 'Kerem Yıldız', caption: 'Etkinlik afişi', renk: 'kiremit', when: 'Dün', expires: '5 gün sonra silinir' }]
+    },
+    {
+      id: 'gr3', name: '3-A Sınıf Velileri', type: 'Sınıf / veli grubu',
+      desc: 'Öğretmen ve veliler için özel grup: duyuru, veli toplantısı ve bireysel görüşme randevuları. WhatsApp yerine mahalle içinde kalır.',
+      kurucu: 'Elif Öğretmen', createdAt: '2 hafta önce',
+      members: [
+        { no: 'MH-7711', name: 'Elif Öğretmen', role: 'kurucu', joined: '2 hafta önce' },
+        { no: 'MH-4821', name: 'Merve K.', role: 'üye', ogrenci: 2, joined: '1 hafta önce' },
+        { no: 'MH-6620', name: 'Kerem Yıldız', role: 'üye', ogrenci: 1, joined: '1 hafta önce' },
+        { no: 'MH-3345', name: 'Zeynep Arslan', role: 'üye', ogrenci: 1, joined: '6 gün önce' }
+      ],
+      invites: [{ no: 'MH-1187', name: 'Selin Ak', at: 'Dün' }],
+      kasa: [], aidat: [], anketler: [], sikayetler: [], arizalar: [],
+      toplantilar: [],
+      rezervasyonlar: [], fotos: [],
+      duyurular: [
+        { id: 'vd1', baslik: 'Veli toplantısı · 12 Aralık Cuma', tarih: '2026-12-12', saat: '15:00',
+          yer: 'Okul konferans salonu', by: 'Elif Öğretmen', when: '2 gün önce',
+          not: 'Dönem değerlendirmesi ve kitap listesi. Çocuk getirmek zorunlu değil; katılamayan veliler notu buradan okuyabilir.',
+          rsvp: { 'MH-6620': 'evet', 'MH-3345': 'hayir' } }
+      ],
+      gorusmeSaatleri: [
+        { id: 'gs1', tarih: '2026-12-10', saat: '14:00' },
+        { id: 'gs2', tarih: '2026-12-10', saat: '14:20' },
+        { id: 'gs3', tarih: '2026-12-11', saat: '16:00' }
+      ],
+      randevular: [
+        { id: 'gv1', from: 'Zeynep Arslan', no: 'MH-3345', slotId: 'gs1',
+          konu: 'Okuma gelişimi hakkında görüşmek istiyorum.', durum: 'bekliyor', when: 'Dün' }
+      ]
     }
   ],
 

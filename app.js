@@ -16,7 +16,7 @@
   };
   function bizModsDefault() { return JSON.parse(JSON.stringify(BIZ_MODS_DEFAULT)); }
   var PILOT = 'Caferağa';
-  window.MAHALLEM_VERSION = 60;
+  window.MAHALLEM_VERSION = 61;
   var SITE = 'https://thenceforth.github.io/mahallem/';
   var DAVET_CODES = ['CAFERAGA-7X2', 'DAVET-2026'];
 
@@ -420,7 +420,9 @@
       grupF: { invite: '', kasaTip: 'gider', kasaKat: 'Bakım', kasaBaslik: '', kasaTutar: '',
         anketSoru: '', anketSec: '', anketBitis: '', sikayetBaslik: '', sikayetText: '',
         arizaBaslik: '', arizaYer: '', arizaKat: 'Asansör', toplantiGundem: '', toplantiKarar: '',
-        rezAlan: 'Toplantı salonu', rezTarih: '', rezSaat: '', fotoCaption: '', fotoRenk: 'yesil', adayNo: '' },
+        rezAlan: 'Toplantı salonu', rezTarih: '', rezSaat: '', fotoCaption: '', fotoRenk: 'yesil', adayNo: '',
+        duyuruBaslik: '', duyuruTarih: '', duyuruSaat: '', duyuruYer: '', duyuruNot: '',
+        slotTarih: '', slotSaat: '', rvSlot: '', rvKonu: '' },
       trustVerdik: [], trustOpen: null,
       offEv: evDefaults({ title: '', date: '', time: '', place: '', note: '', who: 'Herkes', cap: '' }),
       hoodOff: {},
@@ -688,6 +690,7 @@
               '<button data-action="demo-role" data-r="isletme">işletme (berber)</button> · ' +
               '<button data-action="demo-role" data-r="isletme2">terzi</button> · ' +
               '<button data-action="demo-role" data-r="isletme:e14">veteriner</button> · ' +
+              '<button data-action="demo-role" data-r="ogretmen">öğretmen</button> · ' +
               '<button data-action="demo-role" data-r="sakin2">doğrulanmamış sakin</button> · ' +
               '<button data-action="tour-start" data-r="sakin">rehberli tur</button></p>' +
             '<ul class="hero-stats">' +
@@ -834,7 +837,8 @@
             '<h2>Site yönetimi, veli grubu, mahalle girişimi</h2>' +
             '<p>Gruplar herkese açık değil: yalnızca <b>üye numarasıyla</b> eklenen komşular görür. ' +
               'Kurucu/yönetici; kasa defteri, aidat, anket, öneri/şikayet, arıza, toplantı notu, ortak alan ' +
-              'rezervasyonu ve yer tutucu fotoğrafları tek sayfada yönetir.</p></div>' +
+              'rezervasyonu ve yer tutucu fotoğrafları tek sayfada yönetir. Öğretmen–veli grubunda ' +
+              'veli toplantısı duyurusu (katılım bildirimi) ve öğretmenden randevu takibi de var.</p></div>' +
           '<div class="modcards3">' +
             '<article class="card mc3"><span class="feat-ic" style="color:#16694C;background:#E7F1EA">' + icon('users', 19) + '</span>' +
               '<b>Üyelik yalnızca numarayla</b><small>davet + kabul</small>' +
@@ -4686,6 +4690,7 @@
   var DEMO_ACCOUNTS = {
     sakin: { email: 'merve.kaya@ornek.com', display: 'Merve K.', account: 'sakin', since: '2024', userNo: 'MH-4821', verified: true },
     sakin2: { email: 'yeni.uye@ornek.com', display: 'Yeni Üye', account: 'sakin', since: '2026', userNo: 'MH-9901', verified: false },
+    ogretmen: { email: 'elif.ogretmen@ornek.com', display: 'Elif Öğretmen', account: 'sakin', since: '2023', userNo: 'MH-7711', verified: true },
     kurum: { email: 'basin@kadikoy.bel.tr', display: 'Kadıköy Belediyesi', account: 'Belediye', since: '2023' },
     muhtar: { email: 'muhtar@caferaga.example', display: 'Caferağa Muhtarlığı', account: 'Muhtar', since: '2019' },
     isletme: { email: 'info@hasanustaberber.example', display: 'Hasan Usta Berber', account: 'İşletme', since: '1994', bizId: 'e1' },
@@ -5093,7 +5098,7 @@
     var gruplar = myGroups();
     var invites = grupInvitesForMe();
     var f = state.grupForm;
-    var types = ['Site Yönetimi', 'Apartman Yönetimi', 'Veli grubu', 'Spor / mahalle', 'Gönüllü', 'Diğer'];
+    var types = ['Site Yönetimi', 'Apartman Yönetimi', 'Sınıf / veli grubu', 'Spor / mahalle', 'Gönüllü', 'Diğer'];
     return '' +
       '<div class="page-h"><div><p class="crumb">' + esc(state.hood.name) + ' · özel gruplar</p>' +
         '<h1>Gruplar</h1></div><span class="count">' + gruplar.length + ' grup</span></div>' +
@@ -5154,7 +5159,7 @@
     var kt = kasaTotals(g);
     var admin = isGrupAdmin(g);
     var tab = state.grupTab || 'ozet';
-    var tabs = [['ozet', 'Özet'], ['kasa', 'Kasa'], ['anket', 'Anket'], ['sikayet', 'Öneri / şikayet'],
+    var tabs = [['ozet', 'Özet'], ['duyuru', 'Duyurular'], ['randevu', 'Randevu'], ['kasa', 'Kasa'], ['anket', 'Anket'], ['sikayet', 'Öneri / şikayet'],
       ['ariza', 'Arıza'], ['toplanti', 'Toplantı'], ['rezervasyon', 'Rezervasyon'], ['foto', 'Fotoğraf'], ['uyeler', 'Üyeler']];
     var f = state.grupF;
     var body = '';
@@ -5182,6 +5187,93 @@
             '<div><b>' + esc((g.toplantilar || [])[0] ? g.toplantilar[0].tarih : 'Toplantı yok') + '</b>' +
             '<small>' + esc((g.toplantilar || [])[0] ? g.toplantilar[0].gundem : '') + '</small></div></div>' +
         '</div>';
+    } else if (tab === 'duyuru') {
+      body = '<p class="comp-note">' + icon('bell', 13) + ' Veli toplantıları ve sınıf duyuruları burada. ' +
+          'Katılım bildirimi ver, takvime ekle.</p>' +
+        (g.duyurular || []).map(function (d) {
+          var rs = d.rsvp || {};
+          var ben = rs[me().userNo];
+          var evet = Object.keys(rs).filter(function (k) { return rs[k] === 'evet'; }).length;
+          var hayir = Object.keys(rs).filter(function (k) { return rs[k] === 'hayir'; }).length;
+          return '<div class="card pad tick"><div class="tick-h"><b>' + esc(d.baslik) + '</b>' +
+              tag('Duyuru', '#3F6BA8', '#E9EFF9') + '</div>' +
+            '<p>' + esc(d.not) + '</p>' +
+            '<div class="job-meta">' +
+              '<span>' + icon('calendar', 13) + esc(d.tarih) + ' · ' + esc(d.saat) + '</span>' +
+              '<span>' + icon('pin', 13) + esc(d.yer) + '</span>' +
+              '<span>' + icon('users', 13) + evet + ' katılıyor · ' + hayir + ' katılamıyor</span>' +
+            '</div>' +
+            '<div class="job-a">' +
+              '<button class="btn btn-ghost btn-sm' + (ben === 'evet' ? ' on' : '') + '" data-action="duyuru-rsvp" data-id="' + d.id + '" data-v="evet">' +
+                (ben === 'evet' ? '✓ ' : '') + 'Katılıyorum</button>' +
+              '<button class="btn btn-ghost btn-sm' + (ben === 'hayir' ? ' on' : '') + '" data-action="duyuru-rsvp" data-id="' + d.id + '" data-v="hayir">' +
+                (ben === 'hayir' ? '✓ ' : '') + 'Katılamıyorum</button>' +
+              '<button class="btn btn-ghost btn-sm" data-action="duyuru-ics" data-id="' + d.id + '">' +
+                icon('calendar', 14) + 'Takvime ekle</button>' +
+            '</div>' +
+            '<small class="muted">' + esc(d.by) + ' · ' + esc(d.when) + '</small></div>';
+        }).join('') +
+        (admin
+          ? '<div class="jobform"><input class="inp" data-bind="g-duyuruBaslik" maxlength="70" placeholder="Duyuru başlığı (ör. Veli toplantısı)" value="' + esc(f.duyuruBaslik) + '">' +
+              '<div class="hourrow"><input class="inp" type="date" data-bind="g-duyuruTarih" value="' + esc(f.duyuruTarih) + '">' +
+                '<input class="inp" type="time" data-bind="g-duyuruSaat" value="' + esc(f.duyuruSaat) + '"></div>' +
+              '<input class="inp" data-bind="g-duyuruYer" maxlength="50" placeholder="Yer" value="' + esc(f.duyuruYer) + '">' +
+              '<textarea data-bind="g-duyuruNot" rows="2" maxlength="240" placeholder="Kısa açıklama">' + esc(f.duyuruNot) + '</textarea>' +
+              '<div class="jobform-a"><button class="btn btn-primary btn-sm" data-action="duyuru-add">Duyuruyu yayınla</button></div></div>'
+          : '<p class="muted">Duyuruyu yalnızca öğretmen/yönetici yayınlar; veliler katılım bildirir.</p>');
+    } else if (tab === 'randevu') {
+      var slots = g.gorusmeSaatleri || [];
+      var reqs = g.randevular || [];
+      var dolu = {};
+      reqs.forEach(function (r) {
+        if (r.durum === 'onaylandi' || r.durum === 'bekliyor') dolu[r.slotId] = true;
+      });
+      var benimReq = reqs.filter(function (r) { return r.no === me().userNo; })[0];
+      var slotAd = function (id) {
+        var sl = slots.filter(function (x) { return x.id === id; })[0];
+        return sl ? sl.tarih + ' ' + sl.saat : '—';
+      };
+      body = '<p class="comp-note">' + icon('calendar', 13) + ' Öğretmen görüşme saatleri açar; veliler bu saatlerden ' +
+          'randevu ister. Onaylanınca veliye bildirim gider ve takvime eklenebilir.</p>' +
+        (benimReq
+          ? '<div class="rsvpstat"><b>Randevu talebin:</b> ' + esc(slotAd(benimReq.slotId)) +
+              ' · <span class="task-st' + (benimReq.durum === 'onaylandi' ? '2' : benimReq.durum === 'reddedildi' ? 'red' : '0') + '">' +
+              (benimReq.durum === 'onaylandi' ? 'Onaylandı' : benimReq.durum === 'reddedildi' ? 'Reddedildi' : 'Onay bekliyor') + '</span>' +
+              (benimReq.durum === 'onaylandi'
+                ? ' <button class="btn btn-ghost btn-xs" data-action="grv-ics" data-id="' + benimReq.id + '">Takvime ekle</button>' : '') +
+            '</div>'
+          : '') +
+        (admin
+          ? '<div class="jobform"><div class="hourrow"><label class="flabel">Görüşme saati</label>' +
+              '<input class="inp" type="date" data-bind="g-slotTarih" value="' + esc(f.slotTarih) + '">' +
+              '<input class="inp" type="time" data-bind="g-slotSaat" value="' + esc(f.slotSaat) + '"></div>' +
+              '<div class="jobform-a"><button class="btn btn-primary btn-sm" data-action="slot-add">Saat aç</button></div></div>' +
+            '<h3 class="sec-h">Görüşme saatleri</h3>' +
+            '<div class="aidat">' + slots.map(function (sl) {
+              return '<div class="sadrow"><b>' + esc(sl.tarih) + ' · ' + esc(sl.saat) + '</b>' +
+                '<small>' + (dolu[sl.id] ? 'dolu / talep var' : 'müsait') + '</small>' +
+                '<button class="btn btn-ghost btn-xs" data-action="slot-del" data-id="' + sl.id + '">Kaldır</button></div>';
+            }).join('') + '</div>' +
+            '<h3 class="sec-h">Gelen talepler</h3>' +
+            (reqs.length ? reqs.map(function (r) {
+              return '<div class="sadrow"><b>' + esc(r.from) + '</b><small>' + esc(slotAd(r.slotId)) + ' · ' + esc(r.konu) + '</small>' +
+                '<span class="task-st' + (r.durum === 'onaylandi' ? '2' : r.durum === 'reddedildi' ? 'red' : '0') + '">' +
+                (r.durum === 'onaylandi' ? 'Onaylandı' : r.durum === 'reddedildi' ? 'Reddedildi' : 'Bekliyor') + '</span>' +
+                (r.durum === 'bekliyor'
+                  ? '<button class="btn btn-primary btn-xs" data-action="grv-onay" data-id="' + r.id + '">Onayla</button>' +
+                    '<button class="btn btn-ghost btn-xs" data-action="grv-red" data-id="' + r.id + '">Reddet</button>'
+                  : '') + '</div>';
+            }).join('') : '<p class="muted">Henüz talep yok.</p>')
+          : '<h3 class="sec-h">Görüşme saatleri</h3>' +
+            '<div class="followchips">' + slots.map(function (sl) {
+              var secili = f.rvSlot === sl.id;
+              return '<button class="followbtn' + (secili ? ' on' : '') + '" data-action="grv-slot" data-id="' + sl.id + '"' +
+                (dolu[sl.id] ? ' disabled' : '') + '>' + esc(sl.tarih) + ' ' + esc(sl.saat) +
+                (dolu[sl.id] ? ' · dolu' : '') + '</button>';
+            }).join('') + '</div>' +
+            '<div class="jobform"><textarea data-bind="g-rvKonu" rows="2" maxlength="200" ' +
+              'placeholder="Görüşmek istediğin konu (ör. okuma gelişimi)">' + esc(f.rvKonu) + '</textarea>' +
+              '<div class="jobform-a"><button class="btn btn-primary btn-sm" data-action="grv-iste">Randevu iste</button></div></div>');
     } else if (tab === 'kasa') {
       body = '<div class="gsum">' +
           '<div class="gsum-c"><b>₺' + kt.gelir + '</b><span>toplam gelir</span></div>' +
@@ -5296,7 +5388,8 @@
           '<div class="jobform-a"><button class="btn btn-primary btn-sm" data-action="foto-add">Yer tutucu fotoğraf ekle</button></div></div>';
     } else if (tab === 'uyeler') {
       body = '<div class="aidat">' + (g.members || []).map(function (m) {
-        return '<div class="sadrow"><b>' + esc(m.name) + '</b><small>' + esc(m.no) + ' · ' + esc(m.joined) + '</small>' +
+        return '<div class="sadrow"><b>' + esc(m.name) + '</b><small>' + esc(m.no) + ' · ' + esc(m.joined) +
+            (m.ogrenci ? ' · ' + m.ogrenci + ' öğrenci velisi' : '') + '</small>' +
           '<span class="task-st' + (m.role === 'kurucu' ? '2' : m.role === 'sayman' || m.role === 'yönetici' ? '1' : '0') + '">' + esc(m.role) + '</span>' +
           (admin && m.role !== 'kurucu'
             ? '<button class="btn btn-ghost btn-xs" data-action="grup-uye-rol" data-no="' + m.no + '">' +
@@ -6364,7 +6457,7 @@
     'kasa-add': function () {
       var g = grupById(state.grupId); var f = state.grupF;
       if (!g || !isGrupAdmin(g)) return;
-      if (!f.kasaBaslik.trim() || !(Number(f.kasaTutar) > 0)) { toast('Açıklama ve tutar gerekli.'); return; }
+      if (!(f.kasaBaslik || '').trim() || !(Number(f.kasaTutar) > 0)) { toast('Açıklama ve tutar gerekli.'); return; }
       g.kasa = g.kasa || [];
       g.kasa.push({ id: 'k' + Date.now(), tip: f.kasaTip, kat: f.kasaKat || 'Diğer',
         baslik: f.kasaBaslik.trim().slice(0, 60), tutar: Number(f.kasaTutar), tarih: 'bugün', by: me().display });
@@ -6382,8 +6475,8 @@
     'anket-add': function () {
       var g = grupById(state.grupId); var f = state.grupF;
       if (!g || !isGrupAdmin(g)) return;
-      if (!f.anketSoru.trim()) { toast('Anket sorusu yaz.'); return; }
-      var sec = f.anketSec.split(',').map(function (x) { return x.trim(); }).filter(Boolean);
+      if (!(f.anketSoru || '').trim()) { toast('Anket sorusu yaz.'); return; }
+      var sec = (f.anketSec || '').split(',').map(function (x) { return x.trim(); }).filter(Boolean);
       if (sec.length < 2) { toast('En az 2 seçenek gerekli (virgülle ayır).'); return; }
       g.anketler = g.anketler || [];
       g.anketler.unshift({ id: 'an' + Date.now(), soru: f.anketSoru.trim().slice(0, 90), secenekler: sec.slice(0, 6),
@@ -6405,10 +6498,10 @@
     'sikayet-add': function () {
       var g = grupById(state.grupId); var f = state.grupF;
       if (!g) return;
-      if (!f.sikayetBaslik.trim()) { toast('Başlık yaz.'); return; }
+      if (!(f.sikayetBaslik || '').trim()) { toast('Başlık yaz.'); return; }
       g.sikayetler = g.sikayetler || [];
       g.sikayetler.unshift({ id: 'sk' + Date.now(), from: me().display, whoNo: me().userNo,
-        baslik: f.sikayetBaslik.trim().slice(0, 70), aciklama: f.sikayetText.trim().slice(0, 240),
+        baslik: f.sikayetBaslik.trim().slice(0, 70), aciklama: (f.sikayetText || '').trim().slice(0, 240),
         durum: 'acik', when: 'şimdi', cevap: '' });
       state.grupF.sikayetBaslik = ''; state.grupF.sikayetText = '';
       save(); render(); toast('Öneri/şikayet gruba iletildi.');
@@ -6424,7 +6517,7 @@
     'ariza-add': function () {
       var g = grupById(state.grupId); var f = state.grupF;
       if (!g) return;
-      if (!f.arizaBaslik.trim()) { toast('Arıza başlığı yaz.'); return; }
+      if (!(f.arizaBaslik || '').trim()) { toast('Arıza başlığı yaz.'); return; }
       g.arizalar = g.arizalar || [];
       g.arizalar.unshift({ id: 'ar' + Date.now(), baslik: f.arizaBaslik.trim().slice(0, 70),
         kategori: f.arizaKat || 'Diğer', yer: f.arizaYer || 'Ortak alan', durum: 'acik',
@@ -6443,10 +6536,10 @@
     'toplanti-add': function () {
       var g = grupById(state.grupId); var f = state.grupF;
       if (!g || !isGrupAdmin(g)) return;
-      if (!f.toplantiGundem.trim()) { toast('Gündem yaz.'); return; }
+      if (!(f.toplantiGundem || '').trim()) { toast('Gündem yaz.'); return; }
       g.toplantilar = g.toplantilar || [];
       g.toplantilar.unshift({ id: 'tp' + Date.now(), tarih: 'şimdi', gundem: f.toplantiGundem.trim().slice(0, 120),
-        kararlar: f.toplantiKarar.trim().slice(0, 260), by: me().display, when: 'şimdi' });
+        kararlar: (f.toplantiKarar || '').trim().slice(0, 260), by: me().display, when: 'şimdi' });
       state.grupF.toplantiGundem = ''; state.grupF.toplantiKarar = '';
       save(); render(); toast('Toplantı notu eklendi.');
     },
@@ -6473,7 +6566,7 @@
     'foto-add': function () {
       var g = grupById(state.grupId); var f = state.grupF;
       if (!g) return;
-      if (!f.fotoCaption.trim()) { toast('Fotoğraf açıklaması yaz.'); return; }
+      if (!(f.fotoCaption || '').trim()) { toast('Fotoğraf açıklaması yaz.'); return; }
       g.fotos = g.fotos || [];
       g.fotos.unshift({ id: 'f' + Date.now(), from: me().display, caption: f.fotoCaption.trim().slice(0, 50),
         renk: f.fotoRenk || 'yesil', when: 'şimdi', expires: '3 gün sonra silinir' });
@@ -6485,6 +6578,98 @@
       if (!g) return;
       g.fotos = (g.fotos || []).filter(function (f2) { return f2.id !== el.dataset.id; });
       save(); render(); toast('Fotoğraf kaldırıldı.');
+    },
+    'duyuru-add': function () {
+      var g = grupById(state.grupId); var f = state.grupF;
+      if (!g || !isGrupAdmin(g)) return;
+      if (!(f.duyuruBaslik || '').trim() || !f.duyuruTarih || !f.duyuruSaat) { toast('Başlık, tarih ve saat gerekli.'); return; }
+      g.duyurular = g.duyurular || [];
+      g.duyurular.unshift({ id: 'vd' + Date.now(), baslik: f.duyuruBaslik.trim().slice(0, 70),
+        tarih: f.duyuruTarih, saat: f.duyuruSaat, yer: f.duyuruYer || 'Okul', not: (f.duyuruNot || '').trim().slice(0, 240),
+        by: me().display, when: 'şimdi', rsvp: {} });
+      state.grupF.duyuruBaslik = ''; state.grupF.duyuruNot = '';
+      save(); render(); toast('Duyuru yayınlandı · veliler katılım bildirebilir.');
+    },
+    'duyuru-rsvp': function (el) {
+      var g = grupById(state.grupId);
+      var d = g && (g.duyurular || []).filter(function (x) { return x.id === el.dataset.id; })[0];
+      if (!d) return;
+      d.rsvp = d.rsvp || {};
+      d.rsvp[me().userNo] = el.dataset.v;
+      save(); render();
+      toast(el.dataset.v === 'evet' ? 'Katılım bildirildi.' : 'Katılamıyorum olarak bildirildi.');
+    },
+    'duyuru-ics': function (el) {
+      var g = grupById(state.grupId);
+      var d = g && (g.duyurular || []).filter(function (x) { return x.id === el.dataset.id; })[0];
+      if (!d) return;
+      downloadIcs({ id: 'd' + d.id, title: d.baslik, date: d.tarih, time: d.saat, place: d.yer, note: d.not });
+    },
+    'slot-add': function () {
+      var g = grupById(state.grupId); var f = state.grupF;
+      if (!g || !isGrupAdmin(g)) return;
+      if (!f.slotTarih || !f.slotSaat) { toast('Tarih ve saat seç.'); return; }
+      g.gorusmeSaatleri = g.gorusmeSaatleri || [];
+      g.gorusmeSaatleri.push({ id: 'gs' + Date.now(), tarih: f.slotTarih, saat: f.slotSaat });
+      state.grupF.slotTarih = ''; state.grupF.slotSaat = '';
+      save(); render(); toast('Görüşme saati açıldı.');
+    },
+    'slot-del': function (el) {
+      var g = grupById(state.grupId);
+      if (!g || !isGrupAdmin(g)) return;
+      g.gorusmeSaatleri = (g.gorusmeSaatleri || []).filter(function (x) { return x.id !== el.dataset.id; });
+      save(); render(); toast('Saat kaldırıldı.');
+    },
+    'grv-slot': function (el) {
+      if (el.hasAttribute('disabled')) return;
+      state.grupF.rvSlot = el.dataset.id; render();
+    },
+    'grv-iste': function () {
+      var g = grupById(state.grupId); var f = state.grupF;
+      if (!g) return;
+      if (!f.rvSlot) { toast('Bir görüşme saati seç.'); return; }
+      g.randevular = g.randevular || [];
+      if (g.randevular.some(function (r) { return r.no === me().userNo && (r.durum === 'bekliyor' || r.durum === 'onaylandi'); })) {
+        toast('Zaten açık bir randevu talebin var.'); return;
+      }
+      if (g.randevular.some(function (r) { return r.slotId === f.rvSlot && r.durum !== 'reddedildi'; })) {
+        toast('Bu saat az önce doldu; başka saat seç.'); return;
+      }
+      g.randevular.push({ id: 'gv' + Date.now(), from: me().display, no: me().userNo,
+        slotId: f.rvSlot, konu: (f.rvKonu || 'Görüşme talebi').trim().slice(0, 200),
+        durum: 'bekliyor', when: 'şimdi' });
+      state.grupF.rvKonu = ''; state.grupF.rvSlot = '';
+      notifAdd('sakin', 'randevu', 'Öğretmene randevu talebi gönderildi', 'grup');
+      save(); render(); toast('Randevu talebi gönderildi · öğretmen onaylayınca bildirim gelecek.');
+    },
+    'grv-onay': function (el) {
+      var g = grupById(state.grupId);
+      if (!g || !isGrupAdmin(g)) return;
+      var r = (g.randevular || []).filter(function (x) { return x.id === el.dataset.id; })[0];
+      if (!r) return;
+      r.durum = 'onaylandi';
+      notifAdd('sakin', 'randevu', 'Görüşme randevun onaylandı: ' + (function () {
+        var sl = (g.gorusmeSaatleri || []).filter(function (s2) { return s2.id === r.slotId; })[0];
+        return sl ? sl.tarih + ' ' + sl.saat : '';
+      })(), 'grup');
+      save(); render(); toast(r.from + ' · randevu onaylandı.');
+    },
+    'grv-red': function (el) {
+      var g = grupById(state.grupId);
+      if (!g || !isGrupAdmin(g)) return;
+      var r = (g.randevular || []).filter(function (x) { return x.id === el.dataset.id; })[0];
+      if (!r) return;
+      r.durum = 'reddedildi';
+      save(); render(); toast(r.from + ' · randevu reddedildi.');
+    },
+    'grv-ics': function (el) {
+      var g = grupById(state.grupId);
+      var r = g && (g.randevular || []).filter(function (x) { return x.id === el.dataset.id; })[0];
+      if (!r) return;
+      var sl = (g.gorusmeSaatleri || []).filter(function (s2) { return s2.id === r.slotId; })[0];
+      if (!sl) return;
+      downloadIcs({ id: 'gv' + r.id, title: 'Veli görüşmesi · ' + g.name, date: sl.tarih, time: sl.saat,
+        place: 'Okul', note: r.konu });
     },
     'trust-give': function () {
       var t = state.trustOpen;

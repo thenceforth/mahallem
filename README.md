@@ -251,6 +251,20 @@ akışta/aramada listelenmez; yalnızca **kullanıcı numarasıyla davet edilen 
 - Demo hesap: `?role=sakin` → Merve, Moda Sitesi'nde kurucu/sayman yetkisiyle tüm modülleri dener.
 - Privacy: bina/daire bilgisi profilde tutulmaz; grup adı serbest metindir; üye listesi dışarıya kapalıdır; kasa yalnızca kayıttır.
 
+### Öğretmen–veli grubu (v61)
+
+Sınıf/veli grubunu **öğretmen** kurar; velileri yine **üye numarasıyla** ekler. WhatsApp yerine mahalle içinde kalır.
+
+- **Grup türü**: “Sınıf / veli grubu”. Üye kaydında **öğrenci sayısı** tutulur (“2 öğrenci velisi”);
+  çocuk adı/okul numarası istenmez.
+- **Duyurular sekmesi**: veli toplantısı duyurusu (tarih, saat, yer, açıklama), **Katılıyorum / Katılamıyorum**
+  bildirimi, katılım sayacı, **takvime ekle (.ics)**. Duyuruyu yalnızca öğretmen/yönetici yayınlar.
+- **Randevu sekmesi**: öğretmen görüşme saatleri açar; veli bu saatlerden **randevu ister** (konu notuyla).
+  Öğretmen onaylar/reddeder; onaylanınca veliye bildirim gider, veli takvime ekleyebilir. Dolu saatler kapanır,
+  bir velinin aynı anda tek açık talebi olur.
+- **Demo**: `?role=ogretmen` → Elif Öğretmen (3-A Sınıf Velileri kurucusu). `?role=sakin` → Merve
+  (aynı grupta veli, 2 öğrenci). Öğretmen hesabıyla duyuru aç/randevu onayla; veli hesabıyla RSVP ve randevu iste.
+
 ## Komşuluk skoru (görünmez) ve kalitatif geri bildirim
 
 - Mahalle için **sayısal komşuluk skoru** yalnızca algoritmada hesaplanır (doğrulanmış oran, rozet
