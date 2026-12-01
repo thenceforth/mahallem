@@ -16,7 +16,7 @@
   };
   function bizModsDefault() { return JSON.parse(JSON.stringify(BIZ_MODS_DEFAULT)); }
   var PILOT = 'Caferağa';
-  window.MAHALLEM_VERSION = 48;
+  window.MAHALLEM_VERSION = 49;
   var SITE = 'https://thenceforth.github.io/mahallem/';
   var DAVET_CODES = ['CAFERAGA-7X2', 'DAVET-2026'];
 
@@ -1384,11 +1384,12 @@
     var rows = [
       ['⌘K / Ctrl+K', 'Aramayı aç'],
       ['/', 'Aramayı aç'],
+      ['A', 'Akış sayfası'],
+      ['O', 'Modüllerim / panel'],
+      ['P', 'Profil · kullanıcı numarası'],
+      ['N', 'Yeni gönderi (akışta)'],
       ['?', 'Bu kutuyu aç / kapat'],
-      ['Esc', 'Katmanı kapat'],
-      ['Gönderi akışı', 'Akış sayfası'],
-      ['Modüllerim', 'Widget’lar ve personel modülleri'],
-      ['Profil', 'Kullanıcı numarası ve KVKK']
+      ['Esc', 'Katmanı kapat']
     ];
     return '<div class="searchwrap" role="dialog" aria-modal="true" aria-label="Klavye kısayolları">' +
       '<div class="search-bd" data-action="shortcuts-close"></div>' +
@@ -5638,6 +5639,16 @@
     if (typing) return;
     if (e.key === '/') { e.preventDefault(); openSearch(); }
     else if (e.key === '?') { state.shortcuts.open = !state.shortcuts.open; render(); }
+    else if (e.key === 'a' || e.key === 'A') { state.view = 'feed'; render(); window.scrollTo(0, 0); }
+    else if (e.key === 'o' || e.key === 'O') {
+      state.view = isIsletme() ? 'isletme' : isKurum() ? 'kurum' : 'modullerim';
+      render(); window.scrollTo(0, 0);
+    }
+    else if (e.key === 'p' || e.key === 'P') { state.view = 'profile'; render(); window.scrollTo(0, 0); }
+    else if ((e.key === 'n' || e.key === 'N') && state.view === 'feed') {
+      var nb = document.querySelector('[data-bind="composer"]');
+      if (nb) { nb.focus(); try { nb.scrollIntoView({ block: 'center' }); } catch (err) {} }
+    }
   });
 
   document.addEventListener('keydown', function (e) {
