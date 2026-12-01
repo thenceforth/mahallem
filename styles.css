@@ -1451,3 +1451,33 @@ em { font-style: normal; }
 .bn span { font-size: 11.6px; color: var(--ink-3); }
 @media (max-width: 1000px) { .scope-cards, .types { grid-template-columns: repeat(2, 1fr); } .nots { grid-template-columns: repeat(2, 1fr); } .bignums { grid-template-columns: repeat(3, 1fr); } }
 @media (max-width: 620px) { .scope-cards, .types, .nots { grid-template-columns: 1fr; } .bignums { grid-template-columns: repeat(2, 1fr); } }
+
+/* ---------------- erişilebilirlik temeli ---------------- */
+.skip { position: absolute; left: -9999px; top: 0; z-index: 100; background: var(--brand); color: #fff;
+  padding: 10px 16px; border-radius: 0 0 10px 0; font-weight: 700; }
+.skip:focus { left: 0; }
+:focus-visible { outline: 2.5px solid var(--brand); outline-offset: 2px; border-radius: 6px; }
+.btn:focus-visible, .tabbar button:focus-visible, .nav button:focus-visible { outline-offset: 1px; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important;
+    transition-duration: .001ms !important; scroll-behavior: auto !important; }
+}
+
+/* ---------------- yasal sayfalar ---------------- */
+.legal-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 14px; }
+.legal-tabs button { font-size: 12.6px; font-weight: 650; padding: 7px 13px; border-radius: 9px;
+  border: 1px solid var(--line); background: #fff; color: var(--ink-2); cursor: pointer; }
+.legal-tabs button.on { border-color: var(--brand); color: var(--brand-ink); background: var(--brand-soft); }
+.legal { max-width: 860px; }
+.legal-sub { font-size: 14.2px; color: var(--ink-2); margin: 0 0 16px; }
+.legal-b { padding: 12px 0; border-top: 1px solid var(--line-2); }
+.legal-b:first-of-type { border-top: 0; padding-top: 0; }
+.legal-b h3 { font-size: 13.8px; margin-bottom: 5px; }
+.legal-b p { font-size: 13px; color: var(--ink-2); line-height: 1.62; margin: 0; }
+.legal-warn { display: flex; align-items: flex-start; gap: 7px; font-size: 12.2px; color: #8A5A2B;
+  background: #FBF3E6; border: 1px solid #EFE1C8; border-radius: 10px; padding: 10px 12px; margin: 16px 0 0; }
+.legal-note { font-size: 12.2px; color: var(--ink-3); line-height: 1.55; margin: 10px 0 0; }
+.legal-links { display: flex; flex-wrap: wrap; gap: 14px; margin: 6px 0 8px; }
+.land-links { display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap; }

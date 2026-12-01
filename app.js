@@ -16,7 +16,7 @@
   };
   function bizModsDefault() { return JSON.parse(JSON.stringify(BIZ_MODS_DEFAULT)); }
   var PILOT = 'Caferağa';
-  window.MAHALLEM_VERSION = 45;
+  window.MAHALLEM_VERSION = 46;
   var SITE = 'https://thenceforth.github.io/mahallem/';
   var DAVET_CODES = ['CAFERAGA-7X2', 'DAVET-2026'];
 
@@ -483,6 +483,73 @@
         '<b>' + esc(title) + '</b><p>' + esc(text) + '</p></article>';
   }
 
+  var LEGAL = {
+    kvkk: {
+      t: 'KVKK aydınlatma metni',
+      sub: '6698 sayılı Kişisel Verilerin Korunması Kanunu kapsamında bilgilendirme.',
+      blocks: [
+        ['Veri sorumlusu', 'Mahallem (prototip). Gerçek yayında şirket/dernek unvanı, adres ve başvuru e-postası buraya eklenir.'],
+        ['İşlenen veriler', 'E-posta (yalnızca giriş ve doğrulama), mahalle adı, otomatik atanan kullanıcı numarası, uygulama içi içerik (gönderi, mesaj, randevu, görev) ve personel eşleştirmesi.'],
+        ['İşleme amacı', 'Üyelik ve doğrulama, mahalle akışı, resmî duyuru, etkinlik, işletme modülleri, personel görev takibi ve güvenlik.'],
+        ['Hukuki sebep', 'Sözleşmenin kurulması/ifası (KVKK m.5/2-c) ve açık rıza (m.5/1). Konum, özel nitelikli veri ve biyometrik veri işlenmez.'],
+        ['Saklama süresi', 'Hesap açık olduğu sürece. Hesap silindiğinde kişisel veriler en geç 30 gün içinde silinir; anonim istatistikler kalabilir.'],
+        ['Aktarım', 'Yurt içi barındırma; üçüncü taraf reklam, izleme veya veri satışı yoktur. Yetkili kamu kurumlarına yalnızca hukuki zorunluluk halinde.'],
+        ['Haklarınız', 'Bilgi alma, erişim, düzeltme, silme, işlemeye itiraz ve veri taşınabilirliği. Profildeki “Verilerimi indir” ve “Hesabımı sil” düğmeleri bu hakları uygular.'],
+        ['Çocuklar', '18 yaş altı kullanıcılar yalnızca veli onayıyla kayıt olabilir.'],
+        ['Başvuru', 'kvkk@mahallem.example — talepler en geç 30 gün içinde yanıtlanır.']
+      ]
+    },
+    gizlilik: {
+      t: 'Gizlilik ve veri politikası',
+      sub: 'Neyi topluyoruz, neyi asla toplamıyoruz.',
+      blocks: [
+        ['Zorunlu iki bilgi', 'E-posta ve mahalle. Kayıt formunda başka zorunlu alan yoktur.'],
+        ['Hiç toplanmayanlar', 'Telefon, adres, sokak, bina, daire, konum, profil fotoğrafı, gerçek isim, doğum tarihi, kişi listesi.'],
+        ['Görünürlük', 'Herkes baş harfleriyle görünür. Mahalle sakinleri için dizin ve arama yoktur; yalnızca doğrulanmış kurum ve işletmeler listelenir.'],
+        ['Komşular arası mesaj', 'Sakinler yalnızca kurum ve işletmelerle yazışır. Komşudan komşuya özel mesaj kapalıdır.'],
+        ['Çerez ve izleme', 'Reklam/analitik çerezi yoktur. Tarayıcıda yalnızca uygulama durumu (localStorage) tutulur; sunucuya gönderilmez.'],
+        ['Veri kontrolü', 'Profil → Verilerimi indir (JSON) ve Hesabımı sil. Silme geri alınamaz.'],
+        ['İhlal bildirimi', 'Olası veri ihlali tespitinde etkilenen kullanıcılar en geç 72 saat içinde bilgilendirilir.'],
+        ['Barındırma', 'Statik prototip GitHub Pages üzerinde barındırılır; gerçek üründe sunucu ve veritabanı Türkiye’de konumlandırılır.']
+      ]
+    },
+    kullanim: {
+      t: 'Kullanım koşulları',
+      sub: 'Mahalle ağının kuralları ve sınırları.',
+      blocks: [
+        ['Kimler katılabilir', 'O mahallede oturan, çalışan veya okuyan 18 yaş üstü kişiler. Kurumlar doğrulanmış makam hesabıyla, işletmeler ücretli hesapla katılır.'],
+        ['Yasak içerik', 'Siyasi içerik (parti, aday, ideoloji), nefret/tehdit, şüpheli kişi tarifi, kişisel veri paylaşımı, spam, yanıltıcı kurum taklidi.'],
+        ['Ticaret yasağı', 'Alım-satım, ikinci el, ödünç ve takas yoktur. İşletmeler yalnızca kendi hizmet modülleri ve günde 1 promosyon paylaşabilir.'],
+        ['Moderasyon', 'Kurala aykırı içerik kaldırılır, uyarı verilir, tekrarında hesap kapatılır. Kararlar gerekçeli ve itiraza açıktır.'],
+        ['İşletme modülleri', 'Aylık ücret demo amaçlıdır; gerçek üründe otomatik yenileme ve iptal hakkı olacaktır. Modül kapatıldığında ilgili sayfa ve widget erişimi sona erer.'],
+        ['Sorumluluk', 'Kullanıcı kendi paylaştığı içerikten sorumludur. Mahallem acil çağrı hattı değildir; acil durumda 112 aranır.'],
+        ['Değişiklik', 'Koşullar değiştiğinde 30 gün önce uygulama içi bildirim yapılır. Onaylamayan hesabını kapatabilir.']
+      ]
+    }
+  };
+
+  function viewLegal(kind) {
+    var d = LEGAL[kind] || LEGAL.kvkk;
+    var tabs = [['kvkk', 'KVKK'], ['gizlilik', 'Gizlilik'], ['kullanim', 'Kullanım koşulları']];
+    return '' +
+      '<div class="page-h"><div><p class="crumb">Yasal · taslak metin</p><h1>' + esc(d.t) + '</h1></div></div>' +
+      '<div class="legal-tabs">' + tabs.map(function (t) {
+        return '<button class="' + (t[0] === kind ? 'on' : '') + '" data-action="goto" data-view="' + t[0] + '">' + t[1] + '</button>';
+      }).join('') + '</div>' +
+      '<section class="card pad legal">' +
+        '<p class="legal-sub">' + esc(d.sub) + '</p>' +
+        d.blocks.map(function (b) {
+          return '<div class="legal-b"><h3>' + esc(b[0]) + '</h3><p>' + esc(b[1]) + '</p></div>';
+        }).join('') +
+        '<p class="legal-warn">' + icon('alert', 14) +
+          ' Bu metin prototip içindir; yayına almadan önce KVKK/hukuk uzmanı incelemesi gerekir.</p>' +
+      '</section>' +
+      '<div class="land-cta-row">' +
+        '<button class="btn btn-primary btn-sm" data-action="goto" data-view="' + (state.user ? 'feed' : 'welcome') + '">Geri dön</button>' +
+        '<button class="btn btn-ghost btn-sm" data-action="goto" data-view="modullerim">Modüllerim</button>' +
+      '</div>';
+  }
+
   function viewWelcome() {
     if (state.nobet.status === 'idle') loadNobet();
     return '' +
@@ -794,6 +861,11 @@
 
         '<footer class="land-f">' +
           '<span>Prototip · tüm veriler örnektir</span>' +
+          '<span class="land-links">' +
+            '<button class="linkbtn" data-action="goto" data-view="kvkk">KVKK</button> · ' +
+            '<button class="linkbtn" data-action="goto" data-view="gizlilik">Gizlilik</button> · ' +
+            '<button class="linkbtn" data-action="goto" data-view="kullanim">Kullanım koşulları</button>' +
+          '</span>' +
           '<span>81 il · 1.010 ilçe · 32.000 mahalle listesi uygulamada</span>' +
         '</footer>' +
       '</div>';
@@ -931,7 +1003,10 @@
           '</div>'
         : '') +
       '<p class="privacy-note">' + icon('lock', 13) +
-        ' E-posta yalnızca giriş ve bildirim için kullanılır; komşularına gösterilmez.</p>';
+        ' E-posta yalnızca giriş ve bildirim için kullanılır; komşularına gösterilmez.</p>' +
+      '<p class="legal-note">Devam ederek <button class="linkbtn" data-action="goto" data-view="kullanim">Kullanım Koşulları</button>’nı ve ' +
+        '<button class="linkbtn" data-action="goto" data-view="kvkk">KVKK Aydınlatma Metni</button>’ni okuduğunu kabul edersin. ' +
+        'Kayıt yalnızca e-posta doğrulamasıyla tamamlanır.</p>';
   }
 
   function stepOnay() {
@@ -1139,6 +1214,9 @@
       case 'randevu': return viewRandevu();
       case 'randevular': return viewRandevular();
       case 'personel': return viewPersonel();
+      case 'kvkk': return viewLegal('kvkk');
+      case 'gizlilik': return viewLegal('gizlilik');
+      case 'kullanim': return viewLegal('kullanim');
       case 'modullerim': return viewSakinModuller();
       case 'isler': return viewIsler();
       case 'moduller': return viewModuller();
@@ -4103,6 +4181,16 @@
       '</section>' +
 
       '<section class="card pad">' +
+        '<h3>Yasal</h3>' +
+        '<div class="legal-links">' +
+          '<button class="linkbtn" data-action="goto" data-view="kvkk">KVKK aydınlatma</button>' +
+          '<button class="linkbtn" data-action="goto" data-view="gizlilik">Gizlilik politikası</button>' +
+          '<button class="linkbtn" data-action="goto" data-view="kullanim">Kullanım koşulları</button>' +
+        '</div>' +
+        '<p class="muted">Metinler taslaktır; yayına almadan önce hukuk incelemesi gerekir.</p>' +
+      '</section>' +
+
+      '<section class="card pad">' +
         '<h3>Mahremiyet</h3>' +
         toggleRow('emailDigest', 'Haftalık e-posta özeti', 'Yeni gönderiler tek e-postada toplanır. Uygulama içi bildirim yok.', state.settings.emailDigest) +
         toggleRow('allowShare', 'Gönderilerim paylaşılabilsin', 'Kapalıyken ekran görüntüsü paylaşımı bildirilir.', state.settings.allowShare) +
@@ -4158,14 +4246,23 @@
   /* ------------------------------------------------------------------ */
   /* render                                                              */
   /* ------------------------------------------------------------------ */
+  function markAria() {
+    var nodes = document.querySelectorAll('.nav button, .tabbar button');
+    Array.prototype.forEach.call(nodes, function (b) {
+      if (b.classList.contains('on')) b.setAttribute('aria-current', 'page');
+      else b.removeAttribute('aria-current');
+    });
+  }
+
   function render() {
     if ((state.view !== 'welcome' && state.view !== 'join' && state.view !== 'admin') && !state.user) state.view = 'welcome';
     var app = document.getElementById('app');
-    if (state.view === 'site') { app.innerHTML = viewSitePage(); return; }
-    if (state.view === 'welcome') app.innerHTML = viewWelcome();
+    if (state.view === 'site') app.innerHTML = viewSitePage();
+    else if (state.view === 'welcome') app.innerHTML = viewWelcome();
     else if (state.view === 'join') app.innerHTML = viewJoin();
     else if (state.view === 'admin' && !state.user) app.innerHTML = '<div class="land">' + adminStandalone() + '</div>';
     else app.innerHTML = shell(state.view);
+    markAria();
   }
 
   function adminStandalone() {
@@ -5316,6 +5413,9 @@
     render();
     if (state.user) loadMahalle();
 
+    if ('serviceWorker' in navigator && location.protocol === 'https:') {
+      navigator.serviceWorker.register('sw.js').catch(function () {});
+    }
     try {
       if (!sessionStorage.getItem('mh.reload') && typeof fetch === 'function') {
         fetch('version.json', { cache: 'no-store' })

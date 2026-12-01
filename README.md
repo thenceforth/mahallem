@@ -156,6 +156,24 @@ dışında olsa da bulunur; telefon/adres istenmez.
   izin talebi. Bu alan akışa düşmez; yalnızca işletme ile personel arasında çalışır.
 - Toplam modül sayısı **20** (7 yayında, 13 yakında).
 
+## PWA, paylaşım ve erişilebilirlik
+
+- **PWA**: `manifest.webmanifest` + `sw.js`. Ana ekrana eklenebilir (standalone), uygulama kabuğu
+  önbelleğe alınır; çevrimdışıyken son görülen kabuk açılır. Service worker yalnızca **https** üzerinde
+  kayıt olur (GitHub Pages uygun, `file://` değil). Sürüm artırıldığında `sw.js` içindeki `CACHE` ve
+  precache `?v=` sorguları da artırılmalı; eski önbellekler `activate` adımında silinir.
+- **Paylaşım**: `og.png` (1200×630), Open Graph + Twitter kart meta etiketleri, `favicon.svg`,
+  `apple-touch-icon.png`, `icon-192/512.png`, theme-color.
+- **Erişilebilirlik**: “İçeriğe geç” atlama bağlantısı, `<main id="app">` işareti, `:focus-visible`
+  halkaları, nav/alt menüde `aria-current="page"`, `prefers-reduced-motion` desteği,
+  `role="status"` canlı toast bildirimi.
+
+## Yasal metinler (taslak)
+
+`?view=kvkk`, `?view=gizlilik`, `?view=kullanim` — KVKK aydınlatma, gizlilik ve kullanım koşulları.
+Kayıt ekranında onay satırı, profilde “Yasal” kartı ve giriş sayfası altbilgisinde linkler var.
+Metinler **taslaktır**; yayına almadan önce KVKK/hukuk uzmanı incelemesi gerekir.
+
 ## Demo işletme sayfaları
 
 Üye giriş ekranındaki **Demo işletme sayfaları** bölümü 10 statik vitrine link verir:
