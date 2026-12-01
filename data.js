@@ -11,7 +11,7 @@ window.KAPI_DATA = {
     { id: 'zuhtupasa', name: 'Zühtüpaşa', ilce: 'Kadıköy', distance: '1,2 km', verified: 176, households: 1600 }
   ],
 
-  me: { name: 'Merve Kaya', display: 'Merve K.', email: 'merve.kaya@ornek.com', account: 'sakin', since: 'Mart 2025' },
+  me: { name: 'Merve Kaya', display: 'Merve K.', email: 'merve.kaya@ornek.com', account: 'sakin', since: 'Mart 2025', userNo: 'MH-4821' },
 
   methods: { 'Davet kodu': 846, 'Muhtar daveti': 438 },
 
@@ -380,10 +380,30 @@ taksi: [
       for: ['Kurs', 'Etüt merkezi', 'Müzik okulu', 'Dil kursu'],
       desc: 'Sınıf listesi, yoklama ve veliye bilgilendirme.',
       features: ['Sınıf listesi', 'Yoklama', 'Veliye not'] },
-    { id: 'vardiya', name: 'Personel & vardiya', emoji: '🕒', price: 149, dur: 'Yakında',
-      for: ['Fırın', 'Kafe', 'Restoran', 'Market'],
-      desc: 'Kim bugün çalışıyor? Vardiya planı ve izin takibi.',
-      features: ['Vardiya planı', 'İzin talebi', 'Açılış/kapanış'] },
+    { id: 'vardiya', name: 'Personel & vardiya', emoji: '🕒', price: 149, dur: 'Yayında',
+      for: ['Berber', 'Kuaför', 'Kafe', 'Fırın', 'Market'],
+      desc: 'Haftalık vardiya planı; personel kendi vardiyasını görür, devir notu ekler.',
+      features: ['Haftalık vardiya', 'Personel görünümü', 'Mola & devir notu', 'İzin talebi'] },
+    { id: 'ekip', name: 'Personel yönetimi', emoji: '👥', price: 199, dur: 'Yayında',
+      for: ['Berber', 'Kuaför', 'Kafe', 'Klinik', 'Oto servis'],
+      desc: 'Kullanıcı numarasıyla personel ekle, modül ata. Personel şehir dışında olsa da bulunur.',
+      features: ['Kullanıcı no ile ekleme', 'Modül atama', 'Rol & yetki', 'Personel listesi'] },
+    { id: 'atama', name: 'İş atama & takip', emoji: '📌', price: 149, dur: 'Yayında',
+      for: ['Berber', 'Kuaför', 'Klinik', 'Oto servis', 'Terzi', 'Kafe'],
+      desc: 'İşletme personele görev verir; personel durumu günceller, işletme takip eder.',
+      features: ['Görev oluştur', 'Personel durum günceller', 'Not & iz', 'İşletme takibi'] },
+    { id: 'mesai', name: 'Mesai & izin', emoji: '🗓️', price: 99, dur: 'Yayında',
+      for: ['Tüm işletmeler'],
+      desc: 'Personel izin/mesai talebi açar; işletme onaylar veya reddeder.',
+      features: ['İzin talebi', 'Onay / red', 'Talep geçmişi'] },
+    { id: 'rapor', name: 'Personel raporu', emoji: '📊', price: 89, dur: 'Yakında',
+      for: ['Berber', 'Kuaför', 'Kafe', 'Market'],
+      desc: 'Vardiya doluluk, görev tamamlama ve izin özeti.',
+      features: ['Görev özeti', 'Vardiya doluluk', 'İzin özeti'] },
+    { id: 'siparis', name: 'Sipariş toplama', emoji: '🧾', price: 129, dur: 'Yakında',
+      for: ['Market', 'Fırın', 'Manav', 'Kasap', 'Çiçekçi'],
+      desc: 'Telefon/WhatsApp siparişini tek listede topla, hazır olunca personeli işaretle.',
+      features: ['Sipariş listesi', 'Personel işaretle', 'Teslim durumu'] },
     { id: 'anket', name: 'Memnuniyet anketi', emoji: '⭐', price: 69, dur: 'Yakında',
       for: ['Tüm işletmeler'],
       desc: 'İş sonrası 1 soruluk anket; mahalle ortalamasında görünür.',
@@ -398,6 +418,41 @@ taksi: [
     { id: 'i1', kod: 'TF-1042', musteri: 'Merve K.', is_: 'Elbise boyu kısaltma', fiyat: '180 ₺', durum: 1, tarih: 'Bugün 09:20', biz: 'e5' },
     { id: 'i2', kod: 'TF-1041', musteri: 'Selin K.', is_: 'Pantolon paça', fiyat: '120 ₺', durum: 2, tarih: 'Bugün 08:40', biz: 'e5' },
     { id: 'i3', kod: 'TF-1040', musteri: 'Hüseyin A.', is_: 'Ceket astar değişimi', fiyat: '350 ₺', durum: 0, tarih: 'Dün 17:10', biz: 'e5' }
+  ],
+
+  /* personel: işletmenin kullanıcı numarasıyla eklediği sakinler */
+  kullanicilar: [
+    { no: 'MH-4821', name: 'Merve K.', sehir: 'İstanbul', not: 'Bu hesap' },
+    { no: 'MH-7312', name: 'Elif Kaya', sehir: 'Bursa', not: 'Şehir dışı' },
+    { no: 'MH-9034', name: 'Barış Demir', sehir: 'İzmir', not: 'Şehir dışı' },
+    { no: 'MH-1187', name: 'Selin Ak', sehir: 'Ankara', not: 'Şehir dışı' },
+    { no: 'MH-6620', name: 'Kerem Yıldız', sehir: 'İstanbul', not: '' },
+    { no: 'MH-3345', name: 'Zeynep Arslan', sehir: 'İstanbul', not: '' }
+  ],
+
+  personel: [
+    { id: 'per1', bizId: 'e1', userNo: 'MH-4821', name: 'Merve K.', role: 'Kasa & karşılama',
+      mods: ['vardiya', 'atama', 'mesai'], sehir: 'İstanbul', since: '2024',
+      vardiya: ['Pzt 09:00–19:00', 'Sal 09:00–19:00', 'Çar 12:00–19:00', 'Cmt 09:00–19:00'] },
+    { id: 'per2', bizId: 'e1', userNo: 'MH-7312', name: 'Elif Kaya', role: 'Yarı zamanlı berber',
+      mods: ['vardiya'], sehir: 'Bursa', since: '2025',
+      vardiya: ['Cum 10:00–16:00', 'Cmt 10:00–18:00'] },
+    { id: 'per3', bizId: 'e1', userNo: 'MH-9034', name: 'Barış Demir', role: 'Çırak',
+      mods: ['atama'], sehir: 'İzmir', since: '2026', vardiya: [] }
+  ],
+
+  gorevler: [
+    { id: 'g1', bizId: 'e1', userNo: 'MH-4821', title: 'Vitrin düzeni', desc: 'Yeni fiyat listesini vitrine koy',
+      due: 'Bugün 17:00', durum: 1, updates: [{ by: 'Hasan Usta', t: '12:10', note: 'Malzemeler arkada duruyor' }] },
+    { id: 'g2', bizId: 'e1', userNo: 'MH-4821', title: 'Stok sayımı', desc: 'Şampuan ve jöle sayımı',
+      due: 'Yarın 10:00', durum: 0, updates: [] },
+    { id: 'g3', bizId: 'e1', userNo: 'MH-7312', title: 'Hafta sonu vardiya onayı', desc: 'Cumartesi 09:00–19:00 uygun mu?',
+      due: 'Cuma 18:00', durum: 1, updates: [] }
+  ],
+
+  mesaiTalepleri: [
+    { id: 'm1', bizId: 'e1', userNo: 'MH-7312', name: 'Elif Kaya', gun: 'Cumartesi', tip: 'İzin',
+      not: 'Şehir dışındayım, dönüş Pazar.', durum: 'bekliyor' }
   ],
 
   hizmet: [

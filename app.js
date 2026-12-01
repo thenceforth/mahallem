@@ -6,9 +6,9 @@
   var D = window.KAPI_DATA;
   var KEY = 'mahallemiz.state.v1';
   var BIZ_MODS_DEFAULT = {
-    e1: ['randevu', 'sayfa'], e2: ['sayfa'], e3: ['sayfa'], e4: ['sayfa'],
+    e1: ['randevu', 'sayfa', 'ekip', 'vardiya', 'atama', 'mesai'], e2: ['sayfa'], e3: ['sayfa'], e4: ['sayfa'],
     e5: ['durum', 'sayfa'], e6: ['durum', 'sayfa'], e7: ['durum', 'sayfa'],
-    e8: ['randevu', 'sayfa'], e9: ['sayfa'], e10: ['sayfa'], e11: ['sayfa'],
+    e8: ['randevu', 'sayfa', 'ekip', 'vardiya', 'atama'], e9: ['sayfa'], e10: ['sayfa'], e11: ['sayfa'],
     e12: ['sayfa'], e13: ['durum', 'sayfa'],
     e14: ['randevu', 'sayfa'], e15: ['randevu', 'sayfa'], e16: ['durum', 'sayfa'],
     e17: ['durum', 'sayfa'], e18: ['durum', 'sayfa'], e19: ['durum', 'sayfa'],
@@ -16,7 +16,7 @@
   };
   function bizModsDefault() { return JSON.parse(JSON.stringify(BIZ_MODS_DEFAULT)); }
   var PILOT = 'Caferağa';
-  window.MAHALLEM_VERSION = 43;
+  window.MAHALLEM_VERSION = 44;
   var SITE = 'https://thenceforth.github.io/mahallem/';
   var DAVET_CODES = ['CAFERAGA-7X2', 'DAVET-2026'];
 
@@ -324,6 +324,10 @@
       rv: { day: 'bugun', service: 'sac', staff: 'hasan', time: null },
       rvBiz: 'e1',
       sakinModuller: [{ bizId: 'e1', modId: 'randevu' }, { bizId: 'e5', modId: 'durum' }],
+      personel: clone(D.personel),
+      gorevler: clone(D.gorevler),
+      mesaiTalepleri: clone(D.mesaiTalepleri),
+      perNo: '', perRol: '', gorevTitle: '', gorevKime: 'MH-4821',
       rvByBiz: {},
       bildirimler: clone(D.bildirimler),
       threadler: clone(D.threadler),
@@ -375,7 +379,8 @@
     audit: state.audit, reports: state.reports, evidence: state.evidence, randevular: state.randevular,
     bildirimler: state.bildirimler, threadler: state.threadler,
     bizModuller: state.bizModuller, modulTalep: state.modulTalep, isler: state.isler, sites: state.sites,
-    sakinModuller: state.sakinModuller,
+    sakinModuller: state.sakinModuller, personel: state.personel, gorevler: state.gorevler,
+    mesaiTalepleri: state.mesaiTalepleri,
     admin: { authed: state.admin.authed, tab: state.admin.tab, il: state.admin.il,
       fails: state.admin.fails, lockUntil: state.admin.lockUntil, at: state.admin.at }
       }));
@@ -417,6 +422,9 @@
       s.isler = d.isler || clone(D.isler);
       s.sites = d.sites || {};
       s.sakinModuller = d.sakinModuller || [{ bizId: 'e1', modId: 'randevu' }, { bizId: 'e5', modId: 'durum' }];
+      s.personel = d.personel || clone(D.personel);
+      s.gorevler = d.gorevler || clone(D.gorevler);
+      s.mesaiTalepleri = d.mesaiTalepleri || clone(D.mesaiTalepleri);
       if (d.admin) {
         s.admin = {
           authed: !!d.admin.authed, tab: d.admin.tab || 'ozet',
@@ -628,7 +636,7 @@
             '<button class="btn btn-ghost btn-sm" data-action="demo-role" data-r="isletme:e20">Diş kliniği panelini dene</button>' +
             '<button class="btn btn-ghost btn-sm" data-action="demo-role" data-r="isletme:e6">Oto servis panelini dene</button>' +
           '</div>' +
-          '<p class="scope-note">' + icon('globe', 13) +
+          '<p class="scope-note">' + icon('layers', 13) +
             ' Sayfalar statik olarak üretilir; adres bağlanınca &lt;slug&gt;.mahallemiz.com üzerinden açılır.</p>' +
         '</section>' +
 
@@ -889,6 +897,7 @@
     if (modulAktif('randevu')) subs.push({ v: 'randevular', l: 'Randevular' });
     if (modulAktif('durum')) subs.push({ v: 'isler', l: 'İş emirleri' });
     if (modulAktif('sayfa')) subs.push({ v: 'sayfa', l: 'Web sayfası' });
+    if (modulAktif('ekip')) subs.push({ v: 'personel', l: 'Personel' });
     return [
       { v: 'isletme', ic: 'store', l: 'İşletme paneli', sub: subs },
       { v: 'moduller', ic: 'layers', l: 'Modüller' }
@@ -1013,6 +1022,7 @@
       case 'resmi': return viewResmi();
       case 'randevu': return viewRandevu();
       case 'randevular': return viewRandevular();
+      case 'personel': return viewPersonel();
       case 'modullerim': return viewSakinModuller();
       case 'isler': return viewIsler();
       case 'moduller': return viewModuller();
@@ -2067,6 +2077,55 @@
       '</div>';
   }
 
+  var GOREV_LBL = ['Bekliyor', 'İşlemde', 'Bitti'];
+  function userByNo(no) {
+    if (!no) return null;
+    var nn = String(no).trim().toUpperCase();
+    if (me().userNo && me().userNo === nn) return { no: nn, name: me().display, sehir: state.hood.il, not: 'Bu hesap' };
+    var u = D.kullanicilar.filter(function (x) { return x.no === nn; })[0];
+    if (u) return u;
+    var pp = state.personel.filter(function (x) { return x.userNo === nn; })[0];
+    return pp ? { no: pp.userNo, name: pp.name, sehir: pp.sehir || '' } : null;
+  }
+  function perList(bizId2) {
+    return state.personel.filter(function (x) { return x.bizId === bizId2; });
+  }
+  function perOf(userNo, bizId2) {
+    if (!userNo) return [];
+    return state.personel.filter(function (x) {
+      return x.userNo === userNo && (!bizId2 || x.bizId === bizId2);
+    });
+  }
+  function perBiz(id) { return find(D.esnaf, id) || find(D.hizmet, id) || bizRow(); }
+  function gorevFor(bizId2, userNo) {
+    return state.gorevler.filter(function (g) {
+      return g.bizId === bizId2 && (!userNo || g.userNo === userNo);
+    });
+  }
+  function mesaiFor(bizId2, userNo) {
+    return state.mesaiTalepleri.filter(function (m) {
+      return m.bizId === bizId2 && (!userNo || m.userNo === userNo);
+    });
+  }
+  function gorevRow(g, bizSide) {
+    var pp = state.personel.filter(function (x) { return x.bizId === g.bizId && x.userNo === g.userNo; })[0];
+    var upd = (g.updates || []).map(function (u) {
+      return '<li><b>' + esc(u.by || '') + '</b> ' + esc(u.t || '') + ' — ' + esc(u.note || '') + '</li>';
+    }).join('');
+    var next = g.durum < 2
+      ? '<button class="btn btn-primary btn-xs" data-action="gorev-durum" data-id="' + g.id +
+        '" data-d="' + (g.durum + 1) + '">' + (g.durum === 0 ? 'İşleme al' : 'Bitti olarak işaretle') + '</button>'
+      : '<span class="task-done">' + icon('check', 12) + 'Tamamlandı</span>';
+    return '<div class="task">' +
+        '<div class="task-h"><span class="task-st' + g.durum + '">' + GOREV_LBL[g.durum] + '</span>' +
+          '<b>' + esc(g.title) + '</b><small>' + esc(g.due || '') +
+          (bizSide && pp ? ' · ' + esc(pp.name) + ' (' + esc(g.userNo) + ')' : '') + '</small></div>' +
+        (g.desc ? '<p>' + esc(g.desc) + '</p>' : '') +
+        (upd ? '<ul class="task-up">' + upd + '</ul>' : '') +
+        '<div class="task-a">' + next + '</div>' +
+      '</div>';
+  }
+
   /* bildirimler & mesajlar                                              */
   /* ------------------------------------------------------------------ */
   function audOf(u) {
@@ -2145,6 +2204,42 @@
           '<p class="lead-p">Aşağıdan bir işletmenin modülünü ekleyebilirsin; sayfanda kısayol olarak görünür.</p>' +
           '<button class="btn btn-primary btn-sm" data-action="goto" data-view="isletmeler">İşletmelere git</button></section>') +
 
+      (perOf(me().userNo).length
+        ? '<h2 class="sec-h">Personel olduğun işletmeler</h2>' +
+          '<p class="lead-p">İşletmenin sana atadığı personel modülleri. Vardiyanı görür, görev durumunu ' +
+            'güncellersin, izin talebi açabilirsin. Bu alan yalnızca işletme ile senin aranda.</p>' +
+          perOf(me().userNo).map(function (pp) {
+            var b = perBiz(pp.bizId), mods = pp.mods || [];
+            return '<article class="card perstaff">' +
+                '<div class="per-h"><span class="per-e">' + b.emoji + '</span>' +
+                  '<div><b>' + esc(b.name) + '</b><small>' + esc(pp.role) + ' · ' + esc(pp.userNo) + '</small></div>' +
+                  '<span class="pill ok">Personel</span></div>' +
+                (mods.indexOf('vardiya') > -1
+                  ? '<div class="per-block"><b>Vardiyam</b><div class="shifts">' +
+                    ((pp.vardiya || []).length ? pp.vardiya.map(function (v) {
+                      return '<span class="shift">' + esc(v) + '</span>';
+                    }).join('') : '<span class="muted">Vardiya girilmedi.</span>') + '</div></div>' : '') +
+                (mods.indexOf('atama') > -1
+                  ? '<div class="per-block"><b>Görevlerim</b>' + (function () {
+                      var gs = gorevFor(pp.bizId, pp.userNo);
+                      return gs.length ? gs.map(function (g) { return gorevRow(g); }).join('')
+                        : '<p class="muted">Açık görev yok.</p>';
+                    })() + '</div>' : '') +
+                (mods.indexOf('mesai') > -1
+                  ? '<div class="per-block"><b>İzin</b>' + (function () {
+                      var ms = mesaiFor(pp.bizId, pp.userNo);
+                      return ms.map(function (m) {
+                        return '<div class="leave"><div><b>' + esc(m.gun) + ' · ' + esc(m.tip) + '</b>' +
+                          '<small>' + esc(m.not || '') + '</small></div>' +
+                          '<span class="task-st' + (m.durum === 'onaylandi' ? '2' : m.durum === 'reddedildi' ? 'red' : '0') + '">' +
+                          (m.durum === 'bekliyor' ? 'Onay bekliyor' : m.durum === 'onaylandi' ? 'Onaylandı' : 'Reddedildi') +
+                          '</span></div>';
+                      }).join('') +
+                        '<button class="btn btn-ghost btn-xs" data-action="mesai-talebi" data-biz="' + pp.bizId + '">İzin talebi aç</button>';
+                    })() + '</div>' : '') +
+              '</article>';
+          }).join('')
+        : '') +
       '<h2 class="sec-h">Modül ekle</h2>' +
       '<p class="lead-p">Mahalle işletmelerinin açık modülleri. Eklediğinde modül yalnızca bu sayfada, widget olarak görünür.</p>' +
       '<div class="sm-list">' + (eklenebilir.length ? eklenebilir.map(function (b) {
@@ -3459,7 +3554,7 @@
   /* kurum / işletme demo görünümü                                       */
   /* ------------------------------------------------------------------ */
   var DEMO_ACCOUNTS = {
-    sakin: { email: 'merve.kaya@ornek.com', display: 'Merve K.', account: 'sakin', since: '2024' },
+    sakin: { email: 'merve.kaya@ornek.com', display: 'Merve K.', account: 'sakin', since: '2024', userNo: 'MH-4821' },
     kurum: { email: 'basin@kadikoy.bel.tr', display: 'Kadıköy Belediyesi', account: 'Belediye', since: '2023' },
     isletme: { email: 'info@hasanustaberber.example', display: 'Hasan Usta Berber', account: 'İşletme', since: '1994', bizId: 'e1' },
   isletme2: { email: 'info@terziayse.example', display: 'Terzi Ayşe', account: 'İşletme', since: '2008', bizId: 'e5' }
@@ -3618,6 +3713,97 @@
       '</section>';
   }
 
+  function viewPersonel() {
+    if (!isIsletme()) {
+      return '' +
+        '<div class="page-h"><div><p class="crumb">Personel</p><h1>Personel</h1></div></div>' +
+        '<section class="card pad"><h3>Bu sayfa işletme hesabı için</h3>' +
+          '<p class="lead-p">Personel modülleri işletme ile kendi personeli arasında çalışır. ' +
+            'İşletme hesabına geçerek personel eklemeyi ve görev atamayı deneyebilirsin.</p>' +
+          '<div class="demo-btns">' +
+            '<button class="btn btn-primary btn-sm" data-action="demo-role" data-r="isletme">İşletme paneli (berber)</button>' +
+            '<button class="btn btn-ghost btn-sm" data-action="goto" data-view="modullerim">Modüllerim</button>' +
+          '</div></section>' +
+        '<p class="scope-note">' + icon('lock', 13) +
+          ' Personel kayıtları yalnızca işletme ile personel arasında görünür; akışa düşmez.</p>';
+    }
+    var s = bizRow();
+    var pl = perList(s.id);
+    var gv = gorevFor(s.id);
+    var mt = mesaiFor(s.id);
+    return '' +
+      '<div class="page-h"><div><p class="crumb">' + esc(s.name) + ' · personel</p>' +
+        '<h1>Personel</h1></div>' +
+        '<span class="count">' + pl.length + ' personel</span></div>' +
+      '<p class="lead-p">Personelini <b>kullanıcı numarasıyla</b> ekle; personel şehir veya alan dışında olsa da bulunur. ' +
+        'Eklediğin sakine modül ata: vardiya, iş atama, mesai. Tümü yalnızca sizin aranızda çalışır.</p>' +
+
+      '<section class="card pad per-add">' +
+        '<h3>Personel ekle · kullanıcı numarası</h3>' +
+        '<div class="per-form">' +
+          '<input class="inp" data-bind="per-no" maxlength="7" placeholder="Örn. MH-7312" value="' + esc(state.perNo) + '">' +
+          '<input class="inp" data-bind="per-rol" maxlength="40" placeholder="Rol (ör. yarı zamanlı berber)" value="' + esc(state.perRol) + '">' +
+          '<button class="btn btn-primary btn-sm" data-action="per-ekle">Personel ekle</button>' +
+        '</div>' +
+        '<p class="comp-note">' + icon('lock', 12) +
+          ' Telefon/adres istenmez; yalnızca numara eşleşir. Demo numaraları: MH-7312 (Bursa), MH-1187 (Ankara), MH-6620 (İstanbul).</p>' +
+      '</section>' +
+
+      (pl.length
+        ? '<div class="perlist">' + pl.map(function (pp) {
+            var u = userByNo(pp.userNo) || {};
+            var city = pp.sehir && pp.sehir !== state.hood.il
+              ? '<span class="per-city">' + esc(pp.sehir) + ' · şehir dışı</span>'
+              : '<span class="per-city ok">' + esc(pp.sehir || state.hood.il) + '</span>';
+            var perLbl = { vardiya: 'Vardiya', atama: 'İş atama', mesai: 'İzin' };
+            var chips = ['vardiya', 'atama', 'mesai'].map(function (mid) {
+              var on = (pp.mods || []).indexOf(mid) > -1;
+              return '<button class="modchip' + (on ? ' on' : '') + '" data-action="per-modul" data-id="' + pp.id +
+                '" data-m="' + mid + '">' + (on ? '✓ ' : '+ ') + perLbl[mid] + '</button>';
+            }).join('');
+            return '<article class="card perc">' +
+                '<div class="per-h">' + av(pp.name, 'sm') +
+                  '<div><b>' + esc(pp.name) + '</b><small>' + esc(pp.role) + ' · ' + esc(pp.since) + '’ten beri</small></div>' +
+                  '<span class="per-no">' + esc(pp.userNo) + '</span></div>' +
+                '<div class="per-meta">' + city + ' · ' + (pp.mods || []).length + ' modül atalı</div>' +
+                '<div class="per-chips">' + chips +
+                  '<button class="btn btn-ghost btn-xs per-rm" data-action="per-cikar" data-id="' + pp.id + '">Çıkar</button></div>' +
+              '</article>';
+          }).join('') + '</div>'
+        : '<section class="card pad"><h3>Henüz personel yok</h3>' +
+          '<p class="lead-p">Kullanıcı numarası ile ilk personelini ekle.</p></section>') +
+
+      '<section class="card pad" style="margin-top:14px">' +
+        '<h3>İş atama</h3>' +
+        '<div class="per-form">' +
+          '<select class="inp" data-bind="gorev-kime">' + pl.map(function (pp) {
+            return '<option value="' + esc(pp.userNo) + '"' + (state.gorevKime === pp.userNo ? ' selected' : '') + '>' +
+              esc(pp.name) + ' · ' + esc(pp.userNo) + '</option>';
+          }).join('') + '</select>' +
+          '<input class="inp" data-bind="gorev-title" maxlength="60" placeholder="Görev başlığı (ör. vitrin düzeni)" value="' + esc(state.gorevTitle) + '">' +
+          '<button class="btn btn-primary btn-sm" data-action="gorev-ekle"' + (pl.length ? '' : ' disabled') + '>Görev ver</button>' +
+        '</div>' +
+        (gv.length ? gv.map(function (g) { return gorevRow(g, true); }).join('')
+          : '<p class="muted">Henüz görev vermedin. Personel ekleyip görev atayabilirsin.</p>') +
+      '</section>' +
+
+      '<section class="card pad" style="margin-top:14px">' +
+        '<h3>İzin / mesai talepleri</h3>' +
+        (mt.length ? mt.map(function (m) {
+          return '<div class="leave big"><div><b>' + esc(m.name) + '</b> · ' + esc(m.gun) + ' · ' + esc(m.tip) +
+              '<small>' + esc(m.not || '') + '</small></div>' +
+            (m.durum === 'bekliyor'
+              ? '<div class="leave-a"><button class="btn btn-primary btn-xs" data-action="mesai-onay" data-id="' + m.id + '">Onayla</button>' +
+                '<button class="btn btn-ghost btn-xs" data-action="mesai-red" data-id="' + m.id + '">Reddet</button></div>'
+              : '<span class="task-st' + (m.durum === 'onaylandi' ? '2' : 'red') + '">' +
+                (m.durum === 'onaylandi' ? 'Onaylandı' : 'Reddedildi') + '</span>') +
+          '</div>';
+        }).join('') : '<p class="muted">Bekleyen izin talebi yok.</p>') +
+      '</section>' +
+      '<p class="scope-note">' + icon('lock', 13) +
+        ' Personel modülleri akışta görünmez; personelin kendi Modüllerim sayfasında çalışır.</p>';
+  }
+
   function viewRandevular() {
     if (!isIsletme()) return viewFeed();
     if (!modulAktif('randevu')) return modulKapali('Randevu yönetimi', 'randevu');
@@ -3658,6 +3844,20 @@
     } else if (id === 'sayfa') {
       target = 'sayfa';
       stat = siteOf(bizId()) ? 'Yayında · tek sayfa' : 'Taslak — henüz yayınlamadın';
+    } else if (id === 'ekip') {
+      target = 'personel';
+      stat = perList(bizId()).length + ' personel · kullanıcı no ile ekle';
+    } else if (id === 'vardiya') {
+      target = 'personel';
+      stat = 'Haftalık vardiya planı';
+    } else if (id === 'atama') {
+      target = 'personel';
+      var acikG = gorevFor(bizId()).filter(function (x) { return x.durum < 2; });
+      stat = acikG.length + ' açık görev';
+    } else if (id === 'mesai') {
+      target = 'personel';
+      var bekM = mesaiFor(bizId()).filter(function (x) { return x.durum === 'bekliyor'; });
+      stat = bekM.length + ' izin talebi';
     }
     return '<button class="card bm" data-action="goto" data-view="' + target + '">' +
         '<div class="bm-h"><span class="bm-e">' + m.emoji + '</span>' +
@@ -3765,6 +3965,14 @@
       '<section class="card pad note-card">' + icon('eye', 16) +
         '<p><b>Profil fotoğrafı yok.</b> Herkes baş harfleriyle görünür. Bu, yüz tanıma ve ekran görüntüsüyle ' +
         'hedef gösterme riskini azaltır; mahremiyet için bilinçli tercih.</p></section>' +
+
+      '<section class="card pad">' +
+        '<h3>Kullanıcı numaran</h3>' +
+        '<div class="userno"><b>' + esc(u.userNo || '—') + '</b>' +
+          '<button class="btn btn-ghost btn-xs" data-action="copy-userno">Kopyala</button></div>' +
+        '<p class="muted">İşletmeler personel eklerken bu numarayı kullanır; şehir dışında olsan da seni bulurlar. ' +
+          'Telefon ve adres istenmez.</p>' +
+      '</section>' +
 
       '<section class="card pad">' +
         '<h3>Doğrulama</h3>' +
@@ -4235,6 +4443,84 @@
       st.time = null;
       save(); render();
       toast('Randevu alındı · onay bekliyor.');
+    },
+    'per-ekle': function () {
+      var no = String(state.perNo || '').trim().toUpperCase();
+      if (!/^MH-[0-9]{4}$/.test(no)) { toast('Kullanıcı numarası MH-1234 biçiminde olmalı.'); return; }
+      var u = userByNo(no);
+      if (!u) { toast('Bu numarayla kullanıcı bulunamadı.'); return; }
+      if (perList(bizId()).some(function (x) { return x.userNo === no; })) { toast('Bu personel zaten ekli.'); return; }
+      state.personel.push({
+        id: 'per' + Date.now(), bizId: bizId(), userNo: no, name: u.name || no,
+        role: (state.perRol || 'Personel').trim(), mods: ['vardiya'],
+        sehir: u.sehir || '', since: '2026',
+        vardiya: ['Pzt 09:00–18:00', 'Çar 09:00–18:00']
+      });
+      state.perNo = ''; state.perRol = '';
+      audit('personel-ekle', bizId() + ' ' + no);
+      save(); render();
+      toast((u.name || no) + ' personel olarak eklendi · ' + no);
+    },
+    'per-modul': function (el) {
+      var pp = state.personel.filter(function (x) { return x.id === el.dataset.id; })[0];
+      if (!pp) return;
+      pp.mods = pp.mods || [];
+      var i = pp.mods.indexOf(el.dataset.m);
+      if (i > -1) pp.mods.splice(i, 1); else pp.mods.push(el.dataset.m);
+      save(); render();
+    },
+    'per-cikar': function (el) {
+      state.personel = state.personel.filter(function (x) { return x.id !== el.dataset.id; });
+      save(); render(); toast('Personel çıkarıldı.');
+    },
+    'gorev-ekle': function () {
+      var title = String(state.gorevTitle || '').trim();
+      if (!title) { toast('Görev başlığı yaz.'); return; }
+      if (!state.gorevKime) { toast('Personel seç.'); return; }
+      state.gorevler.push({
+        id: 'g' + Date.now(), bizId: bizId(), userNo: state.gorevKime, title: title,
+        desc: 'İşletme tarafından atandı', due: 'Bugün', durum: 0, updates: []
+      });
+      state.gorevTitle = '';
+      save(); render(); toast('Görev verildi.');
+    },
+    'gorev-durum': function (el) {
+      var g = state.gorevler.filter(function (x) { return x.id === el.dataset.id; })[0];
+      if (!g) return;
+      g.durum = parseInt(el.dataset.d, 10) || 0;
+      g.updates = g.updates || [];
+      g.updates.push({ by: me().display, t: 'şimdi', note: GOREV_LBL[g.durum] + ' olarak güncellendi' });
+      save(); render();
+      toast('Görev durumu: ' + GOREV_LBL[g.durum]);
+    },
+    'mesai-talebi': function (el) {
+      var bid = el.dataset.biz || bizId();
+      if (mesaiFor(bid, me().userNo).some(function (m) { return m.durum === 'bekliyor'; })) {
+        toast('Zaten onay bekleyen bir talebin var.'); return;
+      }
+      state.mesaiTalepleri.push({
+        id: 'm' + Date.now(), bizId: bid, userNo: me().userNo, name: me().display,
+        gun: 'Cumartesi', tip: 'İzin', not: 'Mahalle dışındayım', durum: 'bekliyor'
+      });
+      audit('mesai-talebi', bid);
+      save(); render(); toast('İzin talebi işletmeye gönderildi.');
+    },
+    'mesai-onay': function (el) {
+      var m = state.mesaiTalepleri.filter(function (x) { return x.id === el.dataset.id; })[0];
+      if (!m) return;
+      m.durum = 'onaylandi'; save(); render(); toast(m.name + ' · izin onaylandı.');
+    },
+    'mesai-red': function (el) {
+      var m = state.mesaiTalepleri.filter(function (x) { return x.id === el.dataset.id; })[0];
+      if (!m) return;
+      m.durum = 'reddedildi'; save(); render(); toast(m.name + ' · izin reddedildi.');
+    },
+    'copy-userno': function () {
+      var no = me().userNo || '';
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(no);
+        toast('Kullanıcı numarası kopyalandı: ' + no);
+      } else toast('Kullanıcı numaran: ' + no);
     },
     'sm-add': function (el) {
       if (smAdd(el.dataset.b, el.dataset.m)) render();
@@ -4773,6 +5059,9 @@
       site[key] = key === 'slug' ? slugify(el.value) : el.value;
       state.sites[bizId()] = site;
     }
+    else if (bind === 'per-no') state.perNo = el.value;
+    else if (bind === 'per-rol') state.perRol = el.value;
+    else if (bind === 'gorev-title') state.gorevTitle = el.value;
     else if (bind === 'is-musteri') state.isForm.musteri = el.value;
     else if (bind === 'is-is') state.isForm.is = el.value;
     else if (bind === 'is-fiyat') state.isForm.fiyat = el.value;
@@ -4796,6 +5085,7 @@
   document.addEventListener('change', function (e) {
     var el = e.target;
     var bind = el && el.getAttribute && el.getAttribute('data-bind');
+    if (bind === 'gorev-kime') { state.gorevKime = el.value; return; }
     if (bind === 'adm-il') {
       state.admin.il = el.value;
       state.admin.page = 0;

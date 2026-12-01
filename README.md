@@ -134,7 +134,29 @@ düğmesi de o işletmenin panelini açar.
   açık olduğunu yazar (4 işletme kullanıyor).
 - Yeni işletme eklemek: data.js → snaf dizisi; modül atamak: pp.js → BIZ_MODS_DEFAULT.
 
-### Demo işletme sayfaları
+### Personel modülleri (işletme ↔ personel)
+
+İşletme, kendi personeliyle **kullanıcı numarası** üzerinden eşleşip modül atar. Personel şehir/alan
+dışında olsa da bulunur; telefon/adres istenmez.
+
+| Modül | Fiyat | Ne yapar |
+|---|---|---|
+| 👥 **Personel yönetimi** (`ekip`) | ₺199/ay | Kullanıcı numarasıyla personel ekle, rol ver, modül ata, çıkar |
+| 🕒 **Personel & vardiya** (`vardiya`) | ₺149/ay | Haftalık vardiya planı; personel kendi vardiyasını görür |
+| 📌 **İş atama & takip** (`atama`) | ₺149/ay | İşletme görev verir; personel durumu günceller (Bekliyor → İşlemde → Bitti) |
+| 🗓️ **Mesai & izin** (`mesai`) | ₺99/ay | Personel izin talebi açar, işletme onaylar/reddeder |
+| 📊 Personel raporu (`rapor`) | ₺89/ay | Yakında — görev/vardiya/izin özeti |
+| 🧾 Sipariş toplama (`siparis`) | ₺129/ay | Yakında — sipariş listesi, personel işaretleme |
+
+- **Kullanıcı numarası**: her sakinin profilinde `MH-4821` gibi bir numara var; işletme bu numarayla
+  personelini ekler (demo numaralar: MH-4821, MH-7312, MH-9034, MH-1187, MH-6620, MH-3345).
+- **İşletme paneli → Personel** (`?view=personel`): personel kartları (ad, rol, kullanıcı no, şehir),
+  modül çipleri (Vardiya / İş atama / İzin), görev verme, görev durumu takibi, izin onaylama.
+- **Sakin → Modüllerim → Personel olduğun işletmeler**: kendi vardiyası, görevleri (durum güncelleme),
+  izin talebi. Bu alan akışa düşmez; yalnızca işletme ile personel arasında çalışır.
+- Toplam modül sayısı **20** (7 yayında, 13 yakında).
+
+## Demo işletme sayfaları
 
 Üye giriş ekranındaki **Demo işletme sayfaları** bölümü 10 statik vitrine link verir:
 
