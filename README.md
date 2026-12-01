@@ -24,10 +24,10 @@ doğrulanmış kurumlar duyuru yayınlar.
 Sol menüde **Kurumlar · Mahalle · İşletmeler** ayrımı var; **İşletmeler**'in altında
 **7/24 Acil hizmetler**, **Nöbetçi eczane**, **Taksi durağı** ve **Berber randevusu** alt menüsü durur.
 
-Mobilde alt sekme dört buton: **Akış · İşletmeler · Kurumlar · Menü**. "İşletmeler" ve
-"Menü" alttan açılan sayfa (bottom sheet) açar — ilki yalnızca işletme bağlantılarını,
-ikincisi Etkinlikler/Afet, Mesajlar/Bildirimler, Kurumlar/Mahalle, İşletmeler ve Profil'i. `?menu=1` / `?sheet=isletmeler`
-ile doğrudan açılabilir.
+Mobilde alt menü **altı buton**: **Akış · İşletmeler · Kurumlar · Modüllerim · Mesajlar · Bildirimler**
+(mesaj ve bildirim sayaçları rozetli). İşletme hesabında "Modüllerim" yerine **Panel** çıkar.
+Menü (Etkinlikler, Afet, Mahalle, Profil, işletme paneli…) mobilde üst bardaki **hamburger** ile açılır;
+`?menu=1` / `?sheet=isletmeler` ile doğrudan da açılabilir.
 
 - **7/24 Acil hizmetler** (`?view=acil`): çilingir, elektrikçi, tesisatçı — gece/tatil
   ulaşılabilen, acil çağrı alan işletmeler. Üstte "hayati acil durumda 112" uyarısı, altta

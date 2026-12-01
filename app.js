@@ -13,7 +13,7 @@
   };
   function bizModsDefault() { return JSON.parse(JSON.stringify(BIZ_MODS_DEFAULT)); }
   var PILOT = 'Caferağa';
-  window.MAHALLEM_VERSION = 38;
+  window.MAHALLEM_VERSION = 39;
   var SITE = 'https://thenceforth.github.io/mahallem/';
   var DAVET_CODES = ['CAFERAGA-7X2', 'DAVET-2026'];
 
@@ -862,15 +862,11 @@
   }
 
   function shell(view) {
-    var inBizz = ['isletmeler', 'acil', 'eczane', 'taksi'].indexOf(view) > -1;
-    var inMenu = !inBizz && ['feed', 'esnaf'].indexOf(view) < 0;
     return '' +
       '<div class="mtop">' + brand() +
         '<div class="mav-r">' +
-          '<button class="mav" data-action="goto" data-view="bildirim" aria-label="Bildirimler">' +
-            icon('bell', 18) + navBadge('bildirim') + '</button>' +
-          '<button class="mav" data-action="goto" data-view="mesajlar" aria-label="Mesajlar">' +
-            icon('msg', 18) + navBadge('mesajlar') + '</button>' +
+          '<button class="mav" data-action="sheet-open" data-k="menu" aria-label="Menü">' +
+            icon('menu', 19) + '</button>' +
           '<button class="mav" data-action="goto" data-view="profile">' + av(me().display, 'sm') + '</button>' +
         '</div></div>' +
       '<div class="shell">' +
@@ -914,13 +910,21 @@
       '</div>' +
       '<nav class="tabbar">' +
         '<button class="' + (view === 'feed' ? 'on' : '') + '" data-action="goto" data-view="feed">' +
-          icon('home', 20) + '<span>Akış</span></button>' +
-        '<button class="' + (inBizz ? 'on' : '') + '" data-action="sheet-open" data-k="isletmeler">' +
-          icon('store', 20) + '<span>İşletmeler</span></button>' +
+          icon('home', 19) + '<span>Akış</span></button>' +
+        '<button class="' + (view === 'isletmeler' ? 'on' : '') + '" data-action="goto" data-view="isletmeler">' +
+          icon('store', 19) + '<span>İşletmeler</span></button>' +
         '<button class="' + (view === 'esnaf' ? 'on' : '') + '" data-action="goto" data-view="esnaf">' +
-          icon('bank', 20) + '<span>Kurumlar</span></button>' +
-        '<button class="' + (inMenu ? 'on' : '') + '" data-action="sheet-open" data-k="menu">' +
-          icon('menu', 20) + '<span>Menü</span></button>' +
+          icon('bank', 19) + '<span>Kurumlar</span></button>' +
+        (isIsletme() || isKurum()
+          ? '<button class="' + (view === (isIsletme() ? 'isletme' : 'kurum') ? 'on' : '') +
+              '" data-action="goto" data-view="' + (isIsletme() ? 'isletme' : 'kurum') + '">' +
+              icon('layers', 19) + '<span>Panel</span></button>'
+          : '<button class="' + (view === 'modullerim' ? 'on' : '') + '" data-action="goto" data-view="modullerim">' +
+              icon('layers', 19) + '<span>Modüllerim</span></button>') +
+        '<button class="' + (view === 'mesajlar' ? 'on' : '') + '" data-action="goto" data-view="mesajlar">' +
+          icon('msg', 19) + '<span>Mesajlar</span>' + navBadge('mesajlar') + '</button>' +
+        '<button class="' + (view === 'bildirim' ? 'on' : '') + '" data-action="goto" data-view="bildirim">' +
+          icon('bell', 19) + '<span>Bildirimler</span>' + navBadge('bildirim') + '</button>' +
       '</nav>' +
       (state.sheet ? sheet(view, state.sheet) : '');
   }

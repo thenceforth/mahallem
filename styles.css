@@ -1417,3 +1417,10 @@ em { font-style: normal; }
 .sm-order .steps { margin: 8px 0 2px; }
 .sm-order .step { font-size: 10.6px; padding: 4px 9px; }
 @media (max-width: 700px) { .slots.inline { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+
+/* mobil alt menü: 6 sekme */
+.tabbar button { font-size: 9.4px; gap: 2px; padding: 6px 0; letter-spacing: -.01em; }
+.tabbar button .ic { width: 19px; height: 19px; }
+.tabbar .nbadge { position: absolute; margin: 0; transform: translate(14px, -6px); }
+@media (max-width: 380px) { .tabbar button { font-size: 8.8px; } }
+.tabbar button { position: relative; }
