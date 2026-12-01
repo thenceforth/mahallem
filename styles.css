@@ -1672,3 +1672,9 @@ kbd { font-family: inherit; font-size: 10.5px; font-weight: 700; background: var
 .verifylock p { margin: 2px 0 0; font-size: 12.2px; color: var(--ink-2); line-height: 1.5; }
 .pill.warn { background: #FBEAE7; color: #B03A2E; }
 @media (max-width: 620px) { .verifylock { flex-wrap: wrap; } }
+
+
+/* 9'lu ozellik izgarasi: 3x3 */
+.feats.nine { grid-template-columns: repeat(3, 1fr); }
+@media (max-width: 940px) { .feats.nine { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 560px) { .feats.nine { grid-template-columns: 1fr; } }

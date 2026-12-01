@@ -1,7 +1,7 @@
 {
   "name": "Mahallem — Mahalle, doğrulanmış.",
   "short_name": "Mahallem",
-  "description": "Doğrulanmış komşular, resmî duyurular, etkinlikler, mahalle işletmeleri ve personel modülleri.",
+  "description": "Doğrulanmış komşular, yapılandırılmış resmî duyurular, etkinlikler, işletme ve personel modülleri, güven rozetleri. Puan yok.",
   "lang": "tr",
   "dir": "ltr",
   "start_url": "./",

@@ -16,7 +16,7 @@
   };
   function bizModsDefault() { return JSON.parse(JSON.stringify(BIZ_MODS_DEFAULT)); }
   var PILOT = 'Caferağa';
-  window.MAHALLEM_VERSION = 54;
+  window.MAHALLEM_VERSION = 55;
   var SITE = 'https://thenceforth.github.io/mahallem/';
   var DAVET_CODES = ['CAFERAGA-7X2', 'DAVET-2026'];
 
@@ -621,7 +621,7 @@
       '<div class="land">' +
         '<header class="top">' + brand() +
           '<div class="top-r">' +
-            '<span class="top-note">Caferağa · Kadıköy pilotu</span>' +
+            '<span class="top-note">Caferağa · Kadıköy pilotu · sürüm 55</span>' +
             '<button class="btn btn-ghost btn-sm" data-action="demo-role" data-r="isletme">İşletme misiniz?</button>' +
             '<button class="btn btn-ghost btn-sm" data-action="demo">Demo hesapla gez</button>' +
           '</div>' +
@@ -629,13 +629,14 @@
 
         '<section class="hero">' +
           '<div class="hero-l">' +
-            '<p class="eyebrow"><span class="dot"></span>Doğrulanmış komşular, kurumlar ve işletmeler</p>' +
+            '<p class="eyebrow"><span class="dot"></span>Doğrulanmış komşular · resmî duyurular · güven rozetleri</p>' +
             '<h1>Mahalle,<br><em>doğrulanmış.</em></h1>' +
-            '<p class="lede">Mahallenin sosyal ağı: komşular birbirini bulur; <b>belediye ve kurumlar</b> ' +
-              'resmî duyuru paylaşır; <b>mahalle işletmeleri</b> randevu, durum takibi ve tek sayfa web sitesi ' +
-              'modülleriyle kendi sayfasını açar. Kendi mahallen ve komşu mahalleler — ötesi yok.</p>' +
+            '<p class="lede">Mahallenin sosyal ağı: komşular birbirini bulur; <b>belediye, muhtarlık ve emniyet</b> ' +
+              'yapılandırılmış resmî duyuru paylaşır; <b>mahalle işletmeleri</b> randevu, durum takibi, tek sayfa ' +
+              'web sitesi ve <b>personel modülleri</b>yle kendi sayfasını açar. Komşuluk güveni ' +
+              '<b>rozetlerle</b> görünür — puan ve yıldız yok. Kendi mahallen ve komşu mahalleler; ötesi yok.</p>' +
             '<p class="hero-orgs">' +
-              ['Belediye', 'Emniyet', 'İtfaiye', 'AFAD', 'Muhtarlık', 'İşletme'].map(function (x) {
+              ['Belediye', 'Muhtarlık', 'Emniyet', 'İtfaiye', 'AFAD', 'İşletme'].map(function (x) {
                 return '<span>' + x + '</span>';
               }).join('') +
               '<em>kurumsal hesap · 2 imza</em></p>' +
@@ -645,16 +646,17 @@
                 '<span class="live-dot"></span><span class="live-lbl">Demo hesapla gez</span></button>' +
             '</div>' +
             '<p class="demo-alt">Farklı hesapla gör: ' +
-              '<button data-action="demo-role" data-r="kurum">kurum (belediye)</button> · ' +
+              '<button data-action="demo-role" data-r="kurum">belediye</button> · ' +
+              '<button data-action="demo-role" data-r="muhtar">muhtar</button> · ' +
               '<button data-action="demo-role" data-r="isletme">işletme (berber)</button> · ' +
-              '<button data-action="demo-role" data-r="isletme2">işletme (terzi)</button> · ' +
-              '<button data-action="demo-role" data-r="isletme:e8">kuaför</button> · ' +
+              '<button data-action="demo-role" data-r="isletme2">terzi</button> · ' +
               '<button data-action="demo-role" data-r="isletme:e14">veteriner</button> · ' +
               '<button data-action="demo-role" data-r="sakin2">doğrulanmamış sakin</button> · ' +
               '<button data-action="tour-start" data-r="sakin">rehberli tur</button></p>' +
             '<ul class="hero-stats">' +
               '<li><b>' + num(D.hood.verified) + '</b><span>doğrulanmış komşu</span></li>' +
               '<li><b>' + (D.esnaf.length + D.hizmet.length + 3) + '</b><span>kayıtlı işletme</span></li>' +
+              '<li><b>' + D.moduller.length + '</b><span>işletme modülü</span></li>' +
               '<li><b>2</b><span>toplanan bilgi: e-posta, mahalle</span></li>' +
             '</ul>' +
           '</div>' +
@@ -664,15 +666,18 @@
         '<section class="feats-sec">' +
           '<div class="sec-h2"><p class="eyebrow"><span class="dot"></span>Neler var?</p>' +
             '<h2>Mahalle hayatının tamamı, tek yerde</h2>' +
-            '<p>Sosyal medya değil: komşuluk, resmî bilgi ve mahalle işletmeleri için sınırları net bir ağ.</p></div>' +
-          '<div class="feats">' +
-            feat('home', 'Mahalle akışı', 'Duyuru, kayıp, etkinlik ve yardım tek akışta. Komşular baş harfleriyle görünür.', '#16694C', '#E7F1EA') +
-            feat('calendar', 'Etkinlikler', 'Mahalle, ilçe ve il etkinlikleri; komşu, işletme ve belediye etkinlikleri; kontenjanlı katılım.', '#3F6BA8', '#E9EFF9') +
-            feat('shield', 'Resmî kanal', 'Belediye, muhtarlık, emniyet, itfaiye ve AFAD; yapılandırılmış tür, geçerlilik süresi ve önem seviyesi.', '#2F5E8C', '#E4ECF8') +
-            feat('store', 'İşletmeler ve modüller', 'Randevu, durum takibi, tek sayfa web sitesi. Modüller aylık, istediğin an aç/kapat.', '#8A5A2B', '#F7EEE1') +
+            '<p>Sosyal medya değil: komşuluk, resmî bilgi, işletme hizmetleri ve personel takibi için ' +
+              'sınırları net bir ağ.</p></div>' +
+          '<div class="feats nine">' +
+            feat('home', 'Mahalle akışı', 'Duyuru, kayıp, etkinlik ve yardım tek akışta. Kapanan ilanlar arşive taşınır.', '#16694C', '#E7F1EA') +
+            feat('calendar', 'Etkinlikler', 'Mahalle/ilçe/il etkinlikleri, kontenjan, bekleme listesi ve takvime ekleme (.ics).', '#3F6BA8', '#E9EFF9') +
+            feat('shield', 'Resmî kanal', 'Su/elektrik/gaz kesintisi, yol, hava, çöp & pazar; geçerlilik süresi, önem seviyesi, otomatik arşiv.', '#2F5E8C', '#E4ECF8') +
+            feat('store', 'İşletmeler ve modüller', 'Randevu, durum takibi, tek sayfa web sitesi; 20 modül, istediğin an aç/kapat.', '#8A5A2B', '#F7EEE1') +
+            feat('users', 'Personel modülleri', 'Kullanıcı numarasıyla personel ekle; vardiya, iş atama ve izin takibi işletme ile personel arasında.', '#6B5B95', '#F0ECF8') +
+            feat('check', 'Güven rozetleri', 'İyi komşu, yardımsever, güvenilir, esnaf dostu. Puan yok; doğrulanmış hesaplar rozet verir.', '#A9701A', '#FBF1DE') +
+            feat('bell', 'Takip ve bildirim', 'Duyuru türlerini ve işletmeleri takip et; anında, günlük özet ya da sessiz mod.', '#2F7D5D', '#E8F2EC') +
             feat('msg', 'Mesajlaşma', 'Sakinler yalnızca kurum ve işletmelerle yazışır; komşudan komşuya DM yok.', '#16694C', '#E7F1EA') +
-            feat('bell', 'Bildirimler', 'Randevu onayı, durum değişimi, kurum duyurusu ve yeni mesaj — hepsi tek ekranda.', '#6B5B95', '#F0ECF8') +
-            feat('lock', 'Gizlilik', 'Kayıt yalnızca e-posta + mahalle. Telefon, adres, daire, fotoğraf ve gerçek isim istenmez.', '#1F5C4A', '#E8F2EC') +
+            feat('lock', 'Doğrulanmış sakin', 'Doğrulanmamış hesap okur ama yazamaz. Kayıt yalnızca e-posta + mahalle.', '#1F5C4A', '#E8F2EC') +
           '</div>' +
         '</section>' +
 
@@ -699,13 +704,16 @@
           '<div class="pb-g">' +
             '<div class="pb-col">' +
               '<article class="card pb-card">' +
-                '<div class="pb-ch">' + icon('shield', 17) + '<b>Kurum duyuruları</b>' +
-                  '<span class="pb-tag">Resmî kanal</span></div>' +
+                '<div class="pb-ch">' + icon('shield', 17) + '<b>Resmî duyurular</b>' +
+                  '<span class="pb-tag">Yapılandırılmış</span></div>' +
                 '<ul class="pb-list">' + D.official.slice(0, 3).map(function (o) {
-                  return '<li><span class="pb-dot' + (o.urgent ? ' urgent' : '') + '"></span>' +
-                    '<div><b>' + esc(o.title) + '</b><small>' + esc(o.inst) + ' · ' + esc(o.when) + '</small></div></li>';
+                  var lv = OFF_LEVEL[o.level] || OFF_LEVEL.bilgi;
+                  return '<li><span class="pb-dot' + (o.level === 'acil' ? ' urgent' : '') + '"></span>' +
+                    '<div><b>' + esc(o.title) + '</b><small>' + esc(o.inst) + ' · ' +
+                    '<span class="off-level" style="color:' + lv.c + ';background:' + lv.s + '">' +
+                    lv.label + '</span></small></div></li>';
                 }).join('') + '</ul>' +
-                '<p class="pb-note">Yorum ve beğeni yok · yalnızca doğrulanmış kurumlar yayınlar</p>' +
+                '<p class="pb-note">Yorum ve beğeni yok · geçerlilik süresi ve kaynak zaman damgası var</p>' +
               '</article>' +
               '<article class="card pb-card">' +
                 '<div class="pb-ch">' + icon('calendar', 17) + '<b>Yaklaşan etkinlikler</b></div>' +
@@ -713,6 +721,7 @@
                   return '<li><span class="pb-dot ev"></span><div><b>' + esc(e.title) + '</b>' +
                     '<small>' + esc(evWhen(e)) + ' · ' + esc(e.place) + '</small></div></li>';
                 }).join('') + '</ul>' +
+                '<p class="pb-note">Takvime ekle · katılımı iptal et · kontenjan açılınca bekleme listesi</p>' +
               '</article>' +
             '</div>' +
             '<div class="pb-col">' +
@@ -740,6 +749,7 @@
                     esc(p.text.length > 74 ? p.text.slice(0, 72) + '…' : p.text) + '</b>' +
                     '<small>' + esc(p.author) + ' · ' + esc(p.time) + ' · ' + p.likes + ' beğeni</small></div></li>';
                 }).join('') + '</ul>' +
+                '<p class="pb-note">Baş harflerle kimlik · doğrulanmış sakin · kapanınca arşiv</p>' +
               '</article>' +
             '</div>' +
           '</div>' +
@@ -754,9 +764,9 @@
               'İşletme promosyonu günde 1 ve “Reklam” etiketli.</p></div>' +
           '<div class="types">' +
             '<article class="type"><span class="type-e">📣</span><b>Duyuru</b><p>Mahalle kararı, su/elektrik kesintisi, toplantı çağrısı.</p></article>' +
-            '<article class="type"><span class="type-e">🐾</span><b>Kayıp</b><p>Evcil hayvan ilanı; fotoğraf yerine tür, renk ve tasma tarifi.</p></article>' +
-            '<article class="type"><span class="type-e">📅</span><b>Etkinlik</b><p>Komşu, işletme ve belediye etkinliği; kontenjanlı katılım.</p></article>' +
-            '<article class="type"><span class="type-e">🤝</span><b>Yardım</b><p>Dayanışma çağrısı: taşınma, alışveriş, çocuk bırakma.</p></article>' +
+            '<article class="type"><span class="type-e">🐾</span><b>Kayıp</b><p>Evcil hayvan ilanı; fotoğraf yerine tür, renk ve tasma tarifi. Bulununca arşiv.</p></article>' +
+            '<article class="type"><span class="type-e">📅</span><b>Etkinlik</b><p>Komşu, işletme ve belediye etkinliği; kontenjan, takvim ve bekleme listesi.</p></article>' +
+            '<article class="type"><span class="type-e">🤝</span><b>Yardım</b><p>Dayanışma çağrısı: taşınma, alışveriş, çocuk bırakma. Çözülünce kapanır.</p></article>' +
           '</div>' +
           '<p class="scope-note">' + icon('ban', 13) +
             ' Siyasi içerik (parti, aday, ideoloji) her türde filtrelenir; kişiye yönelik suçlama ve ' +
@@ -776,10 +786,29 @@
               '<b>İş durumu widget’ı</b><small>terzi, oto servis, teknik servis</small>' +
               '<p>İş emri kodunla alındı → işlemde → hazır → teslim aşamalarını görürsün.</p></article>' +
             '<article class="card mc3"><span class="feat-ic" style="color:#2F5E8C;background:#E4ECF8">' + icon('bell', 19) + '</span>' +
-              '<b>Bildirim</b><small>randevu onayı, durum değişimi</small>' +
-              '<p>İşletme onaylayınca veya işin hazır olunca bildirim gelir; widget’ta güncel durum görünür.</p></article>' +
+              '<b>Takip & bildirim</b><small>randevu onayı, durum değişimi</small>' +
+              '<p>Takip ettiğin tür ve işletmelerden bildirim; anında, günlük özet veya sessiz mod.</p></article>' +
           '</div>' +
           '<div class="land-cta-row"><button class="btn btn-primary btn-sm" data-action="demo-role" data-r="sakin">Sakin demosunda gör</button></div>' +
+        '</section>' +
+
+        '<section class="biz-sec">' +
+          '<div class="sec-h2"><p class="eyebrow"><span class="dot"></span>Güvenilirlik rozetleri</p>' +
+            '<h2>Puan yok, rozet var</h2>' +
+            '<p>Kötü puanlama küçük esnafa ve komşuluk ilişkisine zarar verir. Bu yüzden yıldız/puan sistemi yok; ' +
+              'yalnızca olumlu güven rozetleri var. Doğrulanmış sakin, işletme ve kurumlar rozet verebilir.</p></div>' +
+          '<div class="feats">' +
+            feat('check', '🏡 İyi komşu', 'Ortak alana ve sessizliğe özen gösterir.', '#16694C', '#E7F1EA') +
+            feat('check', '🤝 Yardımsever', 'İhtiyaç anında koşar, dayanışmayı büyütür.', '#3F6BA8', '#E9EFF9') +
+            feat('check', '🛡️ Güvenilir', 'Sözünü tutar, bilgiyi doğrular.', '#A9701A', '#FBF1DE') +
+            feat('check', '⭐ Esnaf dostu', 'Mahalleliye destek olur, hizmetiyle güven verir.', '#8A5A2B', '#F7EEE1') +
+          '</div>' +
+          '<div class="land-cta-row">' +
+            '<button class="btn btn-primary btn-sm" data-action="demo-role" data-r="sakin">Profilde rozetleri gör</button>' +
+            '<button class="btn btn-ghost btn-sm" data-action="demo-role" data-r="isletme">İşletme rozetlerini gör</button>' +
+          '</div>' +
+          '<p class="scope-note">' + icon('shield', 13) +
+            ' Hedef başına bir rozet · “kaç komşu verdi” sayısı görünür · ortalama puan hesaplanmaz.</p>' +
         '</section>' +
 
         '<section class="biz-sec">' +
@@ -810,7 +839,8 @@
         '<section class="biz-sec">' +
           '<div class="sec-h2"><p class="eyebrow"><span class="dot"></span>Mahalle işletmeleri için</p>' +
             '<h2>Modül al, kendi sayfanı aç</h2>' +
-            '<p>Her modül işletme panelinde ayrı bir sayfa olarak çalışır; aylık küçük ücret, yıllık hosting derdi yok.</p></div>' +
+            '<p>Her modül işletme panelinde ayrı bir sayfa olarak çalışır; aylık küçük ücret, yıllık hosting derdi yok. ' +
+              '7 modül yayında, 13 modül yolda.</p></div>' +
           '<div class="modcards3">' +
             '<article class="card mc3"><span class="feat-ic" style="color:#16694C;background:#E7F1EA">' + icon('calendar', 19) + '</span>' +
               '<b>Randevu yönetimi</b><small>₺149/ay · berber, kuaför, klinik</small>' +
@@ -833,7 +863,8 @@
           '<div class="sec-h2"><p class="eyebrow"><span class="dot"></span>Demo işletme sayfaları</p>' +
             '<h2>İşletmenin tek sayfa web sitesi</h2>' +
             '<p>Her işletme kendi vitrinini açar: hizmet listesi, çalışma saatleri, adres ve telefon numarası ' +
-              'istenmeden WhatsApp. Randevu/durum modülü olan işletmede widget sayfanın içinde çalışır.</p></div>' +
+              'istenmeden WhatsApp. Randevu/durum modülü olan işletmede widget sayfanın içinde çalışır; ' +
+              'puan yerine güven rozetleri görünür.</p></div>' +
           '<div class="wsites">' + WEB_DEMO.map(function (w) {
             return '<a class="card wsite" href="s/' + w.slug + '/" target="_blank" rel="noopener">' +
                 '<span class="wsite-e">' + w.e + '</span>' +
@@ -854,15 +885,17 @@
         '<section class="biz-sec">' +
           '<div class="sec-h2"><p class="eyebrow"><span class="dot"></span>Kurumlar için</p>' +
             '<h2>Doğrulanmış resmî iletişim</h2>' +
-            '<p>Belediye, emniyet, itfaiye ve AFAD; makam hesabı ve iki imzayla yayın yapar. Mahalleliye ulaşmanın en kısa yolu.</p></div>' +
+            '<p>Belediye, <b>muhtarlık</b>, emniyet, itfaiye ve AFAD; makam hesabı ve iki imzayla yayın yapar. ' +
+              'Türkiye’de mahalle ölçeğinin asıl aktörü muhtarlıktır: çöp/pazar günleri, mahalle duyuruları ve ' +
+              'resmî bilgilendirme muhtar hesabından yürür.</p></div>' +
           '<ul class="inst-hl">' +
-            '<li>' + icon('check', 14) + '<div><b>Resmî kanal</b><span>Yorum yok, beğeni yok; acil duyuru en üste sabitlenir.</span></div></li>' +
+            '<li>' + icon('check', 14) + '<div><b>Yapılandırılmış duyurular</b><span>Kesinti, yol, hava, çöp & pazar; geçerlilik süresi, önem seviyesi ve kaynak zaman damgası.</span></div></li>' +
+            '<li>' + icon('check', 14) + '<div><b>Otomatik arşiv</b><span>Süresi dolan duyuru silinmez, arşive alınır; “Güncellendi” ve “İptal” etiketleri önceki sürümün yerine geçer.</span></div></li>' +
             '<li>' + icon('check', 14) + '<div><b>Belediye sitesinden otomatik aktarım</b><span>Kaydedilmemiş belediyelerin duyuruları çekilir, yönetici onayıyla “kaynak:” etiketiyle yayınlanır.</span></div></li>' +
-            '<li>' + icon('check', 14) + '<div><b>İki imza kuralı</b><span>Hazırlayan ve onaylayan ayrı; iç kayıt tutulur, isim yayınlanmaz.</span></div></li>' +
-            '<li>' + icon('check', 14) + '<div><b>Etkinlik ve duyuru</b><span>Belediye kendi etkinliğini açar; mahalle ve ilçe akışında görünür.</span></div></li>' +
+            '<li>' + icon('check', 14) + '<div><b>İki imza + muhtar aktörü</b><span>Hazırlayan ve onaylayan ayrı; iç kayıt tutulur. Muhtarlık çöp/pazar ve mahalle duyurularında resmî aktördür.</span></div></li>' +
           '</ul>' +
           '<div class="land-cta-row">' +
-            '<button class="btn btn-primary btn-sm" data-action="demo-role" data-r="kurum">Kurum panelini dene</button>' +
+            '<button class="btn btn-primary btn-sm" data-action="demo-role" data-r="kurum">Belediye panelini dene</button>' +
             '<button class="btn btn-ghost btn-sm" data-action="demo-role" data-r="muhtar">Muhtar panelini dene</button>' +
             '<button class="btn btn-ghost btn-sm" data-action="tour-start" data-r="kurum">Kurum turu</button>' +
           '</div>' +
@@ -877,9 +910,11 @@
             feat('ban', 'Siyasi içerik filtresi', 'Parti, aday, ideoloji içeren gönderi, etkinlik, duyuru ve mesaj yayınlanmaz; tekrarında hesap kapanır.', '#B03A2E', '#FBEAE7') +
             feat('shield', 'Şikayet & kanıt', 'Şikayet edilen içerik için ekran görüntüsü/kanıt paketi; moderatör kararı gerekçeli.', '#2F5E8C', '#E4ECF8') +
             feat('eye', 'Moderasyon istatistikleri', 'Mahalle sayfasında kaldırılan içerik, uyarı ve kapanan hesap sayıları açık.', '#16694C', '#E7F1EA') +
-            feat('key', 'Kurumsal doğrulama', 'Belediye, emniyet, itfaiye, AFAD ve muhtarlık: kurumsal e-posta + makam hesabı + 2 imza.', '#6B5B95', '#F0ECF8') +
-            feat('lock', 'KVKK & veri kontrolü', 'Verini indir, hesabını sil. İki bilgi dışında kişisel veri tutulmaz.', '#1F5C4A', '#E8F2EC') +
-            feat('users', 'Yönetici denetimi', 'Panel girişi hash + deneme kilidi; her işlem zaman damgalı denetim kaydında.', '#8A5A2B', '#F7EEE1') +
+            feat('key', 'Kurumsal doğrulama', 'Belediye, muhtarlık, emniyet, itfaiye ve AFAD: kurumsal e-posta + makam hesabı + 2 imza.', '#6B5B95', '#F0ECF8') +
+            feat('lock', 'Doğrulanmamış hesap kuralı', 'Doğrulanmamış sakin akışı okur ama gönderi/yorum yazamaz, rozet veremez.', '#1F5C4A', '#E8F2EC') +
+            feat('check', 'Puan yok, rozet var', 'Yıldız/puan sistemi yok; yalnızca olumlu güven rozetleri verilir.', '#A9701A', '#FBF1DE') +
+            feat('users', 'KVKK & veri kontrolü', 'Verini indir, hesabını sil. İki bilgi dışında kişisel veri tutulmaz.', '#2F7D5D', '#E8F2EC') +
+            feat('bell', 'Yönetici denetimi', 'Panel girişi hash + deneme kilidi; her işlem zaman damgalı denetim kaydında.', '#8A5A2B', '#F7EEE1') +
           '</div>' +
           '<p class="scope-note">' + icon('alert', 13) +
             ' Acil durumda 112. Mahallem acil çağrı hattı değildir; resmî duyurular önceliklidir.</p>' +
@@ -890,6 +925,7 @@
             '<h2>Yapmadıklarımız da özellik</h2>' +
             '<p>Mahalle ağını sosyal medyadan ayıran şey, dışarıda bıraktıklarıdır.</p></div>' +
           '<div class="nots">' +
+            '<div class="not"><span>' + icon('ban', 15) + '</span><div><b>Puan / yıldız yok</b><small>Kötü puanlama esnafa ve komşuluk ilişkisine zarar verir; yerine rozet var.</small></div></div>' +
             '<div class="not"><span>' + icon('ban', 15) + '</span><div><b>Alım-satım ve ikinci el yok</b><small>Fiyat, pazarlık, teslim ve dolandırıcılık yükü getiriyordu.</small></div></div>' +
             '<div class="not"><span>' + icon('ban', 15) + '</span><div><b>Ödünç / takas yok</b><small>Eşya borcu komşuluk ilişkisini bozuyor; platformda hiç yok.</small></div></div>' +
             '<div class="not"><span>' + icon('ban', 15) + '</span><div><b>Komşudan komşuya DM yok</b><small>Sakinler yalnızca kurum ve işletmelerle yazışır.</small></div></div>' +
@@ -908,9 +944,10 @@
             '<li><span class="step-n">2</span><span class="feat-ic">' + icon('map', 18) + '</span>' +
               '<b>Mahalleni seç</b><p>81 il, 1.010 ilçe, 32.000 mahalle. Sokak/bina/daire sorulmaz.</p></li>' +
             '<li><span class="step-n">3</span><span class="feat-ic">' + icon('users', 18) + '</span>' +
-              '<b>Komşu onayıyla akışa gir</b><p>Davet linki veya komşu onayı; görünürlük baş harflerle.</p></li>' +
+              '<b>Komşu onayıyla akışa gir</b><p>Davet linki veya komşu onayı. Doğrulanmamış hesap okur ama yazamaz.</p></li>' +
           '</ol>' +
-          '<div class="land-cta-row"><button class="btn btn-primary btn-sm" data-action="join">Mahallene katıl ' + icon('arrow', 16) + '</button></div>' +
+          '<div class="land-cta-row"><button class="btn btn-primary btn-sm" data-action="join">Mahallene katıl ' + icon('arrow', 16) + '</button>' +
+            '<button class="btn btn-ghost btn-sm" data-action="demo-role" data-r="sakin2">Doğrulanmamış görünümü gör</button></div>' +
         '</section>' +
 
         '<section class="why">' +
@@ -926,13 +963,13 @@
           '<div class="bn"><b>81</b><span>il</span></div>' +
           '<div class="bn"><b>1.010</b><span>ilçe</span></div>' +
           '<div class="bn"><b>32.000</b><span>mahalle</span></div>' +
-          '<div class="bn"><b>20</b><span>işletme modülü</span></div>' +
-          '<div class="bn"><b>35</b><span>kayıtlı işletme</span></div>' +
+          '<div class="bn"><b>' + D.moduller.length + '</b><span>işletme modülü</span></div>' +
+          '<div class="bn"><b>4</b><span>güven rozeti</span></div>' +
           '<div class="bn"><b>4</b><span>kapsam seviyesi</span></div>' +
         '</section>' +
 
         '<footer class="land-f">' +
-          '<span>Prototip · tüm veriler örnektir</span>' +
+          '<span>Prototip · tüm veriler örnektir · v55</span>' +
           '<span class="land-links">' +
             '<button class="linkbtn" data-action="goto" data-view="kvkk">KVKK</button> · ' +
             '<button class="linkbtn" data-action="goto" data-view="gizlilik">Gizlilik</button> · ' +
@@ -943,7 +980,6 @@
       '</div>';
   }
 
-
   function previewCard() {
     return '' +
       '<div class="pv">' +
@@ -953,13 +989,13 @@
         '</div>' +
         '<div class="pv-post">' +
           '<div class="pv-h">' + av('Kadıköy Belediyesi') +
-            '<div><b>Kadıköy Belediyesi</b><span>Belediye · 3 sa önce</span></div>' +
-            tag('Duyuru', '#2F5E8C', '#E4ECF8') +
+            '<div><b>Kadıköy Belediyesi</b><span>Belediye · 35 dk önce</span></div>' +
+            '<span class="off-level" style="color:#A9701A;background:#FBF1DE">Önemli</span>' +
           '</div>' +
-          '<p class="pv-text">Caferağa’da 2 Aralık’a kadar asfalt yenileme sürüyor. Moda Caddesi ' +
-            'üzerindeki otopark kapalı, tek şerit açık; alternatif güzergâh Bahariye.</p>' +
-          '<div class="pv-f"><span>' + icon('heart', 15) + '24</span>' +
-            '<span>' + icon('hand', 15) + '9 komşu yararlı buldu</span></div>' +
+          '<p class="pv-text">Su kesintisi · Moda Caddesi ve çevresi. Şebeke bakımı nedeniyle 18:00’e kadar ' +
+            'su kesintisi olacak. İçme suyunuzu önceden depolamanız önerilir.</p>' +
+          '<div class="pv-f"><span>' + icon('clock', 15) + 'Bugün 18:00’e kadar</span>' +
+            '<span>' + icon('shield', 15) + 'Kaynak: Belediye</span></div>' +
         '</div>' +
         '<div class="pv-sep"></div>' +
         '<div class="pv-post mini">' +
@@ -968,6 +1004,7 @@
             tag('Kayıp', '#B0553C', '#FBEAE4') +
           '</div>' +
           '<p class="pv-text">Fıstık dün akşamdan beri görünmüyor. Gri tekir, kırmızı tasma, sağ kulağı çentikli.</p>' +
+          '<div class="pv-f"><span class="trustchip">🏡 İyi komşu</span><span class="trustchip">🤝 Yardımsever</span></div>' +
         '</div>' +
       '</div>';
   }

@@ -473,34 +473,26 @@ Mahalle sakinleri için dizin, arama veya toplu görünüm yok.
 
 ---
 
-## Ana sayfa (üye olmadan)
+## Ana sayfa (üye olmadan) — v55
 
-`index.html` doğrudan tanıtım sayfasını açar; üye olmadan da tüm özellikler anlatılır:
+`index.html` doğrudan tanıtım sayfasını açar; üye olmadan güncel özellikler anlatılır:
 
-- **Hero**: “Mahalle, doğrulanmış.” + kısa açıklama + CTA (Mahallene katıl / Demo hesap) +
-  canlı önizleme kartı + istatistikler (doğrulanmış komşu, 35 kayıtlı işletme, 2 toplanan bilgi).
-- **Neler var?** 7 özellik kartı: mahalle akışı, etkinlikler, resmî kanal,
-  işletmeler + modüller, mesajlaşma, bildirimler, gizlilik.
-- **Kapsam**: 4 seviye kartı — Mahallem, Komşu mahalle, İlçe, İl; her seviyede ne göründüğü açıklanır.
-- **Canlı mahalle panosu**: kurum duyuruları, yaklaşan etkinlikler, nöbetçi eczane, taksi durağı,
-  komşu paylaşımları.
-- **Akışta ne var?**: duyuru, kayıp, etkinlik, yardım olmak üzere 4 içerik türü + siyasi içerik filtresi notu.
-- **Sakinler için modüller**: randevu widget'ı, iş durumu widget'ı, bildirim — işletme sitesine girmeden.
-- **Personel modülleri**: personel & vardiya, iş atama & takip, mesai & izin (kullanıcı numarası ile).
-- **Mahalle işletmeleri için**: Randevu (₺149/ay), Durum takibi (₺129/ay), Tek sayfa web sitesi
-  (₺49/ay) kartları + “İşletme panelini dene” / “Terzi panelini gör” demo bağlantıları.
-- **Kurumlar için**: resmî kanal, belediye sitesinden otomatik aktarım, 2 imza kuralı, etkinlik ve duyuru.
-- **Demo işletme sayfaları**: 10 işletmenin tek sayfa web sitesine doğrudan link (`s/<slug>/`):
-  berber, terzi, kuaför, veteriner, diş kliniği, güzellik salonu, ayakkabı tamircisi, halı yıkama,
-  kafe ve fırın. Randevu/durum modülü olanlarda widget sayfanın içinde çalışır; ayrıca kuaför,
-  veteriner, diş kliniği ve oto servis panel demoları.
-- **Nasıl katılırım?** Üç adım — e-postanı doğrula → mahalleni seç → komşu onayıyla akışa gir.
-- **Moderasyon & güvenlik**: siyasi içerik filtresi, şikayet + kanıt, moderasyon istatistikleri,
-  kurumsal doğrulama (2 imza), KVKK veri kontrolü, yönetici denetimi.
-- **Bilinçli olarak yok**: alım-satım/ikinci el, ödünç/takas, komşuya DM, telefon/adres/konum,
-  profil fotoğrafı, sakin dizini.
-- **Kurallar net**: adres değil mahalle, siyasi içerik yasak, fotoğraf yok.
-- **Rakamlarla**: 81 il · 1.010 ilçe · 32.000 mahalle · 20 modül · 35 işletme · 4 kapsam seviyesi.
+- **Hero**: “Mahalle, doğrulanmış.” + güncel açıklama (belediye/muhtarlık/emniyet duyurusu, işletme ve
+  personel modülleri, güven rozetleri, **puan yok**) + CTA + canlı önizleme kartı (yapılandırılmış kesinti
+  duyurusu + rozetli kayıp ilanı) + istatistikler: 1.284 komşu · 35 işletme · 20 modül · 2 bilgi.
+- **Demo hesaplar**: belediye, muhtar, berber, terzi, veteriner, **doğrulanmamış sakin** ve rehberli tur.
+- **Neler var?** 3×3 özellik ızgarası: mahalle akışı · etkinlikler · yapılandırılmış resmî kanal ·
+  işletmeler ve modüller · personel modülleri · güven rozetleri · takip ve bildirim · mesajlaşma ·
+  doğrulanmış sakin kuralı.
+- **Kapsam**, **canlı mahalle panosu** (duyurularda seviye etiketi, etkinliklerde takvim/bekleme notu),
+  **akıştaki 4 içerik türü** (kapanış/arşiv bilgisiyle).
+- **Sakinler için modüller** (randevu, iş durumu, takip/bildirim widget’ları).
+- **Güvenilirlik rozetleri**: “Puan yok, rozet var” — İyi komşu, Yardımsever, Güvenilir, Esnaf dostu;
+  hedef başına bir rozet, ortalama puan yok.
+- **Personel modülleri**, **işletme modülleri**, **10 demo işletme sayfası**, **kurumlar** (muhtarlık vurgusu),
+  **moderasyon & güvenlik** (8 kart: doğrulanmamış hesap kuralı ve “puan yok” dahil),
+  **“bilinçli olarak yok”** (puan/yıldız yok + alım-satım, ödünç, DM, telefon/adres, fotoğraf, sakin dizini),
+  **3 adımlı katılım**, **kurallar** ve rakamlar.
 
 ## Akış
 
