@@ -379,19 +379,6 @@ em { font-style: normal; }
 .softpill { display: inline-flex; align-items: center; gap: 5px; font-size: 11.8px; font-weight: 650; color: var(--ink-2); background: var(--bg); padding: 4px 9px; border-radius: 7px; white-space: nowrap; }
 
 /* ---------------- eşya ---------------- */
-.items { display: grid; grid-template-columns: repeat(auto-fill, minmax(255px, 1fr)); gap: 13px; }
-.item { overflow: hidden; display: flex; flex-direction: column; }
-.it-thumb { height: 118px; display: grid; place-items: center; font-size: 40px; }
-.it-thumb span { filter: saturate(.95); }
-.it-b { padding: 13px 14px 14px; display: flex; flex-direction: column; flex: 1; }
-.it-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
-.it-top h3 { font-size: 14.6px; letter-spacing: -.015em; }
-.it-b > p { font-size: 13px; color: var(--ink-2); line-height: 1.5; margin: 7px 0 11px; flex: 1; }
-.it-meta { display: flex; align-items: center; gap: 7px; font-size: 11.8px; color: var(--ink-3); margin-bottom: 11px; }
-.it-f { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.price { font-size: 15px; font-weight: 700; letter-spacing: -.02em; }
-.it-claim { display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 650; color: var(--brand); background: var(--brand-soft); padding: 8px 11px; border-radius: 9px; }
-
 /* ---------------- ustalar ---------------- */
 .pros { display: flex; flex-direction: column; gap: 11px; }
 .pro { display: flex; gap: 14px; padding: 16px; }
@@ -663,7 +650,7 @@ em { font-style: normal; }
 .pharm small { font-size: 11.6px; color: var(--ink-3); }
 
 /* ---------------- dayanışma modülleri ---------------- */
-.mods { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; padding: 26px 0 6px; border-top: 1px solid var(--line); }
+.mods { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; padding: 26px 0 6px; border-top: 1px solid var(--line); }
 .mod-i { background: #fff; border: 1px solid var(--line); border-radius: var(--r); padding: 18px; }
 .mod-ic { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; margin-bottom: 12px; }
 .mod-i h3 { font-size: 14.6px; margin-bottom: 6px; }
@@ -735,12 +722,6 @@ em { font-style: normal; }
 .ev-cap span { font-size: 11.6px; color: var(--ink-3); }
 .ev > .btn, .ev > .ev-ok { align-self: flex-start; }
 .ev-ok { display: flex; align-items: center; gap: 7px; font-size: 12.6px; font-weight: 650; color: var(--brand); background: var(--brand-soft); padding: 9px 12px; border-radius: 10px; }
-
-/* ---------------- ödünç ---------------- */
-.avail { font-size: 10.6px; font-weight: 700; padding: 3px 8px; border-radius: 6px; background: var(--brand-soft); color: var(--brand); white-space: nowrap; }
-.avail.off { background: #F1EDE4; color: var(--ink-3); }
-.item.busy { opacity: .82; }
-.catpill { font-size: 11.2px; font-weight: 650; color: var(--ink-2); background: var(--bg); padding: 4px 9px; border-radius: 7px; }
 
 /* ---------------- mahalle ek ---------------- */
 .nb { display: flex; flex-direction: column; gap: 2px; margin-bottom: 10px; }

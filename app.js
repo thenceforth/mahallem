@@ -13,7 +13,7 @@
   };
   function bizModsDefault() { return JSON.parse(JSON.stringify(BIZ_MODS_DEFAULT)); }
   var PILOT = 'Caferağa';
-  window.MAHALLEM_VERSION = 28;
+  window.MAHALLEM_VERSION = 29;
   var SITE = 'https://thenceforth.github.io/mahallem/';
   var DAVET_CODES = ['CAFERAGA-7X2', 'DAVET-2026'];
 
@@ -87,7 +87,6 @@
     afet:     { label: 'Afet',     c: '#B03A2E', s: '#FBEAE7' },
     kayip:    { label: 'Kayıp',    c: '#B0553C', s: '#FBEAE4' },
     etkinlik: { label: 'Etkinlik', c: '#3F6BA8', s: '#E9EFF9' },
-    odunc:    { label: 'Ödünç',    c: '#2F7D5D', s: '#E8F2EC' },
     yardim:   { label: 'Yardım',   c: '#C0562B', s: '#FBECE5' },
     reklam:   { label: 'Reklam',   c: '#8A5A2B', s: '#F7EEE1' }
   };
@@ -304,7 +303,6 @@
       posts: clone(D.posts),
       lost: clone(D.lost),
       events: clone(D.events),
-      odunc: clone(D.odunc),
       eczane: clone(D.eczane),
       nobet: { status: 'idle', data: null, at: 0 },
       taksi: clone(D.taksi),
@@ -365,7 +363,7 @@
     try {
       localStorage.setItem(KEY, JSON.stringify({
         user: state.user, posts: state.posts, lost: state.lost, events: state.events,
-        odunc: state.odunc, official: state.official,
+        official: state.official,
         offFilter: state.offFilter, queue: state.queue, hood: state.hood,
         afet: state.afet, settings: state.settings, scope: state.scope, filter: state.filter, view: state.view,
     hoodOff: state.hoodOff, acc: state.acc,
@@ -390,7 +388,6 @@
       s.posts = d.posts || s.posts;
       s.lost = d.lost || s.lost;
       s.events = d.events || s.events;
-      s.odunc = d.odunc || s.odunc;
       s.official = d.official || s.official;
       s.offFilter = d.offFilter || 'hepsi';
       s.queue = d.queue || s.queue;
@@ -471,7 +468,7 @@
             '<h1>Mahalle,<br><em>doğrulanmış.</em></h1>' +
             '<p class="lede">Mahallenin sosyal ağı: komşular birbirini bulur, <b>belediyeler ve kurumlar</b> ' +
               'hesap açıp bilgilendirme paylaşır. Afet dayanışması, kayıp evcil hayvan, çocuk etkinlikleri ' +
-              've komşudan ödünç — hepsi tek doğrulanmış ağda. Kendi mahallen ve komşu mahalleler; ötesi yok.</p>' +
+              've mahalle duyuruları — hepsi tek doğrulanmış ağda. Kendi mahallen ve komşu mahalleler; ötesi yok.</p>' +
             '<p class="hero-orgs">' +
               ['Belediye', 'Emniyet', 'İtfaiye', 'AFAD', 'Muhtarlık', 'İşletme'].map(function (x) {
                 return '<span>' + x + '</span>';
@@ -551,7 +548,6 @@
 
         '<section class="mods">' +
           modCard('alert', 'Afet dayanışması', 'Güvendeyim bildirimi, toplanma alanları, acil ihtiyaç panosu.', '#B03A2E', '#FBEAE7') +
-          modCard('tool', 'Ödünç araç gereç', 'Matkap, çadır, projeksiyon: satın alma değil, ödünç alma.', '#2F7D5D', '#E8F2EC') +
           modCard('paw', 'Akışta kayıp & aile', 'Kayıp evcil hayvan, çocuk etkinlikleri ve duyurular tek akışta.', '#3F6BA8', '#E9EFF9') +
         '</section>' +
 
@@ -769,7 +765,6 @@
   var NAV = [
     { v: 'feed', ic: 'home', l: 'Akış' },
     { v: 'afet', ic: 'alert', l: 'Afet' },
-    { v: 'odunc', ic: 'tool', l: 'Ödünç' },
   { v: 'mesajlar', ic: 'msg', l: 'Mesajlar' },
   { v: 'bildirim', ic: 'bell', l: 'Bildirimler' }
   ];
@@ -873,7 +868,6 @@
           : sec('Sekmeler', [
               { v: 'etkinlik', ic: 'calendar', l: 'Etkinlikler' },
               { v: 'afet', ic: 'alert', l: 'Afet' },
-              { v: 'odunc', ic: 'tool', l: 'Ödünç' },
               { v: 'mesajlar', ic: 'msg', l: 'Mesajlar' },
               { v: 'bildirim', ic: 'bell', l: 'Bildirimler' }
             ]) +
@@ -904,7 +898,6 @@
       case 'kayip': return viewKayip();
       case 'etkinlik': return viewEtkinlik();
       case 'aile': return viewEtkinlik();
-      case 'odunc': return viewOdunc();
       case 'esnaf': return viewEsnaf();
       case 'hood': return viewHood();
       case 'isletmeler': return viewIsletmeler();
@@ -2407,40 +2400,6 @@
   }
 
   /* ------------------------------------------------------------------ */
-  /* ödünç                                                               */
-  /* ------------------------------------------------------------------ */
-  function viewOdunc() {
-    return '' +
-      '<div class="page-h"><div><p class="crumb">' + esc(state.hood.name) + ' · ' + state.odunc.length + ' eşya</p>' +
-        '<h1>Komşudan ödünç</h1></div>' +
-        '<button class="btn btn-primary btn-sm" data-action="odunc-new">' + icon('plus', 17) + 'Eşya ver</button></div>' +
-      '<p class="lead-p">Satın alma değil, ödünç alma. İade puanı komşunun geçmişini gösterir; ' +
-        'eşya mahalle içinde elden teslim edilir.</p>' +
-      '<div class="items">' + (state.odunc.length ? state.odunc.map(oduncCard).join('')
-        : emptyState('Henüz ödünç eşya yok', 'Matkap, çadır, merdiven… verebileceğin bir şey varsa ekle.')) + '</div>';
-  }
-
-  function oduncCard(o) {
-    var busy = o.avail !== 'Müsait';
-    return '' +
-      '<article class="card item ' + (busy ? 'busy' : '') + '">' +
-        '<div class="it-thumb" style="background:' + (o.tint || '#F1EDE4') + '"><span>' + o.emoji + '</span></div>' +
-        '<div class="it-b">' +
-          '<div class="it-top"><h3>' + esc(o.title) + '</h3>' +
-            '<span class="avail ' + (busy ? 'off' : '') + '">' + esc(o.avail) + '</span></div>' +
-          '<p>' + esc(o.note) + '</p>' +
-          '<div class="it-meta">' + av(o.owner, 'xs') +
-            '<span>' + esc(o.owner) + ' · ' + icon('star', 11) + o.score + ' · ' + o.loans + ' ödünç</span></div>' +
-          (o.borrowed
-            ? '<div class="it-claim">' + icon('check', 15) + 'Sana ayrıldı · teslim için yaz</div>'
-            : '<div class="it-f"><span class="catpill">' + esc(o.cat) + '</span>' +
-              '<button class="btn btn-ghost btn-sm" data-action="borrow" data-id="' + o.id + '">' +
-              (busy ? 'Sıraya gir' : 'Ödünç iste') + '</button></div>') +
-        '</div>' +
-      '</article>';
-  }
-
-  /* ------------------------------------------------------------------ */
   /* komşular                                                            */
   /* ------------------------------------------------------------------ */
 
@@ -2456,7 +2415,7 @@
         'karakol ve itfaiye bölgeleri mahalle sınırıyla birebir örtüşmez.</p>' +
 
       '<div class="plans">' +
-        planCard('Sakin', 'Ücretsiz', 'Doğrulanmış mahalle sakini. Gönderi, yorum, ödünç, etkinliğe katılım.', false) +
+        planCard('Sakin', 'Ücretsiz', 'Doğrulanmış mahalle sakini. Gönderi, yorum, etkinliğe katılım.', false) +
         planCard('İşletme', 'Aylık 349 ₺', 'Mahalle içi kayıtlı adres şartı. Günde 1 promosyon, etkinlik, profil.', true) +
         planCard('Kurum', 'Ücretsiz', 'Belediye, emniyet, itfaiye, AFAD: makam hesabı, iki imza kuralı.', false) +
       '</div>' +
@@ -3706,7 +3665,6 @@
       var fresh = h.pilot;
       state.lost = fresh ? clone(D.lost) : [];
       state.events = fresh ? clone(D.events) : [];
-      state.odunc = fresh ? clone(D.odunc) : [];
       state.official = fresh ? clone(D.official) : [];
       state.queue = { pending: fresh ? 23 : 0, quota: 2, used: 0, code: null };
       state.comments = {}; state.drafts = {};
@@ -3786,7 +3744,7 @@
       var payload = {
         exportedAt: new Date().toISOString(),
         user: state.user, hood: state.hood, posts: state.posts, events: state.events,
-        odunc: state.odunc, lost: state.lost, official: state.official,
+        lost: state.lost, official: state.official,
         reports: state.reports, evidence: state.evidence, audit: state.audit
       };
       try {
@@ -4354,17 +4312,8 @@
       save(); render();
       toast('Katıldın. Yer ve saat bilgisi e-posta ile gönderildi.');
     },
-    'borrow': function (el) {
-      var o = find(state.odunc, el.dataset.id);
-      if (!o) return;
-      o.borrowed = true;
-      save(); render();
-      toast(o.owner + '’e ödünç isteği gitti.');
-    },
     'off-filter': function (el) { state.offFilter = el.dataset.c; save(); render(); },
     'hiz-filter': function (el) { state.hizFilter = el.dataset.g; save(); render(); },
-
-    'odunc-new': function () { toast('Eşya verme formu demoda kapalı.'); },
 
     'pro-act': function (el) {
       var id = el.dataset.id;
@@ -4528,7 +4477,7 @@
       state.hood = hh;
       state.posts = seedPosts(hh);
       if (!hh.pilot) {
-        state.lost = []; state.events = []; state.odunc = []; state.official = [];
+        state.lost = []; state.events = []; state.official = [];
         state.queue = { pending: 0, quota: 2, used: 0, code: null };
       }
       if (!state.user) state.user = { email: 'demo@ornek.com', display: 'Demo K.', account: 'sakin', since: 'bugün' };

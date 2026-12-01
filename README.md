@@ -26,7 +26,7 @@ Sol menüde **Kurumlar · Mahalle · İşletmeler** ayrımı var; **İşletmeler
 
 Mobilde alt sekme dört buton: **Akış · İşletmeler · Kurumlar · Menü**. "İşletmeler" ve
 "Menü" alttan açılan sayfa (bottom sheet) açar — ilki yalnızca işletme bağlantılarını,
-ikincisi Afet/Ödünç, Kurumlar/Mahalle, İşletmeler ve Profil'i. `?menu=1` / `?sheet=isletmeler`
+ikincisi Etkinlikler/Afet, Mesajlar/Bildirimler, Kurumlar/Mahalle, İşletmeler ve Profil'i. `?menu=1` / `?sheet=isletmeler`
 ile doğrudan açılabilir.
 
 - **7/24 Acil hizmetler** (`?view=acil`): çilingir, elektrikçi, tesisatçı — gece/tatil
@@ -254,17 +254,17 @@ Mahalle sakinleri için dizin, arama veya toplu görünüm yok.
 
 ---
 
-## Üç sekme
+## İki sekme
 
 | Sekme | İçinde ne var |
 |---|---|
 | **Akış** | Duyuru, kayıp, etkinlik, yardım ve reklam tek akışta. Üstte iki kısayol yan yana: **Etkinlikler** (sol) ve **Resmî kanal** (sağ). Eczane ve taksi İşletmeler alt menüsünde. |
 | **Afet** | "Güvendeyim" bildirimi (sayaç), toplanma alanları, acil ihtiyaç panosu (+1), afet ekibi, 112 uyarısı |
-| **Ödünç** | Araç gereç ödünç: iade puanı, ödünç sayısı, müsaitlik, "Ödünç iste" |
 
 > **İkinci el satış kaldırıldı.** Kullanıcılar arası alım-satım (fiyat, pazarlık, teslim) platformun
 > "komşuluk ve dayanışma" çerçevesinin dışına çıkıyordu; ayrıca ödeme, anlaşmazlık ve dolandırıcılık
-> yükü getiriyordu. Ödünç (bedelsiz, iadeli) kaldı.
+> yükü getiriyordu. **Ödünç de kaldırıldı**: platformda alım-satım, takas veya ödünç verme yoktur;
+> yalnızca bilgi, duyuru, etkinlik, afet dayanışması ve randevu/durum takibi gibi işletme hizmetleri vardır.
 
 ### Kapsam: mahalle · komşu · ilçe · il
 
@@ -380,7 +380,7 @@ nöbetçi eczane ve **günde bir promosyon**. Promosyon sayacı kartta görünü
 |---|---|
 | `index.html` | Karşılama |
 | `index.html?demo=1` | Doğrudan demo hesabı (e-posta ile giriş yapılmış) |
-| `?demo=1&view=afet` \| `odunc` | Sekmeler |
+| `?demo=1&view=afet` | Sekmeler |
 | `?demo=1&view=kayip` \| `etkinlik` \| `resmi` \| `eczane` \| `taksi` \| `esnaf` \| `isletmeler` \| `hood` \| `profile` | Akış içi ekranlar, kanal, eczane, taksi, kurumlar, işletmeler, mahalle, profil |
 | `?demo=1&scope=komsu` | Komşu mahalleler akışı |
 | `?join=1` | Kayıt akışı — 1. adım |
@@ -399,8 +399,8 @@ nöbetçi eczane ve **günde bir promosyon**. Promosyon sayacı kartta görünü
    Bu ekranda senden başka hiçbir bilgi istenmez.
 3. **Davet linki**: demo linkini (`?davet=CAFERAGA-7X2&join=1`) yapıştır → aç → mahalleye katıl.
 4. **Akış**: `Mahallem` ↔ `Komşu mahalleler` geçişi; komşuda yalnızca yayınlar var.
-5. **Afet**: "Güvendeyim" → sayaç artar. **Ödünç**: "Ödünç iste" → eşya sana ayrılır.
-   **Ödünç**: "Ödünç iste" → eşya sana ayrılır. **Etkinlikler**: "Etkinlik ekle" → tarih/saat/konum gir, akışta duyurulur.
+5. **Afet**: "Güvendeyim" → sayaç artar.
+   **Etkinlikler**: "Etkinlik ekle" → tarih/saat/konum gir, akışta duyurulur.
 6. **Profil**: "Toplanan veriler" kartı — istenmeyenler listesi dahil.
 
 ---
@@ -409,7 +409,7 @@ nöbetçi eczane ve **günde bir promosyon**. Promosyon sayacı kartta görünü
 
 | Kural | Nasıl uygulandı |
 |---|---|
-| Yüksek duygusal/pratik değer önce | Afet ve Ödünç sekmeleri; kayıp ve etkinlikler akışın içinde |
+| Yüksek duygusal/pratik değer önce | Afet sekmesi; kayıp ve etkinlikler akışın içinde |
 | Sadece mahalle + e-posta | Kayıt ekranı iki alan; profil "Toplanan veriler" kartı |
 | Sakin listesi yok | Komşular dizini kaldırıldı; yalnızca kurumlar listelenir |
 | Telefon / adres / daire yok | Hiçbir formda yok; veri modelinde de yok (`No:` içeren alan kalmadı) |

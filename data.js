@@ -18,7 +18,6 @@ window.KAPI_DATA = {
   pulse: [
     { k: 'Gönderi', v: '42', s: 'bu hafta' },
     { k: 'Etkinlik', v: '9', s: 'bu hafta' },
-    { k: 'Ödünç', v: '31', s: 'bu hafta' },
     { k: 'Yardım', v: '17', s: 'bu hafta' }
   ],
 
@@ -135,12 +134,6 @@ window.KAPI_DATA = {
       comments: [{ author: 'Elif Ş.', text: 'İki çocuk için yer ayırtabilir miyim?' }]
     },
     {
-      id: 'p7', cat: 'odunc', scope: 'mahalle', author: 'Emre D.', account: '', time: 'Dün',
-      likes: 9, helps: 6, liked: false, helped: false,
-      text: 'Kısa süreli matkap lazımsa bende var. Ucuyla birlikte veriyorum, hafta sonu alabilirsiniz.',
-      comments: [{ author: 'Melis Ü.', text: 'Cumartesi alabilir miyim?' }]
-    },
-    {
       id: 'p8', cat: 'yardim', scope: 'mahalle', author: 'Nazlı E.', account: '', time: 'Dün',
       likes: 27, helps: 11, liked: false, helped: false,
       text: 'Annem tek başına yaşıyor, bu hafta şehir dışındayım. Kapısını bir ara tıklatıp hâlini sorabilecek biri var mı?',
@@ -205,20 +198,6 @@ window.KAPI_DATA = {
       note: 'İşletme etkinliği: 5 km tempolu koşu, başlangıç seviyesi var. Katılım ücretsiz, kayıt gerekmez.' }
   ],
 
-odunc: [
-    { id: 'o1', title: 'Matkap + uç seti', cat: 'Alet', emoji: '🔧', tint: '#EAEFF4',
-      owner: 'Emre D.', score: 4.9, loans: 14, avail: 'Müsait', note: 'Ucuyla birlikte. Hafta sonu alın, pazartesi bırakın.' },
-    { id: 'o2', title: 'Bebek arabası', cat: 'Bebek', emoji: '👶', tint: '#F3EFE5',
-      owner: 'Selin K.', score: 5.0, loans: 6, avail: 'Müsait', note: 'İki yıl kullandık, temiz. Geri istemiyorum, sizde kalsın.' },
-    { id: 'o3', title: 'Kamp çadırı (3 kişilik)', cat: 'Kamp', emoji: '⛺', tint: '#EAF2EA',
-      owner: 'Mert K.', score: 4.7, loans: 9, avail: 'Cmt’e kadar ödünçte', note: 'Yağmurluğu içinde. Kampa gidiyorsanız alın.' },
-    { id: 'o4', title: 'Dikiş makinesi', cat: 'Ev', emoji: '🧵', tint: '#F1EDF4',
-      owner: 'Nazlı E.', score: 4.8, loans: 11, avail: 'Müsait', note: 'Basit tamirler için. İğne ve masura bende kalır.' },
-    { id: 'o5', title: 'Projeksiyon', cat: 'Elektronik', emoji: '📽️', tint: '#EDEFE9',
-      owner: 'Onur P.', score: 4.6, loans: 5, avail: 'Müsait', note: 'Bahçede film gecesi için. Kabloyla birlikte veriyorum.' },
-    { id: 'o6', title: 'Çocuk bisikleti 16"', cat: 'Çocuk', emoji: '🚲', tint: '#F4EFE6',
-      owner: 'Barış T.', score: 4.9, loans: 3, avail: 'Müsait', note: '6–8 yaş. Selesi alçaltılabilir, kask dahil değil.' }
-  ],
 
   afet: {
     status: 'hazır',
