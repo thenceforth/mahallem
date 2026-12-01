@@ -154,6 +154,16 @@ düğmesi de o işletmenin panelini açar.
     GitHub Pages bunu desteklemez; Cloudflare Pages / Vercel / Netlify veya kendi sunucu gerekir.
     DNS'te `*.mahallemiz.com` ve wildcard sertifika ile aynı statik içerik sunulur.
 
+### Sakin tarafı: işletme balonu
+
+Sakin, **İşletmeler** sayfasında bir işletme kartının üzerine gelince küçük bir **balon** açılır:
+
+- **Mesaj gönder** → o işletmeyle sohbet açılır (kurum/işletme ↔ sakin kuralı).
+- **Web sitesi** → işletmenin tek sayfa sitesi açılır (`biz-site`); sayfa kapanınca sakin kaldığı yere döner.
+
+Dokunmatik cihazlarda hover olmadığı için balon gizlenir; kart üzerindeki **Mesaj / WhatsApp /
+Randevu / Paneli gör** düğmeleri kullanılır.
+
 ### Bildirimler ve mesajlaşma
 
 **Bildirimler** (`?view=bildirim`)

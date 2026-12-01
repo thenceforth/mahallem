@@ -13,7 +13,7 @@
   };
   function bizModsDefault() { return JSON.parse(JSON.stringify(BIZ_MODS_DEFAULT)); }
   var PILOT = 'Caferağa';
-  window.MAHALLEM_VERSION = 29;
+  window.MAHALLEM_VERSION = 30;
   var SITE = 'https://thenceforth.github.io/mahallem/';
   var DAVET_CODES = ['CAFERAGA-7X2', 'DAVET-2026'];
 
@@ -330,6 +330,7 @@
       bizModuller: bizModsDefault(),
       sites: {},
       sitePage: null,
+      siteFrom: 'sayfa',
       modulTalep: {},
       isler: clone(D.isler),
       isForm: { open: false, musteri: '', is: '', fiyat: '' },
@@ -1599,13 +1600,15 @@
         '</div>' +
       '</div></section>' +
 
-      '<section class="sp-sec" id="sp-hizmetler"><div class="sp-wrap">' +
-        '<div class="sp-sec-h"><h2>Hizmetler</h2><small>Fiyatlar mahalle sakini için geçerli</small></div>' +
-        '<div class="sp-card"><ul class="sp-svc">' + (svc.length ? svc.map(function (x) {
-          return '<li><span class="sp-svc-n">' + esc(x.n) + '</span><span class="sp-svc-d"></span><b>' + esc(x.p) + '</b></li>';
-        }).join('') : '<li>Hizmet listesi yakında.</li>') + '</ul>' +
-        '<p class="sp-note">Fiyatlar bilgilendirme amaçlıdır; kesin tutar işlem öncesi teyit edilir.</p></div>' +
-      '</div></section>' +
+      (svc.length
+        ? '<section class="sp-sec" id="sp-hizmetler"><div class="sp-wrap">' +
+            '<div class="sp-sec-h"><h2>Hizmetler</h2><small>Fiyatlar mahalle sakini için geçerli</small></div>' +
+            '<div class="sp-card"><ul class="sp-svc">' + svc.map(function (x) {
+              return '<li><span class="sp-svc-n">' + esc(x.n) + '</span><span class="sp-svc-d"></span><b>' + esc(x.p) + '</b></li>';
+            }).join('') + '</ul>' +
+            '<p class="sp-note">Fiyatlar bilgilendirme amaçlıdır; kesin tutar işlem öncesi teyit edilir.</p></div>' +
+          '</div></section>'
+        : '') +
 
       '<section class="sp-sec" id="sp-bilgiler"><div class="sp-wrap">' +
         '<div class="sp-sec-h"><h2>Bilgiler</h2><small>Adres ve çalışma saatleri</small></div>' +
@@ -1634,7 +1637,40 @@
     '</div>';
   }
 
-  /* işletme modülleri  /* işletme modülleri                                                    */
+  /* işletme modülleri  /* sakin tarafı işletme balonu                                        */
+  /* ------------------------------------------------------------------ */
+  function bizPop(b) {
+    return '<div class="biz-pop" aria-hidden="true">' +
+        '<span class="bp-h">' + esc(b.name) + '</span>' +
+        '<button class="bp-i" data-action="msg-start" data-n="' + esc(b.name) +
+          '" data-t="isletme" data-e="' + esc(b.emoji || '🏪') + '">' +
+          icon('msg', 15) + 'Mesaj gönder</button>' +
+        '<button class="bp-i" data-action="biz-site" data-id="' + b.id + '">' +
+          icon('doc', 15) + 'Web sitesi</button>' +
+      '</div>';
+  }
+
+  var SITE_THEMES = ['yesil', 'mavi', 'kiremit'];
+  function siteFromBiz(b) {
+    var tags = ['Mahalle içi', 'Kapı komşu'];
+    if ((b.allowed || []).indexOf('Randevu') > -1) tags.unshift('Randevu ile');
+    return {
+      name: b.name, emoji: b.emoji || '🏪',
+      tagline: (b.note || '').split('.')[0] + '.',
+      about: b.note || '',
+      services: '',
+      hours: b.hours || 'Pazartesi–Cumartesi · 09:00–19:00',
+      addr: b.addr || '',
+      wa: b.wa || '',
+      theme: SITE_THEMES[(parseInt(String(b.id).replace(/\D/g, ''), 10) || 0) % SITE_THEMES.length],
+      kind: b.kind || 'İşletme',
+      district: state.hood.name,
+      rating: b.rating, recs: b.recs, since: b.since || '',
+      tags: tags.slice(0, 3)
+    };
+  }
+
+  /* işletme modülleri                                                    */
   /* ------------------------------------------------------------------ */
   function bizId() { return (me() && me().bizId) || 'e1'; }
   function bizRow() { return find(D.esnaf, bizId()) || D.esnaf[0]; }
@@ -2536,7 +2572,8 @@
   function hizmetCard(x) {
     return '' +
       '<article class="card pro">' +
-        '<div class="pro-av">' + x.emoji + '</div>' +
+        bizPop(x) +
+  '<div class="pro-av">' + x.emoji + '</div>' +
         '<div class="pro-b">' +
           '<div class="pro-h"><b>' + esc(x.name) + '</b>' +
             '<span class="stars">' + icon('star', 12) + x.rating + '</span>' +
@@ -2645,6 +2682,7 @@
     var left = (s.promo ? s.promo.cap - s.promo.used : 0);
     return '' +
       '<article class="card pro">' +
+        bizPop(s) +
         '<div class="pro-av">' + s.emoji + '</div>' +
         '<div class="pro-b">' +
           '<div class="pro-h"><b>' + esc(s.name) + '</b>' +
@@ -3849,9 +3887,19 @@
         toast('Alt alan adı kopyalandı — domain + wildcard hosting bağlanınca çalışır.');
       } catch (e) { toast('Adres: ' + url); }
     },
+    'biz-site': function (el) {
+      var id = el.dataset.id;
+      var b = find(D.esnaf, id) || find(D.hizmet, id) || find(state.taksi, id);
+      if (!b) { toast('İşletme bulunamadı.'); return; }
+      state.siteFrom = state.view;
+      state.sitePage = state.sites[id] || siteFromBiz(b);
+      state.view = 'site';
+      render();
+      window.scrollTo(0, 0);
+    },
     'site-close': function () {
       state.sitePage = null;
-      state.view = 'sayfa';
+      state.view = state.siteFrom || 'isletmeler';
       render();
       window.scrollTo(0, 0);
     },
@@ -3859,6 +3907,7 @@
       var site = siteOf(bizId()) || siteDefaults();
       state.sites[bizId()] = site;
       save();
+      state.siteFrom = 'sayfa';
       state.sitePage = site;
       state.view = 'site';
       render();
@@ -3868,6 +3917,7 @@
       var site = siteOf(bizId()) || siteDefaults();
       state.sites[bizId()] = site;
       save();
+      state.siteFrom = 'sayfa';
       state.sitePage = site;
       state.view = 'site';
       render();

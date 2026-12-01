@@ -1295,3 +1295,19 @@ em { font-style: normal; }
   .sp-card { padding: 19px; }
   .sp-cta-row .sp-btn { flex: 1; }
 }
+
+/* sakin tarafı: işletme üzerine gelince balon */
+.pro { position: relative; }
+.biz-pop { position: absolute; z-index: 40; top: 10px; right: 10px; min-width: 192px;
+  display: flex; flex-direction: column; gap: 2px; padding: 8px; border-radius: 13px;
+  background: #fff; border: 1px solid var(--line); box-shadow: 0 16px 38px rgba(20, 30, 25, .18);
+  opacity: 0; visibility: hidden; transform: translateY(-5px) scale(.98);
+  transition: opacity .14s ease, transform .14s ease, visibility .14s; }
+.pro:hover .biz-pop, .pro:focus-within .biz-pop { opacity: 1; visibility: visible; transform: none; }
+.bp-h { font-size: 10.6px; font-weight: 750; letter-spacing: .05em; text-transform: uppercase;
+  color: var(--ink-3); padding: 2px 6px 6px; }
+.bp-i { display: flex; align-items: center; gap: 8px; padding: 8px 9px; border-radius: 9px;
+  font-size: 12.8px; font-weight: 650; text-align: left; width: 100%; }
+.bp-i:hover { background: var(--bg); }
+.bp-i .ic { color: var(--brand); flex: none; }
+@media (hover: none) { .biz-pop { display: none; } }
