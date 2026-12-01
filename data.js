@@ -559,7 +559,8 @@ taksi: [
 
   gruplar: [
     {
-      id: 'gr1', name: 'Moda Sitesi Yönetimi', type: 'Site Yönetimi',
+      id: 'gr1', name: 'Moda Sitesi Yönetimi', type: 'Site Yönetimi', kod: 'MODA-SITE',
+      mods: ['kasa', 'anket', 'sikayet', 'ariza', 'toplanti', 'rezervasyon', 'foto'],
       desc: 'A ve B blok ortak alanları, aidat ve bakım işleri için özel grup. Yalnızca üye numaralarıyla katılım.',
       kurucu: 'Merve K.', createdAt: '3 hafta önce',
       members: [
@@ -611,7 +612,8 @@ taksi: [
       ]
     },
     {
-      id: 'gr2', name: 'Caferağa Veliler Grubu', type: 'Veli grubu',
+      id: 'gr2', name: 'Caferağa Veliler Grubu', type: 'Veli grubu', kod: 'CAFERAGA-VELI',
+      mods: ['duyuru', 'anket', 'foto'],
       desc: 'Okul servisi, çocuk etkinlikleri ve veli buluşmaları için mahalle içi özel grup.',
       kurucu: 'Derya Y.', createdAt: '1 hafta önce',
       members: [
@@ -629,7 +631,8 @@ taksi: [
       fotos: [{ id: 'f3', from: 'Kerem Yıldız', caption: 'Etkinlik afişi', renk: 'kiremit', when: 'Dün', expires: '5 gün sonra silinir' }]
     },
     {
-      id: 'gr3', name: '3-A Sınıf Velileri', type: 'Sınıf / veli grubu',
+      id: 'gr3', name: '3-A Sınıf Velileri', type: 'Sınıf / veli grubu', kod: '3A-VELI',
+      mods: ['duyuru', 'randevu', 'foto'],
       desc: 'Öğretmen ve veliler için özel grup: duyuru, veli toplantısı ve bireysel görüşme randevuları. WhatsApp yerine mahalle içinde kalır.',
       kurucu: 'Elif Öğretmen', createdAt: '2 hafta önce',
       members: [

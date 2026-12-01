@@ -251,6 +251,20 @@ akışta/aramada listelenmez; yalnızca **kullanıcı numarasıyla davet edilen 
 - Demo hesap: `?role=sakin` → Merve, Moda Sitesi'nde kurucu/sayman yetkisiyle tüm modülleri dener.
 - Privacy: bina/daire bilgisi profilde tutulmaz; grup adı serbest metindir; üye listesi dışarıya kapalıdır; kasa yalnızca kayıttır.
 
+### Grup şablonları, davet kodu ve özet (v62)
+
+- **Şablonlar**: Grup kurarken tür seçilir; modüller hazır gelir —
+  Site Yönetimi (kasa, şikayet, arıza, toplantı, rezervasyon, foto), Apartman Yönetimi, Sınıf/veli
+  (duyuru, randevu, foto), Spor/mahalle, Kitap kulübü, Dayanışma/gönüllü, Diğer (tüm modüller).
+  Grup sekmeleri yalnızca şablondaki modülleri gösterir; mevcut gruplar geriye dönük tüm modüllere sahiptir.
+- **Kullanıcı kartı QR**: Profilde kullanıcı numarasının QR’ı (`MH-4821`) — grup daveti/personel ekleme için okutulur.
+- **Grup davet kodu**: Her grubun kodu var (`3A-VELI`, `MODA-SITE`); üyeler sekmesinde kod + QR bulunur,
+  “Kodu ve linki kopyala”. Gruplar sayfasında **“Davet koduyla katıl”** alanı; `?grupkod=KOD` linki doğrudan
+  gruba katılım ekranını açar. Kod, üye numarası ezberlemeden çoğalmayı sağlar (yalnızca güvenilen kişilerle paylaşılmalı).
+- **Grup bildirim tercihi**: Özet sekmesinde grup başına **Anında / Günlük özet / Sessiz**; sessizde grup
+  bildirimi gönderilmez, günlük özette bildirim “günlük özet” etiketiyle gelir.
+- **Haftalık özet**: Özet sekmesinde duyuru, anket, açık şikayet/arıza, bekleyen randevu ve aidat sayıları.
+
 ### Öğretmen–veli grubu (v61)
 
 Sınıf/veli grubunu **öğretmen** kurar; velileri yine **üye numarasıyla** ekler. WhatsApp yerine mahalle içinde kalır.

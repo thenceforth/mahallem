@@ -16,7 +16,7 @@
   };
   function bizModsDefault() { return JSON.parse(JSON.stringify(BIZ_MODS_DEFAULT)); }
   var PILOT = 'Caferağa';
-  window.MAHALLEM_VERSION = 61;
+  window.MAHALLEM_VERSION = 62;
   var SITE = 'https://thenceforth.github.io/mahallem/';
   var DAVET_CODES = ['CAFERAGA-7X2', 'DAVET-2026'];
 
@@ -415,7 +415,7 @@
       noShow: {},
       secondHood: null,
       gruplar: clone(D.gruplar || []),
-      grupId: null, grupTab: 'ozet',
+      grupId: null, grupTab: 'ozet', grupKodPrefill: '',
       grupForm: { open: false, name: '', type: 'Site Yönetimi', desc: '' },
       grupF: { invite: '', kasaTip: 'gider', kasaKat: 'Bakım', kasaBaslik: '', kasaTutar: '',
         anketSoru: '', anketSec: '', anketBitis: '', sikayetBaslik: '', sikayetText: '',
@@ -460,7 +460,7 @@
     isIlanlari: state.isIlanlari, ilanBasvuru: state.ilanBasvuru,
     sira: state.sira, talepler: state.talepler, geribildirim: state.geribildirim,
     sadakat: state.sadakat, bizHours: state.bizHours, noShow: state.noShow, secondHood: state.secondHood,
-    gruplar: state.gruplar, grupId: state.grupId, grupTab: state.grupTab,
+    gruplar: state.gruplar, grupId: state.grupId, grupTab: state.grupTab, grupKodPrefill: state.grupKodPrefill,
     admin: { authed: state.admin.authed, tab: state.admin.tab, il: state.admin.il,
       fails: state.admin.fails, lockUntil: state.admin.lockUntil, at: state.admin.at }
       }));
@@ -524,6 +524,7 @@
       s.gruplar = d.gruplar || clone(D.gruplar || []);
       s.grupId = d.grupId || null;
       s.grupTab = d.grupTab || 'ozet';
+      s.grupKodPrefill = d.grupKodPrefill || '';
       if (d.admin) {
         s.admin = {
           authed: !!d.admin.authed, tab: d.admin.tab || 'ozet',
@@ -838,7 +839,8 @@
             '<p>Gruplar herkese açık değil: yalnızca <b>üye numarasıyla</b> eklenen komşular görür. ' +
               'Kurucu/yönetici; kasa defteri, aidat, anket, öneri/şikayet, arıza, toplantı notu, ortak alan ' +
               'rezervasyonu ve yer tutucu fotoğrafları tek sayfada yönetir. Öğretmen–veli grubunda ' +
-              'veli toplantısı duyurusu (katılım bildirimi) ve öğretmenden randevu takibi de var.</p></div>' +
+              'veli toplantısı duyurusu (katılım bildirimi) ve öğretmenden randevu takibi de var. ' +
+              'Hazır şablonlar, QR/davet kodu ve grup bazlı bildirim özeti ile büyür.</p></div>' +
           '<div class="modcards3">' +
             '<article class="card mc3"><span class="feat-ic" style="color:#16694C;background:#E7F1EA">' + icon('users', 19) + '</span>' +
               '<b>Üyelik yalnızca numarayla</b><small>davet + kabul</small>' +
@@ -5048,6 +5050,55 @@
         ' Personel modülleri akışta görünmez; personelin kendi Modüllerim sayfasında çalışır.</p>';
   }
 
+  var GRUP_MOD_LABEL = { kasa: 'Kasa', anket: 'Anket', sikayet: 'Öneri/şikayet', ariza: 'Arıza',
+    toplanti: 'Toplantı', rezervasyon: 'Rezervasyon', foto: 'Fotoğraf', duyuru: 'Duyuru', randevu: 'Randevu' };
+  var GRUP_SABLONLARI = {
+    'Site Yönetimi': { desc: 'Kasa, aidat, şikayet, arıza, toplantı, rezervasyon, fotoğraf',
+      mods: ['kasa', 'sikayet', 'ariza', 'toplanti', 'rezervasyon', 'foto'] },
+    'Apartman Yönetimi': { desc: 'Kasa, arıza, toplantı, fotoğraf',
+      mods: ['kasa', 'sikayet', 'ariza', 'toplanti', 'foto'] },
+    'Sınıf / veli grubu': { desc: 'Duyuru, veli toplantısı, randevu, fotoğraf',
+      mods: ['duyuru', 'randevu', 'foto'] },
+    'Spor / mahalle': { desc: 'Duyuru, anket, toplantı, rezervasyon, fotoğraf',
+      mods: ['duyuru', 'anket', 'toplanti', 'rezervasyon', 'foto'] },
+    'Kitap kulübü': { desc: 'Duyuru, anket, toplantı, fotoğraf',
+      mods: ['duyuru', 'anket', 'toplanti', 'foto'] },
+    'Dayanışma / gönüllü': { desc: 'Duyuru, kasa, anket, toplantı, fotoğraf',
+      mods: ['duyuru', 'kasa', 'anket', 'toplanti', 'foto'] },
+    'Diğer': { desc: 'Tüm modüller',
+      mods: ['kasa', 'anket', 'sikayet', 'ariza', 'toplanti', 'rezervasyon', 'foto', 'duyuru', 'randevu'] }
+  };
+  function grupSablon(type) { return GRUP_SABLONLARI[type] || GRUP_SABLONLARI['Diğer']; }
+  function grupMods(g) { return (g && g.mods && g.mods.length) ? g.mods : GRUP_SABLONLARI['Diğer'].mods; }
+  function grupKodGen(name) {
+    var base = (name || 'GRUP').toUpperCase().replace(/[^A-ZÇĞİÖŞÜ0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 10);
+    return (base || 'GRUP') + '-' + Math.random().toString(36).slice(2, 6).toUpperCase();
+  }
+  function grupJoinUrl(kod) { return SITE + '?grupkod=' + encodeURIComponent(kod); }
+  function grupNotifOf(g) {
+    var m = grupMembership(g);
+    return (m && m.notif) || 'aninda';
+  }
+  function grupNotifAdd(g, text) {
+    var p = grupNotifOf(g);
+    if (p === 'sessiz') return;
+    notifAdd('sakin', 'rapor', (p === 'gunluk' ? 'günlük özet · ' : '') + text, 'grup');
+  }
+  function grupSummary(g) {
+    var lines = [];
+    if ((g.duyurular || []).length) lines.push((g.duyurular || []).length + ' duyuru');
+    if ((g.anketler || []).length) lines.push((g.anketler || []).length + ' anket');
+    var sk = (g.sikayetler || []).filter(function (x) { return x.durum !== 'cozuldu'; }).length;
+    if (sk) lines.push(sk + ' açık şikayet');
+    var ar = (g.arizalar || []).filter(function (x) { return x.durum !== 'cozuldu'; }).length;
+    if (ar) lines.push(ar + ' açık arıza');
+    var rv = (g.randevular || []).filter(function (x) { return x.durum === 'bekliyor'; }).length;
+    if (rv) lines.push(rv + ' bekleyen randevu');
+    var ai = (g.aidat || []).filter(function (a) { return a.durum === 'bekliyor'; }).length;
+    if (ai) lines.push(ai + ' bekleyen aidat');
+    if (!lines.length) lines.push('yeni hareket yok');
+    return lines;
+  }
   function grupById(id) { return (state.gruplar || []).filter(function (g) { return g.id === id; })[0] || null; }
   function myGroups() {
     return (state.gruplar || []).filter(function (g) {
@@ -5098,7 +5149,7 @@
     var gruplar = myGroups();
     var invites = grupInvitesForMe();
     var f = state.grupForm;
-    var types = ['Site Yönetimi', 'Apartman Yönetimi', 'Sınıf / veli grubu', 'Spor / mahalle', 'Gönüllü', 'Diğer'];
+    var types = Object.keys(GRUP_SABLONLARI);
     return '' +
       '<div class="page-h"><div><p class="crumb">' + esc(state.hood.name) + ' · özel gruplar</p>' +
         '<h1>Gruplar</h1></div><span class="count">' + gruplar.length + ' grup</span></div>' +
@@ -5113,6 +5164,14 @@
           }).join('') + '</section>'
         : '') +
       '<section class="card pad">' +
+        '<div class="rv-panel-h"><h3>Davet koduyla katıl</h3></div>' +
+        '<p class="muted">Öğretmen, site yöneticisi veya grup kurucusu davet kodunu paylaşır; kodu giren komşu gruba katılır. ' +
+          'Kodu yalnızca güvendiğin kişilerle paylaş.</p>' +
+        '<div class="code-row"><input class="inp" data-bind="grup-kod" maxlength="24" placeholder="Örn. 3A-VELI" value="' +
+          esc(state.grupKodPrefill || '') + '">' +
+          '<button class="btn btn-primary btn-sm" data-action="grup-kod-katil">Katıl</button></div>' +
+      '</section>' +
+      '<section class="card pad">' +
         '<div class="rv-panel-h"><h3>Yeni grup</h3>' +
           '<button class="btn btn-primary btn-sm" data-action="grup-create-open">' +
             (f.open ? 'Formu kapat' : '+ Grup kur') + '</button></div>' +
@@ -5123,6 +5182,10 @@
                 return '<button class="chip sm ' + (f.type === t ? 'on' : '') + '" data-action="grup-type" data-t="' + t + '">' + t + '</button>';
               }).join('') + '</div>' +
               '<textarea data-bind="g-desc" rows="2" maxlength="200" placeholder="Ne için kuruluyor? (yalnızca üyeler görür)">' + esc(f.desc) + '</textarea>' +
+              '<div class="tmpl-prev"><span>Şablon:</span> ' + esc(grupSablon(f.type).desc) +
+                '<div class="followchips">' + grupSablon(f.type).mods.map(function (m) {
+                  return '<span class="trustchip">' + esc(GRUP_MOD_LABEL[m] || m) + '</span>';
+                }).join('') + '</div></div>' +
               '<div class="jobform-a"><button class="btn btn-ghost btn-sm" data-action="grup-create-open">Vazgeç</button>' +
                 '<button class="btn btn-primary btn-sm" data-action="grup-create">Grubu kur</button></div>' +
             '</div>') +
@@ -5137,8 +5200,8 @@
               (mem ? '<span class="gc-role">' + esc(mem.role) + '</span>' : '') + '</div>' +
             '<p>' + esc(g.desc) + '</p>' +
             '<div class="gc-meta"><span>' + icon('users', 12) + (g.members || []).length + ' üye</span>' +
-              '<span>' + icon('layers', 12) + (g.anketler || []).length + ' anket</span>' +
-              '<span>' + icon('check', 12) + kt.aidatOdenen + '/' + kt.aidatToplam + ' aidat</span>' +
+              '<span>' + icon('layers', 12) + grupMods(g).length + ' modül</span>' +
+              '<span>' + icon('bell', 12) + (grupNotifOf(g) === 'aninda' ? 'Anında' : grupNotifOf(g) === 'gunluk' ? 'Günlük özet' : 'Sessiz') + '</span>' +
               '<span>' + icon('clock', 12) + esc(g.createdAt) + '</span></div>' +
           '</button>';
       }).join('')
@@ -5159,8 +5222,13 @@
     var kt = kasaTotals(g);
     var admin = isGrupAdmin(g);
     var tab = state.grupTab || 'ozet';
-    var tabs = [['ozet', 'Özet'], ['duyuru', 'Duyurular'], ['randevu', 'Randevu'], ['kasa', 'Kasa'], ['anket', 'Anket'], ['sikayet', 'Öneri / şikayet'],
+    var tabsAll = [['ozet', 'Özet'], ['duyuru', 'Duyurular'], ['randevu', 'Randevu'], ['kasa', 'Kasa'], ['anket', 'Anket'], ['sikayet', 'Öneri / şikayet'],
       ['ariza', 'Arıza'], ['toplanti', 'Toplantı'], ['rezervasyon', 'Rezervasyon'], ['foto', 'Fotoğraf'], ['uyeler', 'Üyeler']];
+    var aktifMods = grupMods(g);
+    var tabs = tabsAll.filter(function (t) {
+      return t[0] === 'ozet' || t[0] === 'uyeler' || aktifMods.indexOf(t[0]) > -1;
+    });
+    if (!tabs.some(function (t) { return t[0] === tab; })) tab = 'ozet';
     var f = state.grupF;
     var body = '';
 
@@ -5186,7 +5254,15 @@
           '<div class="gfi"><span class="gf-ic">' + icon('calendar', 13) + '</span>' +
             '<div><b>' + esc((g.toplantilar || [])[0] ? g.toplantilar[0].tarih : 'Toplantı yok') + '</b>' +
             '<small>' + esc((g.toplantilar || [])[0] ? g.toplantilar[0].gundem : '') + '</small></div></div>' +
-        '</div>';
+        '</div>' +
+      '<div class="gsummary"><b>Bu haftanın özeti</b><p>' + grupSummary(g).join(' · ') + '</p></div>' +
+      '<div class="rv-panel-h"><h3>Bildirim tercihim</h3></div>' +
+      '<div class="followchips">' + [['aninda', '🔔 Anında'], ['gunluk', '🌙 Günlük özet'], ['sessiz', '🔕 Sessiz']].map(function (x) {
+        return '<button class="followbtn' + (grupNotifOf(g) === x[0] ? ' on' : '') + '" data-action="grup-notif" data-v="' + x[0] + '">' +
+          x[1] + '</button>';
+      }).join('') + '</div>' +
+      '<p class="muted">Bu tercih yalnızca bu grup için geçerli. Sessizde grup bildirimi gönderilmez; ' +
+        'günlük özette bildirim “günlük özet” etiketiyle gelir.</p>';
     } else if (tab === 'duyuru') {
       body = '<p class="comp-note">' + icon('bell', 13) + ' Veli toplantıları ve sınıf duyuruları burada. ' +
           'Katılım bildirimi ver, takvime ekle.</p>' +
@@ -5387,7 +5463,13 @@
           }).join('') + '</div>' +
           '<div class="jobform-a"><button class="btn btn-primary btn-sm" data-action="foto-add">Yer tutucu fotoğraf ekle</button></div></div>';
     } else if (tab === 'uyeler') {
-      body = '<div class="aidat">' + (g.members || []).map(function (m) {
+      body = (admin
+          ? '<div class="codebox"><div><b>Davet kodu</b><p class="gcode">' + esc(g.kod || '—') + '</p>' +
+              '<small>Kod veya QR ile katılan komşu üye olur. Yalnızca güvendiğin kişilerle paylaş.</small>' +
+              '<div class="job-a" style="margin-top:8px"><button class="btn btn-ghost btn-xs" data-action="grup-kod-kopyala">Kodu ve linki kopyala</button></div></div>' +
+              '<div class="codeqr">' + (g.kod ? qrSvgFor(grupJoinUrl(g.kod)) : '') + '</div></div>'
+          : '') +
+        '<div class="aidat">' + (g.members || []).map(function (m) {
         return '<div class="sadrow"><b>' + esc(m.name) + '</b><small>' + esc(m.no) + ' · ' + esc(m.joined) +
             (m.ogrenci ? ' · ' + m.ogrenci + ' öğrenci velisi' : '') + '</small>' +
           '<span class="task-st' + (m.role === 'kurucu' ? '2' : m.role === 'sayman' || m.role === 'yönetici' ? '1' : '0') + '">' + esc(m.role) + '</span>' +
@@ -5886,6 +5968,15 @@
       '</section>' +
 
       '<section class="card pad">' +
+        '<h3>Kullanıcı kartım</h3>' +
+        '<div class="usercard"><div class="uc-qr">' + qrSvgFor('MH · ' + (me().userNo || '')) + '</div>' +
+          '<div><p class="uc-no">' + esc(me().userNo || '—') + '</p>' +
+            '<p class="muted">Grup daveti veya personel ekleme için bu numarayı ver; QR’ı okutmak yeterli. ' +
+              'Telefon, adres, fotoğraf paylaşılmaz.</p>' +
+            '<button class="btn btn-ghost btn-sm" data-action="user-card-copy">Numarayı kopyala</button></div></div>' +
+      '</section>' +
+
+      '<section class="card pad">' +
         '<h3>Güvenilirlik rozetlerin</h3>' +
         '<div class="trustme">' + trustChips('u:' + me().display, 4) +
           (trustOf('u:' + me().display).n
@@ -6380,7 +6471,8 @@
       if (!f.name.trim()) { toast('Grup adı yaz.'); return; }
       var g = {
         id: 'gr' + Date.now(), name: f.name.trim().slice(0, 60), type: f.type,
-        desc: f.desc.trim().slice(0, 200) || 'Özel grup', kurucu: me().display, createdAt: 'şimdi',
+        desc: (f.desc || '').trim().slice(0, 200) || 'Özel grup', kurucu: me().display, createdAt: 'şimdi',
+        kod: grupKodGen(f.name), mods: grupSablon(f.type).mods.slice(),
         members: [{ no: me().userNo || 'MH-0000', name: me().display, role: 'kurucu', joined: 'şimdi' }],
         invites: [], kasa: [], aidat: [], anketler: [], sikayetler: [], arizalar: [],
         toplantilar: [], rezervasyonlar: [], fotos: []
@@ -6390,7 +6482,7 @@
       state.grupId = g.id; state.view = 'grup'; state.grupTab = 'ozet';
       audit('grup-kur', g.id);
       save(); render();
-      toast('Grup kuruldu · üyeleri kullanıcı numarasıyla ekleyebilirsin.');
+      toast('Grup kuruldu · davet kodu: ' + g.kod + ' · üyeleri kod veya kullanıcı numarasıyla ekleyebilirsin.');
     },
     'grup-open': function (el) {
       state.grupId = el.dataset.id; state.view = 'grup'; state.grupTab = 'ozet';
@@ -6588,6 +6680,7 @@
         tarih: f.duyuruTarih, saat: f.duyuruSaat, yer: f.duyuruYer || 'Okul', not: (f.duyuruNot || '').trim().slice(0, 240),
         by: me().display, when: 'şimdi', rsvp: {} });
       state.grupF.duyuruBaslik = ''; state.grupF.duyuruNot = '';
+      grupNotifAdd(g, 'Yeni duyuru: ' + g.duyurular[0].baslik);
       save(); render(); toast('Duyuru yayınlandı · veliler katılım bildirebilir.');
     },
     'duyuru-rsvp': function (el) {
@@ -6639,7 +6732,7 @@
         slotId: f.rvSlot, konu: (f.rvKonu || 'Görüşme talebi').trim().slice(0, 200),
         durum: 'bekliyor', when: 'şimdi' });
       state.grupF.rvKonu = ''; state.grupF.rvSlot = '';
-      notifAdd('sakin', 'randevu', 'Öğretmene randevu talebi gönderildi', 'grup');
+      grupNotifAdd(g, me().display + ' randevu talebi gönderdi');
       save(); render(); toast('Randevu talebi gönderildi · öğretmen onaylayınca bildirim gelecek.');
     },
     'grv-onay': function (el) {
@@ -6648,10 +6741,10 @@
       var r = (g.randevular || []).filter(function (x) { return x.id === el.dataset.id; })[0];
       if (!r) return;
       r.durum = 'onaylandi';
-      notifAdd('sakin', 'randevu', 'Görüşme randevun onaylandı: ' + (function () {
+      grupNotifAdd(g, 'Görüşme randevun onaylandı: ' + (function () {
         var sl = (g.gorusmeSaatleri || []).filter(function (s2) { return s2.id === r.slotId; })[0];
         return sl ? sl.tarih + ' ' + sl.saat : '';
-      })(), 'grup');
+      })());
       save(); render(); toast(r.from + ' · randevu onaylandı.');
     },
     'grv-red': function (el) {
@@ -6670,6 +6763,45 @@
       if (!sl) return;
       downloadIcs({ id: 'gv' + r.id, title: 'Veli görüşmesi · ' + g.name, date: sl.tarih, time: sl.saat,
         place: 'Okul', note: r.konu });
+    },
+    'grup-kod-katil': function () {
+      var code = String(state.grupKodPrefill || '').trim().toUpperCase();
+      if (!code) { toast('Davet kodunu yaz.'); return; }
+      var g = (state.gruplar || []).filter(function (x) { return (x.kod || '').toUpperCase() === code; })[0];
+      if (!g) { toast('Bu kodla grup bulunamadı.'); return; }
+      if (grupMembership(g)) {
+        state.grupId = g.id; state.view = 'grup'; state.grupTab = 'ozet'; state.grupKodPrefill = '';
+        save(); render(); toast('Zaten bu grubun üyesisin.'); return;
+      }
+      g.members = g.members || [];
+      g.members.push({ no: me().userNo || 'MH-0000', name: me().display, role: 'üye', joined: 'şimdi', notif: 'aninda' });
+      g.invites = (g.invites || []).filter(function (iv) { return iv.no !== me().userNo; });
+      state.grupId = g.id; state.view = 'grup'; state.grupTab = 'ozet'; state.grupKodPrefill = '';
+      audit('grup-katil', g.id);
+      save(); render();
+      toast(g.name + ' grubuna katıldın · davet koduyla.');
+    },
+    'grup-kod-kopyala': function () {
+      var g = grupById(state.grupId);
+      if (!g || !isGrupAdmin(g) || !g.kod) return;
+      var txt = g.kod + ' · ' + grupJoinUrl(g.kod);
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt); toast('Kopyalandı: ' + txt);
+      } else toast(txt);
+    },
+    'grup-notif': function (el) {
+      var g = grupById(state.grupId);
+      var m = g && grupMembership(g);
+      if (!m) return;
+      m.notif = el.dataset.v;
+      save(); render();
+      toast('Bildirim tercihi: ' + (m.notif === 'aninda' ? 'anında' : m.notif === 'gunluk' ? 'günlük özet' : 'sessiz'));
+    },
+    'user-card-copy': function () {
+      var no = me().userNo || '';
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(no); toast('Kullanıcı numarası kopyalandı: ' + no);
+      } else toast(no);
     },
     'trust-give': function () {
       var t = state.trustOpen;
@@ -7803,6 +7935,7 @@
     }
     else if (bind === 'g-name') state.grupForm.name = el.value;
     else if (bind === 'g-desc') state.grupForm.desc = el.value;
+    else if (bind === 'grup-kod') state.grupKodPrefill = el.value;
     else if (bind.indexOf('g-') === 0 && bind.length > 2) state.grupF[bind.slice(2)] = el.value;
     else if (bind === 'bh-open' || bind === 'bh-close') {
       if (!state.bizHours[bizId()]) state.bizHours[bizId()] = {};
@@ -7961,6 +8094,7 @@
       state.view = q.get('view') || 'feed';
     }
     if (q.get('view') && state.user) state.view = q.get('view');
+    if (q.get('grupkod') && state.user) { state.grupKodPrefill = q.get('grupkod'); state.view = 'gruplar'; }
     if (q.get('scope')) state.scope = q.get('scope');
     if (q.get('biz')) state.rvBiz = q.get('biz');
     if (q.get('service')) rvFor(q.get('biz') || 'e1').service = q.get('service');
