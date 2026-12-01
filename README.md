@@ -378,7 +378,7 @@ Sınıf/veli grubunu **öğretmen** kurar; velileri yine **üye numarasıyla** e
 Seed: 2 sıra kuyruğu (berber 3 kişi), 3 talep, 2 işletme notu, 3 sadakat kartı, 21 işletmeye
 çalışma saati. Aktif modül sayısı **10**.
 
-## İşletme yönetimi: sakinlere yetki (v72)
+## İşletme yönetimi: sakinlere yetki (v72–v73)
 
 Bir işletme yalnızca tek hesapla değil, **sakinlerle birlikte** yönetilebilir.
 
@@ -397,11 +397,17 @@ Bir işletme yalnızca tek hesapla değil, **sakinlerle birlikte** yönetilebili
   - **Analitik** — raporlar
   - **Görüntüleme** — salt okuma paneli
 - Menü ve panel bölümleri role göre filtrelenir; yetkisiz sayfaya doğrudan gidilirse **“Yetki yok”** ekranı açılır.
+- **Yetkiler menüsü** (`?view=yetkiler`) — işletme panelinin altında ayrı sayfa: kendi yetkin, rol yetki matrisi;
+  sahip/yönetici yönetimi yetkisi olanlarda yönetici listesi, davet ve **yeni sakin oluştur** formu.
+- **Yeni sakin oluştur** — işletme sahibi, henüz hesabı olmayan bir sakin için demo hesap açar
+  (yalnızca ad; e-posta/telefon/adres istenmez), `MH-…` numarası üretir ve seçilen rolle doğrudan atar.
+  Gerçek üründe sakin kendi hesabını açar, e-postasını doğrular ve daveti kabul eder.
 - Demo: `?role=sakin&view=profile` → **İşletmelerim** (Merve, Hasan Usta Berber sahibi);
   `?role=veli&view=isletmelerim` → Moda Lokantası yönetim davetini kabul et;
-  `?role=isletme` → Yöneticiler bölümünden davet/rol değiştir.
-- Seed: e1 Merve **sahip**, Barış **randevu**, Elif **personel**; e21 Elif **operasyon**,
-  Zeynep **yönetici daveti**, Deniz **personel daveti**.
+  `?role=isletme&view=yetkiler` → Yetkiler + Yöneticiler + yeni sakin oluştur.
+- Seed atamaları: **e1 Hasan Usta Berber** — Merve K. (sahip), Barış Demir (randevu),
+  Elif Kaya (personel); **e21 Moda Lokantası** — Elif Kaya (operasyon), Zeynep Arslan
+  (yönetici daveti), Deniz Şahin (personel daveti). Diğer işletmelerde seed yönetici yok.
 
 ## İş ilanları (personel alımı)
 

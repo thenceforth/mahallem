@@ -17,7 +17,7 @@
   };
   function bizModsDefault() { return JSON.parse(JSON.stringify(BIZ_MODS_DEFAULT)); }
   var PILOT = 'Caferağa';
-  window.MAHALLEM_VERSION = 72;
+  window.MAHALLEM_VERSION = 73;
   var SITE = 'https://thenceforth.github.io/mahallem/';
   var DAVET_CODES = ['CAFERAGA-7X2', 'DAVET-2026'];
 
@@ -383,7 +383,9 @@
       apptSheet: { open: false, id: null },
       bizModuller: bizModsDefault(),
       bizYonetim: clone(D.bizYonetim || {}),
+      yeniSakinler: [],
       yonetimBiz: null, bizDavetNo: '', bizDavetRol: 'randevu',
+      yeniSakinAd: '', yeniSakinRol: 'personel',
       sites: {},
       sitePage: null,
       siteFrom: 'sayfa',
@@ -459,7 +461,7 @@
     audit: state.audit, reports: state.reports, evidence: state.evidence, randevular: state.randevular,
     bildirimler: state.bildirimler, threadler: state.threadler,
     bizModuller: state.bizModuller, modulTalep: state.modulTalep, isler: state.isler, sites: state.sites,
-    bizYonetim: state.bizYonetim, yonetimBiz: state.yonetimBiz,
+    bizYonetim: state.bizYonetim, yeniSakinler: state.yeniSakinler, yonetimBiz: state.yonetimBiz,
     sakinModuller: state.sakinModuller, personel: state.personel, gorevler: state.gorevler,
     mesaiTalepleri: state.mesaiTalepleri, followTypes: state.followTypes, followBiz: state.followBiz,
     notifPref: state.notifPref, rsvps: state.rsvps, trust: state.trust, trustVerdik: state.trustVerdik,
@@ -505,6 +507,7 @@
       s.threadler = d.threadler || clone(D.threadler);
       s.bizModuller = d.bizModuller || bizModsDefault();
       s.bizYonetim = d.bizYonetim || clone(D.bizYonetim || {});
+      s.yeniSakinler = d.yeniSakinler || [];
       (function () {
         var seed = D.bizYonetim || {};
         Object.keys(seed).forEach(function (b) {
@@ -792,7 +795,8 @@
               '<span class="softpill">Çoklu yönetici</span></div>' +
             '<p class="lead-p" style="margin:-2px 0 10px">İşletme sahibi kullanıcı numarasıyla sakinleri davet eder; ' +
               'sakin kabul edince panel yetkisi rolüne göre açılır. Sahip, yönetici, operasyon, randevu, personel, ' +
-              'içerik, analitik ve görüntüleme rolleri; yetkisiz bölümler menüde görünmez.</p>' +
+              'içerik, analitik ve görüntüleme rolleri; yetkisiz bölümler menüde görünmez. ' +
+              '<b>Yetkiler</b> menüsünde rol matrisi, yönetici listesi ve yeni sakin oluşturma var.</p>' +
             '<div class="followchips">' + ['Sahip', 'Yönetici', 'Operasyon', 'Randevu', 'Personel', 'İçerik', 'Analitik', 'Görüntüleme'].map(function (x) {
               return '<span class="trustchip">' + x + '</span>';
             }).join('') + '</div>' +
@@ -1428,6 +1432,7 @@
     if (bizPerm('paylasim')) subs.push({ v: 'paylasim', l: 'Paylaşım' });
     if (bizPerm('analitik')) subs.push({ v: 'analitik', l: 'Analitik' });
     subs.unshift({ v: 'isletmelerim', l: 'İşletmelerim' });
+    subs.push({ v: 'yetkiler', l: 'Yetkiler' });
     return [
       { v: 'isletme', ic: 'store', l: 'İşletme paneli', sub: subs },
       bizPerm('moduller') ? { v: 'moduller', ic: 'layers', l: 'Modüller' } : null
@@ -1788,6 +1793,7 @@
       case 'kurum': return isKurum() ? viewKurum() : viewFeed();
       case 'isletme': return bizMode() ? viewIsletme() : viewFeed();
     case 'isletmelerim': return viewIsletmelerim();
+    case 'yetkiler': return bizMode() ? viewYetkiler() : viewFeed();
       case 'profile': return viewProfile();
       case 'feed': return viewFeed();
       default: return viewFeed();
@@ -2964,7 +2970,9 @@
     if (!no) return null;
     var nn = String(no).trim().toUpperCase();
     if (me().userNo && me().userNo === nn) return { no: nn, name: me().display, sehir: state.hood.il, not: 'Bu hesap' };
-    var u = D.kullanicilar.filter(function (x) { return x.no === nn; })[0];
+    var u = (state.yeniSakinler || []).filter(function (x) { return x.no === nn; })[0];
+    if (u) return u;
+    u = D.kullanicilar.filter(function (x) { return x.no === nn; })[0];
     if (u) return u;
     var dk = Object.keys(DEMO_ACCOUNTS || {}).filter(function (k) {
       var a = DEMO_ACCOUNTS[k];
@@ -4900,6 +4908,14 @@
     goruntule: { label: 'Görüntüleme', caps: ['panel'] }
   };
   var BIZ_YONETIM_ROLES = ['sahip', 'yonetici', 'operasyon', 'randevu', 'personel', 'icerik', 'analitik', 'goruntule'];
+  var BIZ_CAP_LABEL = { randevu: 'Randevu', durum: 'İş emri', personel: 'Personel', ekip: 'Ekip',
+    sayfa: 'Web sayfası', paylasim: 'Paylaşım', ilanlar: 'İlanlar', analitik: 'Analitik',
+    moduller: 'Modüller', sira: 'Sıra', talepler: 'Talepler', yoneticiler: 'Yöneticiler',
+    ayarlar: 'Ayarlar', panel: 'Panel' };
+  function bizCapsOf(role) {
+    var r = BIZ_ROLES[role] || BIZ_ROLES.goruntule;
+    return r.caps.map(function (c) { return BIZ_CAP_LABEL[c] || c; });
+  }
   function bizYonetimList(bizId2) { return (state.bizYonetim || {})[bizId2] || []; }
   function bizYonetimBenim(bizId2) {
     return bizYonetimList(bizId2).filter(function (r) {
@@ -4922,6 +4938,20 @@
     if (bizPerm(cap)) return true;
     toast('Bu işlem için yetkiniz yok.');
     return false;
+  }
+  function yeniSakinNo() {
+    var used = {};
+    (D.kullanicilar || []).forEach(function (u) { used[u.no] = 1; });
+    (state.personel || []).forEach(function (p) { used[p.userNo] = 1; });
+    (state.yeniSakinler || []).forEach(function (u) { used[u.no] = 1; });
+    Object.keys(state.bizYonetim || {}).forEach(function (b) {
+      bizYonetimList(b).forEach(function (r) { used[r.no] = 1; });
+    });
+    for (var i = 6601; i < 6900; i++) {
+      var no = 'MH-' + i;
+      if (!used[no]) return no;
+    }
+    return 'MH-' + String(Date.now()).slice(-4);
   }
   function bizYonetimlerim() {
     var out = [];
@@ -6130,6 +6160,35 @@
         'Sakinlerin adres/telefon bilgisi paylaşılmaz.</p>';
   }
 
+  function viewYetkiler() {
+    var s = bizRow();
+    var rec = isIsletme() ? { role: 'sahip' } : bizYonetimBenim(bizId());
+    var role = rec ? rec.role : 'goruntule';
+    var ownCaps = bizCapsOf(role);
+    return '<div class="page-h"><div><p class="crumb">' + esc(s.name) + ' · işletme yönetimi</p>' +
+      '<h1>Yetkiler</h1></div><span class="count">' + BIZ_YONETIM_ROLES.length + ' rol</span></div>' +
+      '<p class="lead-p">Bu işletmede kimin neyi görebileceği ve yönetebileceği rol tabanlıdır. ' +
+        'Yetkisiz bölümler menüde görünmez; doğrudan bağlantıda “Yetki yok” ekranı açılır.</p>' +
+      '<section class="card pad"><div class="rv-panel-h"><h3>Benim yetkim</h3>' +
+        '<span class="softpill">' + (isIsletme() ? 'Sahip · işletme hesabı' : esc(bizRolAdi(role))) + '</span></div>' +
+        '<p class="lead-p" style="margin:-2px 0 10px">' + esc(s.emoji || '🏪') + ' <b>' + esc(s.name) + '</b>' +
+          ' işletmesinde rolün: <b>' + (isIsletme() ? 'Sahip' : esc(bizRolAdi(role))) + '</b>. ' +
+          'Yöneticiysen yetki değişikliğini işletme sahibi yapar.</p>' +
+        '<div class="followchips">' + ownCaps.map(function (c) {
+          return '<span class="trustchip">' + esc(c) + '</span>';
+        }).join('') + '</div></section>' +
+      '<section class="card pad"><h3>Rol yetki matrisi</h3>' +
+        '<p class="lead-p" style="margin:-2px 0 10px">İşletme sahibi bir sakinin rolünü değiştirince ' +
+          'menü ve panel bölümleri anında o role göre daralır.</p>' +
+        '<div class="adm-rows">' + BIZ_YONETIM_ROLES.map(function (r) {
+          return '<div class="adm-row' + (r === role ? ' on' : '') + '"><div class="adm-r-b">' +
+            '<b>' + esc(BIZ_ROLES[r].label) + (r === role ? ' · senin rolün' : '') + '</b>' +
+            '<small>' + bizCapsOf(r).map(function (c) { return esc(c); }).join(' · ') + '</small></div>' +
+            '<span class="adm-badge">' + BIZ_ROLES[r].caps.length + ' yetki</span></div>';
+        }).join('') + '</div></section>' +
+      bizYoneticilerBolumu(s);
+  }
+
   function bizYoneticilerBolumu(s) {
     if (!(isIsletme() || bizPerm('yoneticiler'))) return '';
     var list = bizYonetimList(s.id);
@@ -6160,7 +6219,19 @@
             return '<button class="chip sm ' + (state.bizDavetRol === r ? 'on' : '') +
               '" data-action="biz-davet-rol" data-r="' + r + '">' + esc(BIZ_ROLES[r].label) + '</button>';
           }).join('') + '</div>' +
-          '<div class="jobform-a"><button class="btn btn-primary btn-sm" data-action="biz-yetki-davet">Yönetici davet et</button></div></div>'
+          '<div class="jobform-a"><button class="btn btn-primary btn-sm" data-action="biz-yetki-davet">Yönetici davet et</button></div></div>' +
+          '<div class="jobform" style="margin-top:14px"><h4 class="sec-h" style="margin-top:0">Yeni sakin oluştur</h4>' +
+            '<p class="muted" style="margin:0 0 8px">Henüz kayıtlı olmayan bir sakin için demo hesap oluştur ve ' +
+              'seçtiğin rolle yönetici olarak ata. Yalnızca ad istenir; e-posta/telefon/adres yok.</p>' +
+            '<input class="inp" data-bind="yeni-sakin-ad" maxlength="40" placeholder="Sakin adı (ör. Ayşe Yılmaz)" value="' + esc(state.yeniSakinAd) + '">' +
+            '<div class="comp-cats">' + BIZ_YONETIM_ROLES.map(function (r) {
+              return '<button class="chip sm ' + (state.yeniSakinRol === r ? 'on' : '') +
+                '" data-action="yeni-sakin-rol" data-r="' + r + '">' + esc(BIZ_ROLES[r].label) + '</button>';
+            }).join('') + '</div>' +
+            '<div class="jobform-a"><button class="btn btn-primary btn-sm" data-action="yeni-sakin-olustur">Yeni sakin oluştur ve ata</button></div>' +
+            '<p class="comp-note">' + icon('lock', 13) + ' Demo: oluşturulan sakinin e-posta doğrulaması yoktur; ' +
+              'doğrudan aktif yönetici olarak atanır. Gerçek üründe sakin kendi hesabını açar ve daveti kabul eder.</p>' +
+          '</div>'
         : '') +
       '<p class="comp-note">' + icon('lock', 13) + ' Roller: Sahip tümü + yönetici yönetimi · Yönetici tüm modüller · Operasyon randevu/personel/ekip · ' +
         'Randevu sorumlusu randevu · Personel sorumlusu personel/ilan · İçerik web sayfası/paylaşım · ' +
@@ -7558,6 +7629,27 @@
       state.bizYonetim[b.id] = bizYonetimList(b.id).filter(function (r) { return r.no !== el.dataset.no; });
       save(); render(); toast('Yönetici daveti iptal edildi.');
     },
+    'yeni-sakin-rol': function (el) { state.yeniSakinRol = el.dataset.r; render(); },
+    'yeni-sakin-olustur': function () {
+      if (!bizMode()) return;
+      if (!(isIsletme() || bizPerm('yoneticiler'))) { toast('Yeni sakin oluşturma yetkin yok.'); return; }
+      var ad = String(state.yeniSakinAd || '').trim().slice(0, 40);
+      if (ad.length < 2) { toast('Sakin adını yaz.'); return; }
+      var role = BIZ_ROLES[state.yeniSakinRol] ? state.yeniSakinRol : 'personel';
+      var b = bizRow();
+      var no = yeniSakinNo();
+      var u = { no: no, name: ad, mahalle: state.hood.name, il: state.hood.il,
+        kaynak: 'isletme-demo', bizId: b.id, at: 'şimdi' };
+      state.yeniSakinler = state.yeniSakinler || [];
+      state.yeniSakinler.push(u);
+      var list = bizYonetimList(b.id);
+      list.push({ bizId: b.id, no: no, name: ad, role: role, durum: 'aktif', at: 'şimdi', by: me().display });
+      state.bizYonetim[b.id] = list;
+      state.yeniSakinAd = '';
+      audit('sakin-olustur', no + ' · ' + ad + ' · ' + b.id);
+      save(); render();
+      toast('Yeni sakin: ' + ad + ' · ' + no + ' · ' + bizRolAdi(role) + ' olarak atandı.');
+    },
     'trust-give': function () {
       var t = state.trustOpen;
       if (!t) return;
@@ -8729,6 +8821,7 @@
     else if (bind === 'g-desc') state.grupForm.desc = el.value;
     else if (bind === 'grup-kod') state.grupKodPrefill = el.value;
     else if (bind === 'biz-davet-no') state.bizDavetNo = el.value;
+    else if (bind === 'yeni-sakin-ad') state.yeniSakinAd = el.value;
     else if (bind.indexOf('g-') === 0 && bind.length > 2) state.grupF[bind.slice(2)] = el.value;
     else if (bind === 'bh-open' || bind === 'bh-close') {
       if (!bizAction('ayarlar')) return;
