@@ -16,7 +16,7 @@
   };
   function bizModsDefault() { return JSON.parse(JSON.stringify(BIZ_MODS_DEFAULT)); }
   var PILOT = 'Caferağa';
-  window.MAHALLEM_VERSION = 55;
+  window.MAHALLEM_VERSION = 56;
   var SITE = 'https://thenceforth.github.io/mahallem/';
   var DAVET_CODES = ['CAFERAGA-7X2', 'DAVET-2026'];
 
@@ -484,6 +484,7 @@
       s.notifPref = d.notifPref || 'aninda';
       s.rsvps = d.rsvps || {};
       s.trust = Object.assign({}, clone(D.trust || {}), d.trust || {});
+      Object.keys(s.trust).forEach(function (k) { s.trust[k] = trustNormalize(s.trust[k]); });
       s.trustVerdik = d.trustVerdik || [];
       if (d.admin) {
         s.admin = {
@@ -2266,7 +2267,8 @@
     var badges = '';
     (trustOf('b:' + (site.bizId || 'e1')).badges || []).slice(0, 3).forEach(function (b) {
       var c = TRUST_BADGES[b];
-      if (c) badges += '<span class="trust trust-badge">' + c.e + ' ' + esc(c.l) + '</span>';
+      if (c) badges += '<span class="trust trust-badge">' + c.e + ' ' + esc(c.l) +
+        ' <i>×' + trustCountOf('b:' + (site.bizId || 'e1'), b) + '</i></span>';
     });
     if (site.since) badges += '<span class="trust"><b>' + esc(site.since) + '</b>’ten beri</span>';
     badges += '<span class="trust trust-ok">✓ Mahallem doğrulanmış</span>';
@@ -3603,15 +3605,29 @@
     'guvenilir': { e: '🛡️', l: 'Güvenilir', d: 'Sözünü tutar, bilgiyi doğrular' },
     'esnaf-dostu': { e: '⭐', l: 'Esnaf dostu', d: 'Mahalleliye destek olur' }
   };
-  function trustOf(key) { return (state.trust || {})[key] || { n: 0, badges: [] }; }
+  function trustOf(key) { return (state.trust || {})[key] || { n: 0, badges: [], counts: {} }; }
+  function trustCountOf(key, badge) {
+    var t = trustOf(key);
+    if (t.counts && t.counts[badge]) return t.counts[badge];
+    return (t.badges || []).indexOf(badge) > -1 ? 1 : 0;
+  }
+  function trustNormalize(t) {
+    t.badges = t.badges || [];
+    t.counts = t.counts || {};
+    t.badges.forEach(function (b) { if (!t.counts[b]) t.counts[b] = 1; });
+    var total = 0;
+    t.badges.forEach(function (b) { total += t.counts[b] || 0; });
+    t.n = Math.max(t.n || 0, total);
+    return t;
+  }
   function trustChips(key, max) {
     var t = trustOf(key);
     if (!t.n) return '';
     return '<span class="trustpills">' + (t.badges || []).slice(0, max || 2).map(function (b) {
       var c = TRUST_BADGES[b] || { e: '✓', l: b };
-      return '<span class="trustchip">' + c.e + ' ' + esc(c.l) + '</span>';
-    }).join('') +
-      '</span>';
+      return '<span class="trustchip">' + c.e + ' ' + esc(c.l) +
+        ' <i>×' + trustCountOf(key, b) + '</i></span>';
+    }).join('') + '</span>';
   }
   function trustKeyForPost(p) {
     if (p.account === 'İşletme') {
@@ -3643,7 +3659,9 @@
         '<p class="muted">Bu bir <b>doğrulama rozeti değil</b>; komşuluk güveni rozetidir. Yalnızca doğrulanmış ' +
           'sakin, işletme ve kurumlar rozet verebilir. Şu anki rozetler: ' +
           (cur.badges && cur.badges.length
-            ? cur.badges.map(function (b) { return (TRUST_BADGES[b] || {}).l || b; }).join(' · ')
+            ? cur.badges.map(function (b) {
+                return ((TRUST_BADGES[b] || {}).l || b) + ' ×' + trustCountOf(t.key, b);
+              }).join(' · ')
             : 'henüz rozet yok') + '.</p>' +
         '<div class="trustopts">' + Object.keys(TRUST_BADGES).map(function (b) {
           var c = TRUST_BADGES[b];
@@ -5049,9 +5067,10 @@
       if ((state.trustVerdik || []).indexOf(t.key) > -1) {
         state.trustOpen = null; render(); toast('Bu kişiye zaten rozet verdin.'); return;
       }
-      var cur = trustOf(t.key);
-      var tt = { n: cur.n || 0, badges: (cur.badges || []).slice() };
+      var cur = trustNormalize(trustOf(t.key));
+      var tt = { n: cur.n, badges: cur.badges.slice(), counts: Object.assign({}, cur.counts) };
       if (tt.badges.indexOf(t.badge) < 0) tt.badges.push(t.badge);
+      tt.counts[t.badge] = (tt.counts[t.badge] || 0) + 1;
       tt.n += 1;
       state.trust[t.key] = tt;
       state.trustVerdik.push(t.key);

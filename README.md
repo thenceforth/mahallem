@@ -187,6 +187,9 @@ Doğrulanmamış sakinler **okuyabilir** ama **akışa mesaj gönderemez**:
   “Esnaf dostu”. Amaç kötü puanlamanın işletmeye ve mahalle ilişkisine zarar vermesini önlemek.
 - Doğrulanmış sakin, işletme ve kurumlar başka sakin/işletmelere **Rozet ver** ile rozet verebilir
   (hedef başına bir kez). Rozetler “kaç kişi verdi” sayısıyla birlikte gösterilir; ortalama puan yoktur.
+- **Rozet başına sayı**: her rozetin yanında kaç kez alındığı küçük bir ifadeyle görünür —
+  “🏡 İyi komşu ×4 · 🤝 Yardımsever ×2”. Aynı rozet tipi birden fazla kişiden geldiyse sayı artar;
+  puan/ortalama hesaplanmaz.
 - Rozetler: akış gönderilerinde, işletme kartlarında, randevu başlığında, profil ve işletme web
   sayfalarında görünür. JSON-LD'de `aggregateRating` artık üretilmez.
 - Demo seed: Zeynep A. (iyi komşu + yardımsever), Hasan Usta Berber (güvenilir + esnaf dostu) vb.

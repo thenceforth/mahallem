@@ -254,8 +254,11 @@ def page(site):
         'yardimsever': '🤝 Yardımsever',
     }
     badge_html = ''
+    badge_counts = site.get('badgeCounts') or {}
     for b in badges:
-        badge_html += '<span class="trust trust-badge">%s</span>' % esc(BADGE_LABELS.get(b, b))
+        cnt = badge_counts.get(b) or 1
+        badge_html += '<span class="trust trust-badge">%s <i>×%s</i></span>' % (
+            esc(BADGE_LABELS.get(b, b)), cnt)
     if since:
         badge_html += '<span class="trust"><b>%s</b>’ten beri mahallede</span>' % esc(since)
     badge_html += '<span class="trust trust-ok">✓ Mahallem doğrulanmış</span>'

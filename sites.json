@@ -77,7 +77,11 @@
       "badges": [
         "guvenilir",
         "esnaf-dostu"
-      ]
+      ],
+      "badgeCounts": {
+        "guvenilir": 9,
+        "esnaf-dostu": 5
+      }
     },
     {
       "slug": "terzi-ayse",
@@ -108,7 +112,10 @@
       },
       "badges": [
         "guvenilir"
-      ]
+      ],
+      "badgeCounts": {
+        "guvenilir": 9
+      }
     },
     {
       "slug": "moda-veteriner",
@@ -174,7 +181,10 @@
       },
       "badges": [
         "guvenilir"
-      ]
+      ],
+      "badgeCounts": {
+        "guvenilir": 4
+      }
     },
     {
       "slug": "kuafor-seda",
@@ -240,7 +250,10 @@
       },
       "badges": [
         "esnaf-dostu"
-      ]
+      ],
+      "badgeCounts": {
+        "esnaf-dostu": 11
+      }
     },
     {
       "slug": "caferaga-dis-klinigi",
@@ -306,7 +319,10 @@
       },
       "badges": [
         "guvenilir"
-      ]
+      ],
+      "badgeCounts": {
+        "guvenilir": 3
+      }
     },
     {
       "slug": "guzellik-salonu-elif",
@@ -372,7 +388,10 @@
       },
       "badges": [
         "esnaf-dostu"
-      ]
+      ],
+      "badgeCounts": {
+        "esnaf-dostu": 2
+      }
     },
     {
       "slug": "ayakkabi-tamircisi-kemal",
@@ -403,7 +422,10 @@
       },
       "badges": [
         "guvenilir"
-      ]
+      ],
+      "badgeCounts": {
+        "guvenilir": 6
+      }
     },
     {
       "slug": "hali-yikama-moda",
@@ -434,7 +456,10 @@
       },
       "badges": [
         "guvenilir"
-      ]
+      ],
+      "badgeCounts": {
+        "guvenilir": 4
+      }
     },
     {
       "slug": "moda-kahve",
@@ -461,7 +486,10 @@
       ],
       "badges": [
         "esnaf-dostu"
-      ]
+      ],
+      "badgeCounts": {
+        "esnaf-dostu": 3
+      }
     },
     {
       "slug": "sariyer-firini",
@@ -488,7 +516,10 @@
       ],
       "badges": [
         "guvenilir"
-      ]
+      ],
+      "badgeCounts": {
+        "guvenilir": 7
+      }
     }
   ]
 }

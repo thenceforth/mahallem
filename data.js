@@ -126,17 +126,17 @@ window.KAPI_DATA = {
   ],
 
   trust: {
-    'u:Merve K.': { n: 4, badges: ['iyi-komsu'] },
-    'u:Zeynep A.': { n: 6, badges: ['iyi-komsu', 'yardimsever'] },
-    'u:Derya Y.': { n: 5, badges: ['yardimsever'] },
-    'u:Selin K.': { n: 3, badges: [] },
-    'u:Hüseyin A.': { n: 12, badges: ['iyi-komsu', 'guvenilir'] },
-    'b:e1': { n: 14, badges: ['guvenilir', 'esnaf-dostu'] },
-    'b:e5': { n: 9, badges: ['guvenilir'] },
-    'b:e8': { n: 11, badges: ['esnaf-dostu'] },
-    'b:e2': { n: 7, badges: ['guvenilir'] },
-    'b:h1': { n: 6, badges: ['guvenilir'] },
-    'b:h7': { n: 4, badges: ['esnaf-dostu'] }
+    'u:Merve K.': { n: 4, badges: ['iyi-komsu'], counts: { 'iyi-komsu': 4 } },
+    'u:Zeynep A.': { n: 6, badges: ['iyi-komsu', 'yardimsever'], counts: { 'iyi-komsu': 4, 'yardimsever': 2 } },
+    'u:Derya Y.': { n: 5, badges: ['yardimsever'], counts: { 'yardimsever': 5 } },
+    'u:Selin K.': { n: 3, badges: [], counts: {} },
+    'u:Hüseyin A.': { n: 12, badges: ['iyi-komsu', 'guvenilir'], counts: { 'iyi-komsu': 8, 'guvenilir': 4 } },
+    'b:e1': { n: 14, badges: ['guvenilir', 'esnaf-dostu'], counts: { 'guvenilir': 9, 'esnaf-dostu': 5 } },
+    'b:e5': { n: 9, badges: ['guvenilir'], counts: { 'guvenilir': 9 } },
+    'b:e8': { n: 11, badges: ['esnaf-dostu'], counts: { 'esnaf-dostu': 11 } },
+    'b:e2': { n: 7, badges: ['guvenilir'], counts: { 'guvenilir': 7 } },
+    'b:h1': { n: 6, badges: ['guvenilir'], counts: { 'guvenilir': 6 } },
+    'b:h7': { n: 4, badges: ['esnaf-dostu'], counts: { 'esnaf-dostu': 4 } }
   },
 
   queue: { pending: 23, quota: 2, used: 1 },

@@ -1678,3 +1678,8 @@ kbd { font-family: inherit; font-size: 10.5px; font-weight: 700; background: var
 .feats.nine { grid-template-columns: repeat(3, 1fr); }
 @media (max-width: 940px) { .feats.nine { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 560px) { .feats.nine { grid-template-columns: 1fr; } }
+
+/* rozet sayaci: hangi rozetten kac tane */
+.trustchip i { font-style: normal; font-weight: 800; font-size: 9.6px; opacity: .8;
+  margin-left: 2px; letter-spacing: .01em; }
+.trustme .trustchip i { font-size: 10.4px; }
