@@ -6,7 +6,7 @@
   var D = window.KAPI_DATA;
   var KEY = 'mahallemiz.state.v1';
   var PILOT = 'Caferağa';
-  window.MAHALLEM_VERSION = 24;
+  window.MAHALLEM_VERSION = 25;
   var SITE = 'https://thenceforth.github.io/mahallem/';
   var DAVET_CODES = ['CAFERAGA-7X2', 'DAVET-2026'];
 
@@ -322,6 +322,12 @@
       msgDraft: '',
       rvBizDay: 'bugun',
       apptSheet: { open: false, id: null },
+      bizModuller: { e1: ['randevu'], e5: ['durum'] },
+      modulTalep: {},
+      isler: clone(D.isler),
+      isForm: { open: false, musteri: '', is: '', fiyat: '' },
+      durumKod: '',
+      durumSonuc: null,
       rvBizStaff: 'hasan',
       kaynakNo: [],
       promo: { used: 0, cap: 1 },
@@ -357,6 +363,7 @@
     demoRole: state.demoRole, promo: state.promo, kaynakOk: state.kaynakOk, kaynakNo: state.kaynakNo,
     audit: state.audit, reports: state.reports, evidence: state.evidence, randevular: state.randevular,
     bildirimler: state.bildirimler, threadler: state.threadler,
+    bizModuller: state.bizModuller, modulTalep: state.modulTalep, isler: state.isler,
     admin: { authed: state.admin.authed, tab: state.admin.tab, il: state.admin.il,
       fails: state.admin.fails, lockUntil: state.admin.lockUntil, at: state.admin.at }
       }));
@@ -395,6 +402,9 @@
       s.randevular = d.randevular || clone(D.randevular);
       s.bildirimler = d.bildirimler || clone(D.bildirimler);
       s.threadler = d.threadler || clone(D.threadler);
+      s.bizModuller = d.bizModuller || { e1: ['randevu'], e5: ['durum'] };
+      s.modulTalep = d.modulTalep || {};
+      s.isler = d.isler || clone(D.isler);
       if (d.admin) {
         s.admin = {
           authed: !!d.admin.authed, tab: d.admin.tab || 'ozet',
@@ -464,7 +474,8 @@
             '</div>' +
             '<p class="demo-alt">Farklı hesapla gör: ' +
               '<button data-action="demo-role" data-r="kurum">kurum (belediye)</button> · ' +
-              '<button data-action="demo-role" data-r="isletme">işletme (berber)</button></p>' +
+              '<button data-action="demo-role" data-r="isletme">işletme (berber)</button> · ' +
+        '<button data-action="demo-role" data-r="isletme2">işletme (terzi)</button></p>' +
             '<ul class="hero-stats">' +
               '<li><b>' + num(D.hood.verified) + '</b><span>doğrulanmış komşu</span></li>' +
               '<li><b>32.000</b><span>mahalle, 81 il</span></li>' +
@@ -759,7 +770,8 @@
       { v: 'acil', l: '7/24 Acil hizmetler' },
       { v: 'eczane', l: 'Nöbetçi eczane' },
       { v: 'taksi', l: 'Taksi durağı' },
-      { v: 'randevu', l: 'Berber randevusu' }
+      { v: 'randevu', l: 'Berber randevusu' },
+      { v: 'durum', l: 'Durum sorgula' }
     ] }
   ];
 
@@ -788,9 +800,10 @@
               icon(n.ic, 19) + '<span>' + n.l + navBadge(n.v) + '</span></button>';
           }).join('') + '</nav>' +
           '<div class="nav-sep"></div>' +
-          '<nav class="nav">' + (isKurum() ? [{ v: 'kurum', ic: 'bank', l: 'Kurum paneli' }] : isIsletme() ? [{ v: 'isletme', ic: 'store', l: 'İşletme paneli' }] : []).concat(NAV2).map(function (n) {
+          '<nav class="nav">' + (isKurum() ? [{ v: 'kurum', ic: 'bank', l: 'Kurum paneli' }] : isIsletme() ? [{ v: 'isletme', ic: 'store', l: 'İşletme paneli' }, { v: 'moduller', ic: 'layers', l: 'Modüller' }] : []).concat(NAV2).map(function (n) {
             var subs = (n.sub || []).filter(function (x) {
-              return !(x.v === 'randevu' && isIsletme());
+              if (isIsletme() && (x.v === 'randevu' || x.v === 'durum')) return false;
+              return true;
             });
             var isParent = !!(subs.length && subs.filter(function (s) { return s.v === view; }).length);
             var cls = view === n.v ? 'on' : isParent ? 'parent-on' : '';
@@ -870,6 +883,8 @@
       case 'afet': return viewAfet();
       case 'resmi': return viewResmi();
       case 'randevu': return viewRandevu();
+      case 'moduller': return viewModuller();
+      case 'durum': return viewDurum();
       case 'bildirim': return viewBildirim();
       case 'mesajlar': return viewMesajlar();
       case 'eczane': return viewEczane();
@@ -1390,6 +1405,151 @@
   }
 
   /* ------------------------------------------------------------------ */
+  /* işletme modülleri                                                    */
+  /* ------------------------------------------------------------------ */
+  function bizId() { return (me() && me().bizId) || 'e1'; }
+  function bizRow() { return find(D.esnaf, bizId()) || D.esnaf[0]; }
+  function bizMods() {
+    var m = state.bizModuller[bizId()];
+    if (!m) { m = []; state.bizModuller[bizId()] = m; }
+    return m;
+  }
+  function modulById(id) {
+    return D.moduller.filter(function (m) { return m.id === id; })[0];
+  }
+  function modulAktif(id) { return bizMods().indexOf(id) > -1; }
+  function bizAylik() {
+    return bizMods().reduce(function (t, id) {
+      var m = modulById(id);
+      return t + (m ? m.price : 0);
+    }, 0);
+  }
+  var DURUM_ADIM = ['Alındı', 'İşlemde', 'Hazır', 'Teslim edildi'];
+
+  function durumTimeline(d) {
+    return '<div class="steps">' + DURUM_ADIM.map(function (x, i) {
+      return '<div class="step' + (i <= d ? ' on' : '') + '">' +
+        (i <= d ? icon('check', 11) : '<i class="sdot"></i>') + '<span>' + x + '</span></div>';
+    }).join('') + '</div>';
+  }
+
+  function modulCard(m) {
+    var on = modulAktif(m.id);
+    var talep = state.modulTalep[m.id] || 0;
+    return '<article class="card mod">' +
+        '<div class="mod-h"><span class="mod-e">' + m.emoji + '</span>' +
+          '<div><b>' + esc(m.name) + '</b><small>' + esc(m.dur) + ' · ₺' + m.price + '/ay</small></div>' +
+          (on ? '<span class="adm-badge open">Aktif</span>' : '') +
+        '</div>' +
+        '<p class="mod-d">' + esc(m.desc) + '</p>' +
+        '<div class="mod-f">' + m.features.map(function (f) {
+          return '<span class="kchip">' + esc(f) + '</span>';
+        }).join('') + '</div>' +
+        '<p class="mod-for">Kimler için: ' + m.for.map(esc).join(' · ') + '</p>' +
+        '<div class="mod-a">' +
+          (on
+            ? '<button class="btn btn-ghost btn-sm" data-action="modul-kapat" data-id="' + m.id + '">Modülü kapat</button>'
+            : m.dur === 'Yayında'
+              ? '<button class="btn btn-primary btn-sm" data-action="modul-al" data-id="' + m.id + '">' +
+                  'Satın al · ₺' + m.price + '/ay</button>'
+              : '<button class="btn btn-ghost btn-sm" data-action="modul-talep" data-id="' + m.id + '">Talep et</button>' +
+                (talep ? '<span class="mod-talep">' + talep + ' işletme istedi</span>' : '')) +
+        '</div>' +
+      '</article>';
+  }
+
+  function viewModuller() {
+    var aktif = bizMods();
+    return '' +
+      '<div class="page-h"><div><p class="crumb">' + esc(bizRow().name) + ' · modüller</p>' +
+        '<h1>Modül mağazası</h1></div>' +
+        '<span class="count">' + aktif.length + ' aktif</span></div>' +
+      '<p class="lead-p">Modüller aylık abonelik. İstediğin an açıp kapatabilirsin; ' +
+        'sadece açık modüllerin ekranı işletme panelinde görünür.</p>' +
+      '<section class="card pad mod-sum">' +
+        '<div class="rv-panel-h"><h3>Aktif modüller</h3>' +
+          '<span class="count">₺' + bizAylik() + '/ay</span></div>' +
+        '<div class="rv-chips">' + (aktif.length ? aktif.map(function (id) {
+          var m = modulById(id);
+          return m ? '<span class="rv-chip sm on"><b>' + m.emoji + ' ' + esc(m.name) + '</b>' +
+            '<small>₺' + m.price + '/ay</small></span>' : '';
+        }).join('') : '<span class="muted">Henüz modül açmadın. Randevu veya durum takibi ile başla.</span>') + '</div>' +
+      '</section>' +
+      '<div class="mods-grid">' + D.moduller.map(modulCard).join('') + '</div>' +
+      '<p class="scope-note">' + icon('lock', 13) +
+        ' Demo: satın alma anında aktifleşir, ödeme alınmaz. Gerçek üründe abonelik + fatura gerekir.</p>';
+  }
+
+  function durumPanel(s) {
+    var isler = state.isler.filter(function (x) { return x.biz === s.id; });
+    var acik = isler.filter(function (x) { return x.durum < 3; });
+    return '<section class="card pad">' +
+        '<div class="rv-panel-h"><h3>İş emirleri</h3>' +
+          '<span class="count">' + isler.length + ' kayıt · ' + acik.length + ' açık</span></div>' +
+        '<p class="lead-p" style="margin:-2px 0 12px">Müşteri <b>iş emri koduyla</b> durum sorgular: ' +
+          '<b>' + DURUM_ADIM.join(' → ') + '</b>. Durumu ilerletince sakine bildirim gider.</p>' +
+        (isler.length
+          ? '<div class="adm-rows">' + isler.map(function (x) {
+              return '<div class="adm-row"><div class="adm-r-b"><b>' + esc(x.kod) + ' · ' + esc(x.musteri) + '</b>' +
+                  '<small>' + esc(x.is_) + ' · ' + esc(x.fiyat) + ' · ' + esc(x.tarih) + '</small></div>' +
+                '<span class="badge-st' + (x.durum >= 3 ? ' ok' : '') + '">' + DURUM_ADIM[x.durum] + '</span>' +
+                (x.durum < 3 ? '<button class="btn btn-primary btn-xs" data-action="is-ilerlet" data-id="' + x.id + '">İlerlet</button>' : '') +
+                '<button class="btn btn-ghost btn-xs" data-action="is-msg" data-n="' + esc(x.musteri) + '" title="Müşteriye mesaj">' +
+                  icon('msg', 13) + '</button>' +
+              '</div>';
+            }).join('') + '</div>'
+          : '<p class="muted">Henüz iş emri yok.</p>') +
+        (state.isForm.open
+          ? '<div class="is-form">' +
+              '<input class="inp" data-bind="is-musteri" maxlength="40" placeholder="Müşteri adı" value="' + esc(state.isForm.musteri) + '">' +
+              '<input class="inp" data-bind="is-is" maxlength="60" placeholder="İş (örn. pantolon paça)" value="' + esc(state.isForm.is) + '">' +
+              '<input class="inp" data-bind="is-fiyat" maxlength="12" placeholder="Ücret (örn. 120 ₺)" value="' + esc(state.isForm.fiyat) + '">' +
+              '<button class="btn btn-primary btn-sm" data-action="is-add">Ekle</button>' +
+              '<button class="btn btn-ghost btn-sm" data-action="is-close">Vazgeç</button>' +
+            '</div>'
+          : '<button class="btn btn-ghost btn-sm" data-action="is-open">+ Yeni iş emri</button>') +
+      '</section>';
+  }
+
+  function viewDurum() {
+    var mine = state.isler.filter(function (x) { return x.musteri === me().display; });
+    var sonuc = state.durumSonuc
+      ? state.isler.filter(function (x) { return x.kod === state.durumSonuc; })[0] : null;
+    return '' +
+      '<div class="page-h"><div><p class="crumb">' + esc(state.hood.name) + ' · durum takibi</p>' +
+        '<h1>İş durumu</h1></div>' +
+        '<span class="count">' + mine.length + ' işim</span></div>' +
+      '<section class="card pad">' +
+        '<h3>İş emri kodu ile sorgula</h3>' +
+        '<p class="lead-p" style="margin:-2px 0 10px">Terzi, oto servis, teknik servis gibi işletmeler ' +
+          'eşyanı teslim alırken bir kod verir. Kodu gir, hangi aşamada olduğunu gör.</p>' +
+        '<div class="kod-row">' +
+          '<input class="inp" data-bind="durum-kod" maxlength="12" placeholder="Örn. TF-1042" value="' + esc(state.durumKod) + '">' +
+          '<button class="btn btn-primary btn-sm" data-action="durum-sorgu">Sorgula</button>' +
+        '</div>' +
+        (sonuc
+          ? '<div class="kod-sonuc"><div class="rv-panel-h"><b>' + esc(sonuc.kod) + ' · ' + esc(sonuc.is_) + '</b>' +
+              '<span class="count">' + esc(sonuc.musteri) + '</span></div>' + durumTimeline(sonuc.durum) +
+              '<p class="comp-note">' + icon('store', 13) + ' ' + esc(bizName(sonuc.biz)) + ' · ' + esc(sonuc.fiyat) + '</p></div>'
+          : (state.durumSonuc ? '<p class="muted">Bu kodla iş emri bulunamadı.</p>' : '')) +
+      '</section>' +
+      (mine.length
+        ? '<section class="card pad"><h3>İşlerim</h3><div class="adm-rows">' + mine.map(function (x) {
+            return '<div class="adm-row"><div class="adm-r-b"><b>' + esc(x.kod) + ' · ' + esc(x.is_) + '</b>' +
+                '<small>' + esc(bizName(x.biz)) + ' · ' + esc(x.fiyat) + '</small></div>' +
+                '<span class="badge-st' + (x.durum >= 3 ? ' ok' : '') + '">' + DURUM_ADIM[x.durum] + '</span></div>';
+          }).join('') + '</div>' +
+          '<p class="scope-note">' + icon('lock', 13) +
+            ' Durum sorgusu yalnızca kendi işlerini ve girdiğin kodu gösterir; işletmenin diğer müşterileri görünmez.</p>' +
+        '</section>'
+        : '');
+  }
+
+  function bizName(id) {
+    var b = find(D.esnaf, id);
+    return b ? b.name : 'İşletme';
+  }
+
   /* bildirimler & mesajlar                                              */
   /* ------------------------------------------------------------------ */
   function audOf(u) {
@@ -2768,14 +2928,15 @@
   var DEMO_ACCOUNTS = {
     sakin: { email: 'merve.kaya@ornek.com', display: 'Merve K.', account: 'sakin', since: '2024' },
     kurum: { email: 'basin@kadikoy.bel.tr', display: 'Kadıköy Belediyesi', account: 'Belediye', since: '2023' },
-    isletme: { email: 'info@hasanustaberber.example', display: 'Hasan Usta Berber', account: 'İşletme', since: '1994' }
+    isletme: { email: 'info@hasanustaberber.example', display: 'Hasan Usta Berber', account: 'İşletme', since: '1994', bizId: 'e1' },
+  isletme2: { email: 'info@terziayse.example', display: 'Terzi Ayşe', account: 'İşletme', since: '2008', bizId: 'e5' }
   };
 
   function demoAs(role) {
     var a = DEMO_ACCOUNTS[role] || DEMO_ACCOUNTS.sakin;
     state.user = clone(a);
     state.demoRole = role;
-    state.view = role === 'kurum' ? 'kurum' : role === 'isletme' ? 'isletme' : 'feed';
+    state.view = role === 'kurum' ? 'kurum' : role.indexOf('isletme') === 0 ? 'isletme' : 'feed';
     save(); render();
     window.scrollTo(0, 0);
     toast(role === 'kurum' ? 'Kurum görünümü: Kadıköy Belediyesi'
@@ -2899,7 +3060,7 @@
   }
 
   function viewIsletme() {
-    var s = find(D.esnaf, 'e1') || D.esnaf[0];
+    var s = bizRow();
     var promo = state.promo;
     return '' +
       '<div class="page-h"><div><p class="crumb">' + esc(me().display) + ' · ücretli işletme hesabı</p>' +
@@ -2908,10 +3069,23 @@
       '<div class="rolecards">' +
         '<div class="rc-mini"><b>' + s.rating + ' ★</b><span>' + s.recs + ' komşu önerdi</span></div>' +
         '<div class="rc-mini"><b>Mahalle içi</b><span>' + esc(s.addr) + '</span></div>' +
-        '<div class="rc-mini"><b>Ücretli hesap</b><span>Aylık 349 ₺ · günde 1 promosyon</span></div>' +
+        '<div class="rc-mini"><b>Modüller</b><span>' + bizMods().length + ' aktif · ₺' + bizAylik() + '/ay</span></div>' +
       '</div>' +
 
-      rvPanel(s) +
+      '<section class="card pad">' +
+        '<div class="rv-panel-h"><h3>Aktif modüller</h3>' +
+          '<button class="btn btn-primary btn-sm" data-action="goto" data-view="moduller">Modül mağazası</button></div>' +
+        '<div class="rv-chips">' + (bizMods().length ? bizMods().map(function (id) {
+          var m = modulById(id);
+          return m ? '<span class="rv-chip sm on"><b>' + m.emoji + ' ' + esc(m.name) + '</b>' +
+            '<small>₺' + m.price + '/ay</small></span>' : '';
+        }).join('') : '<span class="muted">Henüz modül açmadın — mağazadan başlayabilirsin.</span>') + '</div>' +
+        '<p class="comp-note">' + icon('layers', 13) +
+          ' Modüller aylık; kapattığında o ekran panelden kalkar. Demo: ödeme alınmaz.</p>' +
+      '</section>' +
+
+      (modulAktif('randevu') ? rvPanel(s) : '') +
+      (modulAktif('durum') ? durumPanel(s) : '') +
 
       '<section class="card composer">' +
         '<div class="comp-top">' + av(me().display) +
@@ -3398,6 +3572,66 @@
       save(); render();
       toast('Mesaj gönderildi.');
     },
+    'modul-al': function (el) {
+      var m = modulById(el.dataset.id);
+      if (!m) return;
+      if (bizMods().indexOf(m.id) < 0) bizMods().push(m.id);
+      audit('modul-al', m.id + ' · ₺' + m.price + '/ay');
+      save(); render();
+      toast(m.name + ' açıldı · ₺' + m.price + '/ay');
+    },
+    'modul-kapat': function (el) {
+      var id = el.dataset.id;
+      var m = modulById(id);
+      state.bizModuller[bizId()] = bizMods().filter(function (x) { return x !== id; });
+      audit('modul-kapat', id);
+      save(); render();
+      toast((m ? m.name : 'Modül') + ' kapatıldı.');
+    },
+    'modul-talep': function (el) {
+      var id = el.dataset.id;
+      state.modulTalep[id] = (state.modulTalep[id] || 0) + 1;
+      var m = modulById(id);
+      audit('modul-talep', id);
+      save(); render();
+      toast((m ? m.name : 'Modül') + ' için talep kaydedildi.');
+    },
+    'is-open': function () { state.isForm = { open: true, musteri: me().display, is: '', fiyat: '' }; render(); },
+    'is-close': function () { state.isForm.open = false; render(); },
+    'is-add': function () {
+      var f = state.isForm;
+      if (!f.is.trim()) { toast('İş açıklaması gir.'); return; }
+      var kod = 'TF-' + Math.floor(1000 + Math.random() * 8999);
+      state.isler.unshift({
+        id: 'i' + Date.now(), kod: kod, musteri: (f.musteri || 'Müşteri').trim(),
+        is_: f.is.trim(), fiyat: (f.fiyat || '—').trim(), durum: 0, tarih: 'az önce', biz: bizId()
+      });
+      audit('is-emri-ekle', kod + ' · ' + f.is.trim());
+      state.isForm = { open: false, musteri: '', is: '', fiyat: '' };
+      save(); render();
+      toast('İş emri eklendi · kod ' + kod);
+    },
+    'is-ilerlet': function (el) {
+      var id = el.dataset.id;
+      var x = state.isler.filter(function (y) { return y.id === id; })[0];
+      if (!x) return;
+      x.durum = Math.min(3, x.durum + 1);
+      notifAdd('sakin', 'durum', bizName(x.biz) + ': ' + x.is_ + ' → ' + DURUM_ADIM[x.durum], 'durum');
+      audit('is-durum', x.kod + ' → ' + DURUM_ADIM[x.durum]);
+      save(); render();
+      toast('Durum güncellendi: ' + DURUM_ADIM[x.durum]);
+    },
+    'is-msg': function (el) {
+      startThread(el.dataset.n, 'sakin', '👤');
+    },
+    'durum-sorgu': function () {
+      var kod = String(state.durumKod || '').trim().toUpperCase();
+      if (!kod) { toast('İş emri kodunu gir.'); return; }
+      state.durumSonuc = kod;
+      var found = state.isler.filter(function (x) { return x.kod === kod; })[0];
+      render();
+      toast(found ? 'Durum: ' + DURUM_ADIM[found.durum] : 'Bu kodla iş emri bulunamadı.');
+    },
     'appt-open': function (el) {
       state.apptSheet = { open: true, id: el.dataset.id };
       render();
@@ -3849,6 +4083,10 @@
     else if (bind === 'ev-note') state.evForm.note = el.value;
     else if (bind === 'adm-code') state.admin.code = el.value;
     else if (bind === 'msgdraft') state.msgDraft = el.value;
+    else if (bind === 'durum-kod') state.durumKod = el.value;
+    else if (bind === 'is-musteri') state.isForm.musteri = el.value;
+    else if (bind === 'is-is') state.isForm.is = el.value;
+    else if (bind === 'is-fiyat') state.isForm.fiyat = el.value;
     else if (bind === 'off-title') state.offForm.title = el.value;
     else if (bind === 'off-text') state.offForm.text = el.value;
     else if (bind === 'promo-text') state.promoText = el.value;
@@ -3919,7 +4157,7 @@
       var rl = q.get('role');
       state.user = clone(DEMO_ACCOUNTS[rl] || DEMO_ACCOUNTS.sakin);
       state.demoRole = rl;
-      state.view = rl === 'kurum' ? 'kurum' : rl === 'isletme' ? 'isletme' : (q.get('view') || 'feed');
+      state.view = rl === 'kurum' ? 'kurum' : rl.indexOf('isletme') === 0 ? 'isletme' : (q.get('view') || 'feed');
     }
     if (q.get('mah')) {
       var hh = buildHood(q.get('mah'), q.get('ilce') || 'Kadıköy', q.get('il') || 'İstanbul');

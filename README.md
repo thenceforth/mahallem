@@ -95,6 +95,25 @@ Doğrudan bağlantı: `?demo=1&role=kurum` / `?demo=1&role=isletme`.
   **günde 1 promosyon** hakkı. Yayınlanan promosyon akışa **"Reklam"** etiketiyle düşer.
 - İki görünümde de üstte rol bandı + "Sakin görünümüne dön"; sol menüye panel linki eklenir.
 
+### İşletme modülleri (abonelik)
+
+İşletme panelinde **Modüller** (?view=moduller). Modüller **aylık**; açıp kapatılabilir, yalnızca açık
+modüllerin ekranı panelde görünür. Demo: satın alma anında aktifleşir, ödeme alınmaz.
+
+**Yayında (çalışan modüller)**
+- **Randevu yönetimi** ₺149/ay — berber, kuaför, veteriner, klinik. Gün/personel takvimi, onay-iptal,
+  walk-in, "Randevularım".
+- **Durum takibi** ₺129/ay — terzi, oto servis, teknik servis. İş emri kodu (TF-1042) ile müşteri
+  **Alındı → İşlemde → Hazır → Teslim edildi** aşamalarını görür (?view=durum); durum değişince bildirim.
+  Panelde "+ Yeni iş emri", "İlerlet" ve müşteriye mesaj.
+
+**Yakında — talep topluyor** (kartlarda "Talep et", talep sayacı)
+Sipariş & teslim ₺99 · Masa & rezervasyon ₺179 · Kuyruk/sıra ₺79 · Emanet defteri ₺89 ·
+Aidat & taksit ₺199 · Stok & fiyat listesi ₺109 · Komşuya indirim ₺119 · Servis & arıza bildirimi ₺139 ·
+Kurs & yoklama ₺159 · Personel & vardiya ₺149 · Memnuniyet anketi ₺69 · Etkinlik & duyuru ₺89
+
+Demo hesapları: ?role=isletme (Hasan Usta Berber — randevu), ?role=isletme2 (Terzi Ayşe — durum takibi).
+
 ### Bildirimler ve mesajlaşma
 
 **Bildirimler** (`?view=bildirim`)

@@ -861,6 +861,33 @@ em { font-style: normal; }
 .act.rep { opacity: .5; }
 .act.rep:hover { opacity: 1; color: #B03A2E; }
 
+/* modül mağazası */
+.mods-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; margin: 12px 0; }
+.mod { display: flex; flex-direction: column; gap: 8px; padding: 16px; }
+.mod-h { display: flex; align-items: center; gap: 10px; }
+.mod-e { width: 38px; height: 38px; border-radius: 11px; display: grid; place-items: center; font-size: 19px; background: var(--bg); flex: none; }
+.mod-h b { display: block; font-size: 14px; }
+.mod-h small { font-size: 11.4px; color: var(--ink-3); }
+.mod-h .adm-badge { margin-left: auto; }
+.mod-d { font-size: 12.6px; color: var(--ink-2); margin: 0; line-height: 1.5; }
+.mod-f { display: flex; flex-wrap: wrap; gap: 5px; }
+.mod-for { font-size: 11.2px; color: var(--ink-3); margin: 0; }
+.mod-a { margin-top: auto; display: flex; align-items: center; gap: 8px; padding-top: 6px; flex-wrap: wrap; }
+.mod-talep { font-size: 11px; color: var(--ink-3); }
+.mod-sum { margin-bottom: 12px; }
+
+/* durum takibi */
+.steps { display: flex; gap: 6px; flex-wrap: wrap; margin: 10px 0 6px; }
+.step { display: flex; align-items: center; gap: 5px; padding: 6px 10px; border-radius: 20px; border: 1px solid var(--line); background: #fff; font-size: 11.4px; font-weight: 600; color: var(--ink-3); }
+.step.on { border-color: #CFE3D6; background: var(--brand-soft); color: var(--brand-ink); }
+.step .sdot { width: 6px; height: 6px; border-radius: 50%; background: #C9D4CD; display: inline-block; }
+.badge-st { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 20px; background: #F4EDE2; color: #8A5A2B; }
+.badge-st.ok { background: #E7F1EA; color: #16694C; }
+.kod-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; margin-bottom: 10px; }
+.kod-sonuc { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; background: #FCFBF8; margin-top: 8px; }
+.is-form { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) 110px auto auto; gap: 7px; margin-top: 10px; }
+@media (max-width: 700px) { .is-form { grid-template-columns: 1fr 1fr; } }
+
 /* randevu detay penceresi */
 .apt-n { background: none; border: 0; padding: 0; font: inherit; font-size: 13.4px; font-weight: 700; color: var(--ink); cursor: pointer; text-align: left; border-bottom: 1px dashed #C9D8CE; }
 .apt-n:hover { color: var(--brand); border-bottom-color: var(--brand); }
