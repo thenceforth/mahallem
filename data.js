@@ -556,31 +556,44 @@ taksi: [
   /* personel: işletmenin kullanıcı numarasıyla eklediği sakinler */
   kullanicilar: [
     { no: 'MH-4821', name: 'Merve K.', sehir: 'İstanbul', not: 'Bu hesap' },
-    { no: 'MH-7312', name: 'Elif Kaya', sehir: 'Bursa', not: 'Şehir dışı' },
+    { no: 'MH-9901', name: 'Yeni Üye', sehir: 'İstanbul', not: 'Doğrulanmamış' },
+    { no: 'MH-6605', name: 'Derya Y.', sehir: 'İstanbul', not: '' },
+    { no: 'MH-1187', name: 'Selin K.', sehir: 'Ankara', not: 'Şehir dışı' },
+    { no: 'MH-6602', name: 'Hüseyin A.', sehir: 'İstanbul', not: '' },
+    { no: 'MH-6606', name: 'Ayşe Yılmaz', sehir: 'İstanbul', not: '' },
+    { no: 'MH-5201', name: 'Hasan Usta', sehir: 'İstanbul', not: 'İşletme sahibi' },
     { no: 'MH-9034', name: 'Barış Demir', sehir: 'İzmir', not: 'Şehir dışı' },
-    { no: 'MH-1187', name: 'Selin Ak', sehir: 'Ankara', not: 'Şehir dışı' },
-    { no: 'MH-6620', name: 'Kerem Yıldız', sehir: 'İstanbul', not: '' },
+    { no: 'MH-7312', name: 'Elif Kaya', sehir: 'Bursa', not: 'Şehir dışı' },
     { no: 'MH-3345', name: 'Zeynep Arslan', sehir: 'İstanbul', not: '' },
+    { no: 'MH-7711', name: 'Elif Öğretmen', sehir: 'İstanbul', not: '' },
     { no: 'MH-7788', name: 'Deniz Şahin', sehir: 'İstanbul', not: '' },
-    { no: 'MH-7711', name: 'Elif Öğretmen', sehir: 'İstanbul', not: '' }
+    { no: 'MH-6801', name: 'Cem Aydın', sehir: 'İstanbul', not: '' },
+    { no: 'MH-6802', name: 'Ece Aydın', sehir: 'İstanbul', not: '' },
+    { no: 'MH-6803', name: 'Burak Şen', sehir: 'İstanbul', not: '' },
+    { no: 'MH-6804', name: 'Ayşe Demir', sehir: 'İstanbul', not: '' },
+    { no: 'MH-6620', name: 'Kerem Yıldız', sehir: 'İstanbul', not: '' },
+    { no: 'MH-6603', name: 'Selin Koç', sehir: 'İstanbul', not: '' },
+    { no: 'MH-6607', name: 'Emre Taş', sehir: 'İstanbul', not: '' },
+    { no: 'MH-6808', name: 'Meltem Akyol', sehir: 'İstanbul', not: '' }
   ],
 
   personel: [
-    { id: 'per1', bizId: 'e1', userNo: 'MH-4821', name: 'Merve K.', role: 'Kasa & karşılama',
-      mods: ['vardiya', 'atama', 'mesai'], sehir: 'İstanbul', since: '2024',
-      vardiya: ['Pzt 09:00–19:00', 'Sal 09:00–19:00', 'Çar 12:00–19:00', 'Cmt 09:00–19:00'] },
-    { id: 'per2', bizId: 'e1', userNo: 'MH-7312', name: 'Elif Kaya', role: 'Yarı zamanlı berber',
-      mods: ['vardiya'], sehir: 'Bursa', since: '2025',
+    { id: 'per1', bizId: 'e1', userNo: 'MH-6620', name: 'Kerem Yıldız', role: 'Çırak',
+      mods: ['vardiya', 'atama'], sehir: 'İstanbul', since: '2025',
+      vardiya: ['Cmt 10:00–18:00'] },
+    { id: 'per2', bizId: 'e1', userNo: 'MH-6603', name: 'Selin Koç', role: 'Yarı zamanlı berber',
+      mods: ['vardiya'], sehir: 'İstanbul', since: '2025',
       vardiya: ['Cum 10:00–16:00', 'Cmt 10:00–18:00'] },
-    { id: 'per3', bizId: 'e1', userNo: 'MH-9034', name: 'Barış Demir', role: 'Çırak',
-      mods: ['atama'], sehir: 'İzmir', since: '2026', vardiya: [] },
-    { id: 'per4', bizId: 'e21', userNo: 'MH-7312', name: 'Elif Kaya', role: 'Servis şefi',
+    { id: 'per3', bizId: 'e1', userNo: 'MH-6607', name: 'Emre Taş', role: 'Kasa & karşılama',
+      mods: ['vardiya', 'atama', 'mesai'], sehir: 'İstanbul', since: '2024',
+      vardiya: ['Pzt 09:00–19:00', 'Sal 09:00–19:00', 'Çar 12:00–19:00'] },
+    { id: 'per4', bizId: 'e21', userNo: 'MH-6802', name: 'Ece Aydın', role: 'Servis şefi',
       mods: ['vardiya', 'mesai'], sehir: 'İstanbul', since: '2019',
       vardiya: ['Pzt 11:00–15:00', 'Çar 17:00–23:00', 'Cmt 11:00–23:00'] },
-    { id: 'per5', bizId: 'e21', userNo: 'MH-9034', name: 'Barış Demir', role: 'Mutfak yardımcısı',
-      mods: ['vardiya', 'atama'], sehir: 'İzmir', since: '2025',
+    { id: 'per5', bizId: 'e21', userNo: 'MH-6803', name: 'Burak Şen', role: 'Mutfak yardımcısı',
+      mods: ['vardiya', 'atama'], sehir: 'İstanbul', since: '2025',
       vardiya: ['Sal 12:00–20:00', 'Cmt 11:00–19:00'] },
-    { id: 'per6', bizId: 'e21', userNo: 'MH-7788', name: 'Deniz Şahin', role: 'Garson',
+    { id: 'per6', bizId: 'e21', userNo: 'MH-6804', name: 'Ayşe Demir', role: 'Garson',
       mods: ['vardiya', 'mesai'], sehir: 'İstanbul', since: '2026',
       vardiya: ['Pzt 17:00–23:00', 'Cum 17:00–23:00'] }
   ],
@@ -625,13 +638,14 @@ taksi: [
       id: 'gr1', name: 'Moda Sitesi Yönetimi', type: 'Site Yönetimi', kod: 'MODA-SITE',
       mods: ['kasa', 'anket', 'sikayet', 'ariza', 'toplanti', 'rezervasyon', 'foto'],
       desc: 'A ve B blok ortak alanları, aidat ve bakım işleri için özel grup. Yalnızca üye numaralarıyla katılım.',
-      kurucu: 'Merve K.', createdAt: '3 hafta önce',
+      kurucu: 'Elif Kaya', createdAt: '3 hafta önce',
       members: [
-        { no: 'MH-4821', name: 'Merve K.', role: 'kurucu', joined: '3 hafta önce' },
-        { no: 'MH-7312', name: 'Elif Kaya', role: 'sayman', joined: '3 hafta önce' },
-        { no: 'MH-9034', name: 'Barış Demir', role: 'üye', joined: '2 hafta önce' }
+        { no: 'MH-7312', name: 'Elif Kaya', role: 'kurucu', joined: '3 hafta önce' },
+        { no: 'MH-4821', name: 'Merve K.', role: 'üye', joined: '3 hafta önce' },
+        { no: 'MH-6605', name: 'Derya Y.', role: 'üye', joined: '2 hafta önce' },
+        { no: 'MH-1187', name: 'Selin K.', role: 'üye', joined: '2 hafta önce' }
       ],
-      invites: [{ no: 'MH-1187', name: 'Selin Ak', at: 'Dün' }, { no: 'MH-3345', name: 'Zeynep Arslan', at: 'Dün' }],
+      invites: [{ no: 'MH-6602', name: 'Hüseyin A.', at: 'Dün' }, { no: 'MH-6606', name: 'Ayşe Yılmaz', at: 'Dün' }],
       kasa: [
         { id: 'k1', tip: 'gelir', kat: 'Aidat', baslik: 'Aralık aidatı · 3 hane', tutar: 3600, tarih: '1 Aralık', by: 'Elif Kaya' },
         { id: 'k2', tip: 'gider', kat: 'Bakım', baslik: 'Asansör bakımı', tutar: 1400, tarih: '28 Kasım', by: 'Elif Kaya' },
@@ -640,7 +654,7 @@ taksi: [
       aidat: [
         { no: 'MH-4821', name: 'Merve K.', ay: 'Aralık', durum: 'odendi' },
         { no: 'MH-7312', name: 'Elif Kaya', ay: 'Aralık', durum: 'odendi' },
-        { no: 'MH-9034', name: 'Barış Demir', ay: 'Aralık', durum: 'bekliyor' }
+        { no: 'MH-6605', name: 'Derya Y.', ay: 'Aralık', durum: 'bekliyor' }
       ],
       anketler: [
         { id: 'an1', soru: 'Ortak alan aydınlatması LED olsun mu?', secenekler: ['Evet, hemen geçilsin', 'Önce maliyet görülsün', 'Gerek yok'],
@@ -649,7 +663,7 @@ taksi: [
           oylar: [3, 1], oyVeren: { 'MH-4821': 0 }, bitis: '2026-12-08', adminOnly: false }
       ],
       sikayetler: [
-        { id: 'sk1', from: 'Barış Demir', whoNo: 'MH-9034', baslik: 'B blok giriş kapısı kapanmıyor',
+        { id: 'sk1', from: 'Derya Y.', whoNo: 'MH-6605', baslik: 'B blok giriş kapısı kapanmıyor',
           aciklama: 'Kilit yayı gevşemiş, gece açık kalıyor.', durum: 'islemde', when: 'Dün', cevap: 'Usta çağrıldı, perşembe bakılacak.' },
         { id: 'sk2', from: 'Merve K.', whoNo: 'MH-4821', baslik: 'Otoparkta yabancı araçlar',
           aciklama: 'Hafta sonu 2 araç sürekli park ediyor.', durum: 'acik', when: '2 gün önce', cevap: '' }
@@ -678,20 +692,21 @@ taksi: [
       id: 'gr2', name: 'Caferağa Veliler Grubu', type: 'Veli grubu', kod: 'CAFERAGA-VELI',
       mods: ['duyuru', 'anket', 'kasa', 'foto'],
       desc: 'Okul servisi, çocuk etkinlikleri ve veli buluşmaları için mahalle içi özel grup.',
-      kurucu: 'Derya Y.', createdAt: '1 hafta önce',
+      kurucu: 'Zeynep Arslan', createdAt: '1 hafta önce',
       members: [
-        { no: 'MH-4821', name: 'Merve K.', role: 'üye', joined: '5 gün önce' },
-        { no: 'MH-6620', name: 'Kerem Yıldız', role: 'kurucu', joined: '1 hafta önce' },
-        { no: 'MH-3345', name: 'Zeynep Arslan', role: 'üye', joined: '4 gün önce' }
+        { no: 'MH-3345', name: 'Zeynep Arslan', role: 'kurucu', joined: '1 hafta önce' },
+        { no: 'MH-6605', name: 'Derya Y.', role: 'üye', joined: '5 gün önce' },
+        { no: 'MH-1187', name: 'Selin K.', role: 'üye', joined: '4 gün önce' },
+        { no: 'MH-6602', name: 'Hüseyin A.', role: 'üye', joined: '3 gün önce' }
       ],
       invites: [],
-      kasa: [{ id: 'k4', tip: 'gelir', kat: 'Bağış', baslik: 'Etkinlik malzemesi', tutar: 600, tarih: 'Dün', by: 'Kerem Yıldız' }],
+      kasa: [{ id: 'k4', tip: 'gelir', kat: 'Bağış', baslik: 'Etkinlik malzemesi', tutar: 600, tarih: 'Dün', by: 'Zeynep Arslan' }],
       aidat: [], anketler: [
         { id: 'an3', soru: 'Hafta sonu çocuk buluşması nerede olsun?', secenekler: ['Moda Parkı', 'Kütüphane bahçesi'],
           oylar: [2, 1], oyVeren: {}, bitis: '2026-12-06', adminOnly: false }
       ],
       sikayetler: [], arizalar: [], toplantilar: [], rezervasyonlar: [],
-      fotos: [{ id: 'f3', from: 'Kerem Yıldız', caption: 'Etkinlik afişi', renk: 'kiremit', when: 'Dün', expires: '5 gün sonra silinir' }]
+      fotos: [{ id: 'f3', from: 'Zeynep Arslan', caption: 'Etkinlik afişi', renk: 'kiremit', when: 'Dün', expires: '5 gün sonra silinir' }]
     },
     {
       id: 'gr3', name: '3-A Sınıf Velileri', type: 'Sınıf / veli grubu', kod: '3A-VELI',
@@ -700,11 +715,11 @@ taksi: [
       kurucu: 'Elif Öğretmen', createdAt: '2 hafta önce',
       members: [
         { no: 'MH-7711', name: 'Elif Öğretmen', role: 'kurucu', joined: '2 hafta önce' },
-        { no: 'MH-4821', name: 'Merve K.', role: 'üye', ogrenci: 2, joined: '1 hafta önce' },
-        { no: 'MH-6620', name: 'Kerem Yıldız', role: 'üye', ogrenci: 1, joined: '1 hafta önce' },
-        { no: 'MH-3345', name: 'Zeynep Arslan', role: 'üye', ogrenci: 1, joined: '6 gün önce' }
+        { no: 'MH-3345', name: 'Zeynep Arslan', role: 'üye', ogrenci: 1, joined: '6 gün önce' },
+        { no: 'MH-6605', name: 'Derya Y.', role: 'üye', ogrenci: 1, joined: '5 gün önce' },
+        { no: 'MH-1187', name: 'Selin K.', role: 'üye', ogrenci: 2, joined: '4 gün önce' }
       ],
-      invites: [{ no: 'MH-1187', name: 'Selin Ak', at: 'Dün' }],
+      invites: [{ no: 'MH-6602', name: 'Hüseyin A.', at: 'Dün' }],
       kasa: [], aidat: [], anketler: [], sikayetler: [], arizalar: [],
       toplantilar: [],
       rezervasyonlar: [], fotos: [],
@@ -712,7 +727,7 @@ taksi: [
         { id: 'vd1', baslik: 'Veli toplantısı · 12 Aralık Cuma', tarih: '2026-12-12', saat: '15:00',
           yer: 'Okul konferans salonu', by: 'Elif Öğretmen', when: '2 gün önce',
           not: 'Dönem değerlendirmesi ve kitap listesi. Çocuk getirmek zorunlu değil; katılamayan veliler notu buradan okuyabilir.',
-          rsvp: { 'MH-6620': 'evet', 'MH-3345': 'hayir' } }
+          rsvp: { 'MH-6605': 'evet', 'MH-3345': 'hayir' } }
       ],
       gorusmeSaatleri: [
         { id: 'gs1', tarih: '2026-12-10', saat: '14:00' },
@@ -732,36 +747,36 @@ taksi: [
       mods: ['vardiya', 'gorev', 'mesai', 'duyuru', 'foto'],
       members: [
         { no: 'BIZ:e1', name: 'Hasan Usta Berber', role: 'kurucu', bizId: 'e1', joined: '2 ay önce' },
-        { no: 'MH-4821', name: 'Merve K.', role: 'yönetici', joined: '2 ay önce' },
-        { no: 'MH-7312', name: 'Elif Kaya', role: 'üye', joined: '1 ay önce' },
-        { no: 'MH-9034', name: 'Barış Demir', role: 'üye', joined: '3 hafta önce' }
+        { no: 'MH-6620', name: 'Kerem Yıldız', role: 'üye', joined: '3 hafta önce' },
+        { no: 'MH-6603', name: 'Selin Koç', role: 'üye', joined: '2 hafta önce' },
+        { no: 'MH-6607', name: 'Emre Taş', role: 'üye', joined: '1 hafta önce' }
       ],
       invites: [],
       kasa: [], aidat: [], sikayetler: [], arizalar: [], toplantilar: [],
       rezervasyonlar: [], fotos: [], randevular: [], gorusmeSaatleri: [],
       anketler: [
         { id: 'an4', soru: 'Cumartesi kapanış saati 19:00 kalsın mı?', secenekler: ['Kalsın', '18:00 olsun'],
-          oylar: [2, 1], oyVeren: { 'MH-4821': 0 }, bitis: '2026-12-12', adminOnly: false }
+          oylar: [2, 1], oyVeren: { 'MH-6603': 0 }, bitis: '2026-12-12', adminOnly: false }
       ],
       duyurular: [
         { id: 'gd1', baslik: 'Hafta sonu vardiya değişikliği', tarih: '2026-12-06', saat: '09:00',
           yer: 'Dükkân', by: 'Hasan Usta Berber', when: 'Dün',
-          not: 'Cumartesi 10:00–18:00; Elif 12:00’de geliyor. Merve kasada, Barış tezgâhta.', rsvp: {} }
+          not: 'Cumartesi 10:00–18:00; Selin 12:00’de geliyor. Emre kasada, Kerem tezgâhta.', rsvp: {} }
       ],
       vardiyalar: [
-        { id: 'v1', gun: 'Pzt', kisi: 'Merve K.', saat: '09:00–19:00', rol: 'Kasa & karşılama' },
-        { id: 'v2', gun: 'Sal', kisi: 'Merve K.', saat: '09:00–19:00', rol: 'Kasa & karşılama' },
-        { id: 'v3', gun: 'Çar', kisi: 'Elif Kaya', saat: '12:00–19:00', rol: 'Yarı zamanlı berber' },
-        { id: 'v4', gun: 'Cmt', kisi: 'Elif Kaya', saat: '10:00–18:00', rol: 'Yarı zamanlı berber' },
-        { id: 'v5', gun: 'Cmt', kisi: 'Barış Demir', saat: '09:00–19:00', rol: 'Çırak' }
+        { id: 'v1', gun: 'Pzt', kisi: 'Emre Taş', saat: '09:00–19:00', rol: 'Kasa & karşılama' },
+        { id: 'v2', gun: 'Sal', kisi: 'Kerem Yıldız', saat: '09:00–19:00', rol: 'Çırak' },
+        { id: 'v3', gun: 'Çar', kisi: 'Selin Koç', saat: '12:00–19:00', rol: 'Yarı zamanlı berber' },
+        { id: 'v4', gun: 'Cmt', kisi: 'Selin Koç', saat: '10:00–18:00', rol: 'Yarı zamanlı berber' },
+        { id: 'v5', gun: 'Cmt', kisi: 'Emre Taş', saat: '09:00–19:00', rol: 'Kasa & karşılama' }
       ],
       gorevler: [
-        { id: 'gg1', baslik: 'Vitrin düzeni', kime: 'Merve K.', due: 'Bugün 17:00', durum: 'acik', by: 'Hasan Usta Berber' },
-        { id: 'gg2', baslik: 'Stok sayımı', kime: 'Merve K.', due: 'Yarın 10:00', durum: 'tamam', by: 'Hasan Usta Berber' },
-        { id: 'gg3', baslik: 'Hafta sonu vardiya onayı', kime: 'Elif Kaya', due: 'Cuma 18:00', durum: 'acik', by: 'Hasan Usta Berber' }
+        { id: 'gg1', baslik: 'Vitrin düzeni', kime: 'Kerem Yıldız', due: 'Bugün 17:00', durum: 'acik', by: 'Hasan Usta Berber' },
+        { id: 'gg2', baslik: 'Stok sayımı', kime: 'Emre Taş', due: 'Yarın 10:00', durum: 'tamam', by: 'Hasan Usta Berber' },
+        { id: 'gg3', baslik: 'Hafta sonu vardiya onayı', kime: 'Selin Koç', due: 'Cuma 18:00', durum: 'acik', by: 'Hasan Usta Berber' }
       ],
       mesailer: [
-        { id: 'gm1', from: 'Elif Kaya', no: 'MH-7312', tarih: '2026-12-12', not: 'Şehir dışındayım, dönüş Pazar.', durum: 'bekliyor', when: 'Dün' }
+        { id: 'gm1', from: 'Selin Koç', no: 'MH-6603', tarih: '2026-12-12', not: 'Şehir dışındayım, dönüş Pazar.', durum: 'bekliyor', when: 'Dün' }
       ]
     },
     {
@@ -772,9 +787,9 @@ taksi: [
       mods: ['vardiya', 'gorev', 'mesai', 'duyuru', 'foto'],
       members: [
         { no: 'BIZ:e21', name: 'Moda Lokantası', role: 'kurucu', bizId: 'e21', joined: '5 ay önce' },
-        { no: 'MH-7312', name: 'Elif Kaya', role: 'üye', joined: '5 ay önce' },
-        { no: 'MH-9034', name: 'Barış Demir', role: 'üye', joined: '2 ay önce' },
-        { no: 'MH-7788', name: 'Deniz Şahin', role: 'üye', joined: '3 hafta önce' }
+        { no: 'MH-6802', name: 'Ece Aydın', role: 'üye', joined: '4 hafta önce' },
+        { no: 'MH-6803', name: 'Burak Şen', role: 'üye', joined: '3 hafta önce' },
+        { no: 'MH-6804', name: 'Ayşe Demir', role: 'üye', joined: '2 hafta önce' }
       ],
       invites: [],
       kasa: [], aidat: [], anketler: [], sikayetler: [], arizalar: [], toplantilar: [],
@@ -783,24 +798,24 @@ taksi: [
         { id: 'rd1', baslik: 'Yılbaşı akşam servisi', tarih: '2026-12-31', saat: '18:00',
           yer: 'Moda Lokantası', by: 'Moda Lokantası', when: 'Dün',
           not: '31 Aralık akşam servisi 18:00–01:00. Rezervasyonlar doldu; ek vardiya planı bu hafta yayınlanacak.',
-          rsvp: { 'MH-7312': 'evet' } }
+          rsvp: { 'MH-6802': 'evet' } }
       ],
       vardiyalar: [
-        { id: 'rv1', gun: 'Pzt', kisi: 'Elif Kaya', saat: '11:00–15:00', rol: 'Servis şefi' },
-        { id: 'rv2', gun: 'Pzt', kisi: 'Deniz Şahin', saat: '17:00–23:00', rol: 'Garson' },
-        { id: 'rv3', gun: 'Sal', kisi: 'Barış Demir', saat: '12:00–20:00', rol: 'Mutfak yardımcısı' },
-        { id: 'rv4', gun: 'Çar', kisi: 'Elif Kaya', saat: '17:00–23:00', rol: 'Servis şefi' },
-        { id: 'rv5', gun: 'Cum', kisi: 'Deniz Şahin', saat: '17:00–23:00', rol: 'Garson' },
-        { id: 'rv6', gun: 'Cmt', kisi: 'Elif Kaya', saat: '11:00–23:00', rol: 'Servis şefi' },
-        { id: 'rv7', gun: 'Cmt', kisi: 'Barış Demir', saat: '11:00–19:00', rol: 'Mutfak yardımcısı' }
+        { id: 'rv1', gun: 'Pzt', kisi: 'Ece Aydın', saat: '11:00–15:00', rol: 'Servis şefi' },
+        { id: 'rv2', gun: 'Pzt', kisi: 'Ayşe Demir', saat: '17:00–23:00', rol: 'Garson' },
+        { id: 'rv3', gun: 'Sal', kisi: 'Burak Şen', saat: '12:00–20:00', rol: 'Mutfak yardımcısı' },
+        { id: 'rv4', gun: 'Çar', kisi: 'Ece Aydın', saat: '17:00–23:00', rol: 'Servis şefi' },
+        { id: 'rv5', gun: 'Cum', kisi: 'Ayşe Demir', saat: '17:00–23:00', rol: 'Garson' },
+        { id: 'rv6', gun: 'Cmt', kisi: 'Ece Aydın', saat: '11:00–23:00', rol: 'Servis şefi' },
+        { id: 'rv7', gun: 'Cmt', kisi: 'Burak Şen', saat: '11:00–19:00', rol: 'Mutfak yardımcısı' }
       ],
       gorevler: [
-        { id: 'rg1', baslik: 'Akşam servis hazırlığı', kime: 'Elif Kaya', due: 'Bugün 17:30', durum: 'acik', by: 'Moda Lokantası' },
-        { id: 'rg2', baslik: 'Menü etiketi güncelle', kime: 'Barış Demir', due: 'Yarın 10:00', durum: 'tamam', by: 'Moda Lokantası' },
-        { id: 'rg3', baslik: 'Tatlı vitrin temizliği', kime: 'Deniz Şahin', due: 'Bugün 16:00', durum: 'acik', by: 'Moda Lokantası' }
+        { id: 'rg1', baslik: 'Akşam servis hazırlığı', kime: 'Ece Aydın', due: 'Bugün 17:30', durum: 'acik', by: 'Moda Lokantası' },
+        { id: 'rg2', baslik: 'Menü etiketi güncelle', kime: 'Burak Şen', due: 'Yarın 10:00', durum: 'tamam', by: 'Moda Lokantası' },
+        { id: 'rg3', baslik: 'Tatlı vitrin temizliği', kime: 'Ayşe Demir', due: 'Bugün 16:00', durum: 'acik', by: 'Moda Lokantası' }
       ],
       mesailer: [
-        { id: 'rm1', from: 'Deniz Şahin', no: 'MH-7788', tarih: '2026-12-14', not: 'Cumartesi izin istiyorum (aile ziyareti).', durum: 'bekliyor', when: 'Dün' }
+        { id: 'rm1', from: 'Ayşe Demir', no: 'MH-6804', tarih: '2026-12-14', not: 'Cumartesi izin istiyorum (aile ziyareti).', durum: 'bekliyor', when: 'Dün' }
       ]
     }
   ],
@@ -840,14 +855,13 @@ taksi: [
 
   bizYonetim: {
     e1: [
-      { bizId: 'e1', no: 'MH-9034', name: 'Barış Demir', role: 'randevu', durum: 'aktif', at: '3 hafta önce', by: 'Hasan Usta Berber' },
-      { bizId: 'e1', no: 'MH-7312', name: 'Elif Kaya', role: 'personel', durum: 'aktif', at: '2 hafta önce', by: 'Hasan Usta Berber' },
-      { bizId: 'e1', no: 'MH-4821', name: 'Merve K.', role: 'sahip', durum: 'aktif', at: '1 ay önce', by: 'Hasan Usta Berber' }
+      { bizId: 'e1', no: 'MH-5201', name: 'Hasan Usta', role: 'sahip', durum: 'aktif', at: '1 ay önce', by: 'Hasan Usta Berber' },
+      { bizId: 'e1', no: 'MH-9034', name: 'Barış Demir', role: 'randevu', durum: 'aktif', at: '3 hafta önce', by: 'Hasan Usta Berber' }
     ],
     e21: [
-      { bizId: 'e21', no: 'MH-7312', name: 'Elif Kaya', role: 'operasyon', durum: 'aktif', at: '3 hafta önce', by: 'Moda Lokantası' },
-      { bizId: 'e21', no: 'MH-3345', name: 'Zeynep Arslan', role: 'yonetici', durum: 'davet', at: 'Dün', by: 'Moda Lokantası' },
-      { bizId: 'e21', no: 'MH-7788', name: 'Deniz Şahin', role: 'personel', durum: 'davet', at: 'Dün', by: 'Moda Lokantası' }
+      { bizId: 'e21', no: 'MH-7788', name: 'Deniz Şahin', role: 'operasyon', durum: 'aktif', at: '3 hafta önce', by: 'Moda Lokantası' },
+      { bizId: 'e21', no: 'MH-6801', name: 'Cem Aydın', role: 'personel', durum: 'aktif', at: '2 hafta önce', by: 'Moda Lokantası' },
+      { bizId: 'e21', no: 'MH-6808', name: 'Meltem Akyol', role: 'yonetici', durum: 'davet', at: 'Dün', by: 'Moda Lokantası' }
     ]
   },
   gorevler: [

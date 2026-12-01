@@ -17,7 +17,8 @@
   };
   function bizModsDefault() { return JSON.parse(JSON.stringify(BIZ_MODS_DEFAULT)); }
   var PILOT = 'Caferağa';
-  window.MAHALLEM_VERSION = 73;
+var DEMO_SEED = 74;
+  window.MAHALLEM_VERSION = 74;
   var SITE = 'https://thenceforth.github.io/mahallem/';
   var DAVET_CODES = ['CAFERAGA-7X2', 'DAVET-2026'];
 
@@ -384,6 +385,7 @@
       bizModuller: bizModsDefault(),
       bizYonetim: clone(D.bizYonetim || {}),
       yeniSakinler: [],
+      demoSeed: DEMO_SEED,
       yonetimBiz: null, bizDavetNo: '', bizDavetRol: 'randevu',
       yeniSakinAd: '', yeniSakinRol: 'personel',
       sites: {},
@@ -461,7 +463,7 @@
     audit: state.audit, reports: state.reports, evidence: state.evidence, randevular: state.randevular,
     bildirimler: state.bildirimler, threadler: state.threadler,
     bizModuller: state.bizModuller, modulTalep: state.modulTalep, isler: state.isler, sites: state.sites,
-    bizYonetim: state.bizYonetim, yeniSakinler: state.yeniSakinler, yonetimBiz: state.yonetimBiz,
+    bizYonetim: state.bizYonetim, yeniSakinler: state.yeniSakinler, demoSeed: state.demoSeed, yonetimBiz: state.yonetimBiz,
     sakinModuller: state.sakinModuller, personel: state.personel, gorevler: state.gorevler,
     mesaiTalepleri: state.mesaiTalepleri, followTypes: state.followTypes, followBiz: state.followBiz,
     notifPref: state.notifPref, rsvps: state.rsvps, trust: state.trust, trustVerdik: state.trustVerdik,
@@ -508,6 +510,14 @@
       s.bizModuller = d.bizModuller || bizModsDefault();
       s.bizYonetim = d.bizYonetim || clone(D.bizYonetim || {});
       s.yeniSakinler = d.yeniSakinler || [];
+      if (d.demoSeed !== DEMO_SEED) {
+        s.personel = clone(D.personel);
+        s.bizYonetim = clone(D.bizYonetim || {});
+        s.gruplar = clone(D.gruplar);
+        s.gorevler = clone(D.gorevler);
+        s.mesaiTalepleri = clone(D.mesaiTalepleri);
+        s.demoSeed = DEMO_SEED;
+      }
       (function () {
         var seed = D.bizYonetim || {};
         Object.keys(seed).forEach(function (b) {
@@ -571,6 +581,15 @@
         };
       }
       s.view = d.view === 'welcome' || d.view === 'join' ? 'feed' : (d.view || 'feed');
+      if (d.demoSeed !== DEMO_SEED) {
+        s.personel = clone(D.personel);
+        s.bizYonetim = clone(D.bizYonetim || {});
+        s.gruplar = clone(D.gruplar || []);
+        s.gorevler = clone(D.gorevler);
+        s.mesaiTalepleri = clone(D.mesaiTalepleri);
+        s.yonetimBiz = null;
+        s.demoSeed = DEMO_SEED;
+      }
       return s;
     } catch (e) { return null; }
   }
@@ -694,6 +713,25 @@
       '</div>';
   }
 
+  function demoCard(role, title, sub, tag, tone) {
+    var tones = {
+      sakin: '#E7F1EA;color:#16694C',
+      isletme: '#F7EEE1;color:#8A5A2B',
+      kurum: '#E4ECF8;color:#2F5E8C',
+      topluluk: '#F0ECF8;color:#6B5B95',
+      personel: '#E9EFF9;color:#3F6BA8'
+    };
+    var t = (tones[tone] || tones.sakin).split(';');
+    return '<button class="demo-card" data-action="demo-role" data-r="' + esc(role) + '">' +
+      '<span class="dc-tag" style="background:' + t[0] + ';' + t[1] + '">' + esc(tag) + '</span>' +
+      '<b>' + esc(title) + '</b><small>' + esc(sub) + '</small></button>';
+  }
+  function demoGroup(title, sub, cards) {
+    return '<div class="demo-group"><div class="dg-h"><h3>' + esc(title) + '</h3>' +
+      '<span>' + cards.length + ' hesap</span></div>' +
+      '<p>' + esc(sub) + '</p><div class="demo-grid">' + cards.join('') + '</div></div>';
+  }
+
   function viewWelcome() {
     if (state.nobet.status === 'idle') loadNobet();
     return '' +
@@ -725,17 +763,7 @@
                 '<span class="live-dot"></span><span class="live-lbl">Demo hesapla gez</span></button>' +
               '<a class="btn btn-ghost btn-lg" href="#demo-siteler">İşletme web sitesi ' + icon('arrow', 18) + '</a>' +
             '</div>' +
-            '<p class="demo-alt">Farklı hesapla gör: ' +
-              '<button data-action="demo-role" data-r="kurum">belediye</button> · ' +
-              '<button data-action="demo-role" data-r="muhtar">muhtar</button> · ' +
-              '<button data-action="demo-role" data-r="isletme">işletme (berber)</button> · ' +
-              '<button data-action="demo-role" data-r="isletme2">terzi</button> · ' +
-              '<button data-action="demo-role" data-r="isletme:e14">veteriner</button> · ' +
-              '<button data-action="demo-role" data-r="ogretmen">öğretmen</button> · ' +
-              '<button data-action="demo-role" data-r="site">site yöneticisi</button> · ' +
-              '<button data-action="demo-role" data-r="veli">veli</button> · ' +
-              '<button data-action="demo-role" data-r="isletme:e21">restoran</button> · ' +
-              '<button data-action="demo-role" data-r="sakin2">doğrulanmamış sakin</button> · ' +
+            '<p class="demo-alt">Rol bazlı demo hesaplar <a href="#demo-hesaplar">aşağıda</a> · ' +
               '<button data-action="tour-start" data-r="sakin">rehberli tur</button></p>' +
             '<ul class="hero-stats">' +
               '<li><b>' + num(D.hood.verified) + '</b><span>doğrulanmış komşu</span></li>' +
@@ -747,6 +775,47 @@
           '<div class="hero-r">' + previewCard() + '</div>' +
         '</section>' +
 
+        '<section class="demo-sec" id="demo-hesaplar">' +
+          '<div class="sec-h2"><p class="eyebrow"><span class="dot"></span>Yatırımcı demosu</p>' +
+            '<h2>Rol bazlı demo hesapları</h2>' +
+            '<p>Her hesap tek bir rolü temsil eder; aynı kullanıcıya birden fazla işletme yöneticiliği ' +
+              'veya topluluk görevi yüklenmez. Tek tıkla o rolün deneyimine geç.</p></div>' +
+          '<div class="demo-groups">' +
+            demoGroup('Sakinler', 'Mahalle akışı, güven rozetleri ve doğrulama farkları.', [
+              demoCard('sakin', 'Merve K.', 'Doğrulanmış sakin · günlük akış', 'Sakin', 'sakin'),
+              demoCard('sakin3', 'Derya Y.', 'Etkinlik, kayıp ve komşuluk', 'Sakin', 'sakin'),
+              demoCard('sakin4', 'Selin K.', 'Yardım, talep ve komşu dayanışması', 'Sakin', 'sakin'),
+              demoCard('sakin5', 'Hüseyin A.', 'Güven rozetleri · 12 katkı', 'Sakin', 'sakin'),
+              demoCard('sakin6', 'Ayşe Yılmaz', 'Mahalleye yeni katılan komşu', 'Sakin', 'sakin'),
+              demoCard('sakin2', 'Yeni Üye', 'Doğrulanmamış · okur, yazamaz', 'Kısıtlı', 'kurum')
+            ]) +
+            demoGroup('İşletme yönetimi', 'Sahip, yönetici, operasyon ve personel ayrı hesaplardır.', [
+              demoCard('isletme', 'Hasan Usta Berber', 'İşletme hesabı · tam panel', 'İşletme', 'isletme'),
+              demoCard('sahip', 'Hasan Usta', 'Sakin işletme sahibi · e1', 'Sahip', 'isletme'),
+              demoCard('randevu', 'Barış Demir', 'Randevu sorumlusu · e1', 'Yönetici', 'isletme'),
+              demoCard('yonetici', 'Cem Aydın', 'Personel sorumlusu · e21', 'Yönetici', 'isletme'),
+              demoCard('operasyon', 'Deniz Şahin', 'Operasyon sorumlusu · e21', 'Yönetici', 'isletme'),
+              demoCard('personel', 'Ece Aydın', 'Personel modülleri · e21', 'Personel', 'personel'),
+              demoCard('isletme:e21', 'Moda Lokantası', 'Restoran işletme hesabı', 'İşletme', 'isletme')
+            ]) +
+            demoGroup('Kurum ve mahalle', 'Resmî kanal ve iki imza kuralı.', [
+              demoCard('kurum', 'Kadıköy Belediyesi', 'Kurum paneli · resmî duyuru', 'Kurum', 'kurum'),
+              demoCard('muhtar', 'Caferağa Muhtarlığı', 'Muhtar paneli · mahalle', 'Kurum', 'kurum')
+            ]) +
+            demoGroup('Topluluklar', 'Site, veli ve okul grupları; her hesap tek topluluk rolünde.', [
+              demoCard('site', 'Elif Kaya', 'Site yöneticisi · Moda Sitesi', 'Topluluk', 'topluluk'),
+              demoCard('veli', 'Zeynep Arslan', 'Veli · Caferağa Veliler Grubu', 'Veli', 'topluluk'),
+              demoCard('ogretmen', 'Elif Öğretmen', 'Öğretmen · 3-A Sınıf Velileri', 'Öğretmen', 'topluluk')
+            ]) +
+          '</div>' +
+          '<p class="scope-note">' + icon('lock', 13) +
+            ' Demo hesapları yalnızca rol deneyimini göstermek içindir; gerçek üründe her hesap kendi e-postasıyla ' +
+            'doğrulanır. İşletme sahibi, yöneticileri Yetkiler menüsünden davet eder.</p>' +
+          '<div class="land-cta-row">' +
+            '<button class="btn btn-primary btn-sm" data-action="tour-start" data-r="sakin">Rehberli tura başla</button>' +
+            '<a class="btn btn-ghost btn-sm" href="#demo-siteler">İşletme web siteleri</a>' +
+          '</div>' +
+        '</section>' +
         '<section class="feats-sec">' +
           '<div class="sec-h2"><p class="eyebrow"><span class="dot"></span>Neler var?</p>' +
             '<h2>Mahalle hayatının tamamı, tek yerde</h2>' +
@@ -1629,8 +1698,8 @@
       if (g) state.grupId = g.id;
       state.grupTab = nav.slice(4);
     } else if (nav.indexOf('staff-') === 0) {
-      state.user = clone(DEMO_ACCOUNTS.site);
-      state.demoRole = 'site';
+      state.user = clone(DEMO_ACCOUNTS.personel);
+      state.demoRole = 'personel';
       state.view = 'grup';
       if (g) state.grupId = g.id;
       state.grupTab = nav.slice(6);
@@ -4849,13 +4918,28 @@
   var DEMO_ACCOUNTS = {
     sakin: { email: 'merve.kaya@ornek.com', display: 'Merve K.', account: 'sakin', since: '2024', userNo: 'MH-4821', verified: true },
     sakin2: { email: 'yeni.uye@ornek.com', display: 'Yeni Üye', account: 'sakin', since: '2026', userNo: 'MH-9901', verified: false },
+    sakin3: { email: 'derya.yilmaz@ornek.com', display: 'Derya Y.', account: 'sakin', since: '2023', userNo: 'MH-6605', verified: true },
+    sakin4: { email: 'selin.k@ornek.com', display: 'Selin K.', account: 'sakin', since: '2025', userNo: 'MH-1187', verified: true },
+    sakin5: { email: 'huseyin.a@ornek.com', display: 'Hüseyin A.', account: 'sakin', since: '2022', userNo: 'MH-6602', verified: true },
+    sakin6: { email: 'ayse.yilmaz@ornek.com', display: 'Ayşe Yılmaz', account: 'sakin', since: '2026', userNo: 'MH-6606', verified: true },
+    sahip: { email: 'hasan.usta@ornek.com', display: 'Hasan Usta', account: 'sakin', since: '2021', userNo: 'MH-5201', verified: true },
+    randevu: { email: 'baris.demir@ornek.com', display: 'Barış Demir', account: 'sakin', since: '2024', userNo: 'MH-9034', verified: true },
+    operasyon: { email: 'deniz.sahin@ornek.com', display: 'Deniz Şahin', account: 'sakin', since: '2023', userNo: 'MH-7788', verified: true },
+    yonetici: { email: 'cem.aydin@ornek.com', display: 'Cem Aydın', account: 'sakin', since: '2022', userNo: 'MH-6801', verified: true },
+    personel: { email: 'ece.aydin@ornek.com', display: 'Ece Aydın', account: 'sakin', since: '2024', userNo: 'MH-6802', verified: true },
     ogretmen: { email: 'elif.ogretmen@ornek.com', display: 'Elif Öğretmen', account: 'sakin', since: '2023', userNo: 'MH-7711', verified: true },
     site: { email: 'elif.kaya@ornek.com', display: 'Elif Kaya', account: 'sakin', since: '2022', userNo: 'MH-7312', verified: true },
     veli: { email: 'zeynep.arslan@ornek.com', display: 'Zeynep Arslan', account: 'sakin', since: '2024', userNo: 'MH-3345', verified: true },
     kurum: { email: 'basin@kadikoy.bel.tr', display: 'Kadıköy Belediyesi', account: 'Belediye', since: '2023' },
     muhtar: { email: 'muhtar@caferaga.example', display: 'Caferağa Muhtarlığı', account: 'Muhtar', since: '2019' },
     isletme: { email: 'info@hasanustaberber.example', display: 'Hasan Usta Berber', account: 'İşletme', since: '1994', bizId: 'e1' },
-  isletme2: { email: 'info@terziayse.example', display: 'Terzi Ayşe', account: 'İşletme', since: '2008', bizId: 'e5' }
+    isletme2: { email: 'info@terziayse.example', display: 'Terzi Ayşe', account: 'İşletme', since: '2008', bizId: 'e5' }
+  };
+  var DEMO_MANAGER = {
+    sahip: { biz: 'e1', label: 'İşletme sahibi sakin: Hasan Usta · Hasan Usta Berber' },
+    randevu: { biz: 'e1', label: 'Randevu sorumlusu: Barış Demir · Hasan Usta Berber' },
+    operasyon: { biz: 'e21', label: 'Operasyon sorumlusu: Deniz Şahin · Moda Lokantası' },
+    yonetici: { biz: 'e21', label: 'Personel sorumlusu: Cem Aydın · Moda Lokantası' }
   };
 
   function demoAs(role) {
@@ -4877,19 +4961,26 @@
     var a = DEMO_ACCOUNTS[role] || DEMO_ACCOUNTS.sakin;
     state.user = clone(a);
     state.demoRole = role;
+    state.yonetimBiz = null;
     if (a.bizId) { state.rvBiz = a.bizId; state.rvBizStaff = null; }
-    state.view = (role === 'kurum' || role === 'muhtar') ? 'kurum'
-      : role.indexOf('isletme') === 0 ? 'isletme'
-      : (role === 'site' || role === 'veli' || role === 'ogretmen') ? 'gruplar' : 'feed';
+    var dm = DEMO_MANAGER[role];
+    if (dm) state.yonetimBiz = dm.biz;
+    state.view = dm ? 'isletme'
+      : role === 'personel' ? 'modullerim'
+        : (role === 'kurum' || role === 'muhtar') ? 'kurum'
+          : role.indexOf('isletme') === 0 ? 'isletme'
+            : (role === 'site' || role === 'veli' || role === 'ogretmen') ? 'gruplar' : 'feed';
     save(); render();
     window.scrollTo(0, 0);
-    toast(role === 'kurum' ? 'Kurum görünümü: Kadıköy Belediyesi'
-      : role === 'muhtar' ? 'Muhtar görünümü: Caferağa Muhtarlığı'
-      : role === 'isletme' ? 'İşletme görünümü: Hasan Usta Berber'
-      : role === 'site' ? 'Site yöneticisi görünümü: Elif Kaya · Moda Sitesi Yönetimi'
-      : role === 'veli' ? 'Veli görünümü: Zeynep Arslan · 3-A Sınıf Velileri'
-      : role === 'ogretmen' ? 'Öğretmen görünümü: Elif Öğretmen · 3-A Sınıf Velileri'
-        : 'Sakin görünümüne dönüldü.');
+    toast(dm ? dm.label
+      : role === 'personel' ? 'Personel görünümü: Ece Aydın · Moda Lokantası'
+        : role === 'kurum' ? 'Kurum görünümü: Kadıköy Belediyesi'
+          : role === 'muhtar' ? 'Muhtar görünümü: Caferağa Muhtarlığı'
+            : role === 'isletme' ? 'İşletme görünümü: Hasan Usta Berber'
+              : role === 'site' ? 'Site yöneticisi görünümü: Elif Kaya · Moda Sitesi Yönetimi'
+                : role === 'veli' ? 'Veli görünümü: Zeynep Arslan · 3-A Sınıf Velileri'
+                  : role === 'ogretmen' ? 'Öğretmen görünümü: Elif Öğretmen · 3-A Sınıf Velileri'
+                    : 'Sakin görünümü: ' + a.display);
   }
 
   function isKurum() {
@@ -8966,11 +9057,18 @@
         state.demoRole = 'isletme';
         state.view = 'isletme';
       } else {
-        state.user = clone(DEMO_ACCOUNTS[rl] || DEMO_ACCOUNTS.sakin);
+        var demoAcc = DEMO_ACCOUNTS[rl] || DEMO_ACCOUNTS.sakin;
+        state.user = clone(demoAcc);
         state.demoRole = rl;
-        state.view = (rl === 'kurum' || rl === 'muhtar') ? 'kurum'
+        state.yonetimBiz = null;
+        if (demoAcc.bizId) { state.rvBiz = demoAcc.bizId; state.rvBizStaff = null; }
+        var demoMgr = DEMO_MANAGER[rl];
+        if (demoMgr) state.yonetimBiz = demoMgr.biz;
+        state.view = q.get('view') || (demoMgr ? 'isletme'
+          : rl === 'personel' ? 'modullerim'
+          : (rl === 'kurum' || rl === 'muhtar') ? 'kurum'
           : rl.indexOf('isletme') === 0 ? 'isletme'
-          : (rl === 'site' || rl === 'veli' || rl === 'ogretmen') ? (q.get('view') || 'gruplar') : (q.get('view') || 'feed');
+          : (rl === 'site' || rl === 'veli' || rl === 'ogretmen') ? 'gruplar' : 'feed');
       }
     }
     if (q.get('mah')) {

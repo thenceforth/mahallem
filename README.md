@@ -248,8 +248,8 @@ akışta/aramada listelenmez; yalnızca **kullanıcı numarasıyla davet edilen 
 | **Fotoğraf (demo)** | Yer tutucu renkli kartlar + açıklama + süreli silme notu. Gerçek yükleme yok; backend + moderasyon gerekir. |
 
 - Rotalar: `?view=gruplar` (liste + davetler + yeni grup), `?view=grup` (seçili grup, 9 sekme).
-- Sol menüde **Gruplar**, mobil menüde de var. Seed: **Moda Sitesi Yönetimi** (3 üye, kasa/anket/şikayet/arıza/toplantı/rezervasyon/foto) ve **Caferağa Veliler Grubu** (Merve üye).
-- Demo hesap: `?role=sakin` → Merve, Moda Sitesi'nde kurucu/sayman yetkisiyle tüm modülleri dener.
+- Sol menüde **Gruplar**, mobil menüde de var. Seed: **Moda Sitesi Yönetimi** (Elif Kaya kurucu; 4 üye, kasa/anket/şikayet/arıza/toplantı/rezervasyon/foto) ve **Caferağa Veliler Grubu** (Zeynep Arslan kurucu).
+- Demo hesap: `?role=site` → Elif Kaya, Moda Sitesi'nde kurucu yetkisiyle tüm modülleri dener; Merve/diğer sakinler yalnızca üye olarak katılır.
 - Privacy: bina/daire bilgisi profilde tutulmaz; grup adı serbest metindir; üye listesi dışarıya kapalıdır; kasa yalnızca kayıttır.
 
 ## Restoran statik sayfası + giriş tanıtımı (v68)
@@ -268,13 +268,13 @@ akışta/aramada listelenmez; yalnızca **kullanıcı numarasıyla davet edilen 
 - **Moda Lokantası** (e21) demo işletmesi eklendi: restoran modülleri (web sitesi, ekip, vardiya,
   atama, mesai, etkinlik), Mahalle Dostu rozeti, 3 personel ve **Moda Lokantası · Ekip** grubu.
   Restoran rezervasyonu statik sayfada WhatsApp üzerinden yürür; uygulama içi randevu modülü restoranda kapalıdır.
-- Ekip grubunda gerçekçi haftalık vardiya planı (Elif Kaya, Barış Demir, Deniz Şahin), servis görevleri,
+- Ekip grubunda gerçekçi haftalık vardiya planı (Ece Aydın, Burak Şen, Ayşe Demir), servis görevleri,
   izin talebi ve yılbaşı duyurusu var. Personel kendi vardiyasını “Benim” etiketiyle görür.
 - **Vardiya rehber turu** (`?role=isletme:e21` → panelde “Vardiya rehber turu” veya landing’de
   “Vardiya rehber turu”): 6 adımda ekip grubu → vardiya sekmesi → haftalık plan → modül yönetimi →
-  personel görünümü (Elif Kaya’ya geçer) → görev/izin. Tur adımları otomatik olarak görünüm ve sekmeleri değiştirir.
+  personel görünümü (Ece Aydın’a geçer) → görev/izin. Tur adımları otomatik olarak görünüm ve sekmeleri değiştirir.
 - Demo: `?role=isletme:e21` restoran paneli; landing demo listesinde **restoran**; personel
-  `?role=site` (Elif Kaya) restoran grubunda kendi vardiyasını görür.
+  `?role=personel` (Ece Aydın) restoran grubunda kendi vardiyasını görür.
 
 ## İşletme ekip grupları ve grup modülleri (v66)
 
@@ -289,8 +289,8 @@ akışta/aramada listelenmez; yalnızca **kullanıcı numarasıyla davet edilen 
 - **Vardiya**: haftalık Pzt–Paz planı; personel seç, saat ve görev yaz. Personel kendi vardiyasını “Benim” etiketiyle görür.
 - **Görevler**: yönetici personele görev atar; atanan kişi “Tamamla” der, yönetici takip eder.
 - **İzin / mesai**: personel tarih+not ile talep açar; yönetici onaylar/reddeder.
-- Demo: `?role=isletme` (Hasan Usta Berber) → Gruplar → **Hasan Usta Berber · Ekip**; `?role=sakin` (Merve)
-  aynı grupta yönetici olarak kendi vardiyasını görür.
+- Demo: `?role=isletme` (Hasan Usta Berber) → Gruplar → **Hasan Usta Berber · Ekip**; `?role=personel` (Ece Aydın)
+  Moda Lokantası ekip grubunda kendi vardiyasını görür; yönetici ve personel ayrı hesaplardır.
 
 ### Davet onayı ve davet bağlantıları (v65)
 
@@ -327,8 +327,8 @@ Sınıf/veli grubunu **öğretmen** kurar; velileri yine **üye numarasıyla** e
 - **Randevu sekmesi**: öğretmen görüşme saatleri açar; veli bu saatlerden **randevu ister** (konu notuyla).
   Öğretmen onaylar/reddeder; onaylanınca veliye bildirim gider, veli takvime ekleyebilir. Dolu saatler kapanır,
   bir velinin aynı anda tek açık talebi olur.
-- **Demo**: `?role=ogretmen` → Elif Öğretmen (3-A Sınıf Velileri kurucusu). `?role=sakin` → Merve
-  (aynı grupta veli, 2 öğrenci). Öğretmen hesabıyla duyuru aç/randevu onayla; veli hesabıyla RSVP ve randevu iste.
+- **Demo**: `?role=ogretmen` → Elif Öğretmen (3-A Sınıf Velileri kurucusu). `?role=veli` → Zeynep Arslan
+  (Caferağa Veliler Grubu); `?role=sakin3` → Derya Y. aynı sınıf grubunda veli. Öğretmen hesabıyla duyuru aç/randevu onayla; veli hesabıyla RSVP ve randevu iste.
 
 ## Komşuluk skoru (görünmez) ve kalitatif geri bildirim
 
@@ -378,7 +378,23 @@ Sınıf/veli grubunu **öğretmen** kurar; velileri yine **üye numarasıyla** e
 Seed: 2 sıra kuyruğu (berber 3 kişi), 3 talep, 2 işletme notu, 3 sadakat kartı, 21 işletmeye
 çalışma saati. Aktif modül sayısı **10**.
 
-## İşletme yönetimi: sakinlere yetki (v72–v73)
+## Demo personası (v74)
+
+Landing'deki **Rol bazlı demo hesapları** bölümü 4 gruba ayrılır; her hesap **tek bir rolü** temsil eder.
+Aynı kullanıcıya birden fazla işletme yöneticiliği/topluluk görevi yüklenmez.
+
+| Grup | Demo hesapları |
+|---|---|
+| **Sakinler** | Merve K. (doğrulanmış), Derya Y., Selin K., Hüseyin A., Ayşe Yılmaz, Yeni Üye (doğrulanmamış) |
+| **İşletme yönetimi** | Hasan Usta Berber (işletme hesabı), Hasan Usta (sakin sahip · e1), Barış Demir (randevu · e1), Cem Aydın (personel · e21), Deniz Şahin (operasyon · e21), Ece Aydın (personel modülü · e21), Moda Lokantası (işletme hesabı) |
+| **Kurum ve mahalle** | Kadıköy Belediyesi, Caferağa Muhtarlığı |
+| **Topluluklar** | Elif Kaya (site yöneticisi · Moda Sitesi), Zeynep Arslan (veli · Caferağa Velileri), Elif Öğretmen (3-A Sınıf Velileri) |
+
+Demo anahtarları: `?role=sakin`, `sakin2`, `sakin3`, `sakin4`, `sakin5`, `sakin6`, `sahip`, `randevu`,
+`operasyon`, `yonetici`, `personel`, `site`, `veli`, `ogretmen`, `isletme`, `isletme:e21`, `kurum`, `muhtar`.
+Eski tarayıcı kayıtları v74'te bir kez yeni demo seed'ine geçirilir (`demoSeed`).
+
+## İşletme yönetimi: sakinlere yetki (v72–v74)
 
 Bir işletme yalnızca tek hesapla değil, **sakinlerle birlikte** yönetilebilir.
 
@@ -402,12 +418,12 @@ Bir işletme yalnızca tek hesapla değil, **sakinlerle birlikte** yönetilebili
 - **Yeni sakin oluştur** — işletme sahibi, henüz hesabı olmayan bir sakin için demo hesap açar
   (yalnızca ad; e-posta/telefon/adres istenmez), `MH-…` numarası üretir ve seçilen rolle doğrudan atar.
   Gerçek üründe sakin kendi hesabını açar, e-postasını doğrular ve daveti kabul eder.
-- Demo: `?role=sakin&view=profile` → **İşletmelerim** (Merve, Hasan Usta Berber sahibi);
-  `?role=veli&view=isletmelerim` → Moda Lokantası yönetim davetini kabul et;
-  `?role=isletme&view=yetkiler` → Yetkiler + Yöneticiler + yeni sakin oluştur.
-- Seed atamaları: **e1 Hasan Usta Berber** — Merve K. (sahip), Barış Demir (randevu),
-  Elif Kaya (personel); **e21 Moda Lokantası** — Elif Kaya (operasyon), Zeynep Arslan
-  (yönetici daveti), Deniz Şahin (personel daveti). Diğer işletmelerde seed yönetici yok.
+- Demo: `?role=sahip` → **İşletme sahibi sakin: Hasan Usta · Hasan Usta Berber**;
+  `?role=randevu` → Barış Demir (randevu sorumlusu); `?role=operasyon` → Deniz Şahin (e21);
+  `?role=yonetici` → Cem Aydın (e21 personel sorumlusu); `?role=isletme&view=yetkiler` → Yetkiler + yönetici yönetimi.
+- Seed atamaları: **e1 Hasan Usta Berber** — Hasan Usta (sahip), Barış Demir (randevu sorumlusu);
+  **e21 Moda Lokantası** — Deniz Şahin (operasyon), Cem Aydın (personel sorumlusu), Meltem Akyol
+  (yönetici daveti). Diğer işletmelerde seed yönetici yok.
 
 ## İş ilanları (personel alımı)
 
@@ -680,7 +696,7 @@ Mahalle sakinleri için dizin, arama veya toplu görünüm yok.
   personel modülleri, güven rozetleri, **puan yok**) + CTA (Mahallene katıl · Demo hesapla gez · **İşletme web sitesi**)
   + canlı önizleme kartı (yapılandırılmış kesinti duyurusu + rozetli kayıp ilanı) + istatistikler:
   1.284 komşu · 36 işletme hesabı · 20 modül · 2 bilgi.
-- **Demo hesaplar**: belediye, muhtar, berber, terzi, veteriner, **restoran (Moda Lokantası)**, **öğretmen**, **site yöneticisi (Elif Kaya)**, **veli (Zeynep Arslan)**, **doğrulanmamış sakin**, **işletme sahibi sakin (Merve K.)** ve rehberli tur.
+- **Rol bazlı demo hesapları**: 6 sakin (Merve, Derya, Selin, Hüseyin, Ayşe, doğrulanmamış Yeni Üye); işletme tarafında işletme hesabı, sakin sahip (Hasan Usta), randevu (Barış), operasyon (Deniz), personel (Cem), personel modülü (Ece) ve restoran; kurumlar (belediye, muhtar); topluluklar (site yöneticisi Elif, veli Zeynep, öğretmen Elif). Yatırımcı demosunda her hesap tek rolü temsil eder.
 - **Neler var?** 3×3 özellik ızgarası: mahalle akışı · etkinlikler · yapılandırılmış resmî kanal ·
   işletmeler ve modüller · personel ve ekip grubu · güven rozetleri · takip ve bildirim · mesajlaşma ·
   doğrulanmış sakin kuralı.
