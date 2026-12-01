@@ -530,6 +530,45 @@
         "guvenilir": 7
       },
       "dostu": true
+    },
+    {
+      "slug": "moda-lokantasi",
+      "bizId": "e21",
+      "name": "Moda Lokantası",
+      "kind": "Restoran",
+      "district": "Caferağa",
+      "emoji": "🍽️",
+      "theme": "kiremit",
+      "tagline": "Mahallenin sofrası, 2015’ten beri",
+      "about": "Caferağa’nın köşesinde, mahalleliyle büyüyen bir mutfak. Sabah çorbasından akşam ızgarasına kadar her tabak günlük malzemeyle hazırlanır; mevsim menüsü her ay değişir. Teras, çocuk dostu masa ve kalabalık aileler için uzun masa ayırabiliriz. Rezervasyon için WhatsApp’tan yazman yeterli; masa hazır olunca haber veririz. Puan yok; komşuların güven rozetleri ve Mahalle Dostu sertifikası var.",
+      "services": "Günün çorbası | 90 ₺\nKözde kuzu | 420 ₺\nIzgara köfte | 280 ₺\nFırın tavuk | 240 ₺\nZeytinyağlı tabak | 180 ₺\nMahalle salatası | 140 ₺\nEv yapımı mantı | 220 ₺\nFıstıklı künefe | 160 ₺",
+      "hours": "Her gün · 11:00–23:00 · Mutfak 22:30’a kadar",
+      "addr": "Moda Cad. No:42, Caferağa",
+      "wa": "905320000121",
+      "since": "2015",
+      "url": "https://thenceforth.github.io/mahallem/s/moda-lokantasi/",
+      "tags": [
+        "Rezervasyon",
+        "Teras",
+        "Çocuk dostu",
+        "Ev yemeği"
+      ],
+      "modules": [
+        "sayfa"
+      ],
+      "badges": [
+        "guvenilir",
+        "esnaf-dostu"
+      ],
+      "badgeCounts": {
+        "guvenilir": 4,
+        "esnaf-dostu": 2
+      },
+      "dostu": true,
+      "state": "Rezervasyon ile",
+      "menu": true,
+      "menuSub": "Mevsim menüsü · fiyatlar mahalle sakini için",
+      "menuNote": "Menü mevsime göre değişir; alerjen ve rezervasyon için WhatsApp’tan yazabilirsin. Puan yok; güven rozetleri ve Mahalle Dostu sertifikası var."
     }
   ]
 }

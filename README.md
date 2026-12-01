@@ -251,6 +251,17 @@ akışta/aramada listelenmez; yalnızca **kullanıcı numarasıyla davet edilen 
 - Demo hesap: `?role=sakin` → Merve, Moda Sitesi'nde kurucu/sayman yetkisiyle tüm modülleri dener.
 - Privacy: bina/daire bilgisi profilde tutulmaz; grup adı serbest metindir; üye listesi dışarıya kapalıdır; kasa yalnızca kayıttır.
 
+## Restoran statik sayfası + giriş tanıtımı (v68)
+
+- **`s/moda-lokantasi/`** üretildi: hero, hakkında, **menü** (8 kalem, fiyatlı), çalışma saatleri, adres,
+  WhatsApp, güven rozetleri (Mahalle Dostu + Güvenilir ×4 + Esnaf dostu ×2) ve “2015’ten beri mahallede”.
+- Üreticiye `menu`, `menuSub`, `menuNote`, `state` alanları eklendi; restoran sayfasında bölüm **“Menü”**,
+  durum etiketi **“Rezervasyon ile”** olur. Diğer işletmeler “Hizmetler / Randevu ile” olarak kalır.
+- Landing **“Demo işletme sayfaları”** bölümüne özel restoran tanıtım bloğu eklendi: büyük görsel,
+  “Restoran sayfasını aç”, “Vardiya rehber turu” ve “Restoran paneli” düğmeleri. Demo site listesinde
+  Moda Lokantası ilk sırada (“Menü + rezervasyon”).
+- Demo site sayısı **11** oldu.
+
 ## Restoran demo işletmesi + vardiya rehber turu (v67)
 
 - **Moda Lokantası** (e21) demo işletmesi eklendi: restoran modülleri (randevu, web sitesi, ekip, vardiya,

@@ -221,6 +221,12 @@ def page(site):
     badges = site.get('badges') or []
     since = site.get('since') or ''
     tags = site.get('tags') or []
+    is_menu = bool(site.get('menu'))
+    state_label = site.get('state') or 'Randevu ile'
+    svc_nav = 'Menü' if is_menu else 'Hizmetler'
+    svc_sub = site.get('menuSub') or ('Mevsim menüsü · fiyatlar mahalle sakini için' if is_menu else 'Fiyatlar mahalle sakini için geçerli')
+    svc_note = site.get('menuNote') or ('Menü mevsime göre değişir; alerjen için sorabilirsin.' if is_menu
+        else 'Fiyatlar bilgilendirme amaçlıdır; kesin tutar işlem öncesi teyit edilir.')
     rv_html, rv_css = randevu_html(site)
     dur_html, _dcss = durum_html(site)
     module_html = rv_html + dur_html
@@ -400,7 +406,7 @@ footer{border-top:1px solid var(--line);margin-top:44px;padding:26px 0 34px}
     <a class="logo" href="#top"><span class="mono">%(initials)s</span><span>%(name)s</span></a>
     <nav class="top-nav" aria-label="Bölümler">
       <a href="#hakkinda">Hakkında</a>
-      <a href="#hizmetler">Hizmetler</a>
+      <a href="#hizmetler">%(svc_nav)s</a>
       <a href="#bilgiler">İletişim</a>
     </nav>
     %(wa_top)s
@@ -425,7 +431,7 @@ footer{border-top:1px solid var(--line);margin-top:44px;padding:26px 0 34px}
         <div class="hc-top">
           <span class="hc-mono">%(initials)s</span>
           <div><div class="hc-name">%(name)s</div><div class="hc-sub">%(kind)s · %(district)s</div></div>
-          <span class="hc-state">Randevu ile</span>
+          <span class="hc-state">%(state_label)s</span>
         </div>
         <div class="hc-row"><span>Çalışma saatleri</span><b>%(hours)s</b></div>
         <div class="hc-row"><span>Adres</span><b>%(addr)s</b></div>
@@ -457,9 +463,9 @@ footer{border-top:1px solid var(--line);margin-top:44px;padding:26px 0 34px}
 
   <section class="sec" id="hizmetler">
     <div class="wrap">
-      <div class="sec-h"><h2>Hizmetler</h2><small>Fiyatlar mahalle sakini için geçerli</small></div>
+      <div class="sec-h"><h2>%(svc_nav)s</h2><small>%(svc_sub)s</small></div>
       <div class="card"><ul class="svc">%(svc_rows)s</ul>
-        <p class="info-note">Fiyatlar bilgilendirme amaçlıdır; kesin tutar işlem öncesi teyit edilir.</p>
+        <p class="info-note">%(svc_note)s</p>
       </div>
     </div>
   </section>
@@ -505,6 +511,7 @@ footer{border-top:1px solid var(--line);margin-top:44px;padding:26px 0 34px}
 </body>
 </html>
 """ % {
+    'svc_nav': svc_nav, 'svc_sub': svc_sub, 'svc_note': svc_note, 'state_label': state_label,
         'name': esc(name), 'tagline': esc(site.get('tagline')),
         'desc': esc(site.get('tagline') or site.get('about')),
         'kind': esc(site.get('kind') or 'İşletme'),

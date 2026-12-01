@@ -17,7 +17,7 @@
   };
   function bizModsDefault() { return JSON.parse(JSON.stringify(BIZ_MODS_DEFAULT)); }
   var PILOT = 'Caferağa';
-  window.MAHALLEM_VERSION = 67;
+  window.MAHALLEM_VERSION = 68;
   var SITE = 'https://thenceforth.github.io/mahallem/';
   var DAVET_CODES = ['CAFERAGA-7X2', 'DAVET-2026'];
 
@@ -584,6 +584,7 @@
   /* karşılama                                                           */
   /* ------------------------------------------------------------------ */
   var WEB_DEMO = [
+    { slug: 'moda-lokantasi', n: 'Moda Lokantası', k: 'Restoran', e: '🍽️', m: 'Menü + rezervasyon' },
     { slug: 'hasan-usta-berber', n: 'Hasan Usta Berber', k: 'Berber', e: '💈', m: 'Randevu + vitrin' },
     { slug: 'terzi-ayse', n: 'Terzi Ayşe', k: 'Terzi', e: '🧵', m: 'Durum takibi + vitrin' },
     { slug: 'kuafor-seda', n: 'Kuaför Seda', k: 'Kuaför', e: '💇', m: 'Randevu + vitrin' },
@@ -953,7 +954,19 @@
             '<p>Her işletme kendi vitrinini açar: hizmet listesi, çalışma saatleri, adres ve telefon numarası ' +
               'istenmeden WhatsApp. Randevu/durum modülü olan işletmede widget sayfanın içinde çalışır; ' +
               'puan yerine güven rozetleri görünür.</p></div>' +
-          '<div class="wsites">' + WEB_DEMO.map(function (w) {
+          '<div class="resto-feature">' +
+          '<div class="rf-copy"><p class="eyebrow"><span class="dot"></span>Yeni demo işletme · Caferağa</p>' +
+            '<h3>Moda Lokantası</h3>' +
+            '<p>Mahallenin sofrası, 2015’ten beri. Mevsim menüsü, teras ve rezervasyon; puan yok, ' +
+              'güven rozetleri var. Tek sayfa vitrinini ve ekip vardiya grubunu birlikte keşfet.</p>' +
+            '<div class="land-cta-row">' +
+              '<a class="btn btn-primary btn-sm" href="s/moda-lokantasi/" target="_blank" rel="noopener">Restoran sayfasını aç ↗</a>' +
+              '<button class="btn btn-ghost btn-sm" data-action="tour-start" data-r="vardiya">Vardiya rehber turu</button>' +
+              '<button class="btn btn-ghost btn-sm" data-action="demo-role" data-r="isletme:e21">Restoran paneli</button>' +
+            '</div></div>' +
+          '<div class="rf-art" aria-hidden="true"><span>🍽️</span><b>Moda Lokantası</b><small>Moda Cad. No:42 · Caferağa</small></div>' +
+        '</div>' +
+        '<div class="wsites">' + WEB_DEMO.map(function (w) {
             return '<a class="card wsite" href="s/' + w.slug + '/" target="_blank" rel="noopener">' +
                 '<span class="wsite-e">' + w.e + '</span>' +
                 '<span class="wsite-b"><b>' + esc(w.n) + '</b><small>' + esc(w.k) + '</small></span>' +
