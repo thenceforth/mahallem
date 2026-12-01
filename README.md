@@ -155,6 +155,20 @@ düğmesi de o işletmenin panelini açar.
     GitHub Pages bunu desteklemez; Cloudflare Pages / Vercel / Netlify veya kendi sunucu gerekir.
     DNS'te `*.mahallemiz.com` ve wildcard sertifika ile aynı statik içerik sunulur.
 
+### Sakin modülleri: işletme modülünü kendi sayfana ekle
+
+Sakin, mahalle işletmesinin modülünü **kendi sayfasına** ekleyebilir; her seferinde işletmenin sitesine
+girmek zorunda kalmaz.
+
+- **Modüllerim** (`?view=modullerim`): eklediği modüller kart olarak durur.
+  - **Randevu** modülü: "Sıradaki randevun / Henüz randevun yok" + **Randevu al** + Kaldır
+  - **Durum takibi**: iş emri kodları ve aşamaları + İş durumum + Kaldır
+  - **Modül ekle** listesi: randevu/durum modülü olan işletmeler ("+ Ekle")
+- **Akışta şerit**: eklenmiş modüller akışın üstünde kısayol olarak görünür (Randevu al / durum kodu).
+- **İşletme sitesinden ekle**: site sayfasındaki **"Modüllerime ekle"** butonu ile tek tıkla eklenir.
+- Sakin yalnızca **randevu** ve **durum takibi** modüllerini ekleyebilir (web sitesi modülü işletmeye özgüdür).
+- Sol menüde **Modüllerim** (işletme/kurum hesaplarında gizli), mobil menüde de var.
+
 ### Sakin tarafı: işletme balonu
 
 Sakin, **İşletmeler** sayfasında bir işletme kartının üzerine gelince küçük bir **balon** açılır:

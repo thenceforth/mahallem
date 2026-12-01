@@ -13,7 +13,7 @@
   };
   function bizModsDefault() { return JSON.parse(JSON.stringify(BIZ_MODS_DEFAULT)); }
   var PILOT = 'Caferağa';
-  window.MAHALLEM_VERSION = 36;
+  window.MAHALLEM_VERSION = 37;
   var SITE = 'https://thenceforth.github.io/mahallem/';
   var DAVET_CODES = ['CAFERAGA-7X2', 'DAVET-2026'];
 
@@ -322,6 +322,7 @@
       randevular: clone(D.randevular),
       rv: { day: 'bugun', service: 'sac', staff: 'hasan', time: null },
       rvBiz: 'e1',
+      sakinModuller: [{ bizId: 'e1', modId: 'randevu' }],
       bildirimler: clone(D.bildirimler),
       threadler: clone(D.threadler),
       msgOpen: null,
@@ -373,6 +374,7 @@
     audit: state.audit, reports: state.reports, evidence: state.evidence, randevular: state.randevular,
     bildirimler: state.bildirimler, threadler: state.threadler,
     bizModuller: state.bizModuller, modulTalep: state.modulTalep, isler: state.isler, sites: state.sites,
+    sakinModuller: state.sakinModuller,
     admin: { authed: state.admin.authed, tab: state.admin.tab, il: state.admin.il,
       fails: state.admin.fails, lockUntil: state.admin.lockUntil, at: state.admin.at }
       }));
@@ -414,6 +416,7 @@
       s.modulTalep = d.modulTalep || {};
       s.isler = d.isler || clone(D.isler);
       s.sites = d.sites || {};
+      s.sakinModuller = d.sakinModuller || [{ bizId: 'e1', modId: 'randevu' }];
       if (d.admin) {
         s.admin = {
           authed: !!d.admin.authed, tab: d.admin.tab || 'ozet',
@@ -830,7 +833,8 @@
   var NAV = [
     { v: 'feed', ic: 'home', l: 'Akış' },
     { v: 'afet', ic: 'alert', l: 'Afet' },
-  { v: 'mesajlar', ic: 'msg', l: 'Mesajlar' },
+    { v: 'modullerim', ic: 'layers', l: 'Modüllerim' },
+    { v: 'mesajlar', ic: 'msg', l: 'Mesajlar' },
   { v: 'bildirim', ic: 'bell', l: 'Bildirimler' }
   ];
   var NAV2 = [
@@ -877,6 +881,7 @@
               num(state.hood.verified) + ' komşu</small></div>' +
           '</div>' +
           '<nav class="nav">' + NAV.map(function (n) {
+            if ((isIsletme() || isKurum()) && n.v === 'modullerim') return '';
             return '<button class="' + (view === n.v ? 'on' : '') + '" data-action="goto" data-view="' + n.v + '">' +
               icon(n.ic, 19) + '<span>' + n.l + navBadge(n.v) + '</span></button>';
           }).join('') + '</nav>' +
@@ -944,7 +949,8 @@
           : sec('Sekmeler', [
               { v: 'etkinlik', ic: 'calendar', l: 'Etkinlikler' },
               { v: 'afet', ic: 'alert', l: 'Afet' },
-              { v: 'mesajlar', ic: 'msg', l: 'Mesajlar' },
+              { v: 'modullerim', ic: 'layers', l: 'Modüllerim' },
+    { v: 'mesajlar', ic: 'msg', l: 'Mesajlar' },
               { v: 'bildirim', ic: 'bell', l: 'Bildirimler' }
             ]) +
             sec('Kurumlar & mahalle', [
@@ -970,6 +976,7 @@
       case 'resmi': return viewResmi();
       case 'randevu': return viewRandevu();
       case 'randevular': return viewRandevular();
+      case 'modullerim': return viewSakinModuller();
       case 'isler': return viewIsler();
       case 'moduller': return viewModuller();
       case 'sayfa': return viewSayfa();
@@ -1052,6 +1059,26 @@
             : 'Henüz duyuru yok') + '</small></span>' +
           icon('arrow', 16) + '</button>' +
       '</div>' +
+      (smItems().length
+        ? '<section class="smstrip"><div class="smstrip-h"><b>Modüllerim</b>' +
+            '<button class="linkbtn" data-action="goto" data-view="modullerim">Tümü →</button></div>' +
+            '<div class="smstrip-g">' + smItems().slice(0, 3).map(function (it) {
+              var isRv = it.mod.id === 'randevu';
+              var ap = isRv ? smRandevu(it.biz.id) : null;
+              var isl = !isRv ? smIsler(it.biz.id) : [];
+              return '<button class="smchip" data-action="' + (isRv ? 'biz-randevu' : 'goto') + '"' +
+                (isRv ? ' data-id="' + it.biz.id + '"' : ' data-view="durum"') + '>' +
+                '<span class="smchip-e">' + it.biz.emoji + '</span>' +
+                '<span class="smchip-b"><b>' + esc(it.biz.name) + '</b>' +
+                  '<small>' + (isRv
+                    ? (ap ? ap.time + ' · ' + (ap.durum === 'onayli' ? 'onaylı' : 'onay bekliyor') : 'Randevu al')
+                    : (isl.length ? isl[0].kod + ' · ' + DURUM_ADIM[isl[0].durum] : 'Durum sorgula')) +
+                  '</small></span>' +
+              '</button>';
+            }).join('') + '</div>' +
+            '<p class="scope-note">' + icon('layers', 13) + ' Kendi sayfana eklediğin işletme modülleri</p>' +
+          '</section>'
+        : '') +
       '<div class="scope">' +
         scopeBtn('mahalle', 'Mahallem', esc(state.hood.name) + ' · ' + num(state.hood.verified)) +
         scopeBtn('komsu', 'Komşu mahalle', neighborsFor(state.hood).length + ' mahalle') +
@@ -1641,11 +1668,17 @@
     badges += '<span class="trust trust-ok">✓ Mahallem doğrulanmış</span>';
     var waBtn = wa ? '<a class="btn btn-wa" href="https://wa.me/' + wa + '" target="_blank" rel="noopener noreferrer">WhatsApp ile yaz</a>' : '';
     var siteMods = site.modules || [];
+    var siteBizId = site.bizId || 'e1';
     var modBtn = siteMods.indexOf('randevu') > -1
-      ? '<button class="sp-btn sp-btn-primary" data-action="biz-randevu" data-id="' + esc(site.bizId || 'e1') + '">Randevu al</button>'
+      ? '<button class="sp-btn sp-btn-primary" data-action="biz-randevu" data-id="' + esc(siteBizId) + '">Randevu al</button>'
       : siteMods.indexOf('durum') > -1
         ? '<button class="sp-btn sp-btn-primary" data-action="biz-durum">İş durumunu sorgula</button>'
         : '';
+    var ekleMod = siteMods.indexOf('randevu') > -1 ? 'randevu' : siteMods.indexOf('durum') > -1 ? 'durum' : '';
+    var ekleBtn = ekleMod && me().account === 'sakin'
+      ? '<button class="sp-btn sp-btn-ghost" data-action="sm-add" data-b="' + esc(siteBizId) + '" data-m="' + ekleMod + '">' +
+        (smHas(siteBizId, ekleMod) ? '✓ Modüllerimde' : 'Modüllerime ekle') + '</button>'
+      : '';
     return '<div class="site-public" style="--acc:' + t.hero + ';--acc2:' + t.acc2 +
         ';--soft:' + t.soft + ';--tint:' + t.tint + ';background:' + t.bg + ';color:' + t.ink + '">' +
 
@@ -1660,7 +1693,7 @@
           '<span class="sp-eyebrow"><i></i>' + esc(site.district || 'Mahalle') + ' · Mahallem doğrulanmış işletme</span>' +
           '<h1>' + esc(site.name) + '</h1>' +
           '<p class="sp-lead">' + esc(site.tagline) + '</p>' +
-          '<div class="sp-cta-row">' + modBtn + waBtn +
+          '<div class="sp-cta-row">' + modBtn + ekleBtn + waBtn +
             '<a class="sp-btn sp-btn-ghost" href="' + esc(maps) + '" target="_blank" rel="noopener noreferrer">Yol tarifi al</a>' +
           '</div>' +
           '<div class="sp-trust">' + badges + '</div>' +
@@ -1715,6 +1748,7 @@
             '<p>Randevu, fiyat ve müsaitlik için WhatsApp’tan yazabilirsin. Mahallem üzerinden de mesaj gönderebilirsin.</p>' +
             '<div class="sp-cta-row">' + waBtn + '</div>' +
             (modBtn ? '<div class="sp-cta-row" style="margin-top:10px">' + modBtn + '</div>' : '') +
+            (ekleBtn ? '<div class="sp-cta-row" style="margin-top:8px">' + ekleBtn + '</div>' : '') +
             '<p class="sp-note">Bu sayfa Mahallem üzerinde barındırılır; işletme aylık küçük bir modül ücreti öder, ' +
             'yıllık domain/hosting maliyeti yoktur.</p></article>' +
         '</div>' +
@@ -1942,6 +1976,51 @@
     return b ? b.name : 'İşletme';
   }
 
+  /* sakin: işletme modüllerini kendi sayfasına ekle                     */
+  /* ------------------------------------------------------------------ */
+  var SM_MODS = ['randevu', 'durum'];
+  function smHas(bizId, modId) {
+    return state.sakinModuller.some(function (x) { return x.bizId === bizId && x.modId === modId; });
+  }
+  function smAdd(bizId, modId) {
+    if (SM_MODS.indexOf(modId) < 0) return false;
+    if (smHas(bizId, modId)) return false;
+    state.sakinModuller.push({ bizId: bizId, modId: modId });
+    var b = find(D.esnaf, bizId) || find(D.hizmet, bizId);
+    var m = modulById(modId);
+    audit('sakin-modul-ekle', bizId + ':' + modId);
+    save();
+    toast((b ? b.name : 'İşletme') + ' · ' + (m ? m.name : modId) + ' modülünü sayfana ekledin.');
+    return true;
+  }
+  function smRemove(bizId, modId) {
+    state.sakinModuller = state.sakinModuller.filter(function (x) {
+      return !(x.bizId === bizId && x.modId === modId);
+    });
+    save();
+    toast('Modül sayfandan kaldırıldı.');
+  }
+  function smItems() {
+    return state.sakinModuller.map(function (x) {
+      var b = find(D.esnaf, x.bizId) || find(D.hizmet, x.bizId);
+      var m = modulById(x.modId);
+      return (b && m) ? { biz: b, mod: m } : null;
+    }).filter(Boolean);
+  }
+  function smRandevu(bizId) {
+    return state.randevular.filter(function (a) {
+      return a.mine && (a.biz || 'e1') === bizId && a.durum !== 'iptal';
+    }).sort(function (a, b) {
+      if (a.day !== b.day) return a.day < b.day ? -1 : 1;
+      return a.time < b.time ? -1 : 1;
+    })[0] || null;
+  }
+  function smIsler(bizId) {
+    return state.isler.filter(function (x) {
+      return x.biz === bizId && x.musteri === me().display;
+    });
+  }
+
   /* bildirimler & mesajlar                                              */
   /* ------------------------------------------------------------------ */
   function audOf(u) {
@@ -1990,6 +2069,75 @@
     save(); render();
   }
   var N_ICON = { randevu: 'calendar', mesaj: 'msg', duyuru: 'shield', etkinlik: 'calendar', rapor: 'alert' };
+
+  function viewSakinModuller() {
+    var items = smItems();
+    var eklenebilir = D.esnaf.filter(function (b) {
+      var mods = state.bizModuller[b.id] || [];
+      return mods.some(function (mid) { return SM_MODS.indexOf(mid) > -1 && !smHas(b.id, mid); });
+    });
+    return '' +
+      '<div class="page-h"><div><p class="crumb">' + esc(state.hood.name) + ' · modüllerim</p>' +
+        '<h1>Modüllerim</h1></div>' +
+        '<span class="count">' + items.length + ' modül</span></div>' +
+      '<p class="lead-p">İşletmelerin modüllerini kendi sayfana ekle: randevu almak veya iş durumunu ' +
+        'görmek için her seferinde işletmenin sayfasına girmen gerekmez.</p>' +
+
+      (items.length
+        ? '<div class="mymods">' + items.map(function (it) {
+            var isRv = it.mod.id === 'randevu';
+            var detay = '';
+            if (isRv) {
+              var ap = smRandevu(it.biz.id);
+              detay = ap
+                ? 'Sıradaki randevun: <b>' + esc(ap.day === 'bugun' ? 'Bugün' : ap.day === 'yarin' ? 'Yarın' : 'Cumartesi') +
+                  ' ' + ap.time + '</b> · ' + (ap.durum === 'onayli' ? 'onaylandı' : ap.durum === 'iptal' ? 'iptal' : 'onay bekliyor')
+                : 'Henüz randevun yok.';
+            } else {
+              var isl = smIsler(it.biz.id);
+              detay = isl.length
+                ? isl.map(function (x) {
+                    return esc(x.kod) + ' · ' + esc(x.is_) + ' → <b>' + DURUM_ADIM[x.durum] + '</b>';
+                  }).join('<br>')
+                : 'Bu işletmede kayıtlı iş emrin yok.';
+            }
+            return '<article class="card bm mymod">' +
+                '<div class="bm-h"><span class="bm-e">' + it.biz.emoji + '</span>' +
+                  '<div><b>' + esc(it.biz.name) + '</b><small>' + it.mod.emoji + ' ' + esc(it.mod.name) + '</small></div></div>' +
+                '<p class="mymod-d">' + detay + '</p>' +
+                '<div class="mymod-a">' +
+                  (isRv
+                    ? '<button class="btn btn-primary btn-sm" data-action="biz-randevu" data-id="' + it.biz.id + '">Randevu al</button>'
+                    : '<button class="btn btn-primary btn-sm" data-action="goto" data-view="durum">İş durumum</button>') +
+                  '<button class="btn btn-ghost btn-sm" data-action="sm-remove" data-b="' + it.biz.id +
+                    '" data-m="' + it.mod.id + '">Kaldır</button>' +
+                '</div>' +
+              '</article>';
+          }).join('') + '</div>'
+        : '<section class="card pad"><h3>Henüz modül eklemedin</h3>' +
+          '<p class="lead-p">Aşağıdan bir işletmenin modülünü ekleyebilirsin; sayfanda kısayol olarak görünür.</p>' +
+          '<button class="btn btn-primary btn-sm" data-action="goto" data-view="isletmeler">İşletmelere git</button></section>') +
+
+      '<h2 class="sec-h">Modül ekle</h2>' +
+      '<p class="lead-p">Mahalle işletmelerinin açık modülleri. Eklediğinde modül bu sayfada ve akışta kısayol olarak çıkar.</p>' +
+      '<div class="sm-list">' + (eklenebilir.length ? eklenebilir.map(function (b) {
+        return (state.bizModuller[b.id] || []).filter(function (mid) {
+          return SM_MODS.indexOf(mid) > -1 && !smHas(b.id, mid);
+        }).map(function (mid) {
+          var m = modulById(mid);
+          if (!m) return '';
+          return '<div class="card sm-row">' +
+              '<span class="rv-emoji sm">' + b.emoji + '</span>' +
+              '<div class="sm-b"><b>' + esc(b.name) + '</b><small>' + m.emoji + ' ' + esc(m.name) +
+                ' · ' + esc(b.kind) + ' · ' + esc(b.addr) + '</small></div>' +
+              '<button class="btn btn-ghost btn-sm" data-action="sm-add" data-b="' + b.id +
+                '" data-m="' + mid + '">+ Ekle</button>' +
+            '</div>';
+        }).join('');
+      }).join('') : '<p class="muted">Eklenecek yeni modül kalmadı.</p>') + '</div>' +
+      '<p class="scope-note">' + icon('lock', 13) +
+        ' Modüller yalnızca senin sayfanda görünür; işletmeye ek bilgi gönderilmez. İstediğin an kaldır.</p>';
+  }
 
   function viewBildirim() {
     var list = notifList();
@@ -4041,6 +4189,14 @@
         if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url);
         toast('Alt alan adı kopyalandı — domain + wildcard hosting bağlanınca çalışır.');
       } catch (e) { toast('Adres: ' + url); }
+    },
+    'sm-add': function (el) {
+      if (smAdd(el.dataset.b, el.dataset.m)) render();
+      else toast('Bu modül zaten ekli.');
+    },
+    'sm-remove': function (el) {
+      smRemove(el.dataset.b, el.dataset.m);
+      render();
     },
     'biz-randevu': function (el) {
       var id = el.dataset.id || (state.sitePage && state.sitePage.bizId) || 'e1';

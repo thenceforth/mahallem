@@ -1362,3 +1362,27 @@ em { font-style: normal; }
 }
 .sp-btn-primary { background: var(--acc); color: #fff; }
 .sp-btn-primary:hover { background: var(--acc2); }
+
+/* sakin: modüllerim */
+.mymods { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; margin-bottom: 8px; }
+.mymod-d { font-size: 12.8px; color: var(--ink-2); line-height: 1.55; margin: 2px 0 4px; }
+.mymod-d b { color: var(--ink); }
+.mymod-a { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; padding-top: 4px; }
+.sm-list { display: flex; flex-direction: column; gap: 8px; }
+.sm-row { display: flex; align-items: center; gap: 12px; padding: 12px 14px; }
+.sm-b { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.sm-b b { font-size: 13.6px; }
+.sm-b small { font-size: 11.8px; color: var(--ink-3); }
+
+/* akışta modül şeridi */
+.smstrip { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; margin-bottom: 12px; }
+.smstrip-h { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 9px; }
+.smstrip-h b { font-size: 13.4px; }
+.smstrip-g { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; }
+.smchip { display: flex; align-items: center; gap: 9px; text-align: left; padding: 9px 11px; border: 1px solid var(--line); border-radius: 11px; background: #FCFBF8; font: inherit; cursor: pointer; }
+.smchip:hover { border-color: #CFC5AF; }
+.smchip-e { font-size: 17px; flex: none; }
+.smchip-b { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.smchip-b b { font-size: 12.6px; }
+.smchip-b small { font-size: 11px; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 560px) { .mymods { grid-template-columns: 1fr; } .smstrip-g { grid-template-columns: 1fr; } }
