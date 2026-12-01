@@ -53,16 +53,19 @@ Emre), 3 gün (bugün / yarın / cumartesi) ve **30 dakikalık saat dilimleri**.
 - **Sakin tarafı**: hizmet → personel → gün → saat seç, "Randevu al". Dolu dilimler
   `dolu` etiketiyle kapalı; seçim özeti (hizmet · süre · personel · ücret) en altta.
   Alınan randevu **"Randevularım"** listesinde, iptal edilebilir.
-- **İşletme tarafı** (İşletme paneli): **Gelen randevular · bugün** listesi — saat, komşu, hizmet,
-  personel; bekleyenler **Onayla / İptal**."Randevu bağlantısını kopyala" ile paylaşılabilir link.
+- **İşletme tarafı** (İşletme paneli): **Gelen randevular** — **gün sekmeleri** (Bugün/Yarın/Cumartesi)
+  ve **personel seçimi**; bekleyenler **Onayla / İptal**, her satırda müşteriye **mesaj** düğmesi.
+  **Hızlı ekle**: boş saat kutusuna dokun → walk-in anında eklenir (ad yazmak yok).
+  "Randevu bağlantısını kopyala" ile paylaşılabilir link.
 - **Yön doğru**: randevuyu **sakin alır**, işletme **onaylar**. "Berber randevusu" menüsü yalnızca sakin
-  hesabında görünür; işletme hesabı ?view=randevu adresine girerse "Bu ekran sakinler için" bilgi ekranı
-  ve panele yönlendirme çıkar. İşletme yine de kapıya gelen müşteriyi **walk-in** olarak ekleyebilir
-  (ad + saat, doğrudan onaylı).
+  hesabında görünür; işletme hesabı `?view=randevu` adresine girerse "Bu ekran sakinler için" bilgi ekranı
+  ve panele yönlendirme çıkar. Kapıya gelen müşteri **boş saate dokunularak** walk-in eklenir.
 - **Gizlilik**: randevu yalnızca görünen ad + e-posta ile alınır; **telefon numarası istenmez**,
   berber iptalinde e-posta ile haber verilir. Randevu ve onay/iptal kararları **işlem günlüğüne**
   yazılır.
-- Durum: `bekliyor → onayli` (berber onayı) veya `iptal`. Demo başlangıçta 10 örnek randevu içerir.
+- Durum: `bekliyor → onayli` (berber onayı) veya `iptal`. Sakin tarafında **"Randevularım"** listesi durumu
+  **✓ onaylandı / onay bekliyor / işletme iptal etti** olarak gösterir; onay ve iptal kararları sakinin
+  **bildirimlerine** düşer. Demo başlangıçta 10 örnek randevu içerir.
 
 ### Mesajlar WhatsApp'a gider
 
@@ -90,6 +93,20 @@ Doğrudan bağlantı: `?demo=1&role=kurum` / `?demo=1&role=isletme`.
 - **İşletme paneli** (`?view=isletme`): puan/öneri sayısı, kayıtlı adres, ücretli hesap ve
   **günde 1 promosyon** hakkı. Yayınlanan promosyon akışa **"Reklam"** etiketiyle düşer.
 - İki görünümde de üstte rol bandı + "Sakin görünümüne dön"; sol menüye panel linki eklenir.
+
+### Bildirimler ve mesajlaşma
+
+**Bildirimler** (`?view=bildirim`)
+- Sakin: randevu onayı/iptali, kurum mesajı, resmî duyuru ve etkinlik hatırlatması.
+- İşletme: yeni randevu talebi, sakin mesajı. Kurum: yeni bildirim/şikayet, sakin mesajı.
+- Okunmamışlar vurgulu; ""Tümünü okundu işaretle""; sol menüde ve mobil üst barda **rozet** sayacı.
+
+**Mesajlaşma** (`?view=mesajlar`)
+- **Kurumlar ve işletmeler sakinlere** mesaj gönderebilir; **sakinler yalnızca kurum ve işletmelere** yazabilir.
+- **Sakin ↔ sakin mesajlaşma yoktur** — tanımadığın komşuya ulaşılamaz (gizlilik kuralı).
+- Başlatma noktaları: kurum kartı ""Mesaj gönder"", işletme kartı ""Mesaj"", işletme panelinde randevu satırındaki
+  mesaj düğmesi, kurum panelinde ""Sakinlere mesaj gönder"" kartı.
+- Sohbet ekranı baloncuklu; mesaj gönderince karşı tarafın bildirimi oluşur. Telefon numarası paylaşılmaz.
 
 ### Kurum kaynakları (otomatik aktarım)
 
@@ -124,7 +141,9 @@ Kayıt olmayan belediyelerin **kendi sitelerindeki duyuruları** aktarılır —
 
 **Uygulama sertleştirme**
 - **CSP** meta: script-src 'self', connect-src 'self' + eczane API, object-src 'none'; satır içi JS yok.
-- eferrer: strict-origin-when-cross-origin, tüm dış bağlantılarda el="noopener noreferrer".
+- 
+eferrer: strict-origin-when-cross-origin, tüm dış bağlantılarda 
+el="noopener noreferrer".
 - Tüm kullanıcı metinleri sc() ile kaçırılır (XSS yüzeyi daraltıldı).
 - Depolama anahtarı mahallemiz.state.v1 (eski anahtar terk edildi → demo durumu sıfırlanır).
 

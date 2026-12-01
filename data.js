@@ -318,6 +318,31 @@ odunc: [
     { id: 'ap10', day: 'yarin', time: '14:00', staff: 'emre', service: 'sac-sakal', who: 'Cem Y.', durum: 'bekliyor', mine: false }
   ],
 
+  bildirimler: [
+    { id: 'n1', aud: 'sakin', kind: 'randevu', text: 'Randevun onaylandı · Bugün 14:00 · Hasan Usta Berber', at: '2 saat önce', read: false, view: 'randevu' },
+    { id: 'n2', aud: 'sakin', kind: 'mesaj', text: 'Kadıköy Belediyesi yeni bir mesaj gönderdi', at: '3 saat önce', read: false, view: 'mesajlar' },
+    { id: 'n3', aud: 'sakin', kind: 'duyuru', text: 'İtfaiye: Moda sahilinde kontrolü tatbikat 15:00–15:30', at: 'dün', read: true, view: 'resmi' },
+    { id: 'n4', aud: 'sakin', kind: 'etkinlik', text: 'Yarın 10:00 Masal saati · Caferağa Kütüphanesi', at: 'dün', read: true, view: 'etkinlik' },
+    { id: 'n5', aud: 'isletme', kind: 'randevu', text: 'Zeynep A. 16:00 için randevu istedi', at: '12 dk önce', read: false, view: 'isletme' },
+    { id: 'n6', aud: 'isletme', kind: 'mesaj', text: 'Merve K. sana yeni bir mesaj gönderdi', at: '1 saat önce', read: false, view: 'mesajlar' },
+    { id: 'n7', aud: 'kurum', kind: 'rapor', text: 'Yeni bildirim: “Kartınız kopyalandı” aramaları', at: '3 saat önce', read: false, view: 'kurum' },
+    { id: 'n8', aud: 'kurum', kind: 'mesaj', text: 'Merve K. belediyeye mesaj gönderdi', at: 'dün', read: true, view: 'mesajlar' }
+  ],
+
+  threadler: [
+    { id: 't1', with: 'Kadıköy Belediyesi', type: 'kurum', emoji: '🏛️', unread: 1,
+      messages: [
+        { id: 'm1', from: 'them', text: 'Merhaba Merve, Caferağa’daki asfalt çalışması Cuma başlıyor. Moda Caddesi 09:00–17:00 arası tek yönlü olacak.', at: 'Dün 16:20' },
+        { id: 'm2', from: 'me', text: 'Bilgi için teşekkürler. Okul servisleri etkilenecek mi?', at: 'Dün 17:05' },
+        { id: 'm3', from: 'them', text: 'Servis güzergâhı Bahariye’ye alındı, muhtarlıkla paylaştık.', at: 'Bugün 09:10' }
+      ] },
+    { id: 't2', with: 'Hasan Usta Berber', type: 'isletme', emoji: '💈', unread: 0,
+      messages: [
+        { id: 'm4', from: 'them', text: 'Yarın 10:00 randevun için kapıyı erken açıyorum, gelebilirsin.', at: 'Bugün 11:40' },
+        { id: 'm5', from: 'me', text: 'Tamam, teşekkürler Hasan Usta.', at: 'Bugün 11:52' }
+      ] }
+  ],
+
   hizmet: [
     { id: 'h1', name: 'Mehmet Usta', kind: 'Çilingir', group: 'acil', emoji: '🔑', wa: '905320000201',
       addr: 'Moda Cad. No:3', hours: '7/24', open: true, resp: '20 dk', rating: 4.9, recs: 143,

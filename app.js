@@ -6,7 +6,7 @@
   var D = window.KAPI_DATA;
   var KEY = 'mahallemiz.state.v1';
   var PILOT = 'Caferağa';
-  window.MAHALLEM_VERSION = 22;
+  window.MAHALLEM_VERSION = 23;
   var SITE = 'https://thenceforth.github.io/mahallem/';
   var DAVET_CODES = ['CAFERAGA-7X2', 'DAVET-2026'];
 
@@ -316,7 +316,12 @@
       kaynakOk: [],
       randevular: clone(D.randevular),
       rv: { day: 'bugun', service: 'sac', staff: 'hasan', time: null },
-      rvWalk: { open: false },
+      bildirimler: clone(D.bildirimler),
+      threadler: clone(D.threadler),
+      msgOpen: null,
+      msgDraft: '',
+      rvBizDay: 'bugun',
+      rvBizStaff: 'hasan',
       kaynakNo: [],
       promo: { used: 0, cap: 1 },
       promoText: '',
@@ -350,6 +355,7 @@
     hoodOff: state.hoodOff, acc: state.acc,
     demoRole: state.demoRole, promo: state.promo, kaynakOk: state.kaynakOk, kaynakNo: state.kaynakNo,
     audit: state.audit, reports: state.reports, evidence: state.evidence, randevular: state.randevular,
+    bildirimler: state.bildirimler, threadler: state.threadler,
     admin: { authed: state.admin.authed, tab: state.admin.tab, il: state.admin.il,
       fails: state.admin.fails, lockUntil: state.admin.lockUntil, at: state.admin.at }
       }));
@@ -386,6 +392,8 @@
       s.reports = d.reports || [];
       s.evidence = d.evidence || [];
       s.randevular = d.randevular || clone(D.randevular);
+      s.bildirimler = d.bildirimler || clone(D.bildirimler);
+      s.threadler = d.threadler || clone(D.threadler);
       if (d.admin) {
         s.admin = {
           authed: !!d.admin.authed, tab: d.admin.tab || 'ozet',
@@ -739,7 +747,9 @@
   var NAV = [
     { v: 'feed', ic: 'home', l: 'Akış' },
     { v: 'afet', ic: 'alert', l: 'Afet' },
-    { v: 'odunc', ic: 'tool', l: 'Ödünç' }
+    { v: 'odunc', ic: 'tool', l: 'Ödünç' },
+  { v: 'mesajlar', ic: 'msg', l: 'Mesajlar' },
+  { v: 'bildirim', ic: 'bell', l: 'Bildirimler' }
   ];
   var NAV2 = [
     { v: 'esnaf', ic: 'bank', l: 'Kurumlar' },
@@ -757,7 +767,13 @@
     var inMenu = !inBizz && ['feed', 'esnaf'].indexOf(view) < 0;
     return '' +
       '<div class="mtop">' + brand() +
-        '<button class="mav" data-action="goto" data-view="profile">' + av(me().display, 'sm') + '</button></div>' +
+        '<div class="mav-r">' +
+          '<button class="mav" data-action="goto" data-view="bildirim" aria-label="Bildirimler">' +
+            icon('bell', 18) + navBadge('bildirim') + '</button>' +
+          '<button class="mav" data-action="goto" data-view="mesajlar" aria-label="Mesajlar">' +
+            icon('msg', 18) + navBadge('mesajlar') + '</button>' +
+          '<button class="mav" data-action="goto" data-view="profile">' + av(me().display, 'sm') + '</button>' +
+        '</div></div>' +
       '<div class="shell">' +
         '<aside class="side">' +
           brand() +
@@ -768,7 +784,7 @@
           '</div>' +
           '<nav class="nav">' + NAV.map(function (n) {
             return '<button class="' + (view === n.v ? 'on' : '') + '" data-action="goto" data-view="' + n.v + '">' +
-              icon(n.ic, 19) + '<span>' + n.l + '</span></button>';
+              icon(n.ic, 19) + '<span>' + n.l + navBadge(n.v) + '</span></button>';
           }).join('') + '</nav>' +
           '<div class="nav-sep"></div>' +
           '<nav class="nav">' + (isKurum() ? [{ v: 'kurum', ic: 'bank', l: 'Kurum paneli' }] : isIsletme() ? [{ v: 'isletme', ic: 'store', l: 'İşletme paneli' }] : []).concat(NAV2).map(function (n) {
@@ -833,7 +849,9 @@
           : sec('Sekmeler', [
               { v: 'etkinlik', ic: 'calendar', l: 'Etkinlikler' },
               { v: 'afet', ic: 'alert', l: 'Afet' },
-              { v: 'odunc', ic: 'tool', l: 'Ödünç' }
+              { v: 'odunc', ic: 'tool', l: 'Ödünç' },
+              { v: 'mesajlar', ic: 'msg', l: 'Mesajlar' },
+              { v: 'bildirim', ic: 'bell', l: 'Bildirimler' }
             ]) +
             sec('Kurumlar & mahalle', [
               { v: 'esnaf', ic: 'bank', l: 'Kurumlar' },
@@ -851,6 +869,8 @@
       case 'afet': return viewAfet();
       case 'resmi': return viewResmi();
       case 'randevu': return viewRandevu();
+      case 'bildirim': return viewBildirim();
+      case 'mesajlar': return viewMesajlar();
       case 'eczane': return viewEczane();
       case 'taksi': return viewTaksi();
       case 'acil': return viewAcil();
@@ -1369,6 +1389,129 @@
   }
 
   /* ------------------------------------------------------------------ */
+  /* bildirimler & mesajlar                                              */
+  /* ------------------------------------------------------------------ */
+  function audOf(u) {
+    u = u || me();
+    if (!u) return 'sakin';
+    if (u.account === 'İşletme') return 'isletme';
+    if (u.account === 'sakin') return 'sakin';
+    return 'kurum';
+  }
+  function notifList() {
+    var a = audOf();
+    return state.bildirimler.filter(function (x) { return (x.aud || 'sakin') === a; });
+  }
+  function notifUnread() {
+    return notifList().filter(function (x) { return !x.read; }).length;
+  }
+  function notifAdd(aud, kind, text, view) {
+    state.bildirimler.unshift({
+      id: 'n' + Date.now() + Math.random().toString(16).slice(2, 6),
+      aud: aud, kind: kind, text: text, at: 'az önce', read: false, view: view || 'bildirim'
+    });
+    if (state.bildirimler.length > 60) state.bildirimler.length = 60;
+  }
+  function threadlerUnread() {
+    return state.threadler.reduce(function (t, th) { return t + (th.unread || 0); }, 0);
+  }
+  function threadById(id) {
+    return state.threadler.filter(function (t) { return t.id === id; })[0] || null;
+  }
+  function navBadge(v) {
+    var c = 0;
+    if (v === 'bildirim') c = notifUnread();
+    if (v === 'mesajlar') c = threadlerUnread();
+    return c ? '<i class="nbadge">' + (c > 9 ? '9+' : c) + '</i>' : '';
+  }
+  function startThread(withName, withType, emoji) {
+    var t = state.threadler.filter(function (x) { return x.with === withName && x.type === withType; })[0];
+    if (!t) {
+      t = { id: 't' + Date.now(), with: withName, type: withType, emoji: emoji || '💬', unread: 0, messages: [] };
+      state.threadler.unshift(t);
+    }
+    t.unread = 0;
+    state.msgOpen = t.id;
+    state.msgDraft = '';
+    state.view = 'mesajlar';
+    save(); render();
+  }
+  var N_ICON = { randevu: 'calendar', mesaj: 'msg', duyuru: 'shield', etkinlik: 'calendar', rapor: 'alert' };
+
+  function viewBildirim() {
+    var list = notifList();
+    var unread = notifUnread();
+    return '' +
+      '<div class="page-h"><div><p class="crumb">' + esc(state.hood.name) + ' · bildirimler</p>' +
+        '<h1>Bildirimler</h1></div>' +
+        '<span class="count">' + unread + ' okunmamış</span></div>' +
+      '<p class="lead-p">Randevu, mesaj ve kurum duyurularının bildirimi burada toplanır. ' +
+        'Komşular birbirine bildirim gönderemez.</p>' +
+      (unread ? '<div class="notif-actions"><button class="btn btn-ghost btn-sm" data-action="notif-read-all">' +
+        'Tümünü okundu işaretle</button></div>' : '') +
+      '<div class="notifs">' + (list.length ? list.map(function (x) {
+        return '<button class="notif' + (x.read ? '' : ' unread') + '" data-action="notif-read" data-id="' + x.id + '">' +
+            '<span class="nf-ic">' + icon(N_ICON[x.kind] || 'bell', 15) + '</span>' +
+            '<span class="nf-b"><b>' + esc(x.text) + '</b><small>' + esc(x.at) + '</small></span>' +
+            (x.read ? '' : '<span class="nf-dot"></span>') +
+          '</button>';
+      }).join('')
+        : emptyState('Bildirim yok', 'Randevu, mesaj ve duyuru bildirimleri burada görünecek.')) + '</div>' +
+      '<p class="scope-note">' + icon('lock', 13) +
+        ' Bildirimler yalnızca e-posta ve bu ekranla gelir; SMS veya anlık bildirim yok.</p>';
+  }
+
+  function viewMesajlar() {
+    var t = state.msgOpen ? threadById(state.msgOpen) : null;
+    if (t) {
+      return '' +
+        '<div class="page-h"><div><p class="crumb">mesajlar</p><h1>' + esc(t.with) + '</h1></div>' +
+          '<button class="btn btn-ghost btn-sm" data-action="msg-back">' + icon('arrow', 15) + 'Geri</button></div>' +
+        '<section class="card msg-head">' +
+          '<span class="rv-emoji">' + t.emoji + '</span>' +
+          '<div><b>' + esc(t.with) + '</b><small>' +
+            (t.type === 'kurum' ? 'Doğrulanmış kurum' : t.type === 'isletme' ? 'Kayıtlı işletme' : 'Sakin') +
+            ' · yalnızca ikiniz görebilirsiniz</small></div>' +
+        '</section>' +
+        '<div class="msgs">' + t.messages.map(function (m) {
+          return '<div class="bubble ' + (m.from === 'me' ? 'me' : 'them') + '">' +
+              '<p>' + esc(m.text) + '</p><small>' + esc(m.at) + '</small></div>';
+        }).join('') + '</div>' +
+        '<section class="card msg-compose">' +
+          '<textarea class="inp" rows="2" data-bind="msgdraft" maxlength="500" placeholder="Mesaj yaz…">' +
+            esc(state.msgDraft || '') + '</textarea>' +
+          '<button class="btn btn-primary btn-sm" data-action="msg-send">Gönder</button>' +
+        '</section>' +
+        '<p class="scope-note">' + icon('lock', 13) +
+          ' Mesajlar yalnızca kurum ve işletmelerle açılır; sakinler birbirine mesaj gönderemez.</p>';
+    }
+    return '' +
+      '<div class="page-h"><div><p class="crumb">' + esc(state.hood.name) + ' · mesajlar</p>' +
+        '<h1>Mesajlar</h1></div>' +
+        '<span class="count">' + state.threadler.length + ' sohbet</span></div>' +
+      '<section class="card pad msg-rule">' +
+        '<h3>Kim kime mesaj gönderebilir?</h3>' +
+        '<ul class="priv">' +
+          '<li>' + icon('check', 13) + 'Kurumlar ve işletmeler sakinlere mesaj gönderebilir</li>' +
+          '<li>' + icon('check', 13) + 'Sakinler yalnızca kurumlara ve işletmelere mesaj gönderebilir</li>' +
+          '<li>' + icon('x', 13) + 'Sakin ↔ sakin mesajlaşma yok — tanımadığın komşuya ulaşılamaz</li>' +
+        '</ul>' +
+      '</section>' +
+      '<div class="threads">' + (state.threadler.length ? state.threadler.map(function (th) {
+        var last = th.messages.length ? th.messages[th.messages.length - 1] : null;
+        return '<button class="thread" data-action="msg-open" data-id="' + th.id + '">' +
+            '<span class="rv-emoji sm">' + th.emoji + '</span>' +
+            '<span class="th-b"><b>' + esc(th.with) + '</b><small>' +
+              (last ? esc((last.from === 'me' ? 'Sen: ' : '') + last.text).slice(0, 74) : 'Henüz mesaj yok') +
+              '</small></span>' +
+            (th.unread ? '<i class="nbadge">' + th.unread + '</i>' : '') +
+          '</button>';
+      }).join('')
+        : emptyState('Sohbet yok', 'Kurum veya işletme kartlarından mesaj başlatabilirsin.')) + '</div>' +
+      '<p class="scope-note">' + icon('lock', 13) +
+        ' Telefon numarası paylaşılmaz; mesajlar uygulama içinde kalır.</p>';
+  }
+
   /* berber randevu                                                      */
   /* ------------------------------------------------------------------ */
   function rvCfg() { return D.randevu; }
@@ -1386,7 +1529,11 @@
     });
   }
   function rvMine() {
-    return state.randevular.filter(function (a) { return a.mine && a.durum !== 'iptal'; });
+    return state.randevular.filter(function (a) { return a.mine; })
+      .slice().sort(function (a, b) {
+        if (a.day !== b.day) return a.day < b.day ? -1 : 1;
+        return a.time < b.time ? -1 : 1;
+      });
   }
 
   function viewRandevu() {
@@ -1461,10 +1608,14 @@
       (mine.length
         ? '<section class="card pad"><h3>Randevularım</h3><div class="adm-rows">' + mine.map(function (a) {
             var d2 = c.days.filter(function (x) { return x.id === a.day; })[0] || c.days[0];
-            return '<div class="adm-row"><div class="adm-r-b"><b>' + esc(d2.name) + ' ' + a.time + ' · ' +
+            return '<div class="adm-row' + (a.durum === 'iptal' ? ' off' : '') + '">' +
+                '<div class="adm-r-b"><b>' + esc(d2.name) + ' ' + a.time + ' · ' +
                 esc(rvService(a.service).name) + '</b><small>' + esc(rvStaff(a.staff).name) + ' · ' +
-                (a.durum === 'onayli' ? 'onaylandı' : 'onay bekliyor') + '</small></div>' +
-              '<button class="btn btn-ghost btn-xs" data-action="rv-cancel" data-id="' + a.id + '">İptal et</button></div>';
+                (a.durum === 'onayli' ? '<span class="rv-ok-text">✓ onaylandı</span>'
+                  : a.durum === 'iptal' ? 'işletme iptal etti' : 'onay bekliyor') + '</small></div>' +
+              (a.durum === 'iptal' ? '<span class="adm-badge">İptal</span>'
+                : '<button class="btn btn-ghost btn-xs" data-action="rv-cancel" data-id="' + a.id + '">İptal et</button>') +
+              '</div>';
           }).join('') + '</div></section>'
         : '') +
 
@@ -1475,46 +1626,62 @@
 
   function rvPanel(s) {
     var c = rvCfg();
-    var bugun = state.randevular.filter(function (a) { return a.day === 'bugun' && a.durum !== 'iptal'; })
-      .slice().sort(function (a, b) { return a.time < b.time ? -1 : 1; });
-    var bekleyen = bugun.filter(function (a) { return a.durum === 'bekliyor'; });
+    var day = state.rvBizDay || 'bugun';
+    var staff = state.rvBizStaff || 'hasan';
+    var dayObj = c.days.filter(function (d) { return d.id === day; })[0] || c.days[0];
+    var list = state.randevular.filter(function (a) {
+      return a.day === day && a.staff === staff && a.durum !== 'iptal';
+    }).slice().sort(function (a, b) { return a.time < b.time ? -1 : 1; });
+    var bekleyen = list.filter(function (a) { return a.durum === 'bekliyor'; });
     return '<section class="card pad">' +
-        '<div class="rv-panel-h"><h3>Gelen randevular · bugün</h3>' +
-          '<span class="count">' + bugun.length + ' kayıt · ' + bekleyen.length + ' onay bekliyor</span></div>' +
+        '<div class="rv-panel-h"><h3>Gelen randevular</h3>' +
+          '<span class="count">' + list.length + ' kayıt · ' + bekleyen.length + ' onay bekliyor</span></div>' +
         '<p class="lead-p" style="margin:-2px 0 12px">Randevuyu sakin alır; burada <b>onaylarsın</b> ya da iptal edersin. ' +
-          'Kapıya gelen müşteriyi walk-in olarak ekleyebilirsin.</p>' +
-        (bugun.length
-          ? '<div class="adm-rows">' + bugun.map(function (a) {
+          'Kapıya gelen müşteriyi <b>boş kutuya dokunarak</b> hemen ekleyebilirsin.</p>' +
+
+        '<div class="rv-days rv-days-biz">' + c.days.map(function (d) {
+          return '<button class="rv-day' + (day === d.id ? ' on' : '') +
+            '" data-action="rv-bday" data-d="' + d.id + '"><b>' + esc(d.name) + '</b>' +
+            '<small>' + esc(d.sub) + '</small></button>';
+        }).join('') + '</div>' +
+
+        '<div class="rv-chips rv-staff-chips">' + c.staff.map(function (x) {
+          return '<button class="rv-chip sm' + (staff === x.id ? ' on' : '') +
+            '" data-action="rv-bstaff" data-s="' + x.id + '"><b>' + esc(x.name) + '</b></button>';
+        }).join('') + '</div>' +
+
+        (list.length
+          ? '<div class="adm-rows">' + list.map(function (a) {
               var svc = rvService(a.service);
               return '<div class="adm-row"><div class="adm-r-b"><b>' + a.time + ' · ' + esc(a.who) +
-                (a.walkin ? ' · walk-in' : '') + '</b>' +
+                  (a.walkin ? ' · walk-in' : '') + '</b>' +
                   '<small>' + esc(svc.name) + ' · ' + esc(rvStaff(a.staff).name) + '</small></div>' +
                 (a.durum === 'bekliyor'
                   ? '<button class="btn btn-ghost btn-xs" data-action="rv-no" data-id="' + a.id + '">İptal</button>' +
                     '<button class="btn btn-primary btn-xs" data-action="rv-ok" data-id="' + a.id + '">Onayla</button>'
                   : '<span class="adm-badge open">Onaylı</span>') +
+                '<button class="btn btn-ghost btn-xs" data-action="msg-start" data-n="' + esc(a.who) +
+                  '" data-t="sakin" data-e="👤" title="Müşteriye mesaj">' + icon('msg', 13) + '</button>' +
               '</div>';
             }).join('') + '</div>'
-          : '<p class="muted">Bugün randevu yok.</p>') +
+          : '<p class="muted">' + esc(dayObj.name) + ' · ' + esc(rvStaff(staff).name) + ' için randevu yok.</p>') +
+
+        '<h4 class="rv-quick-h">Hızlı ekle · boş kutuya dokun (walk-in)</h4>' +
+        '<div class="qslots">' + c.hours.map(function (h) {
+          var appt = state.randevular.filter(function (a) {
+            return a.day === day && a.staff === staff && a.time === h && a.durum !== 'iptal';
+          })[0];
+          return '<button class="qslot' + (appt ? ' dolu' : '') + '"' +
+            (appt ? ' disabled' : ' data-action="rv-quick-add" data-t="' + h + '"') + '>' +
+            h + '<small>' + (appt ? esc(String(appt.who).slice(0, 12)) : '+ ekle') + '</small></button>';
+        }).join('') + '</div>' +
+
         '<p class="comp-note">' + icon('mail', 13) +
           ' Sakinler yalnızca e-posta ile bilgilendirilir; uygulama telefon numarası istemez veya saklamaz.</p>' +
-        '<div class="rv-walk">' +
-          (state.rvWalk.open
-            ? '<div class="rv-walk-form">' +
-                '<input class="inp" data-bind="rvwalk-name" maxlength="40" placeholder="Ad (walk-in)">' +
-                '<select class="inp" data-bind="rvwalk-time">' + c.hours.map(function (h) {
-                  return '<option value="' + h + '">' + h + '</option>';
-                }).join('') + '</select>' +
-                '<button class="btn btn-primary btn-sm" data-action="rv-walk-add">Ekle</button>' +
-                '<button class="btn btn-ghost btn-sm" data-action="rv-walk-close">Vazgeç</button>' +
-              '</div>'
-            : '<button class="btn btn-ghost btn-sm" data-action="rv-walk-open">+ Walk-in ekle</button>') +
-        '</div>' +
         '<button class="btn btn-ghost btn-sm" data-action="rv-link">Randevu bağlantısını kopyala</button>' +
       '</section>';
   }
 
-  /* ------------------------------------------------------------------ */
   /* nöbetçi eczane — canlı veri (Eczane Adresi API, kaynak TİTCK)        */
   /* ------------------------------------------------------------------ */
   var NOBET_API = 'https://eczaneadresi.com/api/public/v1/duty-pharmacies';
@@ -2019,6 +2186,10 @@
         '</div>' +
         '<p class="klog">Son yayın ' + esc(k.last) + ' · hazırlayan ' + esc(k.prepared) +
           ' · onaylayan ' + esc(k.approved) + ' <span class="klog-n">(iç kayıt, isim yayınlanmaz)</span></p>' +
+        (me().account === 'sakin'
+          ? '<div class="pro-f"><button class="btn btn-ghost btn-sm" data-action="msg-start" data-n="' + esc(k.name) +
+              '" data-t="kurum" data-e="' + k.emoji + '">' + icon('msg', 15) + 'Mesaj gönder</button></div>'
+          : '') +
       '</div></article>';
   }
 
@@ -2080,6 +2251,10 @@
           '<div class="pro-f"><span class="softpill">' + s.recs + ' komşu önerdi</span>' +
             ((s.allowed || []).indexOf('Randevu') > -1
               ? '<button class="btn btn-primary btn-sm" data-action="goto" data-view="randevu">Randevu al</button>'
+              : '') +
+            (me().account === 'sakin'
+              ? '<button class="btn btn-ghost btn-sm" data-action="msg-start" data-n="' + esc(s.name) +
+                  '" data-t="isletme" data-e="' + s.emoji + '">' + icon('msg', 15) + 'Mesaj</button>'
               : '') +
             waBtn(s, 'btn-wa btn-sm') +
           '</div>' +
@@ -2607,6 +2782,18 @@
         '<div class="rc-mini"><b>Kaldırma</b><span>Hizmet & altyapı gönderileri</span></div>' +
       '</div>' +
 
+      '<section class="card pad">' +
+        '<h3>Sakinlere mesaj gönder</h3>' +
+        '<p class="lead-p" style="margin:-2px 0 10px">Kurumlar sakinlere doğrudan mesaj gönderebilir; ' +
+          'sakinler de sana yanıt verebilir. Sakin ↔ sakin mesajlaşma yok.</p>' +
+        '<div class="rv-chips">' + ['Merve K.', 'Derya Y.', 'Hüseyin A.'].map(function (nm) {
+          return '<button class="rv-chip sm" data-action="msg-start" data-n="' + nm +
+            '" data-t="sakin" data-e="👤"><b>' + nm + '</b><small>sakin · davetli</small></button>';
+        }).join('') + '</div>' +
+        '<p class="comp-note">' + icon('lock', 13) +
+          ' Telefon numarası paylaşılmaz; mesajlar uygulama içinde kalır ve yönetici kaydına yazılır.</p>' +
+      '</section>' +
+
       '<section class="card composer">' +
         '<div class="comp-top">' + av(me().display) +
           '<div><b>' + (state.offMode === 'etkinlik' ? 'Yeni etkinlik' : 'Yeni duyuru') + '</b><small>' +
@@ -3128,23 +3315,66 @@
       window.scrollTo(0, 0);
       toast('Hesap ve tüm veriler bu cihazdan silindi.');
     },
-    'rv-walk-open': function () { state.rvWalk.open = true; render(); },
-    'rv-walk-close': function () { state.rvWalk.open = false; render(); },
-    'rv-walk-add': function (el) {
-      var box = el.closest ? el.closest('.rv-walk-form') : null;
-      if (!box) { toast('Form bulunamadı.'); return; }
-      var nm = (box.querySelector('[data-bind="rvwalk-name"]').value || '').trim().slice(0, 40);
-      var tm = box.querySelector('[data-bind="rvwalk-time"]').value;
-      if (!tm) { toast('Saat seç.'); return; }
-      if (rvTaken('bugun', 'hasan', tm)) { toast('Bu saat dolu, başka saat seç.'); return; }
-      state.randevular.push({
-        id: 'ap' + Date.now(), day: 'bugun', time: tm, staff: 'hasan',
-        service: 'sac', who: nm || 'Walk-in', durum: 'onayli', walkin: true, mine: false
-      });
-      audit('walkin-ekle', tm + ' · ' + (nm || 'Walk-in'));
-      state.rvWalk.open = false;
+    'notif-read': function (el) {
+      var x = state.bildirimler.filter(function (k) { return k.id === el.dataset.id; })[0];
+      if (!x) return;
+      x.read = true;
+      save();
+      go(x.view || 'bildirim');
+    },
+    'notif-read-all': function () {
+      notifList().forEach(function (x) { x.read = true; });
       save(); render();
-      toast('Walk-in sıraya eklendi.');
+      toast('Tüm bildirimler okundu işaretlendi.');
+    },
+    'msg-open': function (el) {
+      var t = threadById(el.dataset.id);
+      if (!t) return;
+      t.unread = 0;
+      state.msgOpen = t.id;
+      save(); render();
+    },
+    'msg-back': function () { state.msgOpen = null; render(); },
+    'msg-start': function (el) {
+      if (me().account === 'sakin' && el.dataset.t === 'sakin') {
+        toast('Sakinler birbirine mesaj gönderemez.');
+        return;
+      }
+      startThread(el.dataset.n, el.dataset.t || 'isletme', el.dataset.e || '💬');
+    },
+    'msg-send': function () {
+      var t = state.msgOpen ? threadById(state.msgOpen) : null;
+      if (!t) { toast('Önce bir sohbet aç.'); return; }
+      var text = String(state.msgDraft || '').trim();
+      if (!text) { toast('Mesaj boş.'); return; }
+      if (me().account === 'sakin' && t.type === 'sakin') {
+        toast('Sakinler birbirine mesaj gönderemez.');
+        return;
+      }
+      if (/seçim|parti|aday|oy ver|iktidar|muhalefet/i.test(text)) {
+        toast('Siyasi içerik mesajlarda da yasak.');
+        return;
+      }
+      t.messages.push({ id: 'm' + Date.now(), from: 'me', text: text.slice(0, 500), at: 'şimdi' });
+      state.msgDraft = '';
+      notifAdd(me().account === 'sakin' ? t.type : 'sakin', 'mesaj', me().display + ' yeni bir mesaj gönderdi', 'mesajlar');
+      save(); render();
+      toast('Mesaj gönderildi.');
+    },
+    'rv-bday': function (el) { state.rvBizDay = el.dataset.d; render(); },
+    'rv-bstaff': function (el) { state.rvBizStaff = el.dataset.s; render(); },
+    'rv-quick-add': function (el) {
+      var tm = el.dataset.t;
+      var day = state.rvBizDay || 'bugun';
+      var staff = state.rvBizStaff || 'hasan';
+      if (rvTaken(day, staff, tm)) { toast('Bu kutu dolu.'); render(); return; }
+      state.randevular.push({
+        id: 'ap' + Date.now(), day: day, time: tm, staff: staff,
+        service: 'sac', who: 'Walk-in', durum: 'onayli', walkin: true, mine: false
+      });
+      audit('walkin-ekle', day + ' ' + tm + ' · ' + staff);
+      save(); render();
+      toast('Walk-in eklendi · ' + tm + ' · ' + rvStaff(staff).name);
     },
     'rv-day': function (el) { state.rv.day = el.dataset.d; state.rv.time = null; render(); },
     'rv-service': function (el) { state.rv.service = el.dataset.s; render(); },
@@ -3161,6 +3391,7 @@
         who: me().display, durum: 'bekliyor', mine: true
       });
       audit('randevu-al', rv.day + ' ' + rv.time + ' · ' + rvService(rv.service).name);
+      notifAdd('isletme', 'randevu', me().display + ' · ' + rv.time + ' için randevu istedi', 'isletme');
       state.rv.time = null;
       save(); render();
       toast('Randevu alındı · onay bekliyor.');
@@ -3174,14 +3405,18 @@
     },
     'rv-ok': function (el) {
       var id = el.dataset.id;
+      var it = state.randevular.filter(function (a) { return a.id === id; })[0];
       state.randevular.forEach(function (a) { if (a.id === id) a.durum = 'onayli'; });
+      if (it) notifAdd('sakin', 'randevu', 'Randevun onaylandı · ' + it.time + ' · Hasan Usta Berber', 'randevu');
       audit('randevu-onay', id);
       save(); render();
       toast('Randevu onaylandı.');
     },
     'rv-no': function (el) {
       var id = el.dataset.id;
+      var it = state.randevular.filter(function (a) { return a.id === id; })[0];
       state.randevular.forEach(function (a) { if (a.id === id) a.durum = 'iptal'; });
+      if (it) notifAdd('sakin', 'randevu', 'Randevun iptal edildi · ' + it.time + ' · Hasan Usta Berber', 'randevu');
       audit('randevu-red', id);
       save(); render();
       toast('Randevu iptal edildi.');
@@ -3559,6 +3794,7 @@
     else if (bind === 'ev-place') state.evForm.place = el.value;
     else if (bind === 'ev-note') state.evForm.note = el.value;
     else if (bind === 'adm-code') state.admin.code = el.value;
+    else if (bind === 'msgdraft') state.msgDraft = el.value;
     else if (bind === 'off-title') state.offForm.title = el.value;
     else if (bind === 'off-text') state.offForm.text = el.value;
     else if (bind === 'promo-text') state.promoText = el.value;

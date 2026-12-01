@@ -861,6 +861,58 @@ em { font-style: normal; }
 .act.rep { opacity: .5; }
 .act.rep:hover { opacity: 1; color: #B03A2E; }
 
+/* bildirimler */
+.notifs { display: flex; flex-direction: column; gap: 8px; }
+.notif { display: flex; align-items: flex-start; gap: 11px; text-align: left; padding: 13px 15px; border: 1px solid var(--line); border-radius: 13px; background: #fff; font: inherit; cursor: pointer; width: 100%; }
+.notif:hover { background: #FCFBF8; }
+.notif.unread { border-color: #CFE3D6; background: #F8FCF9; }
+.nf-ic { flex: none; width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; background: var(--bg); color: var(--ink-2); }
+.notif.unread .nf-ic { background: var(--brand-soft); color: var(--brand); }
+.nf-b { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.nf-b b { font-size: 13.2px; font-weight: 650; }
+.nf-b small { font-size: 11.4px; color: var(--ink-3); }
+.nf-dot { margin-left: auto; width: 7px; height: 7px; border-radius: 50%; background: var(--brand); flex: none; margin-top: 7px; }
+.notif-actions { margin: 0 0 10px; }
+.nbadge { display: inline-grid; place-items: center; min-width: 17px; height: 17px; margin-left: 7px; padding: 0 5px; border-radius: 20px; background: #B03A2E; color: #fff; font-size: 10px; font-style: normal; font-weight: 750; vertical-align: 1px; }
+.nav button.on .nbadge { background: #fff; color: var(--brand); }
+.mav-r { display: flex; align-items: center; gap: 6px; }
+.mav { position: relative; }
+
+/* mesajlar */
+.msg-rule .priv { margin: 8px 0 0; }
+.threads { display: flex; flex-direction: column; gap: 8px; }
+.thread { display: flex; align-items: center; gap: 11px; text-align: left; padding: 12px 14px; border: 1px solid var(--line); border-radius: 13px; background: #fff; font: inherit; cursor: pointer; width: 100%; }
+.thread:hover { background: #FCFBF8; }
+.th-b { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.th-b b { font-size: 13.4px; }
+.th-b small { font-size: 11.6px; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rv-emoji.sm { width: 34px; height: 34px; font-size: 16px; border-radius: 10px; }
+.msg-head { display: flex; align-items: center; gap: 12px; padding: 14px 16px; margin-bottom: 12px; }
+.msg-head b { display: block; font-size: 14.5px; }
+.msg-head small { font-size: 11.6px; color: var(--ink-3); }
+.msgs { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+.bubble { max-width: 78%; padding: 10px 13px; border-radius: 13px; font-size: 13px; line-height: 1.5; }
+.bubble p { margin: 0 0 3px; }
+.bubble small { font-size: 10.6px; opacity: .7; }
+.bubble.them { align-self: flex-start; background: #fff; border: 1px solid var(--line); border-bottom-left-radius: 5px; }
+.bubble.me { align-self: flex-end; background: var(--brand-soft); border: 1px solid #CFE3D6; border-bottom-right-radius: 5px; color: var(--brand-ink); }
+.msg-compose { display: flex; flex-direction: column; gap: 9px; padding: 13px; }
+.msg-compose .btn { align-self: flex-end; }
+.rv-ok-text { color: #16694C; font-weight: 650; }
+
+/* isletme paneli: hizli kutu ekleme */
+.rv-days-biz { margin-bottom: 10px; }
+.rv-staff-chips { margin-bottom: 12px; }
+.rv-quick-h { font-size: 12.8px; color: var(--ink-2); margin: 16px 0 8px; }
+.qslots { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.qslot { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 8px 2px; border-radius: 9px; border: 1px dashed #B9D2C3; background: #F8FCF9; font: inherit; font-size: 11.4px; font-weight: 650; color: var(--brand-ink); cursor: pointer; }
+.qslot small { font-size: 9.2px; font-weight: 600; color: #4C8369; }
+.qslot:hover { background: var(--brand-soft); border-style: solid; }
+.qslot.dolu { border: 1px solid var(--line); background: var(--bg); color: var(--ink-3); cursor: not-allowed; }
+.qslot.dolu small { color: var(--ink-3); }
+@media (max-width: 900px) { .qslots { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .qslots { grid-template-columns: repeat(4, minmax(0, 1fr)); } .bubble { max-width: 88%; } }
+
 /* berber randevu */
 .rv-head { padding: 18px 20px; }
 .rv-biz { display: flex; align-items: center; gap: 12px; }
