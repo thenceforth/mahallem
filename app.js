@@ -13,7 +13,7 @@
   };
   function bizModsDefault() { return JSON.parse(JSON.stringify(BIZ_MODS_DEFAULT)); }
   var PILOT = 'Caferağa';
-  window.MAHALLEM_VERSION = 34;
+  window.MAHALLEM_VERSION = 35;
   var SITE = 'https://thenceforth.github.io/mahallem/';
   var DAVET_CODES = ['CAFERAGA-7X2', 'DAVET-2026'];
 
@@ -452,6 +452,12 @@
   /* ------------------------------------------------------------------ */
   /* karşılama                                                           */
   /* ------------------------------------------------------------------ */
+  function feat(ic, title, text, c, bg) {
+    return '<article class="feat">' +
+        '<span class="feat-ic" style="color:' + c + ';background:' + bg + '">' + icon(ic, 19) + '</span>' +
+        '<b>' + esc(title) + '</b><p>' + esc(text) + '</p></article>';
+  }
+
   function viewWelcome() {
     if (state.nobet.status === 'idle') loadNobet();
     return '' +
@@ -459,17 +465,18 @@
         '<header class="top">' + brand() +
           '<div class="top-r">' +
             '<span class="top-note">Caferağa · Kadıköy pilotu</span>' +
+            '<button class="btn btn-ghost btn-sm" data-action="demo-role" data-r="isletme">İşletme misiniz?</button>' +
             '<button class="btn btn-ghost btn-sm" data-action="demo">Demo hesapla gez</button>' +
           '</div>' +
         '</header>' +
 
         '<section class="hero">' +
           '<div class="hero-l">' +
-            '<p class="eyebrow"><span class="dot"></span>Doğrulanmış komşular ve kurumlar</p>' +
+            '<p class="eyebrow"><span class="dot"></span>Doğrulanmış komşular, kurumlar ve işletmeler</p>' +
             '<h1>Mahalle,<br><em>doğrulanmış.</em></h1>' +
-            '<p class="lede">Mahallenin sosyal ağı: komşular birbirini bulur, <b>belediyeler ve kurumlar</b> ' +
-              'hesap açıp bilgilendirme paylaşır. Afet dayanışması, kayıp evcil hayvan, çocuk etkinlikleri ' +
-              've mahalle duyuruları — hepsi tek doğrulanmış ağda. Kendi mahallen ve komşu mahalleler; ötesi yok.</p>' +
+            '<p class="lede">Mahallenin sosyal ağı: komşular birbirini bulur; <b>belediye ve kurumlar</b> ' +
+              'resmî duyuru paylaşır; <b>mahalle işletmeleri</b> randevu, durum takibi ve tek sayfa web sitesi ' +
+              'modülleriyle kendi sayfasını açar. Kendi mahallen ve komşu mahalleler — ötesi yok.</p>' +
             '<p class="hero-orgs">' +
               ['Belediye', 'Emniyet', 'İtfaiye', 'AFAD', 'Muhtarlık', 'İşletme'].map(function (x) {
                 return '<span>' + x + '</span>';
@@ -483,14 +490,30 @@
             '<p class="demo-alt">Farklı hesapla gör: ' +
               '<button data-action="demo-role" data-r="kurum">kurum (belediye)</button> · ' +
               '<button data-action="demo-role" data-r="isletme">işletme (berber)</button> · ' +
-        '<button data-action="demo-role" data-r="isletme2">işletme (terzi)</button></p>' +
+              '<button data-action="demo-role" data-r="isletme2">işletme (terzi)</button></p>' +
             '<ul class="hero-stats">' +
               '<li><b>' + num(D.hood.verified) + '</b><span>doğrulanmış komşu</span></li>' +
-              '<li><b>32.000</b><span>mahalle, 81 il</span></li>' +
+              '<li><b>' + (D.esnaf.length + D.hizmet.length + 3) + '</b><span>kayıtlı işletme</span></li>' +
               '<li><b>2</b><span>toplanan bilgi: e-posta, mahalle</span></li>' +
             '</ul>' +
           '</div>' +
           '<div class="hero-r">' + previewCard() + '</div>' +
+        '</section>' +
+
+        '<section class="feats-sec">' +
+          '<div class="sec-h2"><p class="eyebrow"><span class="dot"></span>Neler var?</p>' +
+            '<h2>Mahalle hayatının tamamı, tek yerde</h2>' +
+            '<p>Sosyal medya değil: komşuluk, resmî bilgi ve mahalle işletmeleri için sınırları net bir ağ.</p></div>' +
+          '<div class="feats">' +
+            feat('home', 'Mahalle akışı', 'Duyuru, kayıp, etkinlik ve yardım tek akışta. Komşular baş harfleriyle görünür.', '#16694C', '#E7F1EA') +
+            feat('alert', 'Afet dayanışması', '“Güvendeyim” bildirimi, toplanma alanları, acil ihtiyaç panosu. 112’nin yerine geçmez.', '#B03A2E', '#FBEAE7') +
+            feat('calendar', 'Etkinlikler', 'Mahalle, ilçe ve il etkinlikleri; komşu, işletme ve belediye etkinlikleri; kontenjanlı katılım.', '#3F6BA8', '#E9EFF9') +
+            feat('shield', 'Resmî kanal', 'Belediye, emniyet, itfaiye ve AFAD duyuruları; yorum ve beğeni yok, acil duyuru sabitlenir.', '#2F5E8C', '#E4ECF8') +
+            feat('store', 'İşletmeler ve modüller', 'Randevu, durum takibi, tek sayfa web sitesi. Modüller aylık, istediğin an aç/kapat.', '#8A5A2B', '#F7EEE1') +
+            feat('msg', 'Mesajlaşma', 'Sakinler yalnızca kurum ve işletmelerle yazışır; komşudan komşuya DM yok.', '#16694C', '#E7F1EA') +
+            feat('bell', 'Bildirimler', 'Randevu onayı, durum değişimi, kurum duyurusu ve yeni mesaj — hepsi tek ekranda.', '#6B5B95', '#F0ECF8') +
+            feat('lock', 'Gizlilik', 'Kayıt yalnızca e-posta + mahalle. Telefon, adres, daire, fotoğraf ve gerçek isim istenmez.', '#1F5C4A', '#E8F2EC') +
+          '</div>' +
         '</section>' +
 
         '<section class="pb">' +
@@ -547,9 +570,53 @@
             ' Pano mahalle sakinlerine açıktır · burada gördüklerin örnek veridir</p>' +
         '</section>' +
 
-        '<section class="mods">' +
-          modCard('alert', 'Afet dayanışması', 'Güvendeyim bildirimi, toplanma alanları, acil ihtiyaç panosu.', '#B03A2E', '#FBEAE7') +
-          modCard('paw', 'Akışta kayıp & aile', 'Kayıp evcil hayvan, çocuk etkinlikleri ve duyurular tek akışta.', '#3F6BA8', '#E9EFF9') +
+        '<section class="biz-sec">' +
+          '<div class="sec-h2"><p class="eyebrow"><span class="dot"></span>Mahalle işletmeleri için</p>' +
+            '<h2>Modül al, kendi sayfanı aç</h2>' +
+            '<p>Her modül işletme panelinde ayrı bir sayfa olarak çalışır; aylık küçük ücret, yıllık hosting derdi yok.</p></div>' +
+          '<div class="modcards3">' +
+            '<article class="card mc3"><span class="feat-ic" style="color:#16694C;background:#E7F1EA">' + icon('calendar', 19) + '</span>' +
+              '<b>Randevu yönetimi</b><small>₺149/ay · berber, kuaför, klinik</small>' +
+              '<p>Hizmet, personel, gün ve saat. Onay-iptal, walk-in kutusu, sakin “Randevularım”.</p></article>' +
+            '<article class="card mc3"><span class="feat-ic" style="color:#8A5A2B;background:#F7EEE1">' + icon('layers', 19) + '</span>' +
+              '<b>Durum takibi</b><small>₺129/ay · terzi, oto servis, teknik servis</small>' +
+              '<p>İş emri koduyla müşteri durumu: alındı → işlemde → hazır → teslim. Otomatik bildirim.</p></article>' +
+            '<article class="card mc3"><span class="feat-ic" style="color:#2F5E8C;background:#E4ECF8">' + icon('doc', 19) + '</span>' +
+              '<b>Tek sayfa web sitesi</b><small>₺49/ay · tüm işletmeler</small>' +
+              '<p>Profesyonel tek sayfa vitrin: hizmetler, saatler, adres, WhatsApp. Tek linkle paylaşılır.</p></article>' +
+          '</div>' +
+          '<div class="land-cta-row">' +
+            '<button class="btn btn-primary btn-sm" data-action="demo-role" data-r="isletme">İşletme panelini dene</button>' +
+            '<button class="btn btn-ghost btn-sm" data-action="demo-role" data-r="isletme2">Terzi panelini gör</button>' +
+            '<button class="btn btn-ghost btn-sm" data-action="goto" data-view="moduller">Tüm modüller</button>' +
+          '</div>' +
+        '</section>' +
+
+        '<section class="biz-sec">' +
+          '<div class="sec-h2"><p class="eyebrow"><span class="dot"></span>Kurumlar için</p>' +
+            '<h2>Doğrulanmış resmî iletişim</h2>' +
+            '<p>Belediye, emniyet, itfaiye ve AFAD; makam hesabı ve iki imzayla yayın yapar. Mahalleliye ulaşmanın en kısa yolu.</p></div>' +
+          '<ul class="inst-hl">' +
+            '<li>' + icon('check', 14) + '<div><b>Resmî kanal</b><span>Yorum yok, beğeni yok; acil duyuru en üste sabitlenir.</span></div></li>' +
+            '<li>' + icon('check', 14) + '<div><b>Belediye sitesinden otomatik aktarım</b><span>Kaydedilmemiş belediyelerin duyuruları çekilir, yönetici onayıyla “kaynak:” etiketiyle yayınlanır.</span></div></li>' +
+            '<li>' + icon('check', 14) + '<div><b>İki imza kuralı</b><span>Hazırlayan ve onaylayan ayrı; iç kayıt tutulur, isim yayınlanmaz.</span></div></li>' +
+            '<li>' + icon('check', 14) + '<div><b>Etkinlik ve duyuru</b><span>Belediye kendi etkinliğini açar; mahalle ve ilçe akışında görünür.</span></div></li>' +
+          '</ul>' +
+          '<div class="land-cta-row"><button class="btn btn-primary btn-sm" data-action="demo-role" data-r="kurum">Kurum panelini dene</button></div>' +
+        '</section>' +
+
+        '<section class="steps-sec">' +
+          '<div class="sec-h2"><p class="eyebrow"><span class="dot"></span>Nasıl katılırım?</p>' +
+            '<h2>Üç adım, iki bilgi</h2></div>' +
+          '<ol class="steps3">' +
+            '<li><span class="step-n">1</span><span class="feat-ic">' + icon('mail', 18) + '</span>' +
+              '<b>E-postanı doğrula</b><p>Sadece e-posta. Telefon ve SMS istenmez.</p></li>' +
+            '<li><span class="step-n">2</span><span class="feat-ic">' + icon('map', 18) + '</span>' +
+              '<b>Mahalleni seç</b><p>81 il, 1.010 ilçe, 32.000 mahalle. Sokak/bina/daire sorulmaz.</p></li>' +
+            '<li><span class="step-n">3</span><span class="feat-ic">' + icon('users', 18) + '</span>' +
+              '<b>Komşu onayıyla akışa gir</b><p>Davet linki veya komşu onayı; görünürlük baş harflerle.</p></li>' +
+          '</ol>' +
+          '<div class="land-cta-row"><button class="btn btn-primary btn-sm" data-action="join">Mahallene katıl ' + icon('arrow', 16) + '</button></div>' +
         '</section>' +
 
         '<section class="why">' +
@@ -568,10 +635,6 @@
       '</div>';
   }
 
-  function modCard(ic, title, text, c, s) {
-    return '<article class="mod-i"><span class="mod-ic" style="color:' + c + ';background:' + s + '">' +
-      icon(ic, 20) + '</span><h3>' + esc(title) + '</h3><p>' + esc(text) + '</p></article>';
-  }
 
   function previewCard() {
     return '' +

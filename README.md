@@ -280,6 +280,22 @@ Mahalle sakinleri için dizin, arama veya toplu görünüm yok.
 
 ---
 
+## Ana sayfa (üye olmadan)
+
+`index.html` doğrudan tanıtım sayfasını açar; üye olmadan da tüm özellikler anlatılır:
+
+- **Hero**: “Mahalle, doğrulanmış.” + kısa açıklama + CTA (Mahallene katıl / Demo hesap) +
+  canlı önizleme kartı + istatistikler (doğrulanmış komşu, 28 kayıtlı işletme, 2 toplanan bilgi).
+- **Neler var?** 8 özellik kartı: mahalle akışı, afet dayanışması, etkinlikler, resmî kanal,
+  işletmeler + modüller, mesajlaşma, bildirimler, gizlilik.
+- **Canlı mahalle panosu**: kurum duyuruları, yaklaşan etkinlikler, nöbetçi eczane, taksi durağı,
+  komşu paylaşımları.
+- **Mahalle işletmeleri için**: Randevu (₺149/ay), Durum takibi (₺129/ay), Tek sayfa web sitesi
+  (₺49/ay) kartları + “İşletme panelini dene” / “Terzi panelini gör” demo bağlantıları.
+- **Kurumlar için**: resmî kanal, belediye sitesinden otomatik aktarım, 2 imza kuralı, etkinlik ve duyuru.
+- **Nasıl katılırım?** Üç adım — e-postanı doğrula → mahalleni seç → komşu onayıyla akışa gir.
+- **Kurallar net**: adres değil mahalle, siyasi içerik yasak, fotoğraf yok.
+
 ## İki sekme
 
 | Sekme | İçinde ne var |
