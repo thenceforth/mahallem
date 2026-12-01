@@ -251,6 +251,16 @@ akışta/aramada listelenmez; yalnızca **kullanıcı numarasıyla davet edilen 
 - Demo hesap: `?role=sakin` → Merve, Moda Sitesi'nde kurucu/sayman yetkisiyle tüm modülleri dener.
 - Privacy: bina/daire bilgisi profilde tutulmaz; grup adı serbest metindir; üye listesi dışarıya kapalıdır; kasa yalnızca kayıttır.
 
+### Davet onayı ve davet bağlantıları (v65)
+
+- **Kullanıcı numarasıyla davet**: kurucu numarayı girer → davet **bekleyen** listeye düşer; davet edilen
+  sakin **Kabul et** düğmesine basana kadar gruba üye olmaz, hiçbir grup içeriğini görmez. Kabulde üye olur,
+  davet listeden düşer; reddederse davet silinir. Bekleyen davet sayısı **Gruplar** menüsünde rozet olarak görünür.
+- **WhatsApp / e-posta ile davet**: üyeler sekmesindeki davet kutusunda **WhatsApp ile davet** (`wa.me`),
+  **E-posta ile davet** (`mailto:` — kendi e-posta uygulaması açılır) ve **kodu/linki kopyala** düğmeleri.
+  Bağlantı `?grupkod=KOD` ile gruba katılım ekranını açar; bağlantıdan katılan komşu kendi onayıyla üye olur.
+- Kullanıcı numarasıyla davet edilen sakin için “kabul edene kadar üye olmaz” kuralı arayüzde açıkça yazılır.
+
 ### Grup şablonları, davet kodu ve özet (v62)
 
 - **Şablonlar**: Grup kurarken tür seçilir; modüller hazır gelir —

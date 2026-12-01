@@ -568,7 +568,7 @@ taksi: [
         { no: 'MH-7312', name: 'Elif Kaya', role: 'sayman', joined: '3 hafta önce' },
         { no: 'MH-9034', name: 'Barış Demir', role: 'üye', joined: '2 hafta önce' }
       ],
-      invites: [{ no: 'MH-1187', name: 'Selin Ak', at: 'Dün' }],
+      invites: [{ no: 'MH-1187', name: 'Selin Ak', at: 'Dün' }, { no: 'MH-3345', name: 'Zeynep Arslan', at: 'Dün' }],
       kasa: [
         { id: 'k1', tip: 'gelir', kat: 'Aidat', baslik: 'Aralık aidatı · 3 hane', tutar: 3600, tarih: '1 Aralık', by: 'Elif Kaya' },
         { id: 'k2', tip: 'gider', kat: 'Bakım', baslik: 'Asansör bakımı', tutar: 1400, tarih: '28 Kasım', by: 'Elif Kaya' },

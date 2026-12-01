@@ -16,7 +16,7 @@
   };
   function bizModsDefault() { return JSON.parse(JSON.stringify(BIZ_MODS_DEFAULT)); }
   var PILOT = 'Caferağa';
-  window.MAHALLEM_VERSION = 64;
+  window.MAHALLEM_VERSION = 65;
   var SITE = 'https://thenceforth.github.io/mahallem/';
   var DAVET_CODES = ['CAFERAGA-7X2', 'DAVET-2026'];
 
@@ -1406,7 +1406,7 @@
             var isParent = !!(subs.length && subs.filter(function (s) { return s.v === view; }).length);
             var cls = (view === n.v || (n.v === 'gruplar' && view === 'grup')) ? 'on' : isParent ? 'parent-on' : '';
             var out = '<button class="' + cls + '" data-action="goto" data-view="' + n.v + '">' +
-              icon(n.ic, 19) + '<span>' + n.l + '</span></button>';
+              icon(n.ic, 19) + '<span>' + n.l + navBadge(n.v) + '</span></button>';
             if (subs.length) {
               out += '<div class="nav-sub">' + subs.map(function (s) {
                 return '<button class="' + (view === s.v ? 'on' : '') + '" data-action="goto" data-view="' + s.v + '">' +
@@ -2856,6 +2856,11 @@
     if (me().userNo && me().userNo === nn) return { no: nn, name: me().display, sehir: state.hood.il, not: 'Bu hesap' };
     var u = D.kullanicilar.filter(function (x) { return x.no === nn; })[0];
     if (u) return u;
+    var dk = Object.keys(DEMO_ACCOUNTS || {}).filter(function (k) {
+      var a = DEMO_ACCOUNTS[k];
+      return a && String(a.userNo || '').toUpperCase() === nn;
+    })[0];
+    if (dk) return { no: nn, name: DEMO_ACCOUNTS[dk].display, sehir: state.hood.il, not: 'Demo hesap' };
     var pp = state.personel.filter(function (x) { return x.userNo === nn; })[0];
     return pp ? { no: pp.userNo, name: pp.name, sehir: pp.sehir || '' } : null;
   }
@@ -2966,6 +2971,7 @@
     var c = 0;
     if (v === 'bildirim') c = notifUnread();
     if (v === 'mesajlar') c = threadlerUnread();
+    if (v === 'gruplar' && state.user) c = grupInvitesForMe().length;
     return c ? '<i class="nbadge">' + (c > 9 ? '9+' : c) + '</i>' : '';
   }
   function startThread(withName, withType, emoji) {
@@ -5193,7 +5199,9 @@
       '<p class="lead-p">Gruplar herkese açık değildir; yalnızca <b>üye numarasıyla</b> eklenen ve kabul eden ' +
         'komşular görür. Site/apartman yönetimi, veli grubu veya mahalle girişimi kurabilirsin.</p>' +
       (invites.length
-        ? '<section class="card pad"><h3>Davetler</h3>' + invites.map(function (x) {
+        ? '<section class="card pad"><h3>Davetler · ' + invites.length + '</h3>' +
+            '<p class="muted">Kurucu seni davet etti. <b>Kabul edene kadar gruba üye olmazsın</b>; herhangi bir grup içeriğini görmezsin.</p>' +
+            invites.map(function (x) {
             return '<div class="sadrow"><b>' + esc(x.g.name) + '</b>' +
               '<small>' + esc(x.g.type) + ' · ' + esc(x.iv.name || '') + ' davet etti</small>' +
               '<button class="btn btn-primary btn-xs" data-action="grup-invite-kabul" data-id="' + x.g.id + '">Kabul et</button>' +
@@ -5501,10 +5509,22 @@
           '<div class="jobform-a"><button class="btn btn-primary btn-sm" data-action="foto-add">Yer tutucu fotoğraf ekle</button></div></div>';
     } else if (tab === 'uyeler') {
       body = (admin
-          ? '<div class="codebox"><div><b>Davet kodu</b><p class="gcode">' + esc(g.kod || '—') + '</p>' +
-              '<small>Kod veya QR ile katılan komşu üye olur. Yalnızca güvendiğin kişilerle paylaş.</small>' +
-              '<div class="job-a" style="margin-top:8px"><button class="btn btn-ghost btn-xs" data-action="grup-kod-kopyala">Kodu ve linki kopyala</button></div></div>' +
-              '<div class="codeqr">' + (g.kod ? qrSvgFor(grupJoinUrl(g.kod)) : '') + '</div></div>'
+          ? (function () {
+              var link = g.kod ? grupJoinUrl(g.kod) : '';
+              var metin = 'Merhaba, “' + g.name + '” grubuna davetlisin. Katılmak için: ' + link + ' — kod: ' + (g.kod || '');
+              var konu = g.name + ' grubuna davet';
+              return '<div class="codebox"><div><b>Davet kodu / bağlantısı</b><p class="gcode">' + esc(g.kod || '—') + '</p>' +
+                '<small>Kodu veya bağlantıyı paylaş; bağlantıdan katılan komşu kendi onayıyla üye olur. ' +
+                '<b>Kullanıcı numarasıyla davet edilen sakin ise kabul edene kadar üye olmaz.</b></small>' +
+                '<div class="job-a invitebtns" style="margin-top:8px">' +
+                  '<a class="btn btn-wa btn-xs" href="https://wa.me/?text=' + encodeURIComponent(metin) + '" target="_blank" rel="noopener noreferrer">' +
+                    icon('wa', 13) + 'WhatsApp ile davet</a>' +
+                  '<a class="btn btn-ghost btn-xs" href="mailto:?subject=' + encodeURIComponent(konu) + '&body=' + encodeURIComponent(metin) + '">' +
+                    icon('msg', 13) + 'E-posta ile davet</a>' +
+                  '<button class="btn btn-ghost btn-xs" data-action="grup-kod-kopyala">Kodu ve linki kopyala</button>' +
+                '</div></div>' +
+                '<div class="codeqr">' + (g.kod ? qrSvgFor(link) : '') + '</div></div>';
+            })()
           : '') +
         '<div class="aidat">' + (g.members || []).map(function (m) {
         return '<div class="sadrow"><b>' + esc(m.name) + '</b><small>' + esc(m.no) + ' · ' + esc(m.joined) +
@@ -6548,7 +6568,9 @@
       g.invites = g.invites || [];
       g.invites.push({ no: no, name: u.name, at: 'şimdi' });
       state.grupF.invite = '';
-      save(); render(); toast((u.name || no) + ' gruba davet edildi.');
+      notifAdd('sakin', 'grup', me().display + ' seni “' + g.name + '” grubuna davet etti. Kabul edene kadar üye olmazsın.', 'gruplar');
+      save(); render();
+      toast((u.name || no) + ' davet edildi · kabul edince üye olur.');
     },
     'grup-davet-iptal': function (el) {
       var g = grupById(state.grupId);
