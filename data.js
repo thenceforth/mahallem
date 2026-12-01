@@ -353,7 +353,7 @@ taksi: [
     { id: 'e21', name: 'Moda Lokantası', kind: 'Restoran', emoji: '🍽️', since: '2015', wa: '905320000121',
       plan: 'Ücretli hesap', ads: 1, addr: 'Moda Cad. No:42', addressOk: true,
       hoursOpen: '11:00', hoursClose: '23:00', closedDays: [], open: true,
-      allowed: ['Randevu', 'Çalışma saati', 'Promosyon'], promo: { used: 0, cap: 1 },
+      allowed: ['Çalışma saati', 'Promosyon', 'Ekip'], promo: { used: 0, cap: 1 },
       note: 'Ev yemeği ve ızgara. Öğle servisi 12:00–15:00, akşam 18:00–22:30. Hafta sonu rezervasyon önerilir.' }
   ],
 
@@ -379,6 +379,52 @@ taksi: [
       '17:00', '17:30', '18:00', '18:30', '19:00'],
     note: 'Randevu 30 dakikalık dilimlerle alınır. 10 dakikadan fazla gecikmede sıra kaybedilir; ' +
       'haber vermeden gelinmezse bir sonraki randevu için öncelik verilmez.'
+  },
+  randevuBiz: {
+    e8: {
+      services: [
+        { id: 'kesim', name: 'Saç kesimi', min: 30, price: '300 ₺' },
+        { id: 'fon', name: 'Fön', min: 20, price: '180 ₺' },
+        { id: 'boya', name: 'Boya', min: 90, price: '900 ₺' },
+        { id: 'gelin', name: 'Gelin başı', min: 120, price: '1.200 ₺' }
+      ],
+      staff: [{ id: 'seda', name: 'Seda' }, { id: 'ayse', name: 'Ayşe' }],
+      hours: ['09:30', '10:00', '10:30', '11:00', '11:30', '12:00', '12:30', '13:00', '13:30', '14:00', '14:30', '15:00', '15:30', '16:00', '16:30', '17:00', '17:30', '18:00', '18:30'],
+      note: 'Kuaför randevusu 30 dakikalık dilimlerle alınır. Boya ve gelin başı için 1–2 saat ayırın; Salı–Pazar 09:30–19:00.'
+    },
+    e14: {
+      services: [
+        { id: 'muayene', name: 'Muayene', min: 20, price: '400 ₺' },
+        { id: 'asi', name: 'Aşı', min: 15, price: '250 ₺' },
+        { id: 'tirnak', name: 'Tırnak kesimi', min: 10, price: '150 ₺' },
+        { id: 'danisma', name: 'Kısırlaştırma danışmanlığı', min: 30, price: '300 ₺' }
+      ],
+      staff: [{ id: 'selin', name: 'Dr. Selin' }, { id: 'mert', name: 'Asistan Mert' }],
+      hours: ['10:00', '10:30', '11:00', '11:30', '12:00', '12:30', '13:00', '13:30', '14:00', '14:30', '15:00', '15:30', '16:00', '16:30', '17:00', '17:30', '18:00', '18:30'],
+      note: 'Veteriner randevusu 20 dakikalık dilimlerle alınır. Acil durumda WhatsApp’tan yazın; Pazartesi–Cumartesi 10:00–19:00.'
+    },
+    e20: {
+      services: [
+        { id: 'muayene', name: 'Muayene', min: 20, price: '350 ₺' },
+        { id: 'dolgu', name: 'Dolgu', min: 40, price: '700 ₺' },
+        { id: 'temizlik', name: 'Diş temizliği', min: 30, price: '900 ₺' },
+        { id: 'rontgen', name: 'Röntgen', min: 10, price: '200 ₺' }
+      ],
+      staff: [{ id: 'emre', name: 'Dr. Emre' }, { id: 'deniz', name: 'Dr. Deniz' }],
+      hours: ['09:00', '09:30', '10:00', '10:30', '11:00', '11:30', '12:00', '12:30', '13:00', '13:30', '14:00', '14:30', '15:00', '15:30', '16:00', '16:30', '17:00', '17:30'],
+      note: 'Diş randevusu 20 dakikalık dilimlerle alınır. Röntgen ve dolgu için ek süre ayrılır; Pazartesi–Cuma 09:00–18:00.'
+    },
+    e15: {
+      services: [
+        { id: 'cilt', name: 'Cilt bakımı', min: 45, price: '650 ₺' },
+        { id: 'manikur', name: 'Manikür', min: 30, price: '300 ₺' },
+        { id: 'agda', name: 'Ağda', min: 20, price: '250 ₺' },
+        { id: 'kas', name: 'Kaş alımı', min: 10, price: '120 ₺' }
+      ],
+      staff: [{ id: 'elif', name: 'Elif' }, { id: 'nur', name: 'Nur' }],
+      hours: ['09:00', '09:30', '10:00', '10:30', '11:00', '11:30', '12:00', '12:30', '13:00', '13:30', '14:00', '14:30', '15:00', '15:30', '16:00', '16:30', '17:00', '17:30', '18:00', '18:30'],
+      note: 'Bakım randevuları 30 dakikalık dilimlerle alınır; cilt bakımı 45 dk sürer. Pazartesi–Cumartesi 09:00–19:00.'
+    }
   },
   randevular: [
     { id: 'ap1', day: 'bugun', time: '10:00', staff: 'hasan', service: 'sac', who: 'Mert K.', durum: 'onayli', mine: false, biz: 'e1' },
@@ -515,7 +561,8 @@ taksi: [
     { no: 'MH-1187', name: 'Selin Ak', sehir: 'Ankara', not: 'Şehir dışı' },
     { no: 'MH-6620', name: 'Kerem Yıldız', sehir: 'İstanbul', not: '' },
     { no: 'MH-3345', name: 'Zeynep Arslan', sehir: 'İstanbul', not: '' },
-    { no: 'MH-7788', name: 'Deniz Şahin', sehir: 'İstanbul', not: '' }
+    { no: 'MH-7788', name: 'Deniz Şahin', sehir: 'İstanbul', not: '' },
+    { no: 'MH-7711', name: 'Elif Öğretmen', sehir: 'İstanbul', not: '' }
   ],
 
   personel: [

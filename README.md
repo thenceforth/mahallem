@@ -264,8 +264,9 @@ akışta/aramada listelenmez; yalnızca **kullanıcı numarasıyla davet edilen 
 
 ## Restoran demo işletmesi + vardiya rehber turu (v67)
 
-- **Moda Lokantası** (e21) demo işletmesi eklendi: restoran modülleri (randevu, web sitesi, ekip, vardiya,
+- **Moda Lokantası** (e21) demo işletmesi eklendi: restoran modülleri (web sitesi, ekip, vardiya,
   atama, mesai, etkinlik), Mahalle Dostu rozeti, 3 personel ve **Moda Lokantası · Ekip** grubu.
+  Restoran rezervasyonu statik sayfada WhatsApp üzerinden yürür; uygulama içi randevu modülü restoranda kapalıdır.
 - Ekip grubunda gerçekçi haftalık vardiya planı (Elif Kaya, Barış Demir, Deniz Şahin), servis görevleri,
   izin talebi ve yılbaşı duyurusu var. Personel kendi vardiyasını “Benim” etiketiyle görür.
 - **Vardiya rehber turu** (`?role=isletme:e21` → panelde “Vardiya rehber turu” veya landing’de
@@ -373,7 +374,7 @@ Sınıf/veli grubunu **öğretmen** kurar; velileri yine **üye numarasıyla** e
 | **Sadakat damga kartı** (modül, ₺119) | Sakin profilinde damga kartı (“3/5 · 1 ikram”); panelden **Damga ekle**, hedef dolunca ikram + bildirim. |
 | **QR / paylaşım kartı** (`?view=paylasim`) | İşletme sayfası için QR (tarayıcıda üretilir, dış servise veri gitmez), link kopyala, WhatsApp paylaş, yazdırılabilir kart. |
 
-Seed: 2 sıra kuyruğu (berber 3 kişi), 3 talep, 2 işletme notu, 3 sadakat kartı, 20 işletmeye
+Seed: 2 sıra kuyruğu (berber 3 kişi), 3 talep, 2 işletme notu, 3 sadakat kartı, 21 işletmeye
 çalışma saati. Aktif modül sayısı **10**.
 
 ## İş ilanları (personel alımı)
@@ -644,18 +645,23 @@ Mahalle sakinleri için dizin, arama veya toplu görünüm yok.
 `index.html` doğrudan tanıtım sayfasını açar; üye olmadan güncel özellikler anlatılır:
 
 - **Hero**: “Mahalle, doğrulanmış.” + güncel açıklama (belediye/muhtarlık/emniyet duyurusu, işletme ve
-  personel modülleri, güven rozetleri, **puan yok**) + CTA + canlı önizleme kartı (yapılandırılmış kesinti
-  duyurusu + rozetli kayıp ilanı) + istatistikler: 1.284 komşu · 35 işletme hesabı · 20 modül · 2 bilgi.
+  personel modülleri, güven rozetleri, **puan yok**) + CTA (Mahallene katıl · Demo hesapla gez · **İşletme web sitesi**)
+  + canlı önizleme kartı (yapılandırılmış kesinti duyurusu + rozetli kayıp ilanı) + istatistikler:
+  1.284 komşu · 36 işletme hesabı · 20 modül · 2 bilgi.
 - **Demo hesaplar**: belediye, muhtar, berber, terzi, veteriner, **restoran (Moda Lokantası)**, **öğretmen**, **site yöneticisi (Elif Kaya)**, **veli (Zeynep Arslan)**, **doğrulanmamış sakin** ve rehberli tur.
 - **Neler var?** 3×3 özellik ızgarası: mahalle akışı · etkinlikler · yapılandırılmış resmî kanal ·
-  işletmeler ve modüller · personel modülleri · güven rozetleri · takip ve bildirim · mesajlaşma ·
+  işletmeler ve modüller · personel ve ekip grubu · güven rozetleri · takip ve bildirim · mesajlaşma ·
   doğrulanmış sakin kuralı.
+- **İşletme web sitesi bölümü (öne alındı)**: özellik ızgarasından hemen sonra; 11 demo işletme sayfası,
+  Moda Lokantası tanıtım bloğu (Restoran sayfasını aç · Vardiya rehber turu · Restoran paneli),
+  “Neden bu mahallede?” rozetleri ve demo panel düğmeleri.
 - **Kapsam**, **canlı mahalle panosu** (duyurularda seviye etiketi, etkinliklerde takvim/bekleme notu),
   **akıştaki 4 içerik türü** (kapanış/arşiv bilgisiyle).
-- **Sakinler için modüller** (randevu, iş durumu, takip/bildirim widget’ları).
+- **Sakinler için modüller** (randevu, iş durumu, takip/bildirim widget’ları); **özel gruplar**
+  (site yönetimi, veli–öğretmen, işletme ekip grubu), **iş ilanları** ve **talep panosu**.
 - **Güvenilirlik rozetleri**: “Puan yok, rozet var” — İyi komşu, Yardımsever, Güvenilir, Esnaf dostu;
   hedef başına bir rozet, ortalama puan yok.
-- **Personel modülleri**, **işletme modülleri**, **10 demo işletme sayfası**, **kurumlar** (muhtarlık vurgusu),
+- **Personel modülleri**, **işletme modülleri**, **11 demo işletme sayfası**, **kurumlar** (muhtarlık vurgusu),
   **moderasyon & güvenlik** (8 kart: doğrulanmamış hesap kuralı ve “puan yok” dahil),
   **“bilinçli olarak yok”** (puan/yıldız yok + alım-satım, ödünç, DM, telefon/adres, fotoğraf, sakin dizini),
   **3 adımlı katılım**, **kurallar** ve rakamlar.
