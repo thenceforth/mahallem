@@ -16,7 +16,7 @@
   };
   function bizModsDefault() { return JSON.parse(JSON.stringify(BIZ_MODS_DEFAULT)); }
   var PILOT = 'Caferağa';
-  window.MAHALLEM_VERSION = 42;
+  window.MAHALLEM_VERSION = 43;
   var SITE = 'https://thenceforth.github.io/mahallem/';
   var DAVET_CODES = ['CAFERAGA-7X2', 'DAVET-2026'];
 
@@ -456,6 +456,19 @@
   /* ------------------------------------------------------------------ */
   /* karşılama                                                           */
   /* ------------------------------------------------------------------ */
+  var WEB_DEMO = [
+    { slug: 'hasan-usta-berber', n: 'Hasan Usta Berber', k: 'Berber', e: '💈', m: 'Randevu + vitrin' },
+    { slug: 'terzi-ayse', n: 'Terzi Ayşe', k: 'Terzi', e: '🧵', m: 'Durum takibi + vitrin' },
+    { slug: 'kuafor-seda', n: 'Kuaför Seda', k: 'Kuaför', e: '💇', m: 'Randevu + vitrin' },
+    { slug: 'moda-veteriner', n: 'Moda Veteriner', k: 'Veteriner', e: '🐾', m: 'Randevu + vitrin' },
+    { slug: 'caferaga-dis-klinigi', n: 'Caferağa Diş Kliniği', k: 'Klinik', e: '🦷', m: 'Randevu + vitrin' },
+    { slug: 'guzellik-salonu-elif', n: 'Güzellik Salonu Elif', k: 'Güzellik', e: '💅', m: 'Randevu + vitrin' },
+    { slug: 'ayakkabi-tamircisi-kemal', n: 'Ayakkabı Tamircisi Kemal', k: 'Ayakkabı tamircisi', e: '👞', m: 'Durum takibi + vitrin' },
+    { slug: 'hali-yikama-moda', n: 'Halı Yıkama Moda', k: 'Halı yıkama', e: '🧼', m: 'Durum takibi + vitrin' },
+    { slug: 'moda-kahve', n: 'Moda Kahve', k: 'Kafe', e: '☕', m: 'Vitrin' },
+    { slug: 'sariyer-firini', n: 'Sarıyer Fırını', k: 'Fırın', e: '🥖', m: 'Vitrin' }
+  ];
+
   function feat(ic, title, text, c, bg) {
     return '<article class="feat">' +
         '<span class="feat-ic" style="color:' + c + ';background:' + bg + '">' + icon(ic, 19) + '</span>' +
@@ -494,7 +507,9 @@
             '<p class="demo-alt">Farklı hesapla gör: ' +
               '<button data-action="demo-role" data-r="kurum">kurum (belediye)</button> · ' +
               '<button data-action="demo-role" data-r="isletme">işletme (berber)</button> · ' +
-              '<button data-action="demo-role" data-r="isletme2">işletme (terzi)</button></p>' +
+              '<button data-action="demo-role" data-r="isletme2">işletme (terzi)</button> · ' +
+              '<button data-action="demo-role" data-r="isletme:e8">kuaför</button> · ' +
+              '<button data-action="demo-role" data-r="isletme:e14">veteriner</button></p>' +
             '<ul class="hero-stats">' +
               '<li><b>' + num(D.hood.verified) + '</b><span>doğrulanmış komşu</span></li>' +
               '<li><b>' + (D.esnaf.length + D.hizmet.length + 3) + '</b><span>kayıtlı işletme</span></li>' +
@@ -593,6 +608,28 @@
             '<button class="btn btn-ghost btn-sm" data-action="demo-role" data-r="isletme2">Terzi panelini gör</button>' +
             '<button class="btn btn-ghost btn-sm" data-action="goto" data-view="moduller">Tüm modüller</button>' +
           '</div>' +
+        '</section>' +
+
+        '<section class="wsites-sec" id="demo-siteler">' +
+          '<div class="sec-h2"><p class="eyebrow"><span class="dot"></span>Demo işletme sayfaları</p>' +
+            '<h2>İşletmenin tek sayfa web sitesi</h2>' +
+            '<p>Her işletme kendi vitrinini açar: hizmet listesi, çalışma saatleri, adres ve telefon numarası ' +
+              'istenmeden WhatsApp. Randevu/durum modülü olan işletmede widget sayfanın içinde çalışır.</p></div>' +
+          '<div class="wsites">' + WEB_DEMO.map(function (w) {
+            return '<a class="card wsite" href="s/' + w.slug + '/" target="_blank" rel="noopener">' +
+                '<span class="wsite-e">' + w.e + '</span>' +
+                '<span class="wsite-b"><b>' + esc(w.n) + '</b><small>' + esc(w.k) + '</small></span>' +
+                '<span class="wsite-m">' + esc(w.m) + ' ↗</span>' +
+              '</a>';
+          }).join('') + '</div>' +
+          '<div class="land-cta-row">' +
+            '<button class="btn btn-ghost btn-sm" data-action="demo-role" data-r="isletme:e8">Kuaför panelini dene</button>' +
+            '<button class="btn btn-ghost btn-sm" data-action="demo-role" data-r="isletme:e14">Veteriner panelini dene</button>' +
+            '<button class="btn btn-ghost btn-sm" data-action="demo-role" data-r="isletme:e20">Diş kliniği panelini dene</button>' +
+            '<button class="btn btn-ghost btn-sm" data-action="demo-role" data-r="isletme:e6">Oto servis panelini dene</button>' +
+          '</div>' +
+          '<p class="scope-note">' + icon('globe', 13) +
+            ' Sayfalar statik olarak üretilir; adres bağlanınca &lt;slug&gt;.mahallemiz.com üzerinden açılır.</p>' +
         '</section>' +
 
         '<section class="biz-sec">' +

@@ -134,7 +134,27 @@ düğmesi de o işletmenin panelini açar.
   açık olduğunu yazar (4 işletme kullanıyor).
 - Yeni işletme eklemek: data.js → snaf dizisi; modül atamak: pp.js → BIZ_MODS_DEFAULT.
 
-### İşletme tek sayfa web sitesi (`sayfa` modülü · ₺49/ay)
+### Demo işletme sayfaları
+
+Üye giriş ekranındaki **Demo işletme sayfaları** bölümü 10 statik vitrine link verir:
+
+| Slug | İşletme | Modül |
+|---|---|---|
+| `hasan-usta-berber` | Hasan Usta Berber | Randevu + vitrin |
+| `terzi-ayse` | Terzi Ayşe | Durum takibi + vitrin |
+| `kuafor-seda` | Kuaför Seda | Randevu + vitrin |
+| `moda-veteriner` | Moda Veteriner | Randevu + vitrin |
+| `caferaga-dis-klinigi` | Caferağa Diş Kliniği | Randevu + vitrin |
+| `guzellik-salonu-elif` | Güzellik Salonu Elif | Randevu + vitrin |
+| `ayakkabi-tamircisi-kemal` | Ayakkabı Tamircisi Kemal | Durum takibi + vitrin |
+| `hali-yikama-moda` | Halı Yıkama Moda | Durum takibi + vitrin |
+| `moda-kahve` | Moda Kahve | Vitrin |
+| `sariyer-firini` | Sarıyer Fırını | Vitrin |
+
+Sayfalar `sites.json` → `sayfa-uret.py` ile üretilir; randevu ayarları (hizmet/personel/gün/saat/dolu)
+`sites.json` içindeki `randevu` bloğundan gelir, eksik alanlar üreticide varsayılanla doldurulur.
+
+## İşletme tek sayfa web sitesi (`sayfa` modülü · ₺49/ay)
 
 İşletme, Mahallem içinde **kendi tek sayfalık sitesini** kurar; domain veya yıllık hosting ücreti ödemez.
 
@@ -323,6 +343,10 @@ Mahalle sakinleri için dizin, arama veya toplu görünüm yok.
 - **Mahalle işletmeleri için**: Randevu (₺149/ay), Durum takibi (₺129/ay), Tek sayfa web sitesi
   (₺49/ay) kartları + “İşletme panelini dene” / “Terzi panelini gör” demo bağlantıları.
 - **Kurumlar için**: resmî kanal, belediye sitesinden otomatik aktarım, 2 imza kuralı, etkinlik ve duyuru.
+- **Demo işletme sayfaları**: 10 işletmenin tek sayfa web sitesine doğrudan link (`s/<slug>/`):
+  berber, terzi, kuaför, veteriner, diş kliniği, güzellik salonu, ayakkabı tamircisi, halı yıkama,
+  kafe ve fırın. Randevu/durum modülü olanlarda widget sayfanın içinde çalışır; ayrıca kuaför,
+  veteriner, diş kliniği ve oto servis panel demoları.
 - **Nasıl katılırım?** Üç adım — e-postanı doğrula → mahalleni seç → komşu onayıyla akışa gir.
 - **Kurallar net**: adres değil mahalle, siyasi içerik yasak, fotoğraf yok.
 

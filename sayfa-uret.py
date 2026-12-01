@@ -89,8 +89,16 @@ def randevu_html(site):
         'biz': site.get('bizId') or 'e1',
         'services': rv.get('services') or [],
         'staff': rv.get('staff') or [],
-        'days': rv.get('days') or [],
-        'hours': rv.get('hours') or [],
+        'days': rv.get('days') or [
+            {'id': 'bugun', 'name': 'Bugün', 'sub': 'Yakın gün'},
+            {'id': 'yarin', 'name': 'Yarın', 'sub': 'Müsait'},
+            {'id': 'cmt', 'name': 'Cumartesi', 'sub': 'Yoğun gün'},
+        ],
+        'hours': rv.get('hours') or [
+            '09:00', '09:30', '10:00', '10:30', '11:00', '11:30', '12:00', '12:30',
+            '13:00', '13:30', '14:00', '14:30', '15:00', '15:30', '16:00', '16:30',
+            '17:00', '17:30', '18:00', '18:30', '19:00',
+        ],
         'taken': set(rv.get('taken') or []),
     }
     import json as _json
