@@ -40,9 +40,8 @@ ile doğrudan açılabilir.
 
 **Hizmet işletmeleri (12):** çilingir, elektrikçi, tesisatçı (7/24 · acil çağrı), eve servis
 (market/damacana/tüp), nakliye, temizlik, veteriner, anahtarcı, terzi, klima & kombi, halı
-yıkama, boya & tadilat. Sayfanın üstünde **"Şu an ulaşılabilir"** şeridi: açık olan işletmeler
-yeşil nokta, yanıt süresi ve tek dokunuşla mesaj. Filtreler: Tümü · Acil 7/24 · Tamir ·
-Ev & servis · Sağlık.
+yıkama, boya & tadilat. Her kartta **açık/kapalı** bilgisi, yanıt süresi ve tek dokunuşla mesaj.
+Filtreler: Tümü · Acil 7/24 · Tamir · Ev & servis · Sağlık.
 
 ### Berber randevu (`?view=randevu`)
 

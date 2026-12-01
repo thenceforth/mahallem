@@ -13,7 +13,7 @@
   };
   function bizModsDefault() { return JSON.parse(JSON.stringify(BIZ_MODS_DEFAULT)); }
   var PILOT = 'Caferağa';
-  window.MAHALLEM_VERSION = 30;
+  window.MAHALLEM_VERSION = 31;
   var SITE = 'https://thenceforth.github.io/mahallem/';
   var DAVET_CODES = ['CAFERAGA-7X2', 'DAVET-2026'];
 
@@ -2497,7 +2497,6 @@
     var list = D.hizmet.filter(function (x) {
       return state.hizFilter === 'hepsi' || x.group === state.hizFilter;
     });
-    var openNow = D.hizmet.filter(function (x) { return x.open; });
     return '' +
       '<div class="page-h"><div><p class="crumb">' + esc(h.name) + ' · kayıtlı işletmeler</p>' +
         '<h1>İşletmeler</h1></div>' +
@@ -2534,12 +2533,6 @@
           'Demo numaraları kurgusaldır.</p>' +
       '</section>' +
 
-      '<h2 class="sec-h">Şu an ulaşılabilir · ' + openNow.length + '</h2>' +
-      '<div class="hrows">' + openNow.map(hizmetRow).join('') + '</div>' +
-      '<p class="scope-note" style="margin-top:2px">' + icon('alert', 13) +
-        ' Gece, tatil, kapıda kalma: <button class="linkbtn" data-action="goto" data-view="acil">' +
-        '7/24 acil hizmetler</button></p>' +
-
       '<h2 class="sec-h">Hizmet işletmeleri · ' + D.hizmet.length + '</h2>' +
       '<p class="lead-p">Kapıda kalma, su kaçağı, tüp gaz, temizlik, tamir, veteriner… ' +
         'Mahalle içinde, kayıtlı adresi olan hizmet işletmeleri.</p>' +
@@ -2562,13 +2555,6 @@
         '<button class="linkbtn" data-action="goto" data-view="esnaf">Kurumlar sayfası</button></p>';
   }
 
-  function hizmetRow(x) {
-    return '<div class="hrow">' +
-      '<span class="hdot"></span>' +
-      '<span class="hrow-ic">' + x.emoji + '</span>' +
-      '<div><b>' + esc(x.name) + '</b><small>' + esc(x.kind) + ' · ' + esc(x.resp) + '</small></div>' +
-      waBtn(x, 'btn-wa btn-xs', 'Yaz') + '</div>';
-  }
   function hizmetCard(x) {
     return '' +
       '<article class="card pro">' +
