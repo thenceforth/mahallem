@@ -16,7 +16,7 @@
   };
   function bizModsDefault() { return JSON.parse(JSON.stringify(BIZ_MODS_DEFAULT)); }
   var PILOT = 'Caferağa';
-  window.MAHALLEM_VERSION = 50;
+  window.MAHALLEM_VERSION = 51;
   var SITE = 'https://thenceforth.github.io/mahallem/';
   var DAVET_CODES = ['CAFERAGA-7X2', 'DAVET-2026'];
 
@@ -365,6 +365,7 @@
       rv: { day: 'bugun', service: 'sac', staff: 'hasan', time: null },
       rvBiz: 'e1',
       sakinModuller: [{ bizId: 'e1', modId: 'randevu' }, { bizId: 'e5', modId: 'durum' }],
+      trust: clone(D.trust || {}),
       personel: clone(D.personel),
       gorevler: clone(D.gorevler),
       mesaiTalepleri: clone(D.mesaiTalepleri),
@@ -394,6 +395,13 @@
       promoText: '',
       offForm: { cat: 'kesinti', title: '', text: '', urgent: false, level: 'bilgi', valid: '24' },
       offArsiv: false,
+      followTypes: ['kesinti', 'cop'],
+      followBiz: ['e1'],
+      notifPref: 'aninda',
+      feedArsiv: false,
+      rsvps: {},
+      bizQ: '', bizKind: 'hepsi', bizOpenOnly: false, bizRandevuOnly: false,
+      trustVerdik: [], trustOpen: null,
       offEv: evDefaults({ title: '', date: '', time: '', place: '', note: '', who: 'Herkes', cap: '' }),
       hoodOff: {},
       acc: { kurum: {}, esnaf: {} },
@@ -425,7 +433,8 @@
     bildirimler: state.bildirimler, threadler: state.threadler,
     bizModuller: state.bizModuller, modulTalep: state.modulTalep, isler: state.isler, sites: state.sites,
     sakinModuller: state.sakinModuller, personel: state.personel, gorevler: state.gorevler,
-    mesaiTalepleri: state.mesaiTalepleri,
+    mesaiTalepleri: state.mesaiTalepleri, followTypes: state.followTypes, followBiz: state.followBiz,
+    notifPref: state.notifPref, rsvps: state.rsvps, trust: state.trust, trustVerdik: state.trustVerdik,
     admin: { authed: state.admin.authed, tab: state.admin.tab, il: state.admin.il,
       fails: state.admin.fails, lockUntil: state.admin.lockUntil, at: state.admin.at }
       }));
@@ -470,6 +479,12 @@
       s.personel = d.personel || clone(D.personel);
       s.gorevler = d.gorevler || clone(D.gorevler);
       s.mesaiTalepleri = d.mesaiTalepleri || clone(D.mesaiTalepleri);
+      s.followTypes = d.followTypes || ['kesinti', 'cop'];
+      s.followBiz = d.followBiz || ['e1'];
+      s.notifPref = d.notifPref || 'aninda';
+      s.rsvps = d.rsvps || {};
+      s.trust = Object.assign({}, clone(D.trust || {}), d.trust || {});
+      s.trustVerdik = d.trustVerdik || [];
       if (d.admin) {
         s.admin = {
           authed: !!d.admin.authed, tab: d.admin.tab || 'ozet',
@@ -1303,7 +1318,8 @@
       (state.sheet ? sheet(view, state.sheet) : '') +
       (state.search.open ? searchOverlay() : '') +
       (state.shortcuts.open ? shortcutsOverlay() : '') +
-      (state.tour.on ? tourCard() : '');
+      (state.tour.on ? tourCard() : '') +
+      (state.trustOpen ? trustModal() : '');
   }
 
   function searchResults() {
@@ -1573,9 +1589,11 @@
   /* ------------------------------------------------------------------ */
   function viewFeed() {
     var wide = state.scope === 'ilce' || state.scope === 'il';
-    var list = state.posts.filter(function (p) {
+    var all = state.posts.filter(function (p) {
       return !p.hidden && p.scope === state.scope && (state.filter === 'hepsi' || p.cat === state.filter);
     });
+    var arsivCount = all.filter(function (p) { return !!p.closed; }).length;
+    var list = all.filter(function (p) { return state.feedArsiv ? !!p.closed : !p.closed; });
     var filters = ['hepsi'].concat(Object.keys(CATS).filter(function (k) { return k !== 'reklam'; }));
     function scopeBtn(s, title, sub) {
       return '<button class="scope-b ' + (state.scope === s ? 'on' : '') +
@@ -1615,6 +1633,10 @@
           }).join('') + '</div>' +
           (state.composer.open ? composer() : '') +
       (state.report.open ? reportSheet() : '') +
+          (arsivCount
+            ? '<button class="off-arch-toggle" data-action="feed-arsiv">' + icon('clock', 14) +
+                ' Arşiv · ' + arsivCount + ' kapanmış gönderi ' + (state.feedArsiv ? '▲' : '▼') + '</button>'
+            : '') +
           '<div class="feed">' +
             (list.length ? list.map(postCard).join('') : emptyState('Bu filtrede gönderi yok', 'Başka bir tür seç ya da ilk gönderiyi sen paylaş.')) +
           '</div>' +
@@ -1716,16 +1738,20 @@
   function postCard(p) {
     var cat = CATS[p.cat] || CATS.duyuru;
     var open = !!state.comments[p.id];
+    var closed = !!p.closed;
+    var closeLbl = p.cat === 'kayip' ? 'Bulundu' : 'Çözüldü';
     return '' +
-      '<article class="card post" data-id="' + p.id + '">' +
+      '<article class="card post' + (closed ? ' closed' : '') + '" data-id="' + p.id + '">' +
         '<div class="post-h">' + av(p.author) +
           '<div class="post-who">' +
             '<div class="post-name">' + esc(p.author) + accountTag(p.account) + vbadge(p.account) +
               (p.sponsored ? '<span class="sp">Reklam</span>' : '') + '</div>' +
             '<div class="post-sub">' + (p.scope === 'komsu' ? '<span class="komsu">' + esc(p.hood) + '</span> · ' : '') +
-              esc(p.time) + '</div>' +
+              esc(p.time) +
+              (trustKeyForPost(p) ? ' · ' + trustChips(trustKeyForPost(p), 2) +
+                trustGiveBtn(trustKeyForPost(p), p.author) : '') + '</div>' +
           '</div>' +
-          tag(cat.label, cat.c, cat.s) +
+          (closed ? tag(closeLbl + ' · arşiv', '#2F7D5D', '#E8F2EC') : tag(cat.label, cat.c, cat.s)) +
         '</div>' +
         '<p class="post-text">' + esc(p.text) + '</p>' +
         (p.event ? '<div class="post-ev">' +
@@ -1741,6 +1767,9 @@
               : '<span>0</span>') + '</button>' +
           '<button class="act" data-action="comments" data-id="' + p.id + '">' +
             icon('msg', 17) + '<span>' + p.comments.length + '</span></button>' +
+          ((!closed && (p.author === me().display || p.mine) && (p.cat === 'yardim' || p.cat === 'kayip'))
+            ? '<button class="act close" data-action="post-close" data-id="' + p.id + '" title="' +
+              closeLbl + ' olarak kapat">' + icon('check', 15) + '</button>' : '') +
           '<button class="act rep" data-action="report-open" data-id="' + p.id + '" title="Şikayet et">' +
             icon('ban', 16) + '</button>' +
         '</div>' +
@@ -1780,7 +1809,8 @@
         'Gören komşu tek dokunuşla haber verir.</p>' +
       '<div class="losts">' + (active.length ? active.map(lostCard).join('')
         : emptyState('Henüz kayıp ilanı yok', 'Mahallende kaybolan bir evcil hayvan varsa ilk ilanı sen ver.')) + '</div>' +
-      (found.length ? '<h2 class="sec-h">Bulundu</h2><div class="losts">' + found.map(lostCard).join('') + '</div>' : '');
+      (found.length ? '<h2 class="sec-h">Bulundu · arşiv</h2><p class="muted">Bulunan ilanlar arşivde tutulur; ' +
+        'otomatik olarak akıştan kaldırılır.</p><div class="losts">' + found.map(lostCard).join('') + '</div>' : '');
   }
 
   function lostCard(l) {
@@ -1796,8 +1826,10 @@
           '<small class="lost-meta">' + icon('pin', 12) + esc(l.place) + ' · ' + esc(l.when) + '</small>' +
           '<div class="lost-f">' +
             '<span class="sight">' + icon('eye', 14) + l.sightings + ' komşu gördü</span>' +
-            (isFound ? '' :
+            (isFound ? '<span class="muted">Kayıt arşivde · ilan sahibi kapattı</span>' :
               '<button class="btn btn-ghost btn-sm" data-action="sighting" data-id="' + l.id + '">Gördüm</button>' +
+              '<button class="btn btn-ghost btn-sm" data-action="lost-found" data-id="' + l.id + '">' +
+                icon('check', 14) + 'Bulundu</button>' +
               '<button class="btn btn-primary btn-sm" data-action="msg-lost" data-id="' + l.id + '">' +
                 icon('msg', 15) + 'Mesaj</button>') +
           '</div>' +
@@ -1865,15 +1897,32 @@
         '<div class="ev-host">' + av(e.host, 'xs') + '<span>' + esc(e.host) + '</span>' + hostTag + '</div>' +
         (e.cap ? '<div class="ev-cap">' +
           '<div class="bar"><i style="width:' + pct + '%;background:' + (full ? '#B03A2E' : '') + '"></i></div>' +
-          '<span>' + e.joined + '/' + e.cap + (full ? ' · dolu' : ' kontenjan') + '</span>' +
+          '<span>' + e.joined + '/' + e.cap + (full ? ' · dolu' : ' kontenjan') +
+            (e.wait ? ' · ' + e.wait + ' kişi bekliyor' : '') + '</span>' +
         '</div>' : '') +
-        (e.mine
-          ? '<div class="ev-ok">' + icon('check', 15) + 'Sen düzenliyorsun · akışta duyuruldu</div>'
-          : e.attended
-            ? '<div class="ev-ok">' + icon('check', 15) + 'Katılıyorsun · takvime eklendi</div>'
-            : full
-              ? '<button class="btn btn-ghost btn-sm" disabled>Kontenjan dolu</button>'
-              : '<button class="btn btn-primary btn-sm" data-action="join-event" data-id="' + e.id + '">Katıl</button>') +
+        (function () {
+          if (e.mine) return '<div class="ev-ok">' + icon('check', 15) + 'Sen düzenliyorsun · akışta duyuruldu</div>' +
+            '<div class="ev-actions"><button class="btn btn-ghost btn-sm" data-action="ev-ics" data-id="' + e.id + '">' +
+              icon('calendar', 14) + 'Takvime ekle</button></div>';
+          var r = (state.rsvps || {})[e.id];
+          if (r === 'gidiyorum') {
+            return '<div class="ev-ok">' + icon('check', 15) + 'Katılıyorsun</div>' +
+              '<div class="ev-actions"><button class="btn btn-ghost btn-sm" data-action="ev-ics" data-id="' + e.id + '">' +
+                icon('calendar', 14) + 'Takvime ekle</button>' +
+              '<button class="btn btn-ghost btn-sm" data-action="ev-cancel" data-id="' + e.id + '">Katılımı iptal et</button></div>';
+          }
+          if (r === 'bekleme') {
+            return '<div class="ev-ok wait">' + icon('clock', 15) + 'Bekleme listesindesin</div>' +
+              '<div class="ev-actions"><button class="btn btn-ghost btn-sm" data-action="ev-cancel" data-id="' + e.id + '">Listeden çık</button></div>';
+          }
+          if (full) {
+            return '<div class="ev-actions"><button class="btn btn-ghost btn-sm" disabled>Kontenjan dolu</button>' +
+              '<button class="btn btn-primary btn-sm" data-action="join-event" data-id="' + e.id + '">Bekleme listesine ekle</button></div>';
+          }
+          return '<div class="ev-actions"><button class="btn btn-primary btn-sm" data-action="join-event" data-id="' + e.id + '">Katıl</button>' +
+            '<button class="btn btn-ghost btn-sm" data-action="ev-ics" data-id="' + e.id + '">' +
+              icon('calendar', 14) + 'Takvime ekle</button></div>';
+        })() +
       '</article>';
   }
 
@@ -1957,6 +2006,11 @@
         return '<button class="chip ' + (state.offFilter === c ? 'on' : '') +
           '" data-action="off-filter" data-c="' + c + '">' + lbl + '</button>';
       }).join('') + '</div>' +
+      '<div class="followrow"><span>Takip:</span>' + ['kesinti', 'yol', 'hava', 'cop'].map(function (t) {
+        var on = followsType(t);
+        return '<button class="followbtn sm' + (on ? ' on' : '') + '" data-action="follow-type" data-t="' + t + '">' +
+          (on ? '✓ ' : '+ ') + OFF_CATS[t].label + '</button>';
+      }).join('') + '<small>Takip ettiğin türde yeni duyuru bildirilir.</small></div>' +
       '<div class="offs">' +
         (active.length ? active.map(officialCard).join('')
           : emptyState('Aktif duyuru yok', 'Bu türde şu an geçerli bir duyuru bulunmuyor.')) +
@@ -2672,10 +2726,45 @@
   function notifUnread() {
     return notifList().filter(function (x) { return !x.read; }).length;
   }
+  function followsType(t) { return (state.followTypes || []).indexOf(t) > -1; }
+  function followsBiz(id) { return (state.followBiz || []).indexOf(id) > -1; }
+  function followBizBtn(id) {
+    var on = followsBiz(id);
+    return '<button class="followbtn' + (on ? ' on' : '') + '" data-action="follow-biz" data-b="' + id + '">' +
+      icon('bell', 12) + (on ? 'Takipte' : 'Takip et') + '</button>';
+  }
+  function icsFor(e) {
+    function pad(x) { return ('0' + x).slice(-2); }
+    var date = e.date || '2026-12-05';
+    var time = (e.time || '10:00').replace(':', '');
+    var stamp = date.replace(/-/g, '') + 'T' + time + '00';
+    function clean(x) { return String(x || '').replace(/[\r\n,;]/g, ' '); }
+    return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Mahallem//TR', 'CALSCALE:GREGORIAN',
+      'BEGIN:VEVENT', 'UID:' + e.id + '@mahallem', 'DTSTAMP:' + stamp, 'DTSTART:' + stamp,
+      'DTEND:' + stamp, 'SUMMARY:' + clean(e.title), 'LOCATION:' + clean(e.place),
+      'DESCRIPTION:' + clean(e.note || 'Mahallem mahalle etkinliği'),
+      'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+  }
+  function downloadIcs(e) {
+    try {
+      var blob = new Blob([icsFor(e)], { type: 'text/calendar;charset=utf-8' });
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'mahallem-' + e.id + '.ics';
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function () { URL.revokeObjectURL(a.href); if (a.parentNode) a.parentNode.removeChild(a); }, 1200);
+      toast('Takvim dosyası indirildi (.ics) · takvim uygulamanda açabilirsin.');
+    } catch (err) { toast('Takvim dosyası oluşturulamadı.'); }
+  }
+
   function notifAdd(aud, kind, text, view) {
+    if (state.notifPref === 'sessiz') return;
     state.bildirimler.unshift({
       id: 'n' + Date.now() + Math.random().toString(16).slice(2, 6),
-      aud: aud, kind: kind, text: text, at: 'az önce', read: false, view: view || 'bildirim'
+      aud: aud, kind: kind, text: text,
+      at: (state.notifPref === 'gunluk' ? 'günlük özet · ' : '') + 'az önce',
+      read: false, view: view || 'bildirim'
     });
     if (state.bildirimler.length > 60) state.bildirimler.length = 60;
   }
@@ -2800,6 +2889,17 @@
         '<span class="count">' + unread + ' okunmamış</span></div>' +
       '<p class="lead-p">Randevu, mesaj ve kurum duyurularının bildirimi burada toplanır. ' +
         'Komşular birbirine bildirim gönderemez.</p>' +
+      '<div class="notifband ' + (state.notifPref === 'sessiz' ? 'off' : state.notifPref === 'gunluk' ? 'ozet' : '') + '">' +
+        icon(state.notifPref === 'sessiz' ? 'ban' : 'bell', 15) +
+        '<div><b>' + (state.notifPref === 'sessiz' ? 'Bildirimler sessize alındı'
+          : state.notifPref === 'gunluk' ? 'Günlük özet modundasın'
+          : 'Anında bildirim') + '</b><span>' +
+          (state.notifPref === 'sessiz' ? 'Yeni bildirim eklenmiyor; mevcut bildirimleri okuyabilirsin.'
+            : state.notifPref === 'gunluk' ? 'Bildirimler günde bir kez toplanır; demo listede birikiyor.'
+            : 'Randevu ve duyurular anında listelenir.') + '</span></div>' +
+        '<button class="linkbtn" data-action="notif-pref" data-m="' + (state.notifPref === 'aninda' ? 'gunluk' : state.notifPref === 'gunluk' ? 'sessiz' : 'aninda') + '">Değiştir</button>' +
+      '</div>' +
+      '<div class="notif-actions"><button class="btn btn-ghost btn-sm" data-action="notif-demo">Takip ettiğim türden örnek bildirim</button></div>' +
       (unread ? '<div class="notif-actions"><button class="btn btn-ghost btn-sm" data-action="notif-read-all">' +
         'Tümünü okundu işaretle</button></div>' : '') +
       '<div class="notifs">' + (list.length ? list.map(function (x) {
@@ -3404,6 +3504,102 @@
   /* ------------------------------------------------------------------ */
   /* işletmeler                                                          */
   /* ------------------------------------------------------------------ */
+  function bizOpenNow(b) { return b.open !== false; }
+  function bizHasRandevu(id) {
+    if ((state.bizModuller[id] || []).indexOf('randevu') > -1) return true;
+    var b = find(D.esnaf, id);
+    return !!(b && (b.allowed || []).some(function (x) { return x === 'Randevu'; }));
+  }
+  function bizKinds() {
+    var seen = {}, out = ['hepsi'];
+    D.esnaf.concat(D.hizmet).forEach(function (b) {
+      if (!seen[b.kind]) { seen[b.kind] = 1; out.push(b.kind); }
+    });
+    return out;
+  }
+  function bizMatch(b) {
+    var q = (state.bizQ || '').toLowerCase().trim();
+    if (q && ((b.name + ' ' + b.kind + ' ' + (b.note || '') + ' ' + (b.addr || '')).toLowerCase().indexOf(q) < 0)) return false;
+    if (state.bizKind !== 'hepsi' && b.kind !== state.bizKind) return false;
+    if (state.bizOpenOnly && !bizOpenNow(b)) return false;
+    if (state.bizRandevuOnly && !bizHasRandevu(b.id)) return false;
+    return true;
+  }
+  function bizHizList() {
+    var list = D.hizmet.filter(function (x) {
+      return (state.hizFilter === 'hepsi' || x.group === state.hizFilter) && bizMatch(x);
+    });
+    return list.length ? list.map(hizmetCard).join('')
+      : emptyState('Bu filtrede hizmet işletmesi yok', 'Aramayı temizle veya başka bir tür seç.');
+  }
+  function bizShopList() {
+    var list = D.esnaf.filter(bizMatch);
+    return list.length ? list.map(shopCard).join('')
+      : emptyState('Bu filtrede dükkân yok', 'Aramayı temizle veya filtreleri kaldır.');
+  }
+  function bizFindCount() {
+    return D.esnaf.concat(D.hizmet).filter(bizMatch).length;
+  }
+
+  var TRUST_BADGES = {
+    'iyi-komsu': { e: '🏡', l: 'İyi komşu', d: 'Ortak alana ve sessizliğe özen gösterir' },
+    'yardimsever': { e: '🤝', l: 'Yardımsever', d: 'İhtiyaç anında koşar' },
+    'guvenilir': { e: '🛡️', l: 'Güvenilir', d: 'Sözünü tutar, bilgiyi doğrular' },
+    'esnaf-dostu': { e: '⭐', l: 'Esnaf dostu', d: 'Mahalleliye destek olur' }
+  };
+  function trustOf(key) { return (state.trust || {})[key] || { p: 0, n: 0, badges: [] }; }
+  function trustChips(key, max) {
+    var t = trustOf(key);
+    if (!t.n) return '';
+    return '<span class="trustpills">' + (t.badges || []).slice(0, max || 2).map(function (b) {
+      var c = TRUST_BADGES[b] || { e: '✓', l: b };
+      return '<span class="trustchip">' + c.e + ' ' + esc(c.l) + '</span>';
+    }).join('') +
+      (t.p ? '<span class="trustscore">' + icon('star', 10) + t.p.toFixed(1) + '</span>' : '') + '</span>';
+  }
+  function trustKeyForPost(p) {
+    if (p.account === 'İşletme') {
+      var b = D.esnaf.filter(function (x) { return x.name === p.author; })[0];
+      return b ? 'b:' + b.id : null;
+    }
+    if (p.account === 'sakin' || p.account === '') return 'u:' + p.author;
+    return null;
+  }
+  function trustGiveBtn(key, name) {
+    if (!key) return '';
+    if ((state.trustVerdik || []).indexOf(key) > -1) {
+      return '<span class="trustgiven">' + icon('check', 11) + 'Rozet verdin</span>';
+    }
+    if (me().account !== 'sakin' && me().account !== 'İşletme' && !isKurum()) return '';
+    return '<button class="trustbtn" data-action="trust-open" data-k="' + esc(key) + '" data-n="' + esc(name || '') + '">' +
+      icon('shield', 11) + 'Rozet ver</button>';
+  }
+  function trustModal() {
+    var t = state.trustOpen;
+    if (!t) return '';
+    var cur = trustOf(t.key);
+    return '<div class="modalwrap">' +
+      '<div class="search-bd" data-action="trust-close"></div>' +
+      '<div class="appt-modal card trustmodal">' +
+        '<div class="appt-head"><div><p class="crumb">Güvenilirlik</p><h3>Rozet ver · ' + esc(t.name) + '</h3></div>' +
+          '<button class="sheet-x" data-action="trust-close" aria-label="Kapat">' + icon('x', 16) + '</button></div>' +
+        '<p class="muted">Bu bir <b>doğrulama rozeti değil</b>; komşuluk güveni rozetidir. Yalnızca doğrulanmış ' +
+          'sakin, işletme ve kurumlar rozet verebilir. Şu an: ' + (cur.n ? cur.p.toFixed(1) + ' ★ · ' + cur.n + ' oy' : 'henüz rozet yok') + '.</p>' +
+        '<div class="trustopts">' + Object.keys(TRUST_BADGES).map(function (b) {
+          var c = TRUST_BADGES[b];
+          return '<button class="badge-opt' + (t.badge === b ? ' on' : '') + '" data-action="trust-badge" data-b="' + b + '">' +
+            '<b>' + c.e + ' ' + esc(c.l) + '</b><small>' + esc(c.d) + '</small></button>';
+        }).join('') + '</div>' +
+        '<div class="truststars"><span>Puanın:</span>' + [1, 2, 3, 4, 5].map(function (i) {
+          return '<button class="starbtn' + (t.score >= i ? ' on' : '') + '" data-action="trust-score" data-s="' + i + '">' +
+            icon('star', 16) + '</button>';
+        }).join('') + '</div>' +
+        '<p class="scope-note">' + icon('shield', 12) + ' Rozetler kişisel veri içermez; yalnızca rozet adı ve ortalama puan görünür.</p>' +
+        '<div class="demo-btns"><button class="btn btn-ghost btn-sm" data-action="trust-close">Vazgeç</button>' +
+          '<button class="btn btn-primary btn-sm" data-action="trust-give">Rozeti ver</button></div>' +
+      '</div></div>';
+  }
+
   function viewIsletmeler() {
     var h = state.hood;
     var groups = [['hepsi', 'Tümü'], ['acil', 'Acil 7/24'], ['tamir', 'Tamir'], ['ev', 'Ev & servis'], ['saglik', 'Sağlık']];
@@ -3416,6 +3612,25 @@
         '<span class="count">' + (D.esnaf.length + D.hizmet.length + state.taksi.length) + ' hesap</span></div>' +
       '<p class="lead-p">Hesap açmak için mahalle sınırı içinde kayıtlı adres şartı var. ' +
         'Dükkânlar, hizmet işletmeleri ve taksi durakları aynı kurallara tabi.</p>' +
+
+      '<section class="card bizfind">' +
+        '<div class="findrow">' + icon('search', 17) +
+          '<input class="inp" data-bind="biz-q" placeholder="İşletme, hizmet türü, semt ara…" value="' + esc(state.bizQ) + '">' +
+          '<select class="inp bizsel" data-bind="biz-kind" aria-label="Hizmet türü">' +
+            bizKinds().map(function (k) {
+              return '<option value="' + esc(k) + '"' + (state.bizKind === k ? ' selected' : '') + '>' +
+                (k === 'hepsi' ? 'Tüm türler' : esc(k)) + '</option>';
+            }).join('') + '</select>' +
+        '</div>' +
+        '<div class="findchips">' +
+          '<button class="chip sm ' + (state.bizOpenOnly ? 'on' : '') + '" data-action="biz-open-only">' +
+            icon('clock', 12) + 'Açık olanlar</button>' +
+          '<button class="chip sm ' + (state.bizRandevuOnly ? 'on' : '') + '" data-action="biz-randevu-only">' +
+            icon('calendar', 12) + 'Randevu alınabilir</button>' +
+          '<span class="findcount" id="bizcount">' + bizFindCount() + ' işletme</span>' +
+          '<button class="linkbtn" data-action="biz-clear">Filtreleri temizle</button>' +
+        '</div>' +
+      '</section>' +
 
       '<div class="modlinks">' +
         '<button class="modlink" data-action="goto" data-view="eczane">' +
@@ -3453,11 +3668,10 @@
         return '<button class="chip ' + (state.hizFilter === g[0] ? 'on' : '') +
           '" data-action="hiz-filter" data-g="' + g[0] + '">' + g[1] + '</button>';
       }).join('') + '</div>' +
-      '<div class="pros">' + (list.length ? list.map(hizmetCard).join('')
-        : emptyState('Bu kategoride işletme yok', 'Başka bir kategori seç.')) + '</div>' +
+      '<div class="pros" id="hizlist">' + bizHizList() + '</div>' +
 
       '<h2 class="sec-h">Dükkânlar</h2>' +
-      '<div class="pros">' + D.esnaf.map(shopCard).join('') + '</div>' +
+      '<div class="pros" id="shoplist">' + bizShopList() + '</div>' +
 
       '<h2 class="sec-h">Taksi durakları</h2>' +
       '<p class="lead-p">Duraklar da işletme hesabı açar; araç sayısı ve çalışma saatini durak kendisi günceller.</p>' +
@@ -3478,7 +3692,8 @@
             '<span class="stars">' + icon('star', 12) + x.rating + '</span>' +
             '<span class="openpill ' + (x.open ? 'on' : 'off') + '">' + (x.open ? 'Açık' : 'Kapalı') + '</span>' +
           '</div>' +
-          '<div class="pro-job">' + esc(x.kind) + ' · ' + esc(x.addr) + ' · ' + esc(x.hours) + '</div>' +
+          '<div class="pro-job">' + esc(x.kind) + ' · ' + esc(x.addr) + ' · ' + esc(x.hours) +
+            (trustOf('b:' + x.id).n ? ' · ' + trustChips('b:' + x.id, 2) + trustGiveBtn('b:' + x.id, x.name) : '') + '</div>' +
           '<p>' + esc(x.note) + '</p>' +
           '<div class="krow">' +
             '<span class="kchip ok">' + icon('check', 11) + 'Mahalle içi kayıtlı adres</span>' +
@@ -3488,6 +3703,7 @@
           '</div>' +
           '<div class="pro-f">' +
             '<span class="softpill">' + esc(x.hours) + '</span>' +
+            followBizBtn(x.id) +
             bizQuick(x) +
             waBtn(x, 'btn-wa btn-sm') +
           '</div>' +
@@ -3589,7 +3805,8 @@
             '<span class="stars">' + icon('star', 12) + s.rating + '</span>' +
             (s.duty ? '<span class="dutytag sm">' + icon('clock', 10) + 'Bu gece nöbetçi</span>' : '') +
             (paid ? '<span class="paidtag">Ücretli hesap</span>' : '<span class="softtag">Ücretsiz hesap</span>') + '</div>' +
-          '<div class="pro-job">' + esc(s.kind) + ' · ' + esc(s.addr) + ' · ' + s.since + '’den beri</div>' +
+          '<div class="pro-job">' + esc(s.kind) + ' · ' + esc(s.addr) + ' · ' + s.since + '’den beri' +
+            (trustOf('b:' + s.id).n ? ' · ' + trustChips('b:' + s.id, 2) + trustGiveBtn('b:' + s.id, s.name) : '') + '</div>' +
         (bizModChips(s.id)
           ? '<div class="krow modrow">' + bizModChips(s.id) + '</div>'
           : '') +
@@ -3602,6 +3819,7 @@
           '</div>' +
           '<p>' + esc(s.note) + '</p>' +
           '<div class="pro-f"><span class="softpill">' + s.recs + ' komşu önerdi</span>' +
+            followBizBtn(s.id) +
             bizQuick(s, false) +
             ((s.allowed || []).indexOf('Randevu') > -1
               ? '<button class="btn btn-primary btn-sm" data-action="goto" data-view="randevu">Randevu al</button>'
@@ -4535,6 +4753,52 @@
       '</section>' +
 
       '<section class="card pad">' +
+        '<h3>Güvenilirlik rozetlerin</h3>' +
+        '<div class="trustme">' + trustChips('u:' + me().display, 4) +
+          (trustOf('u:' + me().display).n
+            ? '<span class="muted">' + trustOf('u:' + me().display).n + ' komşu rozet verdi · ' +
+              trustOf('u:' + me().display).p.toFixed(1) + ' ★</span>'
+            : '<span class="muted">Henüz rozet yok. Komşuların sana rozet verebilir.</span>') + '</div>' +
+        '<p class="muted">Rozetler <b>doğrulama değil</b>, komşuluk güvenidir: iyi komşu, yardımsever, güvenilir, ' +
+          'esnaf dostu. Doğrulanmış sakin, işletme ve kurumlar rozet verebilir. Verdiğin rozet sayısı: ' +
+          (state.trustVerdik || []).length + '.</p>' +
+      '</section>' +
+
+      '<section class="card pad">' +
+        '<h3>Takip ettiklerim</h3>' +
+        '<p class="muted">Duyuru türlerini ve işletmeleri takip et; yeni içerik geldiğinde bildirim al.</p>' +
+        '<div class="followchips">' + ['kesinti', 'yol', 'hava', 'cop'].map(function (t) {
+          var on = followsType(t);
+          return '<button class="followbtn' + (on ? ' on' : '') + '" data-action="follow-type" data-t="' + t + '">' +
+            (on ? '✓ ' : '+ ') + OFF_CATS[t].label + '</button>';
+        }).join('') + '</div>' +
+        '<div class="followchips">' + state.followBiz.map(function (id) {
+          var b = find(D.esnaf, id) || find(D.hizmet, id);
+          if (!b) return '';
+          return '<button class="followbtn on" data-action="follow-biz" data-b="' + id + '">' +
+            b.emoji + ' ' + esc(b.name) + ' ✕</button>';
+        }).join('') + (state.followBiz.length ? '' :
+          '<span class="muted">Henüz işletme takip etmiyorsun · İşletmeler sayfasındaki “Takip et” düğmesi.</span>') +
+        '</div>' +
+      '</section>' +
+
+      '<section class="card pad">' +
+        '<h3>Bildirim tercihleri</h3>' +
+        '<div class="comp-cats">' + [
+          ['aninda', 'Anında'], ['gunluk', 'Günlük özet'], ['sessiz', 'Sessize al']
+        ].map(function (m) {
+          return '<button class="chip sm ' + (state.notifPref === m[0] ? 'on' : '') +
+            '" data-action="notif-pref" data-m="' + m[0] + '">' + m[1] + '</button>';
+        }).join('') + '</div>' +
+        '<p class="muted">' + (state.notifPref === 'sessiz'
+          ? 'Bildirimler kapalı: yeni bildirim eklenmez, mevcutlar listede kalır.'
+          : state.notifPref === 'gunluk'
+            ? 'Günlük özet: bildirimler günde bir kez toplanır (demo: bu listede birikir).'
+            : 'Anında: randevu, mesaj ve kurum duyuruları anında listelenir.') +
+          ' SMS ve anlık push yok; e-posta tercihi gerçek üründe eklenir.</p>' +
+      '</section>' +
+
+      '<section class="card pad">' +
         '<h3>Doğrulama</h3>' +
         '<ul class="layers">' +
           '<li><span class="lk">' + icon('check', 13) + '</span><div><b>E-posta doğrulandı</b>' +
@@ -4668,6 +4932,117 @@
     'off-level': function (el) { state.offForm.level = el.dataset.l; render(); },
     'off-valid': function (el) { state.offForm.valid = el.dataset.v; render(); },
     'off-arsiv': function () { state.offArsiv = !state.offArsiv; render(); },
+    'follow-type': function (el) {
+      var t = el.dataset.t;
+      var i = state.followTypes.indexOf(t);
+      if (i > -1) state.followTypes.splice(i, 1); else state.followTypes.push(t);
+      save(); render();
+      toast(i > -1 ? 'Takibi bıraktın: ' + OFF_CATS[t].label : 'Takip ediyorsun: ' + OFF_CATS[t].label);
+    },
+    'follow-biz': function (el) {
+      var id = el.dataset.b;
+      var i = state.followBiz.indexOf(id);
+      if (i > -1) state.followBiz.splice(i, 1); else state.followBiz.push(id);
+      save(); render();
+      var b = find(D.esnaf, id) || find(D.hizmet, id);
+      toast(i > -1 ? (b ? b.name : 'İşletme') + ' takibi bırakıldı' : (b ? b.name : 'İşletme') + ' takip ediliyor');
+    },
+    'notif-pref': function (el) {
+      state.notifPref = el.dataset.m;
+      save(); render();
+      toast(state.notifPref === 'aninda' ? 'Bildirimler anında gelecek.'
+        : state.notifPref === 'gunluk' ? 'Bildirimler günlük özete alındı.'
+          : 'Bildirimler sessize alındı.');
+    },
+    'notif-demo': function () {
+      var t = (state.followTypes[0] || 'kesinti');
+      notifAdd('sakin', 'duyuru', 'Takip ettiğin türde yeni duyuru: ' + OFF_CATS[t].label + ' · Moda Caddesi', 'resmi');
+      save(); render();
+      toast('Örnek bildirim eklendi.');
+    },
+    'feed-arsiv': function () { state.feedArsiv = !state.feedArsiv; render(); },
+    'trust-open': function (el) {
+      state.trustOpen = { key: el.dataset.k, name: el.dataset.n || '', badge: 'iyi-komsu', score: 5 };
+      render();
+    },
+    'trust-close': function () { state.trustOpen = null; render(); },
+    'trust-badge': function (el) {
+      if (!state.trustOpen) return;
+      state.trustOpen.badge = el.dataset.b; render();
+    },
+    'trust-score': function (el) {
+      if (!state.trustOpen) return;
+      state.trustOpen.score = parseInt(el.dataset.s, 10) || 5; render();
+    },
+    'trust-give': function () {
+      var t = state.trustOpen;
+      if (!t) return;
+      if ((state.trustVerdik || []).indexOf(t.key) > -1) {
+        state.trustOpen = null; render(); toast('Bu kişiye zaten rozet verdin.'); return;
+      }
+      var cur = trustOf(t.key);
+      var tt = { p: cur.p || 0, n: cur.n || 0, badges: (cur.badges || []).slice() };
+      if (tt.badges.indexOf(t.badge) < 0) tt.badges.push(t.badge);
+      tt.n += 1;
+      tt.p = Math.round(((tt.p * (tt.n - 1)) + t.score) / tt.n * 10) / 10;
+      state.trust[t.key] = tt;
+      state.trustVerdik.push(t.key);
+      notifAdd('sakin', 'rapor', me().display + ' sana “' + (TRUST_BADGES[t.badge] || {}).l + '” rozeti verdi', 'profile');
+      state.trustOpen = null;
+      audit('rozet-ver', t.key + ':' + t.badge);
+      save(); render();
+      toast('Rozet verildi · ' + (TRUST_BADGES[t.badge] || {}).l + ' (' + t.score + ' ★)');
+    },
+    'biz-open-only': function () { state.bizOpenOnly = !state.bizOpenOnly; render(); },
+    'biz-randevu-only': function () { state.bizRandevuOnly = !state.bizRandevuOnly; render(); },
+    'biz-clear': function () {
+      state.bizQ = ''; state.bizKind = 'hepsi'; state.bizOpenOnly = false; state.bizRandevuOnly = false;
+      render();
+    },
+    'post-close': function (el) {
+      var pp = find(state.posts, el.dataset.id);
+      if (!pp) return;
+      pp.closed = true;
+      pp.closedAt = 'şimdi';
+      audit('gonderi-kapat', pp.id);
+      save(); render();
+      toast(pp.cat === 'kayip' ? 'İlan “Bulundu” olarak kapatıldı ve arşive taşındı.'
+        : 'Yardım çağrısı “Çözüldü” olarak kapatıldı ve arşive taşındı.');
+    },
+    'lost-found': function (el) {
+      var l = find(state.lost, el.dataset.id);
+      if (!l) return;
+      l.status = 'bulundu';
+      audit('kayip-bulundu', l.id);
+      save(); render();
+      toast(l.name + ' için ilan “Bulundu” olarak kapatıldı · arşive taşındı.');
+    },
+    'ev-ics': function (el) {
+      var ev = find(state.events, el.dataset.id);
+      if (ev) downloadIcs(ev);
+    },
+    'ev-cancel': function (el) {
+      var ev = find(state.events, el.dataset.id);
+      if (!ev) return;
+      var r = state.rsvps[ev.id];
+      if (r === 'bekleme') {
+        if (ev.wait) ev.wait -= 1;
+        delete state.rsvps[ev.id];
+        save(); render(); toast('Bekleme listesinden çıktın.');
+        return;
+      }
+      if (r === 'gidiyorum') {
+        ev.joined = Math.max(0, ev.joined - 1);
+        ev.attended = false;
+        delete state.rsvps[ev.id];
+        if (ev.wait) {
+          ev.wait -= 1;
+          ev.joined += 1;
+          toast('Katılım iptal edildi · kontenjan açıldı, bekleme listesindeki komşu çağrıldı (demo).');
+        } else toast('Katılım iptal edildi.');
+        save(); render();
+      }
+    },
     'off-reset': function () {
       state.offForm = { cat: 'kesinti', title: '', text: '', urgent: false, level: 'bilgi', valid: '24' };
       state.offEv = evDefaults({ title: '', date: '', time: '', place: '', note: '', who: 'Herkes', cap: '' });
@@ -5607,7 +5982,14 @@
     'join-event': function (el) {
       var e = find(state.events, el.dataset.id);
       if (!e) return;
-      if (e.joined >= e.cap) { toast('Kontenjan dolu.'); return; }
+      if (e.cap && e.joined >= e.cap) {
+        e.wait = (e.wait || 0) + 1;
+        state.rsvps[e.id] = 'bekleme';
+        save(); render();
+        toast('Kontenjan dolu · bekleme listesine eklendin. Yer açılınca çağrılacaksın.');
+        return;
+      }
+      state.rsvps[e.id] = 'gidiyorum';
       e.attended = true; e.joined += 1;
       save(); render();
       toast('Katıldın. Yer ve saat bilgisi e-posta ile gönderildi.');
@@ -5687,6 +6069,12 @@
       var sr = document.getElementById('searchres');
       if (sr) sr.innerHTML = searchResults();
     }
+    else if (bind === 'biz-q') {
+      state.bizQ = el.value;
+      var hl = document.getElementById('hizlist'); if (hl) hl.innerHTML = bizHizList();
+      var sl = document.getElementById('shoplist'); if (sl) sl.innerHTML = bizShopList();
+      var bc = document.getElementById('bizcount'); if (bc) bc.textContent = bizFindCount() + ' işletme';
+    }
     else if (bind === 'per-no') state.perNo = el.value;
     else if (bind === 'per-rol') state.perRol = el.value;
     else if (bind === 'gorev-title') state.gorevTitle = el.value;
@@ -5714,6 +6102,7 @@
     var el = e.target;
     var bind = el && el.getAttribute && el.getAttribute('data-bind');
     if (bind === 'gorev-kime') { state.gorevKime = el.value; return; }
+    if (bind === 'biz-kind') { state.bizKind = el.value; render(); return; }
     if (bind === 'adm-il') {
       state.admin.il = el.value;
       state.admin.page = 0;

@@ -134,7 +134,44 @@ düğmesi de o işletmenin panelini açar.
   açık olduğunu yazar (4 işletme kullanıyor).
 - Yeni işletme eklemek: data.js → snaf dizisi; modül atamak: pp.js → BIZ_MODS_DEFAULT.
 
-### Yapılandırılmış resmî duyurular
+### Takip ve bildirim tercihleri
+
+- **Takip**: Profilde duyuru türleri (kesinti, yol, hava, çöp) ve işletmeler takip edilir. Resmî kanalda
+  tür çipleri, İşletmeler kartlarında **Takip et** düğmesi. Takip edilen türden yeni duyuru bildirilir.
+- **Bildirim modu**: `Anında` · `Günlük özet` · `Sessize al`. Günlük özette bildirimler “günlük özet”
+  etiketiyle toplanır; sessizde yeni bildirim eklenmez. Bildirimler ekranında durum bandı ve
+  “takip ettiğim türden örnek bildirim” denemesi var. SMS/push yok.
+
+## Gönderi kapanışı ve arşiv
+
+- **Kayıp ilanı** “Bulundu”, **yardım çağrısı** “Çözüldü” olarak kapatılabilir (kendi gönderin, satır içi ✓).
+- Kapatılan gönderi akıştan kalkar; akıştaki **Arşiv** düğmesiyle görüntülenir (üstü çizili, etiketli).
+- Kayıp ilanları sayfasında “Bulundu” düğmesi ilanı kapatır; bulunanlar **“Bulundu · arşiv”** bölümünde kalır.
+- Demo: Merve K.’nin “kombi ustası” (yardım) ve “muhabbet kuşu” (kayıp) gönderileri kapatılabilir.
+
+## Etkinlik takvimi
+
+- Her etkinlikte **Takvime ekle** → `.ics` dosyası indirir (Google/Apple/Outlook takvimine eklenir).
+- **Katılımı iptal et**; kontenjan doluysa **Bekleme listesine ekle**.
+- İptalde kontenjan açılırsa bekleme listesindeki komşu çağrılır (demo bildirimi).
+- Demo: “Masal saati” (20/20 dolu, 2 bekleyen) bekleme listesini gösterir.
+
+## Yerel işletme araması
+
+İşletmeler sayfasında **metin araması** (ad, hizmet türü, semt), **tür seçici**, **Açık olanlar** ve
+**Randevu alınabilir** filtreleri. Sonuç sayacı ve “Filtreleri temizle”. Dükkânlar ve hizmet işletmeleri
+birlikte filtrelenir; 20 dükkân + 12 hizmet işletmesi arasında çalışır.
+
+## Güvenilirlik rozetleri ve puanlama
+
+- **Doğrulama rozeti değil**: “İyi komşu”, “Yardımsever”, “Güvenilir”, “Esnaf dostu” rozetleri komşuluk
+  güvenini gösterir. Doğrulanmış sakin, işletme ve kurumlar başka sakin/işletmelere **Rozet ver** ile
+  1-5 puan ve rozet verebilir (kişi başına bir kez).
+- Rozet + ortalama puan: akış gönderilerinde, işletme kartlarında ve profilde görünür.
+- Demo seed: Zeynep A. (iyi komşu + yardımsever), Hasan Usta Berber (güvenilir + esnaf dostu) vb.
+- Verilen rozetler `trustVerdik` ile kaydedilir; tekrar verilemez. Kişisel veri içermez.
+
+## Yapılandırılmış resmî duyurular
 
 Resmî kanal artık serbest metin değil, **yapılandırılmış duyuru** kullanır:
 
