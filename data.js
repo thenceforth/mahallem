@@ -54,19 +54,76 @@ window.KAPI_DATA = {
   ],
 
   official: [
-    { id: 'o1', area: 'ilce', inst: 'Kadıköy İlçe Emniyet Müdürlüğü', kind: 'Emniyet', cat: 'trafik', when: '40 dk önce',
+    { id: 'o1', area: 'mahalle', inst: 'Kadıköy Belediyesi', kind: 'Belediye', cat: 'kesinti',
+      level: 'onemli', status: 'aktif', when: '35 dk önce', updatedAt: '1 Aralık 09:42',
+      sourceTxt: 'Belediye e-postası · kurumsal doğrulama',
+      validUntil: '2026-12-01T18:00',
+      title: 'Su kesintisi · Moda Caddesi ve çevresi',
+      text: 'İSKİ şebeke bakımı nedeniyle Moda Caddesi, Şair Nefi ve Bahariye’nin bir bölümünde ' +
+        '18:00’e kadar su kesintisi olacak. İçme suyunuzu önceden depolamanız önerilir.' },
+    { id: 'o2', area: 'mahalle', inst: 'Caferağa Muhtarlığı', kind: 'Muhtar', cat: 'cop',
+      level: 'bilgi', status: 'guncellendi', when: '2 saat önce', updatedAt: '1 Aralık 08:15',
+      sourceTxt: 'Muhtar hesabı · 2 imza',
+      validUntil: '2026-12-15T23:59',
+      title: 'Çöp toplama günleri değişti · Güncellendi',
+      text: 'Kış dönemi nedeniyle çöp toplama Salı ve Cuma yerine Salı ve Cumartesi yapılacak. ' +
+        'Çöpler saat 07:00’den önce kapı önüne bırakılmalı.' },
+    { id: 'o3', area: 'ilce', inst: 'İstanbul Valiliği', kind: 'Valilik', cat: 'hava',
+      level: 'onemli', status: 'aktif', when: '3 saat önce', updatedAt: '1 Aralık 07:30',
+      sourceTxt: 'Valilik duyurusu · otomatik aktarım',
+      validUntil: '2026-12-02T12:00',
+      title: 'Kuvvetli yağış ve rüzgâr uyarısı',
+      text: 'Yarın 06:00–12:00 arası kuvvetli sağanak ve 50 km/s rüzgâr bekleniyor. Balkon ve ' +
+        'çatıdaki eşyalarınızı sabitleyin; alt geçitlerde su birikintisine dikkat.' },
+    { id: 'o4', area: 'mahalle', inst: 'Caferağa Muhtarlığı', kind: 'Muhtar', cat: 'cop',
+      level: 'bilgi', status: 'aktif', when: 'Dün', updatedAt: '30 Kasım 16:20',
+      sourceTxt: 'Muhtar hesabı · 2 imza',
+      validUntil: '2026-12-31T23:59',
+      title: 'Mahalle pazarı Çarşamba günü kurulacak',
+      text: 'Moda Parkı yanındaki mahalle pazarı bu hafta Çarşamba 07:00–15:00 arası kurulacak. ' +
+        'Pazar kurulumu sırasında sokak girişi araç trafiğine kapatılacak.' },
+    { id: 'o5', area: 'ilce', inst: 'Kadıköy Belediyesi', kind: 'Belediye', cat: 'yol',
+      level: 'bilgi', status: 'aktif', when: 'Dün', updatedAt: '30 Kasım 14:05',
+      sourceTxt: 'Belediye e-postası · kurumsal doğrulama',
+      validUntil: '2026-12-03T20:00',
+      title: 'Moda Sahili’nde yol çalışması',
+      text: 'Moda Sahili yürüyüş yolunda asfalt yenileme 2 Aralık’a kadar sürecek. Yaya geçişi ' +
+        'tek şeritten sağlanacak, bisiklet yolu geçici olarak kapalı.' },
+    { id: 'o6', area: 'ilce', inst: 'Kadıköy İlçe Emniyet Müdürlüğü', kind: 'Emniyet', cat: 'trafik',
+      level: 'bilgi', status: 'aktif', when: 'Dün', updatedAt: '30 Kasım 12:10',
+      sourceTxt: 'Makam hesabı · 2 imza',
+      validUntil: '2026-12-01T20:00',
       title: 'Moda Caddesi’nde geçici trafik kapanması',
       text: 'Yol bakım çalışması nedeniyle Moda Caddesi 14:00–17:00 arası tek yönlü kapalı. ' +
-        'Alternatif güzergâh: Bahariye Caddesi. Araçlarınızı cadde üzerinden çekmeniz rica olunur.' },
-    { id: 'o2', area: 'ilce', inst: 'Kadıköy İlçe Emniyet Müdürlüğü', kind: 'Emniyet', cat: 'dolandiricilik', when: '3 saat önce',
+        'Alternatif güzergâh: Bahariye Caddesi.' },
+    { id: 'o7', area: 'il', inst: 'İstanbul Valiliği', kind: 'Valilik', cat: 'yol',
+      level: 'bilgi', status: 'iptal', when: '2 gün önce', updatedAt: '29 Kasım 18:40',
+      sourceTxt: 'Valilik duyurusu · otomatik aktarım',
+      title: 'Sahil yolunda şerit daraltma · İptal edildi',
+      text: 'Planlanan şerit daraltma çalışması iptal edildi. Eski duyuru bilgi amaçlı arşivde ' +
+        'tutulur; yeni bir duyuru yayınlanana kadar yol normal trafiğe açıktır.' },
+    { id: 'o8', area: 'ilce', inst: 'Kadıköy İlçe Emniyet Müdürlüğü', kind: 'Emniyet', cat: 'dolandiricilik',
+      level: 'onemli', status: 'aktif', when: '3 saat önce', updatedAt: '1 Aralık 07:50',
+      sourceTxt: 'Makam hesabı · 2 imza',
+      validUntil: '2026-12-08T23:59',
       title: '“Kartınız kopyalandı” aramaları',
       text: 'Son günlerde kendini banka görevlisi olarak tanıtan aramalar arttı. Hiçbir kurum telefonda ' +
         'şifre, SMS kodu veya kart bilgisi istemez. Şüpheli aramayı 112’ye bildirin.' },
-    { id: 'o3', area: 'ilce', inst: 'Kadıköy İlçe Emniyet Müdürlüğü', kind: 'Emniyet', cat: 'kayip', when: 'Dün',
+    { id: 'o9', area: 'ilce', inst: 'Kadıköy İlçe Emniyet Müdürlüğü', kind: 'Emniyet', cat: 'kayip',
+      level: 'acil', status: 'aktif', when: 'Dün', updatedAt: '30 Kasım 19:15',
+      sourceTxt: 'Makam hesabı · 2 imza',
+      validUntil: '2026-12-05T23:59',
       title: 'Resmî kayıp ilanı: 72 yaşında Ali K.',
-      text: 'Dün 18:00’den beri Caferağa’da görülmedi. Gri mont, koyu renk bere. Gören olursa 112’yi arasın; ' +
-        'doğrulanmamış bilgi yayılmasın diye lütfen sosyal medyada paylaşmayın.' },
-    ],
+      text: 'Dün 18:00’den beri Caferağa’da görülmedi. Gri mont, koyu renk bere. Gören olursa 112’yi ' +
+        'arar; doğrulanmamış bilgiyi paylaşmaz.' },
+    { id: 'o10', area: 'mahalle', inst: 'Kadıköy Belediyesi', kind: 'Belediye', cat: 'kesinti',
+      level: 'bilgi', status: 'aktif', when: '2 gün önce', updatedAt: '29 Kasım 16:00',
+      sourceTxt: 'Belediye e-postası · kurumsal doğrulama',
+      validUntil: '2026-11-30T20:00',
+      title: 'Elektrik kesintisi · 30 Kasım 14:00–17:00',
+      text: 'Şair Nefi Sokağı çevresinde planlı elektrik kesintisi yapıldı. Duyuru süresi dolduğu ' +
+        'için otomatik olarak arşive alındı.' }
+  ],
 
   queue: { pending: 23, quota: 2, used: 1 },
 

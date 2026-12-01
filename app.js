@@ -16,7 +16,7 @@
   };
   function bizModsDefault() { return JSON.parse(JSON.stringify(BIZ_MODS_DEFAULT)); }
   var PILOT = 'Caferağa';
-  window.MAHALLEM_VERSION = 49;
+  window.MAHALLEM_VERSION = 50;
   var SITE = 'https://thenceforth.github.io/mahallem/';
   var DAVET_CODES = ['CAFERAGA-7X2', 'DAVET-2026'];
 
@@ -101,17 +101,58 @@
 
   /* Resmî kanal: yalnızca kurumlar, yalnızca 4 kategori, etkileşim kapalı */
   var OFF_CATS = {
-    trafik:         { label: 'Yol / trafik',    c: '#3F6BA8', s: '#E9EFF9' },
-    kayip:          { label: 'Kayıp kişi',      c: '#B0553C', s: '#FBEAE4' },
-    dolandiricilik: { label: 'Dolandırıcılık',  c: '#6B5B95', s: '#F0ECF8' },
-    hizmet:         { label: 'Hizmet duyurusu', c: '#2F7D5D', s: '#E8F2EC' },
+    kesinti:        { label: 'Su / elektrik / gaz', c: '#B4632C', s: '#FBEAE4' },
+    hava:           { label: 'Hava uyarısı',        c: '#4A6FA5', s: '#E9EFF9' },
+    cop:            { label: 'Çöp & pazar',         c: '#2F7D5D', s: '#E8F2EC' },
+    yol:            { label: 'Yol çalışması',       c: '#3F6BA8', s: '#E9EFF9' },
+    trafik:         { label: 'Yol / trafik',        c: '#3F6BA8', s: '#E9EFF9' },
+    kayip:          { label: 'Kayıp kişi',          c: '#B0553C', s: '#FBEAE4' },
+    dolandiricilik: { label: 'Dolandırıcılık',      c: '#6B5B95', s: '#F0ECF8' },
+    hizmet:         { label: 'Hizmet duyurusu',     c: '#2F7D5D', s: '#E8F2EC' }
   };
+
+  var OFF_LEVEL = {
+    acil:   { label: 'Acil',   c: '#B03A2E', s: '#FBEAE7', pri: 3 },
+    onemli: { label: 'Önemli', c: '#A9701A', s: '#FBF1DE', pri: 2 },
+    bilgi:  { label: 'Bilgi',  c: '#3F6BA8', s: '#E9EFF9', pri: 1 }
+  };
+
+  var OFF_STATE = {
+    aktif:       { label: '',           c: '',        s: '' },
+    guncellendi: { label: 'Güncellendi', c: '#A9701A', s: '#FBF1DE' },
+    iptal:       { label: 'İptal',       c: '#B03A2E', s: '#FBEAE7' },
+    arsiv:       { label: 'Arşiv',       c: '#8A8F87', s: '#F1EFE9' }
+  };
+
+  function offState(o) {
+    if (o.status === 'iptal') return 'iptal';
+    if (o.validUntil && new Date(o.validUntil).getTime() < Date.now()) return 'arsiv';
+    if (o.status === 'guncellendi') return 'guncellendi';
+    return 'aktif';
+  }
+
+  var TR_MONTH = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'];
+  function offValidText(o) {
+    var st = offState(o);
+    if (st === 'iptal') return 'İptal edildi · arşivde';
+    if (st === 'arsiv') return 'Süresi doldu · otomatik arşiv';
+    if (!o.validUntil) return 'Süresiz';
+    var d = new Date(o.validUntil);
+    var now = new Date();
+    var hh = ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
+    var sameDay = d.toDateString() === now.toDateString();
+    var dd = d.getDate() + ' ' + TR_MONTH[d.getMonth()];
+    return (sameDay ? 'Bugün ' : dd + ' ') + hh + '’e kadar geçerli';
+  }
 
   var OFF_KIND = {
     'Emniyet': { c: '#3F6BA8', s: '#E9EFF9' },
     'İtfaiye': { c: '#B03A2E', s: '#FBEAE7' },
     'AFAD':    { c: '#A9701A', s: '#FBF1DE' },
-    'Zabıta':  { c: '#16694C', s: '#E7F1EA' }
+    'Zabıta':   { c: '#16694C', s: '#E7F1EA' },
+    'Belediye': { c: '#3F6BA8', s: '#E9EFF9' },
+    'Muhtar':   { c: '#16694C', s: '#E7F1EA' },
+    'Valilik':  { c: '#6B5B95', s: '#F0ECF8' }
   };
 
   var AV = ['#2F7D5D', '#B4632C', '#4A6FA5', '#8A5BB0', '#B0553C', '#3E7E8C', '#7C6A3B'];
@@ -351,7 +392,8 @@
       kaynakNo: [],
       promo: { used: 0, cap: 1 },
       promoText: '',
-      offForm: { cat: 'trafik', title: '', text: '', urgent: false },
+      offForm: { cat: 'kesinti', title: '', text: '', urgent: false, level: 'bilgi', valid: '24' },
+      offArsiv: false,
       offEv: evDefaults({ title: '', date: '', time: '', place: '', note: '', who: 'Herkes', cap: '' }),
       hoodOff: {},
       acc: { kurum: {}, esnaf: {} },
@@ -462,6 +504,11 @@
   function accountTag(acc) {
     if (!acc || !ACCT[acc]) return '';
     return '<span class="role" style="color:' + ACCT[acc].c + ';background:' + ACCT[acc].s + '">' + esc(acc) + '</span>';
+  }
+  function vbadge(acc) {
+    if (acc !== 'sakin' && acc) return '';
+    return '<span class="vbadge" title="E-posta ve mahalle doğrulandı">' + icon('check', 11) +
+      'Doğrulanmış sakin</span>';
   }
 
   /* ------------------------------------------------------------------ */
@@ -605,7 +652,7 @@
           '<div class="feats">' +
             feat('home', 'Mahalle akışı', 'Duyuru, kayıp, etkinlik ve yardım tek akışta. Komşular baş harfleriyle görünür.', '#16694C', '#E7F1EA') +
             feat('calendar', 'Etkinlikler', 'Mahalle, ilçe ve il etkinlikleri; komşu, işletme ve belediye etkinlikleri; kontenjanlı katılım.', '#3F6BA8', '#E9EFF9') +
-            feat('shield', 'Resmî kanal', 'Belediye, emniyet, itfaiye ve AFAD duyuruları; yorum ve beğeni yok, acil duyuru sabitlenir.', '#2F5E8C', '#E4ECF8') +
+            feat('shield', 'Resmî kanal', 'Belediye, muhtarlık, emniyet, itfaiye ve AFAD; yapılandırılmış tür, geçerlilik süresi ve önem seviyesi.', '#2F5E8C', '#E4ECF8') +
             feat('store', 'İşletmeler ve modüller', 'Randevu, durum takibi, tek sayfa web sitesi. Modüller aylık, istediğin an aç/kapat.', '#8A5A2B', '#F7EEE1') +
             feat('msg', 'Mesajlaşma', 'Sakinler yalnızca kurum ve işletmelerle yazışır; komşudan komşuya DM yok.', '#16694C', '#E7F1EA') +
             feat('bell', 'Bildirimler', 'Randevu onayı, durum değişimi, kurum duyurusu ve yeni mesaj — hepsi tek ekranda.', '#6B5B95', '#F0ECF8') +
@@ -800,6 +847,7 @@
           '</ul>' +
           '<div class="land-cta-row">' +
             '<button class="btn btn-primary btn-sm" data-action="demo-role" data-r="kurum">Kurum panelini dene</button>' +
+            '<button class="btn btn-ghost btn-sm" data-action="demo-role" data-r="muhtar">Muhtar panelini dene</button>' +
             '<button class="btn btn-ghost btn-sm" data-action="tour-start" data-r="kurum">Kurum turu</button>' +
           '</div>' +
         '</section>' +
@@ -900,7 +948,7 @@
         '<div class="pv-sep"></div>' +
         '<div class="pv-post mini">' +
           '<div class="pv-h">' + av('Zeynep Arslan') +
-            '<div><b>Zeynep A.</b><span>4 sa önce</span></div>' +
+            '<div><b>Zeynep A.</b><span>Doğrulanmış sakin · 4 sa önce</span></div>' +
             tag('Kayıp', '#B0553C', '#FBEAE4') +
           '</div>' +
           '<p class="pv-text">Fıstık dün akşamdan beri görünmüyor. Gri tekir, kırmızı tasma, sağ kulağı çentikli.</p>' +
@@ -1672,7 +1720,7 @@
       '<article class="card post" data-id="' + p.id + '">' +
         '<div class="post-h">' + av(p.author) +
           '<div class="post-who">' +
-            '<div class="post-name">' + esc(p.author) + accountTag(p.account) +
+            '<div class="post-name">' + esc(p.author) + accountTag(p.account) + vbadge(p.account) +
               (p.sponsored ? '<span class="sp">Reklam</span>' : '') + '</div>' +
             '<div class="post-sub">' + (p.scope === 'komsu' ? '<span class="komsu">' + esc(p.hood) + '</span> · ' : '') +
               esc(p.time) + '</div>' +
@@ -1707,7 +1755,8 @@
       '<div class="cm">' +
         p.comments.map(function (c) {
           return '<div class="cm-i">' + av(c.author, 'xs') +
-            '<div><b>' + esc(c.author) + '</b> ' + esc(c.text) + '</div></div>';
+            '<div><b>' + esc(c.author) + '</b> <span class="vmini" title="Doğrulanmış sakin">' +
+            icon('check', 10) + '</span> ' + esc(c.text) + '</div></div>';
         }).join('') +
         '<div class="cm-add">' +
           '<input class="inp" data-bind="draft" data-id="' + p.id + '" placeholder="Yorum yaz…" value="' +
@@ -1866,27 +1915,42 @@
   /* ------------------------------------------------------------------ */
   function viewResmi() {
     var cats = ['hepsi'].concat(Object.keys(OFF_CATS));
-    var list = state.official.filter(function (o) {
+    var all = state.official.filter(function (o) {
       return state.offFilter === 'hepsi' || o.cat === state.offFilter;
-    }).slice().sort(function (a, b) { return (b.urgent ? 1 : 0) - (a.urgent ? 1 : 0); });
+    });
+    var active = all.filter(function (o) {
+      var st = offState(o);
+      return st === 'aktif' || st === 'guncellendi';
+    }).sort(function (a, b) {
+      var pa = (OFF_LEVEL[a.level] || OFF_LEVEL.bilgi).pri;
+      var pb = (OFF_LEVEL[b.level] || OFF_LEVEL.bilgi).pri;
+      return pb - pa;
+    });
+    var archived = all.filter(function (o) {
+      var st = offState(o);
+      return st === 'iptal' || st === 'arsiv';
+    });
     var kurumlar = kurumlarFor(state.hood);
     return '' +
       '<div class="page-h">' +
         '<div><p class="crumb">' + esc(state.hood.name) + ' · yalnızca doğrulanmış kurumlar</p><h1>Resmî kanal</h1></div>' +
-        '<span class="count">' + state.official.length + ' duyuru</span>' +
+        '<span class="count">' + active.length + ' aktif · ' + archived.length + ' arşiv</span>' +
       '</div>' +
       '<section class="card chan">' +
-        '<div class="chan-h">' + icon('shield', 18) + '<b>Tek yönlü kanal</b></div>' +
-        '<p>Burada yalnızca doğrulanmış kurumlar duyuru yayınlar: <b>yorum, beğeni ve mesaj yok</b>. ' +
-          'Kategoriler sabit — yol/trafik, kayıp kişi, dolandırıcılık. <b>Şüpheli kişi tarifi yasak.</b> ' +
-          'Acil duyurular en üste sabitlenir.</p>' +
+        '<div class="chan-h">' + icon('shield', 18) + '<b>Yapılandırılmış resmî duyurular</b></div>' +
+        '<p>Türler sabit: <b>su/elektrik/gaz kesintisi, yol çalışması, hava uyarısı, çöp ve pazar günleri</b> ' +
+          '(ayrıca kayıp kişi ve dolandırıcılık). Her duyuruda <b>geçerlilik süresi, önem seviyesi ve kaynak ' +
+          'zaman damgası</b> bulunur; süresi dolan duyurular otomatik arşive alınır. ' +
+          '<b>“Güncellendi” ve “İptal”</b> etiketli duyurular önceki sürümün yerine geçer.</p>' +
         '<div class="chiprow">' +
           '<span class="softpill">' + icon('check', 12) + 'Kurumsal e-posta doğrulandı</span>' +
           '<span class="softpill">' + icon('key', 12) + 'Makam hesabı · 2 imza</span>' +
-          '<span class="softpill">' + icon('layers', 12) + 'Bu mahalleye ' + kurumlar.length + ' kurum bakıyor</span>' +
+          '<span class="softpill">' + icon('home', 12) + 'Muhtarlık resmî aktör</span>' +
+          '<span class="softpill">' + icon('layers', 12) + 'Bu mahalleye ' + (kurumlar.length + 1) + ' kurum bakıyor</span>' +
           '<span class="softpill">112’nin yerine geçmez</span>' +
         '</div>' +
-        '<p class="cov">Kapsam: ' + kurumlar.map(function (k) { return esc(k.name); }).join(' · ') + '</p>' +
+        '<p class="cov">Kapsam: ' + kurumlar.map(function (k) { return esc(k.name); }).join(' · ') +
+          ' · Caferağa Muhtarlığı</p>' +
       '</section>' +
       '<div class="filters">' + cats.map(function (c) {
         var lbl = c === 'hepsi' ? 'Hepsi' : OFF_CATS[c].label;
@@ -1894,30 +1958,47 @@
           '" data-action="off-filter" data-c="' + c + '">' + lbl + '</button>';
       }).join('') + '</div>' +
       '<div class="offs">' +
-        (list.length ? list.map(officialCard).join('') : emptyState('Bu kategoride duyuru yok', 'Başka bir kategori seç.')) +
+        (active.length ? active.map(officialCard).join('')
+          : emptyState('Aktif duyuru yok', 'Bu türde şu an geçerli bir duyuru bulunmuyor.')) +
       '</div>' +
+      (archived.length
+        ? '<button class="off-arch-toggle" data-action="off-arsiv">' + icon('clock', 14) +
+            ' Arşiv · ' + archived.length + ' duyuru ' + (state.offArsiv ? '▲' : '▼') + '</button>' +
+          (state.offArsiv ? '<div class="offs arsiv">' + archived.map(officialCard).join('') + '</div>' : '')
+        : '') +
       '<p class="scope-note">' + icon('lock', 13) +
-        ' Duyurular bildirim olarak gönderilmez; yalnızca bu sayfada görünür. Komşular yanıt yazamaz.</p>';
+        ' Duyurular bildirim olarak gönderilmez; yalnızca bu sayfada görünür. Komşular yanıt yazamaz. ' +
+        'Süresi dolan duyurular silinmez, arşivde kaynak ve zaman damgasıyla kalır.</p>';
   }
 
   function officialCard(o) {
     var k = OFF_KIND[o.kind] || OFF_KIND['Zabıta'];
     var c = OFF_CATS[o.cat] || OFF_CATS.kayip;
+    var lvl = OFF_LEVEL[o.level] || OFF_LEVEL.bilgi;
+    var stt = offState(o);
+    var sTag = OFF_STATE[stt];
     return '' +
-      '<article class="card off ' + (o.urgent ? 'urgent' : '') + '">' +
+      '<article class="card off ' + (lvl.pri === 3 ? 'urgent' : '') + (stt === 'arsiv' || stt === 'iptal' ? ' arsiv' : '') + '">' +
         '<div class="off-h">' +
           '<span class="off-kind" style="color:' + k.c + ';background:' + k.s + '">' +
             esc(String(o.kind).toLocaleUpperCase('tr')) + '</span>' +
           '<div class="off-b"><b>' + esc(o.inst) + '</b><small>' + esc(o.when) + '</small></div>' +
-          (o.urgent ? '<span class="pin">' + icon('bell', 11) + 'Acil · sabit</span>' : '') +
+          '<span class="off-level" style="color:' + lvl.c + ';background:' + lvl.s + '">' + lvl.label + '</span>' +
+          (sTag.label ? '<span class="off-status" style="color:' + sTag.c + ';background:' + sTag.s + '">' +
+            esc(sTag.label) + '</span>' : '') +
           tag(c.label, c.c, c.s) +
         '</div>' +
         '<h3>' + esc(o.title) + '</h3>' +
         '<p>' + esc(o.text) + '</p>' +
+        '<div class="off-meta">' +
+          '<span>' + icon('clock', 12) + esc(offValidText(o)) + '</span>' +
+          '<span>' + icon('shield', 12) + 'Kaynak: ' + esc(o.sourceTxt || o.inst) + '</span>' +
+          '<span>' + icon('refresh', 12) + esc(o.updatedAt || o.when) + '</span>' +
+        '</div>' +
         (o.source
           ? '<div class="off-src">' + icon('shield', 12) +
               ' Kaynak: <a href="' + esc(o.source.url) + '" target="_blank" rel="noopener noreferrer">' +
-              esc(o.source.domain) + '</a> · otomatik aktarıldı</div>'
+              esc(o.source.domain) + '</a> · otomatik aktarıldı · yönetici onaylı</div>'
           : '') +
         '<div class="off-f">' +
           (o.source
@@ -1925,6 +2006,8 @@
               '<span class="off-sig">' + icon('check', 12) + 'Yönetici onaylı</span>'
             : '<span class="off-ver">' + icon('check', 12) + 'Kurumsal e-posta doğrulandı</span>' +
               '<span class="off-sig">' + icon('key', 12) + 'Makam hesabı · 2 imza</span>') +
+          (stt === 'arsiv' || stt === 'iptal'
+            ? '<span class="off-ver">' + icon('clock', 12) + 'Arşivlendi</span>' : '') +
           '<span class="off-112">' + icon('alert', 12) + 'Acil durumda 112</span>' +
         '</div>' +
       '</article>';
@@ -4003,6 +4086,7 @@
   var DEMO_ACCOUNTS = {
     sakin: { email: 'merve.kaya@ornek.com', display: 'Merve K.', account: 'sakin', since: '2024', userNo: 'MH-4821' },
     kurum: { email: 'basin@kadikoy.bel.tr', display: 'Kadıköy Belediyesi', account: 'Belediye', since: '2023' },
+    muhtar: { email: 'muhtar@caferaga.example', display: 'Caferağa Muhtarlığı', account: 'Muhtar', since: '2019' },
     isletme: { email: 'info@hasanustaberber.example', display: 'Hasan Usta Berber', account: 'İşletme', since: '1994', bizId: 'e1' },
   isletme2: { email: 'info@terziayse.example', display: 'Terzi Ayşe', account: 'İşletme', since: '2008', bizId: 'e5' }
   };
@@ -4024,26 +4108,29 @@
     var a = DEMO_ACCOUNTS[role] || DEMO_ACCOUNTS.sakin;
     state.user = clone(a);
     state.demoRole = role;
-    state.view = role === 'kurum' ? 'kurum' : role.indexOf('isletme') === 0 ? 'isletme' : 'feed';
+    state.view = (role === 'kurum' || role === 'muhtar') ? 'kurum' : role.indexOf('isletme') === 0 ? 'isletme' : 'feed';
     save(); render();
     window.scrollTo(0, 0);
     toast(role === 'kurum' ? 'Kurum görünümü: Kadıköy Belediyesi'
+      : role === 'muhtar' ? 'Muhtar görünümü: Caferağa Muhtarlığı'
       : role === 'isletme' ? 'İşletme görünümü: Hasan Usta Berber'
         : 'Sakin görünümüne dönüldü.');
   }
 
   function isKurum() {
     var a = state.user && state.user.account;
-    return a === 'Belediye' || a === 'Emniyet' || a === 'İtfaiye' || a === 'AFAD';
+    return a === 'Belediye' || a === 'Emniyet' || a === 'İtfaiye' || a === 'AFAD' || a === 'Muhtar';
   }
   function isIsletme() { return state.user && state.user.account === 'İşletme'; }
 
   function roleBar() {
     if (!state.user) return '';
     if (isKurum()) {
-      return '<div class="rolebar kurum">' + icon('bank', 16) +
-        '<div><b>Kurum görünümü</b><span>' + esc(me().display) +
-          ' · makam hesabı · 2 imza kuralı</span></div>' +
+      var muhtarMi = me().account === 'Muhtar';
+      return '<div class="rolebar kurum">' + icon(muhtarMi ? 'home' : 'bank', 16) +
+        '<div><b>' + (muhtarMi ? 'Muhtar görünümü' : 'Kurum görünümü') + '</b><span>' + esc(me().display) +
+          (muhtarMi ? ' · mahalle muhtarlığı · resmî aktör' : ' · makam hesabı · 2 imza kuralı') +
+          '</span></div>' +
         '<button class="btn btn-ghost btn-sm" data-action="demo-role" data-r="sakin">Sakin görünümüne dön</button></div>';
     }
     if (isIsletme()) {
@@ -4059,8 +4146,9 @@
     var kat = state.offForm.cat;
     var mine = state.official.filter(function (o) { return o.inst === me().display; });
     return '' +
-      '<div class="page-h"><div><p class="crumb">' + esc(me().display) + ' · makam hesabı</p>' +
-        '<h1>Kurum paneli</h1></div>' +
+      '<div class="page-h"><div><p class="crumb">' + esc(me().display) + ' · ' +
+          (me().account === 'Muhtar' ? 'muhtar hesabı' : 'makam hesabı') + '</p>' +
+        '<h1>' + (me().account === 'Muhtar' ? 'Muhtarlık paneli' : 'Kurum paneli') + '</h1></div>' +
         '<span class="count">' + mine.length + ' duyuru</span></div>' +
       '<div class="rolecards">' +
         '<div class="rc-mini"><b>Yetki</b><span>Resmî kanalda duyuru yayınla</span></div>' +
@@ -4106,12 +4194,19 @@
               esc(state.offForm.title) + '">' +
             '<textarea data-bind="off-text" rows="3" placeholder="Duyuru metni…">' +
               esc(state.offForm.text) + '</textarea>' +
-            '<div class="comp-cats">' +
-              '<button class="chip sm ' + (state.offForm.urgent ? 'on' : '') +
-                '" data-action="off-urgent">Acil · en üste sabitlenir</button>' +
-            '</div>' +
-            '<p class="comp-note">' + icon('ban', 13) +
-              ' Şüpheli kişi tarifi yasak. Acil durumda 112’yi ara; bu kanal onun yerine geçmez.</p>') +
+            '<div class="comp-rows"><div class="comp-label">Önem seviyesi</div>' +
+              '<div class="comp-cats">' + ['bilgi', 'onemli', 'acil'].map(function (lv) {
+                return '<button class="chip sm ' + (state.offForm.level === lv ? 'on' : '') +
+                  '" data-action="off-level" data-l="' + lv + '">' + OFF_LEVEL[lv].label + '</button>';
+              }).join('') + '</div></div>' +
+            '<div class="comp-rows"><div class="comp-label">Geçerlilik süresi</div>' +
+              '<div class="comp-cats">' + [['4', '4 saat'], ['24', '24 saat'], ['72', '3 gün'], ['168', '1 hafta']].map(function (v) {
+                return '<button class="chip sm ' + (state.offForm.valid === v[0] ? 'on' : '') +
+                  '" data-action="off-valid" data-v="' + v[0] + '">' + v[1] + '</button>';
+              }).join('') + '</div></div>' +
+            '<p class="comp-note">' + icon('home', 13) +
+              ' Muhtarlık; çöp/pazar günleri ve mahalle duyurularında resmî aktördür. ' +
+              'Şüpheli kişi tarifi yasak. Acil durumda 112’yi ara; bu kanal onun yerine geçmez.</p>') +
         '<div class="comp-f">' +
           '<button class="btn btn-ghost btn-sm" data-action="off-reset">Temizle</button>' +
           '<button class="btn btn-primary btn-sm" data-action="off-send">' +
@@ -4123,8 +4218,12 @@
       '<div class="pros">' + state.official.slice(0, 4).map(function (o) {
         return '<article class="card pad">' +
           '<div class="bcard-h">' + icon('shield', 15) + '<b>' + esc(o.title) + '</b>' +
-            (o.urgent ? '<span class="pb-tag" style="background:#FBEAE7;color:#B03A2E">Acil</span>' : '') + '</div>' +
-          '<p class="pb-sub">' + esc(o.inst) + ' · ' + esc(o.when) + ' · ' + esc(OFF_CATS[o.cat] ? OFF_CATS[o.cat].label : o.cat) + '</p>' +
+            (function () {
+              var lv = OFF_LEVEL[o.level] || OFF_LEVEL.bilgi;
+              return '<span class="off-level" style="color:' + lv.c + ';background:' + lv.s + '">' + lv.label + '</span>';
+            })() + '</div>' +
+          '<p class="pb-sub">' + esc(o.inst) + ' · ' + esc(OFF_CATS[o.cat] ? OFF_CATS[o.cat].label : o.cat) +
+            ' · ' + esc(offValidText(o)) + '</p>' +
         '</article>';
       }).join('') + '</div>' +
 
@@ -4406,7 +4505,7 @@
 
       '<section class="card me">' +
         '<div class="me-l">' + av(u.display, 'lg') +
-          '<div><h2>' + esc(u.display) + '</h2>' +
+          '<div><h2>' + esc(u.display) + ' ' + vbadge('sakin') + '</h2>' +
           '<p>' + esc(maskEmail(u.email)) + ' · ' + esc(state.hood.name) + ', ' + esc(state.hood.ilce) + ' · sakin hesabı</p></div></div>' +
         '<span class="pill ok">' + icon('shield', 13) + 'Onaylı</span>' +
       '</section>' +
@@ -4566,9 +4665,11 @@
     'demo-biz': function (el) { demoAs('isletme:' + el.dataset.id); },
     'demo-role': function (el) { demoAs(el.dataset.r); },
     'off-cat': function (el) { state.offForm.cat = el.dataset.c; render(); },
-    'off-urgent': function () { state.offForm.urgent = !state.offForm.urgent; render(); },
+    'off-level': function (el) { state.offForm.level = el.dataset.l; render(); },
+    'off-valid': function (el) { state.offForm.valid = el.dataset.v; render(); },
+    'off-arsiv': function () { state.offArsiv = !state.offArsiv; render(); },
     'off-reset': function () {
-      state.offForm = { cat: 'trafik', title: '', text: '', urgent: false };
+      state.offForm = { cat: 'kesinti', title: '', text: '', urgent: false, level: 'bilgi', valid: '24' };
       state.offEv = evDefaults({ title: '', date: '', time: '', place: '', note: '', who: 'Herkes', cap: '' });
       render();
     },
@@ -4614,13 +4715,19 @@
         toast('Siyasi içerik paylaşılamaz.');
         return;
       }
+      var hours = parseInt(f.valid, 10) || 24;
+      var validUntil = new Date(Date.now() + hours * 3600 * 1000).toISOString();
       state.official.unshift({
         id: 'o' + Date.now(), inst: me().display, kind: me().account, cat: f.cat,
-        area: me().account === 'AFAD' ? 'il' : 'ilce',
-        urgent: !!f.urgent, when: 'şimdi',
+        area: me().account === 'Muhtar' ? 'mahalle' : me().account === 'AFAD' ? 'il' : 'ilce',
+        level: f.level || 'bilgi', status: 'aktif',
+        urgent: (f.level === 'acil'), when: 'şimdi',
+        updatedAt: 'az önce · ' + hours + ' saat geçerli',
+        sourceTxt: me().account === 'Muhtar' ? 'Muhtar hesabı · 2 imza' : 'Makam hesabı · 2 imza',
+        validUntil: validUntil,
         title: f.title.trim().slice(0, 90), text: f.text.trim().slice(0, 400)
       });
-      state.offForm = { cat: 'trafik', title: '', text: '', urgent: false };
+      state.offForm = { cat: 'kesinti', title: '', text: '', urgent: false, level: 'bilgi', valid: '24' };
       save(); render();
       toast('Duyuru Resmî kanala yayınlandı · akışta sabitlendi.');
     },
@@ -5705,7 +5812,7 @@
       } else {
         state.user = clone(DEMO_ACCOUNTS[rl] || DEMO_ACCOUNTS.sakin);
         state.demoRole = rl;
-        state.view = rl === 'kurum' ? 'kurum' : rl.indexOf('isletme') === 0 ? 'isletme' : (q.get('view') || 'feed');
+        state.view = (rl === 'kurum' || rl === 'muhtar') ? 'kurum' : rl.indexOf('isletme') === 0 ? 'isletme' : (q.get('view') || 'feed');
       }
     }
     if (q.get('mah')) {

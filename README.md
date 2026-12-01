@@ -134,7 +134,30 @@ düğmesi de o işletmenin panelini açar.
   açık olduğunu yazar (4 işletme kullanıyor).
 - Yeni işletme eklemek: data.js → snaf dizisi; modül atamak: pp.js → BIZ_MODS_DEFAULT.
 
-### İşletme analitiği
+### Yapılandırılmış resmî duyurular
+
+Resmî kanal artık serbest metin değil, **yapılandırılmış duyuru** kullanır:
+
+| Alan | Açıklama |
+|---|---|
+| **Tür** | `kesinti` (su/elektrik/gaz), `yol` (yol çalışması), `hava` (hava uyarısı), `cop` (çöp & pazar günleri) + kayıp kişi, dolandırıcılık |
+| **Önem seviyesi** | Acil (>Önemli>Bilgi sırasıyla listelenir; acil kart kırmızı çizgili) |
+| **Geçerlilik** | `validUntil` — “Bugün 18:00’e kadar geçerli” olarak gösterilir |
+| **Otomatik arşiv** | Süresi dolan duyuru silinmez; **Arşiv** bölümüne alınır, kaynak ve zaman damgasıyla kalır |
+| **Durum** | `Güncellendi` ve `İptal` etiketleri önceki sürümün yerine geçer |
+| **Kaynak & zaman** | Kaynak (belediye e-postası / valilik aktarımı / makam hesabı) + güncelleme zaman damgası her kartın altında |
+| **Muhtar rolü** | Caferağa Muhtarlığı resmî aktör: çöp/pazar günleri ve mahalle duyuruları. Demo: `?role=muhtar` (Muhtarlık paneli) |
+
+Seed: 10 duyuru (8 aktif, 2 arşiv/iptal). Muhtar panelinde duyuru formu **tür + önem seviyesi +
+geçerlilik süresi** seçimiyle çalışır.
+
+## Doğrulanmış sakin kimliği
+
+Akışta, yorumlarda ve profilde sakinler **kısmi isim + rozet** ile görünür: “Ayşe K. · ✓ Doğrulanmış sakin”.
+Rozet yalnızca e-posta ve mahalle doğrulaması tamamlanan hesaplarda çıkar; telefon/adres/fotoğraf yok.
+Kurum ve işletme hesapları bunun yerine kendi rol etiketlerini taşır.
+
+## İşletme analitiği
 
 `?view=analitik` (işletme hesabı): son 7 günün görüntülenme, aramada görünme, randevu/iş talebi ve mesaj
 sayıları; günlük çubuk grafik; dönüşüm oranı. İşletme panelinde “Bu hafta” özet şeridi olarak da görünür.
@@ -491,7 +514,7 @@ Akışın üstündeki şeritten açılır. **Yalnızca doğrulanmış kurumlar**
 | | |
 |---|---|
 | Kim yazar | Belediye, belediye alt birimleri (İtfaiye, Zabıta, AFAD), muhtarlık, emniyet |
-| Ne yazabilir | Yol/trafik, kayıp kişi, dolandırıcılık — üç kategori, sabit |
+| Ne yazabilir | Su/elektrik/gaz kesintisi, yol çalışması, hava uyarısı, çöp & pazar; ayrıca kayıp kişi, dolandırıcılık |
 | Ne yapamaz | Yorum, beğeni, mesaj, komşu listesi, kişiye bildirim |
 | Kural | **Şüpheli kişi tarifi yasak**; her duyuruda "acil durumda 112" satırı |
 
