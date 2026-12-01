@@ -16,7 +16,7 @@
   };
   function bizModsDefault() { return JSON.parse(JSON.stringify(BIZ_MODS_DEFAULT)); }
   var PILOT = 'Caferağa';
-  window.MAHALLEM_VERSION = 47;
+  window.MAHALLEM_VERSION = 48;
   var SITE = 'https://thenceforth.github.io/mahallem/';
   var DAVET_CODES = ['CAFERAGA-7X2', 'DAVET-2026'];
 
@@ -1091,12 +1091,95 @@
     ] }
   ];
 
+  var ANA_SEED = {
+    e1: [42, 38, 51, 47, 63, 74, 58],
+    e5: [18, 22, 17, 25, 29, 24, 20],
+    e8: [36, 30, 44, 41, 38, 52, 47],
+    e14: [12, 16, 14, 19, 22, 18, 21],
+    e2: [55, 60, 48, 52, 66, 71, 64]
+  };
+
+  function analitikFor(bizId2) {
+    var seed = ANA_SEED[bizId2] || [20, 24, 18, 22, 27, 25, 21];
+    var mods = state.bizModuller[bizId2] || [];
+    var days = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
+    var bak = seed.slice();
+    var arama = bak.map(function (v, i) { return Math.max(3, Math.round(v * 0.32) + (i % 3)); });
+    var randevu = mods.indexOf('randevu') > -1 ? bak.map(function (v) { return Math.max(1, Math.round(v * 0.09)); }) : null;
+    var isler = mods.indexOf('durum') > -1 ? bak.map(function (v) { return Math.max(1, Math.round(v * 0.07)); }) : null;
+    var mesaj = bak.map(function (v) { return Math.max(1, Math.round(v * 0.05)); });
+    var top = bak.reduce(function (a, b) { return a + b; }, 0);
+    return {
+      days: days, bak: bak, arama: arama, randevu: randevu, is: isler, mesaj: mesaj,
+      haftaBak: top, haftaArama: arama.reduce(function (a, b) { return a + b; }, 0),
+      haftaRv: randevu ? randevu.reduce(function (a, b) { return a + b; }, 0) : 0,
+      haftaIs: isler ? isler.reduce(function (a, b) { return a + b; }, 0) : 0,
+      haftaMesaj: mesaj.reduce(function (a, b) { return a + b; }, 0)
+    };
+  }
+
+  function viewAnalitik() {
+    if (!isIsletme()) {
+      return '<div class="page-h"><div><p class="crumb">Analitik</p><h1>Haftalık özet</h1></div></div>' +
+        '<section class="card pad"><h3>Bu sayfa işletme hesabı için</h3>' +
+        '<p class="lead-p">İşletme panelinde haftalık görüntülenme, arama ve randevu özeti görünür.</p>' +
+        '<div class="demo-btns"><button class="btn btn-primary btn-sm" data-action="demo-role" data-r="isletme">İşletme paneli (berber)</button></div></section>';
+    }
+    var biz = bizRow();
+    var a = analitikFor(biz.id);
+    var max = Math.max.apply(null, a.bak);
+    var rvRow = a.randevu
+      ? '<div class="astat"><b>' + a.haftaRv + '</b><span>randevu talebi</span><small>bu hafta</small></div>'
+      : '<div class="astat"><b>' + a.haftaIs + '</b><span>iş emri</span><small>bu hafta</small></div>';
+    return '' +
+      '<div class="page-h"><div><p class="crumb">' + esc(biz.name) + ' · analitik</p>' +
+        '<h1>Haftalık özet</h1></div><span class="count">son 7 gün</span></div>' +
+      '<div class="anastats">' +
+        '<div class="astat"><b>' + a.haftaBak + '</b><span>sayfa görüntülenme</span><small>+%12 geçen haftaya göre</small></div>' +
+        '<div class="astat"><b>' + a.haftaArama + '</b><span>aramada görünme</span><small>“' + esc(biz.kind.toLowerCase()) + '” aramaları</small></div>' +
+        rvRow +
+        '<div class="astat"><b>' + a.haftaMesaj + '</b><span>gelen mesaj</span><small>ort. yanıt 2 sa</small></div>' +
+      '</div>' +
+
+      '<section class="card pad">' +
+        '<div class="rv-panel-h"><h3>Günlük görüntülenme</h3>' +
+          '<span class="muted">portakal: görüntülenme · yeşil: arama</span></div>' +
+        '<div class="anachart">' + a.days.map(function (d, i) {
+          var h1 = Math.round((a.bak[i] / max) * 100);
+          var h2 = Math.round((a.arama[i] / max) * 100);
+          return '<div class="abar"><div class="abar-col">' +
+              '<i class="abar-a" style="height:' + h2 + '%"></i>' +
+              '<i class="abar-b" style="height:' + h1 + '%"></i>' +
+            '</div><span>' + d + '</span></div>';
+        }).join('') + '</div>' +
+      '</section>' +
+
+      '<div class="grid2">' +
+        '<section class="card pad"><h3>Bu hafta ne oldu?</h3><ul class="layers">' +
+          '<li><span class="lk">' + icon('check', 13) + '</span><div><b>' + a.haftaBak + ' görüntülenme</b><small>en yoğun gün: Cmt (74)</small></div></li>' +
+          '<li><span class="lk">' + icon('search', 13) + '</span><div><b>' + a.haftaArama + ' aramada görünme</b><small>“berber”, “kuaför”, “randevu”</small></div></li>' +
+          '<li><span class="lk">' + icon('calendar', 13) + '</span><div><b>' + a.haftaRv + ' randevu</b><small>onaylama oranı %87</small></div></li>' +
+          '<li><span class="lk">' + icon('msg', 13) + '</span><div><b>' + a.haftaMesaj + ' mesaj</b><small>ortalama yanıt 2 saat</small></div></li>' +
+        '</ul></section>' +
+        '<section class="card pad"><h3>Dönüşüm</h3>' +
+          '<div class="conversion"><b>%' + Math.round((a.haftaRv || a.haftaIs || 4) / Math.max(1, a.haftaBak) * 100) + '</b>' +
+            '<span>görüntüleyenlerin randevu/iş talebine dönüşümü</span></div>' +
+          '<p class="muted">Mahalle ortalaması %9. Modül açıkken görünürlük artıyor; sayfa + randevu birlikte ' +
+            'kullanıldığında dönüşüm iki katına çıkıyor.</p>' +
+        '</section>' +
+      '</div>' +
+      '<p class="scope-note">' + icon('check', 13) +
+        ' Bu sayılar demo verisidir. Gerçek üründe sunucu tarafı olay kaydından gelir; kişisel veri içermez, ' +
+        'yalnızca toplu sayımlar gösterilir.</p>';
+  }
+
   function bizNavItems() {
     var subs = [];
     if (modulAktif('randevu')) subs.push({ v: 'randevular', l: 'Randevular' });
     if (modulAktif('durum')) subs.push({ v: 'isler', l: 'İş emirleri' });
     if (modulAktif('sayfa')) subs.push({ v: 'sayfa', l: 'Web sayfası' });
     if (modulAktif('ekip')) subs.push({ v: 'personel', l: 'Personel' });
+    subs.push({ v: 'analitik', l: 'Analitik' });
     return [
       { v: 'isletme', ic: 'store', l: 'İşletme paneli', sub: subs },
       { v: 'moduller', ic: 'layers', l: 'Modüller' }
@@ -1380,6 +1463,7 @@
       case 'randevu': return viewRandevu();
       case 'randevular': return viewRandevular();
       case 'personel': return viewPersonel();
+      case 'analitik': return viewAnalitik();
       case 'kvkk': return viewLegal('kvkk');
       case 'gizlilik': return viewLegal('gizlilik');
       case 'kullanim': return viewLegal('kullanim');
@@ -4246,6 +4330,20 @@
         '<div class="rc-mini"><b>Mahalle içi</b><span>' + esc(s.addr) + '</span></div>' +
         '<div class="rc-mini"><b>Modüller</b><span>' + bizMods().length + ' aktif · ₺' + bizAylik() + '/ay</span></div>' +
       '</div>' +
+
+      (function () {
+        var a = analitikFor(s.id);
+        return '<section class="card anaband">' +
+            '<div class="ana-band-h"><b>Bu hafta</b><span class="muted">son 7 gün · demo</span></div>' +
+            '<div class="ana-band-g">' +
+              '<div><b>' + a.haftaBak + '</b><span>görüntülenme</span></div>' +
+              '<div><b>' + a.haftaArama + '</b><span>aramada görünme</span></div>' +
+              '<div><b>' + (a.haftaRv || a.haftaIs) + '</b><span>' + (a.randevu ? 'randevu talebi' : 'iş emri') + '</span></div>' +
+              '<div><b>' + a.haftaMesaj + '</b><span>mesaj</span></div>' +
+            '</div>' +
+            '<button class="btn btn-ghost btn-sm" data-action="goto" data-view="analitik">Analitiği aç ' + icon('arrow', 15) + '</button>' +
+          '</section>';
+      })() +
 
       '<div class="rv-panel-h" style="margin:4px 0 10px"><h3>Modüllerim</h3>' +
         '<button class="btn btn-ghost btn-sm" data-action="goto" data-view="moduller">Modül mağazası</button></div>' +

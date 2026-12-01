@@ -1542,3 +1542,30 @@ kbd { font-family: inherit; font-size: 10.5px; font-weight: 700; background: var
   .searchwrap { padding-top: 6vh; }
   .search-res { max-height: 60vh; }
 }
+
+/* ---------------- işletme analitiği ---------------- */
+.anastats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px; }
+.astat { background: #fff; border: 1px solid var(--line); border-radius: 13px; padding: 14px 15px; }
+.astat b { display: block; font-size: 26px; letter-spacing: -.04em; color: var(--brand-ink); }
+.astat span { display: block; font-size: 12.4px; font-weight: 650; color: var(--ink-2); margin-top: 2px; }
+.astat small { display: block; font-size: 11.2px; color: var(--ink-3); margin-top: 4px; }
+.anachart { display: flex; align-items: flex-end; gap: 8px; height: 190px; padding: 10px 2px 0; }
+.abar { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; height: 100%; justify-content: flex-end; }
+.abar-col { flex: 1; width: 100%; display: flex; align-items: flex-end; justify-content: center; gap: 3px; }
+.abar-col i { display: block; width: 42%; border-radius: 4px 4px 0 0; min-height: 3px; }
+.abar-a { background: #D9A05B; }
+.abar-b { background: var(--brand); }
+.abar span { font-size: 10.6px; color: var(--ink-3); }
+.conversion { display: flex; flex-direction: column; gap: 4px; padding: 6px 0 10px; }
+.conversion b { font-size: 40px; letter-spacing: -.04em; color: var(--brand); }
+.conversion span { font-size: 12.4px; color: var(--ink-2); }
+.anaband { padding: 14px 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-bottom: 14px; }
+.ana-band-h { display: flex; flex-direction: column; gap: 1px; }
+.ana-band-h b { font-size: 14px; }
+.ana-band-h .muted { font-size: 11px; }
+.ana-band-g { display: flex; gap: 18px; flex-wrap: wrap; flex: 1; }
+.ana-band-g div { display: flex; flex-direction: column; }
+.ana-band-g b { font-size: 19px; letter-spacing: -.03em; color: var(--brand-ink); }
+.ana-band-g span { font-size: 10.8px; color: var(--ink-3); }
+@media (max-width: 900px) { .anastats { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 520px) { .anastats { grid-template-columns: 1fr; } }

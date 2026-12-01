@@ -134,7 +134,18 @@ düğmesi de o işletmenin panelini açar.
   açık olduğunu yazar (4 işletme kullanıyor).
 - Yeni işletme eklemek: data.js → snaf dizisi; modül atamak: pp.js → BIZ_MODS_DEFAULT.
 
-### Personel modülleri (işletme ↔ personel)
+### İşletme analitiği
+
+`?view=analitik` (işletme hesabı): son 7 günün görüntülenme, aramada görünme, randevu/iş talebi ve mesaj
+sayıları; günlük çubuk grafik; dönüşüm oranı. İşletme panelinde “Bu hafta” özet şeridi olarak da görünür.
+Sayılar demo verisidir; gerçek üründe sunucu tarafı olay kaydından gelir ve kişisel veri içermez.
+
+## Teknik plan
+
+- **[BACKEND.md](BACKEND.md)** — gerçek ürüne geçiş: Supabase mimarisi, tablolar, RLS politikaları,
+  Edge Functions, yetki matrisi, KVKK operasyonu, geçiş fazları ve maliyet.
+
+## Personel modülleri (işletme ↔ personel)
 
 İşletme, kendi personeliyle **kullanıcı numarası** üzerinden eşleşip modül atar. Personel şehir/alan
 dışında olsa da bulunur; telefon/adres istenmez.
