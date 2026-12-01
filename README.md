@@ -229,6 +229,22 @@ Sayılar demo verisidir; gerçek üründe sunucu tarafı olay kaydından gelir v
 - **[BACKEND.md](BACKEND.md)** — gerçek ürüne geçiş: Supabase mimarisi, tablolar, RLS politikaları,
   Edge Functions, yetki matrisi, KVKK operasyonu, geçiş fazları ve maliyet.
 
+## İş ilanları (personel alımı)
+
+Mahalle işletmeleri personel arıyor; sakinler ilanları görüp başvuruyor.
+
+- **Sakin görünümü** (`?view=ilanlar`): açık ilanlar (işletme, pozisyon, tür, saatler, son başvuru,
+  başvuru sayısı, açıklama), tür filtreleri (Tam zamanlı / Yarı zamanlı / Çırak / Stajyer).
+  **İlgileniyorum · başvur** → işletmeyle uygulama içi mesajlaşma açılır, başvuru sayacı artar,
+  işletmeye bildirim gider. Telefon/adres paylaşılmaz.
+- **İşletme görünümü**: **İlanlarım** + “+ Yeni ilan” formu (pozisyon, tür, saatler, açıklama).
+  İlan kapatılınca yeni başvuru alınmaz; yeniden açılabilir.
+- **Modül şartı**: iş ilanı vermek için **Personel yönetimi (ekip)** modülü açık olmalı; kapalıysa
+  modül mağazasına yönlendiren kilit kartı görünür (ör. terzi demo hesabı).
+- İlanlar **İşletmeler → İş ilanları** alt menüsünde, mobil menüde ve **global aramada** yer alır.
+- Seed: 6 ilan (5 açık, 1 kapalı) — berber çırağı, kuaför cumartesi, barista, fırın sabah vardiyası,
+  veteriner asistanı, ayakkabı tamircisi çırağı.
+
 ## Personel modülleri (işletme ↔ personel)
 
 İşletme, kendi personeliyle **kullanıcı numarası** üzerinden eşleşip modül atar. Personel şehir/alan

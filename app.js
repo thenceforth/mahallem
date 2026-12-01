@@ -16,7 +16,7 @@
   };
   function bizModsDefault() { return JSON.parse(JSON.stringify(BIZ_MODS_DEFAULT)); }
   var PILOT = 'Caferağa';
-  window.MAHALLEM_VERSION = 56;
+  window.MAHALLEM_VERSION = 57;
   var SITE = 'https://thenceforth.github.io/mahallem/';
   var DAVET_CODES = ['CAFERAGA-7X2', 'DAVET-2026'];
 
@@ -401,6 +401,9 @@
       feedArsiv: false,
       rsvps: {},
       bizQ: '', bizKind: 'hepsi', bizOpenOnly: false, bizRandevuOnly: false,
+      isIlanlari: clone(D.isIlanlari),
+      ilanForm: { open: false, title: '', type: 'Tam zamanlı', hours: '', note: '' },
+      ilanFilter: 'hepsi', ilanBasvuru: [],
       trustVerdik: [], trustOpen: null,
       offEv: evDefaults({ title: '', date: '', time: '', place: '', note: '', who: 'Herkes', cap: '' }),
       hoodOff: {},
@@ -435,6 +438,7 @@
     sakinModuller: state.sakinModuller, personel: state.personel, gorevler: state.gorevler,
     mesaiTalepleri: state.mesaiTalepleri, followTypes: state.followTypes, followBiz: state.followBiz,
     notifPref: state.notifPref, rsvps: state.rsvps, trust: state.trust, trustVerdik: state.trustVerdik,
+    isIlanlari: state.isIlanlari, ilanBasvuru: state.ilanBasvuru,
     admin: { authed: state.admin.authed, tab: state.admin.tab, il: state.admin.il,
       fails: state.admin.fails, lockUntil: state.admin.lockUntil, at: state.admin.at }
       }));
@@ -486,6 +490,8 @@
       s.trust = Object.assign({}, clone(D.trust || {}), d.trust || {});
       Object.keys(s.trust).forEach(function (k) { s.trust[k] = trustNormalize(s.trust[k]); });
       s.trustVerdik = d.trustVerdik || [];
+      s.isIlanlari = d.isIlanlari || clone(D.isIlanlari);
+      s.ilanBasvuru = d.ilanBasvuru || [];
       if (d.admin) {
         s.admin = {
           authed: !!d.admin.authed, tab: d.admin.tab || 'ozet',
@@ -816,6 +822,7 @@
           '<div class="sec-h2"><p class="eyebrow"><span class="dot"></span>Personel modülleri</p>' +
             '<h2>İşletme ile personeli arasında iş takibi</h2>' +
             '<p>İşletme personelini <b>kullanıcı numarasıyla</b> ekler: personel şehir veya alan dışında olsa da bulunur. ' +
+              'Aynı modülle <b>iş ilanı</b> verilir; mahalle sakinleri ilanları görür ve tek dokunuşla başvurur. ' +
               'Telefon ve adres istenmez.</p></div>' +
           '<div class="modcards3">' +
             '<article class="card mc3"><span class="feat-ic" style="color:#6B5B95;background:#F0ECF8">' + icon('users', 19) + '</span>' +
@@ -831,6 +838,7 @@
           '<div class="land-cta-row">' +
             '<button class="btn btn-primary btn-sm" data-action="demo-role" data-r="isletme">Personel panelini dene</button>' +
             '<button class="btn btn-ghost btn-sm" data-action="demo-role" data-r="sakin">Personel görünümünü gör</button>' +
+            '<button class="btn btn-ghost btn-sm" data-action="goto" data-view="ilanlar">İş ilanlarını gör</button>' +
             '<button class="btn btn-ghost btn-sm" data-action="tour-start" data-r="isletme">İşletme turu</button>' +
           '</div>' +
           '<p class="scope-note">' + icon('lock', 13) +
@@ -1189,7 +1197,8 @@
       { v: 'eczane', l: 'Nöbetçi eczane' },
       { v: 'taksi', l: 'Taksi durağı' },
       { v: 'randevu', l: 'Berber randevusu' },
-      { v: 'durum', l: 'Durum sorgula' }
+      { v: 'durum', l: 'Durum sorgula' },
+      { v: 'ilanlar', l: 'İş ilanları' }
     ] }
   ];
 
@@ -1280,7 +1289,7 @@
     if (modulAktif('randevu')) subs.push({ v: 'randevular', l: 'Randevular' });
     if (modulAktif('durum')) subs.push({ v: 'isler', l: 'İş emirleri' });
     if (modulAktif('sayfa')) subs.push({ v: 'sayfa', l: 'Web sayfası' });
-    if (modulAktif('ekip')) subs.push({ v: 'personel', l: 'Personel' });
+    if (modulAktif('ekip')) { subs.push({ v: 'personel', l: 'Personel' }); subs.push({ v: 'ilanlar', l: 'İş ilanları' }); }
     subs.push({ v: 'analitik', l: 'Analitik' });
     return [
       { v: 'isletme', ic: 'store', l: 'İşletme paneli', sub: subs },
@@ -1399,6 +1408,11 @@
     D.moduller.forEach(function (m) {
       if (((m.name || '') + ' ' + (m.desc || '')).toLowerCase().indexOf(q) > -1) {
         hit('Modül', 'layers', m.name, '₺' + m.price + '/ay · ' + m.dur, 'moduller', m.emoji);
+      }
+    });
+    state.isIlanlari.filter(function (j) { return j.status === 'açık'; }).forEach(function (j) {
+      if (((j.title || '') + ' ' + (j.bizName || '') + ' ' + (j.type || '') + ' ' + (j.note || '')).toLowerCase().indexOf(q) > -1) {
+        hit('İş ilanı', 'doc', j.title, j.bizName + ' · ' + j.type, 'ilanlar', j.emoji);
       }
     });
     if (!out.length) return '<p class="search-hint">Sonuç bulunamadı: “' + esc(state.search.q) + '”.</p>';
@@ -1520,7 +1534,8 @@
     { v: 'isletmeler', ic: 'store', l: 'Tüm işletmeler' },
     { v: 'acil', ic: 'alert', l: '7/24 Acil hizmetler' },
     { v: 'eczane', ic: 'pill', l: 'Nöbetçi eczane' },
-    { v: 'taksi', ic: 'car', l: 'Taksi durağı' }
+    { v: 'taksi', ic: 'car', l: 'Taksi durağı' },
+    { v: 'ilanlar', ic: 'doc', l: 'İş ilanları' }
   ];
 
   function sheet(view, kind) {
@@ -1567,6 +1582,7 @@
       case 'randevu': return viewRandevu();
       case 'randevular': return viewRandevular();
       case 'personel': return viewPersonel();
+      case 'ilanlar': return viewIlanlar();
       case 'analitik': return viewAnalitik();
       case 'kvkk': return viewLegal('kvkk');
       case 'gizlilik': return viewLegal('gizlilik');
@@ -4550,6 +4566,98 @@
       '</section>';
   }
 
+  function ilanTypeTag(t) {
+    var c = { 'Tam zamanlı': ['#16694C', '#E7F1EA'], 'Yarı zamanlı': ['#3F6BA8', '#E9EFF9'],
+      'Çırak': ['#8A5A2B', '#F7EEE1'], 'Stajyer': ['#6B5B95', '#F0ECF8'] }[t] || ['#3F6BA8', '#E9EFF9'];
+    return tag(t, c[0], c[1]);
+  }
+  function ilanCard(j, yonetim) {
+    var open = j.status === 'açık';
+    var basvurdu = (state.ilanBasvuru || []).indexOf(j.id) > -1;
+    return '<article class="card job' + (open ? '' : ' job-closed') + '">' +
+        '<div class="job-h"><span class="job-e">' + j.emoji + '</span>' +
+          '<div><b>' + esc(j.bizName) + '</b><small>' + esc(j.kind) + ' · ' + esc(state.hood.name) + '</small></div>' +
+          ilanTypeTag(j.type) + (open ? '' : tag('Kapalı', '#8A8F87', '#F1EFE9')) + '</div>' +
+        '<h3>' + esc(j.title) + '</h3>' +
+        '<div class="job-meta">' +
+          '<span>' + icon('clock', 13) + esc(j.hours) + '</span>' +
+          '<span>' + icon('calendar', 13) + 'Son başvuru: ' + esc(j.validUntil) + '</span>' +
+          '<span>' + icon('users', 13) + j.basvuru + ' başvuru</span>' +
+          '<span>' + icon('refresh', 13) + esc(j.since) + '</span>' +
+        '</div>' +
+        '<p>' + esc(j.note) + '</p>' +
+        (yonetim
+          ? '<div class="job-a"><button class="btn btn-ghost btn-sm" data-action="ilan-status" data-id="' + j.id + '">' +
+              (open ? 'İlanı kapat' : 'Yeniden aç') + '</button>' +
+            '<span class="softpill">' + j.basvuru + ' başvuru</span></div>'
+          : open
+            ? '<div class="job-a">' +
+                (basvurdu
+                  ? '<span class="trustgiven">' + icon('check', 12) + 'Başvurdun · mesajlaşma açıldı</span>'
+                  : '<button class="btn btn-primary btn-sm" data-action="ilan-basvur" data-id="' + j.id + '">İlgileniyorum · başvur</button>') +
+                '<button class="btn btn-ghost btn-sm" data-action="msg-start" data-n="' + esc(j.bizName) +
+                  '" data-t="isletme" data-e="' + j.emoji + '">' + icon('msg', 14) + 'Mesaj</button>' +
+              '</div>'
+            : '<p class="muted">İlan kapatıldı; başvuru alınmıyor.</p>') +
+      '</article>';
+  }
+  function viewIlanlar() {
+    var isBiz = isIsletme();
+    var tip = state.ilanFilter || 'hepsi';
+    var types = ['hepsi', 'Tam zamanlı', 'Yarı zamanlı', 'Çırak', 'Stajyer'];
+    var acik = state.isIlanlari.filter(function (j) { return j.status === 'açık'; });
+    var list = acik.filter(function (j) { return tip === 'hepsi' || j.type === tip; });
+    var mine = state.isIlanlari.filter(function (j) { return j.bizId === bizId(); });
+    var ekip = modulAktif('ekip');
+    return '' +
+      '<div class="page-h"><div><p class="crumb">' + esc(state.hood.name) + ' · iş ilanları</p>' +
+        '<h1>İş ilanları</h1></div>' +
+        '<span class="count">' + acik.length + ' açık ilan</span></div>' +
+      '<p class="lead-p">Mahalle işletmeleri personel arıyor. Başvurduğunda işletmeyle uygulama içi ' +
+        'mesajlaşma açılır; telefon ve adres paylaşılmaz, başvuru mahalle içinde kalır.</p>' +
+
+      (isBiz
+        ? (!ekip
+          ? '<section class="card verifylock"><span class="vl-ic">' + icon('lock', 19) + '</span>' +
+              '<div><b>İş ilanı vermek için Personel yönetimi modülü gerekli</b>' +
+              '<p>Modülü açtığında personel ekleyebilir, iş ilanı yayınlayabilir ve başvuruları görebilirsin. ' +
+                'Kullanıcı numarasıyla personel eşleştirme de bu modülle çalışır.</p></div>' +
+              '<button class="btn btn-primary btn-sm" data-action="goto" data-view="moduller">Modül mağazası</button></section>'
+          : '<section class="card pad">' +
+              '<div class="rv-panel-h"><h3>İlanlarım · ' + mine.length + '</h3>' +
+                '<button class="btn btn-primary btn-sm" data-action="ilan-form">' +
+                  (state.ilanForm.open ? 'Formu kapat' : '+ Yeni ilan') + '</button></div>' +
+              (state.ilanForm.open
+                ? '<div class="jobform">' +
+                    '<input class="inp" data-bind="ilan-title" maxlength="60" placeholder="Pozisyon (ör. yarı zamanlı barista)" value="' + esc(state.ilanForm.title) + '">' +
+                    '<div class="comp-cats">' + ['Tam zamanlı', 'Yarı zamanlı', 'Çırak', 'Stajyer'].map(function (t) {
+                      return '<button class="chip sm ' + (state.ilanForm.type === t ? 'on' : '') +
+                        '" data-action="ilan-type" data-t="' + t + '">' + t + '</button>';
+                    }).join('') + '</div>' +
+                    '<input class="inp" data-bind="ilan-hours" maxlength="50" placeholder="Çalışma saatleri (ör. Hafta içi 14:00–19:00)" value="' + esc(state.ilanForm.hours) + '">' +
+                    '<textarea data-bind="ilan-note" rows="2" maxlength="240" placeholder="Kısa açıklama — deneyim, mahalleli olma şartı, ne öğretiyorsun?">' + esc(state.ilanForm.note) + '</textarea>' +
+                    '<div class="jobform-a"><button class="btn btn-ghost btn-sm" data-action="ilan-form">Vazgeç</button>' +
+                      '<button class="btn btn-primary btn-sm" data-action="ilan-send">İlanı yayınla</button></div>' +
+                  '</div>' : '') +
+              (mine.length
+                ? '<div class="jobs">' + mine.map(function (j) { return ilanCard(j, true); }).join('') + '</div>'
+                : '<p class="muted">Henüz ilan vermedin. “+ Yeni ilan” ile personel aramaya başla.</p>') +
+            '</section>')
+        : '') +
+
+      '<div class="rv-panel-h" style="margin:14px 0 8px"><h3>' +
+        (isBiz ? 'Mahalledeki diğer ilanlar' : 'Başvurabileceğin ilanlar') + '</h3></div>' +
+      '<div class="filters">' + types.map(function (t) {
+        return '<button class="chip ' + (tip === t ? 'on' : '') + '" data-action="ilan-filter" data-t="' + t + '">' +
+          (t === 'hepsi' ? 'Hepsi' : t) + '</button>';
+      }).join('') + '</div>' +
+      '<div class="jobs">' + (list.length
+        ? list.filter(function (j) { return !isBiz || j.bizId !== bizId(); }).map(function (j) { return ilanCard(j); }).join('')
+        : emptyState('Bu türde açık ilan yok', 'Başka bir tür seç ya da daha sonra tekrar bak.')) + '</div>' +
+      '<p class="scope-note">' + icon('lock', 13) +
+        ' Başvurular yalnızca işletme ile senin aranda; akışa düşmez. İlanı kapatılan işletme yeni başvuru almaz.</p>';
+  }
+
   function viewPersonel() {
     if (!isIsletme()) {
       return '' +
@@ -5057,6 +5165,61 @@
       if (!state.trustOpen) return;
       state.trustOpen.badge = el.dataset.b; render();
     },
+    'ilan-form': function () {
+      state.ilanForm.open = !state.ilanForm.open;
+      render();
+    },
+    'ilan-type': function (el) {
+      state.ilanForm.type = el.dataset.t; render();
+    },
+    'ilan-send': function () {
+      if (!isIsletme()) return;
+      if (!modulAktif('ekip')) { toast('Personel yönetimi modülü gerekli.'); return; }
+      var f = state.ilanForm;
+      if (!f.title.trim()) { toast('Pozisyon adı yaz.'); return; }
+      if (!f.hours.trim()) { toast('Çalışma saatlerini yaz.'); return; }
+      if (/seçim|parti|aday|oy ver|iktidar|muhalefet/i.test(f.title + ' ' + f.note)) {
+        toast('Siyasi içerik paylaşılamaz.'); return;
+      }
+      var b = bizRow();
+      var d = new Date(Date.now() + 30 * 86400000);
+      state.isIlanlari.unshift({
+        id: 'j' + Date.now(), bizId: b.id, bizName: b.name, kind: b.kind, emoji: b.emoji,
+        title: f.title.trim().slice(0, 60), type: f.type, hours: f.hours.trim().slice(0, 50),
+        since: 'şimdi', validUntil: d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2),
+        status: 'açık', basvuru: 0, note: f.note.trim().slice(0, 240)
+      });
+      state.ilanForm = { open: false, title: '', type: 'Tam zamanlı', hours: '', note: '' };
+      audit('ilan-ver', b.id);
+      save(); render();
+      toast('İş ilanı yayınlandı · mahalle sakinleri görebilir.');
+    },
+    'ilan-status': function (el) {
+      var j = state.isIlanlari.filter(function (x) { return x.id === el.dataset.id; })[0];
+      if (!j || j.bizId !== bizId()) return;
+      j.status = j.status === 'açık' ? 'kapalı' : 'açık';
+      save(); render();
+      toast(j.status === 'açık' ? 'İlan yeniden açıldı.' : 'İlan kapatıldı; yeni başvuru alınmaz.');
+    },
+    'ilan-basvur': function (el) {
+      var j = state.isIlanlari.filter(function (x) { return x.id === el.dataset.id; })[0];
+      if (!j || j.status !== 'açık') { toast('Bu ilan kapalı.'); return; }
+      if (state.ilanBasvuru.indexOf(j.id) > -1) { toast('Bu ilana zaten başvurdun.'); return; }
+      var t = state.threadler.filter(function (x) { return x.with === j.bizName && x.type === 'isletme'; })[0];
+      if (!t) {
+        t = { id: 't' + Date.now(), with: j.bizName, type: 'isletme', emoji: j.emoji, unread: 0, messages: [] };
+        state.threadler.unshift(t);
+      }
+      t.messages.push({ from: 'me', at: 'şimdi',
+        text: 'Merhaba, “' + j.title + '” ilanınız için başvurmak istiyorum. Mahalle: ' + state.hood.name + '.' });
+      state.ilanBasvuru.push(j.id);
+      j.basvuru += 1;
+      notifAdd('isletme', 'mesaj', me().display + ' iş ilanına başvurdu: ' + j.title, 'isletme');
+      audit('ilan-basvuru', j.id);
+      save(); render();
+      toast('Başvurun işletmeye iletildi · Mesajlar’dan görüşmeyi sürdürebilirsin.');
+    },
+    'ilan-filter': function (el) { state.ilanFilter = el.dataset.t; render(); },
     'trust-give': function () {
       var t = state.trustOpen;
       if (!t) return;
@@ -6182,6 +6345,9 @@
       var sl = document.getElementById('shoplist'); if (sl) sl.innerHTML = bizShopList();
       var bc = document.getElementById('bizcount'); if (bc) bc.textContent = bizFindCount() + ' işletme';
     }
+    else if (bind === 'ilan-title') state.ilanForm.title = el.value;
+    else if (bind === 'ilan-hours') state.ilanForm.hours = el.value;
+    else if (bind === 'ilan-note') state.ilanForm.note = el.value;
     else if (bind === 'per-no') state.perNo = el.value;
     else if (bind === 'per-rol') state.perRol = el.value;
     else if (bind === 'gorev-title') state.gorevTitle = el.value;
