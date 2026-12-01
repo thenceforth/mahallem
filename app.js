@@ -6,7 +6,7 @@
   var D = window.KAPI_DATA;
   var KEY = 'mahallemiz.state.v1';
   var PILOT = 'Caferağa';
-  window.MAHALLEM_VERSION = 23;
+  window.MAHALLEM_VERSION = 24;
   var SITE = 'https://thenceforth.github.io/mahallem/';
   var DAVET_CODES = ['CAFERAGA-7X2', 'DAVET-2026'];
 
@@ -321,6 +321,7 @@
       msgOpen: null,
       msgDraft: '',
       rvBizDay: 'bugun',
+      apptSheet: { open: false, id: null },
       rvBizStaff: 'hasan',
       kaynakNo: [],
       promo: { used: 0, cap: 1 },
@@ -1653,15 +1654,15 @@
         (list.length
           ? '<div class="adm-rows">' + list.map(function (a) {
               var svc = rvService(a.service);
-              return '<div class="adm-row"><div class="adm-r-b"><b>' + a.time + ' · ' + esc(a.who) +
-                  (a.walkin ? ' · walk-in' : '') + '</b>' +
-                  '<small>' + esc(svc.name) + ' · ' + esc(rvStaff(a.staff).name) + '</small></div>' +
+              return '<div class="adm-row"><div class="adm-r-b">' +
+                  '<button class="apt-n" data-action="appt-open" data-id="' + a.id + '" title="Müşteri detayı">' +
+                    a.time + ' · ' + esc(a.who) + (a.walkin ? ' · walk-in' : '') +
+                  '</button>' +
+                  '<small>' + esc(svc.name) + ' · ' + esc(rvStaff(a.staff).name) + ' · isme tıkla → mesaj</small></div>' +
                 (a.durum === 'bekliyor'
                   ? '<button class="btn btn-ghost btn-xs" data-action="rv-no" data-id="' + a.id + '">İptal</button>' +
                     '<button class="btn btn-primary btn-xs" data-action="rv-ok" data-id="' + a.id + '">Onayla</button>'
                   : '<span class="adm-badge open">Onaylı</span>') +
-                '<button class="btn btn-ghost btn-xs" data-action="msg-start" data-n="' + esc(a.who) +
-                  '" data-t="sakin" data-e="👤" title="Müşteriye mesaj">' + icon('msg', 13) + '</button>' +
               '</div>';
             }).join('') + '</div>'
           : '<p class="muted">' + esc(dayObj.name) + ' · ' + esc(rvStaff(staff).name) + ' için randevu yok.</p>') +
@@ -1679,7 +1680,43 @@
         '<p class="comp-note">' + icon('mail', 13) +
           ' Sakinler yalnızca e-posta ile bilgilendirilir; uygulama telefon numarası istemez veya saklamaz.</p>' +
         '<button class="btn btn-ghost btn-sm" data-action="rv-link">Randevu bağlantısını kopyala</button>' +
-      '</section>';
+      '</section>' +
+      (state.apptSheet.open ? apptSheet() : '');
+  }
+
+  function apptSheet() {
+    var a = state.randevular.filter(function (x) { return x.id === state.apptSheet.id; })[0];
+    if (!a) return '';
+    var svc = rvService(a.service);
+    var st = rvStaff(a.staff);
+    var d2 = rvCfg().days.filter(function (d) { return d.id === a.day; })[0] || rvCfg().days[0];
+    return '<div class="modalwrap">' +
+        '<div class="modal-bd" data-action="appt-close"></div>' +
+        '<div class="appt-modal card" role="dialog" aria-modal="true" aria-label="Randevu detayı">' +
+          '<div class="appt-top">' +
+            '<span class="rv-emoji sm">👤</span>' +
+            '<div><b>' + esc(a.who) + '</b><small>sakin · ' + esc(d2.name) + ' ' + a.time + '</small></div>' +
+            '<button class="sheet-x" data-action="appt-close" aria-label="Kapat">' + icon('x', 18) + '</button>' +
+          '</div>' +
+          '<ul class="priv appt-info">' +
+            '<li>' + icon('calendar', 13) + esc(svc.name) + ' · ' + svc.min + ' dk · ' + esc(svc.price) + '</li>' +
+            '<li>' + icon('users', 13) + esc(st.name) + (a.walkin ? ' · walk-in' : ' · sakin randevusu') + '</li>' +
+            '<li>' + icon('check', 13) + 'Durum: ' +
+              (a.durum === 'onayli' ? 'onaylandı' : a.durum === 'iptal' ? 'iptal' : 'onay bekliyor') + '</li>' +
+          '</ul>' +
+          '<p class="comp-note">' + icon('lock', 13) +
+            ' Telefon numarası istenmez; mesaj uygulama içinde kalır ve kayda yazılır.</p>' +
+          '<div class="appt-actions">' +
+            '<button class="btn btn-primary btn-sm" data-action="appt-msg" data-id="' + a.id + '">' +
+              icon('msg', 15) + 'Mesaj gönder</button>' +
+            (a.durum === 'bekliyor'
+              ? '<button class="btn btn-primary btn-sm" data-action="rv-ok" data-id="' + a.id + '">Onayla</button>' +
+                '<button class="btn btn-ghost btn-sm" data-action="rv-no" data-id="' + a.id + '">İptal et</button>'
+              : '') +
+            '<button class="btn btn-ghost btn-sm" data-action="appt-close">Kapat</button>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
   }
 
   /* nöbetçi eczane — canlı veri (Eczane Adresi API, kaynak TİTCK)        */
@@ -3361,6 +3398,21 @@
       save(); render();
       toast('Mesaj gönderildi.');
     },
+    'appt-open': function (el) {
+      state.apptSheet = { open: true, id: el.dataset.id };
+      render();
+    },
+    'appt-close': function () {
+      state.apptSheet = { open: false, id: null };
+      render();
+    },
+    'appt-msg': function (el) {
+      var a = state.randevular.filter(function (x) { return x.id === el.dataset.id; })[0];
+      if (!a) { toast('Randevu bulunamadı.'); return; }
+      state.apptSheet = { open: false, id: null };
+      audit('mesaj-baslat', a.who);
+      startThread(a.who, 'sakin', '👤');
+    },
     'rv-bday': function (el) { state.rvBizDay = el.dataset.d; render(); },
     'rv-bstaff': function (el) { state.rvBizStaff = el.dataset.s; render(); },
     'rv-quick-add': function (el) {
@@ -3408,6 +3460,7 @@
       var it = state.randevular.filter(function (a) { return a.id === id; })[0];
       state.randevular.forEach(function (a) { if (a.id === id) a.durum = 'onayli'; });
       if (it) notifAdd('sakin', 'randevu', 'Randevun onaylandı · ' + it.time + ' · Hasan Usta Berber', 'randevu');
+      state.apptSheet = { open: false, id: null };
       audit('randevu-onay', id);
       save(); render();
       toast('Randevu onaylandı.');
@@ -3417,6 +3470,7 @@
       var it = state.randevular.filter(function (a) { return a.id === id; })[0];
       state.randevular.forEach(function (a) { if (a.id === id) a.durum = 'iptal'; });
       if (it) notifAdd('sakin', 'randevu', 'Randevun iptal edildi · ' + it.time + ' · Hasan Usta Berber', 'randevu');
+      state.apptSheet = { open: false, id: null };
       audit('randevu-red', id);
       save(); render();
       toast('Randevu iptal edildi.');

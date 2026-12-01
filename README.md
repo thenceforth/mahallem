@@ -54,7 +54,8 @@ Emre), 3 gün (bugün / yarın / cumartesi) ve **30 dakikalık saat dilimleri**.
   `dolu` etiketiyle kapalı; seçim özeti (hizmet · süre · personel · ücret) en altta.
   Alınan randevu **"Randevularım"** listesinde, iptal edilebilir.
 - **İşletme tarafı** (İşletme paneli): **Gelen randevular** — **gün sekmeleri** (Bugün/Yarın/Cumartesi)
-  ve **personel seçimi**; bekleyenler **Onayla / İptal**, her satırda müşteriye **mesaj** düğmesi.
+  ve **personel seçimi**; bekleyenler **Onayla / İptal**. Randevu satırında **isme tıkla** → müşteri
+  detay penceresi (hizmet, personel, durum) + **"Mesaj gönder"** (kurum/işletme ↔ sakin kuralına uygun).
   **Hızlı ekle**: boş saat kutusuna dokun → walk-in anında eklenir (ad yazmak yok).
   "Randevu bağlantısını kopyala" ile paylaşılabilir link.
 - **Yön doğru**: randevuyu **sakin alır**, işletme **onaylar**. "Berber randevusu" menüsü yalnızca sakin
