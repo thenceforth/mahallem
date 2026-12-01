@@ -13,7 +13,7 @@
   };
   function bizModsDefault() { return JSON.parse(JSON.stringify(BIZ_MODS_DEFAULT)); }
   var PILOT = 'Caferağa';
-  window.MAHALLEM_VERSION = 40;
+  window.MAHALLEM_VERSION = 41;
   var SITE = 'https://thenceforth.github.io/mahallem/';
   var DAVET_CODES = ['CAFERAGA-7X2', 'DAVET-2026'];
 
@@ -1056,25 +1056,6 @@
             : 'Henüz duyuru yok') + '</small></span>' +
           icon('arrow', 16) + '</button>' +
       '</div>' +
-      (smItems().length
-        ? '<section class="smwidgets">' +
-            '<div class="smw-h"><b>Widget’larım</b>' +
-              '<button class="linkbtn" data-action="goto" data-view="modullerim">Tümü →</button></div>' +
-            smItems().slice(0, 2).map(function (it) {
-              var isRv = it.mod.id === 'randevu';
-              return '<article class="card smwidget">' +
-                  '<div class="smw-top"><span class="rv-emoji sm">' + it.biz.emoji + '</span>' +
-                    '<div><b>' + esc(it.biz.name) + '</b><small>' + it.mod.emoji + ' ' + esc(it.mod.name) +
-                      ' · ' + esc(it.biz.kind) + '</small></div>' +
-                    '<button class="smw-x" data-action="sm-remove" data-b="' + it.biz.id +
-                      '" data-m="' + it.mod.id + '" title="Widget’ı kaldır">' + icon('x', 14) + '</button></div>' +
-                  (isRv ? smRandevuInline(it.biz) : smDurumInline(it.biz)) +
-                '</article>';
-            }).join('') +
-            '<p class="scope-note">' + icon('layers', 13) +
-              ' Ana sayfana eklediğin işletme widget’ları · Modüllerim’den yönet</p>' +
-          '</section>'
-        : '') +
       '<div class="scope">' +
         scopeBtn('mahalle', 'Mahallem', esc(state.hood.name) + ' · ' + num(state.hood.verified)) +
         scopeBtn('komsu', 'Komşu mahalle', neighborsFor(state.hood).length + ' mahalle') +
@@ -2125,7 +2106,7 @@
           '<button class="btn btn-primary btn-sm" data-action="goto" data-view="isletmeler">İşletmelere git</button></section>') +
 
       '<h2 class="sec-h">Modül ekle</h2>' +
-      '<p class="lead-p">Mahalle işletmelerinin açık modülleri. Eklediğinde modül bu sayfada ve akışta kısayol olarak çıkar.</p>' +
+      '<p class="lead-p">Mahalle işletmelerinin açık modülleri. Eklediğinde modül yalnızca bu sayfada, widget olarak görünür.</p>' +
       '<div class="sm-list">' + (eklenebilir.length ? eklenebilir.map(function (b) {
         return (state.bizModuller[b.id] || []).filter(function (mid) {
           return SM_MODS.indexOf(mid) > -1 && !smHas(b.id, mid);

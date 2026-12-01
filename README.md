@@ -160,10 +160,10 @@ düğmesi de o işletmenin panelini açar.
 Modül artık buton değil, **gömülü widget**: randevu modülü hizmet/personel/gün/saat seçimiyle,
 durum takibi iş emri kodu sorgusu ve aşama çizelgesiyle sayfanın içinde çalışır.
 
-- **Akış (ana sayfa)**: eklenen modüller **"Widget'larım"** alanında tam widget olarak görünür;
+- **Modüllerim** (`?view=modullerim`): eklenen modüller **gömülü widget** olarak kartlarda durur;
   sakin uygulamadan çıkmadan hizmet/gün/saat seçip **Randevu al** der, iş emri durumunu görür.
-- **Modüllerim** (`?view=modullerim`): aynı widget'lar geniş kartlarda; "+ Ekle" ile yeni işletme modülü
-  (randevu / durum takibi) eklenir, "Kaldır" ile silinir.
+  "+ Ekle" ile yeni işletme modülü (randevu / durum takibi) eklenir, "Kaldır" ile silinir.
+- Widget'lar **yalnızca Modüllerim sayfasında** görünür; akış sade tutulur.
 - **İşletme web sitesi**: randevu modülü olan işletmenin sayfasında **"Randevu al"** bölümü gömülüdür
   (hizmet, personel, gün, saat; dolu saatler kapalı). Sakin, seçimini yapıp **Mahallem'de devam et** ile
   uygulamaya döner; durum takibi olan işletmede iş emri kodu sorgu formu gömülüdür.
