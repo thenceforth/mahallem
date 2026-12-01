@@ -1186,3 +1186,45 @@ em { font-style: normal; }
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; transition: none !important; }
 }
+
+/* isletme web sayfasi — adres kutusu */
+.sit-links { display: grid; gap: 8px; margin-top: 10px; }
+.sit-l { display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 11px; background: #FCFBF8; }
+.sit-l small { font-size: 11px; font-weight: 650; color: var(--ink-3); }
+.sit-l b { font-size: 12.6px; word-break: break-all; }
+.sit-l .sit-path { font-family: ui-monospace, Consolas, monospace; font-size: 12px; }
+
+/* mini site onizleme */
+.mini-site .ms-hero b, .mini-site .ms-hero small, .mini-site .ms-hero .ms-emoji { display: block; }
+.mini-site .ms-hero { line-height: 1.3; }
+.mini-site .ms-hero small { font-weight: 500; }
+
+/* işletme web sayfası — editör ve önizleme */
+.site-edit { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; align-items: start; }
+.sf { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
+.sf > span { font-size: 11.6px; font-weight: 650; color: var(--ink-2); }
+.sf > span small { font-weight: 500; color: var(--ink-3); }
+.mini-site { border-radius: 14px; overflow: hidden; border: 1px solid rgba(0, 0, 0, .08); }
+.ms-hero { padding: 20px 16px; text-align: center; }
+.ms-emoji { font-size: 26px; }
+.ms-hero b { font-size: 18px; }
+.ms-hero small { font-size: 11.6px; }
+.ms-about { font-size: 12.4px; padding: 12px 15px 4px; line-height: 1.55; }
+.ms-list { padding: 8px 15px; display: flex; flex-direction: column; gap: 5px; font-size: 12.2px; }
+.ms-list li { display: flex; justify-content: space-between; gap: 10px; border-bottom: 1px dashed rgba(0, 0, 0, .12); padding-bottom: 4px; }
+.ms-foot { padding: 9px 15px; font-size: 11.4px; }
+@media (max-width: 900px) { .site-edit { grid-template-columns: 1fr; } }
+
+/* uygulama içi site önizleme (tam sayfa görünümü) */
+.site-public { min-height: 100vh; display: flex; flex-direction: column; }
+.sp-hero { padding: 52px 24px 42px; text-align: center; }
+.sp-hero .sp-emoji { font-size: 44px; display: block; line-height: 1; }
+.sp-hero h1 { font-size: 36px; margin: 8px 0 6px; }
+.sp-hero p { font-size: 15px; opacity: .92; }
+.sp-main { width: min(820px, 100%); margin: 0 auto; padding: 26px 20px 40px; display: grid; gap: 14px; }
+.sp-card { background: rgba(255, 255, 255, .75); border: 1px solid rgba(0, 0, 0, .08); border-radius: 16px; padding: 20px 22px; }
+.sp-card h2 { font-size: 16px; margin-bottom: 8px; }
+.sp-card p { font-size: 14.2px; line-height: 1.65; margin-bottom: 6px; }
+.sp-list li { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-bottom: 1px dashed rgba(0, 0, 0, .14); font-size: 14px; }
+.sp-foot { margin-top: auto; padding: 20px 20px 28px; display: flex; flex-direction: column; gap: 6px; align-items: center; font-size: 12px; opacity: .85; }
+.sp-foot a { color: inherit; text-decoration: underline; }

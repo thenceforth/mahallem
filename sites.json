@@ -1,0 +1,30 @@
+{
+  "domain": "mahallemiz.com",
+  "note": "Statik işletme sayfaları: s/<slug>/index.html. Domain bağlanınca <slug>.mahallemiz.com ile aynı içerik sunulabilir (wildcard hosting gerekir).",
+  "sites": [
+    {
+      "slug": "hasan-usta-berber",
+      "name": "Hasan Usta Berber",
+      "emoji": "💈",
+      "tagline": "Mahallenin berberi, 1994’ten beri",
+      "about": "Caferağa’da üç kuşaktır aynı köşedeyiz. Saç, sakal ve çocuk kesimi yapıyoruz; randevuyla çalışır, kapıda bekleyen komşuyu da geri çevirmeyiz. Hijyen için her müşteriye temiz havlu.",
+      "services": "Saç kesimi | 250 ₺\nSakal tıraşı | 120 ₺\nSaç + sakal | 330 ₺\nÇocuk kesimi | 150 ₺",
+      "hours": "Pazartesi–Cumartesi · 09:00–19:30",
+      "addr": "Moda Cad. No:34, Caferağa / Kadıköy",
+      "wa": "905320000101",
+      "theme": "yesil"
+    },
+    {
+      "slug": "terzi-ayse",
+      "name": "Terzi Ayşe",
+      "emoji": "🧵",
+      "tagline": "Ölçü işi, tam zamanında",
+      "about": "Elbise boyu, pantolon paça, astar ve tadilat işleri. Eşyanı bırakırken iş emri kodu veriyoruz; kodu Mahallem’de sorgulayarak hangi aşamada olduğunu görebilirsin.",
+      "services": "Elbise boyu | 180 ₺\nPantolon paça | 120 ₺\nAstar değişimi | 350 ₺\nFermuar değişimi | 200 ₺",
+      "hours": "Pazartesi–Cumartesi · 09:00–18:00",
+      "addr": "Şair Nefi Sk. No:7, Caferağa / Kadıköy",
+      "wa": "905320000105",
+      "theme": "kiremit"
+    }
+  ]
+}

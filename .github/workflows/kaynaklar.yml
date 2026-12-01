@@ -28,11 +28,14 @@ jobs:
       - name: Kaynakları çek
         run: python kaynak-cek.py
 
+- name: İşletme sayfalarını üret
+        run: python sayfa-uret.py
+
       - name: Değişiklik varsa commit et
         run: |
           git config user.name "mahallem-bot"
           git config user.email "mahallem-bot@users.noreply.github.com"
-          git add kaynaklar.js
+          git add kaynaklar.js s
           if git diff --cached --quiet; then
             echo "Yeni duyuru yok."
           else

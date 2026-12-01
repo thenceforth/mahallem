@@ -6,7 +6,7 @@
   var D = window.KAPI_DATA;
   var KEY = 'mahallemiz.state.v1';
   var PILOT = 'Caferağa';
-  window.MAHALLEM_VERSION = 25;
+  window.MAHALLEM_VERSION = 26;
   var SITE = 'https://thenceforth.github.io/mahallem/';
   var DAVET_CODES = ['CAFERAGA-7X2', 'DAVET-2026'];
 
@@ -322,7 +322,9 @@
       msgDraft: '',
       rvBizDay: 'bugun',
       apptSheet: { open: false, id: null },
-      bizModuller: { e1: ['randevu'], e5: ['durum'] },
+      bizModuller: { e1: ['randevu', 'sayfa'], e5: ['durum'] },
+      sites: {},
+      sitePage: null,
       modulTalep: {},
       isler: clone(D.isler),
       isForm: { open: false, musteri: '', is: '', fiyat: '' },
@@ -363,7 +365,7 @@
     demoRole: state.demoRole, promo: state.promo, kaynakOk: state.kaynakOk, kaynakNo: state.kaynakNo,
     audit: state.audit, reports: state.reports, evidence: state.evidence, randevular: state.randevular,
     bildirimler: state.bildirimler, threadler: state.threadler,
-    bizModuller: state.bizModuller, modulTalep: state.modulTalep, isler: state.isler,
+    bizModuller: state.bizModuller, modulTalep: state.modulTalep, isler: state.isler, sites: state.sites,
     admin: { authed: state.admin.authed, tab: state.admin.tab, il: state.admin.il,
       fails: state.admin.fails, lockUntil: state.admin.lockUntil, at: state.admin.at }
       }));
@@ -402,9 +404,10 @@
       s.randevular = d.randevular || clone(D.randevular);
       s.bildirimler = d.bildirimler || clone(D.bildirimler);
       s.threadler = d.threadler || clone(D.threadler);
-      s.bizModuller = d.bizModuller || { e1: ['randevu'], e5: ['durum'] };
+      s.bizModuller = d.bizModuller || { e1: ['randevu', 'sayfa'], e5: ['durum'] };
       s.modulTalep = d.modulTalep || {};
       s.isler = d.isler || clone(D.isler);
+      s.sites = d.sites || {};
       if (d.admin) {
         s.admin = {
           authed: !!d.admin.authed, tab: d.admin.tab || 'ozet',
@@ -884,6 +887,7 @@
       case 'resmi': return viewResmi();
       case 'randevu': return viewRandevu();
       case 'moduller': return viewModuller();
+      case 'sayfa': return viewSayfa();
       case 'durum': return viewDurum();
       case 'bildirim': return viewBildirim();
       case 'mesajlar': return viewMesajlar();
@@ -1405,6 +1409,164 @@
   }
 
   /* ------------------------------------------------------------------ */
+  /* işletme tek sayfa web sitesi                                        */
+  /* ------------------------------------------------------------------ */
+  var SAYFA_TR = {
+    yesil: { ad: 'Yeşil', bg: '#F7F4ED', hero: '#16694C', heroInk: '#FFFFFF', soft: '#E7F1EA', ink: '#1E2622' },
+    mavi: { ad: 'Mavi', bg: '#F4F7FB', hero: '#2F5E8C', heroInk: '#FFFFFF', soft: '#E4ECF8', ink: '#1B2430' },
+    kiremit: { ad: 'Kiremit', bg: '#FBF4EF', hero: '#A34A2A', heroInk: '#FFFFFF', soft: '#F6E5DA', ink: '#2A211C' },
+    gece: { ad: 'Gece', bg: '#1E2622', hero: '#EDE8DD', heroInk: '#1E2622', soft: '#2E3A33', ink: '#EDE8DD' }
+  };
+
+  function siteOf(id) { return state.sites[id] || null; }
+  function siteDefaults() {
+    var b = bizRow();
+    return {
+      name: b.name, emoji: b.emoji, tagline: b.note.split('.')[0] + '.',
+      about: b.note, services: 'Saç kesimi | 250 ₺\nSakal tıraşı | 120 ₺\nSaç + sakal | 330 ₺',
+      hours: 'Pazartesi–Cumartesi · 09:00–19:30', addr: b.addr,
+      wa: b.wa, theme: 'yesil'
+    };
+  }
+  function encSite(obj) {
+    try {
+      return btoa(unescape(encodeURIComponent(JSON.stringify(obj))))
+        .replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    } catch (e) { return ''; }
+  }
+  function decSite(str) {
+    try {
+      var b = String(str).replace(/-/g, '+').replace(/_/g, '/');
+      while (b.length % 4) b += '=';
+      return JSON.parse(decodeURIComponent(escape(atob(b))));
+    } catch (e) { return null; }
+  }
+  function siteLink(site) {
+    return location.origin + location.pathname + '?v=' + window.MAHALLEM_VERSION + '&site=' + encSite(site);
+  }
+  var SITE_DOMAIN = 'mahallemiz.com';
+  var TR_FOLD = { 'ç': 'c', 'ğ': 'g', 'ı': 'i', 'ö': 'o', 'ş': 's', 'ü': 'u',
+    'Ç': 'c', 'Ğ': 'g', 'İ': 'i', 'Ö': 'o', 'Ş': 's', 'Ü': 'u' };
+  function slugify(t) {
+    return String(t || '').toLowerCase().replace(/[çğıöşüÇĞİÖŞÜ]/g, function (c) { return TR_FOLD[c] || c; })
+      .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40);
+  }
+  function siteSlug(site) {
+    return (site && site.slug) || slugify(site && site.name) || 'isletme';
+  }
+  function sitePath(site) {
+    return location.origin + location.pathname + 's/' + siteSlug(site) + '/';
+  }
+  function siteSub(site) {
+    return siteSlug(site) + '.' + SITE_DOMAIN;
+  }
+  function siteServices(site) {
+    return String(site.services || '').split('\n').map(function (l) {
+      var p = l.split('|');
+      return { n: (p[0] || '').trim(), p: (p[1] || '').trim() };
+    }).filter(function (x) { return x.n; }).slice(0, 8);
+  }
+
+  function viewSayfa() {
+    var site = siteOf(bizId()) || siteDefaults();
+    var t = SAYFA_TR[site.theme] || SAYFA_TR.yesil;
+    return '' +
+      '<div class="page-h"><div><p class="crumb">' + esc(bizRow().name) + ' · web sayfası</p>' +
+        '<h1>Tek sayfa web sitesi</h1></div>' +
+        '<span class="count">🌐 ₺49/ay</span></div>' +
+      '<p class="lead-p">Domain ve hosting ücreti yok: sayfan Mahallem içinde barındırılır, ' +
+        'tek linkle paylaşılır. Aylık modül ücreti dışında ödeme yok.</p>' +
+      '<div class="site-edit">' +
+        '<section class="card pad">' +
+          '<h3>Sayfa bilgileri</h3>' +
+          '<label class="sf"><span>İşletme adı</span><input class="inp" data-bind="site-name" maxlength="60" value="' + esc(site.name) + '"></label>' +
+          '<label class="sf"><span>Slogan</span><input class="inp" data-bind="site-tagline" maxlength="90" value="' + esc(site.tagline) + '"></label>' +
+          '<label class="sf"><span>Hakkında</span><textarea class="inp" rows="3" data-bind="site-about" maxlength="400">' + esc(site.about) + '</textarea></label>' +
+          '<label class="sf"><span>Hizmetler <small>her satır: Ad | Fiyat</small></span>' +
+            '<textarea class="inp" rows="5" data-bind="site-services">' + esc(site.services) + '</textarea></label>' +
+          '<label class="sf"><span>Çalışma saatleri</span><input class="inp" data-bind="site-hours" maxlength="80" value="' + esc(site.hours) + '"></label>' +
+          '<label class="sf"><span>Adres</span><input class="inp" data-bind="site-addr" maxlength="80" value="' + esc(site.addr) + '"></label>' +
+          '<label class="sf"><span>WhatsApp <small>işletme numarası</small></span><input class="inp" data-bind="site-wa" maxlength="15" value="' + esc(site.wa) + '"></label>' +
+          '<label class="sf"><span>Bağlantı adı <small>slug · yalnızca a-z, 0-9 ve -</small></span>' +
+            '<input class="inp" data-bind="site-slug" maxlength="40" placeholder="hasan-usta-berber" value="' + esc(siteSlug(site)) + '"></label>' +
+          '<div class="sf"><span>Renk</span><div class="rv-chips">' + Object.keys(SAYFA_TR).map(function (k) {
+            return '<button class="chip ' + (site.theme === k ? 'on' : '') +
+              '" data-action="site-theme" data-k="' + k + '">' + SAYFA_TR[k].ad + '</button>';
+          }).join('') + '</div></div>' +
+          '<div class="demo-btns" style="margin-top:10px">' +
+            '<button class="btn btn-primary btn-sm" data-action="site-save">Kaydet ve yayınla</button>' +
+            '<button class="btn btn-ghost btn-sm" data-action="site-preview">Önizle</button>' +
+          '</div>' +
+        '</section>' +
+        '<section class="card pad site-prev">' +
+          '<h3>Önizleme</h3>' +
+          '<div class="mini-site" style="background:' + t.bg + ';color:' + t.ink + '">' +
+            '<div class="ms-hero" style="background:' + t.hero + ';color:' + t.heroInk + '">' +
+              '<span class="ms-emoji">' + esc(site.emoji || '🏪') + '</span>' +
+              '<b>' + esc(site.name) + '</b><small>' + esc(site.tagline) + '</small></div>' +
+            '<p class="ms-about">' + esc(site.about) + '</p>' +
+            '<ul class="ms-list">' + siteServices(site).map(function (x) {
+              return '<li><span>' + esc(x.n) + '</span><b>' + esc(x.p) + '</b></li>';
+            }).join('') + '</ul>' +
+            '<div class="ms-foot" style="background:' + t.soft + '">' + esc(site.hours) + ' · ' + esc(site.addr) + '</div>' +
+          '</div>' +
+          '<p class="comp-note">' + icon('lock', 13) + ' Sayfa herkese açıktır; yalnızca burada girdiğin ' +
+            'işletme bilgileri görünür. Sakin verisi yayınlanmaz.</p>' +
+          '<div class="sit-links">' +
+            '<div class="sit-l">' +
+              '<small>Hedef adres — domain bağlanınca</small>' +
+              '<b>' + esc(siteSub(site)) + '</b>' +
+              '<div class="rv-chips"><button class="btn btn-ghost btn-xs" data-action="site-sub-copy">Kopyala</button>' +
+              '<span class="kchip">wildcard hosting gerekir</span></div>' +
+            '</div>' +
+            '<div class="sit-l">' +
+              '<small>Bugün çalışan adres</small>' +
+              '<b class="sit-path">…/s/' + esc(siteSlug(site)) + '/</b>' +
+              '<div class="rv-chips">' +
+                '<button class="btn btn-primary btn-xs" data-action="site-link">Bağlantıyı kopyala</button>' +
+                '<a class="btn btn-ghost btn-xs" href="s/' + esc(siteSlug(site)) + '/" target="_blank" rel="noopener noreferrer">Yeni sekmede aç</a>' +
+                '<button class="btn btn-ghost btn-xs" data-action="site-open">Önizle</button>' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+        '</section>' +
+      '</div>' +
+      '<p class="scope-note">' + icon('lock', 13) +
+        ' Tek sayfa; blog/ürün kataloğu/ödeme yok. Yıllık hosting veya domain ücreti ödemezsin.</p>';
+  }
+
+  function viewSitePage() {
+    var site = state.sitePage;
+    if (!site) return '<div class="site-public"><p>Sayfa bulunamadı.</p></div>';
+    var t = SAYFA_TR[site.theme] || SAYFA_TR.yesil;
+    var wa = String(site.wa || '').replace(/[^\d]/g, '');
+    return '<div class="site-public" style="background:' + t.bg + ';color:' + t.ink + '">' +
+        '<header class="sp-hero" style="background:' + t.hero + ';color:' + t.heroInk + '">' +
+          '<span class="sp-emoji">' + esc(site.emoji || '🏪') + '</span>' +
+          '<h1>' + esc(site.name) + '</h1>' +
+          '<p>' + esc(site.tagline) + '</p>' +
+        '</header>' +
+        '<main class="sp-main">' +
+          '<section class="sp-card"><h2>Hakkında</h2><p>' + esc(site.about) + '</p></section>' +
+          (siteServices(site).length
+            ? '<section class="sp-card"><h2>Hizmetler</h2><ul class="sp-list">' +
+              siteServices(site).map(function (x) {
+                return '<li><span>' + esc(x.n) + '</span><b>' + esc(x.p) + '</b></li>';
+              }).join('') + '</ul></section>'
+            : '') +
+          '<section class="sp-card"><h2>Bilgiler</h2>' +
+            '<p>' + esc(site.hours) + '</p><p>' + esc(site.addr) + '</p>' +
+            (wa ? '<a class="btn btn-wa sp-wa" href="https://wa.me/' + wa + '" target="_blank" rel="noopener noreferrer">' +
+              'WhatsApp ile yaz</a>' : '') +
+          '</section>' +
+        '</main>' +
+        '<footer class="sp-foot">' +
+          '<span>Bu sayfa <b>Mahallem</b> üzerinde barındırılıyor · domain/hosting ücreti yok</span>' +
+          '<a href="./">Mahallem’de mahalleye git</a>' +
+        '</footer>' +
+      '</div>';
+  }
+
   /* işletme modülleri                                                    */
   /* ------------------------------------------------------------------ */
   function bizId() { return (me() && me().bizId) || 'e1'; }
@@ -3084,6 +3246,18 @@
           ' Modüller aylık; kapattığında o ekran panelden kalkar. Demo: ödeme alınmaz.</p>' +
       '</section>' +
 
+      (modulAktif('sayfa')
+        ? '<section class="card pad"><div class="rv-panel-h"><h3>Web sayfası</h3>' +
+            '<span class="count">' + (siteOf(s.id) ? 'Yayında' : 'Taslak') + '</span></div>' +
+            '<p class="lead-p" style="margin:-2px 0 10px">Tek sayfalık dijital vitrin; ' +
+              'alan adı ve hosting ücreti yok. Tek linkle paylaş.</p>' +
+            '<div class="rv-chips">' +
+              '<button class="btn btn-primary btn-sm" data-action="goto" data-view="sayfa">' + icon('doc', 14) + ' Sayfayı düzenle</button>' +
+              (siteOf(s.id) ? '<button class="btn btn-ghost btn-sm" data-action="site-link">Bağlantıyı kopyala</button>' : '') +
+            '</div>' +
+            (siteOf(s.id) ? '<p class="comp-note">' + icon('msg', 13) + ' ' + esc(siteLink(siteOf(s.id))).slice(0, 96) + '…</p>' : '') +
+          '</section>'
+        : '') +
       (modulAktif('randevu') ? rvPanel(s) : '') +
       (modulAktif('durum') ? durumPanel(s) : '') +
 
@@ -3225,6 +3399,7 @@
   function render() {
     if ((state.view !== 'welcome' && state.view !== 'join' && state.view !== 'admin') && !state.user) state.view = 'welcome';
     var app = document.getElementById('app');
+    if (state.view === 'site') { app.innerHTML = viewSitePage(); return; }
     if (state.view === 'welcome') app.innerHTML = viewWelcome();
     else if (state.view === 'join') app.innerHTML = viewJoin();
     else if (state.view === 'admin' && !state.user) app.innerHTML = '<div class="land">' + adminStandalone() + '</div>';
@@ -3571,6 +3746,56 @@
       notifAdd(me().account === 'sakin' ? t.type : 'sakin', 'mesaj', me().display + ' yeni bir mesaj gönderdi', 'mesajlar');
       save(); render();
       toast('Mesaj gönderildi.');
+    },
+    'site-theme': function (el) {
+      var site = siteOf(bizId()) || siteDefaults();
+      site.theme = el.dataset.k;
+      state.sites[bizId()] = site;
+      save(); render();
+    },
+    'site-save': function () {
+      var site = siteOf(bizId()) || siteDefaults();
+      state.sites[bizId()] = site;
+      audit('site-yayinla', bizId());
+      save(); render();
+      try {
+        navigator.clipboard && navigator.clipboard.writeText(siteLink(site));
+        toast('Sayfa yayında · bağlantı kopyalandı.');
+      } catch (e) { toast('Sayfa yayında.'); }
+    },
+    'site-link': function () {
+      var site = siteOf(bizId()) || siteDefaults();
+      var url = sitePath(site);
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url);
+        toast('Bağlantı kopyalandı · ' + siteSlug(site));
+      } catch (e) { toast('Bağlantı: ' + url); }
+    },
+    'site-sub-copy': function () {
+      var site = siteOf(bizId()) || siteDefaults();
+      var url = 'https://' + siteSub(site) + '/';
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url);
+        toast('Alt alan adı kopyalandı — domain + wildcard hosting bağlanınca çalışır.');
+      } catch (e) { toast('Adres: ' + url); }
+    },
+    'site-preview': function () {
+      var site = siteOf(bizId()) || siteDefaults();
+      state.sites[bizId()] = site;
+      save();
+      state.sitePage = site;
+      state.view = 'site';
+      render();
+      window.scrollTo(0, 0);
+    },
+    'site-open': function () {
+      var site = siteOf(bizId()) || siteDefaults();
+      state.sites[bizId()] = site;
+      save();
+      state.sitePage = site;
+      state.view = 'site';
+      render();
+      window.scrollTo(0, 0);
     },
     'modul-al': function (el) {
       var m = modulById(el.dataset.id);
@@ -4084,6 +4309,12 @@
     else if (bind === 'adm-code') state.admin.code = el.value;
     else if (bind === 'msgdraft') state.msgDraft = el.value;
     else if (bind === 'durum-kod') state.durumKod = el.value;
+    else if (bind.indexOf('site-') === 0 && bind.length > 5) {
+      var key = bind.slice(5);
+      var site = siteOf(bizId()) || siteDefaults();
+      site[key] = key === 'slug' ? slugify(el.value) : el.value;
+      state.sites[bizId()] = site;
+    }
     else if (bind === 'is-musteri') state.isForm.musteri = el.value;
     else if (bind === 'is-is') state.isForm.is = el.value;
     else if (bind === 'is-fiyat') state.isForm.fiyat = el.value;
@@ -4151,6 +4382,10 @@
     else {
       var saved = load();
       if (saved) state = saved;
+    }
+    if (q.get('site')) {
+      var sp = decSite(q.get('site'));
+      if (sp) { state.sitePage = sp; state.view = 'site'; }
     }
     if (q.has('demo') && !state.user) demoLogin();
     if (q.get('role')) {

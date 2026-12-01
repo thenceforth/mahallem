@@ -114,6 +114,21 @@ Kurs & yoklama ₺159 · Personel & vardiya ₺149 · Memnuniyet anketi ₺69 ·
 
 Demo hesapları: ?role=isletme (Hasan Usta Berber — randevu), ?role=isletme2 (Terzi Ayşe — durum takibi).
 
+### İşletme tek sayfa web sitesi (`sayfa` modülü · ₺49/ay)
+
+İşletme, Mahallem içinde **kendi tek sayfalık sitesini** kurar; domain veya yıllık hosting ücreti ödemez.
+
+- **Düzenle** (`?view=sayfa`): işletme adı, slogan, hakkında, hizmet + fiyat, çalışma saatleri, adres,
+  WhatsApp, renk teması ve **bağlantı adı (slug)**.
+- **Üretim:** `sites.json` + `sayfa-uret.py` → `s/<slug>/index.html` (kendi kendine yeten, bağımlılıksız HTML).
+  GitHub Action her çalıştığında sayfaları yeniden üretir.
+- **Adresler**
+  - Bugün çalışan: `https://thenceforth.github.io/mahallem/s/hasan-usta-berber/`
+    (kendi alan adında: `mahallemiz.com/s/hasan-usta-berber/`)
+  - Hedef: `hasan-usta-berber.mahallemiz.com` — **wildcard alt alan adı + wildcard SSL** ister.
+    GitHub Pages bunu desteklemez; Cloudflare Pages / Vercel / Netlify veya kendi sunucu gerekir.
+    DNS'te `*.mahallemiz.com` ve wildcard sertifika ile aynı statik içerik sunulur.
+
 ### Bildirimler ve mesajlaşma
 
 **Bildirimler** (`?view=bildirim`)
