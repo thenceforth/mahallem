@@ -132,6 +132,7 @@ window.KAPI_DATA = {
     'u:Selin K.': { n: 3, badges: [], counts: {} },
     'u:Hüseyin A.': { n: 12, badges: ['iyi-komsu', 'guvenilir'], counts: { 'iyi-komsu': 8, 'guvenilir': 4 } },
     'b:e1': { n: 14, badges: ['guvenilir', 'esnaf-dostu'], counts: { 'guvenilir': 9, 'esnaf-dostu': 5 } },
+    'b:e21': { n: 6, badges: ['guvenilir', 'esnaf-dostu'], counts: { 'guvenilir': 4, 'esnaf-dostu': 2 } },
     'b:e5': { n: 9, badges: ['guvenilir'], counts: { 'guvenilir': 9 } },
     'b:e8': { n: 11, badges: ['esnaf-dostu'], counts: { 'esnaf-dostu': 11 } },
     'b:e2': { n: 7, badges: ['guvenilir'], counts: { 'guvenilir': 7 } },
@@ -348,7 +349,12 @@ taksi: [
     { id: 'e20', name: 'Caferağa Diş Kliniği', kind: 'Klinik', emoji: '🦷', since: '2013', wa: '905320000120',
       plan: 'Ücretli hesap', ads: 0, addr: 'Bahariye Cad. No:51', addressOk: true, hoursOpen: '09:00', hoursClose: '18:00', closedDays: [0,6], open: true,
       allowed: ['Randevu', 'Promosyon'], promo: { used: 0, cap: 1 },
-      note: 'Diş muayenesi, dolgu ve temizlik. Randevuyla çalışır; acil ağrıda aynı gün yer açılır.' }
+      note: 'Diş muayenesi, dolgu ve temizlik. Randevuyla çalışır; acil ağrıda aynı gün yer açılır.' },
+    { id: 'e21', name: 'Moda Lokantası', kind: 'Restoran', emoji: '🍽️', since: '2015', wa: '905320000121',
+      plan: 'Ücretli hesap', ads: 1, addr: 'Moda Cad. No:42', addressOk: true,
+      hoursOpen: '11:00', hoursClose: '23:00', closedDays: [], open: true,
+      allowed: ['Randevu', 'Çalışma saati', 'Promosyon'], promo: { used: 0, cap: 1 },
+      note: 'Ev yemeği ve ızgara. Öğle servisi 12:00–15:00, akşam 18:00–22:30. Hafta sonu rezervasyon önerilir.' }
   ],
 
   randevu: {
@@ -508,7 +514,8 @@ taksi: [
     { no: 'MH-9034', name: 'Barış Demir', sehir: 'İzmir', not: 'Şehir dışı' },
     { no: 'MH-1187', name: 'Selin Ak', sehir: 'Ankara', not: 'Şehir dışı' },
     { no: 'MH-6620', name: 'Kerem Yıldız', sehir: 'İstanbul', not: '' },
-    { no: 'MH-3345', name: 'Zeynep Arslan', sehir: 'İstanbul', not: '' }
+    { no: 'MH-3345', name: 'Zeynep Arslan', sehir: 'İstanbul', not: '' },
+    { no: 'MH-7788', name: 'Deniz Şahin', sehir: 'İstanbul', not: '' }
   ],
 
   personel: [
@@ -519,7 +526,16 @@ taksi: [
       mods: ['vardiya'], sehir: 'Bursa', since: '2025',
       vardiya: ['Cum 10:00–16:00', 'Cmt 10:00–18:00'] },
     { id: 'per3', bizId: 'e1', userNo: 'MH-9034', name: 'Barış Demir', role: 'Çırak',
-      mods: ['atama'], sehir: 'İzmir', since: '2026', vardiya: [] }
+      mods: ['atama'], sehir: 'İzmir', since: '2026', vardiya: [] },
+    { id: 'per4', bizId: 'e21', userNo: 'MH-7312', name: 'Elif Kaya', role: 'Servis şefi',
+      mods: ['vardiya', 'mesai'], sehir: 'İstanbul', since: '2019',
+      vardiya: ['Pzt 11:00–15:00', 'Çar 17:00–23:00', 'Cmt 11:00–23:00'] },
+    { id: 'per5', bizId: 'e21', userNo: 'MH-9034', name: 'Barış Demir', role: 'Mutfak yardımcısı',
+      mods: ['vardiya', 'atama'], sehir: 'İzmir', since: '2025',
+      vardiya: ['Sal 12:00–20:00', 'Cmt 11:00–19:00'] },
+    { id: 'per6', bizId: 'e21', userNo: 'MH-7788', name: 'Deniz Şahin', role: 'Garson',
+      mods: ['vardiya', 'mesai'], sehir: 'İstanbul', since: '2026',
+      vardiya: ['Pzt 17:00–23:00', 'Cum 17:00–23:00'] }
   ],
 
   sira: {
@@ -699,6 +715,45 @@ taksi: [
       ],
       mesailer: [
         { id: 'gm1', from: 'Elif Kaya', no: 'MH-7312', tarih: '2026-12-12', not: 'Şehir dışındayım, dönüş Pazar.', durum: 'bekliyor', when: 'Dün' }
+      ]
+    },
+    {
+      id: 'gr5', name: 'Moda Lokantası · Ekip', type: 'İşletme / personel grubu',
+      kod: 'MODA-EKIP', bizId: 'e21',
+      desc: 'Restoran ekibi: haftalık vardiya, servis görevleri, izin/mesai ve duyurular. Müşteriye kapalı.',
+      kurucu: 'Moda Lokantası', createdAt: '5 ay önce',
+      mods: ['vardiya', 'gorev', 'mesai', 'duyuru', 'foto'],
+      members: [
+        { no: 'BIZ:e21', name: 'Moda Lokantası', role: 'kurucu', bizId: 'e21', joined: '5 ay önce' },
+        { no: 'MH-7312', name: 'Elif Kaya', role: 'üye', joined: '5 ay önce' },
+        { no: 'MH-9034', name: 'Barış Demir', role: 'üye', joined: '2 ay önce' },
+        { no: 'MH-7788', name: 'Deniz Şahin', role: 'üye', joined: '3 hafta önce' }
+      ],
+      invites: [],
+      kasa: [], aidat: [], anketler: [], sikayetler: [], arizalar: [], toplantilar: [],
+      rezervasyonlar: [], fotos: [], randevular: [], gorusmeSaatleri: [],
+      duyurular: [
+        { id: 'rd1', baslik: 'Yılbaşı akşam servisi', tarih: '2026-12-31', saat: '18:00',
+          yer: 'Moda Lokantası', by: 'Moda Lokantası', when: 'Dün',
+          not: '31 Aralık akşam servisi 18:00–01:00. Rezervasyonlar doldu; ek vardiya planı bu hafta yayınlanacak.',
+          rsvp: { 'MH-7312': 'evet' } }
+      ],
+      vardiyalar: [
+        { id: 'rv1', gun: 'Pzt', kisi: 'Elif Kaya', saat: '11:00–15:00', rol: 'Servis şefi' },
+        { id: 'rv2', gun: 'Pzt', kisi: 'Deniz Şahin', saat: '17:00–23:00', rol: 'Garson' },
+        { id: 'rv3', gun: 'Sal', kisi: 'Barış Demir', saat: '12:00–20:00', rol: 'Mutfak yardımcısı' },
+        { id: 'rv4', gun: 'Çar', kisi: 'Elif Kaya', saat: '17:00–23:00', rol: 'Servis şefi' },
+        { id: 'rv5', gun: 'Cum', kisi: 'Deniz Şahin', saat: '17:00–23:00', rol: 'Garson' },
+        { id: 'rv6', gun: 'Cmt', kisi: 'Elif Kaya', saat: '11:00–23:00', rol: 'Servis şefi' },
+        { id: 'rv7', gun: 'Cmt', kisi: 'Barış Demir', saat: '11:00–19:00', rol: 'Mutfak yardımcısı' }
+      ],
+      gorevler: [
+        { id: 'rg1', baslik: 'Akşam servis hazırlığı', kime: 'Elif Kaya', due: 'Bugün 17:30', durum: 'acik', by: 'Moda Lokantası' },
+        { id: 'rg2', baslik: 'Menü etiketi güncelle', kime: 'Barış Demir', due: 'Yarın 10:00', durum: 'tamam', by: 'Moda Lokantası' },
+        { id: 'rg3', baslik: 'Tatlı vitrin temizliği', kime: 'Deniz Şahin', due: 'Bugün 16:00', durum: 'acik', by: 'Moda Lokantası' }
+      ],
+      mesailer: [
+        { id: 'rm1', from: 'Deniz Şahin', no: 'MH-7788', tarih: '2026-12-14', not: 'Cumartesi izin istiyorum (aile ziyareti).', durum: 'bekliyor', when: 'Dün' }
       ]
     }
   ],

@@ -12,11 +12,12 @@
     e12: ['sayfa', 'sira'], e13: ['durum', 'sayfa'],
     e14: ['randevu', 'sayfa'], e15: ['randevu', 'sayfa'], e16: ['durum', 'sayfa'],
     e17: ['durum', 'sayfa'], e18: ['durum', 'sayfa'], e19: ['durum', 'sayfa'],
-    e20: ['randevu', 'sayfa']
+    e20: ['randevu', 'sayfa'],
+    e21: ['randevu', 'sayfa', 'ekip', 'vardiya', 'atama', 'mesai', 'etkinlik']
   };
   function bizModsDefault() { return JSON.parse(JSON.stringify(BIZ_MODS_DEFAULT)); }
   var PILOT = 'Caferağa';
-  window.MAHALLEM_VERSION = 66;
+  window.MAHALLEM_VERSION = 67;
   var SITE = 'https://thenceforth.github.io/mahallem/';
   var DAVET_CODES = ['CAFERAGA-7X2', 'DAVET-2026'];
 
@@ -707,6 +708,7 @@
               '<button data-action="demo-role" data-r="ogretmen">öğretmen</button> · ' +
               '<button data-action="demo-role" data-r="site">site yöneticisi</button> · ' +
               '<button data-action="demo-role" data-r="veli">veli</button> · ' +
+              '<button data-action="demo-role" data-r="isletme:e21">restoran</button> · ' +
               '<button data-action="demo-role" data-r="sakin2">doğrulanmamış sakin</button> · ' +
               '<button data-action="tour-start" data-r="sakin">rehberli tur</button></p>' +
             '<ul class="hero-stats">' +
@@ -914,6 +916,7 @@
             '<button class="btn btn-primary btn-sm" data-action="demo-role" data-r="isletme">Personel panelini dene</button>' +
             '<button class="btn btn-ghost btn-sm" data-action="demo-role" data-r="sakin">Personel görünümünü gör</button>' +
             '<button class="btn btn-ghost btn-sm" data-action="goto" data-view="ilanlar">İş ilanlarını gör</button>' +
+            '<button class="btn btn-ghost btn-sm" data-action="tour-start" data-r="vardiya">Vardiya rehber turu</button>' +
             '<button class="btn btn-ghost btn-sm" data-action="tour-start" data-r="isletme">İşletme turu</button>' +
           '</div>' +
           '<p class="scope-note">' + icon('lock', 13) +
@@ -962,6 +965,8 @@
             '<button class="btn btn-ghost btn-sm" data-action="demo-role" data-r="isletme:e14">Veteriner panelini dene</button>' +
             '<button class="btn btn-ghost btn-sm" data-action="demo-role" data-r="isletme:e20">Diş kliniği panelini dene</button>' +
             '<button class="btn btn-ghost btn-sm" data-action="demo-role" data-r="isletme:e6">Oto servis panelini dene</button>' +
+            '<button class="btn btn-primary btn-sm" data-action="demo-role" data-r="isletme:e21">Restoran panelini dene</button>' +
+            '<button class="btn btn-ghost btn-sm" data-action="tour-start" data-r="vardiya">Vardiya rehber turu</button>' +
           '</div>' +
           '<p class="scope-note">' + icon('layers', 13) +
             ' Sayfalar statik olarak üretilir; adres bağlanınca &lt;slug&gt;.mahallemiz.com üzerinden açılır.</p>' +
@@ -1533,6 +1538,14 @@
       ['Personel', 'Kullanıcı numarasıyla personel ekle, modül ata, görev ver. Personel şehir dışında olabilir.', '.nav [data-view="personel"]'],
       ['Web sayfası', 'Tek sayfa vitrinini düzenle; randevu/durum modülü sayfanın içinde çalışır.', '.nav [data-view="sayfa"]']
     ],
+    vardiya: [
+      ['Ekip grubu', 'Restoran ekibiyle iletişim ekip grubunda: vardiya, görev, izin/mesai ve duyurular. Müşteriye kapalıdır.', '[data-action="grup-open"]', 'isletme'],
+      ['Vardiya sekmesi', 'Ekip grubundaki Vardiya sekmesi haftalık planı açar. Yönetici personel, gün, saat ve görev girer.', '.gtabs [data-t="vardiya"]', 'biz-vardiya'],
+      ['Haftalık plan', 'Pzt–Paz günlerine göre vardiya listesi. Personel seç, saat ve görevi yaz; yönetici satırı silebilir.', '.shifts', 'biz-vardiya'],
+      ['Modül yönetimi', 'Gruba modül ekle/çıkar: vardiya, görev, izin/mesai, duyuru, anket, kasa, fotoğraf… Sekme anında değişir.', '[data-action="grup-mod"]', 'biz-ozet'],
+      ['Personel görünümü', 'Aynı grubu personel olarak aç. Kendi vardiyası “Benim” etiketiyle vurgulanır; yönetici formu görünmez.', '.shift-row.mine', 'staff-vardiya'],
+      ['Görev ve izin', 'Personel görevleri tamamlar; izin/mesai talebi açar, yönetici onaylar. Hepsi grup içinde kalır.', '.gtabs [data-t="gorev"]', 'staff-gorev']
+    ],
     kurum: [
       ['Resmî kanal', 'Yalnızca doğrulanmış kurumlar duyuru yayınlar; yorum ve beğeni yoktur.', '.nav [data-view="resmi"]'],
       ['Duyuru yayınla', 'Kategoriler sabit: yol/trafik, kayıp kişi, dolandırıcılık. Acil duyuru en üste sabitlenir.', '.nav [data-view="kurum"], .nav [data-view="resmi"]'],
@@ -1541,6 +1554,32 @@
   };
 
   function tourSteps(role) { return TOURS[role] || TOURS.sakin; }
+  function tourSetUserBiz(id) {
+    var b = find(D.esnaf, id) || find(D.hizmet, id);
+    if (!b) return;
+    state.user = { email: 'info@' + b.id + '.example', display: b.name, account: 'İşletme', since: b.since, bizId: b.id };
+    state.demoRole = 'isletme';
+  }
+  function tourNavTo(nav) {
+    if (!nav) return;
+    var biz = find(D.esnaf, 'e21');
+    var g = (state.gruplar || []).filter(function (x) { return x.bizId === 'e21'; })[0];
+    if (nav === 'isletme') {
+      tourSetUserBiz('e21');
+      state.view = 'isletme';
+    } else if (nav.indexOf('biz-') === 0) {
+      tourSetUserBiz('e21');
+      state.view = 'grup';
+      if (g) state.grupId = g.id;
+      state.grupTab = nav.slice(4);
+    } else if (nav.indexOf('staff-') === 0) {
+      state.user = clone(DEMO_ACCOUNTS.site);
+      state.demoRole = 'site';
+      state.view = 'grup';
+      if (g) state.grupId = g.id;
+      state.grupTab = nav.slice(6);
+    }
+  }
 
   function tourCard() {
     var steps = tourSteps(state.tour.role);
@@ -6038,7 +6077,8 @@
               '<span>' + icon('clock', 12) + ((ekip.vardiyalar || []).length ? 'Haftalık plan' : 'Plan yok') + '</span></div>' +
             '<div class="job-a"><button class="btn btn-primary btn-sm" data-action="grup-open" data-id="' + ekip.id + '">' +
               icon('users', 14) + 'Ekip grubunu aç</button>' +
-              '<button class="btn btn-ghost btn-sm" data-action="grup-tab" data-t="vardiya">Vardiya planı</button></div>' +
+              '<button class="btn btn-ghost btn-sm" data-action="tour-start" data-r="vardiya">' +
+                icon('eye', 14) + 'Vardiya rehber turu</button></div>' +
           '</section>';
         }
         return '<section class="card pad"><div class="rv-panel-h"><h3>Ekip grubu</h3>' +
@@ -7594,7 +7634,12 @@
     'tour-start': function (el) {
       var r = el.dataset.r || 'sakin';
       state.tour = { on: true, step: 0, role: r, scroll: true };
-      if (r === 'isletme') { demoAs('isletme'); state.tour = { on: true, step: 0, role: r, scroll: true }; }
+      if (r === 'vardiya') {
+        tourSetUserBiz('e21');
+        state.view = 'isletme';
+        save(); render();
+      }
+      else if (r === 'isletme') { demoAs('isletme'); state.tour = { on: true, step: 0, role: r, scroll: true }; }
       else if (r === 'kurum') { demoAs('kurum'); state.tour = { on: true, step: 0, role: r, scroll: true }; }
       else if (!state.user) { demoAs('sakin'); state.tour = { on: true, step: 0, role: r, scroll: true }; }
       else { render(); }
@@ -7608,12 +7653,21 @@
       } else {
         state.tour.step += 1;
         state.tour.scroll = true;
+        var st = steps[state.tour.step];
+        if (state.tour.role === 'vardiya' && st && st[3]) tourNavTo(st[3]);
       }
-      render();
+      save(); render();
+      setTimeout(function () { applyTour(); }, 60);
     },
     'tour-prev': function () {
-      if (state.tour.step > 0) { state.tour.step -= 1; state.tour.scroll = true; }
-      render();
+      if (state.tour.step > 0) {
+        state.tour.step -= 1; state.tour.scroll = true;
+        var steps = tourSteps(state.tour.role);
+        var st = steps[state.tour.step];
+        if (state.tour.role === 'vardiya' && st && st[3]) tourNavTo(st[3]);
+      }
+      save(); render();
+      setTimeout(function () { applyTour(); }, 60);
     },
     'tour-close': function () { state.tour.on = false; render(); },
     'shortcuts-close': function () { state.shortcuts.open = false; render(); },

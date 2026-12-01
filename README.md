@@ -117,7 +117,7 @@ düğmesi de o işletmenin panelini açar.
 
 ### İşletmeler ve modül dağıtımı
 
-**35 işletme hesabı:** 20 dükkân + 12 hizmet işletmesi + 3 taksi durağı.
+**36 işletme hesabı:** 21 dükkân + 12 hizmet işletmesi + 3 taksi durağı.
 
 | İşletme | Tür | Modüller |
 |---|---|---|
@@ -160,7 +160,7 @@ düğmesi de o işletmenin panelini açar.
 
 İşletmeler sayfasında **metin araması** (ad, hizmet türü, semt), **tür seçici**, **Açık olanlar** ve
 **Randevu alınabilir** filtreleri. Sonuç sayacı ve “Filtreleri temizle”. Dükkânlar ve hizmet işletmeleri
-birlikte filtrelenir; 20 dükkân + 12 hizmet işletmesi arasında çalışır.
+birlikte filtrelenir; 21 dükkân + 12 hizmet işletmesi arasında çalışır.
 
 ## Doğrulanmamış hesaplar
 
@@ -250,6 +250,18 @@ akışta/aramada listelenmez; yalnızca **kullanıcı numarasıyla davet edilen 
 - Sol menüde **Gruplar**, mobil menüde de var. Seed: **Moda Sitesi Yönetimi** (3 üye, kasa/anket/şikayet/arıza/toplantı/rezervasyon/foto) ve **Caferağa Veliler Grubu** (Merve üye).
 - Demo hesap: `?role=sakin` → Merve, Moda Sitesi'nde kurucu/sayman yetkisiyle tüm modülleri dener.
 - Privacy: bina/daire bilgisi profilde tutulmaz; grup adı serbest metindir; üye listesi dışarıya kapalıdır; kasa yalnızca kayıttır.
+
+## Restoran demo işletmesi + vardiya rehber turu (v67)
+
+- **Moda Lokantası** (e21) demo işletmesi eklendi: restoran modülleri (randevu, web sitesi, ekip, vardiya,
+  atama, mesai, etkinlik), Mahalle Dostu rozeti, 3 personel ve **Moda Lokantası · Ekip** grubu.
+- Ekip grubunda gerçekçi haftalık vardiya planı (Elif Kaya, Barış Demir, Deniz Şahin), servis görevleri,
+  izin talebi ve yılbaşı duyurusu var. Personel kendi vardiyasını “Benim” etiketiyle görür.
+- **Vardiya rehber turu** (`?role=isletme:e21` → panelde “Vardiya rehber turu” veya landing’de
+  “Vardiya rehber turu”): 6 adımda ekip grubu → vardiya sekmesi → haftalık plan → modül yönetimi →
+  personel görünümü (Elif Kaya’ya geçer) → görev/izin. Tur adımları otomatik olarak görünüm ve sekmeleri değiştirir.
+- Demo: `?role=isletme:e21` restoran paneli; landing demo listesinde **restoran**; personel
+  `?role=site` (Elif Kaya) restoran grubunda kendi vardiyasını görür.
 
 ## İşletme ekip grupları ve grup modülleri (v66)
 
@@ -623,7 +635,7 @@ Mahalle sakinleri için dizin, arama veya toplu görünüm yok.
 - **Hero**: “Mahalle, doğrulanmış.” + güncel açıklama (belediye/muhtarlık/emniyet duyurusu, işletme ve
   personel modülleri, güven rozetleri, **puan yok**) + CTA + canlı önizleme kartı (yapılandırılmış kesinti
   duyurusu + rozetli kayıp ilanı) + istatistikler: 1.284 komşu · 35 işletme hesabı · 20 modül · 2 bilgi.
-- **Demo hesaplar**: belediye, muhtar, berber, terzi, veteriner, **öğretmen**, **site yöneticisi (Elif Kaya)**, **veli (Zeynep Arslan)**, **doğrulanmamış sakin** ve rehberli tur.
+- **Demo hesaplar**: belediye, muhtar, berber, terzi, veteriner, **restoran (Moda Lokantası)**, **öğretmen**, **site yöneticisi (Elif Kaya)**, **veli (Zeynep Arslan)**, **doğrulanmamış sakin** ve rehberli tur.
 - **Neler var?** 3×3 özellik ızgarası: mahalle akışı · etkinlikler · yapılandırılmış resmî kanal ·
   işletmeler ve modüller · personel modülleri · güven rozetleri · takip ve bildirim · mesajlaşma ·
   doğrulanmış sakin kuralı.
