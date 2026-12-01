@@ -13,7 +13,7 @@
   };
   function bizModsDefault() { return JSON.parse(JSON.stringify(BIZ_MODS_DEFAULT)); }
   var PILOT = 'Caferağa';
-  window.MAHALLEM_VERSION = 39;
+  window.MAHALLEM_VERSION = 40;
   var SITE = 'https://thenceforth.github.io/mahallem/';
   var DAVET_CODES = ['CAFERAGA-7X2', 'DAVET-2026'];
 
@@ -84,7 +84,6 @@
 
   var CATS = {
     duyuru:   { label: 'Duyuru',   c: '#16694C', s: '#E7F1EA' },
-    afet:     { label: 'Afet',     c: '#B03A2E', s: '#FBEAE7' },
     kayip:    { label: 'Kayıp',    c: '#B0553C', s: '#FBEAE4' },
     etkinlik: { label: 'Etkinlik', c: '#3F6BA8', s: '#E9EFF9' },
     yardim:   { label: 'Yardım',   c: '#C0562B', s: '#FBECE5' },
@@ -103,7 +102,6 @@
     kayip:          { label: 'Kayıp kişi',      c: '#B0553C', s: '#FBEAE4' },
     dolandiricilik: { label: 'Dolandırıcılık',  c: '#6B5B95', s: '#F0ECF8' },
     hizmet:         { label: 'Hizmet duyurusu', c: '#2F7D5D', s: '#E8F2EC' },
-  afet:           { label: 'Afet',            c: '#B03A2E', s: '#FBEAE7' }
   };
 
   var OFF_KIND = {
@@ -348,7 +346,6 @@
       hoodOff: {},
       acc: { kurum: {}, esnaf: {} },
       queue: clone(D.queue),
-      afet: clone(D.afet),
       scope: 'mahalle',
       filter: 'hepsi',
       composer: { open: false, cat: 'duyuru', text: '', mode: 'gonderi' },
@@ -369,7 +366,7 @@
         user: state.user, posts: state.posts, lost: state.lost, events: state.events,
         official: state.official,
         offFilter: state.offFilter, queue: state.queue, hood: state.hood,
-        afet: state.afet, settings: state.settings, scope: state.scope, filter: state.filter, view: state.view,
+        settings: state.settings, scope: state.scope, filter: state.filter, view: state.view,
     hoodOff: state.hoodOff, acc: state.acc,
     demoRole: state.demoRole, promo: state.promo, kaynakOk: state.kaynakOk, kaynakNo: state.kaynakNo,
     audit: state.audit, reports: state.reports, evidence: state.evidence, randevular: state.randevular,
@@ -397,7 +394,6 @@
       s.offFilter = d.offFilter || 'hepsi';
       s.queue = d.queue || s.queue;
       s.hood = d.hood || s.hood;
-      s.afet = d.afet || s.afet;
       s.settings = d.settings || s.settings;
       s.scope = d.scope || 'mahalle';
       s.filter = d.filter || 'hepsi';
@@ -511,7 +507,6 @@
             '<p>Sosyal medya değil: komşuluk, resmî bilgi ve mahalle işletmeleri için sınırları net bir ağ.</p></div>' +
           '<div class="feats">' +
             feat('home', 'Mahalle akışı', 'Duyuru, kayıp, etkinlik ve yardım tek akışta. Komşular baş harfleriyle görünür.', '#16694C', '#E7F1EA') +
-            feat('alert', 'Afet dayanışması', '“Güvendeyim” bildirimi, toplanma alanları, acil ihtiyaç panosu. 112’nin yerine geçmez.', '#B03A2E', '#FBEAE7') +
             feat('calendar', 'Etkinlikler', 'Mahalle, ilçe ve il etkinlikleri; komşu, işletme ve belediye etkinlikleri; kontenjanlı katılım.', '#3F6BA8', '#E9EFF9') +
             feat('shield', 'Resmî kanal', 'Belediye, emniyet, itfaiye ve AFAD duyuruları; yorum ve beğeni yok, acil duyuru sabitlenir.', '#2F5E8C', '#E4ECF8') +
             feat('store', 'İşletmeler ve modüller', 'Randevu, durum takibi, tek sayfa web sitesi. Modüller aylık, istediğin an aç/kapat.', '#8A5A2B', '#F7EEE1') +
@@ -649,14 +644,14 @@
           '<span class="pv-live"><i></i>canlı</span>' +
         '</div>' +
         '<div class="pv-post">' +
-          '<div class="pv-h">' + av('Hüseyin Akgün') +
-            '<div><b>Hüseyin A.</b><span>Muhtar · 1 sa önce</span></div>' +
-            tag('Afet', '#B03A2E', '#FBEAE7') +
+          '<div class="pv-h">' + av('Kadıköy Belediyesi') +
+            '<div><b>Kadıköy Belediyesi</b><span>Belediye · 3 sa önce</span></div>' +
+            tag('Duyuru', '#2F5E8C', '#E4ECF8') +
           '</div>' +
-          '<p class="pv-text">Cumartesi 11:00’de mahalle afet tatbikatı var. Moda Parkı toplanma alanında ' +
-            'buluşuyoruz; afet çantası kontrolü ve tahliye güzergâhını birlikte yürüyeceğiz.</p>' +
-          '<div class="pv-f"><span>' + icon('heart', 15) + '58</span>' +
-            '<span>' + icon('hand', 15) + '12 komşu katılıyor</span></div>' +
+          '<p class="pv-text">Caferağa’da 2 Aralık’a kadar asfalt yenileme sürüyor. Moda Caddesi ' +
+            'üzerindeki otopark kapalı, tek şerit açık; alternatif güzergâh Bahariye.</p>' +
+          '<div class="pv-f"><span>' + icon('heart', 15) + '24</span>' +
+            '<span>' + icon('hand', 15) + '9 komşu yararlı buldu</span></div>' +
         '</div>' +
         '<div class="pv-sep"></div>' +
         '<div class="pv-post mini">' +
@@ -833,7 +828,6 @@
   /* ------------------------------------------------------------------ */
   var NAV = [
     { v: 'feed', ic: 'home', l: 'Akış' },
-    { v: 'afet', ic: 'alert', l: 'Afet' },
     { v: 'modullerim', ic: 'layers', l: 'Modüllerim' },
     { v: 'mesajlar', ic: 'msg', l: 'Mesajlar' },
   { v: 'bildirim', ic: 'bell', l: 'Bildirimler' }
@@ -953,7 +947,6 @@
           ? sec('İşletmeler', SHEET_BIZ)
           : sec('Sekmeler', [
               { v: 'etkinlik', ic: 'calendar', l: 'Etkinlikler' },
-              { v: 'afet', ic: 'alert', l: 'Afet' },
               { v: 'modullerim', ic: 'layers', l: 'Modüllerim' },
     { v: 'mesajlar', ic: 'msg', l: 'Mesajlar' },
               { v: 'bildirim', ic: 'bell', l: 'Bildirimler' }
@@ -977,7 +970,6 @@
 
   function mainFor(view) {
     switch (view) {
-      case 'afet': return viewAfet();
       case 'resmi': return viewResmi();
       case 'randevu': return viewRandevu();
       case 'randevular': return viewRandevular();
@@ -1102,7 +1094,7 @@
           '</div>' +
           (state.scope === 'komsu'
             ? '<p class="scope-note">' + icon('lock', 13) +
-              ' Komşu mahallelerde yalnızca herkese açık yayınlar görünür: kayıp, afet, etkinlik ve duyuru. ' +
+              ' Komşu mahallelerde yalnızca herkese açık yayınlar görünür: kayıp, etkinlik ve duyuru. ' +
               'Sohbet ve komşu listeleri mahalle dışına açılmaz.</p>'
             : ''));
   }
@@ -1245,69 +1237,6 @@
           '<button class="btn btn-primary btn-sm" data-action="comment-send" data-id="' + p.id + '">Gönder</button>' +
         '</div>' +
       '</div>';
-  }
-
-  /* ------------------------------------------------------------------ */
-  /* afet                                                                */
-  /* ------------------------------------------------------------------ */
-  function viewAfet() {
-    var a = state.afet;
-    var planned = state.hood.pilot;
-    return '' +
-      '<div class="page-h"><div><p class="crumb">' + esc(state.hood.name) + ' · Afet panosu</p><h1>Afet dayanışması</h1></div></div>' +
-
-      '<section class="card status">' +
-        '<div class="status-l">' +
-          '<span class="status-dot ok"></span>' +
-          '<div><b>Mahalle durumu: ' + (planned ? 'Hazır' : 'Plan kuruluyor') + '</b><small>' +
-            (planned ? 'Son tatbikat ' + esc(a.lastDrill) + ' · 4 gönüllü · 3 alan'
-              : 'Muhtarlık toplanma alanlarını girince burası dolacak') + '</small></div>' +
-        '</div>' +
-        '<div class="status-r">' +
-          '<div class="checkin"><b>' + num(a.checkin) + '</b><span>komşu “güvendeyim” dedi</span></div>' +
-          '<button class="btn ' + (a.checked ? 'btn-ghost' : 'btn-primary') + ' btn-sm" data-action="checkin">' +
-            (a.checked ? icon('check', 15) + 'Güvendeyim · kaydedildi' : 'Güvendeyim') + '</button>' +
-        '</div>' +
-      '</section>' +
-
-      (planned
-        ? '<div class="grid2">' +
-            '<section class="card pad">' +
-              '<h3>Toplanma alanları</h3>' +
-              '<ul class="areas">' + a.areas.map(function (x) {
-                return '<li><span class="area-ic ' + (x.open ? '' : 'off') + '">' + icon('pin', 14) + '</span>' +
-                  '<div><b>' + esc(x.name) + '</b><small>' + esc(x.dist) + ' · ' + esc(x.cap) +
-                  (x.open ? '' : ' · bakımda') + '</small></div></li>';
-              }).join('') + '</ul>' +
-            '</section>' +
-            '<section class="card pad">' +
-              '<h3>Acil ihtiyaç panosu</h3>' +
-              '<ul class="needs">' + a.needs.map(function (n) {
-                return '<li><div class="n-b"><b>' + esc(n.k) + '</b><small><span class="need-n">' + n.need +
-                  ' ihtiyaç</span> · <em>' + n.give + ' verebilirim</em></small></div>' +
-                  '<button class="btn btn-ghost btn-xs" data-action="need" data-k="' + esc(n.k) + '">+1</button></li>';
-              }).join('') + '</ul>' +
-            '</section>' +
-          '</div>' +
-          '<section class="card pad">' +
-            '<h3>Mahalle afet ekibi</h3>' +
-            '<div class="team">' + a.team.map(function (t) {
-              return '<div class="team-i">' + av(t.n, 'sm') + '<div><b>' + esc(t.n) + '</b><small>' + esc(t.r) + '</small></div></div>';
-            }).join('') + '</div>' +
-          '</section>'
-        : '<section class="card pad">' +
-            '<h3>Afet planı henüz yok</h3>' +
-            '<p class="muted">Bu mahallede toplanma alanları ve afet ekibi henüz tanımlanmadı. ' +
-              'Muhtarlığa davet linki göndererek planı başlatabilirsin. Güvendeyim bildirimi yine çalışır.</p>' +
-            '<button class="btn btn-ghost btn-sm" data-action="goto" data-view="esnaf">' +
-              icon('msg', 15) + 'Muhtarlığa ilet</button>' +
-          '</section>') +
-
-      '<section class="card pad note-card">' +
-        icon('alert', 16) +
-        '<p><b>Acil durumda 112’yi ara.</b> Bu pano mahalle içi koordinasyon için; AFAD ve belediye ' +
-        'duyuruları önceliklidir. Panodaki bilgiler doğrulanmadan paylaşılmaz.</p>' +
-      '</section>';
   }
 
   /* ------------------------------------------------------------------ */
@@ -1471,7 +1400,7 @@
       '<section class="card chan">' +
         '<div class="chan-h">' + icon('shield', 18) + '<b>Tek yönlü kanal</b></div>' +
         '<p>Burada yalnızca doğrulanmış kurumlar duyuru yayınlar: <b>yorum, beğeni ve mesaj yok</b>. ' +
-          'Kategoriler sabit — yol/trafik, kayıp kişi, dolandırıcılık, afet. <b>Şüpheli kişi tarifi yasak.</b> ' +
+          'Kategoriler sabit — yol/trafik, kayıp kişi, dolandırıcılık. <b>Şüpheli kişi tarifi yasak.</b> ' +
           'Acil duyurular en üste sabitlenir.</p>' +
         '<div class="chiprow">' +
           '<span class="softpill">' + icon('check', 12) + 'Kurumsal e-posta doğrulandı</span>' +
@@ -1495,7 +1424,7 @@
 
   function officialCard(o) {
     var k = OFF_KIND[o.kind] || OFF_KIND['Zabıta'];
-    var c = OFF_CATS[o.cat] || OFF_CATS.afet;
+    var c = OFF_CATS[o.cat] || OFF_CATS.kayip;
     return '' +
       '<article class="card off ' + (o.urgent ? 'urgent' : '') + '">' +
         '<div class="off-h">' +
@@ -2803,7 +2732,7 @@
           '<div class="pro-av">🗝️</div>' +
           '<div class="pro-b"><div class="pro-h"><b>' + esc(h.name) + ' Muhtarlığı</b>' + tag('Doğrulanmış kurum', '#16694C', '#E7F1EA') + '</div>' +
           '<div class="pro-job">Muhtar hesabı' + (h.pilot ? ' · Hüseyin Akgün' : ' · henüz doğrulanmadı') + '</div>' +
-          '<p>Mahalle duyurusu yayınlar, afet panosunu yönetir, davet linki üretir, belediye taleplerini iletir.</p>' +
+          '<p>Mahalle duyurusu yayınlar, davet linki üretir, belediye taleplerini iletir.</p>' +
           '<div class="pro-f"><span class="softpill">Kurumsal hesap</span>' +
           '<button class="btn btn-ghost btn-sm" data-action="pro-act" data-id="muhtar">' + icon('msg', 15) + 'İletişim</button>' +
           '</div></div></article>' +
@@ -3095,7 +3024,7 @@
           return '<li><b>' + esc(n.name) + '</b><small>' + esc(n.ilce) + ' · ' + esc(n.distance) + '</small>' +
             '<span>' + num(n.verified) + ' komşu</span></li>';
         }).join('') + '</ul>' +
-        '<p class="muted">Mahalleler arasında yalnızca herkese açık yayınlar (kayıp, afet, etkinlik, duyuru) geçer. ' +
+        '<p class="muted">Mahalleler arasında yalnızca herkese açık yayınlar (kayıp, etkinlik, duyuru) geçer. ' +
           'Komşu listesi, sohbet ve adres bilgisi mahalle dışına çıkmaz.</p>' +
       '</section>' +
 
@@ -3129,7 +3058,7 @@
         '<div class="muhtar">' + av(state.hood.pilot ? 'Hüseyin Akgün' : state.hood.name + ' Muhtarlığı', 'lg') +
           '<div><b>' + (h.pilot ? 'Hüseyin Akgün' : esc(h.name) + ' Muhtarlığı') + '</b>' +
           '<small>' + (h.pilot ? esc(h.name) + ' Muhtarı' : 'Muhtar hesabı henüz doğrulanmadı') + '</small>' +
-          '<p>Doğrulanmış muhtar hesabı: mahalle duyurusu yayınlar, afet panosunu yönetir, ' +
+          '<p>Doğrulanmış muhtar hesabı: mahalle duyurusu yayınlar, ' +
           'davet linki üretir, belediye taleplerini iletir.</p></div>' +
         '</div>' +
         '<div class="chiprow">' + (h.pilot
@@ -4733,22 +4662,6 @@
       save(); render();
     },
 
-    'checkin': function () {
-      if (state.afet.checked) { toast('Zaten “güvendeyim” bildirdin.'); return; }
-      state.afet.checked = true;
-      state.afet.checkin += 1;
-      save(); render();
-      toast('“Güvendeyim” bildirildi. Mahalle panosunda görünüyor.');
-    },
-    'need': function (el) {
-      var n = find(state.afet.needs, null);
-      var arr = state.afet.needs;
-      for (var i = 0; i < arr.length; i++) if (arr[i].k === el.dataset.k) n = arr[i];
-      if (!n) return;
-      n.give += 1;
-      save(); render();
-      toast(n.k + ' için “verebilirim” olarak eklendi.');
-    },
     'sighting': function (el) {
       var l = find(state.lost, el.dataset.id);
       if (!l) return;

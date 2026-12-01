@@ -644,44 +644,6 @@ em { font-style: normal; }
 
 /* ---------------- dayanışma modülleri ---------------- */
 
-/* ---------------- afet ---------------- */
-.status { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 18px; padding: 18px 20px; margin-bottom: 14px; }
-.status-l { display: flex; align-items: center; gap: 12px; min-width: 0; }
-.status-dot { width: 10px; height: 10px; border-radius: 50%; flex: none; }
-.status-dot.ok { background: #2C9A6F; box-shadow: 0 0 0 4px rgba(44, 154, 111, .16); }
-.status-l b { font-size: 15.5px; display: block; }
-.status-l small { font-size: 12.4px; color: var(--ink-3); }
-.status-r { display: flex; align-items: center; gap: 16px; flex: none; }
-.checkin { display: flex; flex-direction: column; text-align: right; }
-.checkin b { font-size: 22px; font-weight: 750; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
-.checkin span { font-size: 11.5px; color: var(--ink-3); }
-
-.areas { display: flex; flex-direction: column; gap: 10px; }
-.areas li { display: flex; align-items: center; gap: 10px; }
-.area-ic { width: 28px; height: 28px; border-radius: 8px; background: var(--brand-soft); color: var(--brand); display: grid; place-items: center; flex: none; }
-.area-ic.off { background: #F1EDE4; color: var(--ink-3); }
-.areas b { font-size: 13.6px; display: block; }
-.areas small { font-size: 11.8px; color: var(--ink-3); }
-
-.needs { display: flex; flex-direction: column; gap: 0; }
-.needs li { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--line-2); }
-.needs li:last-child { border-bottom: 0; padding-bottom: 0; }
-.n-b { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-.n-b b { font-size: 13.4px; }
-.n-b small { font-size: 11.6px; color: var(--ink-3); }
-.n-b em { font-style: normal; font-weight: 650; color: var(--brand); }
-.need-n { color: #B03A2E; font-weight: 650; }
-
-.team { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
-.team-i { display: flex; align-items: center; gap: 9px; }
-.team-i b { font-size: 13.4px; display: block; }
-.team-i small { font-size: 11.6px; color: var(--ink-3); }
-
-.note-card { display: flex; gap: 12px; align-items: flex-start; background: #FFFDF8; }
-.note-card > .ic { color: var(--accent); margin-top: 3px; flex: none; }
-.note-card p { font-size: 13.2px; color: var(--ink-2); line-height: 1.55; }
-.note-card b { color: var(--ink); }
-
 /* ---------------- kayıp ---------------- */
 .losts { display: flex; flex-direction: column; gap: 11px; }
 .lost { display: flex; gap: 15px; padding: 16px; }
@@ -1006,7 +968,6 @@ em { font-style: normal; }
 .pb-dot { width: 7px; height: 7px; border-radius: 50%; margin-top: 6px; flex: none; background: #3F6BA8; }
 .pb-dot.urgent { background: #B03A2E; box-shadow: 0 0 0 3px rgba(176, 58, 46, .14); }
 .pb-dot.ev, .pb-dot.duyuru { background: var(--brand); }
-.pb-dot.afet { background: #B03A2E; }
 .pb-dot.kayip { background: #B0553C; }
 .pb-dot.etkinlik { background: #3F6BA8; }
 .pb-list b { display: block; font-size: 12.9px; font-weight: 600; line-height: 1.38; }

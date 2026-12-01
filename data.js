@@ -54,10 +54,6 @@ window.KAPI_DATA = {
   ],
 
   official: [
-    { id: 'o6', area: 'ilce', inst: 'Kadıköy İtfaiyesi', kind: 'İtfaiye', cat: 'afet', urgent: true, when: '15 dk önce',
-      title: 'Kontrollü yangın tatbikatı — Moda sahilinde duman görülebilir',
-      text: 'Bugün 15:00–15:30 arası Moda sahilinde kontrollü tatbikat yapılacak. Duman ve itfaiye ' +
-        'araçları normaldir; 112’yi aramayın. Tatbikat bitince bu duyuru kaldırılacak.' },
     { id: 'o1', area: 'ilce', inst: 'Kadıköy İlçe Emniyet Müdürlüğü', kind: 'Emniyet', cat: 'trafik', when: '40 dk önce',
       title: 'Moda Caddesi’nde geçici trafik kapanması',
       text: 'Yol bakım çalışması nedeniyle Moda Caddesi 14:00–17:00 arası tek yönlü kapalı. ' +
@@ -70,30 +66,11 @@ window.KAPI_DATA = {
       title: 'Resmî kayıp ilanı: 72 yaşında Ali K.',
       text: 'Dün 18:00’den beri Caferağa’da görülmedi. Gri mont, koyu renk bere. Gören olursa 112’yi arasın; ' +
         'doğrulanmamış bilgi yayılmasın diye lütfen sosyal medyada paylaşmayın.' },
-    { id: 'o4', area: 'ilce', inst: 'Kadıköy İtfaiyesi', kind: 'İtfaiye', cat: 'afet', when: 'Dün',
-      title: 'Baca ve kombi uyarısı',
-      text: 'Kış aylarında baca tıkanıklığı kaynaklı yangınlar artıyor. Kombi ve soba bacalarınızı yetkili ' +
-        'servise kontrol ettirin. İtfaiye olarak mahalle randevusuyla ücretsiz baca kontrolü yapıyoruz.' },
-    { id: 'o5', area: 'il', inst: 'İstanbul AFAD', kind: 'AFAD', cat: 'afet', when: '2 gün önce',
-      title: '12 Aralık deprem tatbikatı',
-      text: 'Caferağa’da 12 Aralık 11:00’de tahliye tatbikatı yapılacak. Toplanma alanı: Moda Parkı. ' +
-        'Tatbikat yaklaşık 20 dakika sürecek, panik yapmayın.' }
-  ],
+    ],
 
   queue: { pending: 23, quota: 2, used: 1 },
 
   posts: [
-    {
-      id: 'p1', cat: 'afet', scope: 'mahalle', author: 'Hüseyin A.', account: 'Muhtar', time: '1 saat önce',
-      likes: 58, helps: 12, liked: false, helped: false,
-      text: 'Cumartesi 11:00’de mahalle afet tatbikatı var. Moda Parkı toplanma alanında buluşuyoruz; ' +
-        'afet çantası kontrolü ve tahliye güzergâhını birlikte yürüyeceğiz. Katılım önemli.',
-      comments: [
-        { author: 'Ayşe D.', text: 'Afet gönüllüsü olarak oradayım, çadır kurulumunu da göstereceğiz.' },
-        { author: 'Mert K.', text: 'Çocukları da getirebilir miyiz?' },
-        { author: 'Hüseyin A.', text: 'Tabii, 7 yaş üstü için kısa bir bölüm var.' }
-      ]
-    },
     {
       id: 'p2', cat: 'duyuru', scope: 'mahalle', author: 'Kadıköy Belediyesi', account: 'Belediye', time: '3 saat önce',
       likes: 24, helps: 0, liked: false, helped: false,
@@ -154,13 +131,7 @@ window.KAPI_DATA = {
       text: 'Komşu mahalleden: Osmanağa’da yarın 09:00–13:00 su kesintisi olacak. Ortak toplanma alanı kullanılabilir.',
       comments: []
     },
-    {
-      id: 'p11', cat: 'afet', scope: 'komsu', hood: 'Rasimpaşa', author: 'Rasimpaşa Afet Ekibi', account: '', time: '2 gün önce',
-      likes: 22, helps: 14, liked: false, helped: false,
-      text: 'Komşu mahalleden: Rasimpaşa’da deprem çantası atölyesi var, malzeme belediyeden. Caferağa’dan gelenleri de alıyoruz.',
-      comments: []
-    }
-  ],
+    ],
 
   lost: [
     { id: 'l1', name: 'Fıstık', kind: 'Kedi', emoji: '🐈', hood: 'Caferağa', when: 'Dün 21:00',
@@ -187,9 +158,6 @@ window.KAPI_DATA = {
     { id: 'ev4', area: 'ilce', title: 'Yüzme kursu kaydı', age: '7–12 yaş', place: 'Caferağa Spor Salonu',
       when: 'Başvuru 5 Aralık’a kadar', host: 'Moda Spor Kulübü', hostType: 'isletme', cap: 30, joined: 18,
       note: 'İşletme hesabından açılan etkinlik. Ücret ve veli onayı kayıt sırasında belirtilir.' },
-    { id: 'ev5', area: 'il', title: 'İstanbul geneli deprem tatbikatı', age: 'Herkes', place: 'Şehir geneli — mahalle toplanma alanları',
-      when: '12 Aralık 10:00', host: 'İstanbul AFAD', hostType: 'afad', cap: null, joined: 0,
-      note: 'Tüm İstanbul’da aynı anda tatbikat. Mahalle toplanma alanında buluşulur; çanta kontrolü yapılır.' },
     { id: 'ev6', area: 'il', title: 'Boğaz bisiklet turu', age: '18+', place: 'İstanbul — sahil güzergâhı',
       when: '15 Aralık 09:00', host: 'İstanbul Büyükşehir Belediyesi', hostType: 'belediye', cap: 200, joined: 96,
       note: 'Şehir geneli etkinlik. Kayıt ücretsiz, kask zorunlu. Buluşma noktası mahalle panosunda.' },
@@ -199,30 +167,7 @@ window.KAPI_DATA = {
   ],
 
 
-  afet: {
-    status: 'hazır',
-    lastDrill: '12 Ekim 2026',
-    checkin: 312,
-    areas: [
-      { name: 'Moda Parkı', dist: '400 m', cap: '1.200 kişi', open: true },
-      { name: 'Caferağa Spor Salonu', dist: '650 m', cap: '800 kişi', open: true },
-      { name: 'Feneryolu İlkokulu bahçesi', dist: '1,1 km', cap: '600 kişi', open: false }
-    ],
-    needs: [
-      { k: 'Su', need: 4, give: 11 },
-      { k: 'Battaniye', need: 2, give: 7 },
-      { k: 'Güç bankası', need: 6, give: 3 },
-      { k: 'İlaç', need: 1, give: 2 }
-    ],
-    team: [
-      { n: 'Hüseyin Akgün', r: 'Mahalle afet sorumlusu · Muhtar' },
-      { n: 'Ayşe Demir', r: 'Afet gönüllüsü · İlk yardım' },
-      { n: 'Mert Koç', r: 'Afet gönüllüsü · Arama kurtarma' },
-      { n: 'Derya Yıldız', r: 'Afet gönüllüsü · Lojistik' }
-    ]
-  },
-
-  taksi: [
+taksi: [
     { id: 't1', name: 'Moda Taksi Durağı', addr: 'Moda Cad. No:12 yanı', dist: '300 m', cars: 4, hours: '7/24', wa: '905320000301',
       note: 'Durakta genelde 3–4 araç bekliyor. Havaalanı için sabit tarife sorulabilir.' },
     { id: 't2', name: 'Caferağa Taksi', addr: 'Moda Cad. No:47', dist: '550 m', cars: 6, hours: '06:00–01:00', wa: '905320000302',
