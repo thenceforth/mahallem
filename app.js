@@ -13,7 +13,7 @@
   };
   function bizModsDefault() { return JSON.parse(JSON.stringify(BIZ_MODS_DEFAULT)); }
   var PILOT = 'Caferağa';
-  window.MAHALLEM_VERSION = 27;
+  window.MAHALLEM_VERSION = 28;
   var SITE = 'https://thenceforth.github.io/mahallem/';
   var DAVET_CODES = ['CAFERAGA-7X2', 'DAVET-2026'];
 
@@ -1419,10 +1419,10 @@
   /* işletme tek sayfa web sitesi                                        */
   /* ------------------------------------------------------------------ */
   var SAYFA_TR = {
-    yesil: { ad: 'Yeşil', bg: '#F7F4ED', hero: '#16694C', heroInk: '#FFFFFF', soft: '#E7F1EA', ink: '#1E2622' },
-    mavi: { ad: 'Mavi', bg: '#F4F7FB', hero: '#2F5E8C', heroInk: '#FFFFFF', soft: '#E4ECF8', ink: '#1B2430' },
-    kiremit: { ad: 'Kiremit', bg: '#FBF4EF', hero: '#A34A2A', heroInk: '#FFFFFF', soft: '#F6E5DA', ink: '#2A211C' },
-    gece: { ad: 'Gece', bg: '#1E2622', hero: '#EDE8DD', heroInk: '#1E2622', soft: '#2E3A33', ink: '#EDE8DD' }
+    yesil: { ad: 'Yeşil', bg: '#F7F7F4', hero: '#16694C', acc2: '#0F4B36', heroInk: '#FFFFFF', soft: '#E7F1EA', tint: '#F3F8F4', ink: '#14171A' },
+    mavi: { ad: 'Mavi', bg: '#F4F7FB', hero: '#2F5E8C', acc2: '#1F4468', heroInk: '#FFFFFF', soft: '#E4ECF8', tint: '#F1F6FC', ink: '#14171A' },
+    kiremit: { ad: 'Kiremit', bg: '#FBF6F2', hero: '#A34A2A', acc2: '#7E3620', heroInk: '#FFFFFF', soft: '#F6E5DA', tint: '#FBF3EE', ink: '#14171A' },
+    gece: { ad: 'Gece', bg: '#1E2622', hero: '#243B32', acc2: '#16241E', heroInk: '#FFFFFF', soft: '#2E4A3D', tint: '#22302A', ink: '#EDE8DD' }
   };
 
   function siteOf(id) { return state.sites[id] || null; }
@@ -1430,9 +1430,14 @@
     var b = bizRow();
     return {
       name: b.name, emoji: b.emoji, tagline: b.note.split('.')[0] + '.',
-      about: b.note, services: 'Saç kesimi | 250 ₺\nSakal tıraşı | 120 ₺\nSaç + sakal | 330 ₺',
+      about: b.note + ' Mahalle içinde, kapı komşunun işletmesi; fiyat ve müsaitlik için ' +
+        'WhatsApp’tan yazabilir ya da Mahallem üzerinden mesaj gönderebilirsin.',
+      services: 'Saç kesimi | 250 ₺\nSakal tıraşı | 120 ₺\nSaç + sakal | 330 ₺',
       hours: 'Pazartesi–Cumartesi · 09:00–19:30', addr: b.addr,
-      wa: b.wa, theme: 'yesil'
+      wa: b.wa, theme: 'yesil',
+      kind: b.kind, district: state.hood.name, rating: b.rating, recs: b.recs,
+      since: b.since,
+      tags: [(b.allowed || []).indexOf('Randevu') > -1 ? 'Randevu ile' : 'Kapı komşu', 'Mahalle içi', 'WhatsApp']
     };
   }
   function encSite(obj) {
@@ -1547,34 +1552,96 @@
     if (!site) return '<div class="site-public"><p>Sayfa bulunamadı.</p></div>';
     var t = SAYFA_TR[site.theme] || SAYFA_TR.yesil;
     var wa = String(site.wa || '').replace(/[^\d]/g, '');
-    return '<div class="site-public" style="background:' + t.bg + ';color:' + t.ink + '">' +
-        '<header class="sp-hero" style="background:' + t.hero + ';color:' + t.heroInk + '">' +
-          '<span class="sp-emoji">' + esc(site.emoji || '🏪') + '</span>' +
+    var svc = siteServices(site);
+    var ini = String(site.name || '').trim().split(/\s+/).slice(0, 2).map(function (w) { return w[0]; }).join('').toUpperCase() || 'M';
+    var maps = 'https://www.google.com/maps/search/?api=1&query=' +
+      encodeURIComponent((site.addr || '') + ' ' + (site.district || ''));
+    var badges = '';
+    if (site.rating) badges += '<span class="trust"><b>' + esc(site.rating) + '</b> ★</span>';
+    if (site.recs) badges += '<span class="trust"><b>' + esc(site.recs) + '</b> komşu önerdi</span>';
+    if (site.since) badges += '<span class="trust"><b>' + esc(site.since) + '</b>’ten beri</span>';
+    badges += '<span class="trust trust-ok">✓ Mahallem doğrulanmış</span>';
+    var waBtn = wa ? '<a class="btn btn-wa" href="https://wa.me/' + wa + '" target="_blank" rel="noopener noreferrer">WhatsApp ile yaz</a>' : '';
+    return '<div class="site-public" style="--acc:' + t.hero + ';--acc2:' + t.acc2 +
+        ';--soft:' + t.soft + ';--tint:' + t.tint + ';background:' + t.bg + ';color:' + t.ink + '">' +
+
+      '<header class="sp-top"><div class="sp-wrap sp-top-in">' +
+        '<span class="sp-logo"><span class="sp-mono">' + esc(ini) + '</span><span>' + esc(site.name) + '</span></span>' +
+        '<nav class="sp-nav"><a href="#sp-hakkinda">Hakkında</a><a href="#sp-hizmetler">Hizmetler</a><a href="#sp-bilgiler">İletişim</a></nav>' +
+        (wa ? '<a class="sp-top-wa" href="https://wa.me/' + wa + '" target="_blank" rel="noopener noreferrer">WhatsApp</a>' : '') +
+      '</div></header>' +
+
+      '<section class="sp-hero"><div class="sp-wrap sp-hero-grid">' +
+        '<div>' +
+          '<span class="sp-eyebrow"><i></i>' + esc(site.district || 'Mahalle') + ' · Mahallem doğrulanmış işletme</span>' +
           '<h1>' + esc(site.name) + '</h1>' +
-          '<p>' + esc(site.tagline) + '</p>' +
-        '</header>' +
-        '<main class="sp-main">' +
-          '<section class="sp-card"><h2>Hakkında</h2><p>' + esc(site.about) + '</p></section>' +
-          (siteServices(site).length
-            ? '<section class="sp-card"><h2>Hizmetler</h2><ul class="sp-list">' +
-              siteServices(site).map(function (x) {
-                return '<li><span>' + esc(x.n) + '</span><b>' + esc(x.p) + '</b></li>';
-              }).join('') + '</ul></section>'
-            : '') +
-          '<section class="sp-card"><h2>Bilgiler</h2>' +
-            '<p>' + esc(site.hours) + '</p><p>' + esc(site.addr) + '</p>' +
-            (wa ? '<a class="btn btn-wa sp-wa" href="https://wa.me/' + wa + '" target="_blank" rel="noopener noreferrer">' +
-              'WhatsApp ile yaz</a>' : '') +
-          '</section>' +
-        '</main>' +
-        '<footer class="sp-foot">' +
-          '<span>Bu sayfa <b>Mahallem</b> üzerinde barındırılıyor · domain/hosting ücreti yok</span>' +
-          '<a href="./">Mahallem’de mahalleye git</a>' +
-        '</footer>' +
-      '</div>';
+          '<p class="sp-lead">' + esc(site.tagline) + '</p>' +
+          '<div class="sp-cta-row">' + waBtn +
+            '<a class="sp-btn sp-btn-ghost" href="' + esc(maps) + '" target="_blank" rel="noopener noreferrer">Yol tarifi al</a>' +
+          '</div>' +
+          '<div class="sp-trust">' + badges + '</div>' +
+        '</div>' +
+        '<aside class="sp-hcard">' +
+          '<div class="sp-hc-top"><span class="sp-mono lg">' + esc(ini) + '</span>' +
+            '<div><b>' + esc(site.name) + '</b><small>' + esc(site.kind || 'İşletme') + ' · ' + esc(site.district || '') + '</small></div>' +
+            '<span class="sp-hc-state">Randevu ile</span></div>' +
+          '<div class="sp-hc-row"><span>Çalışma saatleri</span><b>' + esc(site.hours) + '</b></div>' +
+          '<div class="sp-hc-row"><span>Adres</span><b>' + esc(site.addr) + '</b></div>' +
+          '<div class="sp-hc-row"><span>Mahalle</span><b>' + esc(site.district || '—') + '</b></div>' +
+          '<div class="sp-tags">' + (site.tags || []).slice(0, 4).map(function (x) {
+            return '<span class="sp-tag">' + esc(x) + '</span>';
+          }).join('') + '</div>' +
+        '</aside>' +
+      '</div></section>' +
+
+      '<section class="sp-sec" id="sp-hakkinda"><div class="sp-wrap">' +
+        '<div class="sp-sec-h"><h2>Hakkında</h2><small>' + esc(site.kind || '') + ' · ' + esc(site.district || '') + '</small></div>' +
+        '<div class="sp-two">' +
+          '<article class="sp-card"><h3>' + esc(site.name) + ' hakkında</h3><p>' + esc(site.about) + '</p></article>' +
+          '<article class="sp-card"><h3>Neden bu mahallede?</h3><ul class="sp-info">' +
+            '<li>✓ <span><b>Mahalle içi kayıtlı adres</b> — kapı komşun, aynı mahallenin işletmesi.</span></li>' +
+            '<li>✓ <span><b>Mahallem doğrulanmış</b> — adres ve kurum e-postası kontrol edildi.</span></li>' +
+            '<li>✓ <span><b>Telefon numarası verilmez</b> — iletişim WhatsApp üzerinden.</span></li>' +
+          '</ul></article>' +
+        '</div>' +
+      '</div></section>' +
+
+      '<section class="sp-sec" id="sp-hizmetler"><div class="sp-wrap">' +
+        '<div class="sp-sec-h"><h2>Hizmetler</h2><small>Fiyatlar mahalle sakini için geçerli</small></div>' +
+        '<div class="sp-card"><ul class="sp-svc">' + (svc.length ? svc.map(function (x) {
+          return '<li><span class="sp-svc-n">' + esc(x.n) + '</span><span class="sp-svc-d"></span><b>' + esc(x.p) + '</b></li>';
+        }).join('') : '<li>Hizmet listesi yakında.</li>') + '</ul>' +
+        '<p class="sp-note">Fiyatlar bilgilendirme amaçlıdır; kesin tutar işlem öncesi teyit edilir.</p></div>' +
+      '</div></section>' +
+
+      '<section class="sp-sec" id="sp-bilgiler"><div class="sp-wrap">' +
+        '<div class="sp-sec-h"><h2>Bilgiler</h2><small>Adres ve çalışma saatleri</small></div>' +
+        '<div class="sp-two">' +
+          '<article class="sp-card"><h3>Çalışma saatleri</h3><ul class="sp-info">' +
+            '<li>◷ <span><b>Her gün</b> — ' + esc(site.hours) + '</span></li>' +
+            '<li>◉ <span><b>Adres</b> — ' + esc(site.addr) + '</span></li></ul>' +
+            '<a class="sp-map" href="' + esc(maps) + '" target="_blank" rel="noopener noreferrer">Haritada göster →</a></article>' +
+          '<article class="sp-card"><h3>İletişim</h3>' +
+            '<p>Randevu, fiyat ve müsaitlik için WhatsApp’tan yazabilirsin. Mahallem üzerinden de mesaj gönderebilirsin.</p>' +
+            '<div class="sp-cta-row">' + waBtn + '</div>' +
+            '<p class="sp-note">Bu sayfa Mahallem üzerinde barındırılır; işletme aylık küçük bir modül ücreti öder, ' +
+            'yıllık domain/hosting maliyeti yoktur.</p></article>' +
+        '</div>' +
+      '</div></section>' +
+
+      '<div class="sp-wrap"><div class="sp-cta-strip">' +
+        '<div><b>' + esc(site.name) + '’e uğra</b><span>' + esc(site.district || '') + ', ' + esc(site.addr) + '</span></div>' +
+        waBtn +
+      '</div></div>' +
+
+      '<footer class="sp-footer"><div class="sp-wrap sp-foot-in">' +
+        '<span class="sp-m"><span class="sp-mono sm">M</span> Bu sayfa <b>Mahallem</b> üzerinde barındırılıyor</span>' +
+        '<button class="sp-link" data-action="site-close">Mahallem’e dön</button>' +
+      '</div></footer>' +
+    '</div>';
   }
 
-  /* işletme modülleri                                                    */
+  /* işletme modülleri  /* işletme modülleri                                                    */
   /* ------------------------------------------------------------------ */
   function bizId() { return (me() && me().bizId) || 'e1'; }
   function bizRow() { return find(D.esnaf, bizId()) || D.esnaf[0]; }
@@ -3823,6 +3890,12 @@
         if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url);
         toast('Alt alan adı kopyalandı — domain + wildcard hosting bağlanınca çalışır.');
       } catch (e) { toast('Adres: ' + url); }
+    },
+    'site-close': function () {
+      state.sitePage = null;
+      state.view = 'sayfa';
+      render();
+      window.scrollTo(0, 0);
     },
     'site-preview': function () {
       var site = siteOf(bizId()) || siteDefaults();

@@ -1,12 +1,10 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-Mahallem — işletme tek sayfa siteleri üretici.
+Mahallem — işletme tek sayfa siteleri üretici (profesyonel şablon).
 
 sites.json içindeki işletmeler için bağımsız, kendi kendine yeten statik HTML üretir:
   s/<slug>/index.html
-
-Böylece işletme linki:  https://<site>/s/<slug>/  (domain bağlanınca: <slug>.mahallemiz.com)
 
 Kullanım: python sayfa-uret.py
 """
@@ -18,10 +16,10 @@ import re
 SITES = 'sites.json'
 
 THEME = {
-    'yesil':   {'bg': '#F7F4ED', 'hero': '#16694C', 'heroInk': '#FFFFFF', 'soft': '#E7F1EA', 'ink': '#1E2622'},
-    'mavi':    {'bg': '#F4F7FB', 'hero': '#2F5E8C', 'heroInk': '#FFFFFF', 'soft': '#E4ECF8', 'ink': '#1B2430'},
-    'kiremit': {'bg': '#FBF4EF', 'hero': '#A34A2A', 'heroInk': '#FFFFFF', 'soft': '#F6E5DA', 'ink': '#2A211C'},
-    'gece':    {'bg': '#1E2622', 'hero': '#EDE8DD', 'heroInk': '#1E2622', 'soft': '#2E3A33', 'ink': '#EDE8DD'},
+    'yesil':   {'acc': '#16694C', 'acc2': '#0F4B36', 'soft': '#E7F1EA', 'tint': '#F3F8F4'},
+    'mavi':    {'acc': '#2F5E8C', 'acc2': '#1F4468', 'soft': '#E4ECF8', 'tint': '#F1F6FC'},
+    'kiremit': {'acc': '#A34A2A', 'acc2': '#7E3620', 'soft': '#F6E5DA', 'tint': '#FBF3EE'},
+    'gece':    {'acc': '#243B32', 'acc2': '#16241E', 'soft': '#2E4A3D', 'tint': '#1E2622'},
 }
 
 
@@ -42,74 +40,301 @@ def services(raw):
     return out[:8]
 
 
+def initials(name):
+    parts = [p for p in re.split(r'\s+', (name or '').strip()) if p]
+    return ''.join(p[0] for p in parts[:2]).upper() or 'M'
+
+
+def stars(rating):
+    try:
+        r = float(rating)
+    except (TypeError, ValueError):
+        return ''
+    full = int(round(r))
+    return '★' * full + '☆' * (5 - full)
+
+
 def page(site):
     t = THEME.get(site.get('theme'), THEME['yesil'])
     svc = services(site.get('services'))
     wa = re.sub(r'\D', '', site.get('wa') or '')
-    list_html = ''.join(
-        '<li><span>%s</span><b>%s</b></li>' % (esc(s['n']), esc(s['p'])) for s in svc
+    name = site.get('name') or 'İşletme'
+    slug = site.get('slug') or ''
+    maps = 'https://www.google.com/maps/search/?api=1&query=' + \
+        re.sub(r'\s+', '+', (site.get('addr') or '') + ' ' + (site.get('district') or ''))
+    rating = site.get('rating') or ''
+    recs = site.get('recs') or ''
+    since = site.get('since') or ''
+    tags = site.get('tags') or []
+
+    svc_rows = ''.join(
+        '<li><span class="svc-name">%s</span><span class="svc-dots"></span><b class="svc-price">%s</b></li>'
+        % (esc(s['n']), esc(s['p'])) for s in svc
     )
+    tag_html = ''.join('<span class="tag">%s</span>' % esc(x) for x in tags[:4])
+    badge_html = ''
+    if rating:
+        badge_html += '<span class="trust"><b>%s</b> %s</span>' % (esc(rating), stars(rating))
+    if recs:
+        badge_html += '<span class="trust"><b>%s</b> komşu önerdi</span>' % esc(recs)
+    if since:
+        badge_html += '<span class="trust"><b>%s</b>’ten beri mahallede</span>' % esc(since)
+    badge_html += '<span class="trust trust-ok">✓ Mahallem doğrulanmış</span>'
+
+    ld = {
+        '@context': 'https://schema.org',
+        '@type': 'LocalBusiness',
+        'name': name,
+        'description': site.get('about') or '',
+        'address': {
+            '@type': 'PostalAddress',
+            'streetAddress': site.get('addr') or '',
+            'addressLocality': site.get('district') or 'Kadıköy',
+            'addressRegion': 'İstanbul',
+            'addressCountry': 'TR',
+        },
+        'url': site.get('url') or '',
+        'image': site.get('image') or '',
+    }
+    if wa:
+        ld['telephone'] = '+' + wa
+    if rating:
+        ld['aggregateRating'] = {'@type': 'AggregateRating', 'ratingValue': str(rating),
+                                 'reviewCount': str(recs or 10), 'bestRating': '5'}
+
     return """<!doctype html>
 <html lang="tr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>%(name)s — %(tagline)s</title>
+<title>%(name)s · %(tagline)s</title>
 <meta name="description" content="%(desc)s">
+<meta name="theme-color" content="%(acc)s">
+<meta property="og:type" content="business.business">
+<meta property="og:title" content="%(name)s · %(tagline)s">
+<meta property="og:description" content="%(desc)s">
 <meta name="robots" content="index,follow">
 <style>
+:root{--acc:%(acc)s;--acc2:%(acc2)s;--soft:%(soft)s;--tint:%(tint)s;--ink:#14171A;--ink2:#4A524D;--line:rgba(16,25,20,.09);--surface:#fff;--radius:18px}
 *{box-sizing:border-box}
-body{margin:0;background:%(bg)s;color:%(ink)s;font-family:"Segoe UI",-apple-system,BlinkMacSystemFont,Roboto,Arial,sans-serif;line-height:1.6}
-a{color:inherit}
-.hero{background:%(hero)s;color:%(heroInk)s;text-align:center;padding:56px 22px 46px}
-.hero .e{font-size:46px;display:block;line-height:1}
-.hero h1{font-size:36px;margin:10px 0 6px;letter-spacing:-.02em}
-.hero p{font-size:15px;opacity:.92;margin:0}
-main{width:min(820px,100%%);margin:0 auto;padding:26px 20px 44px;display:grid;gap:14px}
-.card{background:rgba(255,255,255,.75);border:1px solid rgba(0,0,0,.08);border-radius:16px;padding:20px 22px}
-.card h2{font-size:16px;margin:0 0 8px;letter-spacing:-.01em}
-.card p{margin:0 0 6px;font-size:14.2px}
-ul{list-style:none;margin:0;padding:0}
-.bilgi li,.svc li{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px dashed rgba(0,0,0,.14);font-size:14px}
-.bilgi li:last-child,.svc li:last-child{border-bottom:0}
-.wa{display:inline-flex;align-items:center;gap:8px;margin-top:12px;background:#25D366;color:#10331C;text-decoration:none;font-weight:700;font-size:14px;padding:10px 16px;border-radius:10px}
-footer{margin-top:auto;padding:22px 20px 30px;text-align:center;font-size:12px;opacity:.85;display:flex;flex-direction:column;gap:6px}
-footer a{text-decoration:underline}
-@media(max-width:640px){.hero h1{font-size:27px}.hero{padding:40px 18px 34px}}
+html{scroll-behavior:smooth}
+body{margin:0;background:#F7F7F4;color:var(--ink);font-family:"Segoe UI Variable Text","Segoe UI",-apple-system,BlinkMacSystemFont,Inter,Roboto,"Helvetica Neue",Arial,sans-serif;font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+h1,h2,h3,p,ul{margin:0;padding:0;list-style:none}
+.wrap{width:min(1080px,100%%);margin:0 auto;padding:0 22px}
+/* üst bar */
+.top{position:sticky;top:0;z-index:20;background:rgba(247,247,244,.82);backdrop-filter:saturate(160%%) blur(12px);border-bottom:1px solid var(--line)}
+.top-in{display:flex;align-items:center;gap:12px;height:64px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:750;letter-spacing:-.02em;font-size:15.5px}
+.mono{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--acc);color:#fff;font-weight:800;font-size:13px;letter-spacing:.02em;flex:none}
+.top-nav{margin-left:auto;display:flex;align-items:center;gap:20px;font-size:13.5px;color:var(--ink2)}
+.top-nav a:hover{color:var(--ink)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:11px;padding:11px 18px;font-weight:650;font-size:14px;border:1px solid transparent;transition:.16s;white-space:nowrap}
+.btn-primary{background:var(--acc);color:#fff}
+.btn-primary:hover{background:var(--acc2)}
+.btn-ghost{border-color:var(--line);background:#fff;color:var(--ink)}
+.btn-ghost:hover{background:#fff;border-color:rgba(16,25,20,.2)}
+.btn-wa{background:#25D366;color:#0C2E1B}
+.btn-wa:hover{background:#1FBF5A}
+/* hero */
+.hero{position:relative;padding:54px 0 40px}\n.hero::before{content:'';position:absolute;inset:-80px 0 auto;height:420px;background:radial-gradient(60%% 70%% at 18%% 0%%,var(--soft),transparent 70%%);pointer-events:none;z-index:-1}
+.hero-grid{display:grid;grid-template-columns:1.12fr .88fr;gap:40px;align-items:center}
+.eyebrow{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--acc)}
+.eyebrow i{width:6px;height:6px;border-radius:50%%;background:var(--acc);display:inline-block}
+h1{font-size:clamp(34px,4.6vw,52px);line-height:1.05;letter-spacing:-.035em;margin:14px 0 10px;font-weight:800}
+.lead{font-size:17.5px;color:var(--ink2);max-width:46ch}
+.hero-cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.trust-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.trust{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--ink2);background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 12px}
+.trust b{color:var(--ink)}
+.trust-ok{color:var(--acc);background:var(--soft);border-color:transparent;font-weight:650}
+.stars{color:#C58A1F;letter-spacing:1px}
+/* hero kart */
+.hero-card{position:relative;border-radius:22px;padding:22px;background:linear-gradient(160deg,var(--tint),#fff 62%%);border:1px solid var(--line);box-shadow:0 18px 44px rgba(18,30,24,.09)}
+.hc-top{display:flex;align-items:center;gap:12px;padding-bottom:14px;border-bottom:1px dashed var(--line)}
+.hc-mono{width:52px;height:52px;border-radius:14px;background:var(--acc);color:#fff;display:grid;place-items:center;font-weight:800;font-size:17px;flex:none}
+.hc-name{font-weight:750;font-size:15px;letter-spacing:-.01em}
+.hc-sub{font-size:12px;color:var(--ink2)}
+.hc-state{margin-left:auto;font-size:11px;font-weight:700;color:var(--acc);background:var(--soft);padding:4px 9px;border-radius:999px;white-space:nowrap}
+.hc-row{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--line);font-size:13.5px;color:var(--ink2)}
+.hc-row b{color:var(--ink)}
+.hc-row:last-of-type{border-bottom:0}
+.hc-tags{display:flex;flex-wrap:wrap;gap:6px;padding-top:12px}
+.tag{font-size:11.5px;font-weight:650;color:var(--acc);background:var(--soft);border-radius:999px;padding:4px 10px}
+/* bölümler */
+.sec{padding:34px 0}
+.sec-h{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:16px}
+.sec-h h2{font-size:clamp(22px,2.6vw,30px);letter-spacing:-.03em;font-weight:780}
+.sec-h small{font-size:12.5px;color:var(--ink2)}
+.two{display:grid;grid-template-columns:1.15fr .85fr;gap:18px;align-items:start}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:24px}
+.card h3{font-size:15px;font-weight:750;letter-spacing:-.01em;margin-bottom:12px}
+.card p{font-size:14.8px;color:var(--ink2);line-height:1.7}
+.about p + p{margin-top:10px}
+/* hizmet listesi */
+.svc li{display:flex;align-items:baseline;gap:8px;padding:10px 0;font-size:15px}
+.svc li + li{border-top:1px solid var(--line)}
+.svc-name{font-weight:600;color:var(--ink)}
+.svc-dots{flex:1;border-bottom:1px dotted rgba(16,25,20,.22);transform:translateY(-3px)}
+.svc-price{font-weight:750;color:var(--ink);white-space:nowrap}
+/* bilgi kartı */
+.info li{display:flex;gap:10px;padding:11px 0;font-size:14px;color:var(--ink2)}
+.info li + li{border-top:1px solid var(--line)}
+.info b{color:var(--ink);font-weight:650}
+.info .ic{flex:none;color:var(--acc);margin-top:2px}
+.info-note{font-size:12.5px;color:var(--ink2);margin-top:12px}
+.map-link{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:650;color:var(--acc);margin-top:10px}
+/* CTA şeridi */
+.cta{margin:10px 0 8px;border-radius:var(--radius);padding:28px;background:var(--acc);color:#fff;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.cta b{font-size:20px;letter-spacing:-.02em;display:block}
+.cta span{font-size:13.5px;opacity:.85}
+.cta .btn{margin-left:auto}
+.cta .btn-ghost{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.25);color:#fff}
+.cta .btn-ghost:hover{background:rgba(255,255,255,.18)}
+/* alt bilgi */
+footer{border-top:1px solid var(--line);margin-top:44px;padding:26px 0 34px}
+.foot{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:12.5px;color:var(--ink2)}
+.foot a{color:var(--acc);font-weight:650}
+.foot .m{display:flex;align-items:center;gap:7px}
+@media(max-width:900px){
+  .hero-grid,.two{grid-template-columns:1fr}
+  .hero{padding:34px 0 26px}
+  .top-nav{display:none}
+  .hero-card{order:2}
+  .cta .btn{margin-left:0}
+}
+@media(max-width:560px){
+  .wrap{padding:0 16px}
+  .card{padding:19px}
+  .hero-cta .btn{flex:1}
+}
 </style>
+<script type="application/ld+json">%(ld)s</script>
 </head>
 <body>
-<header class="hero">
-  <span class="e">%(emoji)s</span>
-  <h1>%(name)s</h1>
-  <p>%(tagline)s</p>
+
+<header class="top">
+  <div class="wrap top-in">
+    <a class="logo" href="#top"><span class="mono">%(initials)s</span><span>%(name)s</span></a>
+    <nav class="top-nav" aria-label="Bölümler">
+      <a href="#hakkinda">Hakkında</a>
+      <a href="#hizmetler">Hizmetler</a>
+      <a href="#bilgiler">İletişim</a>
+    </nav>
+    %(wa_top)s
+  </div>
 </header>
-<main>
-  <section class="card"><h2>Hakkında</h2><p>%(about)s</p></section>
-  %(services_block)s
-  <section class="card"><h2>Bilgiler</h2>
-    <ul class="bilgi">
-      <li><span>Çalışma saatleri</span><b>%(hours)s</b></li>
-      <li><span>Adres</span><b>%(addr)s</b></li>
-    </ul>
-    %(wa_block)s
+
+<main id="top">
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <span class="eyebrow"><i></i>%(district)s · Mahallem doğrulanmış işletme</span>
+        <h1>%(name)s</h1>
+        <p class="lead">%(tagline)s</p>
+        <div class="hero-cta">
+          %(wa_hero)s
+          <a class="btn btn-ghost" href="%(maps)s" target="_blank" rel="noopener noreferrer">Yol tarifi al</a>
+        </div>
+        <div class="trust-row">%(badges)s</div>
+      </div>
+      <aside class="hero-card" aria-label="İşletme özeti">
+        <div class="hc-top">
+          <span class="hc-mono">%(initials)s</span>
+          <div><div class="hc-name">%(name)s</div><div class="hc-sub">%(kind)s · %(district)s</div></div>
+          <span class="hc-state">Randevu ile</span>
+        </div>
+        <div class="hc-row"><span>Çalışma saatleri</span><b>%(hours)s</b></div>
+        <div class="hc-row"><span>Adres</span><b>%(addr)s</b></div>
+        <div class="hc-row"><span>Mahalle</span><b>%(district)s</b></div>
+        <div class="hc-tags">%(tag_html)s</div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="sec" id="hakkinda">
+    <div class="wrap">
+      <div class="sec-h"><h2>Hakkında</h2><small>%(kind)s · %(district)s</small></div>
+      <div class="two">
+        <article class="card about"><h3>%(name)s hakkında</h3><p>%(about)s</p></article>
+        <article class="card">
+          <h3>Neden bu mahallede?</h3>
+          <ul class="info">
+            <li><span class="ic">✓</span><span><b>Mahalle içi kayıtlı adres</b> — kapı komşun, aynı mahallenin işletmesi.</span></li>
+            <li><span class="ic">✓</span><span><b>Mahallem doğrulanmış</b> — kurum e-postası ve adres kontrolü yapıldı.</span></li>
+            <li><span class="ic">✓</span><span><b>Telefon numarası verilmez</b> — iletişim WhatsApp üzerinden, uygulama numaranı istemez.</span></li>
+          </ul>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="hizmetler">
+    <div class="wrap">
+      <div class="sec-h"><h2>Hizmetler</h2><small>Fiyatlar mahalle sakini için geçerli</small></div>
+      <div class="card"><ul class="svc">%(svc_rows)s</ul>
+        <p class="info-note">Fiyatlar bilgilendirme amaçlıdır; kesin tutar işlem öncesi teyit edilir.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="bilgiler">
+    <div class="wrap">
+      <div class="sec-h"><h2>Bilgiler</h2><small>Adres ve çalışma saatleri</small></div>
+      <div class="two">
+        <article class="card">
+          <h3>Çalışma saatleri</h3>
+          <ul class="info">
+            <li><span class="ic">◷</span><span><b>Her gün</b> — %(hours)s</span></li>
+            <li><span class="ic">◉</span><span><b>Adres</b> — %(addr)s</span></li>
+          </ul>
+          <a class="map-link" href="%(maps)s" target="_blank" rel="noopener noreferrer">Haritada göster →</a>
+        </article>
+        <article class="card">
+          <h3>İletişim</h3>
+          <p>Randevu, fiyat ve müsaitlik için WhatsApp’tan yazabilirsin. Mahallem üzerinden de mesaj gönderebilirsin.</p>
+          %(wa_contact)s
+          <p class="info-note">Bu sayfa Mahallem üzerinde barındırılır; işletme aylık küçük bir modül ücreti öder, yıllık domain/hosting maliyeti yoktur.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap">
+    <div class="cta">
+      <div><b>%(name)s’e uğra</b><span>%(district)s, %(addr)s</span></div>
+      %(wa_cta)s
+    </div>
   </section>
 </main>
+
 <footer>
-  <span>Bu sayfa <b>Mahallem</b> üzerinde barındırılıyor · domain ve hosting ücreti yok</span>
-  <a href="../../">Mahallem’de mahalleye git</a>
+  <div class="wrap foot">
+    <span class="m"><span class="mono" style="width:24px;height:24px;border-radius:7px;font-size:10px">M</span>
+      Bu sayfa <b style="color:var(--ink)">Mahallem</b> üzerinde barındırılıyor</span>
+    <span><a href="../../">Mahallem’de mahalleye git</a></span>
+  </div>
 </footer>
 </body>
 </html>
 """ % {
-        'name': esc(site.get('name')), 'tagline': esc(site.get('tagline')),
+        'name': esc(name), 'tagline': esc(site.get('tagline')),
         'desc': esc(site.get('tagline') or site.get('about')),
-        'emoji': esc(site.get('emoji') or '🏪'),
-        'about': esc(site.get('about')), 'hours': esc(site.get('hours')),
-        'addr': esc(site.get('addr')),
-        'bg': t['bg'], 'hero': t['hero'], 'heroInk': t['heroInk'], 'soft': t['soft'], 'ink': t['ink'],
-        'services_block': ('<section class="card"><h2>Hizmetler</h2><ul class="svc">%s</ul></section>' % list_html) if list_html else '',
-        'wa_block': ('<a class="wa" href="https://wa.me/%s" target="_blank" rel="noopener noreferrer">WhatsApp ile yaz</a>' % wa) if wa else '',
+        'kind': esc(site.get('kind') or 'İşletme'),
+        'district': esc(site.get('district') or 'Caferağa'),
+        'hours': esc(site.get('hours')), 'addr': esc(site.get('addr')),
+        'about': esc(site.get('about')),
+        'initials': esc(initials(name)),
+        'maps': esc(maps),
+        'svc_rows': svc_rows,
+        'badges': badge_html,
+        'tag_html': tag_html,
+        'acc': t['acc'], 'acc2': t['acc2'], 'soft': t['soft'], 'tint': t['tint'],
+        'wa_top': ('<a class="btn btn-wa" href="https://wa.me/%s" target="_blank" rel="noopener noreferrer" style="margin-left:auto">WhatsApp</a>' % wa) if wa else '',
+        'wa_hero': ('<a class="btn btn-primary" href="https://wa.me/%s" target="_blank" rel="noopener noreferrer">WhatsApp ile yaz</a>' % wa) if wa else '',
+        'wa_contact': ('<a class="btn btn-wa" style="margin-top:12px" href="https://wa.me/%s" target="_blank" rel="noopener noreferrer">WhatsApp ile yaz</a>' % wa) if wa else '',
+        'wa_cta': ('<a class="btn btn-ghost" href="https://wa.me/%s" target="_blank" rel="noopener noreferrer">WhatsApp ile yaz</a>' % wa) if wa else '',
+        'ld': json.dumps(ld, ensure_ascii=False),
     }
 
 

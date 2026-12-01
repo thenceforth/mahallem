@@ -139,6 +139,10 @@ düğmesi de o işletmenin panelini açar.
 
 İşletme, Mahallem içinde **kendi tek sayfalık sitesini** kurar; domain veya yıllık hosting ücreti ödemez.
 
+- **Tasarım (profesyonel şablon):** sticky üst bar + monogram logo, iki kolonlu hero (slogan, CTA, güven
+  rozetleri: puan · komşu önerisi · “o tarihten beri mahallede” · Mahallem doğrulanmış), hakkında + “neden bu
+  mahallede” kartları, noktalı fiyat listesi, çalışma saatleri/adres + harita bağlantısı, WhatsApp CTA şeridi,
+  mobil uyumlu. `LocalBusiness` **JSON-LD**, OG etiketleri ve tema rengi üretilir.
 - **Düzenle** (`?view=sayfa`): işletme adı, slogan, hakkında, hizmet + fiyat, çalışma saatleri, adres,
   WhatsApp, renk teması ve **bağlantı adı (slug)**.
 - **Üretim:** `sites.json` + `sayfa-uret.py` → `s/<slug>/index.html` (kendi kendine yeten, bağımlılıksız HTML).
