@@ -229,6 +229,22 @@ Sayılar demo verisidir; gerçek üründe sunucu tarafı olay kaydından gelir v
 - **[BACKEND.md](BACKEND.md)** — gerçek ürüne geçiş: Supabase mimarisi, tablolar, RLS politikaları,
   Edge Functions, yetki matrisi, KVKK operasyonu, geçiş fazları ve maliyet.
 
+## İşletme araçları (v58)
+
+| Araç | Ne yapar |
+|---|---|
+| **Sıra numarası** (modül, ₺79) | Sakin işletme kartından **Sıra al**; işletme paneli → Sıra: sıradakini çağır, bitir. Çağrılınca sakine bildirim gider. |
+| **Çalışma saati otomasyonu** | İşletme panelinde açılış/kapanış ve kapalı günler; kartlarda/sitede **“Şimdi açık · 19:30’da kapanıyor”**, aramadaki “Açık olanlar” filtresi gerçek saate bağlı. |
+| **Randevu hatırlatma + no-show** | Panelde “Yarın için hatırlatma gönder”; randevu detayında **Gelmedi** işaretle → slot açılır, işletmeye özel no-show sayacı artar. |
+| **Talep panosu** (`?view=talepler`) | Sakin “ihtiyacım var” talebi açar; işletme **Teklif ver** → komşuyla mesajlaşma açılır. Ödeme/komisyon yok. |
+| **İşletme etkinliği** (etkinlik modülü) | Panelden etkinlik açılır; Etkinlikler ve akışta görünür. |
+| **Müşteri geri bildirimi** | İşletme sayfasından “İşletmeye özel not bırak” (puan değil, yalnızca işletme görür); panelde **Gelen notlar**. |
+| **Sadakat damga kartı** (modül, ₺119) | Sakin profilinde damga kartı (“3/5 · 1 ikram”); panelden **Damga ekle**, hedef dolunca ikram + bildirim. |
+| **QR / paylaşım kartı** (`?view=paylasim`) | İşletme sayfası için QR (tarayıcıda üretilir, dış servise veri gitmez), link kopyala, WhatsApp paylaş, yazdırılabilir kart. |
+
+Seed: 2 sıra kuyruğu (berber 3 kişi), 3 talep, 2 işletme notu, 3 sadakat kartı, 20 işletmeye
+çalışma saati. Aktif modül sayısı **10**.
+
 ## İş ilanları (personel alımı)
 
 Mahalle işletmeleri personel arıyor; sakinler ilanları görüp başvuruyor.

@@ -6,17 +6,17 @@
   var D = window.KAPI_DATA;
   var KEY = 'mahallemiz.state.v1';
   var BIZ_MODS_DEFAULT = {
-    e1: ['randevu', 'sayfa', 'ekip', 'vardiya', 'atama', 'mesai'], e2: ['sayfa'], e3: ['sayfa'], e4: ['sayfa'],
+    e1: ['randevu', 'sayfa', 'ekip', 'vardiya', 'atama', 'mesai', 'sira', 'sadakat', 'etkinlik'], e2: ['sayfa', 'sadakat'], e3: ['sayfa'], e4: ['sayfa'],
     e5: ['durum', 'sayfa'], e6: ['durum', 'sayfa'], e7: ['durum', 'sayfa'],
-    e8: ['randevu', 'sayfa', 'ekip', 'vardiya', 'atama'], e9: ['sayfa'], e10: ['sayfa'], e11: ['sayfa'],
-    e12: ['sayfa'], e13: ['durum', 'sayfa'],
+    e8: ['randevu', 'sayfa', 'ekip', 'vardiya', 'atama'], e9: ['sayfa', 'sira'], e10: ['sayfa', 'sadakat', 'etkinlik'], e11: ['sayfa'],
+    e12: ['sayfa', 'sira'], e13: ['durum', 'sayfa'],
     e14: ['randevu', 'sayfa'], e15: ['randevu', 'sayfa'], e16: ['durum', 'sayfa'],
     e17: ['durum', 'sayfa'], e18: ['durum', 'sayfa'], e19: ['durum', 'sayfa'],
     e20: ['randevu', 'sayfa']
   };
   function bizModsDefault() { return JSON.parse(JSON.stringify(BIZ_MODS_DEFAULT)); }
   var PILOT = 'Caferağa';
-  window.MAHALLEM_VERSION = 57;
+  window.MAHALLEM_VERSION = 58;
   var SITE = 'https://thenceforth.github.io/mahallem/';
   var DAVET_CODES = ['CAFERAGA-7X2', 'DAVET-2026'];
 
@@ -404,6 +404,15 @@
       isIlanlari: clone(D.isIlanlari),
       ilanForm: { open: false, title: '', type: 'Tam zamanlı', hours: '', note: '' },
       ilanFilter: 'hepsi', ilanBasvuru: [],
+      sira: clone(D.sira || {}),
+      talepler: clone(D.talepler || []),
+      talepForm: { open: false, title: '', cat: 'Tesisat', note: '' },
+      geribildirim: clone(D.geribildirim || []),
+      gbForm: { open: false, bizId: null, note: '', tags: [] },
+      sadakat: clone(D.sadakat || {}),
+      bizHours: {},
+      bizEvForm: { open: false, title: '', date: '', time: '', place: '', note: '' },
+      noShow: {},
       trustVerdik: [], trustOpen: null,
       offEv: evDefaults({ title: '', date: '', time: '', place: '', note: '', who: 'Herkes', cap: '' }),
       hoodOff: {},
@@ -439,6 +448,8 @@
     mesaiTalepleri: state.mesaiTalepleri, followTypes: state.followTypes, followBiz: state.followBiz,
     notifPref: state.notifPref, rsvps: state.rsvps, trust: state.trust, trustVerdik: state.trustVerdik,
     isIlanlari: state.isIlanlari, ilanBasvuru: state.ilanBasvuru,
+    sira: state.sira, talepler: state.talepler, geribildirim: state.geribildirim,
+    sadakat: state.sadakat, bizHours: state.bizHours, noShow: state.noShow,
     admin: { authed: state.admin.authed, tab: state.admin.tab, il: state.admin.il,
       fails: state.admin.fails, lockUntil: state.admin.lockUntil, at: state.admin.at }
       }));
@@ -492,6 +503,12 @@
       s.trustVerdik = d.trustVerdik || [];
       s.isIlanlari = d.isIlanlari || clone(D.isIlanlari);
       s.ilanBasvuru = d.ilanBasvuru || [];
+      s.sira = d.sira || clone(D.sira || {});
+      s.talepler = d.talepler || clone(D.talepler || []);
+      s.geribildirim = d.geribildirim || clone(D.geribildirim || []);
+      s.sadakat = d.sadakat || clone(D.sadakat || {});
+      s.bizHours = d.bizHours || {};
+      s.noShow = d.noShow || {};
       if (d.admin) {
         s.admin = {
           authed: !!d.admin.authed, tab: d.admin.tab || 'ozet',
@@ -849,7 +866,8 @@
           '<div class="sec-h2"><p class="eyebrow"><span class="dot"></span>Mahalle işletmeleri için</p>' +
             '<h2>Modül al, kendi sayfanı aç</h2>' +
             '<p>Her modül işletme panelinde ayrı bir sayfa olarak çalışır; aylık küçük ücret, yıllık hosting derdi yok. ' +
-              '7 modül yayında, 13 modül yolda.</p></div>' +
+              '10 modül yayında, 10 modül yolda. Sıra numarası, çalışma saati otomasyonu, sadakat damga kartı, ' +
+              'talep panosu, iş ilanları ve QR paylaşım kartı da işletme panelinde.</p></div>' +
           '<div class="modcards3">' +
             '<article class="card mc3"><span class="feat-ic" style="color:#16694C;background:#E7F1EA">' + icon('calendar', 19) + '</span>' +
               '<b>Randevu yönetimi</b><small>₺149/ay · berber, kuaför, klinik</small>' +
@@ -1198,7 +1216,8 @@
       { v: 'taksi', l: 'Taksi durağı' },
       { v: 'randevu', l: 'Berber randevusu' },
       { v: 'durum', l: 'Durum sorgula' },
-      { v: 'ilanlar', l: 'İş ilanları' }
+      { v: 'ilanlar', l: 'İş ilanları' },
+      { v: 'talepler', l: 'Talep panosu' }
     ] }
   ];
 
@@ -1290,6 +1309,9 @@
     if (modulAktif('durum')) subs.push({ v: 'isler', l: 'İş emirleri' });
     if (modulAktif('sayfa')) subs.push({ v: 'sayfa', l: 'Web sayfası' });
     if (modulAktif('ekip')) { subs.push({ v: 'personel', l: 'Personel' }); subs.push({ v: 'ilanlar', l: 'İş ilanları' }); }
+    if (modulAktif('sira')) subs.push({ v: 'sira', l: 'Sıra' });
+    subs.push({ v: 'talepler', l: 'Talep panosu' });
+    subs.push({ v: 'paylasim', l: 'Paylaşım' });
     subs.push({ v: 'analitik', l: 'Analitik' });
     return [
       { v: 'isletme', ic: 'store', l: 'İşletme paneli', sub: subs },
@@ -1367,7 +1389,8 @@
       (state.search.open ? searchOverlay() : '') +
       (state.shortcuts.open ? shortcutsOverlay() : '') +
       (state.tour.on ? tourCard() : '') +
-      (state.trustOpen ? trustModal() : '');
+      (state.trustOpen ? trustModal() : '') +
+      (state.gbForm && state.gbForm.open ? gbSheet() : '');
   }
 
   function searchResults() {
@@ -1535,7 +1558,8 @@
     { v: 'acil', ic: 'alert', l: '7/24 Acil hizmetler' },
     { v: 'eczane', ic: 'pill', l: 'Nöbetçi eczane' },
     { v: 'taksi', ic: 'car', l: 'Taksi durağı' },
-    { v: 'ilanlar', ic: 'doc', l: 'İş ilanları' }
+    { v: 'ilanlar', ic: 'doc', l: 'İş ilanları' },
+    { v: 'talepler', ic: 'hand', l: 'Talep panosu' }
   ];
 
   function sheet(view, kind) {
@@ -1583,6 +1607,9 @@
       case 'randevular': return viewRandevular();
       case 'personel': return viewPersonel();
       case 'ilanlar': return viewIlanlar();
+      case 'sira': return viewSira();
+      case 'talepler': return viewTalepler();
+      case 'paylasim': return viewPaylasim();
       case 'analitik': return viewAnalitik();
       case 'kvkk': return viewLegal('kvkk');
       case 'gizlilik': return viewLegal('gizlilik');
@@ -2388,6 +2415,17 @@
             '<div class="sp-cta-row">' + waBtn + '</div>' +
             (siteMods.indexOf('randevu') > -1 ? '<div class="sp-cta-row" style="margin-top:10px"><a class="sp-btn sp-btn-primary" href="#sp-randevu">Randevu al</a></div>' : '') +
             (ekleBtn ? '<div class="sp-cta-row" style="margin-top:8px">' + ekleBtn + '</div>' : '') +
+            (me().account === 'sakin'
+              ? '<div class="sp-cta-row" style="margin-top:8px">' +
+                  '<button class="sp-btn sp-btn-ghost" data-action="gb-open" data-b="' + esc(site.bizId || 'e1') + '">' +
+                    'İşletmeye özel not bırak</button>' +
+                  (function () {
+                    var sa = sadakatOf(site.bizId || 'e1');
+                    var kart = (sa.kartlar || {})[me().display];
+                    return kart !== undefined
+                      ? '<span class="sp-badge">🎁 Damga kartın: ' + kart + '/' + sa.hedef + '</span>' : '';
+                  })() +
+                '</div>' : '') +
             '<p class="sp-note">Bu sayfa Mahallem üzerinde barındırılır; işletme aylık küçük bir modül ücreti öder, ' +
             'yıllık domain/hosting maliyeti yoktur.</p></article>' +
         '</div>' +
@@ -3169,6 +3207,9 @@
           '<span class="count">' + list.length + ' kayıt · ' + bekleyen.length + ' onay bekliyor</span></div>' +
         '<p class="lead-p" style="margin:-2px 0 12px">Randevuyu sakin alır; burada <b>onaylarsın</b> ya da iptal edersin. ' +
           'Kapıya gelen müşteriyi <b>boş kutuya dokunarak</b> hemen ekleyebilirsin.</p>' +
+        '<div class="land-cta-row" style="margin:-4px 0 12px">' +
+          '<button class="btn btn-ghost btn-sm" data-action="rv-remind">' + icon('bell', 14) + 'Yarın için hatırlatma gönder</button>' +
+          '<span class="softpill">Gelmedi (no-show): ' + ((state.noShow || {})[bizId()] || 0) + '</span></div>' +
 
         '<div class="rv-days rv-days-biz">' + c.days.map(function (d) {
           return '<button class="rv-day' + (day === d.id ? ' on' : '') +
@@ -3243,6 +3284,9 @@
             (a.durum === 'bekliyor'
               ? '<button class="btn btn-primary btn-sm" data-action="rv-ok" data-id="' + a.id + '">Onayla</button>' +
                 '<button class="btn btn-ghost btn-sm" data-action="rv-no" data-id="' + a.id + '">İptal et</button>'
+              : '') +
+            (a.durum === 'onayli'
+              ? '<button class="btn btn-ghost btn-sm" data-action="rv-noShow" data-id="' + a.id + '">Gelmedi olarak işaretle</button>'
               : '') +
             '<button class="btn btn-ghost btn-sm" data-action="appt-close">Kapat</button>' +
           '</div>' +
@@ -3578,7 +3622,67 @@
   /* ------------------------------------------------------------------ */
   /* işletmeler                                                          */
   /* ------------------------------------------------------------------ */
-  function bizOpenNow(b) { return b.open !== false; }
+  function bizOpenNow(b) {
+    if (b.hoursOpen) return bizIsOpenNow(b);
+    return b.open !== false;
+  }
+  function bizHoursOf(b) {
+    var ov = (state.bizHours || {})[b.id] || {};
+    return {
+      open: ov.open || b.hoursOpen || '09:00',
+      close: ov.close || b.hoursClose || '19:00',
+      days: ov.days || b.closedDays || []
+    };
+  }
+  function bizIsOpenNow(b) {
+    var h = bizHoursOf(b);
+    var d = new Date();
+    if ((h.days || []).indexOf(d.getDay()) > -1) return false;
+    var cur = d.getHours() * 60 + d.getMinutes();
+    var t = function (x) { var p2 = String(x || '0:0').split(':'); return (parseInt(p2[0], 10) || 0) * 60 + (parseInt(p2[1], 10) || 0); };
+    return cur >= t(h.open) && cur <= t(h.close);
+  }
+  function bizOpenText(b) {
+    var h = bizHoursOf(b);
+    if (bizIsOpenNow(b)) return 'Şimdi açık · ' + h.close + '’da kapanıyor';
+    var d = new Date();
+    if ((h.days || []).indexOf(d.getDay()) > -1) return 'Bugün kapalı · ' + h.open + '’da açılıyor';
+    return 'Şu an kapalı · ' + h.open + '’da açılıyor';
+  }
+  function bizPublicUrl(b) {
+    var st = (state.sites || {})[b.id];
+    var slug = (st && st.slug) || slugify(b.name);
+    return SITE + 's/' + slug + '/';
+  }
+  function siraOf(id) {
+    if (!state.sira) state.sira = {};
+    if (!state.sira[id]) state.sira[id] = { next: 1, list: [] };
+    return state.sira[id];
+  }
+  function siraMine(id) {
+    return (siraOf(id).list || []).filter(function (q) { return q.user === me().display && q.durum !== 'bitti'; })[0] || null;
+  }
+  function sadakatOf(id) {
+    if (!state.sadakat) state.sadakat = {};
+    if (!state.sadakat[id]) state.sadakat[id] = { hedef: 5, kartlar: {} };
+    return state.sadakat[id];
+  }
+  function gbFor(id) {
+    return (state.geribildirim || []).filter(function (g) { return g.bizId === id; });
+  }
+  function talepOpen() {
+    return (state.talepler || []).filter(function (t) { return t.durum === 'acik'; });
+  }
+  function qrSvgFor(url) {
+    try {
+      var qr = qrcode(0, 'M');
+      qr.addData(url, 'Byte');
+      qr.make();
+      return qr.createSvgTag({ cellSize: 4, margin: 3, scalable: true });
+    } catch (e) {
+      return '<p class="muted">QR üretilemedi.</p>';
+    }
+  }
   function bizHasRandevu(id) {
     if ((state.bizModuller[id] || []).indexOf('randevu') > -1) return true;
     var b = find(D.esnaf, id);
@@ -3663,6 +3767,36 @@
     return '<button class="trustbtn" data-action="trust-open" data-k="' + esc(key) + '" data-n="' + esc(name || '') + '">' +
       icon('shield', 11) + 'Rozet ver</button>';
   }
+  function gbSheet() {
+    var f = state.gbForm;
+    var b = find(D.esnaf, f.bizId) || find(D.hizmet, f.bizId) || bizRow();
+    var tags = ['İlgili', 'Hızlı', 'Temiz', 'Güler yüzlü'];
+    return '<div class="modalwrap"><div class="modal-bd" data-action="gb-close"></div>' +
+      '<div class="appt-modal card" role="dialog" aria-modal="true" aria-label="İşletmeye özel not">' +
+        '<div class="appt-top"><span class="rv-emoji sm">' + b.emoji + '</span>' +
+          '<div><b>' + esc(b.name) + '</b><small>işletmeye özel not · puan değil</small></div>' +
+          '<button class="sheet-x" data-action="gb-close" aria-label="Kapat">' + icon('x', 18) + '</button></div>' +
+        '<p class="muted">Bu notu yalnızca işletme görür. Telefon, adres veya kişisel bilgi yazmayın.</p>' +
+        '<div class="followchips">' + tags.map(function (t) {
+          var on = (f.tags || []).indexOf(t) > -1;
+          return '<button class="followbtn' + (on ? ' on' : '') + '" data-action="gb-tag" data-t="' + t + '">' +
+            (on ? '✓ ' : '+ ') + t + '</button>';
+        }).join('') + '</div>' +
+        '<textarea class="inp" data-bind="gb-note" rows="3" maxlength="240" ' +
+          'placeholder="Kısa bir teşekkür veya öneri…">' + esc(f.note) + '</textarea>' +
+        '<div class="demo-btns"><button class="btn btn-ghost btn-sm" data-action="gb-close">Vazgeç</button>' +
+          '<button class="btn btn-primary btn-sm" data-action="gb-send">Gönder</button></div>' +
+      '</div></div>';
+  }
+  function siraBtn(b) {
+    var mine = siraMine(b.id);
+    if (mine) {
+      return '<span class="qchip">Sıran: #' + mine.no + ' · ' + (mine.durum === 'cagrildi' ? 'çağrıldın' : 'bekliyor') + '</span>' +
+        '<button class="btn btn-ghost btn-xs" data-action="sira-iptal" data-b="' + b.id + '">Bırak</button>';
+    }
+    return '<button class="btn btn-ghost btn-sm" data-action="sira-al" data-b="' + b.id + '">' + icon('clock', 13) + 'Sıra al</button>';
+  }
+
   function trustModal() {
     var t = state.trustOpen;
     if (!t) return '';
@@ -3780,7 +3914,7 @@
   '<div class="pro-av">' + x.emoji + '</div>' +
         '<div class="pro-b">' +
           '<div class="pro-h"><b>' + esc(x.name) + '</b>' +
-            '<span class="openpill ' + (x.open ? 'on' : 'off') + '">' + (x.open ? 'Açık' : 'Kapalı') + '</span>' +
+            '<span class="openpill ' + (bizOpenNow(x) ? 'on' : 'off') + '">' + (bizOpenNow(x) ? 'Açık' : 'Kapalı') + '</span>' +
           '</div>' +
           '<div class="pro-job">' + esc(x.kind) + ' · ' + esc(x.addr) + ' · ' + esc(x.hours) +
             (trustOf('b:' + x.id).n ? ' · ' + trustChips('b:' + x.id, 2) + trustGiveBtn('b:' + x.id, x.name) : '') + '</div>' +
@@ -3891,6 +4025,8 @@
         '<div class="pro-av">' + s.emoji + '</div>' +
         '<div class="pro-b">' +
           '<div class="pro-h"><b>' + esc(s.name) + '</b>' +
+            '<span class="openpill ' + (bizOpenNow(s) ? 'on' : 'off') + '">' +
+              (bizOpenNow(s) ? 'Açık' : 'Kapalı') + '</span>' +
             (s.duty ? '<span class="dutytag sm">' + icon('clock', 10) + 'Bu gece nöbetçi</span>' : '') +
             (paid ? '<span class="paidtag">Ücretli hesap</span>' : '<span class="softtag">Ücretsiz hesap</span>') + '</div>' +
           '<div class="pro-job">' + esc(s.kind) + ' · ' + esc(s.addr) + ' · ' + s.since + '’den beri' +
@@ -3907,6 +4043,10 @@
           '</div>' +
           '<p>' + esc(s.note) + '</p>' +
           '<div class="pro-f">' +
+            '<span class="softpill">' + esc(bizOpenText(s)) + '</span>' +
+            ((state.bizModuller[s.id] || []).indexOf('sira') > -1 ? siraBtn(s) : '') +
+            ((state.bizModuller[s.id] || []).indexOf('sadakat') > -1
+              ? '<span class="softpill">🎁 ' + sadakatOf(s.id).hedef + ' damga = 1 ikram</span>' : '') +
             followBizBtn(s.id) +
             bizQuick(s, false) +
             ((s.allowed || []).indexOf('Randevu') > -1
@@ -4749,6 +4889,152 @@
         ' Personel modülleri akışta görünmez; personelin kendi Modüllerim sayfasında çalışır.</p>';
   }
 
+  function viewSira() {
+    if (!isIsletme()) {
+      return '<div class="page-h"><div><p class="crumb">Sıra</p><h1>Sıra numarası</h1></div></div>' +
+        '<section class="card pad"><h3>Bu sayfa işletme hesabı için</h3>' +
+        '<p class="lead-p">Kuyruk / sıra modülü açık işletmenin kapısında beklemeden sıra almak için ' +
+        'işletme kartındaki <b>Sıra al</b> düğmesini kullan.</p>' +
+        '<button class="btn btn-primary btn-sm" data-action="goto" data-view="isletmeler">İşletmelere git</button></section>';
+    }
+    if (!modulAktif('sira')) {
+      return '<div class="page-h"><div><p class="crumb">Sıra</p><h1>Sıra numarası</h1></div></div>' +
+        '<section class="card verifylock"><span class="vl-ic">' + icon('lock', 19) + '</span>' +
+        '<div><b>Kuyruk / sıra modülü kapalı</b><p>Modülü açınca müşteriye sıra numarası verebilir, ' +
+        'sıradakini çağırabilirsin.</p></div>' +
+        '<button class="btn btn-primary btn-sm" data-action="goto" data-view="moduller">Modül mağazası</button></section>';
+    }
+    var q = siraOf(bizId());
+    var aktif = (q.list || []).filter(function (x) { return x.durum !== 'bitti'; });
+    var siradaki = aktif.filter(function (x) { return x.durum === 'bekliyor'; })[0];
+    return '' +
+      '<div class="page-h"><div><p class="crumb">' + esc(bizRow().name) + ' · sıra</p><h1>Sıra numarası</h1></div>' +
+        '<span class="count">' + aktif.length + ' kişi bekliyor</span></div>' +
+      '<section class="card pad">' +
+        '<div class="sira-big"><div><b>' + (siradaki ? siradaki.no : '—') + '</b>' +
+          '<span>' + (siradaki ? esc(siradaki.user) + ' · sıradaki' : 'Şu an sırada bekleyen yok') + '</span></div>' +
+          '<div class="sira-actions">' +
+            (siradaki ? '<button class="btn btn-primary btn-sm" data-action="sira-cagir">Sıradakini çağır</button>' : '') +
+          '</div></div>' +
+        '<p class="comp-note">' + icon('bell', 13) + ' Sıradaki çağrılınca sakine bildirim gider; ' +
+          'kişi gelince “Bitir” ile sıradan düşür.</p>' +
+      '</section>' +
+      '<section class="card pad">' +
+        '<h3>Kuyruk</h3>' +
+        (aktif.length ? '<div class="qlist">' + aktif.map(function (x) {
+          return '<div class="qitem' + (x.durum === 'cagrildi' ? ' called' : '') + '">' +
+              '<b>#' + x.no + '</b><span>' + esc(x.user) + ' · ' + esc(x.at) + '</span>' +
+              '<span class="qstate">' + (x.durum === 'cagrildi' ? 'çağrıldı' : 'bekliyor') + '</span>' +
+              '<button class="btn btn-ghost btn-xs" data-action="sira-bitir" data-no="' + x.no + '">Bitir</button>' +
+            '</div>';
+        }).join('') + '</div>' : '<p class="muted">Kuyruk boş.</p>') +
+      '</section>' +
+      '<p class="scope-note">' + icon('clock', 13) + ' Tahmini bekleme: kişi başı ~' +
+        Math.max(5, ((rvCfg().services[0] || {}).min || 20)) + ' dk. Sıra numarası mahalle içinde geçerlidir.</p>';
+  }
+
+  function viewTalepler() {
+    var isBiz = isIsletme();
+    var aktif = talepOpen();
+    var f = state.talepForm;
+    var cats = ['Tesisat', 'Elektrik', 'Temizlik', 'Taşıma', 'Montaj', 'Tamir', 'Diğer'];
+    var mine = state.talepler.filter(function (t) { return t.user === me().display; });
+    return '' +
+      '<div class="page-h"><div><p class="crumb">' + esc(state.hood.name) + ' · talep panosu</p>' +
+        '<h1>Talep panosu</h1></div><span class="count">' + aktif.length + ' açık talep</span></div>' +
+      '<p class="lead-p">Komşular ihtiyacını yazar, mahalle işletmeleri mesajla teklif verir. ' +
+        'Ödeme ve komisyon yok; anlaşma işletme ile komşu arasında.</p>' +
+      (!isBiz
+        ? '<section class="card pad">' +
+            '<div class="rv-panel-h"><h3>İhtiyacım var</h3>' +
+              '<button class="btn btn-primary btn-sm" data-action="talep-form">' +
+                (f.open ? 'Formu kapat' : '+ Talep aç') + '</button></div>' +
+            (f.open
+              ? '<div class="jobform">' +
+                  '<input class="inp" data-bind="talep-title" maxlength="70" placeholder="Ne arıyorsun? (ör. lavabo tıkandı, usta arıyorum)" value="' + esc(f.title) + '">' +
+                  '<div class="comp-cats">' + cats.map(function (c) {
+                    return '<button class="chip sm ' + (f.cat === c ? 'on' : '') + '" data-action="talep-cat" data-c="' + c + '">' + c + '</button>';
+                  }).join('') + '</div>' +
+                  '<textarea data-bind="talep-note" rows="2" maxlength="240" placeholder="Kısa açıklama: ne zaman, hangi mahalle, bütçe/koşul">' + esc(f.note) + '</textarea>' +
+                  '<div class="jobform-a"><button class="btn btn-ghost btn-sm" data-action="talep-form">Vazgeç</button>' +
+                    '<button class="btn btn-primary btn-sm" data-action="talep-send">Talebi yayınla</button></div>' +
+                '</div>' : '') +
+            (mine.length ? '<div class="jobs">' + mine.map(talepCard).join('') + '</div>'
+              : '<p class="muted">Henüz talebin yok.</p>') +
+          '</section>'
+        : '') +
+      '<div class="rv-panel-h" style="margin:14px 0 8px"><h3>' +
+        (isBiz ? 'Teklif verebileceğin talepler' : 'Mahalledeki diğer talepler') + '</h3></div>' +
+      '<div class="jobs">' + (aktif.filter(function (t) { return t.user !== me().display; }).length
+        ? aktif.filter(function (t) { return t.user !== me().display; }).map(talepCard).join('')
+        : emptyState('Açık talep yok', 'Komşular talep açtığında burada görünür.')) + '</div>' +
+      '<p class="scope-note">' + icon('lock', 13) +
+        ' Talepler akışa düşmez; teklifler mesaj olarak gider. Telefon/adres istenmez.</p>';
+  }
+
+  function talepCard(t) {
+    var mine = t.user === me().display;
+    var teklifVerdi = (t.teklifler || []).some(function (x) { return x.bizId === bizId(); }) && isIsletme();
+    return '<article class="card job talep">' +
+        '<div class="job-h"><span class="job-e">🛠️</span>' +
+          '<div><b>' + esc(t.user) + '</b><small>' + esc(t.cat) + ' · ' + esc(t.when) + '</small></div>' +
+          tag(t.durum === 'acik' ? 'Açık' : 'Kapalı', t.durum === 'acik' ? '#16694C' : '#8A8F87',
+            t.durum === 'acik' ? '#E7F1EA' : '#F1EFE9') + '</div>' +
+        '<h3>' + esc(t.title) + '</h3>' +
+        '<p>' + esc(t.note) + '</p>' +
+        '<div class="job-meta"><span>' + icon('users', 13) + (t.teklifler || []).length + ' teklif</span>' +
+          ((t.teklifler || []).length ? '<span>' + icon('store', 13) +
+            esc((t.teklifler || []).map(function (x) { return x.bizName; }).join(', ')) + '</span>' : '') + '</div>' +
+        '<div class="job-a">' +
+          (mine
+            ? (t.durum === 'acik'
+              ? '<button class="btn btn-ghost btn-sm" data-action="talep-kapat" data-id="' + t.id + '">Talebi kapat</button>'
+              : '<span class="muted">Talep kapandı</span>')
+            : isIsletme() && t.durum === 'acik'
+              ? (teklifVerdi
+                ? '<span class="trustgiven">' + icon('check', 12) + 'Teklif verdin · mesajlaşma açıldı</span>'
+                : '<button class="btn btn-primary btn-sm" data-action="teklif-ver" data-id="' + t.id + '">Teklif ver</button>')
+              : '') +
+        '</div>' +
+      '</article>';
+  }
+
+  function viewPaylasim() {
+    if (!isIsletme()) {
+      return '<div class="page-h"><div><p class="crumb">Paylaşım</p><h1>Paylaşım</h1></div></div>' +
+        '<section class="card pad"><h3>Bu sayfa işletme hesabı için</h3></section>';
+    }
+    var b = bizRow();
+    var url = bizPublicUrl(b);
+    var waText = encodeURIComponent(b.name + ' · Mahallem işletme sayfası: ' + url);
+    return '' +
+      '<div class="page-h"><div><p class="crumb">' + esc(b.name) + ' · paylaşım</p><h1>Paylaşım kartı</h1></div></div>' +
+      '<p class="lead-p">İşletme sayfanın linkini ve QR kodunu yazdır, kapına as; komşular telefonla okutup ' +
+        'randevuya, iş durumuna ve iletişime ulaşır.</p>' +
+      '<div class="share-wrap">' +
+        '<section class="card sharecard">' +
+          '<div class="share-top"><span class="share-mark">' + icon('home', 18) + '</span>' +
+            '<div><b>' + esc(b.name) + '</b><small>' + esc(b.kind) + ' · ' + esc(b.addr) + '</small></div></div>' +
+          '<div class="share-qr">' + qrSvgFor(url) + '</div>' +
+          '<p class="share-url">' + esc(url) + '</p>' +
+          '<p class="share-note">Mahallem’de doğrulanmış işletme · ' + (trustOf('b:' + b.id).badges || []).length + ' rozet</p>' +
+          '<button class="btn btn-ghost btn-sm share-print" data-action="share-print">' + icon('doc', 14) + 'Yazdır</button>' +
+        '</section>' +
+        '<section class="card pad">' +
+          '<h3>Paylaş</h3>' +
+          '<div class="code-row"><input class="inp" value="' + esc(url) + '" readonly>' +
+            '<button class="btn btn-ghost btn-sm" data-action="share-copy">Kopyala</button></div>' +
+          '<div class="land-cta-row">' +
+            '<a class="btn btn-wa btn-sm" href="https://wa.me/?text=' + waText + '" target="_blank" rel="noopener noreferrer">' +
+              icon('wa', 15) + 'WhatsApp’ta paylaş</a>' +
+            '<button class="btn btn-ghost btn-sm" data-action="goto" data-view="sayfa">Web sayfasını düzenle</button>' +
+          '</div>' +
+          '<p class="comp-note">' + icon('check', 13) + ' QR kod tarayıcıda üretilir; dış servise veri gönderilmez.</p>' +
+        '</section>' +
+      '</div>' +
+      '<p class="scope-note">' + icon('doc', 13) + ' “Yazdır” ile yalnızca paylaşım kartı yazdırılır.</p>';
+  }
+
   function viewRandevular() {
     if (!isIsletme()) return viewFeed();
     if (!modulAktif('randevu')) return modulKapali('Randevu yönetimi', 'randevu');
@@ -4876,6 +5162,89 @@
         '</div>' +
       '</section>' +
 
+      (function () {
+        var h = bizHoursOf(s);
+        return '<section class="card pad">' +
+          '<div class="rv-panel-h"><h3>Çalışma saatleri</h3>' +
+            '<span class="softpill ' + (bizIsOpenNow(s) ? 'ok' : '') + '">' +
+              (bizIsOpenNow(s) ? 'Şimdi açık' : 'Şu an kapalı') + '</span></div>' +
+          '<p class="lead-p" style="margin:-2px 0 10px">Saatler işletme sayfasında, aramada ve ' +
+            '“Açık olanlar” filtresinde otomatik kullanılır.</p>' +
+          '<div class="hourrow">' +
+            '<label class="flabel">Açılış</label><input class="inp" type="time" data-bind="bh-open" value="' + esc(h.open) + '">' +
+            '<label class="flabel">Kapanış</label><input class="inp" type="time" data-bind="bh-close" value="' + esc(h.close) + '">' +
+          '</div>' +
+          '<div class="comp-cats">' + ['Paz', 'Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt'].map(function (d, i) {
+            var kapali = (h.days || []).indexOf(i) > -1;
+            return '<button class="chip sm ' + (kapali ? 'on' : '') +
+              '" data-action="bh-day" data-d="' + i + '">' + d + ' kapalı</button>';
+          }).join('') + '</div>' +
+          '<p class="muted">Kapalı gün olarak işaretlediğin günler “kapalı” görünür. ' +
+            bizOpenText(s) + '.</p>' +
+        '</section>';
+      })() +
+
+      (modulAktif('etkinlik')
+        ? '<section class="card pad">' +
+            '<div class="rv-panel-h"><h3>İşletme etkinliği</h3>' +
+              '<button class="btn btn-primary btn-sm" data-action="bizev-open">' +
+                (state.bizEvForm.open ? 'Formu kapat' : '+ Etkinlik aç') + '</button></div>' +
+            (state.bizEvForm.open
+              ? '<div class="jobform">' +
+                  '<input class="inp" data-bind="bizev-title" maxlength="60" placeholder="Etkinlik adı (ör. kahve tadımı)" value="' + esc(state.bizEvForm.title) + '">' +
+                  '<div class="hourrow">' +
+                    '<input class="inp" type="date" data-bind="bizev-date" value="' + esc(state.bizEvForm.date) + '">' +
+                    '<input class="inp" type="time" data-bind="bizev-time" value="' + esc(state.bizEvForm.time) + '">' +
+                  '</div>' +
+                  '<input class="inp" data-bind="bizev-place" maxlength="50" placeholder="Yer" value="' + esc(state.bizEvForm.place) + '">' +
+                  '<textarea data-bind="bizev-note" rows="2" maxlength="200" placeholder="Kısa açıklama">' + esc(state.bizEvForm.note) + '</textarea>' +
+                  '<div class="jobform-a"><button class="btn btn-ghost btn-sm" data-action="bizev-open">Vazgeç</button>' +
+                    '<button class="btn btn-primary btn-sm" data-action="bizev-send">Etkinliği yayınla</button></div>' +
+                '</div>' : '') +
+            '<p class="comp-note">' + icon('calendar', 13) + ' Etkinlik Etkinlikler sayfasında ve mahalle akışında görünür.</p>' +
+          '</section>'
+        : '') +
+
+      (modulAktif('sadakat')
+        ? (function () {
+            var sa = sadakatOf(s.id);
+            var gel = Object.keys(sa.kartlar || {});
+            return '<section class="card pad">' +
+              '<div class="rv-panel-h"><h3>Sadakat kartı</h3>' +
+                '<span class="count">' + sa.hedef + ' damga = 1 ikram</span></div>' +
+              '<p class="lead-p" style="margin:-2px 0 10px">Komşuya özel damga kartı; puan değil. ' +
+                'Damga hedefe ulaşınca kart sıfırlanır ve komşu ikram kazanır.</p>' +
+              (gel.length ? gel.map(function (u) {
+                var c = sa.kartlar[u];
+                return '<div class="sadrow"><b>' + esc(u) + '</b>' +
+                    '<span class="dots">' + Array.apply(null, Array(sa.hedef)).map(function (_, i) {
+                      return '<i class="' + (i < c ? 'on' : '') + '"></i>';
+                    }).join('') + '</span>' +
+                    '<small>' + c + '/' + sa.hedef + '</small>' +
+                    '<button class="btn btn-ghost btn-xs" data-action="sadakat-damga" data-u="' + esc(u) + '">Damga ekle</button>' +
+                  '</div>';
+              }).join('') : '<p class="muted">Henüz kart yok.</p>') +
+            '</section>';
+          })()
+        : '') +
+
+      '<section class="card pad">' +
+        '<div class="rv-panel-h"><h3>Gelen notlar</h3>' +
+          '<span class="count">' + gbFor(s.id).filter(function (g) { return !g.read; }).length + ' yeni</span></div>' +
+        '<p class="lead-p" style="margin:-2px 0 10px">Sakinlerin işletmeye özel bıraktığı notlar. ' +
+          'Puan değil; yalnızca işletme görür.</p>' +
+        (gbFor(s.id).length
+          ? gbFor(s.id).map(function (g) {
+              return '<div class="gbrow' + (g.read ? '' : ' unread') + '">' +
+                  '<div><b>' + esc(g.from) + '</b> <small>' + esc(g.when) + '</small>' +
+                    '<p>' + esc(g.note) + '</p>' +
+                    ((g.tags || []).length ? '<div class="followchips">' + g.tags.map(function (t) {
+                      return '<span class="trustchip">' + esc(t) + '</span>';
+                    }).join('') + '</div>' : '') + '</div></div>';
+            }).join('') + '<div class="land-cta-row"><button class="btn btn-ghost btn-sm" data-action="gb-read">Tümünü okundu işaretle</button></div>'
+          : '<p class="muted">Henüz not yok. İşletme sayfandan komşular not bırakabilir.</p>') +
+      '</section>' +
+
       '<section class="card pad">' +
         '<h3>İşletme bilgileri</h3>' +
         '<ul class="priv">' +
@@ -4958,6 +5327,34 @@
           'esnaf dostu. Doğrulanmış sakin, işletme ve kurumlar rozet verebilir. Verdiğin rozet sayısı: ' +
           (state.trustVerdik || []).length + '.</p>' +
       '</section>' +
+
+      (function () {
+        var kartlar = [];
+        D.esnaf.forEach(function (b) {
+          if ((state.bizModuller[b.id] || []).indexOf('sadakat') < 0) return;
+          var sa = sadakatOf(b.id);
+          if ((sa.kartlar || {})[me().display] !== undefined) kartlar.push({ b: b, sa: sa, c: sa.kartlar[me().display] });
+        });
+        var siram = [];
+        D.esnaf.forEach(function (b) {
+          if ((state.bizModuller[b.id] || []).indexOf('sira') < 0) return;
+          var q = siraMine(b.id);
+          if (q) siram.push({ b: b, q: q });
+        });
+        if (!kartlar.length && !siram.length) return '';
+        return '<section class="card pad"><h3>Kartlarım</h3>' +
+          siram.map(function (x) {
+            return '<div class="sadrow"><b>' + x.b.emoji + ' ' + esc(x.b.name) + '</b>' +
+              '<span class="softpill">Sıran: #' + x.q.no + ' · ' + (x.q.durum === 'cagrildi' ? 'çağrıldın' : 'bekliyor') + '</span>' +
+              '<button class="btn btn-ghost btn-xs" data-action="sira-iptal" data-b="' + x.b.id + '">Bırak</button></div>';
+          }).join('') +
+          kartlar.map(function (x) {
+            return '<div class="sadrow"><b>' + x.b.emoji + ' ' + esc(x.b.name) + '</b>' +
+              '<span class="dots">' + Array.apply(null, Array(x.sa.hedef)).map(function (_, i) {
+                return '<i class="' + (i < x.c ? 'on' : '') + '"></i>';
+              }).join('') + '</span><small>' + x.c + '/' + x.sa.hedef + ' damga · 1 ikram</small></div>';
+          }).join('') + '</section>';
+      })() +
 
       '<section class="card pad">' +
         '<h3>Takip ettiklerim</h3>' +
@@ -5220,6 +5617,181 @@
       toast('Başvurun işletmeye iletildi · Mesajlar’dan görüşmeyi sürdürebilirsin.');
     },
     'ilan-filter': function (el) { state.ilanFilter = el.dataset.t; render(); },
+    'sira-al': function (el) {
+      var id = el.dataset.b;
+      var q = siraOf(id);
+      if (siraMine(id)) { toast('Bu işletmede zaten sıradasın.'); return; }
+      var b = find(D.esnaf, id) || find(D.hizmet, id);
+      var d = new Date();
+      var at = ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
+      var no = q.next || 1;
+      q.next = no + 1;
+      q.list.push({ no: no, user: me().display, at: at, durum: 'bekliyor' });
+      notifAdd('isletme', 'rapor', me().display + ' sıra aldı: #' + no, 'sira');
+      save(); render();
+      toast((b ? b.name + ' · ' : '') + 'Sıra numaran: #' + no + ' · önünde ' + (q.list.length - 1) + ' kişi.');
+    },
+    'sira-iptal': function (el) {
+      var q = siraOf(el.dataset.b);
+      q.list = q.list.filter(function (x) { return x.user !== me().display; });
+      save(); render(); toast('Sıradan ayrıldın.');
+    },
+    'sira-cagir': function () {
+      var q = siraOf(bizId());
+      var nx = q.list.filter(function (x) { return x.durum === 'bekliyor'; })[0];
+      if (!nx) { toast('Sırada bekleyen yok.'); return; }
+      nx.durum = 'cagrildi';
+      notifAdd('sakin', 'rapor', 'Sıran geldi: #' + nx.no + ' · ' + bizRow().name, 'isletmeler');
+      save(); render(); toast('#' + nx.no + ' çağrıldı · ' + nx.user + ' bildirimi aldı.');
+    },
+    'sira-bitir': function (el) {
+      var q = siraOf(bizId());
+      q.list = q.list.filter(function (x) { return String(x.no) !== String(el.dataset.no); });
+      save(); render(); toast('Sıra kapatıldı.');
+    },
+    'bh-day': function (el) {
+      var day = parseInt(el.dataset.d, 10);
+      var cur = bizHoursOf(bizRow());
+      if (!state.bizHours[bizId()]) state.bizHours[bizId()] = {};
+      var days = (cur.days || []).slice();
+      var i = days.indexOf(day);
+      if (i > -1) days.splice(i, 1); else days.push(day);
+      state.bizHours[bizId()].days = days;
+      save(); render();
+    },
+    'bizev-open': function () {
+      state.bizEvForm.open = !state.bizEvForm.open; render();
+    },
+    'bizev-send': function () {
+      var f = state.bizEvForm;
+      if (!f.title.trim()) { toast('Etkinliğe başlık yaz.'); return; }
+      if (!f.date || !f.time) { toast('Tarih ve saat seç.'); return; }
+      if (!f.place.trim()) { toast('Yer yaz.'); return; }
+      if (/seçim|parti|aday|oy ver|iktidar|muhalefet/i.test(f.title + ' ' + f.note)) {
+        toast('Siyasi içerik paylaşılamaz.'); return;
+      }
+      var b = bizRow();
+      state.events.unshift({
+        id: 'e' + Date.now(), area: 'mahalle', title: f.title.trim().slice(0, 70),
+        date: f.date, time: f.time, place: f.place.trim().slice(0, 60), note: f.note.trim().slice(0, 280),
+        age: 'Herkes', host: b.name, hostType: 'isletme', joined: 0, cap: null, mine: false,
+        ilce: state.hood.ilce, il: state.hood.il
+      });
+      state.posts.unshift({
+        id: 'p' + Date.now(), cat: 'etkinlik', scope: 'mahalle',
+        author: b.name, account: 'İşletme', time: 'şimdi',
+        likes: 0, helps: 0, liked: false, helped: false,
+        text: f.title + (f.note ? ' — ' + f.note : ''),
+        event: { when: evWhen({ date: f.date, time: f.time }), place: f.place }, comments: []
+      });
+      state.bizEvForm = { open: false, title: '', date: '', time: '', place: '', note: '' };
+      save(); render(); toast('Etkinlik yayınlandı · mahalle akışında ve Etkinlikler’de görünüyor.');
+    },
+    'talep-form': function () { state.talepForm.open = !state.talepForm.open; render(); },
+    'talep-cat': function (el) { state.talepForm.cat = el.dataset.c; render(); },
+    'talep-send': function () {
+      var f = state.talepForm;
+      if (!f.title.trim()) { toast('Talebe başlık yaz.'); return; }
+      state.talepler.unshift({
+        id: 'tl' + Date.now(), user: me().display, title: f.title.trim().slice(0, 70),
+        cat: f.cat, note: f.note.trim().slice(0, 240), when: 'şimdi',
+        durum: 'acik', teklifler: []
+      });
+      state.talepForm = { open: false, title: '', cat: 'Tesisat', note: '' };
+      save(); render(); toast('Talebin yayınlandı · mahalle işletmeleri teklif verebilir.');
+    },
+    'talep-kapat': function (el) {
+      var t = (state.talepler || []).filter(function (x) { return x.id === el.dataset.id; })[0];
+      if (!t || t.user !== me().display) return;
+      t.durum = 'kapali';
+      save(); render(); toast('Talep kapatıldı.');
+    },
+    'teklif-ver': function (el) {
+      var t = (state.talepler || []).filter(function (x) { return x.id === el.dataset.id; })[0];
+      if (!t || !isIsletme()) return;
+      t.teklifler = t.teklifler || [];
+      if (t.teklifler.some(function (x) { return x.bizId === bizId(); })) { toast('Bu talebe zaten teklif verdin.'); return; }
+      var b = bizRow();
+      t.teklifler.push({ bizId: b.id, bizName: b.name, at: 'şimdi' });
+      var th = state.threadler.filter(function (x) { return x.with === t.user && x.type === 'sakin'; })[0];
+      if (!th) {
+        th = { id: 't' + Date.now(), with: t.user, type: 'sakin', emoji: '👤', unread: 0, messages: [] };
+        state.threadler.unshift(th);
+      }
+      th.messages.push({ from: 'me', at: 'şimdi',
+        text: 'Merhaba, “' + t.title + '” talebinize teklif vermek istiyorum. ' + b.name + ' olarak ' +
+          'detayları konuşabiliriz.' });
+      notifAdd('sakin', 'mesaj', b.name + ' talebine teklif verdi: ' + t.title, 'talepler');
+      save(); render(); toast('Teklif verildi · komşuyla mesajlaşma açıldı.');
+    },
+    'gb-open': function (el) {
+      state.gbForm = { open: true, bizId: el.dataset.b, note: '', tags: [] };
+      render();
+    },
+    'gb-close': function () { state.gbForm = { open: false, bizId: null, note: '', tags: [] }; render(); },
+    'gb-tag': function (el) {
+      var tags = state.gbForm.tags || [];
+      var i = tags.indexOf(el.dataset.t);
+      if (i > -1) tags.splice(i, 1); else tags.push(el.dataset.t);
+      state.gbForm.tags = tags; render();
+    },
+    'gb-send': function () {
+      var f = state.gbForm;
+      if (!f.bizId) return;
+      if (!f.note.trim() && !(f.tags || []).length) { toast('Bir not veya etiket seç.'); return; }
+      state.geribildirim.unshift({
+        id: 'gb' + Date.now(), bizId: f.bizId, from: me().display,
+        tags: (f.tags || []).slice(), note: f.note.trim().slice(0, 240), when: 'şimdi', read: false
+      });
+      notifAdd('isletme', 'rapor', me().display + ' işletmeye özel not bıraktı', 'isletme');
+      state.gbForm = { open: false, bizId: null, note: '', tags: [] };
+      save(); render(); toast('Notun işletmeye iletildi · yalnızca işletme görür.');
+    },
+    'gb-read': function () {
+      gbFor(bizId()).forEach(function (g) { g.read = true; });
+      save(); render(); toast('Notlar okundu olarak işaretlendi.');
+    },
+    'sadakat-damga': function (el) {
+      var sa = sadakatOf(bizId());
+      var u = el.dataset.u;
+      sa.kartlar[u] = (sa.kartlar[u] || 0) + 1;
+      if (sa.kartlar[u] >= sa.hedef) {
+        sa.kartlar[u] = 0;
+        notifAdd('sakin', 'rapor', bizRow().name + ' · ' + sa.hedef + ' damga doldu, ikram kazandın!', 'profile');
+        toast(u + ' ikram kazandı · kart sıfırlandı. Bildirim gönderildi.');
+      } else {
+        toast(u + ' · ' + sa.kartlar[u] + '/' + sa.hedef + ' damga.');
+      }
+      save(); render();
+    },
+    'share-copy': function () {
+      var url = bizPublicUrl(bizRow());
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url); toast('Link kopyalandı: ' + url);
+      } else toast(url);
+    },
+    'share-print': function () { window.print(); },
+    'rv-remind': function () {
+      var list = state.randevular.filter(function (a) {
+        return (a.biz || 'e1') === bizId() && a.day === 'yarin' && a.durum === 'onayli' && !a.hatirlatildi;
+      });
+      if (!list.length) { toast('Yarın için onaylı, hatırlatılmamış randevu yok.'); return; }
+      list.forEach(function (a) {
+        a.hatirlatildi = true;
+        notifAdd('sakin', 'randevu', 'Yarın ' + a.time + ' randevun var · ' + bizRow().name, 'randevular');
+      });
+      save(); render();
+      toast(list.length + ' randevu için hatırlatma gönderildi.');
+    },
+    'rv-noShow': function (el) {
+      var a = state.randevular.filter(function (x) { return x.id === el.dataset.id; })[0];
+      if (!a) return;
+      a.durum = 'gelmedi';
+      state.noShow[bizId()] = (state.noShow[bizId()] || 0) + 1;
+      notifAdd('sakin', 'randevu', 'Randevuna gelinmedi olarak işaretlendi · ' + bizRow().name, 'randevular');
+      save(); render();
+      toast('Gelmedi olarak işaretlendi · slot açıldı. (Özel sayaç: ' + state.noShow[bizId()] + ')');
+    },
     'trust-give': function () {
       var t = state.trustOpen;
       if (!t) return;
@@ -6345,6 +6917,19 @@
       var sl = document.getElementById('shoplist'); if (sl) sl.innerHTML = bizShopList();
       var bc = document.getElementById('bizcount'); if (bc) bc.textContent = bizFindCount() + ' işletme';
     }
+    else if (bind === 'bh-open' || bind === 'bh-close') {
+      if (!state.bizHours[bizId()]) state.bizHours[bizId()] = {};
+      state.bizHours[bizId()][bind === 'bh-open' ? 'open' : 'close'] = el.value;
+      save();
+    }
+    else if (bind === 'bizev-title') state.bizEvForm.title = el.value;
+    else if (bind === 'bizev-date') state.bizEvForm.date = el.value;
+    else if (bind === 'bizev-time') state.bizEvForm.time = el.value;
+    else if (bind === 'bizev-place') state.bizEvForm.place = el.value;
+    else if (bind === 'bizev-note') state.bizEvForm.note = el.value;
+    else if (bind === 'talep-title') state.talepForm.title = el.value;
+    else if (bind === 'talep-note') state.talepForm.note = el.value;
+    else if (bind === 'gb-note') state.gbForm.note = el.value;
     else if (bind === 'ilan-title') state.ilanForm.title = el.value;
     else if (bind === 'ilan-hours') state.ilanForm.hours = el.value;
     else if (bind === 'ilan-note') state.ilanForm.note = el.value;
