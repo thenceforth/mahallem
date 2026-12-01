@@ -17,7 +17,7 @@
   };
   function bizModsDefault() { return JSON.parse(JSON.stringify(BIZ_MODS_DEFAULT)); }
   var PILOT = 'Caferağa';
-  window.MAHALLEM_VERSION = 71;
+  window.MAHALLEM_VERSION = 72;
   var SITE = 'https://thenceforth.github.io/mahallem/';
   var DAVET_CODES = ['CAFERAGA-7X2', 'DAVET-2026'];
 
@@ -382,6 +382,8 @@
       rvBizDay: 'bugun',
       apptSheet: { open: false, id: null },
       bizModuller: bizModsDefault(),
+      bizYonetim: clone(D.bizYonetim || {}),
+      yonetimBiz: null, bizDavetNo: '', bizDavetRol: 'randevu',
       sites: {},
       sitePage: null,
       siteFrom: 'sayfa',
@@ -457,6 +459,7 @@
     audit: state.audit, reports: state.reports, evidence: state.evidence, randevular: state.randevular,
     bildirimler: state.bildirimler, threadler: state.threadler,
     bizModuller: state.bizModuller, modulTalep: state.modulTalep, isler: state.isler, sites: state.sites,
+    bizYonetim: state.bizYonetim, yonetimBiz: state.yonetimBiz,
     sakinModuller: state.sakinModuller, personel: state.personel, gorevler: state.gorevler,
     mesaiTalepleri: state.mesaiTalepleri, followTypes: state.followTypes, followBiz: state.followBiz,
     notifPref: state.notifPref, rsvps: state.rsvps, trust: state.trust, trustVerdik: state.trustVerdik,
@@ -501,6 +504,13 @@
       s.bildirimler = d.bildirimler || clone(D.bildirimler);
       s.threadler = d.threadler || clone(D.threadler);
       s.bizModuller = d.bizModuller || bizModsDefault();
+      s.bizYonetim = d.bizYonetim || clone(D.bizYonetim || {});
+      (function () {
+        var seed = D.bizYonetim || {};
+        Object.keys(seed).forEach(function (b) {
+          if (!s.bizYonetim[b]) s.bizYonetim[b] = clone(seed[b]);
+        });
+      })();
       (function () {
         var defs = bizModsDefault();
         Object.keys(defs).forEach(function (id) {
@@ -541,6 +551,7 @@
       s.grupId = d.grupId || null;
       s.grupTab = d.grupTab || 'ozet';
       s.grupKodPrefill = d.grupKodPrefill || '';
+      s.yonetimBiz = d.yonetimBiz || null;
       if (s.user && s.user.account === 'sakin' && !s.user.userNo) {
         s.user.userNo = (DEMO_ACCOUNTS && DEMO_ACCOUNTS.sakin && DEMO_ACCOUNTS.sakin.userNo) || 'MH-4821';
         s.user.verified = true;
@@ -742,7 +753,7 @@
             feat('home', 'Mahalle akışı', 'Duyuru, kayıp, etkinlik ve yardım tek akışta. İkinci mahalle sınırlı okuma, kapanan ilanlar arşivde.', '#16694C', '#E7F1EA') +
             feat('calendar', 'Etkinlikler', 'Mahalle/ilçe/il etkinlikleri, kontenjan, bekleme listesi ve takvime ekleme (.ics).', '#3F6BA8', '#E9EFF9') +
             feat('shield', 'Resmî kanal', 'Su/elektrik/gaz kesintisi, yol, hava, çöp & pazar; geçerlilik süresi, önem seviyesi, otomatik arşiv.', '#2F5E8C', '#E4ECF8') +
-            feat('store', 'İşletmeler ve modüller', 'Randevu, durum takibi, tek sayfa web sitesi; 20 modül, istediğin an aç/kapat.', '#8A5A2B', '#F7EEE1') +
+            feat('store', 'İşletmeler ve modüller', 'Randevu, durum takibi, tek sayfa web sitesi; sakinlere yönetici yetkisi; 20 modül, istediğin an aç/kapat.', '#8A5A2B', '#F7EEE1') +
             feat('users', 'Personel ve ekip grubu', 'Kullanıcı numarasıyla personel ekle; ekip grubunda vardiya planı, görev atama ve izin/mesai takibi.', '#6B5B95', '#F0ECF8') +
             feat('check', 'Güven rozetleri', 'İyi komşu, yardımsever, güvenilir, esnaf dostu; Mahalle Dostu sertifikası. Puan yok.', '#A9701A', '#FBF1DE') +
             feat('bell', 'Takip ve bildirim', 'Duyuru türlerini ve işletmeleri takip et; anında, günlük özet ya da sessiz mod.', '#2F7D5D', '#E8F2EC') +
@@ -776,6 +787,19 @@
                 '<span class="wsite-m">' + esc(w.m) + ' ↗</span>' +
               '</a>';
           }).join('') + '</div>' +
+          '<div class="card pad" style="margin-top:14px">' +
+            '<div class="rv-panel-h"><h3>İşletmeyi sakinlerle yönet</h3>' +
+              '<span class="softpill">Çoklu yönetici</span></div>' +
+            '<p class="lead-p" style="margin:-2px 0 10px">İşletme sahibi kullanıcı numarasıyla sakinleri davet eder; ' +
+              'sakin kabul edince panel yetkisi rolüne göre açılır. Sahip, yönetici, operasyon, randevu, personel, ' +
+              'içerik, analitik ve görüntüleme rolleri; yetkisiz bölümler menüde görünmez.</p>' +
+            '<div class="followchips">' + ['Sahip', 'Yönetici', 'Operasyon', 'Randevu', 'Personel', 'İçerik', 'Analitik', 'Görüntüleme'].map(function (x) {
+              return '<span class="trustchip">' + x + '</span>';
+            }).join('') + '</div>' +
+            '<div class="land-cta-row">' +
+              '<a class="btn btn-primary btn-sm" href="?role=sakin&view=profile">Merve · işletme sahibi profilini aç</a>' +
+              '<a class="btn btn-ghost btn-sm" href="?role=veli&view=isletmelerim">Zeynep · yönetim davetini gör</a>' +
+            '</div></div>' +
           '<div class="land-cta-row">' +
             '<button class="btn btn-ghost btn-sm" data-action="demo-role" data-r="isletme:e8">Kuaför panelini dene</button>' +
             '<button class="btn btn-ghost btn-sm" data-action="demo-role" data-r="isletme:e14">Veteriner panelini dene</button>' +
@@ -1337,7 +1361,8 @@
   }
 
   function viewAnalitik() {
-    if (!isIsletme()) {
+    if (bizMode() && !bizPerm('analitik')) return yetkiYok('analitik');
+    if (!bizMode()) {
       return '<div class="page-h"><div><p class="crumb">Analitik</p><h1>Haftalık özet</h1></div></div>' +
         '<section class="card pad"><h3>Bu sayfa işletme hesabı için</h3>' +
         '<p class="lead-p">İşletme panelinde haftalık görüntülenme, arama ve randevu özeti görünür.</p>' +
@@ -1393,18 +1418,20 @@
 
   function bizNavItems() {
     var subs = [];
-    if (modulAktif('randevu')) subs.push({ v: 'randevular', l: 'Randevular' });
-    if (modulAktif('durum')) subs.push({ v: 'isler', l: 'İş emirleri' });
-    if (modulAktif('sayfa')) subs.push({ v: 'sayfa', l: 'Web sayfası' });
-    if (modulAktif('ekip')) { subs.push({ v: 'personel', l: 'Personel' }); subs.push({ v: 'ilanlar', l: 'İş ilanları' }); }
-    if (modulAktif('sira')) subs.push({ v: 'sira', l: 'Sıra' });
-    subs.push({ v: 'talepler', l: 'Talep panosu' });
-    subs.push({ v: 'paylasim', l: 'Paylaşım' });
-    subs.push({ v: 'analitik', l: 'Analitik' });
+    if (modulAktif('randevu') && bizPerm('randevu')) subs.push({ v: 'randevular', l: 'Randevular' });
+    if (modulAktif('durum') && bizPerm('durum')) subs.push({ v: 'isler', l: 'İş emirleri' });
+    if (modulAktif('sayfa') && bizPerm('sayfa')) subs.push({ v: 'sayfa', l: 'Web sayfası' });
+    if (modulAktif('ekip') && bizPerm('personel')) subs.push({ v: 'personel', l: 'Personel' });
+    if (modulAktif('ekip') && bizPerm('ilanlar')) subs.push({ v: 'ilanlar', l: 'İş ilanları' });
+    if (modulAktif('sira') && bizPerm('sira')) subs.push({ v: 'sira', l: 'Sıra' });
+    if (bizPerm('talepler')) subs.push({ v: 'talepler', l: 'Talep panosu' });
+    if (bizPerm('paylasim')) subs.push({ v: 'paylasim', l: 'Paylaşım' });
+    if (bizPerm('analitik')) subs.push({ v: 'analitik', l: 'Analitik' });
+    subs.unshift({ v: 'isletmelerim', l: 'İşletmelerim' });
     return [
       { v: 'isletme', ic: 'store', l: 'İşletme paneli', sub: subs },
-      { v: 'moduller', ic: 'layers', l: 'Modüller' }
-    ];
+      bizPerm('moduller') ? { v: 'moduller', ic: 'layers', l: 'Modüller' } : null
+    ].filter(Boolean);
   }
 
   function shell(view) {
@@ -1425,12 +1452,12 @@
               num(state.hood.verified) + ' komşu</small></div>' +
           '</div>' +
           '<nav class="nav">' + NAV.map(function (n) {
-            if ((isIsletme() || isKurum()) && n.v === 'modullerim') return '';
+            if ((bizMode() || isKurum()) && n.v === 'modullerim') return '';
             return '<button class="' + (view === n.v ? 'on' : '') + '" data-action="goto" data-view="' + n.v + '">' +
               icon(n.ic, 19) + '<span>' + n.l + navBadge(n.v) + '</span></button>';
           }).join('') + '</nav>' +
           '<div class="nav-sep"></div>' +
-          '<nav class="nav">' + (isKurum() ? [{ v: 'kurum', ic: 'bank', l: 'Kurum paneli' }] : isIsletme() ? bizNavItems() : []).concat(NAV2).map(function (n) {
+          '<nav class="nav">' + (isKurum() ? [{ v: 'kurum', ic: 'bank', l: 'Kurum paneli' }] : bizMode() ? bizNavItems() : []).concat(NAV2).map(function (n) {
             var subs = (n.sub || []).filter(function (x) {
               if (isIsletme() && (x.v === 'randevu' || x.v === 'durum')) return false;
               return true;
@@ -1463,7 +1490,7 @@
         '<button class="' + (view === 'esnaf' ? 'on' : '') + '" data-action="goto" data-view="esnaf">' +
           icon('bank', 19) + '<span>Kurumlar</span></button>' +
         (isIsletme() || isKurum()
-          ? '<button class="' + (view === (isIsletme() ? 'isletme' : 'kurum') ? 'on' : '') +
+          ? '<button class="' + (view === (isKurum() ? 'kurum' : 'isletme') ? 'on' : '') +
               '" data-action="goto" data-view="' + (isIsletme() ? 'isletme' : 'kurum') + '">' +
               icon('layers', 19) + '<span>Panel</span></button>'
           : '<button class="' + (view === 'modullerim' ? 'on' : '') + '" data-action="goto" data-view="modullerim">' +
@@ -1759,7 +1786,8 @@
       case 'isletmeler': return viewIsletmeler();
       case 'admin': return viewAdmin();
       case 'kurum': return isKurum() ? viewKurum() : viewFeed();
-      case 'isletme': return isIsletme() ? viewIsletme() : viewFeed();
+      case 'isletme': return bizMode() ? viewIsletme() : viewFeed();
+    case 'isletmelerim': return viewIsletmelerim();
       case 'profile': return viewProfile();
       case 'feed': return viewFeed();
       default: return viewFeed();
@@ -2192,7 +2220,7 @@
         '<p class="comp-note">' + icon('ban', 13) +
           ' Adres, daire no ve telefon istenmez; fotoğraf yüklenemez. Siyasi içerik yasaktır.</p>' +
         '<div class="comp-f">' +
-          '<button class="btn btn-ghost btn-sm" data-action="ev-cancel">Vazgeç</button>' +
+          '<button class="btn btn-ghost btn-sm" data-action="ev-form-cancel">Vazgeç</button>' +
           '<button class="btn btn-primary btn-sm" data-action="ev-send">Etkinliği yayınla</button>' +
         '</div>' +
       '</div>';
@@ -2371,6 +2399,8 @@
   }
 
   function viewSayfa() {
+    if (!bizMode()) return viewFeed();
+    if (!bizPerm('sayfa')) return yetkiYok('sayfa');
     var site = siteOf(bizId()) || siteDefaults();
     var t = SAYFA_TR[site.theme] || SAYFA_TR.yesil;
     return '' +
@@ -2633,7 +2663,11 @@
 
   /* işletme modülleri                                                    */
   /* ------------------------------------------------------------------ */
-  function bizId() { return (me() && me().bizId) || 'e1'; }
+  function bizId() {
+    if (isIsletme()) return (me() && me().bizId) || 'e1';
+    if (state.yonetimBiz && bizYonetimAktif(state.yonetimBiz)) return state.yonetimBiz;
+    return (me() && me().bizId) || 'e1';
+  }
   function bizRow() { return find(D.esnaf, bizId()) || D.esnaf[0]; }
   function bizMods() {
     var m = state.bizModuller[bizId()];
@@ -2705,6 +2739,7 @@
   }
 
   function viewModuller() {
+    if (bizMode() && !bizPerm('moduller')) return yetkiYok('moduller');
     var aktif = bizMods();
     return '' +
       '<div class="page-h"><div><p class="crumb">' + esc(bizRow().name) + ' · modüller</p>' +
@@ -4854,9 +4889,68 @@
     return a === 'Belediye' || a === 'Emniyet' || a === 'İtfaiye' || a === 'AFAD' || a === 'Muhtar';
   }
   function isIsletme() { return state.user && state.user.account === 'İşletme'; }
+  var BIZ_ROLES = {
+    sahip: { label: 'Sahip', caps: ['panel', 'randevu', 'durum', 'personel', 'ekip', 'sayfa', 'paylasim', 'ilanlar', 'analitik', 'moduller', 'sira', 'talepler', 'yoneticiler', 'ayarlar'] },
+    yonetici: { label: 'Yönetici', caps: ['panel', 'randevu', 'durum', 'personel', 'ekip', 'sayfa', 'paylasim', 'ilanlar', 'analitik', 'moduller', 'sira', 'talepler', 'ayarlar'] },
+    operasyon: { label: 'Operasyon', caps: ['panel', 'randevu', 'durum', 'personel', 'ekip', 'sira', 'talepler', 'ayarlar'] },
+    randevu: { label: 'Randevu sorumlusu', caps: ['panel', 'randevu', 'sira'] },
+    personel: { label: 'Personel sorumlusu', caps: ['panel', 'personel', 'ekip', 'ilanlar', 'durum'] },
+    icerik: { label: 'İçerik sorumlusu', caps: ['panel', 'sayfa', 'paylasim', 'ilanlar'] },
+    analitik: { label: 'Analitik', caps: ['panel', 'analitik'] },
+    goruntule: { label: 'Görüntüleme', caps: ['panel'] }
+  };
+  var BIZ_YONETIM_ROLES = ['sahip', 'yonetici', 'operasyon', 'randevu', 'personel', 'icerik', 'analitik', 'goruntule'];
+  function bizYonetimList(bizId2) { return (state.bizYonetim || {})[bizId2] || []; }
+  function bizYonetimBenim(bizId2) {
+    return bizYonetimList(bizId2).filter(function (r) {
+      return r.no === (me() && me().userNo) && r.durum === 'aktif';
+    })[0] || null;
+  }
+  function bizYonetimAktif(bizId2) { return !!bizYonetimBenim(bizId2); }
+  function bizMode() { return isIsletme() || !!(state.yonetimBiz && bizYonetimAktif(state.yonetimBiz)); }
+  function bizPerm(cap) {
+    if (isIsletme()) return true;
+    if (!state.yonetimBiz) return false;
+    var r = bizYonetimBenim(state.yonetimBiz);
+    if (!r) return false;
+    var role = BIZ_ROLES[r.role] || BIZ_ROLES.goruntule;
+    return role.caps.indexOf(cap) > -1;
+  }
+  function bizRolAdi(role) { return (BIZ_ROLES[role] || BIZ_ROLES.goruntule).label; }
+  function bizAction(cap) {
+    if (!bizMode()) return true;
+    if (bizPerm(cap)) return true;
+    toast('Bu işlem için yetkiniz yok.');
+    return false;
+  }
+  function bizYonetimlerim() {
+    var out = [];
+    Object.keys(state.bizYonetim || {}).forEach(function (b) {
+      var r = bizYonetimBenim(b);
+      if (r) out.push({ bizId: b, rec: r, biz: find(D.esnaf, b) });
+    });
+    return out;
+  }
+  function bizDavetlerim() {
+    var out = [];
+    Object.keys(state.bizYonetim || {}).forEach(function (b) {
+      bizYonetimList(b).forEach(function (r) {
+        if (r.durum === 'davet' && r.no === (me() && me().userNo)) out.push({ bizId: b, rec: r, biz: find(D.esnaf, b) });
+      });
+    });
+    return out;
+  }
 
   function roleBar() {
     if (!state.user) return '';
+    if (!isKurum() && !isIsletme() && bizMode()) {
+      var ben = bizYonetimBenim(bizId());
+      return '<div class="rolebar isletme">' + icon('store', 16) +
+        '<div><b>İşletme yönetimi</b><span>' + esc(bizRow().name) + ' · ' + esc(bizRolAdi(ben ? ben.role : 'goruntule')) +
+        '</span></div>' +
+        '<button class="btn btn-ghost btn-sm" data-action="goto" data-view="isletme">İşletme paneli</button>' +
+        '<button class="btn btn-ghost btn-sm" data-action="biz-yonetim-kapat">Sakin görünümü</button></div>';
+    }
     if (isKurum()) {
       var muhtarMi = me().account === 'Muhtar';
       return '<div class="rolebar kurum">' + icon(muhtarMi ? 'home' : 'bank', 16) +
@@ -5027,7 +5121,7 @@
       '</article>';
   }
   function viewIlanlar() {
-    var isBiz = isIsletme();
+    var isBiz = bizMode() && bizPerm('ilanlar');
     var tip = state.ilanFilter || 'hepsi';
     var types = ['hepsi', 'Tam zamanlı', 'Yarı zamanlı', 'Çırak', 'Stajyer'];
     var acik = state.isIlanlari.filter(function (j) { return j.status === 'açık'; });
@@ -5084,7 +5178,8 @@
   }
 
   function viewPersonel() {
-    if (!isIsletme()) {
+    if (bizMode() && !bizPerm('personel')) return yetkiYok('personel');
+    if (!bizMode()) {
       return '' +
         '<div class="page-h"><div><p class="crumb">Personel</p><h1>Personel</h1></div></div>' +
         '<section class="card pad"><h3>Bu sayfa işletme hesabı için</h3>' +
@@ -5469,18 +5564,18 @@
                 t.durum === 'tamam' ? '#E7F1EA' : '#F7EEE1') + '</div>' +
             '<p>' + esc(t.kime) + ' · ' + esc(t.due || '—') + (t.by ? ' · ' + esc(t.by) : '') + '</p>' +
             '<div class="job-a">' +
-              ((bana || admin) ? '<button class="btn btn-ghost btn-xs" data-action="gorev-durum" data-id="' + t.id + '">' +
+              ((bana || admin) ? '<button class="btn btn-ghost btn-xs" data-action="grup-gorev-durum" data-id="' + t.id + '">' +
                 (t.durum === 'tamam' ? 'Yeniden aç' : 'Tamamla') + '</button>' : '') +
-              (admin ? '<button class="btn btn-ghost btn-xs" data-action="gorev-del" data-id="' + t.id + '">Sil</button>' : '') +
+              (admin ? '<button class="btn btn-ghost btn-xs" data-action="grup-gorev-del" data-id="' + t.id + '">Sil</button>' : '') +
             '</div></div>';
         }).join('') +
         (admin
           ? '<div class="jobform"><input class="inp" data-bind="g-gorevBaslik" maxlength="60" placeholder="Görev başlığı" value="' + esc(f.gorevBaslik) + '">' +
               '<div class="followchips">' + ekipUyeler.map(function (m) {
                 return '<button class="followbtn' + (f.gorevKime === m.name ? ' on' : '') +
-                  '" data-action="gorev-kime" data-u="' + esc(m.name) + '">' + esc(m.name) + '</button>';
+                  '" data-action="grup-gorev-kime" data-u="' + esc(m.name) + '">' + esc(m.name) + '</button>';
               }).join('') + '</div>' +
-              '<div class="jobform-a"><button class="btn btn-primary btn-sm" data-action="gorev-add">Görev ata</button></div></div>'
+              '<div class="jobform-a"><button class="btn btn-primary btn-sm" data-action="grup-gorev-add">Görev ata</button></div></div>'
           : '');
     } else if (tab === 'mesai') {
       var benimMesai = (g.mesailer || []).filter(function (x) { return x.no === uyeKimlik(); })[0];
@@ -5763,7 +5858,8 @@
   }
 
   function viewSira() {
-    if (!isIsletme()) {
+    if (bizMode() && !bizPerm('sira')) return yetkiYok('sira');
+    if (!bizMode()) {
       return '<div class="page-h"><div><p class="crumb">Sıra</p><h1>Sıra numarası</h1></div></div>' +
         '<section class="card pad"><h3>Bu sayfa işletme hesabı için</h3>' +
         '<p class="lead-p">Kuyruk / sıra modülü açık işletmenin kapısında beklemeden sıra almak için ' +
@@ -5807,7 +5903,7 @@
   }
 
   function viewTalepler() {
-    var isBiz = isIsletme();
+    var isBiz = bizMode() && bizPerm('talepler');
     var aktif = talepOpen();
     var f = state.talepForm;
     var cats = ['Tesisat', 'Elektrik', 'Temizlik', 'Taşıma', 'Montaj', 'Tamir', 'Diğer'];
@@ -5873,7 +5969,8 @@
   }
 
   function viewPaylasim() {
-    if (!isIsletme()) {
+    if (bizMode() && !bizPerm('paylasim')) return yetkiYok('paylasim');
+    if (!bizMode()) {
       return '<div class="page-h"><div><p class="crumb">Paylaşım</p><h1>Paylaşım</h1></div></div>' +
         '<section class="card pad"><h3>Bu sayfa işletme hesabı için</h3></section>';
     }
@@ -5909,7 +6006,8 @@
   }
 
   function viewRandevular() {
-    if (!isIsletme()) return viewFeed();
+    if (!bizMode()) return viewFeed();
+    if (!bizPerm('randevu')) return yetkiYok('randevu');
     if (!modulAktif('randevu')) return modulKapali('Randevu yönetimi', 'randevu');
     return '' +
       '<div class="page-h"><div><p class="crumb">' + esc(bizRow().name) + ' · modül</p>' +
@@ -5971,6 +6069,105 @@
       '</button>';
   }
 
+  function yetkiYok(cap) {
+    var ad = { randevu: 'Randevu', durum: 'İş emri', personel: 'Personel', ekip: 'Ekip grubu',
+      sayfa: 'Web sayfası', paylasim: 'Paylaşım', ilanlar: 'İş ilanları', analitik: 'Analitik',
+      moduller: 'Modüller', sira: 'Sıra', talepler: 'Talep panosu', yoneticiler: 'Yöneticiler',
+      ayarlar: 'Ayarlar' }[cap] || cap;
+    return '<div class="page-h"><div><p class="crumb">İşletme yönetimi</p><h1>Yetki yok</h1></div></div>' +
+      '<section class="card verifylock"><span class="vl-ic">' + icon('lock', 19) + '</span>' +
+      '<div><b>Bu işletmede ' + esc(ad) + ' yetkiniz yok</b><p>İşletme sahibi rolünüzü değiştirebilir; ' +
+      'yetki verilince bu bölüm açılır.</p></div>' +
+      '<button class="btn btn-ghost btn-sm" data-action="goto" data-view="isletme">İşletme paneli</button></section>';
+  }
+
+  function viewIsletmelerim() {
+    var aktif = bizYonetimlerim();
+    var davet = bizDavetlerim();
+    if (isIsletme()) {
+      var mevcut = aktif.filter(function (x) { return x.bizId === bizId(); })[0];
+      if (!mevcut) aktif.unshift({ bizId: bizId(), rec: { role: 'sahip' }, biz: bizRow() });
+    }
+    function capsOf(role) {
+      var r = BIZ_ROLES[role] || BIZ_ROLES.goruntule;
+      return r.caps.map(function (c) {
+        return { randevu: 'Randevu', durum: 'İş emri', personel: 'Personel', ekip: 'Ekip',
+          sayfa: 'Web sayfası', paylasim: 'Paylaşım', ilanlar: 'İlan', analitik: 'Analitik',
+          moduller: 'Modüller', sira: 'Sıra', talepler: 'Talepler', yoneticiler: 'Yöneticiler',
+          ayarlar: 'Ayarlar', panel: 'Panel' }[c] || c;
+      });
+    }
+    return '<div class="page-h"><div><p class="crumb">Profil · işletme</p><h1>İşletmelerim</h1></div>' +
+      '<span class="count">' + aktif.length + ' işletme</span></div>' +
+      '<p class="lead-p">Yönettiğin işletmeler, rolün ve yetkilerin. İşletme sahibiysen yönetici davet edebilir; ' +
+        'yetkin olduğun panel bölümleri açılır.</p>' +
+      (aktif.length
+        ? '<div class="jobs">' + aktif.map(function (x) {
+            var role = x.rec.role || 'goruntule';
+            return '<article class="card job"><div class="job-h"><span class="job-e">' + (x.biz.emoji || '🏪') + '</span>' +
+              '<div><b>' + esc(x.biz.name) + '</b><small>' + esc(x.biz.kind) + ' · ' + esc(x.biz.addr || '') + '</small></div>' +
+              tag(role === 'sahip' ? 'Sahip' : bizRolAdi(role), role === 'sahip' ? '#8A5A2B' : '#16694C', role === 'sahip' ? '#F7EEE1' : '#E7F1EA') + '</div>' +
+              '<p>' + (role === 'sahip' ? 'İşletmenin sahibi olarak tüm panel bölümlerine ve yönetici yönetimine erişebilirsin.'
+                : bizRolAdi(role) + ' rolüyle bu işletmeyi yönetiyorsun.') + '</p>' +
+              '<div class="followchips">' + capsOf(role).map(function (c) {
+                return '<span class="trustchip">' + esc(c) + '</span>';
+              }).join('') + '</div>' +
+              '<div class="job-a"><button class="btn btn-primary btn-sm" data-action="biz-yonetim-ac" data-b="' + x.bizId + '">Paneli aç</button>' +
+                '<button class="btn btn-ghost btn-sm" data-action="goto" data-view="isletmeler">İşletmeler sayfası</button></div></article>';
+          }).join('') + '</div>'
+        : emptyState('Henüz işletme yönetimin yok', 'Bir işletme sahibi kullanıcı numaranla davet ettiğinde burada görünür.')) +
+      (davet.length
+        ? '<h2 class="sec-h">Yönetim davetleri · ' + davet.length + '</h2><div class="jobs">' + davet.map(function (x) {
+            return '<article class="card job"><div class="job-h"><span class="job-e">' + (x.biz.emoji || '🏪') + '</span>' +
+              '<div><b>' + esc(x.biz.name) + '</b><small>' + esc(bizRolAdi(x.rec.role)) + ' · ' + esc(x.rec.by || '') + '</small></div>' +
+              tag('Davet', '#3F6BA8', '#E9EFF9') + '</div>' +
+              '<p>Kabul edince panel yetkilerin açılır; reddedersen liste düşer.</p>' +
+              '<div class="job-a"><button class="btn btn-primary btn-sm" data-action="biz-yetki-kabul" data-b="' + x.bizId + '" data-no="' + x.rec.no + '">Kabul et</button>' +
+                '<button class="btn btn-ghost btn-sm" data-action="biz-yetki-red" data-b="' + x.bizId + '" data-no="' + x.rec.no + '">Reddet</button></div></article>';
+          }).join('') + '</div>'
+        : '') +
+      '<p class="scope-note">' + icon('lock', 13) + ' İşletme yönetimi yalnızca kullanıcı numarasıyla davet + kabul ile açılır. ' +
+        'Sakinlerin adres/telefon bilgisi paylaşılmaz.</p>';
+  }
+
+  function bizYoneticilerBolumu(s) {
+    if (!(isIsletme() || bizPerm('yoneticiler'))) return '';
+    var list = bizYonetimList(s.id);
+    var aktif = list.filter(function (r) { return r.durum === 'aktif'; });
+    var davet = list.filter(function (r) { return r.durum === 'davet'; });
+    var rolAd = function (r) { return bizRolAdi(r); };
+    return '<section class="card pad">' +
+      '<div class="rv-panel-h"><h3>Yöneticiler</h3>' +
+        '<span class="softpill">' + aktif.length + ' aktif · ' + davet.length + ' davet</span></div>' +
+      '<p class="lead-p" style="margin:-2px 0 10px">İşletmeyi sakinlerle birlikte yönet. ' +
+        'Kullanıcı numarasıyla davet et, rol ver; sakin kabul edince panel yetkisi açılır.</p>' +
+      aktif.map(function (r) {
+        return '<div class="sadrow"><b>' + esc(r.name) + '</b>' +
+          '<small>' + esc(r.no) + ' · ' + esc(bizRolAdi(r.role)) + ' · ' + esc(r.at || '') + '</small>' +
+          '<button class="btn btn-ghost btn-xs" data-action="biz-yetki-rol" data-no="' + r.no + '">Rolü değiştir</button>' +
+          '<button class="btn btn-ghost btn-xs" data-action="biz-yetki-cikar" data-no="' + r.no + '">Çıkar</button></div>';
+      }).join('') +
+      (davet.length
+        ? '<h4 class="sec-h" style="margin-top:12px">Bekleyen davetler</h4>' + davet.map(function (r) {
+            return '<div class="sadrow"><b>' + esc(r.name) + '</b>' +
+              '<small>' + esc(r.no) + ' · ' + esc(bizRolAdi(r.role)) + ' · kabul bekliyor</small>' +
+              '<button class="btn btn-ghost btn-xs" data-action="biz-yetki-iptal" data-no="' + r.no + '">İptal</button></div>';
+          }).join('')
+        : '') +
+      (isIsletme() || bizPerm('yoneticiler')
+        ? '<div class="jobform"><input class="inp" data-bind="biz-davet-no" maxlength="7" placeholder="Kullanıcı numarası (ör. MH-6620)" value="' + esc(state.bizDavetNo) + '">' +
+          '<div class="comp-cats">' + BIZ_YONETIM_ROLES.map(function (r) {
+            return '<button class="chip sm ' + (state.bizDavetRol === r ? 'on' : '') +
+              '" data-action="biz-davet-rol" data-r="' + r + '">' + esc(BIZ_ROLES[r].label) + '</button>';
+          }).join('') + '</div>' +
+          '<div class="jobform-a"><button class="btn btn-primary btn-sm" data-action="biz-yetki-davet">Yönetici davet et</button></div></div>'
+        : '') +
+      '<p class="comp-note">' + icon('lock', 13) + ' Roller: Sahip tümü + yönetici yönetimi · Yönetici tüm modüller · Operasyon randevu/personel/ekip · ' +
+        'Randevu sorumlusu randevu · Personel sorumlusu personel/ilan · İçerik web sayfası/paylaşım · ' +
+        'Analitik rapor · Görüntüleme salt okuma.</p>' +
+      '</section>';
+  }
+
   function viewIsletme() {
     var s = bizRow();
     var promo = state.promo;
@@ -5980,7 +6177,7 @@
     var rvBekleyen = rvBugun.filter(function (a) { return a.durum === 'bekliyor'; });
     var acikIs = state.isler.filter(function (x) { return x.biz === bizId() && x.durum < 3; });
     return '' +
-      '<div class="page-h"><div><p class="crumb">' + esc(me().display) + ' · ücretli işletme hesabı</p>' +
+      '<div class="page-h"><div><p class="crumb">' + esc(s.name) + ' · işletme yönetimi</p>' +
         '<h1>İşletme paneli</h1></div>' +
         '<span class="count">' + (promo.cap - promo.used) + '/' + promo.cap + ' promosyon</span></div>' +
       '<div class="rolecards">' +
@@ -6019,7 +6216,7 @@
       '<p class="scope-note">' + icon('layers', 13) +
         ' Modüller aylık ₺' + bizAylik() + ' · kapatınca ilgili sayfa panelden kalkar. Demo: ödeme alınmaz.</p>' +
 
-      '<section class="card composer" style="margin-top:14px">' +
+      (bizPerm('paylasim') ? '<section class="card composer" style="margin-top:14px">' +
         '<div class="comp-top">' + av(me().display) +
           '<div><b>Promosyon yayınla</b><small>Akışta “Reklam” etiketiyle görünür · ' +
             'bugün ' + promo.used + '/' + promo.cap + '</small></div></div>' +
@@ -6033,9 +6230,9 @@
           '<button class="btn btn-primary btn-sm" data-action="promo-send"' +
             (promo.used >= promo.cap ? ' disabled' : '') + '>Promosyonu yayınla</button>' +
         '</div>' +
-      '</section>' +
+      '</section>' : '') +
 
-      (function () {
+      (bizPerm('ayarlar') ? (function () {
         var h = bizHoursOf(s);
         return '<section class="card pad">' +
           '<div class="rv-panel-h"><h3>Çalışma saatleri</h3>' +
@@ -6055,9 +6252,9 @@
           '<p class="muted">Kapalı gün olarak işaretlediğin günler “kapalı” görünür. ' +
             bizOpenText(s) + '.</p>' +
         '</section>';
-      })() +
+      })() : '') +
 
-      (modulAktif('etkinlik')
+      (modulAktif('etkinlik') && bizPerm('icerik')
         ? '<section class="card pad">' +
             '<div class="rv-panel-h"><h3>İşletme etkinliği</h3>' +
               '<button class="btn btn-primary btn-sm" data-action="bizev-open">' +
@@ -6078,7 +6275,7 @@
           '</section>'
         : '') +
 
-      (modulAktif('sadakat')
+      (modulAktif('sadakat') && bizPerm('personel')
         ? (function () {
             var sa = sadakatOf(s.id);
             var gel = Object.keys(sa.kartlar || {});
@@ -6118,7 +6315,7 @@
           : '<p class="muted">Henüz not yok. İşletme sayfandan komşular not bırakabilir.</p>') +
       '</section>' +
 
-      (modulAktif('ekip') ? (function () {
+      (modulAktif('ekip') && bizPerm('ekip') ? (function () {
         var ekip = (state.gruplar || []).filter(function (g) { return g.bizId === s.id; })[0];
         if (ekip) {
           var vd = (ekip.vardiyalar || []).length;
@@ -6143,6 +6340,8 @@
             'izin/mesai ve duyuru modülleri hazır gelir. Personel, daveti kabul edince gruba katılır.</p>' +
           '<button class="btn btn-primary btn-sm" data-action="biz-grup-kur">Ekip grubu kur</button></section>';
       })() : '') +
+
+      bizYoneticilerBolumu(s) +
 
       (function () {
         var cert = bizCert(s);
@@ -6242,6 +6441,27 @@
                 '" data-ilce="' + esc(n.ilce) + '">+ ' + esc(n.name) + '</button>';
             }).join('') + '</div>') +
       '</section>' +
+
+      (function () {
+        var aktif = bizYonetimlerim(), davet = bizDavetlerim();
+        if (!aktif.length && !davet.length) return '';
+        return '<section class="card pad"><div class="rv-panel-h"><h3>İşletmelerim</h3>' +
+          '<button class="btn btn-ghost btn-xs" data-action="goto" data-view="isletmelerim">Tümünü gör</button></div>' +
+          '<p class="lead-p" style="margin:-2px 0 10px">Yönettiğin işletmeler ve bekleyen yönetim davetleri. ' +
+            'Yetki rolüne göre panel bölümleri açılır.</p>' +
+          aktif.map(function (x) {
+            return '<div class="sadrow"><b>' + x.biz.emoji + ' ' + esc(x.biz.name) + '</b>' +
+              '<small>' + esc(bizRolAdi(x.rec.role)) + ' · ' + (x.rec.role === 'sahip' ? 'işletme sahibi' : 'aktif yönetici') + '</small>' +
+              '<button class="btn btn-primary btn-xs" data-action="biz-yonetim-ac" data-b="' + x.bizId + '">Paneli aç</button></div>';
+          }).join('') +
+          davet.map(function (x) {
+            return '<div class="sadrow"><b>' + x.biz.emoji + ' ' + esc(x.biz.name) + '</b>' +
+              '<small>' + esc(bizRolAdi(x.rec.role)) + ' · davet · ' + esc(x.rec.by || '') + '</small>' +
+              '<button class="btn btn-primary btn-xs" data-action="biz-yetki-kabul" data-b="' + x.bizId + '" data-no="' + x.rec.no + '">Kabul et</button>' +
+              '<button class="btn btn-ghost btn-xs" data-action="biz-yetki-red" data-b="' + x.bizId + '" data-no="' + x.rec.no + '">Reddet</button></div>';
+          }).join('') +
+          '</section>';
+      })() +
 
       '<section class="card pad">' +
         '<h3>Kullanıcı numaran</h3>' +
@@ -6511,6 +6731,7 @@
       state.ilanForm.type = el.dataset.t; render();
     },
     'ilan-send': function () {
+      if (!bizAction('ilanlar')) return;
       if (!isIsletme()) return;
       if (!modulAktif('ekip')) { toast('Personel yönetimi modülü gerekli.'); return; }
       var f = state.ilanForm;
@@ -6533,6 +6754,7 @@
       toast('İş ilanı yayınlandı · mahalle sakinleri görebilir.');
     },
     'ilan-status': function (el) {
+      if (!bizAction('ilanlar')) return;
       var j = state.isIlanlari.filter(function (x) { return x.id === el.dataset.id; })[0];
       if (!j || j.bizId !== bizId()) return;
       j.status = j.status === 'açık' ? 'kapalı' : 'açık';
@@ -6579,6 +6801,7 @@
       save(); render(); toast('Sıradan ayrıldın.');
     },
     'sira-cagir': function () {
+      if (!bizAction('sira')) return;
       var q = siraOf(bizId());
       var nx = q.list.filter(function (x) { return x.durum === 'bekliyor'; })[0];
       if (!nx) { toast('Sırada bekleyen yok.'); return; }
@@ -6587,6 +6810,7 @@
       save(); render(); toast('#' + nx.no + ' çağrıldı · ' + nx.user + ' bildirimi aldı.');
     },
     'sira-bitir': function (el) {
+      if (!bizAction('sira')) return;
       var q = siraOf(bizId());
       q.list = q.list.filter(function (x) { return String(x.no) !== String(el.dataset.no); });
       save(); render(); toast('Sıra kapatıldı.');
@@ -6602,9 +6826,11 @@
       save(); render();
     },
     'bizev-open': function () {
+      if (!bizAction('icerik')) return;
       state.bizEvForm.open = !state.bizEvForm.open; render();
     },
     'bizev-send': function () {
+      if (!bizAction('icerik')) return;
       var f = state.bizEvForm;
       if (!f.title.trim()) { toast('Etkinliğe başlık yaz.'); return; }
       if (!f.date || !f.time) { toast('Tarih ve saat seç.'); return; }
@@ -6696,6 +6922,7 @@
       save(); render(); toast('Notlar okundu olarak işaretlendi.');
     },
     'sadakat-damga': function (el) {
+      if (!bizAction('personel')) return;
       var sa = sadakatOf(bizId());
       var u = el.dataset.u;
       sa.kartlar[u] = (sa.kartlar[u] || 0) + 1;
@@ -6716,6 +6943,7 @@
     },
     'share-print': function () { window.print(); },
     'rv-remind': function () {
+      if (!bizAction('randevu')) return;
       var list = state.randevular.filter(function (a) {
         return (a.biz || 'e1') === bizId() && a.day === 'yarin' && a.durum === 'onayli' && !a.hatirlatildi;
       });
@@ -7146,6 +7374,7 @@
       toast((i > -1 ? 'Modül kapatıldı: ' : 'Modül eklendi: ') + (GRUP_MOD_LABEL[m] || m));
     },
     'biz-grup-kur': function () {
+      if (!bizAction('ekip')) return;
       if (!isIsletme()) return;
       if (!modulAktif('ekip')) { toast('Ekip grubu için Personel yönetimi modülü gerekli.'); return; }
       var b = bizRow();
@@ -7193,8 +7422,9 @@
       g.vardiyalar = (g.vardiyalar || []).filter(function (v) { return v.id !== el.dataset.id; });
       save(); render(); toast('Vardiya kaldırıldı.');
     },
-    'gorev-kime': function (el) { state.grupF.gorevKime = el.dataset.u; render(); },
-    'gorev-add': function () {
+    'grup-gorev-kime': function (el) { state.grupF.gorevKime = el.dataset.u; render(); },
+    'grup-gorev-add': function () {
+      if (!bizAction('personel')) return;
       var g = grupById(state.grupId); var f = state.grupF;
       if (!g || !isGrupAdmin(g)) return;
       if (!(f.gorevBaslik || '').trim()) { toast('Görev başlığı yaz.'); return; }
@@ -7205,7 +7435,8 @@
       state.grupF.gorevBaslik = '';
       save(); render(); toast('Görev atandı: ' + f.gorevKime);
     },
-    'gorev-durum': function (el) {
+    'grup-gorev-durum': function (el) {
+      if (!bizAction('personel')) return;
       var g = grupById(state.grupId);
       var t = g && (g.gorevler || []).filter(function (x) { return x.id === el.dataset.id; })[0];
       if (!t) return;
@@ -7213,7 +7444,8 @@
       t.durum = t.durum === 'tamam' ? 'acik' : 'tamam';
       save(); render(); toast(t.durum === 'tamam' ? 'Görev tamamlandı.' : 'Görev yeniden açıldı.');
     },
-    'gorev-del': function (el) {
+    'grup-gorev-del': function (el) {
+      if (!bizAction('personel')) return;
       var g = grupById(state.grupId);
       if (!g || !isGrupAdmin(g)) return;
       g.gorevler = (g.gorevler || []).filter(function (x) { return x.id !== el.dataset.id; });
@@ -7234,6 +7466,7 @@
       save(); render(); toast('İzin/mesai talebi gönderildi · yönetici onaylayacak.');
     },
     'mesai-durum': function (el) {
+      if (!bizAction('personel')) return;
       var g = grupById(state.grupId);
       if (!g || !isGrupAdmin(g)) return;
       var x = (g.mesailer || []).filter(function (i2) { return i2.id === el.dataset.id; })[0];
@@ -7241,6 +7474,89 @@
       x.durum = el.dataset.v === 'onayla' ? 'onaylandi' : 'reddedildi';
       save(); render();
       toast(x.from + ' · talep ' + (x.durum === 'onaylandi' ? 'onaylandı' : 'reddedildi') + '.');
+    },
+    'biz-yonetim-ac': function (el) {
+      var b = el.dataset.b;
+      if (!isIsletme() && !bizYonetimAktif(b)) { toast('Bu işletmede aktif yönetici değilsin.'); return; }
+      state.yonetimBiz = isIsletme() ? null : b;
+      state.view = 'isletme';
+      save(); render(); window.scrollTo(0, 0);
+      toast('İşletme yönetimi: ' + (find(D.esnaf, b) || {}).name);
+    },
+    'biz-yonetim-kapat': function () {
+      state.yonetimBiz = null;
+      state.view = 'feed';
+      save(); render(); window.scrollTo(0, 0);
+      toast('Sakin görünümüne döndün.');
+    },
+    'biz-davet-rol': function (el) { state.bizDavetRol = el.dataset.r; render(); },
+    'biz-yetki-davet': function () {
+      if (!bizMode()) return;
+      if (!(isIsletme() || bizPerm('yoneticiler'))) { toast('Yönetici davet etme yetkin yok.'); return; }
+      var b = bizRow();
+      var no = String(state.bizDavetNo || '').trim().toUpperCase();
+      if (!/^MH-[0-9]{4}$/.test(no)) { toast('Kullanıcı numarası MH-1234 biçiminde.'); return; }
+      var u = userByNo(no);
+      if (!u) { toast('Bu numarayla kullanıcı bulunamadı.'); return; }
+      var list = bizYonetimList(b.id);
+      if (list.some(function (r) { return r.no === no; })) { toast('Bu kişi zaten yönetici veya davetli.'); return; }
+      var role = BIZ_ROLES[state.bizDavetRol] ? state.bizDavetRol : 'randevu';
+      list.push({ bizId: b.id, no: no, name: u.name, role: role, durum: 'davet', at: 'şimdi', by: me().display });
+      state.bizYonetim[b.id] = list;
+      state.bizDavetNo = '';
+      notifAdd('sakin', 'rapor', b.name + ' seni “' + bizRolAdi(role) + '” rolüyle yönetici olarak davet etti.', 'profile');
+      save(); render();
+      toast(u.name + ' · ' + bizRolAdi(role) + ' rolüyle davet edildi; kabul edince panel açılır.');
+    },
+    'biz-yetki-kabul': function (el) {
+      var b = el.dataset.b, no = el.dataset.no || (me() && me().userNo);
+      var list = bizYonetimList(b);
+      var rec = list.filter(function (r) { return r.no === no && r.durum === 'davet'; })[0];
+      if (!rec) { toast('Davet bulunamadı.'); return; }
+      rec.durum = 'aktif';
+      rec.at = 'şimdi';
+      state.yonetimBiz = b;
+      state.view = 'isletme';
+      var biz = find(D.esnaf, b) || {};
+      notifAdd('isletme', 'rapor', (me() ? me().display : '') + ' yönetici davetini kabul etti', 'isletme');
+      save(); render();
+      toast((biz.name || 'İşletme') + ' yönetimine katıldın · rol: ' + bizRolAdi(rec.role));
+    },
+    'biz-yetki-red': function (el) {
+      var b = el.dataset.b, no = el.dataset.no || (me() && me().userNo);
+      var list = bizYonetimList(b).filter(function (r) { return !(r.no === no && r.durum === 'davet'); });
+      state.bizYonetim[b] = list;
+      save(); render(); toast('Yöneticilik daveti reddedildi.');
+    },
+    'biz-yetki-rol': function (el) {
+      if (!bizMode()) return;
+      if (!(isIsletme() || bizPerm('yoneticiler'))) { toast('Rol değiştirme yetkin yok.'); return; }
+      var b = bizRow();
+      var list = bizYonetimList(b.id);
+      var rec = list.filter(function (r) { return r.no === el.dataset.no; })[0];
+      if (!rec) return;
+      var i = BIZ_YONETIM_ROLES.indexOf(rec.role);
+      rec.role = BIZ_YONETIM_ROLES[(i + 1) % BIZ_YONETIM_ROLES.length];
+      save(); render();
+      toast(rec.name + ' · yeni rol: ' + bizRolAdi(rec.role));
+    },
+    'biz-yetki-cikar': function (el) {
+      if (!bizMode()) return;
+      if (!(isIsletme() || bizPerm('yoneticiler'))) { toast('Yönetici çıkarma yetkin yok.'); return; }
+      var b = bizRow();
+      var list = bizYonetimList(b.id);
+      var rec = list.filter(function (r) { return r.no === el.dataset.no; })[0];
+      if (!rec) return;
+      state.bizYonetim[b.id] = list.filter(function (r) { return r.no !== el.dataset.no; });
+      if (rec.no === (me() && me().userNo)) state.yonetimBiz = null;
+      save(); render(); toast(rec.name + ' yöneticilikten çıkarıldı.');
+    },
+    'biz-yetki-iptal': function (el) {
+      if (!bizMode()) return;
+      if (!(isIsletme() || bizPerm('yoneticiler'))) { toast('Davet iptal etme yetkin yok.'); return; }
+      var b = bizRow();
+      state.bizYonetim[b.id] = bizYonetimList(b.id).filter(function (r) { return r.no !== el.dataset.no; });
+      save(); render(); toast('Yönetici daveti iptal edildi.');
     },
     'trust-give': function () {
       var t = state.trustOpen;
@@ -7379,6 +7695,7 @@
       toast('Duyuru Resmî kanala yayınlandı · akışta sabitlendi.');
     },
     'promo-send': function () {
+      if (!bizAction('paylasim')) return;
       var t = (state.promoText || '').trim();
       if (!t) { toast('Promosyon metni yaz.'); return; }
       if (state.promo.used >= state.promo.cap) { toast('Bugünkü promosyon hakkın doldu.'); return; }
@@ -7629,12 +7946,14 @@
       toast('Mesaj gönderildi.');
     },
     'site-theme': function (el) {
+      if (!bizAction('sayfa')) return;
       var site = siteOf(bizId()) || siteDefaults();
       site.theme = el.dataset.k;
       state.sites[bizId()] = site;
       save(); render();
     },
     'site-save': function () {
+      if (!bizAction('sayfa')) return;
       var site = siteOf(bizId()) || siteDefaults();
       state.sites[bizId()] = site;
       audit('site-yayinla', bizId());
@@ -7729,6 +8048,7 @@
     'tour-close': function () { state.tour.on = false; render(); },
     'shortcuts-close': function () { state.shortcuts.open = false; render(); },
     'per-ekle': function () {
+      if (!bizAction('personel')) return;
       var no = String(state.perNo || '').trim().toUpperCase();
       if (!/^MH-[0-9]{4}$/.test(no)) { toast('Kullanıcı numarası MH-1234 biçiminde olmalı.'); return; }
       var u = userByNo(no);
@@ -7746,6 +8066,7 @@
       toast((u.name || no) + ' personel olarak eklendi · ' + no);
     },
     'per-modul': function (el) {
+      if (!bizAction('personel')) return;
       var pp = state.personel.filter(function (x) { return x.id === el.dataset.id; })[0];
       if (!pp) return;
       pp.mods = pp.mods || [];
@@ -7754,10 +8075,12 @@
       save(); render();
     },
     'per-cikar': function (el) {
+      if (!bizAction('personel')) return;
       state.personel = state.personel.filter(function (x) { return x.id !== el.dataset.id; });
       save(); render(); toast('Personel çıkarıldı.');
     },
     'gorev-ekle': function () {
+      if (!bizAction('personel')) return;
       var title = String(state.gorevTitle || '').trim();
       if (!title) { toast('Görev başlığı yaz.'); return; }
       if (!state.gorevKime) { toast('Personel seç.'); return; }
@@ -7769,6 +8092,7 @@
       save(); render(); toast('Görev verildi.');
     },
     'gorev-durum': function (el) {
+      if (!bizAction('personel')) return;
       var g = state.gorevler.filter(function (x) { return x.id === el.dataset.id; })[0];
       if (!g) return;
       g.durum = parseInt(el.dataset.d, 10) || 0;
@@ -7778,6 +8102,7 @@
       toast('Görev durumu: ' + GOREV_LBL[g.durum]);
     },
     'mesai-talebi': function (el) {
+      if (!bizAction('personel')) return;
       var bid = el.dataset.biz || bizId();
       if (mesaiFor(bid, me().userNo).some(function (m) { return m.durum === 'bekliyor'; })) {
         toast('Zaten onay bekleyen bir talebin var.'); return;
@@ -7790,11 +8115,13 @@
       save(); render(); toast('İzin talebi işletmeye gönderildi.');
     },
     'mesai-onay': function (el) {
+      if (!bizAction('personel')) return;
       var m = state.mesaiTalepleri.filter(function (x) { return x.id === el.dataset.id; })[0];
       if (!m) return;
       m.durum = 'onaylandi'; save(); render(); toast(m.name + ' · izin onaylandı.');
     },
     'mesai-red': function (el) {
+      if (!bizAction('personel')) return;
       var m = state.mesaiTalepleri.filter(function (x) { return x.id === el.dataset.id; })[0];
       if (!m) return;
       m.durum = 'reddedildi'; save(); render(); toast(m.name + ' · izin reddedildi.');
@@ -7825,12 +8152,14 @@
       window.scrollTo(0, 0);
     },
     'site-close': function () {
+      if (!bizAction('sayfa')) return;
       state.sitePage = null;
       state.view = state.siteFrom || 'isletmeler';
       render();
       window.scrollTo(0, 0);
     },
     'site-preview': function () {
+      if (!bizAction('sayfa')) return;
       var site = siteOf(bizId()) || siteDefaults();
       state.sites[bizId()] = site;
       save();
@@ -7841,6 +8170,7 @@
       window.scrollTo(0, 0);
     },
     'site-open': function () {
+      if (!bizAction('sayfa')) return;
       var site = siteOf(bizId()) || siteDefaults();
       state.sites[bizId()] = site;
       save();
@@ -7911,6 +8241,7 @@
       toast(found ? 'Durum: ' + DURUM_ADIM[found.durum] : 'Bu kodla iş emri bulunamadı.');
     },
     'appt-open': function (el) {
+      if (!bizAction('randevu')) return;
       state.apptSheet = { open: true, id: el.dataset.id };
       render();
     },
@@ -7919,6 +8250,7 @@
       render();
     },
     'appt-msg': function (el) {
+      if (!bizAction('randevu')) return;
       var a = state.randevular.filter(function (x) { return x.id === el.dataset.id; })[0];
       if (!a) { toast('Randevu bulunamadı.'); return; }
       state.apptSheet = { open: false, id: null };
@@ -7928,6 +8260,7 @@
     'rv-bday': function (el) { state.rvBizDay = el.dataset.d; render(); },
     'rv-bstaff': function (el) { state.rvBizStaff = el.dataset.s; render(); },
     'rv-quick-add': function (el) {
+      if (!bizAction('randevu')) return;
       var tm = el.dataset.t;
       var bId = bizId();
       var c = rvCfg(bId);
@@ -7948,6 +8281,7 @@
     'rv-staff': function (el) { var x = rvFor(state.rvBiz || 'e1'); x.staff = el.dataset.s; x.time = null; render(); },
     'rv-slot': function (el) { rvFor(state.rvBiz || 'e1').time = el.dataset.t; render(); },
     'rv-send': function () {
+      if (!bizAction('randevu')) return;
       if (me().account === 'İşletme') { toast('Randevuyu sakin alır; işletme onaylar.'); return; }
       var bId = state.rvBiz || 'e1';
       var rv = rvFor(bId);
@@ -7972,6 +8306,7 @@
       toast('Randevu iptal edildi.');
     },
     'rv-ok': function (el) {
+      if (!bizAction('randevu')) return;
       var id = el.dataset.id;
       var it = state.randevular.filter(function (a) { return a.id === id; })[0];
       state.randevular.forEach(function (a) { if (a.id === id) a.durum = 'onayli'; });
@@ -7982,6 +8317,7 @@
       toast('Randevu onaylandı.');
     },
     'rv-no': function (el) {
+      if (!bizAction('randevu')) return;
       var id = el.dataset.id;
       var it = state.randevular.filter(function (a) { return a.id === id; })[0];
       state.randevular.forEach(function (a) { if (a.id === id) a.durum = 'iptal'; });
@@ -8127,11 +8463,10 @@
       evDefaults(state.evForm);
       render();
     },
-    'ev-cancel': function () {
+    'ev-form-cancel': function () {
       state.evForm = { open: false, title: '', date: '', time: '', place: '', note: '', who: 'Herkes' };
       render();
     },
-    'ev-who': function (el) { state.evForm.who = el.dataset.w; render(); },
     'ev-send': function () {
       var f = state.evForm;
       if (!f.title.trim()) { toast('Etkinliğe bir başlık yaz.'); return; }
@@ -8393,8 +8728,10 @@
     else if (bind === 'g-name') state.grupForm.name = el.value;
     else if (bind === 'g-desc') state.grupForm.desc = el.value;
     else if (bind === 'grup-kod') state.grupKodPrefill = el.value;
+    else if (bind === 'biz-davet-no') state.bizDavetNo = el.value;
     else if (bind.indexOf('g-') === 0 && bind.length > 2) state.grupF[bind.slice(2)] = el.value;
     else if (bind === 'bh-open' || bind === 'bh-close') {
+      if (!bizAction('ayarlar')) return;
       if (!state.bizHours[bizId()]) state.bizHours[bizId()] = {};
       state.bizHours[bizId()][bind === 'bh-open' ? 'open' : 'close'] = el.value;
       save();

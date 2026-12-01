@@ -93,6 +93,7 @@ Doğrudan bağlantı: `?demo=1&role=kurum` / `?demo=1&role=isletme`.
 - **İşletme paneli** (`?view=isletme`): rozetler, kayıtlı adres, ücretli hesap ve
   **günde 1 promosyon** hakkı. Yayınlanan promosyon akışa **"Reklam"** etiketiyle düşer.
 - İki görünümde de üstte rol bandı + "Sakin görünümüne dön"; sol menüye panel linki eklenir.
+  Sakinler de işletme sahibi/yönetici olabilir: **İşletmelerim** profilde ve panel menüsünde görünür.
 
 ### İşletme modülleri (abonelik)
 
@@ -377,6 +378,31 @@ Sınıf/veli grubunu **öğretmen** kurar; velileri yine **üye numarasıyla** e
 Seed: 2 sıra kuyruğu (berber 3 kişi), 3 talep, 2 işletme notu, 3 sadakat kartı, 21 işletmeye
 çalışma saati. Aktif modül sayısı **10**.
 
+## İşletme yönetimi: sakinlere yetki (v72)
+
+Bir işletme yalnızca tek hesapla değil, **sakinlerle birlikte** yönetilebilir.
+
+- **İşletmelerim** — işletme sahibi/yöneticisi olan sakinin profilinde ve panel menüsünde.
+  Yönettiği işletmeler, rolü, yetki rozetleri ve bekleyen yönetim davetleri burada.
+- **Davet + kabul** — işletme sahibi kullanıcı numarasıyla davet eder; sakin kabul/red eder.
+  Davet kabul edilince panel açılır; reddedilince kayıt düşer.
+- **Çoklu yönetici** — aynı işletmeyi birden fazla sakin yönetebilir.
+- **Roller ve yetkiler:**
+  - **Sahip** — tüm panel bölümleri + yönetici yönetimi
+  - **Yönetici** — tüm modüller (yönetici yönetimi hariç)
+  - **Operasyon** — randevu, personel, ekip, iş emri, sıra, talepler
+  - **Randevu sorumlusu** — randevu + sıra
+  - **Personel sorumlusu** — personel, ekip grubu, iş ilanları
+  - **İçerik sorumlusu** — web sayfası, paylaşım, ilanlar
+  - **Analitik** — raporlar
+  - **Görüntüleme** — salt okuma paneli
+- Menü ve panel bölümleri role göre filtrelenir; yetkisiz sayfaya doğrudan gidilirse **“Yetki yok”** ekranı açılır.
+- Demo: `?role=sakin&view=profile` → **İşletmelerim** (Merve, Hasan Usta Berber sahibi);
+  `?role=veli&view=isletmelerim` → Moda Lokantası yönetim davetini kabul et;
+  `?role=isletme` → Yöneticiler bölümünden davet/rol değiştir.
+- Seed: e1 Merve **sahip**, Barış **randevu**, Elif **personel**; e21 Elif **operasyon**,
+  Zeynep **yönetici daveti**, Deniz **personel daveti**.
+
 ## İş ilanları (personel alımı)
 
 Mahalle işletmeleri personel arıyor; sakinler ilanları görüp başvuruyor.
@@ -446,7 +472,7 @@ Metinler **taslaktır**; yayına almadan önce KVKK/hukuk uzmanı incelemesi ger
 
 ## Demo işletme sayfaları
 
-Üye giriş ekranındaki **Demo işletme sayfaları** bölümü 10 statik vitrine link verir:
+Üye giriş ekranındaki **Demo işletme sayfaları** bölümü 11 statik vitrine link verir:
 
 | Slug | İşletme | Modül |
 |---|---|---|
@@ -648,7 +674,7 @@ Mahalle sakinleri için dizin, arama veya toplu görünüm yok.
   personel modülleri, güven rozetleri, **puan yok**) + CTA (Mahallene katıl · Demo hesapla gez · **İşletme web sitesi**)
   + canlı önizleme kartı (yapılandırılmış kesinti duyurusu + rozetli kayıp ilanı) + istatistikler:
   1.284 komşu · 36 işletme hesabı · 20 modül · 2 bilgi.
-- **Demo hesaplar**: belediye, muhtar, berber, terzi, veteriner, **restoran (Moda Lokantası)**, **öğretmen**, **site yöneticisi (Elif Kaya)**, **veli (Zeynep Arslan)**, **doğrulanmamış sakin** ve rehberli tur.
+- **Demo hesaplar**: belediye, muhtar, berber, terzi, veteriner, **restoran (Moda Lokantası)**, **öğretmen**, **site yöneticisi (Elif Kaya)**, **veli (Zeynep Arslan)**, **doğrulanmamış sakin**, **işletme sahibi sakin (Merve K.)** ve rehberli tur.
 - **Neler var?** 3×3 özellik ızgarası: mahalle akışı · etkinlikler · yapılandırılmış resmî kanal ·
   işletmeler ve modüller · personel ve ekip grubu · güven rozetleri · takip ve bildirim · mesajlaşma ·
   doğrulanmış sakin kuralı.
@@ -658,7 +684,8 @@ Mahalle sakinleri için dizin, arama veya toplu görünüm yok.
 - **Kapsam**, **canlı mahalle panosu** (duyurularda seviye etiketi, etkinliklerde takvim/bekleme notu),
   **akıştaki 4 içerik türü** (kapanış/arşiv bilgisiyle).
 - **Sakinler için modüller** (randevu, iş durumu, takip/bildirim widget’ları); **özel gruplar**
-  (site yönetimi, veli–öğretmen, işletme ekip grubu), **iş ilanları** ve **talep panosu**.
+  (site yönetimi, veli–öğretmen, işletme ekip grubu), **iş ilanları**, **talep panosu** ve
+  **İşletmelerim** (sakin işletme sahibi/yöneticisi, rol bazlı yetkiler).
 - **Güvenilirlik rozetleri**: “Puan yok, rozet var” — İyi komşu, Yardımsever, Güvenilir, Esnaf dostu;
   hedef başına bir rozet, ortalama puan yok.
 - **Personel modülleri**, **işletme modülleri**, **11 demo işletme sayfası**, **kurumlar** (muhtarlık vurgusu),

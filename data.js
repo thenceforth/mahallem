@@ -838,6 +838,18 @@ taksi: [
       note: 'İlan kapatıldı; personel bulundu. Yeni ilan açılınca bu sayfada görünür.' }
   ],
 
+  bizYonetim: {
+    e1: [
+      { bizId: 'e1', no: 'MH-9034', name: 'Barış Demir', role: 'randevu', durum: 'aktif', at: '3 hafta önce', by: 'Hasan Usta Berber' },
+      { bizId: 'e1', no: 'MH-7312', name: 'Elif Kaya', role: 'personel', durum: 'aktif', at: '2 hafta önce', by: 'Hasan Usta Berber' },
+      { bizId: 'e1', no: 'MH-4821', name: 'Merve K.', role: 'sahip', durum: 'aktif', at: '1 ay önce', by: 'Hasan Usta Berber' }
+    ],
+    e21: [
+      { bizId: 'e21', no: 'MH-7312', name: 'Elif Kaya', role: 'operasyon', durum: 'aktif', at: '3 hafta önce', by: 'Moda Lokantası' },
+      { bizId: 'e21', no: 'MH-3345', name: 'Zeynep Arslan', role: 'yonetici', durum: 'davet', at: 'Dün', by: 'Moda Lokantası' },
+      { bizId: 'e21', no: 'MH-7788', name: 'Deniz Şahin', role: 'personel', durum: 'davet', at: 'Dün', by: 'Moda Lokantası' }
+    ]
+  },
   gorevler: [
     { id: 'g1', bizId: 'e1', userNo: 'MH-4821', title: 'Vitrin düzeni', desc: 'Yeni fiyat listesini vitrine koy',
       due: 'Bugün 17:00', durum: 1, updates: [{ by: 'Hasan Usta', t: '12:10', note: 'Malzemeler arkada duruyor' }] },
