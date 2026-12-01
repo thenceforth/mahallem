@@ -16,7 +16,7 @@
   };
   function bizModsDefault() { return JSON.parse(JSON.stringify(BIZ_MODS_DEFAULT)); }
   var PILOT = 'Caferağa';
-  window.MAHALLEM_VERSION = 53;
+  window.MAHALLEM_VERSION = 54;
   var SITE = 'https://thenceforth.github.io/mahallem/';
   var DAVET_CODES = ['CAFERAGA-7X2', 'DAVET-2026'];
 
@@ -5001,9 +5001,6 @@
     'trust-badge': function (el) {
       if (!state.trustOpen) return;
       state.trustOpen.badge = el.dataset.b; render();
-    },
-    'trust-score': function () {
-      toast('Puan sistemi kaldırıldı; yalnızca rozet verilebilir.');
     },
     'trust-give': function () {
       var t = state.trustOpen;
