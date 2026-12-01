@@ -17,7 +17,7 @@
   };
   function bizModsDefault() { return JSON.parse(JSON.stringify(BIZ_MODS_DEFAULT)); }
   var PILOT = 'Caferağa';
-  window.MAHALLEM_VERSION = 68;
+  window.MAHALLEM_VERSION = 69;
   var SITE = 'https://thenceforth.github.io/mahallem/';
   var DAVET_CODES = ['CAFERAGA-7X2', 'DAVET-2026'];
 
@@ -740,6 +740,43 @@
           '</div>' +
         '</section>' +
 
+        '<section class="wsites-sec" id="demo-siteler">' +
+          '<div class="sec-h2"><p class="eyebrow"><span class="dot"></span>Demo işletme sayfaları</p>' +
+            '<h2>İşletmenin tek sayfa web sitesi</h2>' +
+            '<p>Her işletme kendi vitrinini açar: hizmet listesi, çalışma saatleri, adres ve telefon numarası ' +
+              'istenmeden WhatsApp. Randevu/durum modülü olan işletmede widget sayfanın içinde çalışır; ' +
+              'puan yerine güven rozetleri görünür.</p></div>' +
+          '<div class="resto-feature">' +
+          '<div class="rf-copy"><p class="eyebrow"><span class="dot"></span>Yeni demo işletme · Caferağa</p>' +
+            '<h3>Moda Lokantası</h3>' +
+            '<p>Mahallenin sofrası, 2015’ten beri. Mevsim menüsü, teras ve rezervasyon; puan yok, ' +
+              'güven rozetleri var. Tek sayfa vitrinini ve ekip vardiya grubunu birlikte keşfet.</p>' +
+            '<div class="land-cta-row">' +
+              '<a class="btn btn-primary btn-sm" href="s/moda-lokantasi/" target="_blank" rel="noopener">Restoran sayfasını aç ↗</a>' +
+              '<button class="btn btn-ghost btn-sm" data-action="tour-start" data-r="vardiya">Vardiya rehber turu</button>' +
+              '<button class="btn btn-ghost btn-sm" data-action="demo-role" data-r="isletme:e21">Restoran paneli</button>' +
+            '</div></div>' +
+          '<div class="rf-art" aria-hidden="true"><span>🍽️</span><b>Moda Lokantası</b><small>Moda Cad. No:42 · Caferağa</small></div>' +
+        '</div>' +
+        '<div class="wsites">' + WEB_DEMO.map(function (w) {
+            return '<a class="card wsite" href="s/' + w.slug + '/" target="_blank" rel="noopener">' +
+                '<span class="wsite-e">' + w.e + '</span>' +
+                '<span class="wsite-b"><b>' + esc(w.n) + '</b><small>' + esc(w.k) + '</small></span>' +
+                '<span class="wsite-m">' + esc(w.m) + ' ↗</span>' +
+              '</a>';
+          }).join('') + '</div>' +
+          '<div class="land-cta-row">' +
+            '<button class="btn btn-ghost btn-sm" data-action="demo-role" data-r="isletme:e8">Kuaför panelini dene</button>' +
+            '<button class="btn btn-ghost btn-sm" data-action="demo-role" data-r="isletme:e14">Veteriner panelini dene</button>' +
+            '<button class="btn btn-ghost btn-sm" data-action="demo-role" data-r="isletme:e20">Diş kliniği panelini dene</button>' +
+            '<button class="btn btn-ghost btn-sm" data-action="demo-role" data-r="isletme:e6">Oto servis panelini dene</button>' +
+            '<button class="btn btn-primary btn-sm" data-action="demo-role" data-r="isletme:e21">Restoran panelini dene</button>' +
+            '<button class="btn btn-ghost btn-sm" data-action="tour-start" data-r="vardiya">Vardiya rehber turu</button>' +
+          '</div>' +
+          '<p class="scope-note">' + icon('layers', 13) +
+            ' Sayfalar statik olarak üretilir; adres bağlanınca &lt;slug&gt;.mahallemiz.com üzerinden açılır.</p>' +
+        '</section>' +
+
         '<section class="scope-sec">' +
           '<div class="sec-h2"><p class="eyebrow"><span class="dot"></span>Kapsam</p>' +
             '<h2>Mahallen, komşu mahalleler, ilçe, il</h2>' +
@@ -946,43 +983,6 @@
             '<button class="btn btn-ghost btn-sm" data-action="demo-role" data-r="isletme2">Terzi panelini gör</button>' +
             '<button class="btn btn-ghost btn-sm" data-action="goto" data-view="moduller">Tüm modüller</button>' +
           '</div>' +
-        '</section>' +
-
-        '<section class="wsites-sec" id="demo-siteler">' +
-          '<div class="sec-h2"><p class="eyebrow"><span class="dot"></span>Demo işletme sayfaları</p>' +
-            '<h2>İşletmenin tek sayfa web sitesi</h2>' +
-            '<p>Her işletme kendi vitrinini açar: hizmet listesi, çalışma saatleri, adres ve telefon numarası ' +
-              'istenmeden WhatsApp. Randevu/durum modülü olan işletmede widget sayfanın içinde çalışır; ' +
-              'puan yerine güven rozetleri görünür.</p></div>' +
-          '<div class="resto-feature">' +
-          '<div class="rf-copy"><p class="eyebrow"><span class="dot"></span>Yeni demo işletme · Caferağa</p>' +
-            '<h3>Moda Lokantası</h3>' +
-            '<p>Mahallenin sofrası, 2015’ten beri. Mevsim menüsü, teras ve rezervasyon; puan yok, ' +
-              'güven rozetleri var. Tek sayfa vitrinini ve ekip vardiya grubunu birlikte keşfet.</p>' +
-            '<div class="land-cta-row">' +
-              '<a class="btn btn-primary btn-sm" href="s/moda-lokantasi/" target="_blank" rel="noopener">Restoran sayfasını aç ↗</a>' +
-              '<button class="btn btn-ghost btn-sm" data-action="tour-start" data-r="vardiya">Vardiya rehber turu</button>' +
-              '<button class="btn btn-ghost btn-sm" data-action="demo-role" data-r="isletme:e21">Restoran paneli</button>' +
-            '</div></div>' +
-          '<div class="rf-art" aria-hidden="true"><span>🍽️</span><b>Moda Lokantası</b><small>Moda Cad. No:42 · Caferağa</small></div>' +
-        '</div>' +
-        '<div class="wsites">' + WEB_DEMO.map(function (w) {
-            return '<a class="card wsite" href="s/' + w.slug + '/" target="_blank" rel="noopener">' +
-                '<span class="wsite-e">' + w.e + '</span>' +
-                '<span class="wsite-b"><b>' + esc(w.n) + '</b><small>' + esc(w.k) + '</small></span>' +
-                '<span class="wsite-m">' + esc(w.m) + ' ↗</span>' +
-              '</a>';
-          }).join('') + '</div>' +
-          '<div class="land-cta-row">' +
-            '<button class="btn btn-ghost btn-sm" data-action="demo-role" data-r="isletme:e8">Kuaför panelini dene</button>' +
-            '<button class="btn btn-ghost btn-sm" data-action="demo-role" data-r="isletme:e14">Veteriner panelini dene</button>' +
-            '<button class="btn btn-ghost btn-sm" data-action="demo-role" data-r="isletme:e20">Diş kliniği panelini dene</button>' +
-            '<button class="btn btn-ghost btn-sm" data-action="demo-role" data-r="isletme:e6">Oto servis panelini dene</button>' +
-            '<button class="btn btn-primary btn-sm" data-action="demo-role" data-r="isletme:e21">Restoran panelini dene</button>' +
-            '<button class="btn btn-ghost btn-sm" data-action="tour-start" data-r="vardiya">Vardiya rehber turu</button>' +
-          '</div>' +
-          '<p class="scope-note">' + icon('layers', 13) +
-            ' Sayfalar statik olarak üretilir; adres bağlanınca &lt;slug&gt;.mahallemiz.com üzerinden açılır.</p>' +
         '</section>' +
 
         '<section class="biz-sec">' +
