@@ -1,0 +1,56 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>arama + tur testi</title>
+<style>body{font:11.5px/1.4 Consolas,monospace;margin:0;padding:8px;background:#fff}
+pre{white-space:pre-wrap;background:#f4f4f0;padding:8px;margin:0}iframe{display:none}</style></head>
+<body><pre id="out">bekleniyor…</pre>
+<iframe id="f" src="index.html?role=sakin&view=feed"></iframe>
+<script>
+var f=document.getElementById('f'),step=0;
+function log(t){document.getElementById('out').textContent+=t+'\n';}
+function key(w,k,opts){var e=new w.KeyboardEvent('keydown',Object.assign({key:k,bubbles:true},opts||{}));w.document.dispatchEvent(e);}
+f.onload=function(){var d=f.contentDocument,w=f.contentWindow;
+setTimeout(function(){
+ if(step===0){step=1;
+  log('[1] ara dugmesi: '+!!d.querySelector('[data-action="search-open"]'));
+  d.querySelector('[data-action="search-open"]').click();
+  setTimeout(function(){
+    log('[2] arama paneli: '+!!d.querySelector('.searchpanel')+' · odak: '+(d.activeElement&&d.activeElement.id));
+    var inp=d.getElementById('searchbox'); inp.value='berber'; inp.dispatchEvent(new w.Event('input',{bubbles:true}));
+    setTimeout(function(){
+      log('[3] sonuc: '+d.querySelectorAll('#searchres .sr-item').length+' · ilk: '+((d.querySelector('#searchres .sr-item b')||{}).textContent||'yok'));
+      d.querySelector('#searchres [data-action="search-go"]').click();
+      setTimeout(function(){
+        log('[4] arama kapandi: '+!d.querySelector('.searchpanel')+' · görünüm: '+(d.querySelector('.page-h h1')||{}).textContent);
+        // tur baslat
+        d.querySelector('[data-action="tour-start"][data-r="sakin"]') ? d.querySelector('[data-action="tour-start"][data-r="sakin"]').click() :
+          (function(){ var b=d.createElement('button'); b.setAttribute('data-action','tour-start'); b.dataset.r='sakin'; d.body.appendChild(b); b.click(); })();
+        setTimeout(function(){
+          log('[5] tur karti: '+!!d.querySelector('.tourcard')+' · adim: '+((d.querySelector('.tour-n')||{}).textContent||''));
+          log('[5] vurgu: '+d.querySelectorAll('.tour-hit').length+' · baslik: '+((d.querySelector('.tour-t')||{}).textContent||''));
+          d.querySelector('[data-action="tour-next"]').click();
+          setTimeout(function(){
+            log('[6] adim2: '+((d.querySelector('.tour-n')||{}).textContent||'')+' · '+((d.querySelector('.tour-t')||{}).textContent||''));
+            d.querySelector('[data-action="tour-close"]').click();
+            setTimeout(function(){
+              log('[7] tur kapandi: '+!d.querySelector('.tourcard'));
+              key(w,'?');
+              setTimeout(function(){
+                log('[8] kisayol kutusu: '+!!d.querySelector('.sc-row'));
+                key(w,'Escape');
+                setTimeout(function(){
+                  log('[9] esc ile kapandi: '+!d.querySelector('.sc-row'));
+                  key(w,'k',{ctrlKey:true});
+                  setTimeout(function(){
+                    log('[10] ctrl+k arama: '+!!d.querySelector('.searchpanel'));
+                  },250);
+                },250);
+              },250);
+            },250);
+          },300);
+        },400);
+      },350);
+    },300);
+  },300);
+ }
+},1200);};
+</script></body></html>

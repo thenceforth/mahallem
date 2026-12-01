@@ -16,7 +16,7 @@
   };
   function bizModsDefault() { return JSON.parse(JSON.stringify(BIZ_MODS_DEFAULT)); }
   var PILOT = 'Caferağa';
-  window.MAHALLEM_VERSION = 46;
+  window.MAHALLEM_VERSION = 47;
   var SITE = 'https://thenceforth.github.io/mahallem/';
   var DAVET_CODES = ['CAFERAGA-7X2', 'DAVET-2026'];
 
@@ -328,6 +328,9 @@
       gorevler: clone(D.gorevler),
       mesaiTalepleri: clone(D.mesaiTalepleri),
       perNo: '', perRol: '', gorevTitle: '', gorevKime: 'MH-4821',
+      search: { open: false, q: '' },
+      shortcuts: { open: false },
+      tour: { on: false, step: 0, role: 'sakin', scroll: false },
       rvByBiz: {},
       bildirimler: clone(D.bildirimler),
       threadler: clone(D.threadler),
@@ -584,7 +587,8 @@
               '<button data-action="demo-role" data-r="isletme">işletme (berber)</button> · ' +
               '<button data-action="demo-role" data-r="isletme2">işletme (terzi)</button> · ' +
               '<button data-action="demo-role" data-r="isletme:e8">kuaför</button> · ' +
-              '<button data-action="demo-role" data-r="isletme:e14">veteriner</button></p>' +
+              '<button data-action="demo-role" data-r="isletme:e14">veteriner</button> · ' +
+              '<button data-action="tour-start" data-r="sakin">rehberli tur</button></p>' +
             '<ul class="hero-stats">' +
               '<li><b>' + num(D.hood.verified) + '</b><span>doğrulanmış komşu</span></li>' +
               '<li><b>' + (D.esnaf.length + D.hizmet.length + 3) + '</b><span>kayıtlı işletme</span></li>' +
@@ -734,6 +738,7 @@
           '<div class="land-cta-row">' +
             '<button class="btn btn-primary btn-sm" data-action="demo-role" data-r="isletme">Personel panelini dene</button>' +
             '<button class="btn btn-ghost btn-sm" data-action="demo-role" data-r="sakin">Personel görünümünü gör</button>' +
+            '<button class="btn btn-ghost btn-sm" data-action="tour-start" data-r="isletme">İşletme turu</button>' +
           '</div>' +
           '<p class="scope-note">' + icon('lock', 13) +
             ' Personel kayıtları akışa düşmez; yalnızca işletme ile personel arasında görünür.</p>' +
@@ -793,7 +798,10 @@
             '<li>' + icon('check', 14) + '<div><b>İki imza kuralı</b><span>Hazırlayan ve onaylayan ayrı; iç kayıt tutulur, isim yayınlanmaz.</span></div></li>' +
             '<li>' + icon('check', 14) + '<div><b>Etkinlik ve duyuru</b><span>Belediye kendi etkinliğini açar; mahalle ve ilçe akışında görünür.</span></div></li>' +
           '</ul>' +
-          '<div class="land-cta-row"><button class="btn btn-primary btn-sm" data-action="demo-role" data-r="kurum">Kurum panelini dene</button></div>' +
+          '<div class="land-cta-row">' +
+            '<button class="btn btn-primary btn-sm" data-action="demo-role" data-r="kurum">Kurum panelini dene</button>' +
+            '<button class="btn btn-ghost btn-sm" data-action="tour-start" data-r="kurum">Kurum turu</button>' +
+          '</div>' +
         '</section>' +
 
         '<section class="secure-sec">' +
@@ -1099,6 +1107,7 @@
     return '' +
       '<div class="mtop">' + brand() +
         '<div class="mav-r">' +
+          '<button class="mav" data-action="search-open" aria-label="Ara">' + icon('search', 19) + '</button>' +
           '<button class="mav" data-action="sheet-open" data-k="menu" aria-label="Menü">' +
             icon('menu', 19) + '</button>' +
           '<button class="mav" data-action="goto" data-view="profile">' + av(me().display, 'sm') + '</button>' +
@@ -1160,7 +1169,164 @@
         '<button class="' + (view === 'bildirim' ? 'on' : '') + '" data-action="goto" data-view="bildirim">' +
           icon('bell', 19) + '<span>Bildirimler</span>' + navBadge('bildirim') + '</button>' +
       '</nav>' +
-      (state.sheet ? sheet(view, state.sheet) : '');
+      (state.sheet ? sheet(view, state.sheet) : '') +
+      (state.search.open ? searchOverlay() : '') +
+      (state.shortcuts.open ? shortcutsOverlay() : '') +
+      (state.tour.on ? tourCard() : '');
+  }
+
+  function searchResults() {
+    var q = (state.search.q || '').trim().toLowerCase();
+    if (q.length < 2) {
+      return '<p class="search-hint">En az 2 harf yaz: gönderi, etkinlik, işletme, kurum, modül.</p>';
+    }
+    var out = [];
+    function hit(kind, ic, title, sub, view2, emoji) {
+      out.push({ kind: kind, ic: ic, title: title, sub: sub, view: view2, emoji: emoji });
+    }
+    state.posts.forEach(function (p2) {
+      if (((p2.text || '') + ' ' + (p2.author || '')).toLowerCase().indexOf(q) > -1) {
+        hit('Gönderi', 'home', p2.text.length > 76 ? p2.text.slice(0, 74) + '…' : p2.text,
+          p2.author + ' · ' + p2.time, 'feed');
+      }
+    });
+    state.events.forEach(function (e) {
+      if (((e.title || '') + ' ' + (e.place || '') + ' ' + (e.host || '')).toLowerCase().indexOf(q) > -1) {
+        hit('Etkinlik', 'calendar', e.title, evWhen(e) + ' · ' + e.place, 'etkinlik');
+      }
+    });
+    D.esnaf.concat(D.hizmet).forEach(function (b) {
+      if (((b.name || '') + ' ' + (b.kind || '') + ' ' + (b.note || '')).toLowerCase().indexOf(q) > -1) {
+        hit('İşletme', 'store', b.name, b.kind + ' · ' + b.addr, 'isletmeler', b.emoji);
+      }
+    });
+    D.kurumlar.forEach(function (k) {
+      if (((k.name || '') + ' ' + (k.kind || '')).toLowerCase().indexOf(q) > -1) {
+        hit('Kurum', 'bank', k.name, k.kind + ' · ' + k.addr, 'esnaf');
+      }
+    });
+    state.official.forEach(function (o) {
+      if (((o.title || '') + ' ' + (o.text || '')).toLowerCase().indexOf(q) > -1) {
+        hit('Resmî duyuru', 'shield', o.title, o.inst + ' · ' + o.when, 'resmi');
+      }
+    });
+    D.moduller.forEach(function (m) {
+      if (((m.name || '') + ' ' + (m.desc || '')).toLowerCase().indexOf(q) > -1) {
+        hit('Modül', 'layers', m.name, '₺' + m.price + '/ay · ' + m.dur, 'moduller', m.emoji);
+      }
+    });
+    if (!out.length) return '<p class="search-hint">Sonuç bulunamadı: “' + esc(state.search.q) + '”.</p>';
+    return out.slice(0, 14).map(function (r) {
+      return '<button class="sr-item" data-action="search-go" data-v="' + r.view + '">' +
+          '<span class="sr-ic">' + (r.emoji || icon(r.ic, 15)) + '</span>' +
+          '<span class="sr-b"><b>' + esc(r.title) + '</b><small>' + esc(r.sub) + '</small></span>' +
+          '<span class="sr-k">' + r.kind + '</span>' +
+        '</button>';
+    }).join('');
+  }
+
+  function searchOverlay() {
+    return '<div class="searchwrap" role="dialog" aria-modal="true" aria-label="Arama">' +
+      '<div class="search-bd" data-action="search-close"></div>' +
+      '<div class="searchpanel">' +
+        '<div class="search-in">' + icon('search', 17) +
+          '<input id="searchbox" class="inp" data-bind="search-q" placeholder="Gönderi, etkinlik, işletme, kurum, modül ara…" value="' + esc(state.search.q) + '" autocomplete="off" aria-label="Arama">' +
+          '<kbd>Esc</kbd></div>' +
+        '<div class="search-res" id="searchres">' + searchResults() + '</div>' +
+        '<p class="search-foot">' + icon('check', 12) + ' Siyasi içerik ve kişisel veri aramada çıkmaz · <kbd>↵</kbd> ilk sonucu açar</p>' +
+      '</div></div>';
+  }
+
+  var TOURS = {
+    sakin: [
+      ['Akış', 'Mahalle akışında komşu gönderileri, kurum duyuruları ve etkinlikler tek yerde. Filtreleyerek yalnızca ilgilendiğini gör.', '.nav [data-view="feed"], .tabbar [data-view="feed"]'],
+      ['Kapsam', 'Mahallem, komşu mahalle, ilçe ve il arasında geçiş yap. Uzaklaştıkça yalnızca herkese açık yayınlar görünür.', '.scope'],
+      ['Modüllerim', 'İşletmelerin modüllerini kendi sayfana ekle: randevu widget’ı ve iş durumu widget’ı burada çalışır.', '.nav [data-view="modullerim"], .tabbar [data-view="modullerim"]'],
+      ['Personel modülleri', 'Bir işletmenin personeliysen vardiya, görev ve izin modülleri Modüllerim’de görünür.', '.perstaff, .mymods'],
+      ['Kullanıcı numaran', 'Profilindeki kullanıcı numarası personel eşleştirmesinde kullanılır; şehir dışında olsan da işletme seni bulur.', '.nav [data-view="profile"], .mav[data-view="profile"]']
+    ],
+    isletme: [
+      ['İşletme paneli', 'Modüller, promosyon ve işletme bilgileri tek sayfada. Randevu, iş emri ve personel modüllerini buradan aç.', '.nav [data-view="isletme"], .tabbar [data-view="isletme"]'],
+      ['Randevular', 'Gelen randevuları onayla, iptal et; kapıdaki müşteriyi walk-in olarak ekle.', '.nav [data-view="randevular"]'],
+      ['Personel', 'Kullanıcı numarasıyla personel ekle, modül ata, görev ver. Personel şehir dışında olabilir.', '.nav [data-view="personel"]'],
+      ['Web sayfası', 'Tek sayfa vitrinini düzenle; randevu/durum modülü sayfanın içinde çalışır.', '.nav [data-view="sayfa"]']
+    ],
+    kurum: [
+      ['Resmî kanal', 'Yalnızca doğrulanmış kurumlar duyuru yayınlar; yorum ve beğeni yoktur.', '.nav [data-view="resmi"]'],
+      ['Duyuru yayınla', 'Kategoriler sabit: yol/trafik, kayıp kişi, dolandırıcılık. Acil duyuru en üste sabitlenir.', '.nav [data-view="kurum"], .nav [data-view="resmi"]'],
+      ['Etkinlik', 'Kurum etkinliği aç; mahalle ve ilçe akışında görünür.', '.nav [data-view="etkinlik"]']
+    ]
+  };
+
+  function tourSteps(role) { return TOURS[role] || TOURS.sakin; }
+
+  function tourCard() {
+    var steps = tourSteps(state.tour.role);
+    var i = Math.min(state.tour.step, steps.length - 1);
+    var st = steps[i];
+    return '<div class="tourwrap" id="tour" role="dialog" aria-label="Rehberli tur">' +
+        '<div class="tourcard">' +
+          '<div class="tour-top"><span class="tour-n">' + (i + 1) + ' / ' + steps.length + '</span>' +
+            '<button class="tour-x" data-action="tour-close" aria-label="Turu kapat">' + icon('x', 15) + '</button></div>' +
+          '<b class="tour-t">' + esc(st[0]) + '</b>' +
+          '<p class="tour-d">' + esc(st[1]) + '</p>' +
+          '<div class="tour-nav">' +
+            '<button class="btn btn-ghost btn-sm" data-action="tour-prev"' + (i === 0 ? ' disabled' : '') + '>Geri</button>' +
+            '<button class="btn btn-primary btn-sm" data-action="tour-next">' + (i === steps.length - 1 ? 'Bitir' : 'İleri') + '</button>' +
+          '</div>' +
+        '</div></div>';
+  }
+
+  function applyTour() {
+    Array.prototype.forEach.call(document.querySelectorAll('.tour-hit'), function (x) {
+      x.classList.remove('tour-hit');
+    });
+    if (!state.tour.on) return;
+    var steps = tourSteps(state.tour.role);
+    var st = steps[Math.min(state.tour.step, steps.length - 1)];
+    if (!st) return;
+    var el = null;
+    st[2].split(',').forEach(function (sel) {
+      if (el) return;
+      try { el = document.querySelector(sel.trim()); } catch (e) {}
+    });
+    if (el) el.classList.add('tour-hit');
+    if (state.tour.scroll) {
+      state.tour.scroll = false;
+      if (el) { try { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) { el.scrollIntoView(); } }
+    }
+  }
+
+  function shortcutsOverlay() {
+    var rows = [
+      ['⌘K / Ctrl+K', 'Aramayı aç'],
+      ['/', 'Aramayı aç'],
+      ['?', 'Bu kutuyu aç / kapat'],
+      ['Esc', 'Katmanı kapat'],
+      ['Gönderi akışı', 'Akış sayfası'],
+      ['Modüllerim', 'Widget’lar ve personel modülleri'],
+      ['Profil', 'Kullanıcı numarası ve KVKK']
+    ];
+    return '<div class="searchwrap" role="dialog" aria-modal="true" aria-label="Klavye kısayolları">' +
+      '<div class="search-bd" data-action="shortcuts-close"></div>' +
+      '<div class="searchpanel short">' +
+        '<div class="search-in"><b class="sc-title">Klavye kısayolları</b>' +
+          '<button class="tour-x" data-action="shortcuts-close" aria-label="Kapat">' + icon('x', 15) + '</button></div>' +
+        rows.map(function (r) {
+          return '<div class="sc-row"><kbd>' + r[0] + '</kbd><span>' + r[1] + '</span></div>';
+        }).join('') +
+        '<p class="search-foot">' + icon('check', 12) + ' Kısayollar yazı alanlarında çalışmaz.</p>' +
+      '</div></div>';
+  }
+
+  function openSearch() {
+    state.search.open = true;
+    state.search.q = '';
+    render();
+    setTimeout(function () {
+      var box = document.getElementById('searchbox');
+      if (box) box.focus();
+    }, 30);
   }
 
   var SHEET_BIZ = [
@@ -1245,6 +1411,8 @@
     var h = state.hood;
     var pct = Math.round((h.reached / h.households) * 100);
     return '' +
+      '<button class="findbtn" data-action="search-open" aria-label="Ara (Ctrl+K)">' +
+        icon('search', 16) + '<span>Ara</span><kbd>⌘K</kbd></button>' +
       '<div class="card rcard">' +
         '<div class="rcard-h"><span>Mahalle yoğunluğu</span><b>%' + pct + '</b></div>' +
         '<div class="bar"><i style="width:' + pct + '%"></i></div>' +
@@ -4263,6 +4431,7 @@
     else if (state.view === 'admin' && !state.user) app.innerHTML = '<div class="land">' + adminStandalone() + '</div>';
     else app.innerHTML = shell(state.view);
     markAria();
+    applyTour();
   }
 
   function adminStandalone() {
@@ -4657,6 +4826,41 @@
       save(); render();
       toast('Randevu alındı · onay bekliyor.');
     },
+    'search-open': function () { openSearch(); },
+    'search-close': function () { state.search.open = false; render(); },
+    'search-go': function (el) {
+      state.search.open = false;
+      state.view = el.dataset.v || 'feed';
+      if (state.view === 'etkinlik') state.wtab = 'etkinlik';
+      render();
+      window.scrollTo(0, 0);
+    },
+    'tour-start': function (el) {
+      var r = el.dataset.r || 'sakin';
+      state.tour = { on: true, step: 0, role: r, scroll: true };
+      if (r === 'isletme') { demoAs('isletme'); state.tour = { on: true, step: 0, role: r, scroll: true }; }
+      else if (r === 'kurum') { demoAs('kurum'); state.tour = { on: true, step: 0, role: r, scroll: true }; }
+      else if (!state.user) { demoAs('sakin'); state.tour = { on: true, step: 0, role: r, scroll: true }; }
+      else { render(); }
+      setTimeout(function () { applyTour(); }, 120);
+    },
+    'tour-next': function () {
+      var steps = tourSteps(state.tour.role);
+      if (state.tour.step >= steps.length - 1) {
+        state.tour.on = false;
+        toast('Tur bitti. İstediğin zaman baştan başlatabilirsin.');
+      } else {
+        state.tour.step += 1;
+        state.tour.scroll = true;
+      }
+      render();
+    },
+    'tour-prev': function () {
+      if (state.tour.step > 0) { state.tour.step -= 1; state.tour.scroll = true; }
+      render();
+    },
+    'tour-close': function () { state.tour.on = false; render(); },
+    'shortcuts-close': function () { state.shortcuts.open = false; render(); },
     'per-ekle': function () {
       var no = String(state.perNo || '').trim().toUpperCase();
       if (!/^MH-[0-9]{4}$/.test(no)) { toast('Kullanıcı numarası MH-1234 biçiminde olmalı.'); return; }
@@ -5272,6 +5476,11 @@
       site[key] = key === 'slug' ? slugify(el.value) : el.value;
       state.sites[bizId()] = site;
     }
+    else if (bind === 'search-q') {
+      state.search.q = el.value;
+      var sr = document.getElementById('searchres');
+      if (sr) sr.innerHTML = searchResults();
+    }
     else if (bind === 'per-no') state.perNo = el.value;
     else if (bind === 'per-rol') state.perRol = el.value;
     else if (bind === 'gorev-title') state.gorevTitle = el.value;
@@ -5314,8 +5523,32 @@
   });
 
   document.addEventListener('keydown', function (e) {
+    var t = e.target || {};
+    var tag = (t.tagName || '').toLowerCase();
+    var typing = tag === 'input' || tag === 'textarea' || tag === 'select' || t.isContentEditable;
+    if ((e.metaKey || e.ctrlKey) && (e.key === 'k' || e.key === 'K')) {
+      e.preventDefault();
+      openSearch();
+      return;
+    }
+    if (e.key === 'Escape') {
+      if (state.search.open) { state.search.open = false; render(); return; }
+      if (state.shortcuts.open) { state.shortcuts.open = false; render(); return; }
+      if (state.tour.on) { state.tour.on = false; render(); return; }
+      if (state.sheet) { state.sheet = null; render(); return; }
+    }
+    if (typing) return;
+    if (e.key === '/') { e.preventDefault(); openSearch(); }
+    else if (e.key === '?') { state.shortcuts.open = !state.shortcuts.open; render(); }
+  });
+
+  document.addEventListener('keydown', function (e) {
     if (e.key !== 'Enter') return;
     var el = e.target;
+    if (el.getAttribute && el.getAttribute('data-bind') === 'search-q') {
+      var first = document.querySelector('#searchres [data-action="search-go"]');
+      if (first) { e.preventDefault(); first.click(); }
+    }
     if (el.getAttribute && el.getAttribute('data-bind') === 'draft') {
       var btn = document.querySelector('[data-action="comment-send"][data-id="' + el.dataset.id + '"]');
       if (btn) { e.preventDefault(); ACTIONS['comment-send']({ dataset: { id: el.dataset.id } }); }

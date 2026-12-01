@@ -156,6 +156,17 @@ dışında olsa da bulunur; telefon/adres istenmez.
   izin talebi. Bu alan akışa düşmez; yalnızca işletme ile personel arasında çalışır.
 - Toplam modül sayısı **20** (7 yayında, 13 yakında).
 
+## Arama, klavye kısayolları ve rehberli tur
+
+- **Global arama** (`⌘K` / `Ctrl+K` / `/`): gönderi, etkinlik, işletme, kurum, resmî duyuru ve modüllerde
+  anında arama; `↵` ilk sonucu açar, `Esc` kapatır. Masaüstünde sağ sütunda, mobilde üst barda arama düğmesi.
+- **Klavye kısayolları**: `?` kısayol kutusunu açar; `Esc` açık katmanı kapatır (arama, kısayol, tur, menü).
+- **Rehberli tur** (`?tur` / giriş ekranındaki “rehberli tur” bağlantısı): role göre 4-5 adım.
+  - **Sakin**: Akış → Kapsam → Modüllerim → Personel modülleri → Kullanıcı numarası
+  - **İşletme**: İşletme paneli → Randevular → Personel → Web sayfası
+  - **Kurum**: Resmî kanal → Duyuru → Etkinlik
+  Adım hedefi ekranda yeşil çerçeveyle vurgulanır, karttan İleri/Geri ile ilerlenir.
+
 ## PWA, paylaşım ve erişilebilirlik
 
 - **PWA**: `manifest.webmanifest` + `sw.js`. Ana ekrana eklenebilir (standalone), uygulama kabuğu
