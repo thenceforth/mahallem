@@ -17,8 +17,17 @@
       "rating": 4.9,
       "recs": 176,
       "since": "1994",
-      "tags": ["Randevu ile", "Çocuk kesimi", "Nakit / kart"],
-      "theme": "yesil"
+      "tags": [
+        "Randevu ile",
+        "Çocuk kesimi",
+        "Nakit / kart"
+      ],
+      "theme": "yesil",
+      "bizId": "e1",
+      "modules": [
+        "randevu",
+        "sayfa"
+      ]
     },
     {
       "slug": "terzi-ayse",
@@ -35,8 +44,17 @@
       "rating": 4.8,
       "recs": 104,
       "since": "2008",
-      "tags": ["İş emri takibi", "Randevu ile", "Nakit / kart"],
-      "theme": "kiremit"
+      "tags": [
+        "İş emri takibi",
+        "Randevu ile",
+        "Nakit / kart"
+      ],
+      "theme": "kiremit",
+      "bizId": "e5",
+      "modules": [
+        "durum",
+        "sayfa"
+      ]
     }
   ]
 }

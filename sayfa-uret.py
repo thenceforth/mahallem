@@ -66,6 +66,22 @@ def page(site):
     recs = site.get('recs') or ''
     since = site.get('since') or ''
     tags = site.get('tags') or []
+    mods = site.get('modules') or []
+    biz_id = site.get('bizId') or ''
+    book_url = '../../?view=randevu&biz=' + biz_id
+    durum_url = '../../?view=durum'
+    if 'randevu' in mods:
+        module_btn = ('<a class="btn btn-primary" href="%s">Randevu al</a>' % esc(book_url))
+        module_hero = module_btn
+        module_line = 'Online randevu · Mahallem üzerinden'
+    elif 'durum' in mods:
+        module_btn = ('<a class="btn btn-primary" href="%s">İş durumunu sorgula</a>' % esc(durum_url))
+        module_hero = module_btn
+        module_line = 'İş emri koduyla durum sorgusu · Mahallem'
+    else:
+        module_btn = ''
+        module_hero = ''
+        module_line = ''
 
     svc_rows = ''.join(
         '<li><span class="svc-name">%s</span><span class="svc-dots"></span><b class="svc-price">%s</b></li>'
@@ -233,6 +249,7 @@ footer{border-top:1px solid var(--line);margin-top:44px;padding:26px 0 34px}
         <h1>%(name)s</h1>
         <p class="lead">%(tagline)s</p>
         <div class="hero-cta">
+          %(module_hero)s
           %(wa_hero)s
           <a class="btn btn-ghost" href="%(maps)s" target="_blank" rel="noopener noreferrer">Yol tarifi al</a>
         </div>
@@ -247,6 +264,7 @@ footer{border-top:1px solid var(--line);margin-top:44px;padding:26px 0 34px}
         <div class="hc-row"><span>Çalışma saatleri</span><b>%(hours)s</b></div>
         <div class="hc-row"><span>Adres</span><b>%(addr)s</b></div>
         <div class="hc-row"><span>Mahalle</span><b>%(district)s</b></div>
+        %(module_row)s
         <div class="hc-tags">%(tag_html)s</div>
       </aside>
     </div>
@@ -294,6 +312,7 @@ footer{border-top:1px solid var(--line);margin-top:44px;padding:26px 0 34px}
           <h3>İletişim</h3>
           <p>Randevu, fiyat ve müsaitlik için WhatsApp’tan yazabilirsin. Mahallem üzerinden de mesaj gönderebilirsin.</p>
           %(wa_contact)s
+          %(module_btn)s
           <p class="info-note">Bu sayfa Mahallem üzerinde barındırılır; işletme aylık küçük bir modül ücreti öder, yıllık domain/hosting maliyeti yoktur.</p>
         </article>
       </div>
@@ -334,6 +353,9 @@ footer{border-top:1px solid var(--line);margin-top:44px;padding:26px 0 34px}
         'wa_hero': ('<a class="btn btn-primary" href="https://wa.me/%s" target="_blank" rel="noopener noreferrer">WhatsApp ile yaz</a>' % wa) if wa else '',
         'wa_contact': ('<a class="btn btn-wa" style="margin-top:12px" href="https://wa.me/%s" target="_blank" rel="noopener noreferrer">WhatsApp ile yaz</a>' % wa) if wa else '',
         'wa_cta': ('<a class="btn btn-ghost" href="https://wa.me/%s" target="_blank" rel="noopener noreferrer">WhatsApp ile yaz</a>' % wa) if wa else '',
+        'module_hero': module_hero,
+        'module_btn': ('<div style="margin-top:10px">%s</div>' % module_btn) if module_btn else '',
+        'module_row': ('<div class="hc-row"><span>Modül</span><b>%s</b></div>' % esc(module_line)) if module_line else '',
         'ld': json.dumps(ld, ensure_ascii=False),
     }
 

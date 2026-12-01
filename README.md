@@ -146,6 +146,8 @@ düğmesi de o işletmenin panelini açar.
   WhatsApp, renk teması ve **bağlantı adı (slug)**.
 - **Üretim:** `sites.json` + `sayfa-uret.py` → `s/<slug>/index.html` (kendi kendine yeten, bağımlılıksız HTML).
   GitHub Action her çalıştığında sayfaları yeniden üretir.
+- **Modül bağlantıları**: işletmenin randevu modülü açıksa sayfada **Randevu al** (→ `?view=randevu&biz=<id>`),
+  durum takibi açıksa **İş durumunu sorgula** (→ `?view=durum`) butonu çıkar; hero kartında da modül satırı görünür.
 - **Adresler**
   - Bugün çalışan: `https://thenceforth.github.io/mahallem/s/hasan-usta-berber/`
     (kendi alan adında: `mahallemiz.com/s/hasan-usta-berber/`)

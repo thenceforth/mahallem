@@ -1360,3 +1360,5 @@ em { font-style: normal; }
   .land .top-r .top-note { display: none; }
   .land .top-r .btn { padding: 8px 12px; font-size: 12.6px; }
 }
+.sp-btn-primary { background: var(--acc); color: #fff; }
+.sp-btn-primary:hover { background: var(--acc2); }

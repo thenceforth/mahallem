@@ -13,7 +13,7 @@
   };
   function bizModsDefault() { return JSON.parse(JSON.stringify(BIZ_MODS_DEFAULT)); }
   var PILOT = 'Caferağa';
-  window.MAHALLEM_VERSION = 35;
+  window.MAHALLEM_VERSION = 36;
   var SITE = 'https://thenceforth.github.io/mahallem/';
   var DAVET_CODES = ['CAFERAGA-7X2', 'DAVET-2026'];
 
@@ -321,6 +321,7 @@
       kaynakOk: [],
       randevular: clone(D.randevular),
       rv: { day: 'bugun', service: 'sac', staff: 'hasan', time: null },
+      rvBiz: 'e1',
       bildirimler: clone(D.bildirimler),
       threadler: clone(D.threadler),
       msgOpen: null,
@@ -1639,6 +1640,12 @@
     if (site.since) badges += '<span class="trust"><b>' + esc(site.since) + '</b>’ten beri</span>';
     badges += '<span class="trust trust-ok">✓ Mahallem doğrulanmış</span>';
     var waBtn = wa ? '<a class="btn btn-wa" href="https://wa.me/' + wa + '" target="_blank" rel="noopener noreferrer">WhatsApp ile yaz</a>' : '';
+    var siteMods = site.modules || [];
+    var modBtn = siteMods.indexOf('randevu') > -1
+      ? '<button class="sp-btn sp-btn-primary" data-action="biz-randevu" data-id="' + esc(site.bizId || 'e1') + '">Randevu al</button>'
+      : siteMods.indexOf('durum') > -1
+        ? '<button class="sp-btn sp-btn-primary" data-action="biz-durum">İş durumunu sorgula</button>'
+        : '';
     return '<div class="site-public" style="--acc:' + t.hero + ';--acc2:' + t.acc2 +
         ';--soft:' + t.soft + ';--tint:' + t.tint + ';background:' + t.bg + ';color:' + t.ink + '">' +
 
@@ -1653,7 +1660,7 @@
           '<span class="sp-eyebrow"><i></i>' + esc(site.district || 'Mahalle') + ' · Mahallem doğrulanmış işletme</span>' +
           '<h1>' + esc(site.name) + '</h1>' +
           '<p class="sp-lead">' + esc(site.tagline) + '</p>' +
-          '<div class="sp-cta-row">' + waBtn +
+          '<div class="sp-cta-row">' + modBtn + waBtn +
             '<a class="sp-btn sp-btn-ghost" href="' + esc(maps) + '" target="_blank" rel="noopener noreferrer">Yol tarifi al</a>' +
           '</div>' +
           '<div class="sp-trust">' + badges + '</div>' +
@@ -1665,6 +1672,10 @@
           '<div class="sp-hc-row"><span>Çalışma saatleri</span><b>' + esc(site.hours) + '</b></div>' +
           '<div class="sp-hc-row"><span>Adres</span><b>' + esc(site.addr) + '</b></div>' +
           '<div class="sp-hc-row"><span>Mahalle</span><b>' + esc(site.district || '—') + '</b></div>' +
+          (siteMods.indexOf('randevu') > -1
+            ? '<div class="sp-hc-row"><span>Modül</span><b>Online randevu</b></div>'
+            : siteMods.indexOf('durum') > -1
+              ? '<div class="sp-hc-row"><span>Modül</span><b>İş emri takibi</b></div>' : '') +
           '<div class="sp-tags">' + (site.tags || []).slice(0, 4).map(function (x) {
             return '<span class="sp-tag">' + esc(x) + '</span>';
           }).join('') + '</div>' +
@@ -1703,6 +1714,7 @@
           '<article class="sp-card"><h3>İletişim</h3>' +
             '<p>Randevu, fiyat ve müsaitlik için WhatsApp’tan yazabilirsin. Mahallem üzerinden de mesaj gönderebilirsin.</p>' +
             '<div class="sp-cta-row">' + waBtn + '</div>' +
+            (modBtn ? '<div class="sp-cta-row" style="margin-top:10px">' + modBtn + '</div>' : '') +
             '<p class="sp-note">Bu sayfa Mahallem üzerinde barındırılır; işletme aylık küçük bir modül ücreti öder, ' +
             'yıllık domain/hosting maliyeti yoktur.</p></article>' +
         '</div>' +
@@ -1757,6 +1769,8 @@
       wa: b.wa || '',
       theme: SITE_THEMES[(parseInt(String(b.id).replace(/\D/g, ''), 10) || 0) % SITE_THEMES.length],
       kind: b.kind || 'İşletme',
+      bizId: b.id,
+      modules: (state.bizModuller[b.id] || []).slice(),
       district: state.hood.name,
       rating: b.rating, recs: b.recs, since: b.since || '',
       tags: tags.slice(0, 3)
@@ -2062,12 +2076,13 @@
     var l = rvCfg().staff.filter(function (x) { return x.id === id; });
     return l[0] || rvCfg().staff[0];
   }
-  function rvTaken(day, staff, time) {
+  function rvTakenFor(biz, day, staff, time) {
     return state.randevular.some(function (a) {
-      return (a.biz || 'e1') === bizId() && a.day === day && a.staff === staff &&
+      return (a.biz || 'e1') === biz && a.day === day && a.staff === staff &&
         a.time === time && a.durum !== 'iptal';
     });
   }
+  function rvTaken(day, staff, time) { return rvTakenFor(bizId(), day, staff, time); }
   function rvMine() {
     return state.randevular.filter(function (a) { return a.mine; })
       .slice().sort(function (a, b) {
@@ -2096,15 +2111,17 @@
     var svc = rvService(rv.service), st = rvStaff(rv.staff);
     var day = c.days.filter(function (x) { return x.id === rv.day; })[0] || c.days[0];
     var mine = rvMine();
+    var biz = find(D.esnaf, state.rvBiz || 'e1') || find(D.esnaf, 'e1');
     return '' +
       '<div class="page-h"><div><p class="crumb">' + esc(state.hood.name) + ' · randevu</p>' +
-        '<h1>Berber randevusu</h1></div>' +
+        '<h1>' + esc(biz.name) + ' randevusu</h1></div>' +
         '<span class="count">' + mine.length + ' randevun</span></div>' +
 
       '<section class="card rv-head">' +
-        '<div class="rv-biz"><span class="rv-emoji">💈</span>' +
-          '<div><b>Hasan Usta Berber</b><small>Berber · Moda Cad. No:34 · 1994’ten beri</small></div>' +
-          '<span class="stars">' + icon('star', 12) + '4.9</span></div>' +
+        '<div class="rv-biz"><span class="rv-emoji">' + esc(biz.emoji || '💈') + '</span>' +
+          '<div><b>' + esc(biz.name) + '</b><small>' + esc(biz.kind) + ' · ' + esc(biz.addr) +
+          ' · ' + esc(biz.since) + '’ten beri</small></div>' +
+          '<span class="stars">' + icon('star', 12) + biz.rating + '</span></div>' +
         '<p class="lead-p" style="margin:10px 0 0">' + esc(c.note) + '</p>' +
       '</section>' +
 
@@ -2131,7 +2148,7 @@
         }).join('') + '</div>' +
         '<h3 style="margin-top:18px">Saat <span class="muted">· ' + esc(day.name) + ' · ' + esc(st.name) + '</span></h3>' +
         '<div class="slots">' + c.hours.map(function (h) {
-          var taken = rvTaken(rv.day, rv.staff, h);
+          var taken = rvTakenFor(state.rvBiz || 'e1', rv.day, rv.staff, h);
           return '<button class="slot' + (taken ? ' dolu' : (rv.time === h ? ' on' : '')) + '"' +
             (taken ? ' disabled' : ' data-action="rv-slot" data-t="' + h + '"') + '>' +
             h + (taken ? '<small>dolu</small>' : '') + '</button>';
@@ -4025,6 +4042,20 @@
         toast('Alt alan adı kopyalandı — domain + wildcard hosting bağlanınca çalışır.');
       } catch (e) { toast('Adres: ' + url); }
     },
+    'biz-randevu': function (el) {
+      var id = el.dataset.id || (state.sitePage && state.sitePage.bizId) || 'e1';
+      state.rvBiz = id;
+      state.sitePage = null;
+      state.view = 'randevu';
+      render();
+      window.scrollTo(0, 0);
+    },
+    'biz-durum': function () {
+      state.sitePage = null;
+      state.view = 'durum';
+      render();
+      window.scrollTo(0, 0);
+    },
     'biz-site': function (el) {
       var id = el.dataset.id;
       var b = find(D.esnaf, id) || find(D.hizmet, id) || find(state.taksi, id);
@@ -4159,10 +4190,10 @@
       if (me().account === 'İşletme') { toast('Randevuyu sakin alır; işletme onaylar.'); return; }
       var rv = state.rv;
       if (!rv.time) { toast('Önce bir saat seç.'); return; }
-      if (rvTaken(rv.day, rv.staff, rv.time)) { toast('Bu saat az önce doldu. Başka saat seç.'); render(); return; }
+      if (rvTakenFor(state.rvBiz || 'e1', rv.day, rv.staff, rv.time)) { toast('Bu saat az önce doldu. Başka saat seç.'); render(); return; }
       state.randevular.push({
         id: 'ap' + Date.now(),
-        day: rv.day, time: rv.time, staff: rv.staff, service: rv.service, biz: bizId(),
+        day: rv.day, time: rv.time, staff: rv.staff, service: rv.service, biz: state.rvBiz || 'e1',
         who: me().display, durum: 'bekliyor', mine: true
       });
       audit('randevu-al', rv.day + ' ' + rv.time + ' · ' + rvService(rv.service).name);
@@ -4673,6 +4704,7 @@
     }
     if (q.get('view') && state.user) state.view = q.get('view');
     if (q.get('scope')) state.scope = q.get('scope');
+    if (q.get('biz')) state.rvBiz = q.get('biz');
     if (q.get('wtab')) state.wideTab = q.get('wtab');
     if (q.get('menu')) state.sheet = 'menu';
     if (q.get('sheet')) state.sheet = q.get('sheet');
