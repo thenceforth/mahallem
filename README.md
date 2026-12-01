@@ -590,13 +590,13 @@ Mahalle sakinleri için dizin, arama veya toplu görünüm yok.
 
 ---
 
-## Ana sayfa (üye olmadan) — v55
+## Ana sayfa (üye olmadan)
 
 `index.html` doğrudan tanıtım sayfasını açar; üye olmadan güncel özellikler anlatılır:
 
 - **Hero**: “Mahalle, doğrulanmış.” + güncel açıklama (belediye/muhtarlık/emniyet duyurusu, işletme ve
   personel modülleri, güven rozetleri, **puan yok**) + CTA + canlı önizleme kartı (yapılandırılmış kesinti
-  duyurusu + rozetli kayıp ilanı) + istatistikler: 1.284 komşu · 35 işletme · 20 modül · 2 bilgi.
+  duyurusu + rozetli kayıp ilanı) + istatistikler: 1.284 komşu · 35 işletme hesabı · 20 modül · 2 bilgi.
 - **Demo hesaplar**: belediye, muhtar, berber, terzi, veteriner, **doğrulanmamış sakin** ve rehberli tur.
 - **Neler var?** 3×3 özellik ızgarası: mahalle akışı · etkinlikler · yapılandırılmış resmî kanal ·
   işletmeler ve modüller · personel modülleri · güven rozetleri · takip ve bildirim · mesajlaşma ·

@@ -613,7 +613,7 @@ taksi: [
     },
     {
       id: 'gr2', name: 'Caferağa Veliler Grubu', type: 'Veli grubu', kod: 'CAFERAGA-VELI',
-      mods: ['duyuru', 'anket', 'foto'],
+      mods: ['duyuru', 'anket', 'kasa', 'foto'],
       desc: 'Okul servisi, çocuk etkinlikleri ve veli buluşmaları için mahalle içi özel grup.',
       kurucu: 'Derya Y.', createdAt: '1 hafta önce',
       members: [
