@@ -160,8 +160,8 @@ Sakin, **İşletmeler** sayfasında bir işletme kartının üzerine gelince kü
 - **Mesaj gönder** → o işletmeyle sohbet açılır (kurum/işletme ↔ sakin kuralı).
 - **Web sitesi** → işletmenin tek sayfa sitesi açılır (`biz-site`); sayfa kapanınca sakin kaldığı yere döner.
 
-Dokunmatik cihazlarda hover olmadığı için balon gizlenir; kart üzerindeki **Mesaj / WhatsApp /
-Randevu / Paneli gör** düğmeleri kullanılır.
+Dokunmatik cihazlarda hover olmadığı için kartın sağ üstündeki **··· düğmesi** balonu açar;
+dışarı dokununca kapanır. Kart üzerindeki **Mesaj / WhatsApp / Randevu / Paneli gör** düğmeleri ayrıca durur.
 
 ### Bildirimler ve mesajlaşma
 

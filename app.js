@@ -13,7 +13,7 @@
   };
   function bizModsDefault() { return JSON.parse(JSON.stringify(BIZ_MODS_DEFAULT)); }
   var PILOT = 'Caferağa';
-  window.MAHALLEM_VERSION = 31;
+  window.MAHALLEM_VERSION = 32;
   var SITE = 'https://thenceforth.github.io/mahallem/';
   var DAVET_CODES = ['CAFERAGA-7X2', 'DAVET-2026'];
 
@@ -1640,7 +1640,8 @@
   /* işletme modülleri  /* sakin tarafı işletme balonu                                        */
   /* ------------------------------------------------------------------ */
   function bizPop(b) {
-    return '<div class="biz-pop" aria-hidden="true">' +
+    return '<button class="biz-pop-btn" data-action="biz-pop-toggle" aria-label="İşletme menüsü">···</button>' +
+      '<div class="biz-pop" aria-hidden="true">' +
         '<span class="bp-h">' + esc(b.name) + '</span>' +
         '<button class="bp-i" data-action="msg-start" data-n="' + esc(b.name) +
           '" data-t="isletme" data-e="' + esc(b.emoji || '🏪') + '">' +
@@ -3999,6 +4000,15 @@
       save(); render();
       toast('Walk-in eklendi · ' + tm + ' · ' + rvStaff(staff).name);
     },
+    'biz-pop-toggle': function (el) {
+      var card = el.closest ? el.closest('.pro') : null;
+      if (!card) return;
+      var wasOpen = card.classList.contains('pop-open');
+      Array.prototype.forEach.call(document.querySelectorAll('.pro.pop-open'), function (c) {
+        c.classList.remove('pop-open');
+      });
+      if (!wasOpen) card.classList.add('pop-open');
+    },
     'rv-day': function (el) { state.rv.day = el.dataset.d; state.rv.time = null; render(); },
     'rv-service': function (el) { state.rv.service = el.dataset.s; render(); },
     'rv-staff': function (el) { state.rv.staff = el.dataset.s; state.rv.time = null; render(); },
@@ -4396,6 +4406,14 @@
     var box = document.getElementById('mres');
     if (box) box.innerHTML = mahalleResults();
   }
+
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    if (t.closest && (t.closest('.biz-pop-btn') || t.closest('.biz-pop'))) return;
+    Array.prototype.forEach.call(document.querySelectorAll('.pro.pop-open'), function (c) {
+      c.classList.remove('pop-open');
+    });
+  }, true);
 
   document.addEventListener('input', function (e) {
     var el = e.target;
