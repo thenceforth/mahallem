@@ -16,7 +16,7 @@
   };
   function bizModsDefault() { return JSON.parse(JSON.stringify(BIZ_MODS_DEFAULT)); }
   var PILOT = 'Caferağa';
-  window.MAHALLEM_VERSION = 63;
+  window.MAHALLEM_VERSION = 64;
   var SITE = 'https://thenceforth.github.io/mahallem/';
   var DAVET_CODES = ['CAFERAGA-7X2', 'DAVET-2026'];
 
@@ -528,6 +528,14 @@
       s.grupId = d.grupId || null;
       s.grupTab = d.grupTab || 'ozet';
       s.grupKodPrefill = d.grupKodPrefill || '';
+      if (s.user && s.user.account === 'sakin' && !s.user.userNo) {
+        s.user.userNo = (DEMO_ACCOUNTS && DEMO_ACCOUNTS.sakin && DEMO_ACCOUNTS.sakin.userNo) || 'MH-4821';
+        s.user.verified = true;
+      }
+      (D.gruplar || []).forEach(function (dg) {
+        var varMi = (s.gruplar || []).some(function (g) { return g.id === dg.id; });
+        if (!varMi) { s.gruplar = s.gruplar || []; s.gruplar.push(clone(dg)); }
+      });
       if (d.admin) {
         s.admin = {
           authed: !!d.admin.authed, tab: d.admin.tab || 'ozet',
@@ -695,6 +703,8 @@
               '<button data-action="demo-role" data-r="isletme2">terzi</button> · ' +
               '<button data-action="demo-role" data-r="isletme:e14">veteriner</button> · ' +
               '<button data-action="demo-role" data-r="ogretmen">öğretmen</button> · ' +
+              '<button data-action="demo-role" data-r="site">site yöneticisi</button> · ' +
+              '<button data-action="demo-role" data-r="veli">veli</button> · ' +
               '<button data-action="demo-role" data-r="sakin2">doğrulanmamış sakin</button> · ' +
               '<button data-action="tour-start" data-r="sakin">rehberli tur</button></p>' +
             '<ul class="hero-stats">' +
@@ -4696,6 +4706,8 @@
     sakin: { email: 'merve.kaya@ornek.com', display: 'Merve K.', account: 'sakin', since: '2024', userNo: 'MH-4821', verified: true },
     sakin2: { email: 'yeni.uye@ornek.com', display: 'Yeni Üye', account: 'sakin', since: '2026', userNo: 'MH-9901', verified: false },
     ogretmen: { email: 'elif.ogretmen@ornek.com', display: 'Elif Öğretmen', account: 'sakin', since: '2023', userNo: 'MH-7711', verified: true },
+    site: { email: 'elif.kaya@ornek.com', display: 'Elif Kaya', account: 'sakin', since: '2022', userNo: 'MH-7312', verified: true },
+    veli: { email: 'zeynep.arslan@ornek.com', display: 'Zeynep Arslan', account: 'sakin', since: '2024', userNo: 'MH-3345', verified: true },
     kurum: { email: 'basin@kadikoy.bel.tr', display: 'Kadıköy Belediyesi', account: 'Belediye', since: '2023' },
     muhtar: { email: 'muhtar@caferaga.example', display: 'Caferağa Muhtarlığı', account: 'Muhtar', since: '2019' },
     isletme: { email: 'info@hasanustaberber.example', display: 'Hasan Usta Berber', account: 'İşletme', since: '1994', bizId: 'e1' },
@@ -4719,12 +4731,17 @@
     var a = DEMO_ACCOUNTS[role] || DEMO_ACCOUNTS.sakin;
     state.user = clone(a);
     state.demoRole = role;
-    state.view = (role === 'kurum' || role === 'muhtar') ? 'kurum' : role.indexOf('isletme') === 0 ? 'isletme' : 'feed';
+    state.view = (role === 'kurum' || role === 'muhtar') ? 'kurum'
+      : role.indexOf('isletme') === 0 ? 'isletme'
+      : (role === 'site' || role === 'veli' || role === 'ogretmen') ? 'gruplar' : 'feed';
     save(); render();
     window.scrollTo(0, 0);
     toast(role === 'kurum' ? 'Kurum görünümü: Kadıköy Belediyesi'
       : role === 'muhtar' ? 'Muhtar görünümü: Caferağa Muhtarlığı'
       : role === 'isletme' ? 'İşletme görünümü: Hasan Usta Berber'
+      : role === 'site' ? 'Site yöneticisi görünümü: Elif Kaya · Moda Sitesi Yönetimi'
+      : role === 'veli' ? 'Veli görünümü: Zeynep Arslan · 3-A Sınıf Velileri'
+      : role === 'ogretmen' ? 'Öğretmen görünümü: Elif Öğretmen · 3-A Sınıf Velileri'
         : 'Sakin görünümüne dönüldü.');
   }
 
@@ -6106,15 +6123,14 @@
 
       '<section class="card pad">' +
         '<h3>Demo görünümü</h3>' +
-        '<p class="muted">Aynı mahalleyi üç farklı hesapla gör: sakin, kurum (makam hesabı) ve ' +
-          'işletme (ücretli hesap).</p>' +
+        '<p class="muted">Aynı mahalleyi farklı hesaplarla gör: sakin, site yöneticisi, veli, öğretmen, ' +
+          'kurum (makam hesabı) ve işletme (ücretli hesap).</p>' +
         '<div class="demo-btns">' +
-          '<button class="btn btn-ghost btn-sm' + (state.demoRole === 'sakin' ? ' sel' : '') +
-            '" data-action="demo-role" data-r="sakin">Sakin</button>' +
-          '<button class="btn btn-ghost btn-sm' + (state.demoRole === 'kurum' ? ' sel' : '') +
-            '" data-action="demo-role" data-r="kurum">Kurum · Belediye</button>' +
-          '<button class="btn btn-ghost btn-sm' + (state.demoRole === 'isletme' ? ' sel' : '') +
-            '" data-action="demo-role" data-r="isletme">İşletme · Berber</button>' +
+          [['sakin', 'Sakin · Merve'], ['site', 'Site yöneticisi'], ['veli', 'Veli · Zeynep'],
+            ['ogretmen', 'Öğretmen · Elif'], ['kurum', 'Kurum · Belediye'], ['isletme', 'İşletme · Berber']].map(function (r) {
+            return '<button class="btn btn-ghost btn-sm' + (state.demoRole === r[0] ? ' sel' : '') +
+              '" data-action="demo-role" data-r="' + r[0] + '">' + r[1] + '</button>';
+          }).join('') +
         '</div>' +
       '</section>' +
 
@@ -6193,9 +6209,8 @@
   /* eylemler                                                            */
   /* ------------------------------------------------------------------ */
   function demoLogin() {
-    state.user = {
-      email: D.me.email, display: D.me.display, account: 'sakin', since: D.me.since
-    };
+    state.user = clone(DEMO_ACCOUNTS.sakin);
+    state.demoRole = 'sakin';
     state.view = 'feed';
     save();
     render();
@@ -8128,7 +8143,7 @@
     if (q.has('reset')) { try { localStorage.removeItem(KEY); } catch (e) {} }
     else {
       var saved = load();
-      if (saved) state = saved;
+      if (saved) { state = saved; save(); }
     }
     if (q.get('site')) {
       var sp = decSite(q.get('site'));
@@ -8149,7 +8164,9 @@
       } else {
         state.user = clone(DEMO_ACCOUNTS[rl] || DEMO_ACCOUNTS.sakin);
         state.demoRole = rl;
-        state.view = (rl === 'kurum' || rl === 'muhtar') ? 'kurum' : rl.indexOf('isletme') === 0 ? 'isletme' : (q.get('view') || 'feed');
+        state.view = (rl === 'kurum' || rl === 'muhtar') ? 'kurum'
+          : rl.indexOf('isletme') === 0 ? 'isletme'
+          : (rl === 'site' || rl === 'veli' || rl === 'ogretmen') ? (q.get('view') || 'gruplar') : (q.get('view') || 'feed');
       }
     }
     if (q.get('mah')) {
