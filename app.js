@@ -17,7 +17,7 @@
   };
   function bizModsDefault() { return JSON.parse(JSON.stringify(BIZ_MODS_DEFAULT)); }
   var PILOT = 'Caferağa';
-  window.MAHALLEM_VERSION = 69;
+  window.MAHALLEM_VERSION = 70;
   var SITE = 'https://thenceforth.github.io/mahallem/';
   var DAVET_CODES = ['CAFERAGA-7X2', 'DAVET-2026'];
 
@@ -699,6 +699,7 @@
               '<button class="btn btn-primary btn-lg" data-action="join">Mahallene katıl ' + icon('arrow', 18) + '</button>' +
               '<button class="btn btn-ghost btn-lg btn-demo-live" data-action="demo">' +
                 '<span class="live-dot"></span><span class="live-lbl">Demo hesapla gez</span></button>' +
+              '<a class="btn btn-ghost btn-lg" href="#demo-siteler">İşletme web sitesi ' + icon('arrow', 18) + '</a>' +
             '</div>' +
             '<p class="demo-alt">Farklı hesapla gör: ' +
               '<button data-action="demo-role" data-r="kurum">belediye</button> · ' +
