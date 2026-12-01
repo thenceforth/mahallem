@@ -16,7 +16,7 @@
   };
   function bizModsDefault() { return JSON.parse(JSON.stringify(BIZ_MODS_DEFAULT)); }
   var PILOT = 'Caferağa';
-  window.MAHALLEM_VERSION = 52;
+  window.MAHALLEM_VERSION = 53;
   var SITE = 'https://thenceforth.github.io/mahallem/';
   var DAVET_CODES = ['CAFERAGA-7X2', 'DAVET-2026'];
 
@@ -2104,7 +2104,7 @@
       services: 'Saç kesimi | 250 ₺\nSakal tıraşı | 120 ₺\nSaç + sakal | 330 ₺',
       hours: 'Pazartesi–Cumartesi · 09:00–19:30', addr: b.addr,
       wa: b.wa, theme: 'yesil',
-      kind: b.kind, district: state.hood.name, rating: b.rating, recs: b.recs,
+      kind: b.kind, district: state.hood.name,
       since: b.since,
       tags: [(b.allowed || []).indexOf('Randevu') > -1 ? 'Randevu ile' : 'Kapı komşu', 'Mahalle içi', 'WhatsApp']
     };
@@ -2227,8 +2227,10 @@
     var maps = 'https://www.google.com/maps/search/?api=1&query=' +
       encodeURIComponent((site.addr || '') + ' ' + (site.district || ''));
     var badges = '';
-    if (site.rating) badges += '<span class="trust"><b>' + esc(site.rating) + '</b> ★</span>';
-    if (site.recs) badges += '<span class="trust"><b>' + esc(site.recs) + '</b> komşu önerdi</span>';
+    (trustOf('b:' + (site.bizId || 'e1')).badges || []).slice(0, 3).forEach(function (b) {
+      var c = TRUST_BADGES[b];
+      if (c) badges += '<span class="trust trust-badge">' + c.e + ' ' + esc(c.l) + '</span>';
+    });
     if (site.since) badges += '<span class="trust"><b>' + esc(site.since) + '</b>’ten beri</span>';
     badges += '<span class="trust trust-ok">✓ Mahallem doğrulanmış</span>';
     var waBtn = wa ? '<a class="btn btn-wa" href="https://wa.me/' + wa + '" target="_blank" rel="noopener noreferrer">WhatsApp ile yaz</a>' : '';
@@ -2388,7 +2390,7 @@
       bizId: b.id,
       modules: (state.bizModuller[b.id] || []).slice(),
       district: state.hood.name,
-      rating: b.rating, recs: b.recs, since: b.since || '',
+      since: b.since || '',
       tags: tags.slice(0, 3)
     };
   }
@@ -3038,7 +3040,7 @@
         '<div class="rv-biz"><span class="rv-emoji">' + esc(biz.emoji || '💈') + '</span>' +
           '<div><b>' + esc(biz.name) + '</b><small>' + esc(biz.kind) + ' · ' + esc(biz.addr) +
           ' · ' + esc(biz.since) + '’ten beri</small></div>' +
-          '<span class="stars">' + icon('star', 12) + biz.rating + '</span></div>' +
+          '<span class="rv-trust">' + trustChips('b:' + biz.id, 2) + '</span></div>' +
         '<p class="lead-p" style="margin:10px 0 0">' + esc(c.note) + '</p>' +
       '</section>' +
 
@@ -3564,7 +3566,7 @@
     'guvenilir': { e: '🛡️', l: 'Güvenilir', d: 'Sözünü tutar, bilgiyi doğrular' },
     'esnaf-dostu': { e: '⭐', l: 'Esnaf dostu', d: 'Mahalleliye destek olur' }
   };
-  function trustOf(key) { return (state.trust || {})[key] || { p: 0, n: 0, badges: [] }; }
+  function trustOf(key) { return (state.trust || {})[key] || { n: 0, badges: [] }; }
   function trustChips(key, max) {
     var t = trustOf(key);
     if (!t.n) return '';
@@ -3572,7 +3574,7 @@
       var c = TRUST_BADGES[b] || { e: '✓', l: b };
       return '<span class="trustchip">' + c.e + ' ' + esc(c.l) + '</span>';
     }).join('') +
-      (t.p ? '<span class="trustscore">' + icon('star', 10) + t.p.toFixed(1) + '</span>' : '') + '</span>';
+      '</span>';
   }
   function trustKeyForPost(p) {
     if (p.account === 'İşletme') {
@@ -3602,16 +3604,16 @@
         '<div class="appt-head"><div><p class="crumb">Güvenilirlik</p><h3>Rozet ver · ' + esc(t.name) + '</h3></div>' +
           '<button class="sheet-x" data-action="trust-close" aria-label="Kapat">' + icon('x', 16) + '</button></div>' +
         '<p class="muted">Bu bir <b>doğrulama rozeti değil</b>; komşuluk güveni rozetidir. Yalnızca doğrulanmış ' +
-          'sakin, işletme ve kurumlar rozet verebilir. Şu an: ' + (cur.n ? cur.p.toFixed(1) + ' ★ · ' + cur.n + ' oy' : 'henüz rozet yok') + '.</p>' +
+          'sakin, işletme ve kurumlar rozet verebilir. Şu anki rozetler: ' +
+          (cur.badges && cur.badges.length
+            ? cur.badges.map(function (b) { return (TRUST_BADGES[b] || {}).l || b; }).join(' · ')
+            : 'henüz rozet yok') + '.</p>' +
         '<div class="trustopts">' + Object.keys(TRUST_BADGES).map(function (b) {
           var c = TRUST_BADGES[b];
           return '<button class="badge-opt' + (t.badge === b ? ' on' : '') + '" data-action="trust-badge" data-b="' + b + '">' +
             '<b>' + c.e + ' ' + esc(c.l) + '</b><small>' + esc(c.d) + '</small></button>';
         }).join('') + '</div>' +
-        '<div class="truststars"><span>Puanın:</span>' + [1, 2, 3, 4, 5].map(function (i) {
-          return '<button class="starbtn' + (t.score >= i ? ' on' : '') + '" data-action="trust-score" data-s="' + i + '">' +
-            icon('star', 16) + '</button>';
-        }).join('') + '</div>' +
+        '<p class="muted">Puan yok; yalnızca rozet verilir. Rozetler doğrulama değil, komşuluk güvenidir.</p>' +
         '<p class="scope-note">' + icon('shield', 12) + ' Rozetler kişisel veri içermez; yalnızca rozet adı ve ortalama puan görünür.</p>' +
         '<div class="demo-btns"><button class="btn btn-ghost btn-sm" data-action="trust-close">Vazgeç</button>' +
           '<button class="btn btn-primary btn-sm" data-action="trust-give">Rozeti ver</button></div>' +
@@ -3707,7 +3709,6 @@
   '<div class="pro-av">' + x.emoji + '</div>' +
         '<div class="pro-b">' +
           '<div class="pro-h"><b>' + esc(x.name) + '</b>' +
-            '<span class="stars">' + icon('star', 12) + x.rating + '</span>' +
             '<span class="openpill ' + (x.open ? 'on' : 'off') + '">' + (x.open ? 'Açık' : 'Kapalı') + '</span>' +
           '</div>' +
           '<div class="pro-job">' + esc(x.kind) + ' · ' + esc(x.addr) + ' · ' + esc(x.hours) +
@@ -3716,7 +3717,6 @@
           '<div class="krow">' +
             '<span class="kchip ok">' + icon('check', 11) + 'Mahalle içi kayıtlı adres</span>' +
             '<span class="kchip">Yanıt: ' + esc(x.resp) + '</span>' +
-            '<span class="kchip">' + x.recs + ' komşu önerdi</span>' +
             (x.group === 'acil' ? '<span class="kchip acil">' + icon('alert', 10) + 'Acil çağrı</span>' : '') +
           '</div>' +
           '<div class="pro-f">' +
@@ -3820,7 +3820,6 @@
         '<div class="pro-av">' + s.emoji + '</div>' +
         '<div class="pro-b">' +
           '<div class="pro-h"><b>' + esc(s.name) + '</b>' +
-            '<span class="stars">' + icon('star', 12) + s.rating + '</span>' +
             (s.duty ? '<span class="dutytag sm">' + icon('clock', 10) + 'Bu gece nöbetçi</span>' : '') +
             (paid ? '<span class="paidtag">Ücretli hesap</span>' : '<span class="softtag">Ücretsiz hesap</span>') + '</div>' +
           '<div class="pro-job">' + esc(s.kind) + ' · ' + esc(s.addr) + ' · ' + s.since + '’den beri' +
@@ -3836,7 +3835,7 @@
               : '') +
           '</div>' +
           '<p>' + esc(s.note) + '</p>' +
-          '<div class="pro-f"><span class="softpill">' + s.recs + ' komşu önerdi</span>' +
+          '<div class="pro-f">' +
             followBizBtn(s.id) +
             bizQuick(s, false) +
             ((s.allowed || []).indexOf('Randevu') > -1
@@ -4663,7 +4662,10 @@
         '<h1>İşletme paneli</h1></div>' +
         '<span class="count">' + (promo.cap - promo.used) + '/' + promo.cap + ' promosyon</span></div>' +
       '<div class="rolecards">' +
-        '<div class="rc-mini"><b>' + s.rating + ' ★</b><span>' + s.recs + ' komşu önerdi</span></div>' +
+        '<div class="rc-mini"><b>' + ((trustOf('b:' + s.id).badges || []).length) + ' rozet</b>' +
+          '<span>' + ((trustOf('b:' + s.id).badges || []).map(function (b) {
+            return (TRUST_BADGES[b] || {}).l || b;
+          }).join(' · ') || 'henüz rozet yok') + '</span></div>' +
         '<div class="rc-mini"><b>Mahalle içi</b><span>' + esc(s.addr) + '</span></div>' +
         '<div class="rc-mini"><b>Modüller</b><span>' + bizMods().length + ' aktif · ₺' + bizAylik() + '/ay</span></div>' +
       '</div>' +
@@ -4787,8 +4789,7 @@
         '<h3>Güvenilirlik rozetlerin</h3>' +
         '<div class="trustme">' + trustChips('u:' + me().display, 4) +
           (trustOf('u:' + me().display).n
-            ? '<span class="muted">' + trustOf('u:' + me().display).n + ' komşu rozet verdi · ' +
-              trustOf('u:' + me().display).p.toFixed(1) + ' ★</span>'
+            ? '<span class="muted">' + trustOf('u:' + me().display).n + ' komşu rozet verdi</span>'
             : '<span class="muted">Henüz rozet yok. Komşuların sana rozet verebilir.</span>') + '</div>' +
         '<p class="muted">Rozetler <b>doğrulama değil</b>, komşuluk güvenidir: iyi komşu, yardımsever, güvenilir, ' +
           'esnaf dostu. Doğrulanmış sakin, işletme ve kurumlar rozet verebilir. Verdiğin rozet sayısı: ' +
@@ -4993,7 +4994,7 @@
     },
     'feed-arsiv': function () { state.feedArsiv = !state.feedArsiv; render(); },
     'trust-open': function (el) {
-      state.trustOpen = { key: el.dataset.k, name: el.dataset.n || '', badge: 'iyi-komsu', score: 5 };
+      state.trustOpen = { key: el.dataset.k, name: el.dataset.n || '', badge: 'iyi-komsu' };
       render();
     },
     'trust-close': function () { state.trustOpen = null; render(); },
@@ -5001,9 +5002,8 @@
       if (!state.trustOpen) return;
       state.trustOpen.badge = el.dataset.b; render();
     },
-    'trust-score': function (el) {
-      if (!state.trustOpen) return;
-      state.trustOpen.score = parseInt(el.dataset.s, 10) || 5; render();
+    'trust-score': function () {
+      toast('Puan sistemi kaldırıldı; yalnızca rozet verilebilir.');
     },
     'trust-give': function () {
       var t = state.trustOpen;
@@ -5016,17 +5016,16 @@
         state.trustOpen = null; render(); toast('Bu kişiye zaten rozet verdin.'); return;
       }
       var cur = trustOf(t.key);
-      var tt = { p: cur.p || 0, n: cur.n || 0, badges: (cur.badges || []).slice() };
+      var tt = { n: cur.n || 0, badges: (cur.badges || []).slice() };
       if (tt.badges.indexOf(t.badge) < 0) tt.badges.push(t.badge);
       tt.n += 1;
-      tt.p = Math.round(((tt.p * (tt.n - 1)) + t.score) / tt.n * 10) / 10;
       state.trust[t.key] = tt;
       state.trustVerdik.push(t.key);
       notifAdd('sakin', 'rapor', me().display + ' sana “' + (TRUST_BADGES[t.badge] || {}).l + '” rozeti verdi', 'profile');
       state.trustOpen = null;
       audit('rozet-ver', t.key + ':' + t.badge);
       save(); render();
-      toast('Rozet verildi · ' + (TRUST_BADGES[t.badge] || {}).l + ' (' + t.score + ' ★)');
+      toast('Rozet verildi · ' + (TRUST_BADGES[t.badge] || {}).l);
     },
     'biz-open-only': function () { state.bizOpenOnly = !state.bizOpenOnly; render(); },
     'biz-randevu-only': function () { state.bizRandevuOnly = !state.bizRandevuOnly; render(); },

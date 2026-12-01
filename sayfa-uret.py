@@ -45,7 +45,7 @@ def initials(name):
     return ''.join(p[0] for p in parts[:2]).upper() or 'M'
 
 
-def stars(rating):
+def stars_unused(rating):
     try:
         r = float(rating)
     except (TypeError, ValueError):
@@ -218,8 +218,7 @@ def page(site):
     slug = site.get('slug') or ''
     maps = 'https://www.google.com/maps/search/?api=1&query=' + \
         re.sub(r'\s+', '+', (site.get('addr') or '') + ' ' + (site.get('district') or ''))
-    rating = site.get('rating') or ''
-    recs = site.get('recs') or ''
+    badges = site.get('badges') or []
     since = site.get('since') or ''
     tags = site.get('tags') or []
     rv_html, rv_css = randevu_html(site)
@@ -248,11 +247,15 @@ def page(site):
         % (esc(s['n']), esc(s['p'])) for s in svc
     )
     tag_html = ''.join('<span class="tag">%s</span>' % esc(x) for x in tags[:4])
+    BADGE_LABELS = {
+        'guvenilir': '🛡️ Güvenilir',
+        'esnaf-dostu': '⭐ Esnaf dostu',
+        'iyi-komsu': '🏡 İyi komşu',
+        'yardimsever': '🤝 Yardımsever',
+    }
     badge_html = ''
-    if rating:
-        badge_html += '<span class="trust"><b>%s</b> %s</span>' % (esc(rating), stars(rating))
-    if recs:
-        badge_html += '<span class="trust"><b>%s</b> komşu önerdi</span>' % esc(recs)
+    for b in badges:
+        badge_html += '<span class="trust trust-badge">%s</span>' % esc(BADGE_LABELS.get(b, b))
     if since:
         badge_html += '<span class="trust"><b>%s</b>’ten beri mahallede</span>' % esc(since)
     badge_html += '<span class="trust trust-ok">✓ Mahallem doğrulanmış</span>'
@@ -274,9 +277,6 @@ def page(site):
     }
     if wa:
         ld['telephone'] = '+' + wa
-    if rating:
-        ld['aggregateRating'] = {'@type': 'AggregateRating', 'ratingValue': str(rating),
-                                 'reviewCount': str(recs or 10), 'bestRating': '5'}
 
     return """<!doctype html>
 <html lang="tr">

@@ -90,7 +90,7 @@ Doğrudan bağlantı: `?demo=1&role=kurum` / `?demo=1&role=isletme`.
   Yayınlanan etkinlik Etkinlikler sayfasına ve mahalle akışına düşer.
 - **Composer sekmeleri her yerde**: sakin akışındaki *Gönderi* kutusunda da **Gönderi | Etkinlik**
   sekmeleri var; komşular tek yerden hem gönderi hem etkinlik paylaşır.
-- **İşletme paneli** (`?view=isletme`): puan/öneri sayısı, kayıtlı adres, ücretli hesap ve
+- **İşletme paneli** (`?view=isletme`): rozetler, kayıtlı adres, ücretli hesap ve
   **günde 1 promosyon** hakkı. Yayınlanan promosyon akışa **"Reklam"** etiketiyle düşer.
 - İki görünümde de üstte rol bandı + "Sakin görünümüne dön"; sol menüye panel linki eklenir.
 
@@ -181,12 +181,14 @@ Doğrulanmamış sakinler **okuyabilir** ama **akışa mesaj gönderemez**:
 - Profilde **“Doğrulanmamış”** rozeti ve kilit kartı görünür; doğrulanınca “Onaylı” olur.
 - Demo hesap: `?role=sakin2` — “Yeni Üye” (doğrulanmamış sakin).
 
-## Güvenilirlik rozetleri ve puanlama
+## Güvenilirlik rozetleri (puan yok)
 
-- **Doğrulama rozeti değil**: “İyi komşu”, “Yardımsever”, “Güvenilir”, “Esnaf dostu” rozetleri komşuluk
-  güvenini gösterir. Doğrulanmış sakin, işletme ve kurumlar başka sakin/işletmelere **Rozet ver** ile
-  1-5 puan ve rozet verebilir (kişi başına bir kez).
-- Rozet + ortalama puan: akış gönderilerinde, işletme kartlarında ve profilde görünür.
+- **Puan/yıldız sistemi yoktur.** Yalnızca rozet verilir: “İyi komşu”, “Yardımsever”, “Güvenilir”,
+  “Esnaf dostu”. Amaç kötü puanlamanın işletmeye ve mahalle ilişkisine zarar vermesini önlemek.
+- Doğrulanmış sakin, işletme ve kurumlar başka sakin/işletmelere **Rozet ver** ile rozet verebilir
+  (hedef başına bir kez). Rozetler “kaç kişi verdi” sayısıyla birlikte gösterilir; ortalama puan yoktur.
+- Rozetler: akış gönderilerinde, işletme kartlarında, randevu başlığında, profil ve işletme web
+  sayfalarında görünür. JSON-LD'de `aggregateRating` artık üretilmez.
 - Demo seed: Zeynep A. (iyi komşu + yardımsever), Hasan Usta Berber (güvenilir + esnaf dostu) vb.
 - Verilen rozetler `trustVerdik` ile kaydedilir; tekrar verilemez. Kişisel veri içermez.
 
@@ -300,7 +302,7 @@ Sayfalar `sites.json` → `sayfa-uret.py` ile üretilir; randevu ayarları (hizm
 İşletme, Mahallem içinde **kendi tek sayfalık sitesini** kurar; domain veya yıllık hosting ücreti ödemez.
 
 - **Tasarım (profesyonel şablon):** sticky üst bar + monogram logo, iki kolonlu hero (slogan, CTA, güven
-  rozetleri: puan · komşu önerisi · “o tarihten beri mahallede” · Mahallem doğrulanmış), hakkında + “neden bu
+  rozetleri: güvenilir/esnaf dostu rozetleri · “o tarihten beri mahallede” · Mahallem doğrulanmış), hakkında + “neden bu
   mahallede” kartları, noktalı fiyat listesi, çalışma saatleri/adres + harita bağlantısı, WhatsApp CTA şeridi,
   mobil uyumlu. `LocalBusiness` **JSON-LD**, OG etiketleri ve tema rengi üretilir.
 - **Düzenle** (`?view=sayfa`): işletme adı, slogan, hakkında, hizmet + fiyat, çalışma saatleri, adres,
@@ -359,7 +361,7 @@ Dokunmatik cihazlarda balon yerine **doğrudan görünen hızlı düğmeler** va
 
 Her modül **kendi sayfasında** açılır; işletme paneli artık bir özet ekranı:
 
-- **Panel** (`?view=isletme`): puan/adres/modül özeti + **Modüllerim** kartları
+- **Panel** (`?view=isletme`): rozet/adres/modül özeti + **Modüllerim** kartları
   (Randevu → *8 randevu bugün · 1 onay bekliyor*, Durum takibi → *3 açık iş emri*,
   Web sayfası → *Yayında / Taslak*) + "Modül ekle" + promosyon.
 - **Randevular** (`?view=randevular`): yalnızca randevu modülü açıksa; gün/personel, onay-iptal,
