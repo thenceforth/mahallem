@@ -254,6 +254,8 @@ def page(site):
         'yardimsever': '🤝 Yardımsever',
     }
     badge_html = ''
+    if site.get('dostu'):
+        badge_html += '<span class="trust trust-badge">🏅 Mahalle Dostu</span>'
     badge_counts = site.get('badgeCounts') or {}
     for b in badges:
         cnt = badge_counts.get(b) or 1

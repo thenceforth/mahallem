@@ -1751,3 +1751,17 @@ kbd { font-family: inherit; font-size: 10.5px; font-weight: 700; background: var
   .share-wrap { display: block !important; }
   .sharecard { border: 0 !important; box-shadow: none !important; }
 }
+
+/* v59: Mahalle Dostu + görünmez komşuluk skoru + ikinci mahalle */
+.dostu { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 7px;
+  background: linear-gradient(180deg, #FBF0D8, #F6E6BE); color: #7A5210; border: 1px solid #EBD8A8;
+  font-size: 10.4px; font-weight: 800; letter-spacing: .01em; white-space: nowrap; }
+.trustqual .tq-h { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.tq-level { font-size: 16px; font-weight: 750; color: var(--brand-ink); margin: 2px 0 0; letter-spacing: -.01em; }
+.tq-chip { font-size: 11px; font-weight: 750; padding: 4px 10px; border-radius: 8px; background: #F1EFE9; color: var(--ink-2); }
+.tq-chip.yuksek { background: var(--brand-soft); color: var(--brand-ink); }
+.tq-chip.orta { background: #FBF1DE; color: #8A5A2B; }
+.tq-chip.gelisiyor { background: #F4F1EA; color: var(--ink-2); }
+.tq-list { display: flex; flex-direction: column; gap: 5px; margin: 10px 0 8px; }
+.tq-list li { display: flex; align-items: center; gap: 7px; font-size: 12.6px; color: var(--ink-2); }
+.tq-list .ic { color: var(--brand); }

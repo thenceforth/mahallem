@@ -16,7 +16,7 @@
   };
   function bizModsDefault() { return JSON.parse(JSON.stringify(BIZ_MODS_DEFAULT)); }
   var PILOT = 'Caferağa';
-  window.MAHALLEM_VERSION = 58;
+  window.MAHALLEM_VERSION = 59;
   var SITE = 'https://thenceforth.github.io/mahallem/';
   var DAVET_CODES = ['CAFERAGA-7X2', 'DAVET-2026'];
 
@@ -413,6 +413,7 @@
       bizHours: {},
       bizEvForm: { open: false, title: '', date: '', time: '', place: '', note: '' },
       noShow: {},
+      secondHood: null,
       trustVerdik: [], trustOpen: null,
       offEv: evDefaults({ title: '', date: '', time: '', place: '', note: '', who: 'Herkes', cap: '' }),
       hoodOff: {},
@@ -449,7 +450,7 @@
     notifPref: state.notifPref, rsvps: state.rsvps, trust: state.trust, trustVerdik: state.trustVerdik,
     isIlanlari: state.isIlanlari, ilanBasvuru: state.ilanBasvuru,
     sira: state.sira, talepler: state.talepler, geribildirim: state.geribildirim,
-    sadakat: state.sadakat, bizHours: state.bizHours, noShow: state.noShow,
+    sadakat: state.sadakat, bizHours: state.bizHours, noShow: state.noShow, secondHood: state.secondHood,
     admin: { authed: state.admin.authed, tab: state.admin.tab, il: state.admin.il,
       fails: state.admin.fails, lockUntil: state.admin.lockUntil, at: state.admin.at }
       }));
@@ -509,6 +510,7 @@
       s.sadakat = d.sadakat || clone(D.sadakat || {});
       s.bizHours = d.bizHours || {};
       s.noShow = d.noShow || {};
+      s.secondHood = d.secondHood || null;
       if (d.admin) {
         s.admin = {
           authed: !!d.admin.authed, tab: d.admin.tab || 'ozet',
@@ -693,12 +695,12 @@
             '<p>Sosyal medya değil: komşuluk, resmî bilgi, işletme hizmetleri ve personel takibi için ' +
               'sınırları net bir ağ.</p></div>' +
           '<div class="feats nine">' +
-            feat('home', 'Mahalle akışı', 'Duyuru, kayıp, etkinlik ve yardım tek akışta. Kapanan ilanlar arşive taşınır.', '#16694C', '#E7F1EA') +
+            feat('home', 'Mahalle akışı', 'Duyuru, kayıp, etkinlik ve yardım tek akışta. İkinci mahalle sınırlı okuma, kapanan ilanlar arşivde.', '#16694C', '#E7F1EA') +
             feat('calendar', 'Etkinlikler', 'Mahalle/ilçe/il etkinlikleri, kontenjan, bekleme listesi ve takvime ekleme (.ics).', '#3F6BA8', '#E9EFF9') +
             feat('shield', 'Resmî kanal', 'Su/elektrik/gaz kesintisi, yol, hava, çöp & pazar; geçerlilik süresi, önem seviyesi, otomatik arşiv.', '#2F5E8C', '#E4ECF8') +
             feat('store', 'İşletmeler ve modüller', 'Randevu, durum takibi, tek sayfa web sitesi; 20 modül, istediğin an aç/kapat.', '#8A5A2B', '#F7EEE1') +
             feat('users', 'Personel modülleri', 'Kullanıcı numarasıyla personel ekle; vardiya, iş atama ve izin takibi işletme ile personel arasında.', '#6B5B95', '#F0ECF8') +
-            feat('check', 'Güven rozetleri', 'İyi komşu, yardımsever, güvenilir, esnaf dostu. Puan yok; doğrulanmış hesaplar rozet verir.', '#A9701A', '#FBF1DE') +
+            feat('check', 'Güven rozetleri', 'İyi komşu, yardımsever, güvenilir, esnaf dostu; Mahalle Dostu sertifikası. Puan yok.', '#A9701A', '#FBF1DE') +
             feat('bell', 'Takip ve bildirim', 'Duyuru türlerini ve işletmeleri takip et; anında, günlük özet ya da sessiz mod.', '#2F7D5D', '#E8F2EC') +
             feat('msg', 'Mesajlaşma', 'Sakinler yalnızca kurum ve işletmelerle yazışır; komşudan komşuya DM yok.', '#16694C', '#E7F1EA') +
             feat('lock', 'Doğrulanmış sakin', 'Doğrulanmamış hesap okur ama yazamaz. Kayıt yalnızca e-posta + mahalle.', '#1F5C4A', '#E8F2EC') +
@@ -1671,9 +1673,12 @@
   /* ------------------------------------------------------------------ */
   function viewFeed() {
     var wide = state.scope === 'ilce' || state.scope === 'il';
-    var all = state.posts.filter(function (p) {
-      return !p.hidden && p.scope === state.scope && (state.filter === 'hepsi' || p.cat === state.filter);
-    });
+    var all = (state.scope === 'ikinci'
+      ? secondHoodPosts()
+      : state.posts.filter(function (p) {
+          return !p.hidden && p.scope === state.scope && (state.filter === 'hepsi' || p.cat === state.filter);
+        }));
+    all = all.slice().sort(function (a, b) { return feedRank(b) - feedRank(a); });
     var arsivCount = all.filter(function (p) { return !!p.closed; }).length;
     var list = all.filter(function (p) { return state.feedArsiv ? !!p.closed : !p.closed; });
     var filters = ['hepsi'].concat(Object.keys(CATS).filter(function (k) { return k !== 'reklam'; }));
@@ -1706,6 +1711,9 @@
         scopeBtn('komsu', 'Komşu mahalle', neighborsFor(state.hood).length + ' mahalle') +
         scopeBtn('ilce', esc(state.hood.ilce), 'etkinlik + duyuru') +
         scopeBtn('il', esc(state.hood.il), 'etkinlik + duyuru') +
+        (state.secondHood
+          ? scopeBtn('ikinci', esc(state.secondHood.name), 'sınırlı yetki')
+          : '') +
       '</div>' +
       (wide
         ? wideArea(state.scope)
@@ -1713,7 +1721,7 @@
             return '<button class="chip ' + (state.filter === f ? 'on' : '') + '" data-action="filter" data-f="' + f + '">' +
               (f === 'hepsi' ? 'Hepsi' : CATS[f].label) + '</button>';
           }).join('') + '</div>' +
-          (!canWrite() ? verifyBlock() : (state.composer.open ? composer() : '')) +
+          (state.scope === 'ikinci' ? secondHoodBanner() : (!canWrite() ? verifyBlock() : (state.composer.open ? composer() : ''))) +
       (state.report.open ? reportSheet() : '') +
           (arsivCount
             ? '<button class="off-arch-toggle" data-action="feed-arsiv">' + icon('clock', 14) +
@@ -1722,6 +1730,11 @@
           '<div class="feed">' +
             (list.length ? list.map(postCard).join('') : emptyState('Bu filtrede gönderi yok', 'Başka bir tür seç ya da ilk gönderiyi sen paylaş.')) +
           '</div>' +
+          (state.scope === 'ikinci'
+            ? '<p class="scope-note">' + icon('lock', 13) +
+              ' İkinci mahalle sınırlı yetki: yalnızca herkese açık yayınlar (kayıp, etkinlik, duyuru) okunur. ' +
+              'Gönderi, yorum ve etkinlik katılımı kapalı.</p>'
+            : '') +
           (state.scope === 'komsu'
             ? '<p class="scope-note">' + icon('lock', 13) +
               ' Komşu mahallelerde yalnızca herkese açık yayınlar görünür: kayıp, etkinlik ve duyuru. ' +
@@ -1843,6 +1856,8 @@
         '<div class="post-h">' + av(p.author) +
           '<div class="post-who">' +
             '<div class="post-name">' + esc(p.author) + accountTag(p.account) + vbadge(p.account) +
+              (p.account === 'İşletme' && bizByName(p.author) && bizCert(bizByName(p.author)).ok
+                ? '<span class="dostu">🏅 Mahalle Dostu</span>' : '') +
               (p.sponsored ? '<span class="sp">Reklam</span>' : '') + '</div>' +
             '<div class="post-sub">' + (p.scope === 'komsu' ? '<span class="komsu">' + esc(p.hood) + '</span> · ' : '') +
               esc(p.time) +
@@ -2314,6 +2329,8 @@
         ' <i>×' + trustCountOf('b:' + (site.bizId || 'e1'), b) + '</i></span>';
     });
     if (site.since) badges += '<span class="trust"><b>' + esc(site.since) + '</b>’ten beri</span>';
+    var siteDostu = bizByName(site.name || '');
+    if (siteDostu && bizCert(siteDostu).ok) badges += '<span class="trust trust-badge">🏅 Mahalle Dostu</span>';
     badges += '<span class="trust trust-ok">✓ Mahallem doğrulanmış</span>';
     var waBtn = wa ? '<a class="btn btn-wa" href="https://wa.me/' + wa + '" target="_blank" rel="noopener noreferrer">WhatsApp ile yaz</a>' : '';
     var siteMods = site.modules || [];
@@ -3673,6 +3690,83 @@
   function talepOpen() {
     return (state.talepler || []).filter(function (t) { return t.durum === 'acik'; });
   }
+  function bizByName(name) {
+    var all = (D.esnaf || []).concat(D.hizmet || []);
+    return all.filter(function (b) { return b.name === name; })[0] || null;
+  }
+  function bizCert(b) {
+    var mods = (state.bizModuller[b.id] || []);
+    var acikRapor = (state.reports || []).some(function (r) {
+      return (r.bizId === b.id || r.target === b.name) && r.durum !== 'kapandi' && r.status !== 'kapandi';
+    });
+    var checks = [
+      ['Mahalle içi doğrulanmış adres', b.addressOk !== false && !!b.addr],
+      ['En az 2 aktif modül', mods.length >= 2],
+      ['En az 2 güven rozeti', (trustOf('b:' + b.id).n || 0) >= 2],
+      ['Açık şikayet yok', !acikRapor]
+    ];
+    var ok = checks.every(function (c) { return c[1]; });
+    return { ok: ok, checks: checks };
+  }
+  function mahalleDostuChip(b) {
+    return bizCert(b).ok ? '<span class="dostu">🏅 Mahalle Dostu</span>' : '';
+  }
+  function neighborhoodScore() {
+    var h = state.hood || {};
+    var verified = Math.min(1, (h.verified || 0) / Math.max(1, h.reached || 1));
+    var badges = Object.keys(state.trust || {}).reduce(function (a, k) {
+      return a + (trustOf(k).n || 0);
+    }, 0);
+    var closed = (state.posts || []).filter(function (p) { return p.closed; }).length;
+    var events = (state.events || []).filter(function (e) { return e.area === 'mahalle'; }).length;
+    var cert = (D.esnaf || []).filter(function (b) { return bizCert(b).ok; }).length;
+    var score = Math.round(
+      verified * 40 +
+      Math.min(1, badges / 60) * 18 +
+      Math.min(1, closed / 6) * 12 +
+      Math.min(1, events / 8) * 12 +
+      Math.min(1, cert / 8) * 18
+    );
+    var level = score >= 70 ? 'yuksek' : score >= 45 ? 'orta' : 'gelisiyor';
+    var label = level === 'yuksek' ? 'Güven seviyesi yüksek'
+      : level === 'orta' ? 'Güven seviyesi orta' : 'Güven seviyesi gelişiyor';
+    var quals = [];
+    if (verified >= 0.35) quals.push('Doğrulanmış komşu oranı güçlü');
+    if (badges >= 40) quals.push('Güven rozetleri yaygın kullanılıyor');
+    else if (badges >= 15) quals.push('Rozet kullanımı artıyor');
+    if (closed >= 3) quals.push('Kapanan ilanlar takip ediliyor');
+    if (cert >= 3) quals.push('Mahalle Dostu işletme sayısı yüksek');
+    if (events >= 5) quals.push('Etkinlik katılımı canlı');
+    if (!quals.length) quals.push('Yeni mahalle · davetlerle büyüyor');
+    return { score: score, level: level, label: label, quals: quals.slice(0, 3) };
+  }
+  function feedRank(p) {
+    var s2 = 0;
+    var b = p.account === 'İşletme' ? bizByName(p.author) : null;
+    if (b && bizCert(b).ok) s2 += 4;
+    var tk = trustKeyForPost(p);
+    if (tk) s2 += Math.min(3, (trustOf(tk).n || 0) / 4);
+    if (p.closed) s2 -= 3;
+    if (p.account === 'Muhtar' || p.account === 'Belediye') s2 += 1;
+    return s2;
+  }
+  function secondHoodBanner() {
+    var sh = state.secondHood;
+    if (!sh) return '';
+    return '<section class="card verifylock"><span class="vl-ic">' + icon('eye', 19) + '</span>' +
+      '<div><b>İkinci mahalle · sınırlı yetki</b>' +
+      '<p>' + esc(sh.name) + ' (' + esc(sh.ilce) + ') mahallesinde yalnızca herkese açık yayınları okuyabilirsin. ' +
+      'Gönderi, yorum ve etkinlik katılımı kapalıdır; kendi mahallene dönerek yazabilirsin.</p></div>' +
+      '<button class="btn btn-ghost btn-sm" data-action="scope" data-s="mahalle">Kendi mahallem</button></section>';
+  }
+  function secondHoodPosts() {
+    if (!state.secondHood) return [];
+    return (state.posts || []).filter(function (p) {
+      return !p.hidden && p.hood === state.secondHood.name &&
+        ['kayip', 'etkinlik', 'duyuru'].indexOf(p.cat) > -1;
+    });
+  }
+
   function qrSvgFor(url) {
     try {
       var qr = qrcode(0, 'M');
@@ -3703,15 +3797,20 @@
     if (state.bizRandevuOnly && !bizHasRandevu(b.id)) return false;
     return true;
   }
+  function bizSort(a, b) {
+    var ca = bizCert(a).ok ? 1 : 0, cb = bizCert(b).ok ? 1 : 0;
+    if (ca !== cb) return cb - ca;
+    return (trustOf('b:' + b.id).n || 0) - (trustOf('b:' + a.id).n || 0);
+  }
   function bizHizList() {
     var list = D.hizmet.filter(function (x) {
       return (state.hizFilter === 'hepsi' || x.group === state.hizFilter) && bizMatch(x);
-    });
+    }).sort(bizSort);
     return list.length ? list.map(hizmetCard).join('')
       : emptyState('Bu filtrede hizmet işletmesi yok', 'Aramayı temizle veya başka bir tür seç.');
   }
   function bizShopList() {
-    var list = D.esnaf.filter(bizMatch);
+    var list = D.esnaf.filter(bizMatch).sort(bizSort);
     return list.length ? list.map(shopCard).join('')
       : emptyState('Bu filtrede dükkân yok', 'Aramayı temizle veya filtreleri kaldır.');
   }
@@ -4027,6 +4126,7 @@
           '<div class="pro-h"><b>' + esc(s.name) + '</b>' +
             '<span class="openpill ' + (bizOpenNow(s) ? 'on' : 'off') + '">' +
               (bizOpenNow(s) ? 'Açık' : 'Kapalı') + '</span>' +
+            mahalleDostuChip(s) +
             (s.duty ? '<span class="dutytag sm">' + icon('clock', 10) + 'Bu gece nöbetçi</span>' : '') +
             (paid ? '<span class="paidtag">Ücretli hesap</span>' : '<span class="softtag">Ücretsiz hesap</span>') + '</div>' +
           '<div class="pro-job">' + esc(s.kind) + ' · ' + esc(s.addr) + ' · ' + s.since + '’den beri' +
@@ -4087,6 +4187,20 @@
           '<div><h2>' + esc(h.name) + '</h2><p>' + h.streets + ' sokak · ' + num(h.households) + ' hane</p></div></div>' +
         '<div class="bh-r"><b>' + num(h.verified) + '</b><small>doğrulanmış komşu</small></div>' +
       '</section>' +
+
+      (function () {
+        var q = neighborhoodScore();
+        return '<section class="card pad trustqual">' +
+          '<div class="tq-h"><div><h3>Mahalle güven seviyesi</h3>' +
+            '<p class="tq-level">' + esc(q.label) + '</p></div>' +
+            '<span class="tq-chip ' + q.level + '">' + (q.level === 'yuksek' ? 'Yüksek' : q.level === 'orta' ? 'Orta' : 'Gelişiyor') + '</span></div>' +
+          '<ul class="tq-list">' + q.quals.map(function (x) {
+            return '<li>' + icon('check', 13) + esc(x) + '</li>';
+          }).join('') + '</ul>' +
+          '<p class="muted">Sayısal komşuluk skoru yalnızca algoritmada kullanılır; kullanıcıya gösterilmez. ' +
+            'Akışta güvenilir içerik ve Mahalle Dostu işletmeler öne çıkar.</p>' +
+        '</section>';
+      })() +
 
       '<div class="grid2">' +
         '<section class="card pad">' +
@@ -5245,6 +5359,25 @@
           : '<p class="muted">Henüz not yok. İşletme sayfandan komşular not bırakabilir.</p>') +
       '</section>' +
 
+      (function () {
+        var cert = bizCert(s);
+        return '<section class="card pad">' +
+          '<div class="rv-panel-h"><h3>Mahalle Dostu sertifikası</h3>' +
+            (cert.ok ? '<span class="dostu">🏅 Mahalle Dostu</span>'
+              : '<span class="softpill">Henüz sertifikalı değil</span>') + '</div>' +
+          '<p class="lead-p" style="margin:-2px 0 10px">Kriterleri sağlayan işletmeler sertifika alır: ' +
+            'kartlarda ve işletme sayfasında rozet görünür, akışta öncelik kazanır.</p>' +
+          '<ul class="layers">' + cert.checks.map(function (c) {
+            return '<li><span class="lk">' + icon(c[1] ? 'check' : 'x', 13) + '</span>' +
+              '<div><b>' + esc(c[0]) + '</b><small>' + (c[1] ? 'sağlandı' : 'eksik') + '</small></div></li>';
+          }).join('') + '</ul>' +
+          (cert.ok ? '<p class="comp-note">' + icon('check', 13) +
+            ' Sertifika aktif · feed’de işletme gönderilerin öncelikli gösterilir.</p>'
+            : '<p class="comp-note">' + icon('lock', 13) +
+              ' Eksikleri tamamlayınca sertifika otomatik verilir.</p>') +
+        '</section>';
+      })() +
+
       '<section class="card pad">' +
         '<h3>İşletme bilgileri</h3>' +
         '<ul class="priv">' +
@@ -5308,6 +5441,22 @@
       '<section class="card pad note-card">' + icon('eye', 16) +
         '<p><b>Profil fotoğrafı yok.</b> Herkes baş harfleriyle görünür. Bu, yüz tanıma ve ekran görüntüsüyle ' +
         'hedef gösterme riskini azaltır; mahremiyet için bilinçli tercih.</p></section>' +
+
+      '<section class="card pad">' +
+        '<h3>İkinci mahalle</h3>' +
+        (state.secondHood
+          ? '<div class="sadrow"><b>' + icon('map', 14) + ' ' + esc(state.secondHood.name) + '</b>' +
+              '<small>' + esc(state.secondHood.ilce) + ' · sınırlı yetki (yalnızca okuma)</small>' +
+              '<button class="btn btn-ghost btn-xs" data-action="second-hood-remove">Kaldır</button></div>' +
+            '<p class="muted">Bu mahallede herkese açık yayınları okuyabilirsin; gönderi, yorum ve etkinlik ' +
+              'katılımı kapalıdır.</p>'
+          : '<p class="muted">İş, okul veya gönüllülük için başka bir mahalleye gidiyorsan ekleyebilirsin. ' +
+              'İkinci mahalle yalnızca okuma yetkisi verir; yazma kapalıdır.</p>' +
+            '<div class="followchips">' + neighborsFor(state.hood).map(function (n) {
+              return '<button class="followbtn" data-action="second-hood" data-n="' + esc(n.name) +
+                '" data-ilce="' + esc(n.ilce) + '">+ ' + esc(n.name) + '</button>';
+            }).join('') + '</div>') +
+      '</section>' +
 
       '<section class="card pad">' +
         '<h3>Kullanıcı numaran</h3>' +
@@ -5791,6 +5940,17 @@
       notifAdd('sakin', 'randevu', 'Randevuna gelinmedi olarak işaretlendi · ' + bizRow().name, 'randevular');
       save(); render();
       toast('Gelmedi olarak işaretlendi · slot açıldı. (Özel sayaç: ' + state.noShow[bizId()] + ')');
+    },
+    'second-hood': function (el) {
+      state.secondHood = { name: el.dataset.n, ilce: el.dataset.ilce || '' };
+      state.scope = 'ikinci';
+      save(); render(); window.scrollTo(0, 0);
+      toast(el.dataset.n + ' ikinci mahalle olarak eklendi · yalnızca okuma yetkisi.');
+    },
+    'second-hood-remove': function () {
+      state.secondHood = null;
+      if (state.scope === 'ikinci') state.scope = 'mahalle';
+      save(); render(); toast('İkinci mahalle kaldırıldı.');
     },
     'trust-give': function () {
       var t = state.trustOpen;
@@ -6794,6 +6954,11 @@
       if (inp) inp.focus();
     },
     'comment-send': function (el) {
+      if (state.scope === 'ikinci') {
+        toast('İkinci mahallede sınırlı yetki var; yorum yazamazsın.');
+        render();
+        return;
+      }
       if (!canWrite()) {
         toast('Yorum yazmak için mahalle doğrulaması gerekir. Önce doğrulamayı tamamla.');
         render();

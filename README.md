@@ -229,6 +229,38 @@ Sayılar demo verisidir; gerçek üründe sunucu tarafı olay kaydından gelir v
 - **[BACKEND.md](BACKEND.md)** — gerçek ürüne geçiş: Supabase mimarisi, tablolar, RLS politikaları,
   Edge Functions, yetki matrisi, KVKK operasyonu, geçiş fazları ve maliyet.
 
+## Komşuluk skoru (görünmez) ve kalitatif geri bildirim
+
+- Mahalle için **sayısal komşuluk skoru** yalnızca algoritmada hesaplanır (doğrulanmış oran, rozet
+  kullanımı, kapanan ilanlar, etkinlikler, Mahalle Dostu işletme sayısı).
+- Kullanıcıya sayı gösterilmez; Mahalle sayfasında **“Güven seviyesi yüksek / orta / gelişiyor”** ve
+  kalitatif maddeler gösterilir: “Doğrulanmış komşu oranı güçlü”, “Güven rozetleri yaygın kullanılıyor” vb.
+- Skor akış sıralamasında da kullanılır: güvenilir içerik ve **Mahalle Dostu** işletme gönderileri öne çıkar
+  (`feedRank`); kullanıcıya puan olarak yansımaz.
+
+## Mahalle Dostu sertifikası
+
+İşletmeler dört kriteri sağlayınca **🏅 Mahalle Dostu** sertifikası alır:
+
+1. Mahalle içi doğrulanmış adres
+2. En az 2 aktif modül
+3. En az 2 güven rozeti
+4. Açık şikayet yok
+
+- Sertifika işletme kartında, rota randevu başlığında, işletme web sayfasında (uygulama içi + statik)
+  ve işletme panelinde görünür.
+- **Feed’de öncelik**: sertifikalı işletmelerin gönderileri akışta üste taşınır.
+- Panelde kriter kontrol listesi (“sağlandı / eksik”) ve eksikleri tamamlama yönlendirmesi var.
+- Demo: Hasan Usta Berber, Terzi Ayşe, Kuaför Seda, Sarıyer Fırını sertifikalı.
+
+## İkinci mahalle (sınırlı yetki)
+
+- Profilden **“İkinci mahalle”** eklenir (komşu mahalleler listesinden). İş/okul için başka mahalleye
+  giden sakinler o mahallenin herkese açık yayınlarını (kayıp, etkinlik, duyuru) okuyabilir.
+- **Sınırlı yetki**: gönderi, yorum ve etkinlik katılımı kapalı; besteci yerine “İkinci mahalle ·
+  sınırlı yetki” bilgi kartı çıkar. Kendi mahallesine dönünce yazma yetkisi geri gelir.
+- Akış kapsam çubuğunda ikinci mahalle düğmesi görünür; profilden **Kaldır** ile silinir.
+
 ## İşletme araçları (v58)
 
 | Araç | Ne yapar |
