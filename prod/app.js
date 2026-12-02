@@ -34,7 +34,7 @@
     messages: { loading: false, error: '', conversations: [], chat: null, chatLoading: false, chatError: '' },
     notifications: { items: [], loading: false, error: '', unread: 0 },
     widget: { items: [], loading: false, error: '' },
-    sitePanel: { groupId: null, group: null, tab: 'kasa', loading: false, error: '', canManage: false, isOwner: false, ledger: [], editLedger: null, polls: [], votes: [], feedback: [], events: [] },
+    sitePanel: { groupId: null, group: null, tab: 'kasa', loading: false, error: '', canManage: false, isOwner: false, isTeacher: false, ledger: [], editLedger: null, polls: [], votes: [], feedback: [], events: [], meetings: [] },
     groups: { mine: [], all: [], discover: [], deleted: [], invites: [], loading: false, error: '', formOpen: false, detail: null, detailLoading: false, detailError: '', members: [], candidateQuery: '', inviteLink: null, inviteLoading: false },
   };
 
@@ -3066,7 +3066,8 @@ function toast(text) {
     if (!state.groups.detail) { toast('Grup bulunamadı.'); return; }
     var d = state.groups.detail;
     state.sitePanel = { groupId: groupId, group: d.group, tab: 'kasa', loading: true, error: '',
-      canManage: !!d.canManage, isOwner: !!d.isOwner, ledger: [], editLedger: null, polls: [], votes: [], feedback: [], events: [] };
+      canManage: !!d.canManage, isOwner: !!d.isOwner, isTeacher: !!((state.groups.members || []).filter(function (m) { return m.profile_id === state.session.user_id; })[0] || {}).is_teacher,
+      ledger: [], editLedger: null, polls: [], votes: [], feedback: [], events: [], meetings: [] };
     state.view = 'groupSite';
     renderApp();
     await loadSitePanel();
@@ -3092,6 +3093,10 @@ function toast(text) {
       sp.votes = res[2] || [];
       sp.feedback = res[3] || [];
       sp.events = res[4] || [];
+      if (sp.group && sp.group.kind === 'veli') {
+        try { sp.meetings = await api('/rest/v1/rpc/veli_meeting_slots', { method: 'POST', body: JSON.stringify({ p_group_id: gid }) }) || []; }
+        catch (e) { sp.meetings = []; }
+      } else { sp.meetings = []; }
     } catch (e) {
       sp.error = e.message || 'Site yönetimi verileri yüklenemedi.';
     } finally {
@@ -3116,6 +3121,7 @@ function toast(text) {
       ['gorus', 'Öneri & Şikayet', 'message'],
       ['toplanti', 'Toplantı & Etkinlik', 'calendar']
     ];
+    if (isVeli) tabs.push(['gorusme', 'Veli Görüşmeleri', 'users']);
     var tabHtml = '<div class="site-admin-tabs">' + tabs.map(function (t) {
       return '<button type="button" class="site-admin-tab' + (sp.tab === t[0] ? ' on' : '') + '" data-site-tab="' + t[0] + '">' + icon(t[2], 15) + '<span>' + t[1] + '</span>' +
         (t[0] === 'anket' && openPolls ? '<b>' + openPolls + '</b>' : '') +
@@ -3127,6 +3133,7 @@ function toast(text) {
     else if (sp.tab === 'kasa') content = renderSiteLedger();
     else if (sp.tab === 'anket') content = renderSitePolls();
     else if (sp.tab === 'gorus') content = renderSiteFeedback();
+    else if (sp.tab === 'gorusme') content = renderVeliMeetings();
     else content = renderSiteEvents();
     return '<div class="site-admin">' +
       '<div class="site-admin-head"><div class="site-admin-logo">' + icon(isVeli ? 'users' : 'bank', 24) + '</div>' +
@@ -3219,6 +3226,124 @@ function toast(text) {
     return '<div class="site-admin-grid"><div class="prod-feed-list">' + list + '</div>' + form + '</div>';
   }
 
+  function veliMeetingTime(v) { return String(v || '').slice(0, 5); }
+  function veliMeetingDay(v) {
+    var d = new Date(String(v) + 'T00:00:00');
+    if (isNaN(d.getTime())) return '';
+    return d.toLocaleDateString('tr-TR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  }
+
+  function renderVeliMeetings() {
+    var sp = state.sitePanel;
+    var list = sp.meetings || [];
+    var canManage = sp.canManage || sp.isTeacher;
+    var today = new Date().toISOString().slice(0, 10);
+    var dayMap = {};
+    list.forEach(function (x) {
+      var key = x.meeting_date;
+      if (!dayMap[key]) dayMap[key] = [];
+      dayMap[key].push(x);
+    });
+    var days = Object.keys(dayMap).sort();
+    var slotHtml = days.length ? days.map(function (day) {
+      return '<div class="veli-meeting-day"><div class="veli-meeting-day-head"><b>' + esc(veliMeetingDay(day)) + '</b><small>' + dayMap[day].length + ' görüşme saati</small></div>' +
+        dayMap[day].map(function (x) {
+          var past = x.meeting_date < today;
+          var booked = !!x.is_booked;
+          var actions = '';
+          var who = '';
+          if (booked) {
+            if (x.is_teacher_view) who = '<div class="veli-meeting-booked"><b>Dolu</b><small>' + esc(x.parent_display || 'Veli') + (x.student_name ? ' · ' + esc(x.student_name) : '') + (x.booking_note ? ' · ' + esc(x.booking_note) : '') + '</small></div>';
+            else if (x.is_mine) who = '<div class="veli-meeting-booked mine"><b>Randevunuz</b><small>' + (x.student_name ? esc(x.student_name) : '') + '</small></div>';
+            else who = '<div class="veli-meeting-booked"><b>Dolu</b></div>';
+            if (x.is_teacher_view || x.is_mine) actions += '<button class="prod-linkbtn site-danger-link" type="button" data-veli-cancel-booking="' + x.booking_id + '">İptal</button>';
+          } else if (x.slot_status === 'closed') {
+            who = '<div class="veli-meeting-booked"><b>Kapalı</b></div>';
+          } else if (past) {
+            who = '<div class="veli-meeting-booked"><b>Geçmiş</b></div>';
+          } else if (canManage) {
+            actions += '<button class="prod-linkbtn" type="button" data-veli-close-slot="' + x.slot_id + '">Kapat</button>';
+          } else {
+            actions += '<button class="prod-btn sm" type="button" data-veli-book="' + x.slot_id + '">Randevu al</button>';
+          }
+          return '<div class="veli-meeting-slot' + (booked ? ' booked' : '') + (x.is_mine ? ' mine' : '') + '"><div class="veli-meeting-time"><b>' + esc(veliMeetingTime(x.start_time)) + '</b><span>–</span><b>' + esc(veliMeetingTime(x.end_time)) + '</b></div>' +
+            '<div class="veli-meeting-slot-b"><b>' + esc(x.teacher_display || 'Öğretmen') + '</b><small>' + esc(x.location || 'Görüşme') + (x.note ? ' · ' + esc(x.note) : '') + '</small>' + who + '</div>' +
+            '<div class="veli-meeting-slot-actions">' + actions + '</div></div>';
+        }).join('') + '</div>';
+    }).join('') : '<section class="prod-card"><div class="prod-empty"><b>Henüz görüşme saati yok</b>' + (canManage ? 'Yukarıdaki formdan gün ve saatleri belirleyebilirsin.' : 'Öğretmen saatleri açtığında burada görünecek.') + '</div></section>';
+    var form = canManage ? '<section class="prod-card site-form-card"><h2>Görüşme saatleri oluştur</h2><p class="prod-sub" style="margin-top:-4px">Gün ve saat aralığını belirle; sistem seçtiğin aralıkta randevu saatleri oluşturur.</p><form id="veli-meeting-form">' +
+      '<label class="prod-field"><span>Tarih</span><input class="prod-input" type="date" id="veli-meet-date" min="' + today + '" value="' + today + '" required></label>' +
+      '<div class="prod-row" style="gap:8px;align-items:flex-start"><label class="prod-field" style="flex:1"><span>Başlangıç</span><input class="prod-input" type="time" id="veli-meet-start" value="15:00" required></label>' +
+      '<label class="prod-field" style="flex:1"><span>Bitiş</span><input class="prod-input" type="time" id="veli-meet-end" value="17:00" required></label></div>' +
+      '<div class="prod-row" style="gap:8px;align-items:flex-start"><label class="prod-field" style="flex:1"><span>Görüşme süresi</span><select class="prod-select" id="veli-meet-interval"><option value="10">10 dakika</option><option value="15">15 dakika</option><option value="20" selected>20 dakika</option><option value="30">30 dakika</option></select></label>' +
+      '<label class="prod-field" style="flex:1"><span>Yer</span><input class="prod-input" id="veli-meet-location" maxlength="120" placeholder="Örn. 3A sınıfı"></label></div>' +
+      '<label class="prod-field"><span>Not <small>isteğe bağlı</small></span><input class="prod-input" id="veli-meet-note" maxlength="200" placeholder="Örn. Kitap ve defter getirmeyi unutmayın"></label>' +
+      '<button class="prod-btn" type="submit">Saatleri oluştur</button></form></section>' : '<section class="prod-card"><h2>Görüşmeler hakkında</h2><p class="prod-sub">Uygun saatleri seçerek randevu alabilirsin. Randevun öğretmene bildirilir; aynı saati başka bir veli alamaz.</p></section>';
+    return '<div class="site-admin-grid"><div class="prod-feed-list">' + slotHtml + '</div>' + form + '</div>';
+  }
+
+  async function createVeliMeetingSlots() {
+    var date = document.getElementById('veli-meet-date');
+    var start = document.getElementById('veli-meet-start');
+    var end = document.getElementById('veli-meet-end');
+    var interval = document.getElementById('veli-meet-interval');
+    var location = document.getElementById('veli-meet-location');
+    var note = document.getElementById('veli-meet-note');
+    if (!date || !start || !end || !interval) return;
+    try {
+      var count = await api('/rest/v1/rpc/veli_meeting_create_slots', { method: 'POST', body: JSON.stringify({
+        p_group_id: state.sitePanel.groupId, p_date: date.value, p_start: start.value, p_end: end.value,
+        p_interval: Number(interval.value), p_location: location ? location.value : '', p_note: note ? note.value : ''
+      }) });
+      await loadSitePanel();
+      toast(count + ' görüşme saati oluşturuldu.');
+    } catch (e) { toast(e.message || 'Görüşme saatleri oluşturulamadı.'); }
+  }
+
+  function openVeliBookingModal(slotId) {
+    var slot = (state.sitePanel.meetings || []).filter(function (x) { return x.slot_id === slotId; })[0];
+    if (!slot) return;
+    var overlay = document.createElement('div');
+    overlay.className = 'prod-confirm-overlay';
+    overlay.innerHTML = '<div class="prod-confirm veli-book-modal" role="dialog" aria-modal="true"><h3>Veli görüşmesi randevusu</h3>' +
+      '<p class="prod-sub">' + esc(veliMeetingDay(slot.meeting_date)) + ' · ' + esc(veliMeetingTime(slot.start_time)) + '–' + esc(veliMeetingTime(slot.end_time)) + ' · ' + esc(slot.teacher_display || 'Öğretmen') + '</p>' +
+      '<form id="veli-book-form"><label class="prod-field"><span>Öğrenci adı</span><input class="prod-input" id="veli-student-name" maxlength="80" required placeholder="Örn. Elif Y."></label>' +
+      '<label class="prod-field"><span>Not <small>isteğe bağlı</small></span><input class="prod-input" id="veli-book-note" maxlength="200" placeholder="Görüşmek istediğin konu"></label>' +
+      '<div class="prod-row"><button class="prod-btn sm" type="submit">Randevuyu al</button><button class="prod-btn ghost sm" type="button" data-veli-book-close="1">Vazgeç</button></div></form></div>';
+    document.body.appendChild(overlay);
+    var close = function () { overlay.remove(); };
+    overlay.addEventListener('click', function (e) { if (e.target === overlay) close(); });
+    overlay.querySelector('[data-veli-book-close]').onclick = close;
+    var form = overlay.querySelector('#veli-book-form');
+    var input = overlay.querySelector('#veli-student-name');
+    if (input) input.focus();
+    form.onsubmit = async function (e) {
+      e.preventDefault();
+      var nameEl = overlay.querySelector('#veli-student-name');
+      var noteEl = overlay.querySelector('#veli-book-note');
+      try {
+        await api('/rest/v1/rpc/veli_meeting_book', { method: 'POST', body: JSON.stringify({ p_slot_id: slotId, p_student_name: nameEl.value, p_note: noteEl ? noteEl.value : '' }) });
+        close();
+        await loadSitePanel();
+        toast('Randevunuz alındı.');
+      } catch (err) { toast(err.message || 'Randevu alınamadı.'); }
+    };
+  }
+
+  async function cancelVeliBooking(bookingId) {
+    var sure = await siteConfirm({ title: 'Randevuyu iptal et?', text: 'Bu görüşme randevusu iptal edilecek.', confirmLabel: 'İptal et', cancelLabel: 'Vazgeç', danger: true });
+    if (!sure) return;
+    try { await api('/rest/v1/rpc/veli_meeting_cancel_booking', { method: 'POST', body: JSON.stringify({ p_booking_id: bookingId }) }); await loadSitePanel(); toast('Randevu iptal edildi.'); }
+    catch (e) { toast(e.message || 'Randevu iptal edilemedi.'); }
+  }
+
+  async function closeVeliSlot(slotId) {
+    var sure = await siteConfirm({ title: 'Görüşme saatini kapat?', text: 'Bu saat yeni veli randevularına kapatılacak.', confirmLabel: 'Kapat', cancelLabel: 'Vazgeç' });
+    if (!sure) return;
+    try { await api('/rest/v1/rpc/veli_meeting_close_slot', { method: 'POST', body: JSON.stringify({ p_slot_id: slotId }) }); await loadSitePanel(); toast('Görüşme saati kapatıldı.'); }
+    catch (e) { toast(e.message || 'Görüşme saati kapatılamadı.'); }
+  }
+
   function renderSiteEvents() {
     var sp = state.sitePanel;
     var labels = { meeting: 'Toplantı duyurusu', event: 'Etkinlik duyurusu', decision: 'Toplantı kararı' };
@@ -3270,6 +3395,17 @@ function toast(text) {
     });
     document.querySelectorAll('[data-site-tab]').forEach(function (b) {
       b.onclick = function () { state.sitePanel.tab = b.dataset.siteTab; renderApp(); };
+    });
+    var veliMeetingForm = document.getElementById('veli-meeting-form');
+    if (veliMeetingForm) veliMeetingForm.onsubmit = function (e) { e.preventDefault(); createVeliMeetingSlots(); };
+    document.querySelectorAll('[data-veli-book]').forEach(function (b) {
+      b.onclick = function () { openVeliBookingModal(b.dataset.veliBook); };
+    });
+    document.querySelectorAll('[data-veli-cancel-booking]').forEach(function (b) {
+      b.onclick = function () { cancelVeliBooking(b.dataset.veliCancelBooking); };
+    });
+    document.querySelectorAll('[data-veli-close-slot]').forEach(function (b) {
+      b.onclick = function () { closeVeliSlot(b.dataset.veliCloseSlot); };
     });
     var ledgerForm = document.getElementById('site-ledger-form');
     if (ledgerForm) ledgerForm.onsubmit = async function (e) {
@@ -3455,10 +3591,13 @@ function toast(text) {
       '<section class="prod-card"><div class="prod-row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Üyeler</h2><span class="prod-badge">' + members.length + ' kişi</span></div>' +
         '<div class="group-member-list">' + members.map(function (m) {
           var isMe = m.profile_id === state.session.user_id;
+          var roleText = groupRoleLabel(m.role, g.kind) + (m.is_teacher ? ' · Öğretmen' : '');
           return '<div class="group-member-row"><span class="prod-avatar">' + esc(initials(m.display_name)) + '</span>' +
             '<div class="group-member-b"><b>' + esc(publicName(m.display_name)) + (isMe ? ' <small>(sen)</small>' : '') + (m.verified ? ' ' + verifyBadge('✓') : '') + '</b>' +
-            '<small>' + esc(m.user_no || 'sakin') + ' · ' + groupRoleLabel(m.role, g.kind) + (m.status === 'invited' ? ' · Davetli' : '') + '</small></div>' +
-            (d.canManage && m.profile_id !== g.owner_id ? '<button class="prod-linkbtn group-member-remove" data-group-remove="' + m.profile_id + '" data-member-name="' + esc(m.display_name) + '">' + (m.status === 'invited' ? 'Daveti iptal et' : 'Çıkar') + '</button>' : '') + '</div>';
+            '<small>' + esc(m.user_no || 'sakin') + ' · ' + esc(roleText) + (m.status === 'invited' ? ' · Davetli' : '') + '</small></div>' +
+            '<div class="group-member-actions">' +
+            (d.canManage && g.kind === 'veli' && m.status === 'active' ? '<button class="prod-linkbtn" data-group-teacher="' + m.profile_id + '" data-teacher-state="' + (m.is_teacher ? '1' : '0') + '">' + (m.is_teacher ? 'Öğretmenliği kaldır' : 'Öğretmen yap') + '</button>' : '') +
+            (d.canManage && m.profile_id !== g.owner_id ? '<button class="prod-linkbtn group-member-remove" data-group-remove="' + m.profile_id + '" data-member-name="' + esc(m.display_name) + '">' + (m.status === 'invited' ? 'Daveti iptal et' : 'Çıkar') + '</button>' : '') + '</div></div>';
         }).join('') + '</div></section>' +
       '<section class="prod-card" style="margin-top:14px"><h2>Grup sohbeti</h2><p class="prod-sub" style="margin-top:-3px">Grup üyeleriyle yalnızca bu gruba özel sohbet edin.</p><button class="prod-btn sm" data-group-chat="' + g.id + '" style="margin-top:8px">Sohbeti aç</button></section>' +
       (d.canManage ? '<section class="prod-card" style="margin-top:14px"><h2>Kişi davet et</h2>' +
@@ -3636,6 +3775,16 @@ function toast(text) {
     catch (e) { toast(e.message || 'Karekod indirilemedi.'); }
   }
 
+  async function setGroupTeacher(profileId, isTeacher) {
+    var gid = state.groups.detail && state.groups.detail.group ? state.groups.detail.group.id : null;
+    if (!gid) return;
+    try {
+      await api('/rest/v1/rpc/group_set_teacher', { method: 'POST', body: JSON.stringify({ p_group_id: gid, p_profile_id: profileId, p_is_teacher: !!isTeacher }) });
+      await openGroupDetail(gid);
+      toast(isTeacher ? 'Üye öğretmen olarak atandı.' : 'Öğretmen ataması kaldırıldı.');
+    } catch (e) { toast(e.message || 'Öğretmen ataması yapılamadı.'); }
+  }
+
   function bindGroupDetail() {
     document.querySelectorAll('[data-group-back]').forEach(function (b) {
       b.onclick = function () { state.view = 'groups'; renderApp(); };
@@ -3643,6 +3792,9 @@ function toast(text) {
 
     document.querySelectorAll('[data-group-remove]').forEach(function (b) {
       b.onclick = function () { removeGroupMember(b.dataset.groupRemove, b.dataset.memberName); };
+    });
+    document.querySelectorAll('[data-group-teacher]').forEach(function (b) {
+      b.onclick = function () { b.disabled = true; setGroupTeacher(b.dataset.groupTeacher, b.dataset.teacherState !== '1'); };
     });
     document.querySelectorAll('[data-group-chat]').forEach(function (b) {
       b.onclick = function () { var dg = state.groups.detail && state.groups.detail.group; openGroupChat(b.dataset.groupChat, dg ? dg.name : 'Grup', 'groupDetail', dg ? dg.kind : ''); };
