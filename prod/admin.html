@@ -85,11 +85,27 @@
       .adm-profile-modal { padding: 16px; border-radius: 16px; }
       .adm-profile-head { align-items: flex-start; }
     }
+
+    .adm-post-body { margin: 9px 0 6px; color: var(--prod-ink); font-size: 13px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .adm-post-counts { color: var(--prod-muted); font-size: 11px; text-align: right; white-space: nowrap; }
+    .adm-report-count { color: #A33A2A; font-weight: 700; }
+    .adm-site-main { display: flex; align-items: flex-start; gap: 12px; min-width: 0; }
+    .adm-site-cover { width: 76px; height: 66px; border-radius: 10px; object-fit: cover; border: 1px solid var(--prod-line); flex-shrink: 0; background: #F4F1E8; }
+    .adm-site-cover-empty { display: flex; align-items: center; justify-content: center; color: var(--prod-brand); font-size: 16px; font-weight: 800; }
+    .adm-site-headline { margin: 5px 0 0; color: var(--prod-brand); font-size: 12px; font-weight: 650; }
+    .adm-site-desc { margin: 8px 0 0; color: var(--prod-muted); font-size: 11.5px; line-height: 1.5; }
+    .adm-site-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; flex-shrink: 0; justify-content: flex-end; }
+    @media (max-width: 700px) {
+      .adm-post-counts { text-align: left; }
+      .adm-site-card .adm-card-top, .adm-site-card .adm-site-main { flex-direction: column; }
+      .adm-site-actions { justify-content: flex-start; }
+      .adm-site-cover { width: 100%; height: 110px; }
+    }
   </style>
 </head>
 <body class="prod-body">
   <div id="admin-root"><div class="prod-loading">Yönetim yükleniyor…</div></div>
   <script src="config.js"></script>
-  <script src="admin.js?v=6"></script>
+  <script src="admin.js?v=7"></script>
 </body>
 </html>

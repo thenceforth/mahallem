@@ -8,6 +8,8 @@
     session: null,
     profile: null,
     profiles: [],
+    posts: [],
+    businessSites: [],
     detail: null,
     detailLoading: false,
     search: '',
@@ -154,6 +156,18 @@
     if (!q) return true;
     return [r.display_name, r.user_no, r.hood_name, r.status, r.note, r.review_note].join(' ').toLocaleLowerCase('tr').indexOf(q) >= 0;
   }
+  function postMatches(r) {
+    var q = (state.search || '').trim().toLocaleLowerCase('tr');
+    if (!q) return true;
+    return [r.author_display, r.author_no, r.hood_name, r.body, r.category, r.scope, r.status].join(' ').toLocaleLowerCase('tr').indexOf(q) >= 0;
+  }
+  function siteMatches(r) {
+    var q = (state.search || '').trim().toLocaleLowerCase('tr');
+    if (!q) return true;
+    return [r.business_name, r.headline, r.slug, r.owner_display, r.owner_no, r.hood_name, r.published ? 'yayında' : 'kapalı'].join(' ').toLocaleLowerCase('tr').indexOf(q) >= 0;
+  }
+  function postCategoryLabel(v) { return v === 'etkinlik' ? 'Etkinlik' : v === 'kayip' ? 'Kayıp' : v === 'soru' ? 'Soru' : v === 'duyuru' ? 'Duyuru' : 'Sohbet'; }
+  function postScopeLabel(v) { return v === 'ilce' ? 'İlçe' : v === 'il' ? 'İl' : 'Mahalle'; }
 
   async function loadAll() {
     var res = await Promise.all([
@@ -161,13 +175,17 @@
       api('/rest/v1/rpc/admin_institution_applications', { method: 'POST', body: '{}' }),
       api('/rest/v1/rpc/admin_residents', { method: 'POST', body: '{}' }),
       api('/rest/v1/rpc/admin_resident_verifications', { method: 'POST', body: '{}' }),
-      api('/rest/v1/rpc/admin_profiles', { method: 'POST', body: '{}' })
+      api('/rest/v1/rpc/admin_profiles', { method: 'POST', body: '{}' }),
+      api('/rest/v1/rpc/admin_posts', { method: 'POST', body: '{}' }),
+      api('/rest/v1/rpc/admin_business_sites', { method: 'POST', body: '{}' })
     ]);
     state.businesses = res[0] || [];
     state.institutions = res[1] || [];
     state.residents = res[2] || [];
     state.verifications = res[3] || [];
     state.profiles = res[4] || [];
+    state.posts = res[5] || [];
+    state.businessSites = res[6] || [];
   }
 
   function gate(title, text, kind) {
@@ -198,6 +216,8 @@
     var tabs = [
       { id: 'profiles', label: 'Profiller', count: state.profiles.length, pending: 0 },
       { id: 'residents', label: 'Sakinler', count: state.residents.length, pending: 0 },
+      { id: 'posts', label: 'Gönderiler', count: state.posts.length, pending: 0 },
+      { id: 'sites', label: 'İşletme Siteleri', count: state.businessSites.length, pending: 0 },
       { id: 'business', label: 'İşletme başvuruları', count: state.businesses.length, pending: pendingBiz },
       { id: 'belediye', label: 'Belediye', count: belediyeler.length, pending: pendInstFor(belediyeler) },
       { id: 'muhtar', label: 'Muhtar', count: muhtarlar.length, pending: pendInstFor(muhtarlar) },
@@ -207,6 +227,8 @@
     if (state.loading) body = '<div class="adm-empty">Yönetim verileri yükleniyor…</div>';
     else if (state.error) body = '<div class="adm-empty" style="color:#A33A2A">' + esc(state.error) + '</div>';
     else if (state.tab === 'profiles') body = listProfiles();
+    else if (state.tab === 'posts') body = listPosts();
+    else if (state.tab === 'sites') body = listBusinessSites();
     else if (state.tab === 'business') body = listBusinesses();
     else if (state.tab === 'belediye') body = listInstitutions(belediyeler, 'Belediye');
     else if (state.tab === 'muhtar') body = listInstitutions(muhtarlar, 'Muhtar');
@@ -220,7 +242,7 @@
             '<a class="prod-btn ghost sm" href="/">Siteye dön</a>' +
             '<button class="prod-btn ghost sm" id="adm-logout">Çıkış</button></div></header>' +
         '<div class="adm-head"><div><h1>Yönetim paneli</h1>' +
-          '<p>Kayıtlı profilleri, işletme/kurum başvurularını ve doğrulamaları tek yerden yönet.</p>' +
+          '<p>Profilleri, sakin gönderilerini, işletme sitelerini ve başvuruları tek yerden yönet.</p>' +
           '<p class="adm-mail-note">Onay istekleri e-posta adresine otomatik bildirim olarak gönderilir.</p></div>' +
           '<span class="adm-live">● Canlı veri · ' + new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }) + '</span></div>' +
         '<div class="adm-stats">' +
@@ -230,6 +252,8 @@
           '<div class="adm-stat"><b>' + (activeBiz + activeInst) + '</b><span>Aktif işletme + kurum</span></div>' +
           '<div class="adm-stat"><b>' + (pendingBiz + pendingInst) + '</b><span>Bekleyen başvuru</span></div>' +
           '<div class="adm-stat"><b>' + pendingVer + '</b><span>Bekleyen doğrulama</span></div>' +
+          '<div class="adm-stat"><b>' + state.posts.length + '</b><span>Toplam gönderi</span></div>' +
+          '<div class="adm-stat"><b>' + state.businessSites.length + '</b><span>İşletme sitesi</span></div>' +
         '</div>' +
         '<div class="adm-tabs">' + tabs.map(function (t) {
           return '<button class="adm-tab' + (state.tab === t.id ? ' on' : '') + '" data-tab="' + t.id + '">' + t.label +
@@ -420,6 +444,38 @@
     });
     state.loading = true; render();
     await loadAll(); state.loading = false; render();
+  }
+
+  function listPosts() {
+    var rows = state.posts.filter(postMatches);
+    if (!rows.length) return '<div class="adm-empty"><b>Gönderi bulunamadı</b>' + (state.posts.length ? 'Arama kriterlerini değiştir.' : 'Sakinler henüz gönderi paylaşmadı.') + '</div>';
+    return rows.map(function (p) {
+      var status = p.status === 'removed' ? 'Kaldırıldı' : 'Yayında';
+      return '<div class="adm-card adm-post-card"><div class="adm-card-top"><div class="adm-profile-line"><span class="adm-profile-avatar sm">' + esc(avatar(p.author_display)) + '</span><div>' +
+        '<h3>' + esc(publicName(p.author_display)) + ' <span class="adm-badge ' + (p.status === 'removed' ? 'closed' : 'active') + '">' + esc(status) + '</span></h3>' +
+        '<div class="adm-meta">' + esc(p.author_no) + ' · ' + esc(p.hood_name || 'Mahalle yok') + ' · ' + esc(postCategoryLabel(p.category)) + ' · ' + esc(postScopeLabel(p.scope)) + ' · ' + fmtDateTime(p.created_at) + '</div></div></div>' +
+        '<div class="adm-post-counts"><b>' + Number(p.comment_count || 0) + '</b> yorum' + (Number(p.report_count || 0) ? ' · <span class="adm-report-count">' + Number(p.report_count) + ' şikayet</span>' : '') + '</div></div>' +
+        '<p class="adm-post-body">' + esc(p.body) + '</p>' +
+        (p.event_at || p.event_place ? '<div class="adm-meta">Etkinlik: ' + esc(fmtDateTime(p.event_at)) + (p.event_place ? ' · ' + esc(p.event_place) : '') + '</div>' : '') +
+        '<div class="adm-actions"><button class="prod-btn ghost sm" type="button" data-profile="' + p.author_id + '">Yazar profilini gör</button></div></div>';
+    }).join('');
+  }
+
+  function listBusinessSites() {
+    var rows = state.businessSites.filter(siteMatches);
+    if (!rows.length) return '<div class="adm-empty"><b>İşletme sitesi bulunamadı</b>' + (state.businessSites.length ? 'Arama kriterlerini değiştir.' : 'Henüz yayınlanmış işletme sitesi yok.') + '</div>';
+    return rows.map(function (s) {
+      var url = 'https://' + s.slug + '.mahallemiz.net/';
+      return '<div class="adm-card adm-site-card"><div class="adm-card-top"><div class="adm-site-main">' +
+        (s.cover_url ? '<img class="adm-site-cover" src="' + esc(s.cover_url) + '" alt="" loading="lazy">' : '<span class="adm-site-cover adm-site-cover-empty">' + esc(initials(s.business_name)) + '</span>') +
+        '<div><h3>' + esc(s.business_name) + ' <span class="adm-badge ' + (s.published ? 'active' : 'pending') + '">' + (s.published ? 'Yayında' : 'Taslak') + '</span></h3>' +
+        '<div class="adm-meta">' + esc(s.slug) + '.mahallemiz.net · ' + esc(s.business_kind || '') + ' · ' + esc(s.hood_name || 'Mahalle yok') + '<br>' +
+        esc(publicName(s.owner_display)) + ' · ' + esc(s.owner_no) + ' · Son güncelleme: ' + fmtDateTime(s.updated_at) + '</div>' +
+        (s.headline ? '<p class="adm-site-headline">' + esc(s.headline) + '</p>' : '') + '</div></div>' +
+        '<div class="adm-site-actions"><a class="prod-btn sm" href="' + esc(url) + '" target="_blank" rel="noopener">Siteyi aç ↗</a>' +
+        '<button class="prod-btn ghost sm" type="button" data-profile="' + s.owner_id + '">Sahip profilini gör</button></div></div>' +
+        (s.description ? '<p class="adm-site-desc">' + esc(s.description) + '</p>' : '') + '</div>';
+    }).join('');
   }
 
   async function openProfile(profileId) {
