@@ -19,6 +19,24 @@ Tarih: 3 Aralık 2026
 - Bio, logo ve ilk gönderi yayınlandı.
 - Profil: https://www.instagram.com/mahallemiznet/
 
+## TikTok
+
+- Hesap otomatik kullanıcı adıyla oluşturuldu: **@user8045543120149**
+- TikTok, kullanıcı adı değişikliği adımında denenen tüm adlara “bu kullanıcı adı kullanılamıyor” yanıtı verdi.
+- Profil adı ve bio kaydı bu doğrulama hatası nedeniyle tamamlanamadı.
+- Hesap girişi mevcut; kullanıcı adı ve profil düzenlemesi TikTok uygulamasından yapılmalı.
+
+## Instagram
+
+- @mahallemiznet hesabı oluşturuldu.
+- 3 Aralık 2026’da doğrulama itirazı gönderildi; Instagram inceleme süresinin yaklaşık 1 saat olduğunu bildiriyor.
+- İnceleme tamamlanana kadar profil görünür değil.
+
+## Gmail gönderim ayarı
+
+- Marka adresleri gelen posta için çalışıyor.
+- Gmail “başka adresten gönder” ayarı tamamlanmadı; giden posta Resend API/SMTP üzerinden yapılabiliyor.
+
 ## Tamamlanamayanlar
 
 ### TikTok
