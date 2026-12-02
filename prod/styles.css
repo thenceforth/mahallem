@@ -246,3 +246,9 @@ a.prod-btn { text-decoration: none; }
   .prod-stats span { font-size: 10px; }
   .prod-landing-top .prod-brand { font-size: 15px; }
 }
+
+/* ---------------- Google ile giriş ---------------- */
+.prod-oauth { display: flex; justify-content: center; align-items: center; min-height: 44px; margin: 4px 0 12px; }
+.prod-oauth #google-btn { max-width: 100%; }
+.prod-divider { display: flex; align-items: center; gap: 10px; color: var(--prod-muted); font-size: 10.5px; margin: 6px 0 12px; }
+.prod-divider::before, .prod-divider::after { content: ''; height: 1px; background: var(--prod-line); flex: 1; }

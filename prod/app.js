@@ -318,6 +318,71 @@
   }
 
   // ------------------------------------------------------------------
+  // Google Identity Services
+  // ------------------------------------------------------------------
+  var googleScriptPromise = null;
+  function loadGoogleScript() {
+    if (window.google && window.google.accounts && window.google.accounts.id) return Promise.resolve();
+    if (googleScriptPromise) return googleScriptPromise;
+    googleScriptPromise = new Promise(function (resolve, reject) {
+      var s = document.createElement('script');
+      s.src = 'https://accounts.google.com/gsi/client';
+      s.async = true;
+      s.defer = true;
+      s.onload = resolve;
+      s.onerror = reject;
+      document.head.appendChild(s);
+    });
+    return googleScriptPromise;
+  }
+  async function completeGoogleSession(data) {
+    saveSession(normalizeSession(data));
+    history.replaceState(null, '', location.pathname);
+    await loadUser();
+    await loadProfile();
+    if (!state.profile.active_hood_id) { await openOnboarding(); return; }
+    state.view = 'feed';
+    await loadFeed();
+    renderApp();
+  }
+  window.mhGoogleCredential = async function (response) {
+    try {
+      if (!response || !response.credential) throw new Error('Google kimlik bilgisi alınamadı.');
+      toast('Google hesabı doğrulanıyor…');
+      var data = await authFetch('/auth/v1/token?grant_type=id_token', {
+        method: 'POST',
+        body: JSON.stringify({ provider: 'google', id_token: response.credential })
+      });
+      await completeGoogleSession(data);
+    } catch (err) {
+      state.authError = err.message || 'Google ile giriş yapılamadı.';
+      renderAuth(state.authError);
+    }
+  };
+  function initGoogleButton() {
+    if (!CFG.googleClientId) return;
+    var slot = document.getElementById('google-btn');
+    if (!slot) return;
+    loadGoogleScript().then(function () {
+      window.google.accounts.id.initialize({
+        client_id: CFG.googleClientId,
+        callback: window.mhGoogleCredential,
+        ux_mode: 'popup',
+        auto_select: false,
+        cancel_on_tap_outside: true
+      });
+      window.google.accounts.id.renderButton(slot, {
+        type: 'standard', theme: 'outline', size: 'large',
+        text: 'continue_with', shape: 'rectangular',
+        logo_alignment: 'left', width: 320
+      });
+    }).catch(function () {
+      var wrap = document.getElementById('google-wrap');
+      if (wrap) wrap.remove();
+    });
+  }
+
+  // ------------------------------------------------------------------
   // auth ekranı
   // ------------------------------------------------------------------
   function renderAuth(error) {
@@ -331,7 +396,9 @@
           '<p class="prod-sub" style="margin-top:-3px">Şifre yok. E-postana tek kullanımlık bir giriş bağlantısı göndeririz.</p>' +
           (state.authError ? '<p class="prod-error" style="margin-top:12px">' + esc(state.authError) + '</p>' : '') +
           (state.authMessage ? '<p class="prod-error" style="margin-top:12px;background:#E7F1EA;border-color:#CFE3D6;color:#16694C">' + esc(state.authMessage) + '</p>' : '') +
-          '<form id="auth-form" style="margin-top:14px">' +
+          '<div class="prod-oauth" id="google-wrap"><div id="google-btn"></div></div>' +
+          '<div class="prod-divider"><span>veya e-posta ile</span></div>' +
+          '<form id="auth-form" style="margin-top:10px">' +
             '<label class="prod-field"><span>Görünen ad</span><input class="prod-input" id="auth-name" maxlength="40" autocomplete="name" placeholder="Örn. Merve K."></label>' +
             '<label class="prod-field"><span>E-posta</span><input class="prod-input" id="auth-email" type="email" maxlength="120" autocomplete="email" placeholder="ornek@eposta.com" required></label>' +
             '<button class="prod-btn" id="auth-send" type="submit" style="width:100%">Giriş bağlantısı gönder</button>' +
@@ -362,6 +429,7 @@
         renderAuth(err.message || 'Bağlantı gönderilemedi.');
       }
     });
+    initGoogleButton();
   }
 
   // ------------------------------------------------------------------
