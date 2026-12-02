@@ -27,7 +27,7 @@
     mahalle: { hood: null, loading: false, error: '' },
     notifications: { items: [], loading: false, error: '' },
     widget: { items: [], loading: false, error: '' },
-    groups: { mine: [], all: [], loading: false, error: '', formOpen: false, detail: null, detailLoading: false, detailError: '', members: [], candidates: [], candidateQuery: '' },
+    groups: { mine: [], all: [], discover: [], loading: false, error: '', formOpen: false, detail: null, detailLoading: false, detailError: '', members: [], candidates: [], candidateQuery: '' },
   };
 
   // ------------------------------------------------------------------
@@ -2211,6 +2211,7 @@ function toast(text) {
       state.groups.roles = roles;
       state.groups.all = all || [];
       state.groups.mine = (all || []).filter(function (g) { return !!roles[g.id]; });
+      state.groups.discover = (all || []).filter(function (g) { return g.visibility === 'hood' && !roles[g.id]; });
     } catch (e) {
       state.groups.error = e.message || 'Gruplar yüklenemedi.';
       state.groups.all = [];
@@ -2252,7 +2253,7 @@ function toast(text) {
         '<div class="prod-feed-list">' +
           (g.mine.length ? '<div><p class="prod-eyebrow">Üye olduğun gruplar</p>' + g.mine.map(card).join('') + '</div>' : '') +
           '<div style="margin-top:4px"><p class="prod-eyebrow">Mahalle grupları</p>' +
-            (g.all.length ? g.all.map(card).join('') : '<div class="prod-card"><div class="prod-empty"><b>Henüz grup yok</b>İlk grubu sen aç.</div></div>') +
+            (g.discover.length ? g.discover.map(card).join('') : '<div class="prod-card"><div class="prod-empty"><b>Henüz açık grup yok</b>Özel ve davetli gruplar burada listelenmez.</div></div>') +
           '</div>' +
         '</div>');
   }
