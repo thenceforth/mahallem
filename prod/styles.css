@@ -1051,3 +1051,55 @@ body.prod-body {
   .site-unit-assign { max-width: 100%; width: 100%; }
   .site-building-head { align-items: flex-start; }
 }
+
+/* ---------------- site aidat / talep ve veli sınıf ---------------- */
+.site-due-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 0; border-top: 1px solid #F2EEE5; }
+.site-due-row:first-of-type { border-top: 0; }
+.site-due-row b { display: block; font-size: 11.5px; }
+.site-due-row small { display: block; color: var(--prod-muted); font-size: 10px; margin-top: 2px; }
+.site-due-side { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; justify-content: flex-end; }
+.site-due-side strong { font-size: 12px; white-space: nowrap; }
+.site-due-side .prod-linkbtn { font-size: 10px; }
+.site-request-card { padding: 9px 0; border-top: 1px solid #F2EEE5; }
+.site-request-card:first-of-type { border-top: 0; }
+.site-request-head h3 { margin: 5px 0 2px; font-size: 13px; }
+.site-request-head small { color: var(--prod-muted); font-size: 10px; line-height: 1.45; }
+.site-request-priority { display: inline-block; margin-left: 5px; border-radius: 999px; padding: 2px 6px; font-size: 9px; font-weight: 700; background: #F2EEE5; color: var(--prod-muted); }
+.site-request-priority.high { background: #FBF1DE; color: #8A5A2B; }
+.site-request-priority.urgent { background: #FBE9E5; color: #A33A2A; }
+.site-request-note { margin: 6px 0 0; padding: 6px 8px; border-radius: 7px; background: #FCFAF5; color: var(--prod-muted); font-size: 10.5px; line-height: 1.45; }
+.site-request-manage { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 7px; }
+.site-request-manage .prod-select { max-width: 125px; font-size: 10.5px; padding: 5px 7px; }
+.site-request-manage .prod-input { flex: 1; min-width: 150px; font-size: 10.5px; }
+.veli-attendance-date { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 9px 0 2px; }
+.veli-student-list { margin-top: 5px; }
+.veli-student-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 0; border-top: 1px solid #F2EEE5; }
+.veli-student-row:first-child { border-top: 0; }
+.veli-student-row b { display: block; font-size: 12px; }
+.veli-student-row small { display: block; color: var(--prod-muted); font-size: 10px; margin-top: 2px; }
+.att-actions { display: flex; gap: 3px; flex-wrap: wrap; justify-content: flex-end; }
+.att-btn { border: 1px solid var(--prod-line); background: #fff; border-radius: 6px; padding: 4px 7px; font: inherit; font-size: 9.5px; font-weight: 650; color: var(--prod-muted); cursor: pointer; }
+.att-btn:hover { border-color: var(--prod-brand); color: var(--prod-brand); }
+.att-btn.on.present { background: #E7F1EA; border-color: #C8DFD2; color: #16694C; }
+.att-btn.on.absent { background: #FBE9E5; border-color: #E7C9C2; color: #A33A2A; }
+.att-btn.on.late { background: #FBF1DE; border-color: #EAD7B6; color: #8A5A2B; }
+.att-btn.on.excused { background: #F0ECF8; border-color: #DDD3EE; color: #5D4E86; }
+.att-result { border-radius: 999px; padding: 3px 7px; background: #F2EEE5; color: var(--prod-muted); font-size: 9.5px; font-weight: 650; white-space: nowrap; }
+.att-result.present { background: #E7F1EA; color: #16694C; }
+.att-result.absent { background: #FBE9E5; color: #A33A2A; }
+.att-result.late { background: #FBF1DE; color: #8A5A2B; }
+.att-result.excused { background: #F0ECF8; color: #5D4E86; }
+.veli-form-card { padding: 13px; }
+.veli-form-children { margin-top: 8px; border-top: 1px solid #F2EEE5; padding-top: 7px; }
+.veli-form-child { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 0; }
+.veli-form-child > span { font-size: 11.5px; font-weight: 650; }
+.veli-form-actions { display: flex; gap: 4px; }
+.veli-form-responses { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; padding-top: 7px; border-top: 1px solid #F2EEE5; }
+.veli-form-responses span { border-radius: 999px; background: #F7F4EA; color: var(--prod-muted); padding: 3px 7px; font-size: 9.5px; }
+@media (max-width: 600px) {
+  .site-due-row { align-items: flex-start; flex-direction: column; }
+  .site-due-side { justify-content: flex-start; }
+  .veli-student-row { align-items: flex-start; flex-direction: column; }
+  .att-actions { justify-content: flex-start; }
+  .veli-form-child { align-items: flex-start; }
+}

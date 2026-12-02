@@ -34,7 +34,7 @@
     messages: { loading: false, error: '', conversations: [], chat: null, chatLoading: false, chatError: '' },
     notifications: { items: [], loading: false, error: '', unread: 0 },
     widget: { items: [], loading: false, error: '' },
-    sitePanel: { groupId: null, group: null, tab: 'kasa', loading: false, error: '', canManage: false, isOwner: false, isTeacher: false, ledger: [], editLedger: null, polls: [], votes: [], feedback: [], events: [], meetings: [], announcements: [], tasks: [], rsvps: [], buildings: [], units: [], unitNotices: [] },
+    sitePanel: { groupId: null, group: null, tab: 'kasa', loading: false, error: '', canManage: false, isOwner: false, isTeacher: false, ledger: [], editLedger: null, polls: [], votes: [], feedback: [], events: [], meetings: [], announcements: [], tasks: [], rsvps: [], buildings: [], units: [], unitNotices: [], dues: [], requests: [], students: [], attendanceDate: new Date().toISOString().slice(0, 10), attendance: [], forms: [], formResponses: [] },
     groups: { mine: [], all: [], discover: [], deleted: [], invites: [], requests: [], loading: false, error: '', formOpen: false, detail: null, detailLoading: false, detailError: '', members: [], candidateQuery: '', inviteLink: null, inviteLoading: false },
   };
 
@@ -3076,7 +3076,7 @@ function toast(text) {
     var d = state.groups.detail;
     state.sitePanel = { groupId: groupId, group: d.group, tab: 'kasa', loading: true, error: '',
       canManage: !!d.canManage, isOwner: !!d.isOwner, isTeacher: !!((state.groups.members || []).filter(function (m) { return m.profile_id === state.session.user_id; })[0] || {}).is_teacher,
-      ledger: [], editLedger: null, polls: [], votes: [], feedback: [], events: [], meetings: [], announcements: [], tasks: [], rsvps: [], buildings: [], units: [], unitNotices: [] };
+      ledger: [], editLedger: null, polls: [], votes: [], feedback: [], events: [], meetings: [], announcements: [], tasks: [], rsvps: [], buildings: [], units: [], unitNotices: [], dues: [], requests: [], students: [], attendanceDate: new Date().toISOString().slice(0, 10), attendance: [], forms: [], formResponses: [] };
     state.view = 'groupSite';
     renderApp();
     await loadSitePanel();
@@ -3124,12 +3124,30 @@ function toast(text) {
           var structure = await Promise.all([
             api('/rest/v1/rpc/site_building_list', { method: 'POST', body: JSON.stringify({ p_group_id: gid }) }),
             api('/rest/v1/rpc/site_unit_list', { method: 'POST', body: JSON.stringify({ p_group_id: gid }) }),
-            api('/rest/v1/rpc/site_unit_notices_list', { method: 'POST', body: JSON.stringify({ p_group_id: gid }) })
+            api('/rest/v1/rpc/site_unit_notices_list', { method: 'POST', body: JSON.stringify({ p_group_id: gid }) }),
+            api('/rest/v1/rpc/site_dues_list', { method: 'POST', body: JSON.stringify({ p_group_id: gid }) }),
+            api('/rest/v1/rpc/site_requests_list', { method: 'POST', body: JSON.stringify({ p_group_id: gid }) })
           ]);
           sp.buildings = structure[0] || [];
           sp.units = structure[1] || [];
           sp.unitNotices = structure[2] || [];
-        } catch (e) { sp.buildings = []; sp.units = []; sp.unitNotices = []; }
+          sp.dues = structure[3] || [];
+          sp.requests = structure[4] || [];
+        } catch (e) { sp.buildings = []; sp.units = []; sp.unitNotices = []; sp.dues = []; sp.requests = []; }
+      }
+      if (sp.group && sp.group.kind === 'veli') {
+        try {
+          var cls = await Promise.all([
+            api('/rest/v1/rpc/veli_students_list', { method: 'POST', body: JSON.stringify({ p_group_id: gid }) }),
+            api('/rest/v1/rpc/veli_attendance_day', { method: 'POST', body: JSON.stringify({ p_group_id: gid, p_date: sp.attendanceDate || new Date().toISOString().slice(0, 10) }) }),
+            api('/rest/v1/rpc/veli_forms_list', { method: 'POST', body: JSON.stringify({ p_group_id: gid }) }),
+            api('/rest/v1/rpc/veli_form_responses_list', { method: 'POST', body: JSON.stringify({ p_group_id: gid }) })
+          ]);
+          sp.students = cls[0] || [];
+          sp.attendance = cls[1] || [];
+          sp.forms = cls[2] || [];
+          sp.formResponses = cls[3] || [];
+        } catch (e) { sp.students = []; sp.attendance = []; sp.forms = []; sp.formResponses = []; }
       }
     } catch (e) {
       sp.error = e.message || 'Site yönetimi verileri yüklenemedi.';
@@ -3158,7 +3176,9 @@ function toast(text) {
       ['toplanti', 'Toplantı & Etkinlik', 'calendar']
     ];
     if (!isVeli) tabs.unshift(['birim', 'Bina & Daire', 'home']);
+    if (!isVeli) tabs.push(['hizmet', 'Aidat & Talepler', 'bank']);
     if (isVeli) tabs.push(['gorusme', 'Veli Görüşmeleri', 'users']);
+    if (isVeli) tabs.push(['sinif', 'Sınıf & Yoklama', 'users']);
     var tabHtml = '<div class="site-admin-tabs">' + tabs.map(function (t) {
       return '<button type="button" class="site-admin-tab' + (sp.tab === t[0] ? ' on' : '') + '" data-site-tab="' + t[0] + '">' + icon(t[2], 15) + '<span>' + t[1] + '</span>' +
         (t[0] === 'anket' && openPolls ? '<b>' + openPolls + '</b>' : '') +
@@ -3168,12 +3188,14 @@ function toast(text) {
     if (sp.loading) content = '<section class="prod-card"><div class="prod-empty">' + (isVeli ? 'Veli grubu' : 'Site yönetimi') + ' verileri yükleniyor…</div></section>';
     else if (sp.error) content = '<section class="prod-card"><p class="prod-error">' + esc(sp.error) + '</p></section>';
     else if (sp.tab === 'birim') content = renderSiteStructure();
+    else if (sp.tab === 'hizmet') content = renderSiteServices();
     else if (sp.tab === 'kasa') content = renderSiteLedger();
     else if (sp.tab === 'duyuru') content = renderSiteAnnouncements();
     else if (sp.tab === 'gorev') content = renderSiteTasks();
     else if (sp.tab === 'anket') content = renderSitePolls();
     else if (sp.tab === 'gorus') content = renderSiteFeedback();
     else if (sp.tab === 'gorusme') content = renderVeliMeetings();
+    else if (sp.tab === 'sinif') content = renderVeliClass();
     else content = renderSiteEvents();
     return '<div class="site-admin">' +
       '<div class="site-admin-head"><div class="site-admin-logo">' + icon(isVeli ? 'users' : 'bank', 24) + '</div>' +
@@ -3231,6 +3253,49 @@ function toast(text) {
 
     var stats = '<div class="site-structure-stats"><div><b>' + buildings.length + '</b><span>Bina / 30</span></div><div><b>' + units.length + '</b><span>Daire / 500</span></div><div><b>' + assigned + '</b><span>Atanmış daire</span></div><div><b>' + (units.length - assigned) + '</b><span>Boş daire</span></div><div><b>' + notices.length + '</b><span>Bilgilendirme</span></div></div>';
     return '<div class="site-admin-grid"><div class="prod-feed-list">' + stats + buildingCards + '<section class="prod-card"><h2>Daire bilgilendirme geçmişi</h2>' + noticeCards + '</section></div>' + forms + '</div>';
+  }
+
+  function sitePeriodLabel(v) {
+    if (!v) return '—';
+    var d = new Date(String(v) + 'T00:00:00');
+    if (isNaN(d.getTime())) return String(v);
+    return d.toLocaleDateString('tr-TR', { month: 'long', year: 'numeric' });
+  }
+
+  function renderSiteServices() {
+    var sp = state.sitePanel;
+    var canManage = sp.canManage;
+    var dues = sp.dues || [];
+    var requests = sp.requests || [];
+    var units = sp.units || [];
+    var members = (state.groups.members || []).filter(function (m) { return m.status === 'active'; });
+    var selectedUnits = units.length ? units.map(function (u) { return '<option value="' + u.unit_id + '">' + esc(u.building_name) + ' · Daire ' + esc(u.unit_no) + '</option>'; }).join('') : '';
+    var totalDue = 0, totalPaid = 0, pending = 0;
+    dues.forEach(function (d) { totalDue += Number(d.amount || 0); if (d.status === 'paid') totalPaid += Number(d.paid_amount || 0); else pending++; });
+    var requestStatus = { open: 'Açık', in_progress: 'İşlemde', resolved: 'Çözüldü', closed: 'Kapatıldı' };
+    var priorityLabel = { low: 'Düşük', normal: 'Normal', high: 'Yüksek', urgent: 'Acil' };
+    var categoryLabel = { ariza: 'Arıza', temizlik: 'Temizlik', guvenlik: 'Güvenlik', diger: 'Diğer' };
+
+    var stats = '<div class="site-structure-stats"><div><b>' + siteMoney(totalPaid) + '</b><span>Tahsil edilen</span></div><div><b>' + siteMoney(totalDue - totalPaid) + '</b><span>Bekleyen tutar</span></div><div><b>' + pending + '</b><span>Bekleyen aidat</span></div><div><b>' + requests.filter(function (r) { return r.status === 'open' || r.status === 'in_progress'; }).length + '</b><span>Açık talep</span></div></div>';
+
+    var dueRows = dues.length ? dues.map(function (d) {
+      var isPaid = d.status === 'paid';
+      return '<div class="site-due-row"><div><b>' + esc(d.building_name) + ' · Daire ' + esc(d.unit_no) + '</b><small>' + esc(sitePeriodLabel(d.period)) + ' · ' + esc(publicName(d.resident_display || 'Atanmamış')) + (d.due_date ? ' · Son ödeme: ' + siteDate(d.due_date) : '') + '</small></div>' +
+        '<div class="site-due-side"><strong>' + siteMoney(d.amount) + '</strong><span class="site-status-pill ' + (isPaid ? 'resolved' : 'new') + '">' + (isPaid ? 'Ödendi' : 'Bekliyor') + '</span>' +
+        (canManage && !isPaid ? '<button class="prod-linkbtn" type="button" data-due-paid="' + d.due_id + '">Ödendi işaretle</button>' : '') + '</div></div>';
+    }).join('') : '<div class="prod-empty" style="padding:16px">Bu dönem için aidat kaydı yok.</div>';
+
+    var requestCards = requests.length ? requests.map(function (r) {
+      return '<div class="site-request-card"><div class="site-request-head"><div><span class="site-status-pill ' + (r.status === 'open' ? 'new' : r.status === 'resolved' ? 'resolved' : 'reviewing') + '">' + esc(requestStatus[r.status] || r.status) + '</span><span class="site-request-priority ' + r.priority + '">' + esc(priorityLabel[r.priority] || r.priority) + '</span><h3>' + esc(r.title) + '</h3><small>' + esc(categoryLabel[r.category] || r.category) + ' · ' + esc(publicName(r.creator_display || 'Sakin')) + (r.building_name ? ' · ' + esc(r.building_name) + (r.unit_no ? ' / ' + esc(r.unit_no) : '') : '') + ' · ' + siteDateTime(r.created_at) + '</small></div></div>' +
+        (r.description ? '<p class="prod-sub" style="margin:7px 0 0">' + esc(r.description) + '</p>' : '') +
+        (r.manager_note ? '<p class="site-request-note">Yönetici notu: ' + esc(r.manager_note) + '</p>' : '') +
+        (canManage ? '<div class="site-request-manage"><select class="prod-select" data-request-status="' + r.request_id + '"><option value="open"' + (r.status === 'open' ? ' selected' : '') + '>Açık</option><option value="in_progress"' + (r.status === 'in_progress' ? ' selected' : '') + '>İşlemde</option><option value="resolved"' + (r.status === 'resolved' ? ' selected' : '') + '>Çözüldü</option><option value="closed"' + (r.status === 'closed' ? ' selected' : '') + '>Kapatıldı</option></select><input class="prod-input" id="request-note-' + r.request_id + '" maxlength="300" placeholder="Yönetici notu" value="' + esc(r.manager_note || '') + '"><button class="prod-btn sm" type="button" data-request-update="' + r.request_id + '">Kaydet</button></div>' : '') + '</div>';
+    }).join('') : '<div class="prod-empty" style="padding:16px">Henüz talep yok.</div>';
+
+    var managerForms = canManage ? '<section class="prod-card site-form-card"><h2>Aidat dönemi oluştur</h2><p class="prod-sub" style="margin-top:-4px">Tüm daireler için aylık aidat borcu oluşturur.</p><form id="site-dues-form"><label class="prod-field"><span>Dönem</span><input class="prod-input" type="month" id="dues-period" value="' + new Date().toISOString().slice(0, 7) + '" required></label><div class="prod-row" style="gap:8px;align-items:flex-start"><label class="prod-field" style="flex:1"><span>Daire aidatı (₺)</span><input class="prod-input" type="number" id="dues-amount" min="1" step="0.01" required placeholder="500"></label><label class="prod-field" style="flex:1"><span>Son ödeme</span><input class="prod-input" type="date" id="dues-due"></label></div><button class="prod-btn" type="submit">Aidatları oluştur</button></form><button class="prod-linkbtn" type="button" data-dues-remind="1">Bekleyenlere hatırlatma gönder</button></section>' : '';
+    var requestForm = '<section class="prod-card site-form-card"><h2>Arıza / talep bildir</h2><p class="prod-sub" style="margin-top:-4px">Site yönetimine ilet; durum değiştiğinde bildirim al.</p><form id="site-request-form"><label class="prod-field"><span>Başlık</span><input class="prod-input" id="request-title" maxlength="160" required></label><label class="prod-field"><span>Açıklama</span><textarea class="prod-textarea" id="request-desc" rows="3" maxlength="2000"></textarea></label><div class="prod-row" style="gap:8px;align-items:flex-start"><label class="prod-field" style="flex:1"><span>Kategori</span><select class="prod-select" id="request-category"><option value="ariza">Arıza</option><option value="temizlik">Temizlik</option><option value="guvenlik">Güvenlik</option><option value="diger">Diğer</option></select></label><label class="prod-field" style="flex:1"><span>Öncelik</span><select class="prod-select" id="request-priority"><option value="normal">Normal</option><option value="low">Düşük</option><option value="high">Yüksek</option><option value="urgent">Acil</option></select></label></div><label class="prod-field"><span>Daire <small>isteğe bağlı</small></span><select class="prod-select" id="request-unit"><option value="">Ortak alan / genel</option>' + selectedUnits + '</select></label><button class="prod-btn" type="submit">Talebi gönder</button></form></section>';
+
+    return '<div class="site-admin-grid"><div class="prod-feed-list">' + stats + '<section class="prod-card"><div class="prod-row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Aidatlar</h2><span class="prod-badge">' + dues.length + ' kayıt</span></div>' + dueRows + '</section><section class="prod-card"><h2>Arıza ve talepler</h2>' + requestCards + '</section></div>' + managerForms + requestForm + '</div>';
   }
 
   function renderSiteLedger() {
@@ -3361,6 +3426,54 @@ function toast(text) {
     var d = new Date(String(v) + 'T00:00:00');
     if (isNaN(d.getTime())) return '';
     return d.toLocaleDateString('tr-TR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  }
+
+  function renderVeliClass() {
+    var sp = state.sitePanel;
+    var canManage = sp.canManage || sp.isTeacher;
+    var students = sp.students || [];
+    var attendance = sp.attendance || [];
+    var forms = sp.forms || [];
+    var responses = sp.formResponses || [];
+    var members = (state.groups.members || []).filter(function (m) { return m.status === 'active'; });
+    var attMap = {};
+    attendance.forEach(function (a) { attMap[a.student_id] = a; });
+    var today = sp.attendanceDate || new Date().toISOString().slice(0, 10);
+    var present = attendance.filter(function (a) { return a.status === 'present'; }).length;
+    var absent = attendance.filter(function (a) { return a.status === 'absent' || a.status === 'late' || a.status === 'excused'; }).length;
+    var attLabels = { present: 'Var', absent: 'Yok', late: 'Geç', excused: 'İzinli' };
+    var attClass = { present: 'present', absent: 'absent', late: 'late', excused: 'excused' };
+    var childrenForParent = students; // parent RPC already filters own children
+
+    var roster = students.length ? students.map(function (s) {
+      var a = attMap[s.student_id];
+      var statuses = canManage ? ['present','absent','late','excused'].map(function (st) {
+        return '<button type="button" class="att-btn ' + attClass[st] + (a && a.status === st ? ' on' : '') + '" data-att-student="' + s.student_id + '" data-att-status="' + st + '">' + attLabels[st] + '</button>';
+      }).join('') : (a ? '<span class="att-result ' + attClass[a.status] + '">' + attLabels[a.status] + '</span>' : '<span class="att-result">İşaretlenmedi</span>');
+      return '<div class="veli-student-row"><div><b>' + esc(s.full_name) + '</b><small>' + esc(publicName(s.parent_display || 'Veli atanmadı')) + (s.parent_no ? ' · ' + esc(s.parent_no) : '') + '</small></div>' +
+        '<div class="att-actions">' + statuses + '</div>' +
+        (canManage ? '<button class="prod-linkbtn site-danger-link" type="button" data-student-delete="' + s.student_id + '">Sil</button>' : '') + '</div>';
+    }).join('') : '<div class="prod-empty" style="padding:16px">' + (canManage ? 'Henüz öğrenci eklenmedi.' : 'Sınıf listesinde kaydınız yok.') + '</div>';
+
+    var teacherStudentForm = canManage ? '<section class="prod-card site-form-card"><h2>Öğrenci ekle</h2><p class="prod-sub" style="margin-top:-4px">Öğrenciyi bir veliyle eşleştir; veli yalnızca kendi çocuğunu görür.</p><form id="veli-student-form"><label class="prod-field"><span>Öğrenci adı</span><input class="prod-input" id="veli-student-name" maxlength="80" required placeholder="Örn. Elif Yılmaz"></label><label class="prod-field"><span>Veli</span><select class="prod-select" id="veli-student-parent"><option value="">Veli seçilmedi</option>' + members.map(function (m) { return '<option value="' + m.profile_id + '">' + esc(publicName(m.display_name)) + ' · ' + esc(m.user_no) + '</option>'; }).join('') + '</select></label><button class="prod-btn" type="submit">Öğrenciyi ekle</button></form></section>' : '';
+
+    var formCreate = canManage ? '<section class="prod-card site-form-card"><h2>İzin formu oluştur</h2><p class="prod-sub" style="margin-top:-4px">Veliler her öğrenci için onay/red yanıtı verir.</p><form id="veli-form-create"><label class="prod-field"><span>Form başlığı</span><input class="prod-input" id="veli-form-title" maxlength="160" required placeholder="Örn. Müze gezisi izin formu"></label><label class="prod-field"><span>Açıklama</span><textarea class="prod-textarea" id="veli-form-desc" rows="3" maxlength="3000"></textarea></label><div class="prod-row" style="gap:8px;align-items:flex-start"><label class="prod-field" style="flex:1"><span>Etkinlik tarihi</span><input class="prod-input" type="date" id="veli-form-event"></label><label class="prod-field" style="flex:1"><span>Son yanıt</span><input class="prod-input" type="date" id="veli-form-due"></label></div><button class="prod-btn" type="submit">Formu yayınla</button></form></section>' : '';
+
+    var formCards = forms.length ? forms.map(function (f) {
+      var fr = responses.filter(function (r) { return r.form_id === f.form_id; });
+      var yes = fr.filter(function (r) { return r.status === 'yes'; });
+      var no = fr.filter(function (r) { return r.status === 'no'; });
+      var myChildren = canManage ? '' : childrenForParent.map(function (s) {
+        var mine = fr.filter(function (r) { return r.student_id === s.student_id; })[0];
+        return '<div class="veli-form-child"><span>' + esc(s.full_name) + '</span><div class="veli-form-actions"><button type="button" class="rsvp-btn' + (mine && mine.status === 'yes' ? ' on' : '') + '" data-form-respond="' + f.form_id + '" data-form-student="' + s.student_id + '" data-form-answer="yes">Onayla</button><button type="button" class="rsvp-btn' + (mine && mine.status === 'no' ? ' on' : '') + '" data-form-respond="' + f.form_id + '" data-form-student="' + s.student_id + '" data-form-answer="no">Reddet</button></div></div>';
+      }).join('');
+      var responseRows = canManage && fr.length ? '<div class="veli-form-responses">' + fr.map(function (r) { return '<span>' + esc(r.student_name) + ' · ' + (r.status === 'yes' ? 'Onay' : 'Ret') + ' · ' + esc(publicName(r.parent_display || 'Veli')) + '</span>'; }).join('') + '</div>' : '';
+      return '<section class="prod-card veli-form-card"><div class="site-item-head"><div><span class="site-type-pill">İzin formu</span><h3>' + esc(f.title) + '</h3><small>' + (f.event_date ? 'Etkinlik: ' + siteDate(f.event_date) + ' · ' : '') + (f.due_date ? 'Son yanıt: ' + siteDate(f.due_date) + ' · ' : '') + fr.length + ' yanıt · ' + yes.length + ' onay · ' + no.length + ' ret</small></div></div>' + (f.description ? '<p class="prod-sub" style="margin:7px 0 0">' + esc(f.description) + '</p>' : '') + '<div class="veli-form-children">' + myChildren + '</div>' + responseRows + '</section>';
+    }).join('') : '<section class="prod-card"><div class="prod-empty">Henüz izin formu yok.</div></section>';
+
+    var teacherAttendance = canManage ? '<div class="veli-attendance-date"><label class="prod-field" style="max-width:220px"><span>Yoklama tarihi</span><input class="prod-input" type="date" id="veli-class-date" value="' + today + '"></label></div>' : '<div class="veli-attendance-date"><span class="prod-badge">Yoklama: ' + siteDate(today) + '</span></div>';
+
+    return '<div class="site-admin-grid"><div class="prod-feed-list"><section class="prod-card"><div class="prod-row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Yoklama ve sınıf</h2><span class="prod-badge">' + students.length + ' öğrenci</span></div>' + teacherAttendance + '<div class="site-structure-stats" style="margin-top:8px"><div><b>' + present + '</b><span>Var</span></div><div><b>' + absent + '</b><span>Devamsız / geç</span></div><div><b>' + forms.length + '</b><span>İzin formu</span></div></div><div class="veli-student-list">' + roster + '</div></section>' + formCards + '</div>' + teacherStudentForm + formCreate + '</div>';
   }
 
   function renderVeliMeetings() {
@@ -3642,6 +3755,95 @@ function toast(text) {
     } catch (e) { toast(e.message || 'Bilgilendirme gönderilemedi.'); }
   }
 
+  async function generateSiteDues() {
+    var period = document.getElementById('dues-period');
+    var amount = document.getElementById('dues-amount');
+    var due = document.getElementById('dues-due');
+    if (!period || !period.value) { toast('Dönem seç.'); return; }
+    try {
+      var count = await api('/rest/v1/rpc/site_dues_generate', { method: 'POST', body: JSON.stringify({ p_group_id: state.sitePanel.groupId, p_period: period.value + '-01', p_amount: Number(amount.value), p_due_date: due && due.value ? due.value : null }) });
+      await loadSitePanel();
+      toast(count + ' daire için aidat oluşturuldu.');
+    } catch (e) { toast(e.message || 'Aidat oluşturulamadı.'); }
+  }
+
+  async function markSiteDuePaid(id) {
+    try { await api('/rest/v1/rpc/site_due_mark_paid', { method: 'POST', body: JSON.stringify({ p_due_id: id, p_note: '' }) }); await loadSitePanel(); toast('Aidat ödendi olarak kaydedildi.'); }
+    catch (e) { toast(e.message || 'Aidat işaretlenemedi.'); }
+  }
+
+  async function remindSiteDues() {
+    var period = document.getElementById('dues-period');
+    var p = period && period.value ? period.value + '-01' : new Date().toISOString().slice(0, 7) + '-01';
+    try { var count = await api('/rest/v1/rpc/site_dues_remind', { method: 'POST', body: JSON.stringify({ p_group_id: state.sitePanel.groupId, p_period: p }) }); toast(count + ' sakine hatırlatma gönderildi.'); }
+    catch (e) { toast(e.message || 'Hatırlatma gönderilemedi.'); }
+  }
+
+  async function addSiteRequest() {
+    var title = document.getElementById('request-title');
+    var desc = document.getElementById('request-desc');
+    var cat = document.getElementById('request-category');
+    var prio = document.getElementById('request-priority');
+    var unit = document.getElementById('request-unit');
+    if (!title || title.value.trim().length < 2) { toast('Talep başlığı gerekli.'); return; }
+    try {
+      await api('/rest/v1/rpc/site_request_add', { method: 'POST', body: JSON.stringify({ p_group_id: state.sitePanel.groupId, p_title: title.value, p_description: desc ? desc.value : '', p_category: cat.value, p_priority: prio.value, p_unit_id: unit && unit.value ? unit.value : null }) });
+      await loadSitePanel();
+      toast('Talebiniz iletildi.');
+    } catch (e) { toast(e.message || 'Talep gönderilemedi.'); }
+  }
+
+  async function updateSiteRequest(id) {
+    var sel = document.querySelector('[data-request-status="' + id + '"]');
+    var note = document.getElementById('request-note-' + id);
+    try { await api('/rest/v1/rpc/site_request_update', { method: 'POST', body: JSON.stringify({ p_request_id: id, p_status: sel ? sel.value : 'open', p_manager_note: note ? note.value : '' }) }); await loadSitePanel(); toast('Talep güncellendi.'); }
+    catch (e) { toast(e.message || 'Talep güncellenemedi.'); }
+  }
+
+  async function addVeliStudent() {
+    var name = document.getElementById('veli-student-name');
+    var parent = document.getElementById('veli-student-parent');
+    if (!name || name.value.trim().length < 2) { toast('Öğrenci adı gerekli.'); return; }
+    try { await api('/rest/v1/rpc/veli_student_add', { method: 'POST', body: JSON.stringify({ p_group_id: state.sitePanel.groupId, p_full_name: name.value, p_parent_id: parent && parent.value ? parent.value : null }) }); await loadSitePanel(); toast('Öğrenci eklendi.'); }
+    catch (e) { toast(e.message || 'Öğrenci eklenemedi.'); }
+  }
+
+  async function deleteVeliStudent(id) {
+    var sure = await siteConfirm({ title: 'Öğrenciyi sil?', text: 'Yoklama ve form yanıtları da silinecek.', confirmLabel: 'Sil', cancelLabel: 'Vazgeç', danger: true });
+    if (!sure) return;
+    try { await api('/rest/v1/rpc/veli_student_delete', { method: 'POST', body: JSON.stringify({ p_student_id: id }) }); await loadSitePanel(); toast('Öğrenci silindi.'); }
+    catch (e) { toast(e.message || 'Öğrenci silinemedi.'); }
+  }
+
+  async function loadVeliAttendance(date) {
+    var sp = state.sitePanel;
+    sp.attendanceDate = date;
+    try { sp.attendance = await api('/rest/v1/rpc/veli_attendance_day', { method: 'POST', body: JSON.stringify({ p_group_id: sp.groupId, p_date: date }) }) || []; }
+    catch (e) { sp.attendance = []; }
+    renderApp();
+  }
+
+  async function markVeliAttendance(studentId, status) {
+    var sp = state.sitePanel;
+    try { await api('/rest/v1/rpc/veli_attendance_set', { method: 'POST', body: JSON.stringify({ p_student_id: studentId, p_date: sp.attendanceDate, p_status: status, p_note: '' }) }); await loadVeliAttendance(sp.attendanceDate); }
+    catch (e) { toast(e.message || 'Yoklama kaydedilemedi.'); }
+  }
+
+  async function addVeliForm() {
+    var title = document.getElementById('veli-form-title');
+    var desc = document.getElementById('veli-form-desc');
+    var event = document.getElementById('veli-form-event');
+    var due = document.getElementById('veli-form-due');
+    if (!title || title.value.trim().length < 2) { toast('Form başlığı gerekli.'); return; }
+    try { await api('/rest/v1/rpc/veli_form_add', { method: 'POST', body: JSON.stringify({ p_group_id: state.sitePanel.groupId, p_title: title.value, p_description: desc ? desc.value : '', p_event_date: event && event.value ? event.value : null, p_due_date: due && due.value ? due.value : null }) }); await loadSitePanel(); toast('İzin formu yayınlandı.'); }
+    catch (e) { toast(e.message || 'Form yayınlanamadı.'); }
+  }
+
+  async function respondVeliForm(formId, studentId, answer) {
+    try { await api('/rest/v1/rpc/veli_form_respond', { method: 'POST', body: JSON.stringify({ p_form_id: formId, p_student_id: studentId, p_status: answer, p_note: '' }) }); await loadSitePanel(); toast('Yanıtınız kaydedildi.'); }
+    catch (e) { toast(e.message || 'Yanıt kaydedilemedi.'); }
+  }
+
   function bindGroupSite() {
     document.querySelectorAll('[data-site-back]').forEach(function (b) {
       b.onclick = function () { state.view = 'groupDetail'; renderApp(); };
@@ -3703,6 +3905,22 @@ function toast(text) {
         if (unitWrap) unitWrap.style.display = noticeTarget.value === 'unit' ? '' : 'none';
       };
     }
+    var duesForm = document.getElementById('site-dues-form');
+    if (duesForm) duesForm.onsubmit = function (e) { e.preventDefault(); generateSiteDues(); };
+    document.querySelectorAll('[data-due-paid]').forEach(function (b) { b.onclick = function () { markSiteDuePaid(b.dataset.duePaid); }; });
+    document.querySelectorAll('[data-dues-remind]').forEach(function (b) { b.onclick = remindSiteDues; });
+    var requestForm = document.getElementById('site-request-form');
+    if (requestForm) requestForm.onsubmit = function (e) { e.preventDefault(); addSiteRequest(); };
+    document.querySelectorAll('[data-request-update]').forEach(function (b) { b.onclick = function () { updateSiteRequest(b.dataset.requestUpdate); }; });
+    var studentForm = document.getElementById('veli-student-form');
+    if (studentForm) studentForm.onsubmit = function (e) { e.preventDefault(); addVeliStudent(); };
+    document.querySelectorAll('[data-student-delete]').forEach(function (b) { b.onclick = function () { deleteVeliStudent(b.dataset.studentDelete); }; });
+    var classDate = document.getElementById('veli-class-date');
+    if (classDate) classDate.onchange = function () { loadVeliAttendance(classDate.value); };
+    document.querySelectorAll('[data-att-student]').forEach(function (b) { b.onclick = function () { markVeliAttendance(b.dataset.attStudent, b.dataset.attStatus); }; });
+    var formCreate = document.getElementById('veli-form-create');
+    if (formCreate) formCreate.onsubmit = function (e) { e.preventDefault(); addVeliForm(); };
+    document.querySelectorAll('[data-form-respond]').forEach(function (b) { b.onclick = function () { respondVeliForm(b.dataset.formRespond, b.dataset.formStudent, b.dataset.formAnswer); }; });
     var ledgerForm = document.getElementById('site-ledger-form');
     if (ledgerForm) ledgerForm.onsubmit = async function (e) {
       e.preventDefault();
