@@ -22,6 +22,7 @@
     admin: { rows: [], institutions: [], loading: false, error: '' },
     pendingAccount: '',
     inst: { kind: '', hood: null, loading: false, error: '', done: false, form: { name: '' } },
+    verify: { error: '' },
   };
 
   // ------------------------------------------------------------------
@@ -33,6 +34,12 @@
   function needsConsent() {
     var v = CFG.consentVersion || '2026-12-02';
     return !state.profile || !state.profile.terms_accepted_at || state.profile.terms_version !== v;
+  }
+  function isVerifiedResident() {
+    return !!(state.profile && (state.profile.verified || state.profile.role === 'admin'));
+  }
+  function canWriteFeed() {
+    return isVerifiedResident();
   }
 
   // ------------------------------------------------------------------
@@ -230,6 +237,12 @@
       state.profile.institutions = (im || []).map(function (x) { return x.institution; }).filter(Boolean);
     } catch (e) {
       state.profile.institutions = [];
+    }
+    try {
+      var vr = await api('/rest/v1/resident_verifications?select=id,status,note,applied_at,review_note&profile_id=eq.' + encodeURIComponent(state.session.user_id) + '&order=applied_at.desc&limit=1');
+      state.profile.verification = vr && vr[0] ? vr[0] : null;
+    } catch (e) {
+      state.profile.verification = null;
     }
     return state.profile;
   }
@@ -794,6 +807,7 @@
     if (state.view === 'businessApply') return renderBusinessApply();
     if (state.view === 'businessPanel') return renderBusinessPanel();
     if (state.view === 'institutionApply') return renderInstitutionApply();
+    if (state.view === 'verificationApply') return renderVerificationApply();
     if (state.view === 'admin') return renderAdmin();
     if (state.view === 'profile') return renderProfile();
     return renderFeed();
@@ -836,13 +850,15 @@
         '<p class="prod-eyebrow">' + esc(f.hoodName || 'Mahallen') + ' · mahalle</p>' +
         '<h1 class="prod-title">Mahalle akışı</h1>' +
         '<p class="prod-sub">Komşuluk, dayanışma ve mahalle yaşamı. Yalnızca kendi mahallenin akışını görürsün.</p></div></div>' +
-      '<section class="prod-card prod-compose-card"><form id="post-form" class="prod-composer">' +
-        '<div class="prod-composer-top"><select class="prod-select mini" id="post-cat">' +
-          '<option value="sohbet">Sohbet</option><option value="duyuru">Duyuru</option><option value="yardim">Yardım</option><option value="kayip">Kayıp</option><option value="etkinlik">Etkinlik</option>' +
-        '</select><span class="prod-muted" style="font-size:11.5px">Mahallene paylaş</span></div>' +
-        '<textarea class="prod-textarea" id="post-body" maxlength="5000" rows="3" placeholder="Mahallenle ne paylaşmak istersin?"></textarea>' +
-        '<div class="prod-row"><button class="prod-btn" id="post-send" type="submit">' + icon('send', 14) + ' Paylaş</button></div>' +
-      '</form></section>' +
+      (canWriteFeed()
+        ? '<section class="prod-card prod-compose-card"><form id="post-form" class="prod-composer">' +
+            '<div class="prod-composer-top"><select class="prod-select mini" id="post-cat">' +
+              '<option value="sohbet">Sohbet</option><option value="duyuru">Duyuru</option><option value="yardim">Yardım</option><option value="kayip">Kayıp</option><option value="etkinlik">Etkinlik</option>' +
+            '</select><span class="prod-muted" style="font-size:11.5px">Mahallene paylaş</span></div>' +
+            '<textarea class="prod-textarea" id="post-body" maxlength="5000" rows="3" placeholder="Mahallenle ne paylaşmak istersin?"></textarea>' +
+            '<div class="prod-row"><button class="prod-btn" id="post-send" type="submit">' + icon('send', 14) + ' Paylaş</button></div>' +
+          '</form></section>'
+        : '<section class="prod-card"><div class="prod-empty"><b>Onaylı sakin olmadan akışa yazamazsın</b>Mahalle gündemini okuyabilirsin; gönderi ve yorum için onaylı sakin olmalısın.<br><button class="prod-btn sm" style="margin-top:10px" data-open-verification="1">Onaylı sakin ol</button></div></section>') +
       (f.error ? '<p class="prod-error">' + esc(f.error) + '</p>' : '') +
       '<div class="prod-feed-list">' +
         (f.loading ? '<section class="prod-card"><div class="prod-empty">Yükleniyor…</div></section>' :
@@ -864,7 +880,9 @@
         (comments.length ? comments.map(function (c) {
           return '<div class="prod-comment"><b>' + esc(c.author_display || 'Komşu') + ':</b><span>' + esc(c.body) + '</span></div>';
         }).join('') : '<div class="prod-muted" style="font-size:12px;margin:6px 0">Henüz yorum yok.</div>') +
-        '<form class="prod-row" data-cform="' + p.id + '" style="margin-top:8px"><input class="prod-input" data-cinput="' + p.id + '" maxlength="2000" placeholder="Yorum yaz…"><button class="prod-btn sm" type="submit">Gönder</button></form>' +
+        (canWriteFeed()
+          ? '<form class="prod-row" data-cform="' + p.id + '" style="margin-top:8px"><input class="prod-input" data-cinput="' + p.id + '" maxlength="2000" placeholder="Yorum yaz…"><button class="prod-btn sm" type="submit">Gönder</button></form>'
+          : '<div class="prod-muted" style="font-size:12px;margin:8px 0">Yorum yapmak için onaylı sakin olmalısın. <button class="prod-linkbtn" data-open-verification="1">Başvur</button></div>') +
         '</div>' : '') + '</article>';
   }
 
@@ -881,6 +899,7 @@
     if (state.view === 'businessApply') { bindBusinessApply(); return; }
     if (state.view === 'businessPanel') { bindBusinessPanel(); return; }
     if (state.view === 'institutionApply') { bindInstitutionApply(); return; }
+    if (state.view === 'verificationApply') { bindVerificationApply(); return; }
     if (state.view === 'admin') { bindAdmin(); return; }
     if (state.view !== 'feed') return;
     var form = document.getElementById('post-form');
@@ -1348,6 +1367,58 @@
     if (form) form.onsubmit = function (e) { e.preventDefault(); submitInstitutionApplication(); };
   }
 
+  function openVerificationApply() {
+    if (isVerifiedResident()) { state.view = 'profile'; renderApp(); return; }
+    if (state.profile && state.profile.verification && state.profile.verification.status === 'pending') {
+      state.view = 'profile'; renderApp(); return;
+    }
+    state.verify.error = '';
+    state.view = 'verificationApply';
+    renderApp();
+  }
+
+  function renderVerificationApply() {
+    return '<div class="prod-business-apply"><button class="prod-linkbtn" data-verify-back="1">← Profile dön</button>' +
+      '<p class="prod-eyebrow" style="margin-top:16px">Onaylı sakin</p><h1 class="prod-title">Onaylı sakin başvurusu</h1>' +
+      '<p class="prod-sub">Onaylı sakinler mahalle akışına gönderi ve yorum yazabilir. Başvurunda adres, telefon veya belge istemiyoruz; mahallede yaşadığını kısaca beyan etmen yeterli.</p>' +
+      (state.verify.error ? '<p class="prod-error" style="margin-top:12px">' + esc(state.verify.error) + '</p>' : '') +
+      '<section class="prod-card" style="margin-top:16px"><form id="verify-form">' +
+        '<label class="prod-field"><span>Kısa beyan <small>en az 10 karakter</small></span>' +
+          '<textarea class="prod-textarea" id="verify-note" maxlength="600" minlength="10" rows="4" required placeholder="Mahallende ne zamandır yaşadığını kısaca yazabilirsin."></textarea></label>' +
+        '<p class="prod-note">Başvurun platform yöneticisi tarafından incelenir. Onaylanınca hesabın onaylı sakin olur ve akışa yazabilirsin.</p>' +
+        '<div class="prod-row"><button class="prod-btn" type="submit">Başvuruyu gönder</button><button class="prod-btn ghost" type="button" data-verify-back="1">Vazgeç</button></div>' +
+      '</form></section></div>';
+  }
+
+  async function submitResidentVerification() {
+    var note = document.getElementById('verify-note').value.trim();
+    if (note.length < 10) { toast('En az 10 karakterlik kısa bir beyan yaz.'); return; }
+    var btn = document.querySelector('#verify-form button[type="submit"]');
+    btn.disabled = true; btn.textContent = 'Gönderiliyor…';
+    state.verify.error = '';
+    try {
+      await api('/rest/v1/rpc/apply_resident_verification', {
+        method: 'POST',
+        body: JSON.stringify({ p_note: note })
+      });
+      await loadProfile();
+      state.view = 'profile';
+      renderApp();
+      toast('Başvurun alındı; incelenecek.');
+    } catch (err) {
+      state.verify.error = err.message || 'Başvuru gönderilemedi.';
+      renderApp();
+    }
+  }
+
+  function bindVerificationApply() {
+    document.querySelectorAll('[data-verify-back]').forEach(function (b) {
+      b.onclick = function () { go('profile'); };
+    });
+    var form = document.getElementById('verify-form');
+    if (form) form.onsubmit = function (e) { e.preventDefault(); submitResidentVerification(); };
+  }
+
   function bindBusinessList() {
     document.querySelectorAll('[data-biz-apply]').forEach(function (b) {
       b.onclick = function () { state.view = 'businessApply'; state.businesses.error = ''; renderApp(); };
@@ -1415,6 +1486,13 @@
       ((p.institutions && p.institutions.length) ? '<section class="prod-card"><h2>Kurum hesaplarım</h2>' + p.institutions.map(function (x) {
         return '<div class="prod-biz"><span class="prod-biz-ic">' + (x.kind === 'belediye' ? '🏛️' : '🏘️') + '</span><div class="prod-biz-b"><b>' + esc(x.name) + '</b><small>' + (x.kind === 'belediye' ? 'Belediye' : 'Muhtar') + ' · ' + esc(x.status === 'active' ? 'Onaylı' : 'İnceleniyor') + '</small></div></div>';
       }).join('') + '</section>' : '') +
+      '<section class="prod-card"><h2>Onaylı sakin</h2>' +
+        (isVerifiedResident()
+          ? '<p class="prod-sub" style="margin:0 0 8px">Hesabın onaylı. Mahalle akışına gönderi ve yorum yazabilirsin.</p><span class="prod-badge">' + (p.role === 'admin' ? 'Platform yöneticisi' : 'Onaylı sakin') + '</span>'
+          : (p.verification && p.verification.status === 'pending'
+            ? '<p class="prod-sub" style="margin:0 0 8px">Onaylı sakin başvurun inceleniyor. Sonuç profile yansıyacak.</p><span class="prod-badge">Başvuru inceleniyor</span>'
+            : '<p class="prod-sub" style="margin:0 0 10px">' + (p.verification && p.verification.status === 'rejected' ? 'Önceki başvurun reddedildi. Yeniden başvurabilirsin.' : 'Onaylı sakin olmadan mahalle akışına gönderi ve yorum yazamazsın.') + '</p><button class="prod-btn sm" data-open-verification="1">Onaylı sakin ol</button>')) +
+      '</section>' +
       '<section class="prod-card"><h2>Hesap aç</h2><p class="prod-sub" style="margin-top:-3px">Sakin hesabınla işletme, belediye veya muhtar hesabı başvurusu açabilirsin.</p><div class="prod-row">' +
         '<button class="prod-btn ghost sm" data-profile-account="business">İşletme hesabı</button>' +
         '<button class="prod-btn ghost sm" data-profile-account="belediye">Belediye hesabı</button>' +
@@ -1444,6 +1522,7 @@
     if (el.id === 'signout') { signOut(); return; }
     if (el.id === 'open-admin') { go('admin'); return; }
     if (el.dataset && el.dataset.profileAccount) { startAccount(el.dataset.profileAccount); return; }
+    if (el.dataset && el.dataset.openVerification !== undefined) { openVerificationApply(); return; }
     if (el.id === 'change-hood') { state.profile.active_hood_id = null; openOnboarding(); return; }
   });
 

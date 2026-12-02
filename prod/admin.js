@@ -10,6 +10,7 @@
     businesses: [],
     institutions: [],
     residents: [],
+    verifications: [],
     tab: 'business',
     loading: false,
     error: ''
@@ -112,11 +113,13 @@
     var res = await Promise.all([
       api('/rest/v1/rpc/admin_business_applications', { method: 'POST', body: '{}' }),
       api('/rest/v1/rpc/admin_institution_applications', { method: 'POST', body: '{}' }),
-      api('/rest/v1/rpc/admin_residents', { method: 'POST', body: '{}' })
+      api('/rest/v1/rpc/admin_residents', { method: 'POST', body: '{}' }),
+      api('/rest/v1/rpc/admin_resident_verifications', { method: 'POST', body: '{}' })
     ]);
     state.businesses = res[0] || [];
     state.institutions = res[1] || [];
     state.residents = res[2] || [];
+    state.verifications = res[3] || [];
   }
 
   function gate(title, text, kind) {
@@ -141,11 +144,13 @@
     var activeInst = state.institutions.filter(function (x) { return x.status === 'active'; }).length;
     var belediyeler = state.institutions.filter(function (x) { return x.kind === 'belediye'; });
     var muhtarlar = state.institutions.filter(function (x) { return x.kind === 'muhtar'; });
+    var pendingVer = state.verifications.filter(function (x) { return x.status === 'pending'; }).length;
     var tabs = [
       { id: 'business', label: 'İşletme başvuruları', count: state.businesses.length, pending: pendingBiz },
       { id: 'belediye', label: 'Belediye başvuruları', count: belediyeler.length, pending: pendInstFor(belediyeler) },
       { id: 'muhtar', label: 'Muhtar başvuruları', count: muhtarlar.length, pending: pendInstFor(muhtarlar) },
-      { id: 'residents', label: 'Sakin başvuruları', count: state.residents.length, pending: 0 }
+      { id: 'residents', label: 'Sakin başvuruları', count: state.residents.length, pending: 0 },
+      { id: 'verification', label: 'Sakin doğrulama', count: state.verifications.length, pending: pendingVer }
     ];
     var body = '';
     if (state.loading) body = '<div class="adm-empty">Başvurular yükleniyor…</div>';
@@ -153,6 +158,7 @@
     else if (state.tab === 'business') body = listBusinesses();
     else if (state.tab === 'belediye') body = listInstitutions(belediyeler, 'Belediye');
     else if (state.tab === 'muhtar') body = listInstitutions(muhtarlar, 'Muhtar');
+    else if (state.tab === 'verification') body = listVerifications();
     else body = listResidents();
     ROOT.innerHTML =
       '<div class="adm-wrap">' +
@@ -168,6 +174,7 @@
           '<div class="adm-stat"><b>' + pendingInst + '</b><span>Bekleyen kurum</span></div>' +
           '<div class="adm-stat"><b>' + (activeBiz + activeInst) + '</b><span>Onaylı işletme + kurum</span></div>' +
           '<div class="adm-stat"><b>' + state.residents.filter(function (x) { return x.verified; }).length + '</b><span>Onaylı sakin</span></div>' +
+          '<div class="adm-stat"><b>' + pendingVer + '</b><span>Bekleyen doğrulama</span></div>' +
         '</div>' +
         '<div class="adm-tabs">' + tabs.map(function (t) {
           return '<button class="adm-tab' + (state.tab === t.id ? ' on' : '') + '" data-tab="' + t.id + '">' + t.label +
@@ -222,6 +229,23 @@
     }).join('');
   }
 
+  function listVerifications() {
+    if (!state.verifications.length) return '<div class="adm-empty"><b>Doğrulama başvurusu yok</b>Onaylı sakin başvuruları burada görünecek.</div>';
+    return state.verifications.map(function (r) {
+      return '<div class="adm-card"><div class="adm-card-top"><div>' +
+        '<h3>' + esc(r.display_name) + ' · ' + esc(r.user_no) + '</h3>' +
+        '<div class="adm-meta">' + esc(r.hood_name || 'Mahalle yok') + ' · ' + fmtDate(r.applied_at) + '</div>' +
+        (r.note ? '<div class="adm-meta" style="margin-top:6px">“' + esc(r.note) + '”</div>' : '') +
+        (r.review_note ? '<div class="adm-meta">Not: ' + esc(r.review_note) + '</div>' : '') +
+        '</div><span class="adm-badge ' + statusClass(r.status) + '">' + statusLabel(r.status) + '</span></div>' +
+        (r.status === 'pending'
+          ? '<div class="adm-actions"><button class="prod-btn sm" data-approve-ver="' + r.verification_id + '">Onayla</button>' +
+            '<button class="prod-btn ghost sm" data-reject-ver="' + r.verification_id + '">Reddet</button></div>'
+          : '') +
+        '</div>';
+    }).join('');
+  }
+
   function listResidents() {
     if (!state.residents.length) return '<div class="adm-empty"><b>Sakin kaydı yok</b>Kayıtlı sakinler burada görünecek.</div>';
     return state.residents.map(function (r) {
@@ -271,6 +295,16 @@
     await loadAll(); state.loading = false; render();
   }
 
+  async function reviewVerification(id, approved) {
+    var note = approved ? '' : (window.prompt('Red gerekçesi (isteğe bağlı):', '') || '');
+    await api('/rest/v1/rpc/review_resident_verification', {
+      method: 'POST',
+      body: JSON.stringify({ p_verification_id: id, p_approved: approved, p_note: note })
+    });
+    state.loading = true; render();
+    await loadAll(); state.loading = false; render();
+  }
+
   function bindActions() {
     document.querySelectorAll('[data-doc]').forEach(function (b) {
       b.onclick = async function () {
@@ -301,6 +335,19 @@
     document.querySelectorAll('[data-reject-inst]').forEach(function (b) {
       b.onclick = async function () {
         try { await reviewInstitution(b.dataset.rejectInst, false); }
+        catch (e) { alert(e.message || 'Reddedilemedi.'); }
+      };
+    });
+    document.querySelectorAll('[data-approve-ver]').forEach(function (b) {
+      b.onclick = async function () {
+        if (!confirm('Bu sakini onaylı sakin yapıyor musun?')) return;
+        try { await reviewVerification(b.dataset.approveVer, true); }
+        catch (e) { alert(e.message || 'Onaylanamadı.'); }
+      };
+    });
+    document.querySelectorAll('[data-reject-ver]').forEach(function (b) {
+      b.onclick = async function () {
+        try { await reviewVerification(b.dataset.rejectVer, false); }
         catch (e) { alert(e.message || 'Reddedilemedi.'); }
       };
     });
