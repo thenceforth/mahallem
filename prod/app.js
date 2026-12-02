@@ -116,6 +116,64 @@
   function verifyBadge(text) {
   return '<span class="prod-badge prod-verify-badge" data-tip="Onaylı Sakin" title="Onaylı Sakin" tabindex="0" aria-label="Onaylı Sakin">' + text + '</span>';
 }
+function siteConfirm(options) {
+  var opts = options || {};
+  return new Promise(function (resolve) {
+    var previous = document.activeElement;
+    var overlay = document.createElement('div');
+    overlay.className = 'prod-confirm-overlay';
+    overlay.setAttribute('role', 'presentation');
+    var box = document.createElement('div');
+    box.className = 'prod-confirm';
+    box.setAttribute('role', 'dialog');
+    box.setAttribute('aria-modal', 'true');
+    box.setAttribute('aria-labelledby', 'mh-confirm-title');
+    var title = document.createElement('h3');
+    title.id = 'mh-confirm-title';
+    title.textContent = opts.title || 'Emin misin?';
+    var text = document.createElement('p');
+    text.textContent = opts.text || '';
+    var actions = document.createElement('div');
+    actions.className = 'prod-confirm-actions';
+    var cancel = document.createElement('button');
+    cancel.type = 'button';
+    cancel.className = 'prod-btn ghost sm';
+    cancel.textContent = opts.cancelLabel || 'Vazgeç';
+    var ok = document.createElement('button');
+    ok.type = 'button';
+    ok.className = 'prod-btn sm' + (opts.danger ? ' prod-confirm-danger' : '');
+    ok.textContent = opts.confirmLabel || 'Onayla';
+    actions.appendChild(cancel);
+    actions.appendChild(ok);
+    box.appendChild(title);
+    if (opts.text) box.appendChild(text);
+    box.appendChild(actions);
+    overlay.appendChild(box);
+    function close(value) {
+      document.removeEventListener('keydown', onKey);
+      overlay.remove();
+      if (previous && previous.focus) previous.focus();
+      resolve(value);
+    }
+    function onKey(e) {
+      if (e.key === 'Escape') close(false);
+      if (e.key === 'Tab') {
+        var focusables = [cancel, ok];
+        var i = focusables.indexOf(document.activeElement);
+        e.preventDefault();
+        var next = e.shiftKey ? (i <= 0 ? focusables[focusables.length - 1] : focusables[i - 1]) : (i >= focusables.length - 1 ? focusables[0] : focusables[i + 1]);
+        next.focus();
+      }
+    }
+    cancel.onclick = function () { close(false); };
+    ok.onclick = function () { close(true); };
+    overlay.addEventListener('click', function (e) { if (e.target === overlay) close(false); });
+    document.addEventListener('keydown', onKey);
+    document.body.appendChild(overlay);
+    setTimeout(function () { cancel.focus(); }, 30);
+  });
+}
+
 function toast(text) {
     TOAST.textContent = text;
     TOAST.classList.add('show');
@@ -1130,7 +1188,14 @@ function toast(text) {
     };
     document.querySelectorAll('[data-delete-post]').forEach(function (b) {
       b.onclick = async function () {
-        if (!confirm('Bu gönderiyi silmek istediğine emin misin?')) return;
+        var sure = await siteConfirm({
+          title: 'Gönderiyi sil?',
+          text: 'Bu gönderi ve altındaki yorumlar kalıcı olarak silinecek. Bu işlem geri alınamaz.',
+          confirmLabel: 'Gönderiyi sil',
+          cancelLabel: 'Vazgeç',
+          danger: true
+        });
+        if (!sure) return;
         b.disabled = true;
         try {
           await api('/rest/v1/posts?id=eq.' + encodeURIComponent(b.dataset.deletePost), { method: 'DELETE' });
