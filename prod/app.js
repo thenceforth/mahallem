@@ -568,6 +568,22 @@ function toast(text) {
     landingPopupTimer = setInterval(spawnLandingBubble, 3000);
   }
 
+  function shareLanding(platform) {
+    var url = 'https://mahallemiz.net/';
+    var text = 'Mahallemiz — mahallenin komşuluk ağı. Mahallene katıl, komşularınla tanış:';
+    var target = '';
+    if (platform === 'whatsapp') target = 'https://wa.me/?text=' + encodeURIComponent(text + ' ' + url);
+    else if (platform === 'x') target = 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(text) + '&url=' + encodeURIComponent(url);
+    else if (platform === 'facebook') target = 'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(url);
+    else if (platform === 'linkedin') target = 'https://www.linkedin.com/sharing/share-offsite/?url=' + encodeURIComponent(url);
+    if (target) { window.open(target, '_blank', 'noopener,noreferrer'); return; }
+    var status = document.getElementById('share-status');
+    function done() { if (status) { status.textContent = 'Bağlantı kopyalandı. Komşunla paylaşabilirsin.'; setTimeout(function () { status.textContent = ''; }, 4000); } }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(done).catch(function () { window.prompt('Bağlantıyı kopyala:', url); });
+    } else { window.prompt('Bağlantıyı kopyala:', url); }
+  }
+
   function renderLanding() {
   APP.innerHTML =
     '<div class="prod-landing">' +
@@ -591,6 +607,7 @@ function toast(text) {
         '<div class="prod-stats"><div><b>81</b><span>il</span></div><div><b>1.010</b><span>ilçe</span></div>' +
         '<div><b>32.000</b><span>mahalle</span></div><div><b>%100</b><span>ücretsiz</span></div></div>' +
         '<div class="prod-hero-note">' + icon('check', 13) + ' Sadece e-posta + mahalle · reklamsız · takip yok</div>' +
+        '<a class="prod-directory-link" href="./mahalleler">Türkiye’nin mahalle rehberini keşfet ' + icon('arrow', 12) + '</a>' +
       '</div>' +
       '<div class="prod-hero-r">' +
         '<div class="prod-preview">' +
@@ -667,9 +684,15 @@ function toast(text) {
     '</div></section>' +
     '<section class="prod-final-cta"><h2>Mahallenin komşuluk ağına katıl.</h2>' +
       '<p>Ücretsiz. Reklamsız. Mahallene ait.</p><button class="prod-btn lg" id="landing-cta-bottom">Ücretsiz katıl ' + icon('arrow', 15) + '</button></section>' +
+    '<section class="prod-share"><div class="prod-share-copy"><span class="prod-kicker">Mahallemizi büyüt</span><h2>Bir komşunu davet et.</h2><p>Mahalleni WhatsApp’ta, X’te veya kopyaladığın bağlantıyla paylaş; komşuluk ağı mahallede büyüsün.</p><span id="share-status" class="prod-share-status" role="status"></span></div><div class="prod-share-actions">' +
+    '<button type="button" class="prod-share-btn wa" data-share="whatsapp">WhatsApp’ta paylaş</button>' +
+    '<button type="button" class="prod-share-btn" data-share="x">X’te paylaş</button>' +
+    '<button type="button" class="prod-share-btn" data-share="facebook">Facebook’ta paylaş</button>' +
+    '<button type="button" class="prod-share-btn" data-share="linkedin">LinkedIn’de paylaş</button>' +
+    '<button type="button" class="prod-share-btn ghost" data-share="copy">Bağlantıyı kopyala</button></div></section>' +
 
     '<footer class="prod-landing-footer"><a class="prod-brand" href="./">' + icon('home', 18) + ' Mahallemiz</a>' +
-      '<div class="prod-row"><a href="#sss">SSS</a><a href="legal.html#kvkk">KVKK</a><a href="legal.html#gizlilik">Gizlilik</a><a href="legal.html#kullanim">Kullanım koşulları</a></div>' +
+      '<div class="prod-row"><a href="mahalleler">Mahalle rehberi</a><a href="basin">Basın</a><a href="#sss">SSS</a><a href="legal#kvkk">KVKK</a><a href="legal#gizlilik">Gizlilik</a><a href="legal#kullanim">Kullanım koşulları</a></div>' +
       '<span>© 2026 Mahallemiz · Tüm hesaplar ve modüller ücretsiz</span></footer>' +
     '<div id="landing-live-popups" class="landing-bubble-layer" aria-hidden="true"></div>' +
     '</div>';
@@ -684,6 +707,9 @@ function toast(text) {
   });
   document.querySelectorAll('[data-account]').forEach(function (b) {
     b.onclick = function () { startAccount(b.dataset.account); };
+  });
+  document.querySelectorAll('[data-share]').forEach(function (b) {
+    b.onclick = function () { shareLanding(b.dataset.share); };
   });
   startLandingPopups();
 }
@@ -809,7 +835,7 @@ function toast(text) {
             '<button class="prod-btn" id="auth-send" type="submit" style="width:100%">Giriş bağlantısı gönder</button>' +
           '</form>' +
           '<p class="prod-auth-help">Telefon, adres, konum veya fotoğraf istemiyoruz. Yalnızca e-posta ve mahalle.</p>' +
-        '<p class="prod-auth-help">Girişten sonra yalnızca gerekliyse <a href="legal.html#kvkk" target="_blank" rel="noopener">KVKK</a> ve <a href="legal.html#kullanim" target="_blank" rel="noopener">kullanım koşulları</a> onayı istenir.</p>' +
+        '<p class="prod-auth-help">Girişten sonra yalnızca gerekliyse <a href="legal#kvkk" target="_blank" rel="noopener">KVKK</a> ve <a href="legal#kullanim" target="_blank" rel="noopener">kullanım koşulları</a> onayı istenir.</p>' +
         '</section>' +
       '</div>';
     var back = document.getElementById('auth-back');
@@ -849,8 +875,8 @@ function toast(text) {
           '<h2>Kullanım koşulları</h2>' +
           '<p class="prod-sub" style="margin-top:-3px">Mahallemiz’i kullanmak için KVKK aydınlatma metnini ve kullanım koşullarını okumalısın.</p>' +
           '<label class="prod-consent prod-consent-page"><input type="checkbox" id="consent-page-check"><span>' +
-            '<a href="legal.html#kvkk" target="_blank" rel="noopener">KVKK aydınlatma metnini</a> ve ' +
-            '<a href="legal.html#kullanim" target="_blank" rel="noopener">kullanım koşullarını</a> okudum; kabul ediyorum.</span></label>' +
+            '<a href="legal#kvkk" target="_blank" rel="noopener">KVKK aydınlatma metnini</a> ve ' +
+            '<a href="legal#kullanim" target="_blank" rel="noopener">kullanım koşullarını</a> okudum; kabul ediyorum.</span></label>' +
           '<button class="prod-btn" id="consent-continue" style="width:100%">Kabul et ve devam et</button>' +
           '<div class="prod-row" style="margin-top:12px"><button class="prod-btn ghost sm" id="consent-signout">Çıkış yap</button></div>' +
           '<p class="prod-note">Metin sürümü: ' + esc(CFG.consentVersion || '2026-12-02') + '</p>' +

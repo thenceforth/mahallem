@@ -1232,3 +1232,21 @@ body.prod-body {
 @media (max-width: 800px) {
   .prod-faq { grid-template-columns: 1fr; gap: 12px; margin-top: 32px; }
 }
+
+/* mahalle rehberi + paylaşım */
+.prod-directory-link { display: inline-flex; align-items: center; gap: 5px; margin-top: 10px; color: var(--prod-brand); font-size: 11px; font-weight: 800; letter-spacing: .01em; }
+.prod-directory-link:hover { text-decoration: underline; }
+.prod-share { width: min(1080px, calc(100% - 32px)); margin: 42px auto 0; padding: 26px; border-radius: 20px; background: linear-gradient(135deg, #16694C 0%, #1E7B5B 100%); color: #fff; display: grid; grid-template-columns: 1.1fr .9fr; gap: 24px; align-items: center; box-shadow: 0 18px 45px rgba(22,105,76,.16); }
+.prod-share-copy .prod-kicker { color: #CDE7D7; }
+.prod-share-copy h2 { margin: 7px 0 7px; color: #fff; font-size: clamp(24px, 3vw, 34px); letter-spacing: -.04em; line-height: 1.1; }
+.prod-share-copy p { margin: 0; max-width: 530px; color: rgba(255,255,255,.78); font-size: 12.5px; line-height: 1.6; }
+.prod-share-status { display: block; min-height: 16px; margin-top: 7px; color: #CDE7D7; font-size: 11px; font-weight: 600; }
+.prod-share-actions { display: flex; flex-wrap: wrap; gap: 7px; justify-content: flex-end; }
+.prod-share-btn { border: 1px solid rgba(255,255,255,.35); background: rgba(255,255,255,.14); color: #fff; border-radius: 9px; padding: 9px 11px; font: inherit; font-size: 10.5px; font-weight: 700; cursor: pointer; transition: background .15s, transform .15s; }
+.prod-share-btn:hover { background: rgba(255,255,255,.24); transform: translateY(-1px); }
+.prod-share-btn.wa { background: #fff; color: #16694C; border-color: #fff; }
+.prod-share-btn.ghost { background: transparent; }
+@media (max-width: 800px) {
+  .prod-share { grid-template-columns: 1fr; gap: 16px; padding: 20px; margin-top: 30px; }
+  .prod-share-actions { justify-content: flex-start; }
+}

@@ -3,7 +3,9 @@ main = "worker.js"
 compatibility_date = "2026-12-02"
 workers_dev = false
 routes = [
-  { pattern = "mahallemiz.net/sitemap.xml", zone_name = "mahallemiz.net" }
+  { pattern = "mahallemiz.net/sitemap.xml", zone_name = "mahallemiz.net" },
+  { pattern = "mahallemiz.net/mahalleler", zone_name = "mahallemiz.net" },
+  { pattern = "mahallemiz.net/mahalleler/*", zone_name = "mahallemiz.net" }
 ]
 
 [vars]
