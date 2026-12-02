@@ -1165,3 +1165,25 @@ body.prod-body {
 @media (prefers-reduced-motion: reduce) {
   .landing-bubble.show { animation: none; }
 }
+
+/* baloncuklara canlı blink / parlama etkisi */
+.landing-bubble { overflow: visible; }
+.landing-bubble.show { animation: landingBubbleFloat 3.2s ease-in-out infinite alternate, landingBubbleBlink 1.45s ease-in-out infinite; }
+.landing-bubble::before { content: ''; position: absolute; inset: -4px; border-radius: inherit; pointer-events: none; box-shadow: 0 0 0 0 color-mix(in srgb, var(--bubble-accent, #16694C) 42%, transparent); animation: landingBubbleRing 1.45s ease-out infinite; }
+.landing-bubble-emoji { animation: landingEmojiTwinkle 1.45s ease-in-out infinite; }
+.landing-bubble-label i { animation: landingLivePulse 1s infinite; }
+@keyframes landingBubbleBlink {
+  0%, 42%, 58%, 100% { opacity: 1; filter: brightness(1); }
+  48%, 52% { opacity: .58; filter: brightness(1.28); }
+}
+@keyframes landingBubbleRing {
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--bubble-accent, #16694C) 40%, transparent); }
+  70%, 100% { box-shadow: 0 0 0 8px transparent; }
+}
+@keyframes landingEmojiTwinkle {
+  0%, 100% { transform: scale(1) rotate(0); }
+  50% { transform: scale(1.12) rotate(-4deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .landing-bubble.show, .landing-bubble-emoji, .landing-bubble-label i, .landing-bubble::before { animation: none !important; }
+}
