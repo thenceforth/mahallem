@@ -1212,3 +1212,8 @@ body.prod-body {
   .qa-mark { width: 15px; height: 15px; font-size: 8px; }
   .qa-label { font-size: 6px; }
 }
+
+/* cevap metinleri marka yeşili */
+.landing-bubble-a { color: var(--prod-brand, #16694C) !important; border-top-color: color-mix(in srgb, var(--prod-brand, #16694C) 35%, #DDD5C7) !important; font-weight: 600; }
+.landing-bubble-a .qa-label { color: var(--prod-brand, #16694C) !important; }
+.landing-bubble-a .qa-mark { background: var(--prod-brand-soft, #E7F1EA) !important; color: var(--prod-brand, #16694C) !important; }
