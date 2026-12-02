@@ -220,7 +220,8 @@
             '<a class="prod-btn ghost sm" href="/">Siteye dön</a>' +
             '<button class="prod-btn ghost sm" id="adm-logout">Çıkış</button></div></header>' +
         '<div class="adm-head"><div><h1>Yönetim paneli</h1>' +
-          '<p>Kayıtlı profilleri, işletme/kurum başvurularını ve doğrulamaları tek yerden yönet.</p></div>' +
+          '<p>Kayıtlı profilleri, işletme/kurum başvurularını ve doğrulamaları tek yerden yönet.</p>' +
+          '<p class="adm-mail-note">Onay istekleri e-posta adresine otomatik bildirim olarak gönderilir.</p></div>' +
           '<span class="adm-live">● Canlı veri · ' + new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }) + '</span></div>' +
         '<div class="adm-stats">' +
           '<div class="adm-stat"><b>' + state.profiles.length + '</b><span>Toplam profil</span></div>' +

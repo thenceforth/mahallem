@@ -1,0 +1,17 @@
+name = "mahallemiz-admin-mailer"
+main = "worker.js"
+compatibility_date = "2026-12-02"
+workers_dev = false
+routes = [
+  { pattern = "mahallemiz.net/api/admin-mailer/*", zone_name = "mahallemiz.net" }
+]
+
+[triggers]
+crons = ["* * * * *"]
+
+[[send_email]]
+name = "SEND_EMAIL"
+
+[vars]
+SUPABASE_URL = "https://mxywhidfpwyuqwvpdaxf.supabase.co"
+ADMIN_EMAIL = "mehmetalper77@gmail.com"
