@@ -106,7 +106,10 @@
     };
     return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (paths[name] || '') + '</svg>';
   }
-  function toast(text) {
+  function verifyBadge(text) {
+  return '<span class="prod-badge prod-verify-badge" data-tip="Onaylı Sakin" title="Onaylı Sakin" tabindex="0" aria-label="Onaylı Sakin">' + text + '</span>';
+}
+function toast(text) {
     TOAST.textContent = text;
     TOAST.classList.add('show');
     clearTimeout(toast.t);
@@ -784,7 +787,8 @@
           '</nav>' +
           '<button class="prod-shell-user" id="go-profile">' +
             '<span class="prod-avatar">' + esc(initials(p.display_name)) + '</span>' +
-            '<span><b>' + esc(p.display_name) + (isVerifiedResident() ? ' <span class="prod-badge">✓</span>' : '') + '</b><small>' + esc(hood) + ' · ' + esc(p.user_no || 'sakin') + '</small></span>' +
+            '<span><b>' + esc(p.display_name) + '</b><small>' + esc(hood) + ' · ' + esc(p.user_no || 'sakin') + '</small></span>' +
+            (isVerifiedResident() ? verifyBadge('✓') : '') +
           '</button>' +
         '</aside>' +
         '<main class="prod-shell-main">' + renderView() + '</main>' +
@@ -890,13 +894,13 @@
   function renderPost(p) {
     var comments = state.feed.comments[p.id];
     return '<article class="prod-post"><div class="prod-post-h"><span class="prod-avatar">' + esc(initials(p.author_display)) + '</span>' +
-      '<div class="prod-post-b"><b>' + esc(p.author_display || 'Komşu') + (p.author_verified ? ' <span class="prod-badge">✓ Onaylı</span>' : '') + '</b><small>' + esc(timeAgo(p.created_at)) + ' · ' + esc(p.category || 'sohbet') + '</small></div></div>' +
+      '<div class="prod-post-b"><b>' + esc(p.author_display || 'Komşu') + (p.author_verified ? ' ' + verifyBadge('✓ Onaylı') : '') + '</b><small>' + esc(timeAgo(p.created_at)) + ' · ' + esc(p.category || 'sohbet') + '</small></div></div>' +
       '<div class="prod-post-body">' + esc(p.body) + '</div>' +
       '<div class="prod-post-actions"><button class="prod-linkbtn" data-comments="' + p.id + '">' + icon('message', 13) + ' Yorumlar</button>' +
         '<button class="prod-linkbtn" data-report="' + p.id + '">' + icon('flag', 13) + ' Şikâyet</button></div>' +
       (comments !== undefined ? '<div class="prod-comments">' +
         (comments.length ? comments.map(function (c) {
-          return '<div class="prod-comment"><b>' + esc(c.author_display || 'Komşu') + (c.author_verified ? ' <span class="prod-badge">✓</span>' : '') + ':</b><span>' + esc(c.body) + '</span></div>';
+          return '<div class="prod-comment"><b>' + esc(c.author_display || 'Komşu') + (c.author_verified ? ' ' + verifyBadge('✓') : '') + ':</b><span>' + esc(c.body) + '</span></div>';
         }).join('') : '<div class="prod-muted" style="font-size:12px;margin:6px 0">Henüz yorum yok.</div>') +
         (canWriteFeed()
           ? '<form class="prod-row" data-cform="' + p.id + '" style="margin-top:8px"><input class="prod-input" data-cinput="' + p.id + '" maxlength="2000" placeholder="Yorum yaz…"><button class="prod-btn sm" type="submit">Gönder</button></form>'
@@ -1642,7 +1646,8 @@
     return '<div class="prod-grid"><div class="prod-stack"><div><p class="prod-eyebrow">Hesap</p><h1 class="prod-title">Profil</h1></div>' +
       '<section class="prod-card"><div class="prod-profile-h"><span class="prod-avatar">' + esc(initials(p.display_name)) + '</span>' +
         '<div><b>' + esc(p.display_name) + '</b><div style="margin-top:4px"><span class="prod-badge">Doğrulanmış e-posta</span>' +
-        (isVerifiedResident() ? ' <span class="prod-badge">' + (p.role === 'admin' ? 'Yönetici' : '✓ Onaylı sakin') + '</span>' : '') + '</div></div></div>' +
+        (p.role === 'admin' ? ' <span class="prod-badge">Yönetici</span>' : '') +
+        (isVerifiedResident() ? ' ' + verifyBadge('✓ Onaylı sakin') : '') + '</div></div></div>' +
         '<div class="prod-kv" style="margin-top:16px"><span>Kullanıcı no</span><b>' + esc(p.user_no) + '</b>' +
           '<span>E-posta</span><b>' + esc(masked) + '</b>' +
           '<span>Mahalle</span><b>' + esc(state.feed.hoodName || '—') + '</b>' +

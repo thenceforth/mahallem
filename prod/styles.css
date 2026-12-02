@@ -433,3 +433,54 @@ body.prod-body {
   .prod-consent { font-size: 11.5px; line-height: 1.45; }
   .prod-field { margin-bottom: 9px; }
 }
+
+/* ---------------- onaylı hesap rozeti balonu ---------------- */
+.prod-verify-badge {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  cursor: help;
+  flex: none;
+}
+.prod-verify-badge::after {
+  content: attr(data-tip);
+  position: absolute;
+  bottom: calc(100% + 7px);
+  left: 50%;
+  transform: translate(-50%, 3px);
+  background: #152019;
+  color: #fff;
+  padding: 5px 9px;
+  border-radius: 7px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  box-shadow: 0 8px 20px rgba(21,32,25,.22);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .14s ease, transform .14s ease;
+  z-index: 80;
+}
+.prod-verify-badge::before {
+  content: '';
+  position: absolute;
+  bottom: calc(100% + 2px);
+  left: 50%;
+  transform: translateX(-50%);
+  border: 4px solid transparent;
+  border-top-color: #152019;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .14s ease;
+  z-index: 80;
+}
+.prod-verify-badge:hover::after,
+.prod-verify-badge:focus-visible::after {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+.prod-verify-badge:hover::before,
+.prod-verify-badge:focus-visible::before { opacity: 1; }
+.prod-shell-user > .prod-verify-badge { align-self: flex-start; margin-top: 2px; }
