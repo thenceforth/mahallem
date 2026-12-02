@@ -2504,7 +2504,8 @@ function toast(text) {
           var isMe = m.profile_id === state.session.user_id;
           return '<div class="group-member-row"><span class="prod-avatar">' + esc(initials(m.display_name)) + '</span>' +
             '<div class="group-member-b"><b>' + esc(publicName(m.display_name)) + (isMe ? ' <small>(sen)</small>' : '') + (m.verified ? ' ' + verifyBadge('✓') : '') + '</b>' +
-            '<small>' + esc(m.user_no || 'sakin') + ' · ' + groupRoleLabel(m.role) + (m.status === 'invited' ? ' · Davetli' : '') + '</small></div></div>';
+            '<small>' + esc(m.user_no || 'sakin') + ' · ' + groupRoleLabel(m.role) + (m.status === 'invited' ? ' · Davetli' : '') + '</small></div>' +
+            (d.canManage && m.profile_id !== g.owner_id ? '<button class="prod-linkbtn group-member-remove" data-group-remove="' + m.profile_id + '" data-member-name="' + esc(m.display_name) + '">' + (m.status === 'invited' ? 'Daveti iptal et' : 'Çıkar') + '</button>' : '') + '</div>';
         }).join('') + '</div></section>' +
       (d.canManage ? '<section class="prod-card" style="margin-top:14px"><h2>Kişi ekle</h2>' +
         '<p class="prod-sub" style="margin-top:-3px">Mahallendeki bir sakini adı veya MH- numarasıyla bulup gruba ekle.</p>' +
@@ -2569,6 +2570,29 @@ function toast(text) {
     }
   }
 
+  async function removeGroupMember(profileId, displayName) {
+    if (!state.groups.detail) return;
+    var groupId = state.groups.detail.group.id;
+    var sure = await siteConfirm({
+      title: 'Kişiyi gruptan çıkar?',
+      text: publicName(displayName) + ' bu gruptan çıkarılacak. İstediğin zaman tekrar davet edebilirsin.',
+      confirmLabel: 'Gruptan çıkar',
+      cancelLabel: 'Vazgeç',
+      danger: true
+    });
+    if (!sure) return;
+    try {
+      await api('/rest/v1/rpc/group_remove_member', {
+        method: 'POST',
+        body: JSON.stringify({ p_group_id: groupId, p_profile_id: profileId })
+      });
+      await openGroupDetail(groupId);
+      toast('Kişi gruptan çıkarıldı.');
+    } catch (e) {
+      toast(e.message || 'Kişi gruptan çıkarılamadı.');
+    }
+  }
+
   function bindGroupDetail() {
     document.querySelectorAll('[data-group-back]').forEach(function (b) {
       b.onclick = function () { state.view = 'groups'; renderApp(); };
@@ -2580,6 +2604,9 @@ function toast(text) {
     };
     document.querySelectorAll('[data-group-add]').forEach(function (b) {
       b.onclick = function () { b.disabled = true; addGroupMember(b.dataset.groupAdd); };
+    });
+    document.querySelectorAll('[data-group-remove]').forEach(function (b) {
+      b.onclick = function () { removeGroupMember(b.dataset.groupRemove, b.dataset.memberName); };
     });
     var noForm = document.getElementById('group-invite-no-form');
     if (noForm) noForm.onsubmit = function (e) {

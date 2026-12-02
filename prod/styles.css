@@ -646,3 +646,5 @@ body.prod-body {
 .group-invite-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 10px 0; border-bottom: 1px solid var(--prod-line); }
 .group-invite-row:last-child { border-bottom: 0; }
 .group-invite-row .prod-row { flex-shrink: 0; }
+
+.group-member-remove { margin-left: auto; flex-shrink: 0; color: #A33A2A !important; }
