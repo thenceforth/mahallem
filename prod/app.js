@@ -492,14 +492,14 @@ function toast(text) {
   var landingPopupTimer = null;
   var landingPopupIndex = 0;
   var LANDING_POPUPS = [
-    { emoji: '🔑', title: 'Anahtarlarınızı mı kaybettiniz?', text: 'Belki de mahallenizdeki bir sakin bulmuş ve mahalle duvarında paylaşmıştır.', accent: '#B58B5A' },
-    { emoji: '🗞️', title: 'Ulusal gündem yorucu mu?', text: 'Yereldeki gündemi takip edin. Çevrenizden bir haber, mahallenizde oturmayın.', accent: '#16694C' },
-    { emoji: '🐈', title: 'Kediniz evden mi kaçtı?', text: 'Belki de bir komşunuzu ziyarete gitmiştir. Mahalle duvarında izini arayın.', accent: '#8A5A2B' },
-    { emoji: '🌙', title: 'Dün gece sokağınızda ne oldu?', text: 'Mahalle duvarında sakinler konuşuyor; artık ne olduğunu bileceksiniz.', accent: '#5D4E86' },
-    { emoji: '✂️', title: 'Mahallenizde terzi varmış…', text: 'Ama sizin haberiniz mi yoktu? Yerel esnafı mahalle duvarında keşfedin.', accent: '#A33A2A' },
-    { emoji: '🎪', title: 'Çevrenizdeki etkinliklerden…', text: 'Haberiniz mi yok? Belki çok yakınınızda insanlar buluşuyor; siz de katılın.', accent: '#B58B5A' },
-    { emoji: '💃', title: 'Mahalle meydanında dans gösterisi!', text: 'Etkinliğinizi kime haber vereceksiniz? Tabii ki mahallenin duvarında paylaşacaksınız.', accent: '#8A5A2B' },
-    { emoji: '🤝', title: 'Burada siyaset yok, dayanışma var.', text: 'Kırgınlık yok, komşuluk var. Mahallenizdeki yardımlaşmanın parçası olun.', accent: '#16694C' }
+    { emoji: '🔑', text: 'Anahtarlarınızı mı kaybettiniz? Mahalle duvarında biri bulmuş olabilir.', accent: '#B58B5A' },
+    { emoji: '🗞️', text: 'Ulusal gündem yorucu. Yerel mahalle gündemi burada.', accent: '#16694C' },
+    { emoji: '🐈', text: 'Kediniz mi kaçtı? Belki bir komşunuzu ziyarete gitmiştir.', accent: '#8A5A2B' },
+    { emoji: '🌙', text: 'Dün gece sokağınızda ne oldu? Mahalle duvarında konuşuluyor.', accent: '#5D4E86' },
+    { emoji: '✂️', text: 'Mahallenizde terzi varmış; haberiniz yok muydu?', accent: '#A33A2A' },
+    { emoji: '🎪', text: 'Çok yakınınızda insanlar buluşuyor. Etkinlikleri kaçırmayın.', accent: '#B58B5A' },
+    { emoji: '💃', text: 'Mahalle meydanında dans gösterisi olabilir. Duvara bakın.', accent: '#8A5A2B' },
+    { emoji: '🤝', text: 'Burada siyaset yok; dayanışma ve komşuluk var.', accent: '#16694C' }
   ];
 
   function stopLandingPopups() {
@@ -508,33 +508,38 @@ function toast(text) {
     if (host) host.innerHTML = '';
   }
 
+  function spawnLandingBubble() {
+    var host = document.getElementById('landing-live-popups');
+    if (!host) { stopLandingPopups(); return; }
+    if (host.children.length >= 5) return;
+    var p = LANDING_POPUPS[landingPopupIndex % LANDING_POPUPS.length];
+    landingPopupIndex++;
+    var side = Math.random() < 0.5 ? 'left' : 'right';
+    var top = 19 + Math.random() * 50;
+    var offset = 1 + Math.random() * 5;
+    var bubble = document.createElement('div');
+    bubble.className = 'landing-bubble ' + side;
+    bubble.style.setProperty('--bubble-accent', p.accent);
+    bubble.style.top = top + 'vh';
+    bubble.style[side] = offset + 'vw';
+    bubble.style.setProperty('--bubble-rot', ((Math.random() * 5) - 2.5) + 'deg');
+    bubble.innerHTML = '<span class="landing-bubble-label"><i></i>Mahallemiz</span><span class="landing-bubble-body"><span class="landing-bubble-emoji">' + p.emoji + '</span><span class="landing-bubble-text">' + esc(p.text) + '</span></span>';
+    host.appendChild(bubble);
+    setTimeout(function () { bubble.classList.add('show'); }, 30);
+    setTimeout(function () {
+      bubble.classList.remove('show');
+      setTimeout(function () { bubble.remove(); }, 650);
+    }, 4200);
+  }
+
   function startLandingPopups() {
     stopLandingPopups();
     var host = document.getElementById('landing-live-popups');
     if (!host) return;
     landingPopupIndex = Math.floor(Math.random() * LANDING_POPUPS.length);
-    function draw() {
-      var live = document.getElementById('landing-live-popups');
-      if (!live) { stopLandingPopups(); return; }
-      var p = LANDING_POPUPS[landingPopupIndex % LANDING_POPUPS.length];
-      landingPopupIndex++;
-      live.innerHTML = '<div class="landing-live-pop" style="--pop-accent:' + p.accent + '">' +
-        '<button type="button" class="landing-live-close" aria-label="Kapat">×</button>' +
-        '<div class="landing-live-kicker"><span class="landing-live-dot"></span> Mahallede şu an</div>' +
-        '<div class="landing-live-emoji">' + p.emoji + '</div>' +
-        '<b>' + esc(p.title) + '</b><p>' + esc(p.text) + '</p>' +
-        '<button type="button" class="landing-live-cta">Mahallemize katıl ' + icon('arrow', 12) + '</button></div>';
-      var card = live.firstElementChild;
-      requestAnimationFrame(function () { if (card) card.classList.add('show'); });
-      var close = live.querySelector('.landing-live-close');
-      if (close) close.onclick = function () { stopLandingPopups(); };
-      var cta = live.querySelector('.landing-live-cta');
-      if (cta) cta.onclick = function () { showAuth(); };
-    }
-    draw();
-    landingPopupTimer = setInterval(draw, 6800);
-    host.onmouseenter = function () { if (landingPopupTimer) { clearInterval(landingPopupTimer); landingPopupTimer = null; } };
-    host.onmouseleave = function () { if (!landingPopupTimer) landingPopupTimer = setInterval(draw, 6800); };
+    setTimeout(spawnLandingBubble, 300);
+    setTimeout(spawnLandingBubble, 1100);
+    landingPopupTimer = setInterval(spawnLandingBubble, 3000);
   }
 
   function renderLanding() {
@@ -633,7 +638,7 @@ function toast(text) {
     '<footer class="prod-landing-footer"><a class="prod-brand" href="./">' + icon('home', 18) + ' Mahallemiz</a>' +
       '<div class="prod-row"><a href="legal.html#kvkk">KVKK</a><a href="legal.html#gizlilik">Gizlilik</a><a href="legal.html#kullanim">Kullanım koşulları</a></div>' +
       '<span>© 2026 Mahallemiz · Tüm hesaplar ve modüller ücretsiz</span></footer>' +
-    '<div id="landing-live-popups" class="landing-live-popups" aria-live="polite"></div>' +
+    '<div id="landing-live-popups" class="landing-bubble-layer" aria-hidden="true"></div>' +
     '</div>';
 
   ['landing-login'].forEach(function (id) {

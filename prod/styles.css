@@ -1127,3 +1127,41 @@ body.prod-body {
   .landing-live-pop { transition: none; transform: none; }
   .landing-live-dot { animation: none; }
 }
+
+/* ---------------- ana sayfa sağ-sol canlı baloncukları ---------------- */
+.landing-bubble-layer { position: fixed; inset: 0; z-index: 45; pointer-events: none; overflow: hidden; }
+.landing-bubble { position: absolute; display: flex; align-items: flex-start; gap: 7px; max-width: 235px; padding: 9px 11px; border-radius: 15px 15px 15px 4px; background: rgba(255,255,255,.94); border: 1px solid #E6DFD2; border-left: 3px solid var(--bubble-accent, #16694C); box-shadow: 0 10px 28px rgba(24,42,31,.12); color: #34453A; opacity: 0; transform: translateY(12px) scale(.86) rotate(var(--bubble-rot, 0deg)); transition: opacity .45s ease, transform .45s cubic-bezier(.2,.7,.3,1); }
+.landing-bubble.right { border-left: 1px solid #E6DFD2; border-right: 3px solid var(--bubble-accent, #16694C); border-radius: 15px 15px 4px 15px; }
+.landing-bubble.show { opacity: 1; transform: translateY(0) scale(1) rotate(var(--bubble-rot, 0deg)); }
+.landing-bubble-emoji { font-size: 16px; line-height: 1.2; flex-shrink: 0; }
+.landing-bubble-text { font-size: 10.5px; line-height: 1.45; font-weight: 600; letter-spacing: -.005em; }
+@media (max-width: 600px) {
+  .landing-bubble { max-width: 155px; padding: 7px 9px; gap: 5px; }
+  .landing-bubble-emoji { font-size: 13px; }
+  .landing-bubble-text { font-size: 9.5px; line-height: 1.4; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .landing-bubble { transition: none; }
+}
+
+/* baloncukları daha görünür ve canlı yap */
+.landing-bubble-layer { z-index: 65; }
+.landing-bubble { display: block; max-width: 300px; padding: 12px 14px 12px 15px; border-radius: 17px 17px 17px 5px; background: #fff; background: linear-gradient(135deg, #fff 0%, color-mix(in srgb, var(--bubble-accent, #16694C) 14%, #fff) 100%); border: 1px solid color-mix(in srgb, var(--bubble-accent, #16694C) 34%, #fff); border-left: 4px solid var(--bubble-accent, #16694C); box-shadow: 0 16px 38px rgba(23,45,31,.18), 0 2px 8px rgba(23,45,31,.08); color: #23352A; opacity: 0; transform: translateY(16px) scale(.72) rotate(var(--bubble-rot, 0deg)); transition: opacity .45s ease, transform .5s cubic-bezier(.18,.8,.28,1.12); }
+.landing-bubble.right { border-left: 1px solid color-mix(in srgb, var(--bubble-accent, #16694C) 34%, #fff); border-right: 4px solid var(--bubble-accent, #16694C); border-radius: 17px 17px 5px 17px; }
+.landing-bubble.show { opacity: 1; transform: translateY(0) scale(1) rotate(var(--bubble-rot, 0deg)); animation: landingBubbleFloat 3.2s ease-in-out infinite alternate; }
+.landing-bubble-label { display: flex; align-items: center; gap: 4px; margin-bottom: 5px; color: var(--bubble-accent, #16694C); font-size: 8px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; }
+.landing-bubble-label i { display: inline-block; width: 5px; height: 5px; border-radius: 50%; background: #2F9E66; box-shadow: 0 0 0 0 rgba(47,158,102,.5); animation: landingLivePulse 1.6s infinite; }
+.landing-bubble-body { display: flex; align-items: flex-start; gap: 8px; }
+.landing-bubble-emoji { font-size: 22px; line-height: 1.1; flex-shrink: 0; }
+.landing-bubble-text { font-size: 11.5px; line-height: 1.42; font-weight: 650; letter-spacing: -.005em; }
+@keyframes landingBubbleFloat { from { transform: translateY(0) rotate(var(--bubble-rot, 0deg)); } to { transform: translateY(-7px) rotate(var(--bubble-rot, 0deg)); } }
+@media (max-width: 600px) {
+  .landing-bubble { max-width: 195px; padding: 9px 10px; border-radius: 14px 14px 14px 4px; }
+  .landing-bubble.right { border-radius: 14px 14px 4px 14px; }
+  .landing-bubble-emoji { font-size: 17px; }
+  .landing-bubble-text { font-size: 10px; }
+  .landing-bubble-label { font-size: 7px; margin-bottom: 3px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .landing-bubble.show { animation: none; }
+}
