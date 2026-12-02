@@ -17,7 +17,7 @@
     authMessage: '',
     authError: '',
     onboard: { il: '', ilce: '', q: '', results: [], ils: [], ilceler: [] },
-    feed: { posts: [], loading: false, error: '', comments: {}, editId: null, stats: null },
+    feed: { posts: [], loading: false, error: '', comments: {}, editId: null, stats: null, scope: 'mahalle', scopeLoading: false, scopeError: '', wide: null },
     businesses: { rows: [], owned: [], loading: false, error: '', panel: null, panelLoading: false, panelError: '', site: null, siteLoading: false, siteError: '' },
     admin: { rows: [], institutions: [], loading: false, error: '' },
     pendingAccount: '',
@@ -957,7 +957,7 @@ function toast(text) {
 
   function go(view) {
     state.view = view;
-    if (view === 'feed') { loadFeed().then(renderApp); return; }
+    if (view === 'feed') { state.feed.scope = 'mahalle'; loadFeed().then(renderApp); return; }
     if (view === 'businesses') { loadBusinesses().then(renderApp); return; }
     if (view === 'businessApply') { renderApp(); return; }
     if (view === 'businessPanel') { renderApp(); return; }
@@ -1000,12 +1000,98 @@ function toast(text) {
     }
   }
 
+  function setFeedScope(scope) {
+    state.view = 'feed';
+    state.feed.scope = scope;
+    if (scope === 'mahalle') {
+      loadFeed().then(renderApp);
+      return;
+    }
+    loadWideScope(scope);
+  }
+
+  async function loadWideScope(scope) {
+    state.feed.scopeLoading = true;
+    state.feed.scopeError = '';
+    state.feed.wide = null;
+    state.view = 'feed';
+    renderApp();
+    try {
+      var h = await fetchHoodMeta();
+      if (!h) throw new Error('Mahalle bulunamadı.');
+      state.feed.hoodName = h.name;
+      state.feed.hoodIl = h.il;
+      state.feed.hoodIlce = h.ilce;
+      var params = 'select=id,name,kind,il,ilce,hood_id,verified&status=eq.active&il=eq.' + encodeURIComponent(h.il);
+      if (scope !== 'il') params += '&ilce=eq.' + encodeURIComponent(h.ilce);
+      var institutions = await api('/rest/v1/institutions?' + params + '&order=name.asc&limit=200');
+      var hoods = [];
+      if (scope !== 'il') {
+        hoods = await api('/rest/v1/hoods?select=id,name,il,ilce&il=eq.' + encodeURIComponent(h.il) + '&ilce=eq.' + encodeURIComponent(h.ilce) + '&id=neq.' + encodeURIComponent(h.id) + '&order=name.asc&limit=100');
+      }
+      state.feed.wide = { scope: scope, il: h.il, ilce: h.ilce, hoods: hoods || [], institutions: institutions || [] };
+    } catch (e) {
+      state.feed.scopeError = e.message || 'Kapsam yüklenemedi.';
+    } finally {
+      state.feed.scopeLoading = false;
+      renderApp();
+    }
+  }
+
+  function renderWideScope(scope) {
+    if (state.feed.scopeLoading) return '<div class="prod-card"><div class="prod-empty">Kurumlar yükleniyor…</div></div>';
+    if (state.feed.scopeError) return '<div class="prod-card"><p class="prod-error">' + esc(state.feed.scopeError) + '</p></div>';
+    var w = state.feed.wide;
+    if (!w) return '<div class="prod-card"><div class="prod-empty">Kapsam yükleniyor…</div></div>';
+    var institutions = w.institutions || [];
+    var hoods = w.hoods || [];
+    var belediyeler = institutions.filter(function (x) { return x.kind === 'belediye'; });
+    var muhtarlar = institutions.filter(function (x) { return x.kind === 'muhtar'; });
+    var muhtarByHood = {};
+    muhtarlar.forEach(function (x) { if (x.hood_id) muhtarByHood[x.hood_id] = x; });
+    function instCard(x) {
+      return '<div class="prod-biz group-inst-row"><span class="prod-biz-ic">' + (x.kind === 'belediye' ? '🏛️' : '🏘️') + '</span>' +
+        '<div class="prod-biz-b"><b>' + esc(x.name) + (x.verified ? ' <span class="prod-badge">Onaylı</span>' : '') + '</b>' +
+        '<small>' + (x.kind === 'belediye' ? 'Belediye' : 'Muhtarlık') + ' · ' + esc(x.il) + ' / ' + esc(x.ilce) + '</small></div></div>';
+    }
+    var html = '';
+    if (scope !== 'il') {
+      html += '<section class="prod-card"><div class="prod-row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Sınır mahalleler</h2><span class="prod-badge">' + hoods.length + ' mahalle</span></div>' +
+        '<p class="prod-sub" style="margin-top:-2px">' + esc(w.ilce) + ' sınırları içindeki diğer mahalleler ve varsa muhtarlıkları.</p>' +
+        (hoods.length ? '<div class="prod-neighbor-list">' + hoods.map(function (hood) {
+          var m = muhtarByHood[hood.id];
+          return '<div class="prod-neighbor-row"><span class="prod-neighbor-dot">' + icon('pin', 13) + '</span><div><b>' + esc(hood.name) + '</b><small>' + (m ? esc(m.name) : 'Muhtarlık hesabı yok') + '</small></div></div>';
+        }).join('') + '</div>' : '<div class="prod-empty" style="padding:12px 0 2px">Aynı ilçede başka mahalle bulunamadı.</div>') + '</section>';
+    }
+    html += '<section class="prod-card"><h2>Belediye</h2>' +
+      (belediyeler.length ? '<div class="prod-wide-inst-list">' + belediyeler.map(instCard).join('') + '</div>' : '<div class="prod-empty" style="padding:12px 0 2px">Bu kapsamda aktif belediye hesabı yok.</div>') + '</section>';
+    html += '<section class="prod-card"><h2>Muhtarlıklar</h2>' +
+      (muhtarlar.length ? '<div class="prod-wide-inst-list">' + muhtarlar.map(instCard).join('') + '</div>' : '<div class="prod-empty" style="padding:12px 0 2px">Bu kapsamda aktif muhtarlık hesabı yok.</div>') + '</section>';
+    html += '<p class="prod-note">Kurum hesapları resmî belgeyle doğrulanır. Mahalleler arası kapsamda yalnızca herkese açık kurum bilgileri görünür.</p>';
+    return '<div class="prod-feed-list">' + html + '</div>';
+  }
+
   function renderFeed() {
     var f = state.feed;
-    return '<div class="prod-page-h"><div>' +
-        '<p class="prod-eyebrow">' + esc(f.hoodName || 'Mahallen') + ' · mahalle</p>' +
-        '<h1 class="prod-title">Mahalle akışı</h1>' +
-        '<p class="prod-sub">Komşuluk, dayanışma ve mahalle yaşamı. Yalnızca kendi mahallenin akışını görürsün.</p></div></div>' +
+    var scope = f.scope || 'mahalle';
+    var scopeNames = { mahalle: 'Mahallem', komsu: 'Sınır mahalleler', ilce: 'İlçe', il: 'İl' };
+    var scopeSub = scope === 'mahalle'
+      ? 'Komşuluk, dayanışma ve mahalle yaşamı. Yalnızca kendi mahallenin akışını görürsün.'
+      : scope === 'komsu'
+        ? 'Aynı ilçedeki sınır mahalleler ve bu mahallelerin resmî kurumları.'
+        : scope === 'ilce'
+          ? 'İlçendeki aktif belediye ve muhtarlık hesapları.'
+          : 'İlindeki aktif resmî kurum hesapları.';
+    var scopeTabs = '<div class="prod-scope-tabs">' +
+      ['mahalle', 'komsu', 'ilce', 'il'].map(function (key) {
+        return '<button type="button" class="prod-scope-tab' + (scope === key ? ' on' : '') + '" data-feed-scope="' + key + '">' + scopeNames[key] + '</button>';
+      }).join('') + '</div>';
+    var header = '<div class="prod-page-h"><div>' +
+      '<p class="prod-eyebrow">' + esc(scope === 'mahalle' ? (f.hoodName || 'Mahallen') : (scope === 'il' ? (f.hoodIl || 'İl') : (f.hoodIlce || 'İlçe'))) + ' · kapsam</p>' +
+      '<h1 class="prod-title">' + (scope === 'mahalle' ? 'Mahalle akışı' : 'Sınır mahalleler ve kurumlar') + '</h1>' +
+      '<p class="prod-sub">' + scopeSub + '</p></div></div>';
+    if (scope !== 'mahalle') return header + scopeTabs + renderWideScope(scope);
+    return header + scopeTabs +
       (canWriteFeed()
         ? '<section class="prod-card prod-compose-card"><form id="post-form" class="prod-composer">' +
             '<div class="prod-composer-top"><div class="prod-cat-pills" id="post-cat-pills">' +
@@ -1149,6 +1235,9 @@ function toast(text) {
       if (!cat || !eventFields) return;
       eventFields.style.display = cat.value === 'etkinlik' ? 'grid' : 'none';
     }
+    document.querySelectorAll('[data-feed-scope]').forEach(function (b) {
+      b.onclick = function () { setFeedScope(b.dataset.feedScope); };
+    });
     var catPills = document.querySelectorAll('[data-post-cat]');
     catPills.forEach(function (pill) {
       pill.onclick = function () {
