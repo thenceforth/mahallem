@@ -641,3 +641,8 @@ body.prod-body {
 .prod-wide-inst-list { display: flex; flex-direction: column; margin-top: 6px; }
 .group-inst-row { border-bottom: 1px solid var(--prod-line); padding: 9px 0; }
 .group-inst-row:last-child { border-bottom: 0; }
+
+/* ---------------- grup davetleri ---------------- */
+.group-invite-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 10px 0; border-bottom: 1px solid var(--prod-line); }
+.group-invite-row:last-child { border-bottom: 0; }
+.group-invite-row .prod-row { flex-shrink: 0; }

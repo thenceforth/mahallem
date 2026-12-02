@@ -27,7 +27,7 @@
     mahalle: { hood: null, loading: false, error: '' },
     notifications: { items: [], loading: false, error: '' },
     widget: { items: [], loading: false, error: '' },
-    groups: { mine: [], all: [], discover: [], loading: false, error: '', formOpen: false, detail: null, detailLoading: false, detailError: '', members: [], candidates: [], candidateQuery: '' },
+    groups: { mine: [], all: [], discover: [], invites: [], loading: false, error: '', formOpen: false, detail: null, detailLoading: false, detailError: '', members: [], candidates: [], candidateQuery: '' },
   };
 
   // ------------------------------------------------------------------
@@ -2213,7 +2213,14 @@ function toast(text) {
         if (p.institutions && p.institutions.some(function (y) { return y.id === x.id; })) return;
         if (x.status === 'pending') items.push({ icon: 'bank', title: x.name + ' başvurusu inceleniyor', note: 'Yetki belgesi incelemesi tamamlanınca hesap açılacak.' });
       });
-      state.notifications.items = items;
+      var noteItems = [];
+    try {
+      var notes = await api('/rest/v1/notifications?select=id,kind,title,body,link_view,created_at&profile_id=eq.' + encodeURIComponent(state.session.user_id) + '&read_at=is.null&order=created_at.desc&limit=20');
+      noteItems = (notes || []).map(function (n) {
+        return { icon: n.kind === 'group_invite' || n.kind === 'group_join' ? 'users' : 'bell', title: n.title, note: n.body || '', view: n.link_view || '' };
+      });
+    } catch (e) { noteItems = []; }
+    state.notifications.items = noteItems.concat(items);
     } catch (e) {
       state.notifications.error = e.message || 'Bildirimler yüklenemedi.';
     } finally {
@@ -2229,7 +2236,8 @@ function toast(text) {
         n.error ? '<div class="prod-card"><div class="prod-error">' + esc(n.error) + '</div></div>' :
         n.items.length ? '<div class="prod-feed-list">' + n.items.map(function (x) {
           return '<section class="prod-card"><div class="prod-biz"><span class="prod-biz-ic">' + icon(x.icon, 18) + '</span>' +
-            '<div class="prod-biz-b"><b>' + esc(x.title) + '</b><small>' + esc(x.note) + '</small></div></div></section>';
+            '<div class="prod-biz-b"><b>' + esc(x.title) + '</b><small>' + esc(x.note) + '</small></div>' +
+        (x.view ? '<button class="prod-linkbtn" data-view="' + esc(x.view) + '">Aç</button>' : '') + '</div></section>';
         }).join('') + '</div>' :
         '<div class="prod-card"><div class="prod-empty"><b>Henüz bildirim yok</b>Başvurularının durumu burada görünecek.</div></div>');
   }
@@ -2301,6 +2309,12 @@ function toast(text) {
       state.groups.all = all || [];
       state.groups.mine = (all || []).filter(function (g) { return !!roles[g.id]; });
       state.groups.discover = (all || []).filter(function (g) { return g.visibility === 'hood' && !roles[g.id]; });
+      try {
+        var inv = await api('/rest/v1/rpc/group_pending_invitations', { method: 'POST', body: '{}' });
+        state.groups.invites = inv || [];
+      } catch (e) {
+        state.groups.invites = [];
+      }
     } catch (e) {
       state.groups.error = e.message || 'Gruplar yüklenemedi.';
       state.groups.all = [];
@@ -2340,7 +2354,12 @@ function toast(text) {
       (g.error ? '<p class="prod-error">' + esc(g.error) + '</p>' : '') +
       (g.loading ? '<div class="prod-card"><div class="prod-empty">Gruplar yükleniyor…</div></div>' :
         '<div class="prod-feed-list">' +
-          (g.mine.length ? '<div><p class="prod-eyebrow">Üye olduğun gruplar</p>' + g.mine.map(card).join('') + '</div>' : '') +
+          (g.invites.length ? '<section class="prod-card" style="margin-bottom:14px"><h2>Grup davetlerin</h2>' + g.invites.map(function (inv) {
+        return '<div class="group-invite-row"><div class="group-member-b"><b>' + esc(inv.group_name) + '</b><small>' + esc(publicName(inv.owner_name)) + ' seni davet etti' + (inv.kind ? ' · ' + esc(inv.kind) : '') + '</small>' +
+          (inv.description ? '<p style="margin:4px 0 0;color:var(--prod-muted);font-size:12px;line-height:1.5">' + esc(inv.description) + '</p>' : '') + '</div>' +
+          '<div class="prod-row" style="gap:6px;flex-wrap:nowrap"><button class="prod-btn sm" data-group-accept="' + inv.group_id + '">Kabul et</button><button class="prod-btn ghost sm" data-group-decline="' + inv.group_id + '">Reddet</button></div></div>';
+      }).join('') + '</section>' : '') +
+      (g.mine.length ? '<div><p class="prod-eyebrow">Üye olduğun gruplar</p>' + g.mine.map(card).join('') + '</div>' : '') +
           '<div style="margin-top:4px"><p class="prod-eyebrow">Mahalle grupları</p>' +
             (g.discover.length ? g.discover.map(card).join('') : '<div class="prod-card"><div class="prod-empty"><b>Henüz açık grup yok</b>Özel ve davetli gruplar burada listelenmez.</div></div>') +
           '</div>' +
@@ -2397,6 +2416,20 @@ function toast(text) {
     }
   }
 
+  async function respondGroupInvitation(groupId, accept) {
+    try {
+      await api('/rest/v1/rpc/group_respond_invitation', {
+        method: 'POST',
+        body: JSON.stringify({ p_group_id: groupId, p_accept: accept })
+      });
+      await loadGroups();
+      renderApp();
+      toast(accept ? 'Gruba katıldın.' : 'Davet reddedildi.');
+    } catch (e) {
+      toast(e.message || 'Davet yanıtlanamadı.');
+    }
+  }
+
   function bindGroups() {
     document.querySelectorAll('[data-group-new]').forEach(function (b) {
       b.onclick = function () { state.groups.formOpen = true; renderApp(); };
@@ -2409,6 +2442,12 @@ function toast(text) {
     });
     document.querySelectorAll('[data-group-open]').forEach(function (b) {
       b.onclick = function () { openGroupDetail(b.dataset.groupOpen); };
+    });
+    document.querySelectorAll('[data-group-accept]').forEach(function (b) {
+      b.onclick = function () { b.disabled = true; respondGroupInvitation(b.dataset.groupAccept, true); };
+    });
+    document.querySelectorAll('[data-group-decline]').forEach(function (b) {
+      b.onclick = function () { b.disabled = true; respondGroupInvitation(b.dataset.groupDecline, false); };
     });
     var form = document.getElementById('group-form');
     if (form) form.onsubmit = function (e) { e.preventDefault(); createGroup(); };
@@ -2474,10 +2513,12 @@ function toast(text) {
           (state.groups.candidates.length ? state.groups.candidates.map(function (c) {
             return '<div class="group-member-row group-candidate-row"><span class="prod-avatar">' + esc(initials(c.display_name)) + '</span>' +
               '<div class="group-member-b"><b>' + esc(publicName(c.display_name)) + (c.verified ? ' ' + verifyBadge('✓') : '') + '</b><small>' + esc(c.user_no || 'sakin') + '</small></div>' +
-              '<button class="prod-btn sm" data-group-add="' + c.profile_id + '">Ekle</button></div>';
+              '<button class="prod-btn sm" data-group-add="' + c.profile_id + '">Davet et</button></div>';
           }).join('') : '<div class="prod-empty" style="padding:12px 0 2px">' + (state.groups.candidateQuery ? 'Bu aramayla kimse bulunamadı.' : 'Eklenebilecek komşular burada görünecek.') + '</div>') +
         '</div>' +
-        '<p class="prod-note">Grup üyeleri yalnızca bu grubun üyelerini görebilir. Davetli ve özel gruplarda kişileri yine sen ekleyebilirsin.</p></section>' : '') +
+        '<div style="border-top:1px solid var(--prod-line);margin-top:14px;padding-top:12px"><b style="font-size:13px">MH numarasıyla davet et</b><p class="prod-sub" style="margin:3px 0 8px">Başka mahalledeki bir arkadaşını MH- numarasıyla gruba davet edebilirsin. Bildirim alır; kabul ederse üye olur.</p>' +
+        '<form id="group-invite-no-form" class="prod-row"><input class="prod-input" id="group-invite-no" maxlength="20" placeholder="MH-212489"><button class="prod-btn sm" type="submit">Davet et</button></form></div>' +
+        '<p class="prod-note">Grup üyeleri yalnızca bu grubun üyelerini görebilir. Davetli ve özel gruplarda kişileri yine sen davet edebilirsin.</p></section>' : '') +
       '</div>';
   }
 
@@ -2496,6 +2537,23 @@ function toast(text) {
     }
   }
 
+  async function inviteGroupByNo(userNo) {
+    if (!state.groups.detail) return;
+    var groupId = state.groups.detail.group.id;
+    var no = String(userNo || '').trim();
+    if (!no) { toast('MH- numarası gir.'); return; }
+    try {
+      await api('/rest/v1/rpc/group_invite_by_user_no', {
+        method: 'POST',
+        body: JSON.stringify({ p_group_id: groupId, p_user_no: no })
+      });
+      await openGroupDetail(groupId);
+      toast('Davet gönderildi.');
+    } catch (e) {
+      toast(e.message || 'Davet gönderilemedi.');
+    }
+  }
+
   async function addGroupMember(profileId) {
     if (!state.groups.detail) return;
     var groupId = state.groups.detail.group.id;
@@ -2505,7 +2563,7 @@ function toast(text) {
         body: JSON.stringify({ p_group_id: groupId, p_profile_id: profileId })
       });
       await openGroupDetail(groupId);
-      toast('Kişi gruba eklendi.');
+      toast('Davet gönderildi; kişi kabul edince gruba katılacak.');
     } catch (e) {
       toast(e.message || 'Kişi gruba eklenemedi.');
     }
@@ -2523,6 +2581,11 @@ function toast(text) {
     document.querySelectorAll('[data-group-add]').forEach(function (b) {
       b.onclick = function () { b.disabled = true; addGroupMember(b.dataset.groupAdd); };
     });
+    var noForm = document.getElementById('group-invite-no-form');
+    if (noForm) noForm.onsubmit = function (e) {
+      e.preventDefault();
+      inviteGroupByNo(document.getElementById('group-invite-no').value);
+    };
   }
 
   function bindBusinessList() {
