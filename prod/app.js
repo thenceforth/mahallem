@@ -1550,7 +1550,7 @@ function toast(text) {
     var headline = s.headline || biz.name;
     var gallery = Array.isArray(s.gallery) ? s.gallery : [];
     var cover = s.cover_url || '';
-    var publicUrl = slug ? (location.origin + '/isletme?slug=' + encodeURIComponent(slug)) : '';
+    var publicUrl = slug ? ('https://' + slug + '.mahallemiz.net/') : '';
     return '<div class="prod-site-editor"><button class="prod-linkbtn" data-site-back="1">← İşletme paneline dön</button>' +
       '<div class="site-editor-head"><div><p class="prod-eyebrow" style="margin-top:16px">Tek sayfa web sitesi</p><h1 class="prod-title">' + esc(biz.name) + '</h1>' +
       '<p class="prod-sub">Bilgileri yazdıkça sağdaki canlı önizleme güncellenir. Fotoğraf ekleyebilir, kapak seçebilirsin.</p></div>' +
@@ -1558,7 +1558,7 @@ function toast(text) {
       (state.businesses.siteError ? '<p class="prod-error" style="margin-top:12px">' + esc(state.businesses.siteError) + '</p>' : '') +
       '<div class="site-editor-grid"><form id="business-site-form" class="site-editor-form">' +
         '<section class="prod-card"><h2>Temel bilgiler</h2>' +
-          '<label class="prod-field"><span>Site adresi <small>mahallemiz.net/isletme?slug=...</small></span><input class="prod-input" id="site-slug" maxlength="80" required value="' + esc(slug) + '" placeholder="ornek-isletme"></label>' +
+          '<label class="prod-field"><span>Site adresi <small>adresin.mahallemiz.net</small></span><input class="prod-input" id="site-slug" maxlength="80" required value="' + esc(slug) + '" placeholder="ornek-isletme"></label>' +
           '<label class="prod-field"><span>Vitrin başlığı</span><input class="prod-input" id="site-headline" maxlength="120" required value="' + esc(headline) + '" placeholder="Örn. Mahallenin en taze fırını"></label>' +
           '<label class="prod-field"><span>Hakkında</span><textarea class="prod-textarea" id="site-description" maxlength="2000" rows="3" placeholder="İşletmeni ve hizmetlerini anlat…">' + esc(s.description || '') + '</textarea></label>' +
           '<label class="prod-field"><span>Hizmetler <small>virgül veya satırla ayır</small></span><textarea class="prod-textarea" id="site-services" maxlength="1000" rows="3" placeholder="Taze ekmek, Kahvaltı, Pastane">' + esc(s.services || '') + '</textarea></label>' +

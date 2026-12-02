@@ -23,7 +23,11 @@
 
   async function load() {
     var params = new URLSearchParams(location.search);
+    var host = location.hostname.toLowerCase();
     var slug = (params.get('slug') || '').trim();
+    if (host.endsWith('.mahallemiz.net') && host !== 'www.mahallemiz.net') {
+      slug = host.slice(0, -('.mahallemiz.net'.length));
+    }
     if (!slug) { empty('İşletme sayfası bulunamadı', 'Bu sayfa için bir işletme adresi belirtilmemiş.'); return; }
     try {
       var res = await fetch(CFG.supabaseUrl.replace(/\/$/, '') + '/rest/v1/rpc/public_business_site', {

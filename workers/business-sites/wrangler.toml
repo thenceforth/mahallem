@@ -1,0 +1,7 @@
+name = "mahallemiz-business-sites"
+main = "worker.js"
+compatibility_date = "2026-12-02"
+workers_dev = false
+routes = [
+  { pattern = "*.mahallemiz.net/*", zone_name = "mahallemiz.net" }
+]
