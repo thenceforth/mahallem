@@ -2508,7 +2508,7 @@ function toast(text) {
   async function openGroupChat(groupId, groupName, returnView, groupKind) {
     state.messages.chat = {
       groupId: groupId, groupName: groupName || 'Grup', returnView: returnView || 'messages', groupKind: groupKind || '',
-      messages: [], loading: true, error: ''
+      messages: [], loading: true, error: '', editId: null
     };
     state.view = 'groupChat';
     renderApp();
@@ -2521,7 +2521,7 @@ function toast(text) {
     c.loading = true; c.error = '';
     renderApp();
     try {
-      c.messages = await api('/rest/v1/group_messages?select=id,sender_id,sender_display,body,created_at&group_id=eq.' + encodeURIComponent(c.groupId) + '&order=created_at.asc&limit=100') || [];
+      c.messages = await api('/rest/v1/group_messages?select=id,sender_id,sender_display,body,edited_at,created_at&group_id=eq.' + encodeURIComponent(c.groupId) + '&order=created_at.asc&limit=100') || [];
     } catch (e) {
       c.error = e.message || 'Mesajlar yüklenemedi.';
     } finally {
@@ -2551,11 +2551,19 @@ function toast(text) {
       var day = chatDayLabel(m.created_at);
       var sep = day !== lastDay ? '<div class="chat-day"><span>' + esc(day) + '</span></div>' : '';
       lastDay = day;
+      var time = new Date(m.created_at).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }) + (m.edited_at ? ' · düzenlendi' : '');
+      var bodyHtml;
+      if (c.editId === m.id) {
+        bodyHtml = '<form class="chat-edit-form" data-chat-edit-form="' + m.id + '"><input class="prod-input" id="chat-edit-input" maxlength="2000" value="' + esc(m.body) + '" required><div class="chat-edit-actions"><button class="prod-btn sm" type="submit">Kaydet</button><button class="prod-btn ghost sm" type="button" data-chat-edit-cancel="1">Vazgeç</button></div></form>';
+      } else {
+        bodyHtml = '<p>' + esc(m.body) + '</p><time>' + esc(time) + '</time>' +
+          (mine ? '<div class="chat-actions"><button type="button" class="prod-linkbtn" data-chat-edit="' + m.id + '">Düzenle</button><button type="button" class="prod-linkbtn site-danger-link" data-chat-delete="' + m.id + '">Sil</button></div>' : '');
+      }
       return sep + '<div class="chat-row ' + (mine ? 'mine' : '') + '">' +
         (mine ? '' : '<span class="chat-avatar">' + esc(initials(m.sender_display)) + '</span>') +
         '<div class="chat-bubble">' +
         (mine ? '' : '<div class="chat-sender">' + esc(publicName(m.sender_display || 'Komşu')) + '</div>') +
-        '<p>' + esc(m.body) + '</p><time>' + esc(new Date(m.created_at).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })) + '</time></div></div>';
+        bodyHtml + '</div></div>';
     }).join('') : '<div class="chat-empty-wrap"><div class="chat-empty-ic">' + icon('message', 26) + '</div><b>Henüz mesaj yok</b><p>Grubun ilk mesajını sen yaz. Mesajlar yalnızca bu grubun üyelerine görünür.</p></div>';
     var backLabel = c.returnView === 'groupDetail' ? 'Gruba dön' : 'Mesajlar';
     var headIcon = c.groupKind === 'site' ? '🏢' : '👥';
@@ -2588,6 +2596,36 @@ function toast(text) {
     }
   }
 
+  async function editGroupChatMessage(messageId, body) {
+    var c = state.messages.chat;
+    if (!c) return;
+    var text = String(body || '').trim();
+    if (!text) { toast('Mesaj boş olamaz.'); return; }
+    try {
+      await api('/rest/v1/rpc/edit_group_message', { method: 'POST', body: JSON.stringify({ p_message_id: messageId, p_body: text }) });
+      c.editId = null;
+      await loadGroupChat();
+      toast('Mesaj güncellendi.');
+    } catch (e) {
+      toast(e.message || 'Mesaj güncellenemedi.');
+    }
+  }
+
+  async function deleteGroupChatMessage(messageId) {
+    var c = state.messages.chat;
+    if (!c) return;
+    var sure = await siteConfirm({ title: 'Mesajı sil?', text: 'Bu mesaj gruptan kalıcı olarak silinecek.', confirmLabel: 'Mesajı sil', cancelLabel: 'Vazgeç', danger: true });
+    if (!sure) return;
+    try {
+      await api('/rest/v1/rpc/delete_group_message', { method: 'POST', body: JSON.stringify({ p_message_id: messageId }) });
+      c.editId = null;
+      await loadGroupChat();
+      toast('Mesaj silindi.');
+    } catch (e) {
+      toast(e.message || 'Mesaj silinemedi.');
+    }
+  }
+
   function bindGroupChat() {
     document.querySelectorAll('[data-chat-back]').forEach(function (b) {
       b.onclick = function () {
@@ -2601,6 +2639,29 @@ function toast(text) {
     });
     document.querySelectorAll('[data-chat-refresh]').forEach(function (b) {
       b.onclick = function () { b.disabled = true; loadGroupChat(); };
+    });
+    document.querySelectorAll('[data-chat-edit]').forEach(function (b) {
+      b.onclick = function () {
+        var c = state.messages.chat;
+        if (!c) return;
+        c.editId = b.dataset.chatEdit;
+        renderApp();
+        var input = document.getElementById('chat-edit-input');
+        if (input) { input.focus(); input.select(); }
+      };
+    });
+    document.querySelectorAll('[data-chat-edit-cancel]').forEach(function (b) {
+      b.onclick = function () { if (state.messages.chat) state.messages.chat.editId = null; renderApp(); };
+    });
+    document.querySelectorAll('[data-chat-edit-form]').forEach(function (form) {
+      form.onsubmit = function (e) {
+        e.preventDefault();
+        var input = document.getElementById('chat-edit-input');
+        editGroupChatMessage(form.dataset.chatEditForm, input ? input.value : '');
+      };
+    });
+    document.querySelectorAll('[data-chat-delete]').forEach(function (b) {
+      b.onclick = function () { deleteGroupChatMessage(b.dataset.chatDelete); };
     });
     var form = document.getElementById('chat-form');
     if (form) form.onsubmit = function (e) { e.preventDefault(); sendGroupChatMessage(); };
@@ -3369,7 +3430,7 @@ function toast(text) {
             '<p class="prod-note">Karekod 30 gün geçerlidir. Yeni link oluşturmak için tekrar oluşturabilirsin.</p>'
           : '<button class="prod-btn sm" type="button" data-create-invite-link="' + g.id + '"' + (state.groups.inviteLoading ? ' disabled' : '') + '>' + (state.groups.inviteLoading ? 'Oluşturuluyor…' : 'Davet linki oluştur') + '</button>') +
         '</section>' : '') +
-      (d.isOwner ? '<section class="prod-card group-danger-zone" style="margin-top:14px"><h2>Grubu sil</h2><p class="prod-sub">Grup arşivlenir; üyeler, mesajlar, kasa, anketler ve diğer veriler 30 gün boyunca korunur. Bu süre içinde geri alabilirsin; süre dolunca kalıcı olarak silinir.</p><button class="prod-btn sm group-delete-btn" type="button" data-group-delete="' + g.id + '">Grubu sil</button></section>' : '') +
+      (d.canManage ? '<section class="prod-card group-danger-zone" style="margin-top:14px"><h2>Grubu sil</h2><p class="prod-sub">Grup arşivlenir; üyeler, mesajlar, kasa, anketler ve diğer veriler 30 gün boyunca korunur. Bu süre içinde geri alabilirsin; süre dolunca kalıcı olarak silinir.</p><button class="prod-btn sm group-delete-btn" type="button" data-group-delete="' + g.id + '">Grubu sil</button></section>' : '') +
       '</div>';
   }
 

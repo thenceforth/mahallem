@@ -923,3 +923,14 @@ body.prod-body {
   .group-archive-row { align-items: flex-start; }
   .group-archive-row .prod-btn { flex-shrink: 0; }
 }
+
+/* grup mesajı düzenleme */
+.chat-actions { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin-top: 4px; }
+.chat-actions .prod-linkbtn { font-size: 9.5px; }
+.chat-edit-form { display: flex; flex-direction: column; gap: 6px; min-width: 210px; }
+.chat-edit-form .prod-input { font-size: 12px; }
+.chat-edit-actions { display: flex; gap: 6px; justify-content: flex-end; }
+@media (max-width: 560px) {
+  .chat-edit-form { min-width: 0; width: 100%; }
+  .chat-actions { gap: 6px; }
+}
