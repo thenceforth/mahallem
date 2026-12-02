@@ -2868,7 +2868,8 @@ function toast(text) {
         (!p.closed ? '<div class="prod-row site-custom-form"><input class="prod-input" id="site-custom-answer-' + p.id + '" maxlength="300" placeholder="Cevabını yaz…" value="' + (mine && mine.option_index === customIndex ? esc(mine.custom_text || '') : '') + '"><button class="prod-btn sm" type="button" data-site-vote-custom-poll="' + p.id + '" data-site-vote-custom-option="' + customIndex + '">Gönder</button></div>' : '') +
         (customVotes.length ? '<div class="site-custom-answers">' + customVotes.map(function (v) { return '<span>' + esc(v.custom_text) + '</span>'; }).join('') + '</div>' : '') + '</div>' : '';
       return '<section class="prod-card site-poll-card"><div class="site-item-head"><div><span class="site-status-pill ' + (p.closed ? 'closed' : 'open') + '">' + (p.closed ? 'Kapandı' : 'Açık') + '</span><h3>' + esc(p.question) + '</h3><small>' + total + ' oy kullanıldı</small></div>' +
-        (sp.canManage && !p.closed ? '<button class="prod-linkbtn" data-site-close-poll="' + p.id + '">Anketi kapat</button>' : '') + '</div>' +
+        '<div class="site-poll-actions">' + (sp.canManage && !p.closed ? '<button class="prod-linkbtn" data-site-close-poll="' + p.id + '">Anketi kapat</button>' : '') +
+        (sp.canManage ? '<button class="prod-linkbtn site-danger-link" data-site-delete-poll="' + p.id + '">Sil</button>' : '') + '</div></div>' +
         '<div class="site-poll-options">' + optHtml + '</div>' + customHtml + '</section>';
     }).join('') : '<section class="prod-card"><div class="prod-empty">Henüz anket açılmadı.</div></section>';
     var form = sp.canManage ? '<section class="prod-card site-form-card"><h2>Yeni anket</h2><p class="prod-sub" style="margin-top:-4px">Grup üyelerinin oyuna sun.</p><form id="site-poll-form">' +
@@ -3032,6 +3033,23 @@ function toast(text) {
           await api('/rest/v1/rpc/site_close_poll', { method: 'POST', body: JSON.stringify({ p_poll_id: b.dataset.siteClosePoll }) });
           await loadSitePanel();
         } catch (err) { toast(err.message || 'Anket kapatılamadı.'); }
+      };
+    });
+    document.querySelectorAll('[data-site-delete-poll]').forEach(function (b) {
+      b.onclick = async function () {
+        var sure = await siteConfirm({
+          title: 'Anketi sil?',
+          text: 'Anket ve verilen oylar kalıcı olarak silinecek. Bu işlem geri alınamaz.',
+          confirmLabel: 'Anketi sil',
+          cancelLabel: 'Vazgeç',
+          danger: true
+        });
+        if (!sure) return;
+        try {
+          await api('/rest/v1/rpc/site_delete_poll', { method: 'POST', body: JSON.stringify({ p_poll_id: b.dataset.siteDeletePoll }) });
+          toast('Anket silindi.');
+          await loadSitePanel();
+        } catch (err) { toast(err.message || 'Anket silinemedi.'); }
       };
     });
     var feedbackForm = document.getElementById('site-feedback-form');
