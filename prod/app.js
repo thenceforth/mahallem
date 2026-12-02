@@ -492,14 +492,14 @@ function toast(text) {
   var landingPopupTimer = null;
   var landingPopupIndex = 0;
   var LANDING_POPUPS = [
-    { emoji: '🔑', text: 'Anahtarlarınızı mı kaybettiniz? Belki de mahallenizdeki sakinlerden biri bulmuş ve mahalle duvarında paylaşmıştır.', accent: '#B58B5A' },
-    { emoji: '🗞️', text: 'Türkiye ve Dünya gündeminden sıkıldınız mı? Yereldeki gündemi takip edin. Çevrenizden bir haber, mahallenizde oturmayın.', accent: '#16694C' },
-    { emoji: '🐈', text: 'Kediniz evden mi kaçtı? Belki de bir komşunuzu ziyarete gitmiştir.', accent: '#8A5A2B' },
-    { emoji: '🌙', text: 'Dün gece evinizin sokağında bir olay mı oldu? Ama ne olduğunu bilemiyorsunuz değil mi? Mahalle duvarında sakinler konuşuyorlar ama.', accent: '#5D4E86' },
-    { emoji: '✂️', text: 'Mahallenizde terzi varmış ama senin haberin mi yoktu? Artık haberin var.', accent: '#A33A2A' },
-    { emoji: '🎪', text: 'Etkinlikler: Ya da çevrenizdeki etkinliklerden haberiniz mi yok? Belki de çok yakınınızda insanlar etkinliklerde buluşuyor ve iletişimlerini kaybetmiyor. Siz de katılın.', accent: '#B58B5A' },
-    { emoji: '💃', text: 'Dans Gösterisi: Belki de bir dans gösterisini mahallenin meydanında sergilemek istiyorsunuz ama kime haber vereceksiniz? Tabii ki mahallenin duvarında etkinlik paylaşacaksınız.', accent: '#8A5A2B' },
-    { emoji: '🤝', text: 'Dayanışma: Burada siyaset yok! Kırgınlık yok! Dayanışma ve yardımlaşma var!', accent: '#16694C' }
+    { emoji: '🔑', tag: 'Mahalle duvarı', q: 'Anahtarlarınızı mı kaybettiniz?', a: 'Belki de mahallenizdeki sakinlerden biri bulmuş ve mahalle duvarında paylaşmıştır.', accent: '#B58B5A' },
+    { emoji: '🗞️', tag: 'Yerel gündem', q: 'Türkiye ve Dünya gündeminden sıkıldınız mı?', a: 'Yereldeki gündemi takip edin. Çevrenizden bir haber, mahallenizde oturmayın.', accent: '#16694C' },
+    { emoji: '🐈', tag: 'Kayıp dost', q: 'Kediniz evden mi kaçtı?', a: 'Belki de bir komşunuzu ziyarete gitmiştir.', accent: '#8A5A2B' },
+    { emoji: '🌙', tag: 'Mahalle gündemi', q: 'Dün gece evinizin sokağında bir olay mı oldu?', a: 'Ama ne olduğunu bilemiyorsunuz değil mi? Mahalle duvarında sakinler konuşuyorlar ama.', accent: '#5D4E86' },
+    { emoji: '✂️', tag: 'Yerel esnaf', q: 'Mahallenizde terzi varmış ama senin haberin mi yoktu?', a: 'Artık haberin var.', accent: '#A33A2A' },
+    { emoji: '🎪', tag: 'Etkinlikler', q: 'Ya da çevrenizdeki etkinliklerden haberiniz mi yok?', a: 'Belki de çok yakınınızda insanlar etkinliklerde buluşuyor ve iletişimlerini kaybetmiyor. Siz de katılın.', accent: '#B58B5A' },
+    { emoji: '💃', tag: 'Dans gösterisi', q: 'Belki de bir dans gösterisini mahallenin meydanında sergilemek istiyorsunuz?', a: 'Kime haber vereceksiniz? Tabii ki mahallenin duvarında etkinlik paylaşacaksınız.', accent: '#8A5A2B' },
+    { emoji: '🤝', tag: 'Dayanışma', q: 'Mahallenizde ne var?', a: 'Burada siyaset yok! Kırgınlık yok! Dayanışma ve yardımlaşma var!', accent: '#16694C' }
   ];
 
   function stopLandingPopups() {
@@ -529,13 +529,17 @@ function toast(text) {
     if (!host) { stopLandingPopups(); return; }
     var p = nextLandingPopup();
     var existing = [].slice.call(host.querySelectorAll('.landing-bubble'));
+    if (window.innerWidth < 700) {
+      existing.forEach(function (b) { b.remove(); });
+      existing = [];
+    }
     var usedBands = existing.map(function (b) { return Number(b.dataset.band); });
     var availableBands = landingBubbleBands.filter(function (b) { return usedBands.indexOf(b) < 0; });
     var band = availableBands.length ? availableBands[Math.floor(Math.random() * availableBands.length)] : landingBubbleBands[Math.floor(Math.random() * landingBubbleBands.length)];
     existing.forEach(function (b) { if (Number(b.dataset.band) === band) b.remove(); });
 
     var side = Math.random() < 0.5 ? 'left' : 'right';
-    var top = band === 0 ? (13 + Math.random() * 18) : (56 + Math.random() * 18);
+    var top = band === 0 ? (9 + Math.random() * 12) : (58 + Math.random() * 12);
     var offset = 0.8 + Math.random() * 4;
     var bubble = document.createElement('div');
     bubble.className = 'landing-bubble ' + side;
@@ -544,7 +548,9 @@ function toast(text) {
     bubble.style.top = top + 'vh';
     bubble.style[side] = offset + 'vw';
     bubble.style.setProperty('--bubble-rot', ((Math.random() * 3) - 1.5) + 'deg');
-    bubble.innerHTML = '<span class="landing-bubble-label"><i></i>Mahallemiz</span><span class="landing-bubble-body"><span class="landing-bubble-emoji">' + p.emoji + '</span><span class="landing-bubble-text">' + esc(p.text) + '</span></span>';
+    bubble.innerHTML = '<span class="landing-bubble-label"><i></i>Mahallemiz · ' + esc(p.tag) + '</span><span class="landing-bubble-body"><span class="landing-bubble-emoji">' + p.emoji + '</span><span class="landing-bubble-copy">' +
+      '<span class="landing-bubble-q"><span class="qa-mark">?</span><span class="qa-copy"><span class="qa-label">Soru</span>' + esc(p.q) + '</span></span>' +
+      '<span class="landing-bubble-a"><span class="qa-mark">↳</span><span class="qa-copy"><span class="qa-label">Cevap</span>' + esc(p.a) + '</span></span></span></span>';
     host.appendChild(bubble);
     setTimeout(function () { bubble.classList.add('show'); }, 30);
     setTimeout(function () {
