@@ -271,3 +271,137 @@ a.prod-btn { text-decoration: none; }
 .prod-mod-row:first-child { border-top: 0; }
 .prod-mod-row b { display: block; font-size: 13.5px; }
 .prod-mod-row small { display: block; color: var(--prod-muted); font-size: 11.5px; line-height: 1.45; margin-top: 2px; max-width: 480px; }
+
+/* ================================================================
+   DEMO TEMASI — üretim kabuğu
+   Demo'daki sıcak, kompakt Segoe UI dili; 3 sütunlu uygulama kabuğu.
+   ================================================================ */
+body.prod-body {
+  font-family: "Segoe UI Variable Text", "Segoe UI", -apple-system, BlinkMacSystemFont, Inter, Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: 15.5px;
+  line-height: 1.55;
+}
+.prod-shell {
+  max-width: 1300px; margin: 0 auto;
+  display: grid; grid-template-columns: 238px minmax(0, 1fr) 286px;
+  gap: 24px; padding: 22px 26px 56px; align-items: start;
+}
+.prod-shell.no-rail { grid-template-columns: 238px minmax(0, 1fr); }
+.prod-shell-side { position: sticky; top: 22px; align-self: start; display: flex; flex-direction: column; gap: 12px; min-height: calc(100vh - 44px); }
+.prod-shell-side .prod-brand { padding: 0 10px 6px; font-size: 19px; color: var(--prod-ink); letter-spacing: -.03em; }
+.prod-shell-hood { display: flex; align-items: center; gap: 9px; background: #fff; border: 1px solid var(--prod-line); border-radius: 13px; padding: 10px 11px; box-shadow: 0 1px 2px rgba(21,32,25,.03); }
+.prod-shell-hood-ic { width: 32px; height: 32px; flex: none; display: grid; place-items: center; border-radius: 9px; background: var(--prod-brand-soft); color: var(--prod-brand); }
+.prod-shell-hood b { display: block; font-size: 13px; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; }
+.prod-shell-hood small { display: block; color: var(--prod-muted); font-size: 10.5px; margin-top: 1px; }
+.prod-shell-nav { display: flex; flex-direction: column; gap: 2px; margin-top: 2px; }
+.prod-shell-nav button { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 0; border-radius: 12px; background: transparent; color: var(--prod-muted); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; text-align: left; }
+.prod-shell-nav button:hover { background: #fff; color: var(--prod-ink); }
+.prod-shell-nav button.on { background: #fff; color: var(--prod-ink); box-shadow: 0 1px 2px rgba(21,32,25,.04), 0 10px 22px -18px rgba(21,32,25,.35); }
+.prod-shell-nav button svg { color: currentColor; opacity: .82; }
+.prod-shell-user { margin-top: auto; display: flex; align-items: center; gap: 9px; width: 100%; text-align: left; background: #fff; border: 1px solid var(--prod-line); border-radius: 13px; padding: 10px; cursor: pointer; font: inherit; }
+.prod-shell-user .prod-avatar { width: 34px; height: 34px; }
+.prod-shell-user b { display: block; font-size: 12.5px; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 140px; }
+.prod-shell-user small { display: block; color: var(--prod-muted); font-size: 10.5px; margin-top: 1px; }
+.prod-shell-main { min-width: 0; }
+.prod-shell-main .prod-grid { grid-template-columns: minmax(0,1fr); }
+.prod-shell-rail { position: sticky; top: 22px; align-self: start; display: flex; flex-direction: column; gap: 12px; }
+.prod-rail-card { background: #fff; border: 1px solid var(--prod-line); border-radius: 16px; padding: 16px; box-shadow: var(--prod-shadow); }
+.prod-rail-card h3 { margin: 0 0 6px; font-size: 14.5px; letter-spacing: -.01em; }
+.prod-rail-card p { margin: 0; color: var(--prod-muted); font-size: 12.5px; line-height: 1.55; }
+.prod-rail-card .prod-btn { margin-top: 10px; width: 100%; }
+.prod-rail-stat { display: flex; align-items: baseline; justify-content: space-between; border-top: 1px solid var(--prod-line); padding: 7px 0 0; margin-top: 8px; font-size: 12px; color: var(--prod-muted); }
+.prod-rail-stat b { color: var(--prod-ink); font-size: 16px; letter-spacing: -.02em; }
+
+/* Başlıklar, butonlar, kartlar — demo ölçeği */
+.prod-title { font-size: clamp(27px, 3.2vw, 35px); line-height: 1.08; letter-spacing: -.035em; font-weight: 750; }
+.prod-sub { font-size: 13.8px; line-height: 1.55; }
+.prod-eyebrow { font-size: 11.5px; letter-spacing: .01em; text-transform: none; font-weight: 650; color: var(--prod-brand); }
+.prod-card { border-radius: 16px; box-shadow: var(--prod-shadow); padding: 17px; }
+.prod-btn { border-radius: 999px; padding: 10px 17px; font-size: 14px; font-weight: 600; box-shadow: 0 8px 22px -12px rgba(22,105,76,.55); }
+.prod-btn.ghost { box-shadow: none; }
+.prod-btn.sm { padding: 7px 12px; font-size: 12.8px; }
+.prod-btn.lg { padding: 13px 22px; font-size: 15px; border-radius: 999px; }
+.prod-input, .prod-select, .prod-textarea { border-radius: 10px; font-size: 14px; padding: 10px 12px; }
+.prod-page-h { display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; margin-bottom: 15px; }
+.prod-page-h h1 { margin: 0; }
+.prod-feed-card { background: #fff; border: 1px solid var(--prod-line); border-radius: 16px; box-shadow: var(--prod-shadow); padding: 16px; margin-bottom: 12px; }
+.prod-feed-card .prod-post { border: 0; padding: 0; }
+.prod-feed-card .prod-post + .prod-post { border-top: 1px solid var(--prod-line); margin-top: 13px; padding-top: 13px; }
+.prod-compose-card { margin-bottom: 12px; }
+.prod-feed-list { display: flex; flex-direction: column; gap: 12px; }
+.prod-feed-list .prod-card { margin: 0; }
+
+/* Landing — demo iki sütunlu hero, daha kompakt ölçek */
+.prod-landing { max-width: 1180px; margin: 0 auto; padding: 24px 26px 0; overflow: visible; }
+.prod-landing-top { padding: 4px 0 10px; }
+.prod-landing-top .prod-brand { font-size: 19px; color: var(--prod-ink); }
+.prod-hero { display: grid; grid-template-columns: 1.02fr .98fr; gap: 46px; align-items: center; text-align: left; padding: 38px 0 52px; max-width: none; margin: 0; }
+.prod-hero-l { min-width: 0; }
+.prod-kicker { display: inline-flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 650; letter-spacing: .01em; text-transform: none; color: var(--prod-brand); background: var(--prod-brand-soft); border-radius: 999px; padding: 6px 12px; margin-bottom: 18px; }
+.prod-kicker::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--prod-brand); box-shadow: 0 0 0 3px rgba(22,105,76,.15); }
+.prod-hero h1 { font-size: clamp(42px, 5.2vw, 64px); line-height: 1.03; letter-spacing: -.045em; font-weight: 800; text-align: left; }
+.prod-hero-lead { max-width: 530px; margin: 17px 0 0; text-align: left; font-size: 14.5px; line-height: 1.65; }
+.prod-hero-actions { margin-top: 22px; justify-content: flex-start; }
+.prod-stats { display: flex; gap: 32px; margin-top: 30px; padding-top: 19px; border-top: 1px solid var(--prod-line); justify-content: flex-start; max-width: 520px; }
+.prod-stats b { font-size: 21px; font-weight: 750; }
+.prod-stats span { font-size: 12px; color: var(--prod-muted); }
+.prod-hero-note { text-align: left; margin-top: 12px; }
+.prod-hero-r { min-width: 0; position: relative; }
+.prod-preview { background: #fff; border: 1px solid var(--prod-line); border-radius: 20px; box-shadow: 0 2px 4px rgba(21,32,25,.04), 0 26px 60px -34px rgba(21,32,25,.4); padding: 14px; transform: rotate(.4deg); }
+.prod-preview-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 1px 2px 11px; border-bottom: 1px solid var(--prod-line); }
+.prod-preview-top b { font-size: 12.5px; }
+.prod-preview-top span { font-size: 10.5px; color: var(--prod-brand); background: var(--prod-brand-soft); border-radius: 999px; padding: 3px 8px; font-weight: 650; }
+.prod-preview-post { padding: 12px 2px 5px; }
+.prod-preview-post .prod-post { border: 0; padding: 0; }
+.prod-preview-post .prod-post-body { font-size: 13.5px; }
+.prod-preview-rail { margin-top: 10px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.prod-preview-tile { border: 1px solid var(--prod-line); border-radius: 11px; padding: 9px 10px; background: #FCFAF5; }
+.prod-preview-tile b { display: block; font-size: 11px; }
+.prod-preview-tile small { display: block; color: var(--prod-muted); font-size: 10px; margin-top: 1px; }
+.prod-landing-sec { max-width: 1180px; padding: 48px 0; }
+.prod-sec-head h2 { font-size: clamp(25px, 3.4vw, 34px); letter-spacing: -.035em; }
+.prod-sec-head p { font-size: 13.5px; }
+.prod-feature { padding: 18px; border-radius: 16px; }
+.prod-feature h3 { font-size: 15px; }
+.prod-feature p { font-size: 12.5px; }
+.prod-step b { font-size: 11.5px; }
+.prod-step h3 { font-size: 15px; }
+.prod-step p { font-size: 12.5px; }
+.prod-privacy-band { max-width: 1180px; border-radius: 18px; padding: 30px; }
+.prod-privacy-band h2 { font-size: clamp(23px,3vw,30px); }
+.prod-final-cta { padding: 52px 0 58px; text-align: center; }
+.prod-final-cta h2 { font-size: clamp(26px,3.5vw,36px); }
+.prod-landing-footer { max-width: 1180px; margin: 0 auto; padding: 20px 0 28px; }
+
+/* Auth — demo form dili */
+.prod-auth-wrap { max-width: 760px; margin: 40px auto 0; }
+.prod-auth-brand .prod-brand { justify-content: flex-start; font-size: 19px; color: var(--prod-ink); }
+.prod-auth-brand .prod-sub { text-align: left; }
+.prod-auth-wrap .prod-card { padding: 22px 24px; border-radius: 16px; }
+.prod-auth-wrap h2 { font-size: 22px; letter-spacing: -.03em; }
+.prod-divider { font-size: 11px; color: var(--prod-muted); }
+.prod-oauth { margin-top: 4px; }
+
+@media (max-width: 1040px) {
+  .prod-shell { display: block; padding: 14px 18px 38px; }
+  .prod-shell-side { position: static; min-height: 0; display: block; }
+  .prod-shell-side > .prod-brand { display: inline-flex; padding: 0 0 10px; }
+  .prod-shell-hood, .prod-shell-user { display: none; }
+  .prod-shell-nav { flex-direction: row; overflow-x: auto; gap: 5px; padding-bottom: 8px; margin: 0 0 8px; }
+  .prod-shell-nav button { white-space: nowrap; padding: 8px 11px; font-size: 13px; }
+  .prod-shell-rail { display: none; }
+  .prod-shell-main { max-width: 760px; margin: 0 auto; }
+}
+@media (max-width: 760px) {
+  .prod-hero { grid-template-columns: 1fr; gap: 26px; padding: 24px 0 38px; }
+  .prod-hero-r { display: none; }
+  .prod-hero h1 { font-size: clamp(38px, 9vw, 52px); }
+  .prod-landing { padding: 18px 18px 0; }
+  .prod-landing-top .prod-row { gap: 6px; }
+  .prod-stats { gap: 20px; }
+  .prod-stats b { font-size: 19px; }
+  .prod-auth-wrap { margin-top: 22px; }
+  .prod-auth-wrap .prod-card { padding: 18px; }
+}
+
+:root { --prod-shadow: 0 1px 2px rgba(21, 32, 25, .04), 0 12px 32px -20px rgba(21, 32, 25, .30); }

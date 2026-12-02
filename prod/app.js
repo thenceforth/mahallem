@@ -42,6 +42,8 @@
       x: '<path d="M18 6 6 18M6 6l12 12"/>',
       message: '<path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4z"/>',
       flag: '<path d="M4 22V4h11l-2 4 2 4H4"/>',
+      lock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+      shield: '<path d="M12 3 20 6v5c0 5-3.4 8.5-8 10-4.6-1.5-8-5-8-10V6z"/><path d="m9 12 2 2 4-4"/>',
       out: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',
       arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>'
     };
@@ -259,67 +261,91 @@
   }
 
   function renderLanding() {
-    APP.innerHTML =
-      '<div class="prod-landing">' +
-        '<header class="prod-landing-top"><a class="prod-brand" href="./">' + icon('home', 22) + ' Mahallemiz</a>' +
-          '<div class="prod-row"><button class="prod-btn ghost sm" id="landing-login">Giriş yap</button>' +
-          '<button class="prod-btn sm" id="landing-cta-top">Ücretsiz katıl</button></div></header>' +
+  APP.innerHTML =
+    '<div class="prod-landing">' +
+    '<header class="prod-landing-top"><a class="prod-brand" href="./">' + icon('home', 22) + ' Mahallemiz</a>' +
+      '<div class="prod-row"><button class="prod-btn ghost sm" id="landing-login">Giriş yap</button>' +
+      '<button class="prod-btn sm" id="landing-cta-top">Ücretsiz katıl</button></div></header>' +
 
-        '<section class="prod-hero">' +
-          '<span class="prod-kicker">Mahallenin ücretsiz komşuluk ağı</span>' +
-          '<h1>Mahallen,<br><em>artık cebinde.</em></h1>' +
-          '<p class="prod-hero-lead">Komşularını bul, mahalle gündemini takip et, yerel işletmeleri keşfet. ' +
-            'Telefon, adres, konum veya fotoğraf istemiyoruz.</p>' +
-          '<div class="prod-hero-actions"><button class="prod-btn lg" id="landing-cta">Ücretsiz katıl ' + icon('arrow', 15) + '</button>' +
-            '<a class="prod-btn ghost lg" href="#nasil">Nasıl çalışır?</a></div>' +
-          '<div class="prod-stats"><div><b>81</b><span>il</span></div><div><b>1.010</b><span>ilçe</span></div>' +
-            '<div><b>32.000</b><span>mahalle</span></div><div><b>%100</b><span>ücretsiz</span></div></div>' +
-          '<div class="prod-hero-note">' + icon('check', 13) + ' Sadece e-posta + mahalle · reklamsız · takip yok</div>' +
-        '</section>' +
-
-        '<section class="prod-landing-sec" id="nasil">' +
-          '<div class="prod-sec-head"><span class="prod-kicker">Neden Mahallemiz?</span><h2>Mahalle, yeniden komşuluk.</h2>' +
-            '<p>Büyük şehirde kaybolmadan; aynı mahallenin insanlarıyla gerçek bir dijital komşuluk.</p></div>' +
-          '<div class="prod-feature-grid">' +
-            '<article class="prod-feature"><span class="prod-feature-ic">' + icon('home', 20) + '</span><h3>Gerçek mahalle akışı</h3>' +
-              '<p>Yalnızca kendi mahallenin gönderilerini ve yorumlarını gör. Mahalle gündemi dağınık gruplarda değil, tek yerde.</p></article>' +
-            '<article class="prod-feature"><span class="prod-feature-ic">' + icon('user', 20) + '</span><h3>Kolay ve güvenli üyelik</h3>' +
-              '<p>E-posta ile giriş; şifre yok. Telefon, adres, konum ve fotoğraf istemiyoruz. Profil fotoğrafı bilinçli olarak yok.</p></article>' +
-            '<article class="prod-feature"><span class="prod-feature-ic">' + icon('pin', 20) + '</span><h3>Türkiye’nin 32.000 mahallesi</h3>' +
-              '<p>81 il, 1.010 ilçe, 32.000 mahalle. Hangi mahallede yaşıyorsan oradan başla; üyelik ve tüm modüller ücretsiz.</p></article>' +
+    '<section class="prod-hero">' +
+      '<div class="prod-hero-l">' +
+        '<span class="prod-kicker">Mahallenin ücretsiz komşuluk ağı</span>' +
+        '<h1>Mahalle,<br><em>yeniden komşuluk.</em></h1>' +
+        '<p class="prod-hero-lead">Komşularını bul, mahalle gündemini takip et, gerçek yerel işletmeleri keşfet. ' +
+        'Telefon, adres, konum veya fotoğraf istemiyoruz; sadece e-posta ve mahalle.</p>' +
+        '<div class="prod-hero-actions"><button class="prod-btn lg" id="landing-cta">Ücretsiz katıl ' + icon('arrow', 15) + '</button>' +
+        '<a class="prod-btn ghost lg" href="#nasil">Nasıl çalışır?</a></div>' +
+        '<div class="prod-stats"><div><b>81</b><span>il</span></div><div><b>1.010</b><span>ilçe</span></div>' +
+        '<div><b>32.000</b><span>mahalle</span></div><div><b>%100</b><span>ücretsiz</span></div></div>' +
+        '<div class="prod-hero-note">' + icon('check', 13) + ' Sadece e-posta + mahalle · reklamsız · takip yok</div>' +
+      '</div>' +
+      '<div class="prod-hero-r">' +
+        '<div class="prod-preview">' +
+          '<div class="prod-preview-top"><b>Mahalle akışı</b><span>gerçek mahalle</span></div>' +
+          '<div class="prod-preview-post"><article class="prod-post">' +
+            '<div class="prod-post-h"><span class="prod-avatar">MH</span><div class="prod-post-b"><b>Mahallemiz</b><small>az önce · duyuru</small></div></div>' +
+            '<div class="prod-post-body">Mahalle gündemi, komşuluk ve yerel işletmeler tek yerde. Mahallene katıl, komşularınla buluş.</div>' +
+            '<div class="prod-post-actions"><span>' + icon('message', 13) + ' Yorumlar</span><span>' + icon('flag', 13) + ' Şikâyet</span></div>' +
+          '</article></div>' +
+          '<div class="prod-preview-rail">' +
+            '<div class="prod-preview-tile"><b>Mahalle akışı</b><small>yalnızca kendi mahallen</small></div>' +
+            '<div class="prod-preview-tile"><b>Gerçek işletmeler</b><small>vergi levhasıyla doğrulanır</small></div>' +
+            '<div class="prod-preview-tile"><b>KVKK önce</b><small>telefon, adres, konum yok</small></div>' +
+            '<div class="prod-preview-tile"><b>Ücretsiz</b><small>reklam ve komisyon yok</small></div>' +
           '</div>' +
-        '</section>' +
+        '</div>' +
+      '</div>' +
+    '</section>' +
 
-        '<section class="prod-landing-sec prod-how">' +
-          '<div class="prod-sec-head"><span class="prod-kicker">Üç adım</span><h2>Nasıl katılırım?</h2></div>' +
-          '<div class="prod-step-grid">' +
-            '<div class="prod-step"><b>01</b><h3>E-postanla doğrula</h3><p>E-posta adresini yaz; tek kullanımlık giriş bağlantısı gönderelim. Şifre yok.</p></div>' +
-            '<div class="prod-step"><b>02</b><h3>Mahalleni seç</h3><p>Türkiye’deki il, ilçe ve mahalle listesinden kendi mahalleni seç.</p></div>' +
-            '<div class="prod-step"><b>03</b><h3>Komşularınla buluş</h3><p>Mahalle akışına katıl; gönderi paylaş, yorum yap, mahalle gündemini takip et.</p></div>' +
-          '</div>' +
-        '</section>' +
+    '<section class="prod-landing-sec" id="nasil">' +
+      '<div class="prod-sec-head"><span class="prod-kicker">Neden Mahallemiz?</span><h2>Mahalle, yeniden komşuluk.</h2>' +
+      '<p>Büyük şehirde kaybolmadan; aynı mahallenin insanlarıyla gerçek bir dijital komşuluk.</p></div>' +
+      '<div class="prod-feature-grid">' +
+        '<article class="prod-feature"><span class="prod-feature-ic">' + icon('home', 20) + '</span><h3>Yalnızca kendi mahallen</h3>' +
+        '<p>Kendi mahallenin gönderilerini ve yorumlarını gör. Mahalle gündemi dağınık gruplarda değil, tek yerde.</p></article>' +
+        '<article class="prod-feature"><span class="prod-feature-ic">' + icon('store', 20) + '</span><h3>Gerçek işletmeler</h3>' +
+        '<p>İşletme açmak için önce sakin hesabı; ardından vergi levhası ve platform incelemesi. Doğrulanmış işletmeler yayında.</p></article>' +
+        '<article class="prod-feature"><span class="prod-feature-ic">' + icon('lock', 20) + '</span><h3>Gizlilik önce gelir</h3>' +
+        '<p>Telefon, adres, konum ve fotoğraf istemiyoruz. Profil fotoğrafı bilinçli olarak yok; yalnızca e-posta, görünen ad ve mahalle.</p></article>' +
+        '<article class="prod-feature"><span class="prod-feature-ic">' + icon('pin', 20) + '</span><h3>32.000 mahalle</h3>' +
+        '<p>81 il, 1.010 ilçe, 32.000 mahalle. Hangi mahallede yaşıyorsan oradan başla; üyelik ve tüm modüller ücretsiz.</p></article>' +
+        '<article class="prod-feature"><span class="prod-feature-ic">' + icon('check', 20) + '</span><h3>KVKK ve rıza</h3>' +
+        '<p>Girişte KVKK aydınlatma metni ve kullanım koşulları onayı zorunlu. Onayın hesabına tarih ve sürümüyle kaydedilir.</p></article>' +
+        '<article class="prod-feature"><span class="prod-feature-ic">' + icon('shield', 20) + '</span><h3>Ücretsiz, reklamsız</h3>' +
+        '<p>Kullanıcı, işletme ve kurum hesapları ücretsiz. Reklam, komisyon, puan ve yıldız yok; komşuluk güveni önce gelir.</p></article>' +
+      '</div>' +
+    '</section>' +
 
-        '<section class="prod-privacy-band"><div><span class="prod-kicker">Gizlilik önce gelir</span><h2>Seni tanımlayan veri değil, komşuluğun.</h2>' +
-          '<p>Telefon numarası, açık adres, konum, doğum tarihi ve profil fotoğrafı istemiyoruz. Yalnızca e-posta, görünen ad ve mahalle bilgisiyle çalışıyoruz.</p></div>' +
-          '<div class="prod-privacy-list"><span>✓ Telefon yok</span><span>✓ Adres yok</span><span>✓ Konum yok</span><span>✓ Fotoğraf yok</span></div></section>' +
+    '<section class="prod-landing-sec prod-how">' +
+      '<div class="prod-sec-head"><span class="prod-kicker">Üç adım</span><h2>Nasıl katılırım?</h2></div>' +
+      '<div class="prod-step-grid">' +
+        '<div class="prod-step"><b>01</b><h3>E-postanla doğrula</h3><p>E-posta adresini yaz; tek kullanımlık giriş bağlantısı gönderelim. Şifre yok.</p></div>' +
+        '<div class="prod-step"><b>02</b><h3>Mahalleni seç</h3><p>Türkiye’deki il, ilçe ve mahalle listesinden kendi mahalleni seç.</p></div>' +
+        '<div class="prod-step"><b>03</b><h3>Komşularınla buluş</h3><p>Mahalle akışına katıl; gönderi paylaş, yorum yap, mahalle gündemini takip et.</p></div>' +
+      '</div>' +
+    '</section>' +
 
-        '<section class="prod-final-cta"><h2>Mahallenin komşuluk ağına katıl.</h2>' +
-          '<p>Ücretsiz. Reklamsız. Mahallene ait.</p><button class="prod-btn lg" id="landing-cta-bottom">Ücretsiz katıl ' + icon('arrow', 15) + '</button></section>' +
+    '<section class="prod-privacy-band"><div><span class="prod-kicker">Gizlilik önce gelir</span><h2>Seni tanımlayan veri değil, komşuluğun.</h2>' +
+      '<p>Telefon numarası, açık adres, konum, doğum tarihi ve profil fotoğrafı istemiyoruz. Yalnızca e-posta, görünen ad ve mahalle bilgisiyle çalışıyoruz.</p></div>' +
+      '<div class="prod-privacy-list"><span>✓ Telefon yok</span><span>✓ Adres yok</span><span>✓ Konum yok</span><span>✓ Fotoğraf yok</span></div></section>' +
 
-        '<footer class="prod-landing-footer"><a class="prod-brand" href="./">' + icon('home', 18) + ' Mahallemiz</a>' +
-          '<div class="prod-row"><a href="legal.html#kvkk">KVKK</a><a href="legal.html#gizlilik">Gizlilik</a><a href="legal.html#kullanim">Kullanım koşulları</a></div>' +
-          '<span>© 2026 Mahallemiz · Tüm hesaplar ve modüller ücretsiz</span></footer>' +
-      '</div>';
+    '<section class="prod-final-cta"><h2>Mahallenin komşuluk ağına katıl.</h2>' +
+      '<p>Ücretsiz. Reklamsız. Mahallene ait.</p><button class="prod-btn lg" id="landing-cta-bottom">Ücretsiz katıl ' + icon('arrow', 15) + '</button></section>' +
 
-    ['landing-login'].forEach(function (id) {
-      var el = document.getElementById(id);
-      if (el) el.onclick = function () { showAuth(); };
-    });
-    ['landing-cta', 'landing-cta-top', 'landing-cta-bottom'].forEach(function (id) {
-      var el = document.getElementById(id);
-      if (el) el.onclick = function () { showAuth(); };
-    });
-  }
+    '<footer class="prod-landing-footer"><a class="prod-brand" href="./">' + icon('home', 18) + ' Mahallemiz</a>' +
+      '<div class="prod-row"><a href="legal.html#kvkk">KVKK</a><a href="legal.html#gizlilik">Gizlilik</a><a href="legal.html#kullanim">Kullanım koşulları</a></div>' +
+      '<span>© 2026 Mahallemiz · Tüm hesaplar ve modüller ücretsiz</span></footer>' +
+    '</div>';
+
+  ['landing-login'].forEach(function (id) {
+    var el = document.getElementById(id);
+    if (el) el.onclick = function () { showAuth(); };
+  });
+  ['landing-cta', 'landing-cta-top', 'landing-cta-bottom'].forEach(function (id) {
+    var el = document.getElementById(id);
+    if (el) el.onclick = function () { showAuth(); };
+  });
+}
 
   // ------------------------------------------------------------------
   // Google Identity Services
@@ -639,23 +665,44 @@
   // ------------------------------------------------------------------
   function renderApp() {
     var p = state.profile;
-    var hood = p && p.active_hood_id ? (state.feed.hoodName || '') : '';
+    var hood = p && p.active_hood_id ? (state.feed.hoodName || 'Mahalle') : 'Mahalle';
+    var isFeed = state.view === 'feed';
     APP.innerHTML =
-      '<header class="prod-top"><div class="prod-top-in">' +
-        '<a class="prod-brand" href="./">' + icon('home', 22) + ' Mahallemiz</a>' +
-        '<span class="prod-hood">' + icon('pin', 11) + ' ' + esc(hood || 'Mahalle') + '</span>' +
-        '<div class="prod-top-actions"><button class="prod-avatar" id="go-profile" title="Profil">' + esc(initials(p.display_name)) + '</button></div>' +
-      '</div><nav class="prod-nav">' +
-        '<button data-view="feed" class="' + (state.view === 'feed' ? 'on' : '') + '">Akış</button>' +
-        '<button data-view="businesses" class="' + (state.view.indexOf('business') === 0 ? 'on' : '') + '">İşletmeler</button>' +
-        '<button data-view="profile" class="' + (state.view === 'profile' || state.view === 'admin' ? 'on' : '') + '">Profil</button>' +
-      '</nav></header>' +
-      '<main class="prod-main">' + renderView() + '</main>';
+      '<div class="prod-shell' + (isFeed ? '' : ' no-rail') + '">' +
+        '<aside class="prod-shell-side">' +
+          '<a class="prod-brand" href="./">' + icon('home', 22) + ' Mahallemiz</a>' +
+          '<div class="prod-shell-hood"><span class="prod-shell-hood-ic">' + icon('pin', 16) + '</span>' +
+            '<div><b>' + esc(hood) + '</b><small>Mahallemiz · komşuluk ağı</small></div></div>' +
+          '<nav class="prod-shell-nav">' +
+            '<button data-view="feed" class="' + (state.view === 'feed' ? 'on' : '') + '">' + icon('home', 19) + ' Akış</button>' +
+            '<button data-view="businesses" class="' + (state.view.indexOf('business') === 0 ? 'on' : '') + '">' + icon('store', 19) + ' İşletmeler</button>' +
+            '<button data-view="profile" class="' + (state.view === 'profile' || state.view === 'admin' ? 'on' : '') + '">' + icon('user', 19) + ' Profil</button>' +
+          '</nav>' +
+          '<button class="prod-shell-user" id="go-profile">' +
+            '<span class="prod-avatar">' + esc(initials(p.display_name)) + '</span>' +
+            '<span><b>' + esc(p.display_name) + '</b><small>' + esc(hood) + ' · ' + esc(p.user_no || 'sakin') + '</small></span>' +
+          '</button>' +
+        '</aside>' +
+        '<main class="prod-shell-main">' + renderView() + '</main>' +
+        (isFeed ? '<aside class="prod-shell-rail">' + renderRail() + '</aside>' : '') +
+      '</div>';
     document.getElementById('go-profile').onclick = function () { go('profile'); };
     document.querySelectorAll('[data-view]').forEach(function (b) {
       b.onclick = function () { go(b.dataset.view); };
     });
     bindView();
+  }
+
+  function renderRail() {
+    return '<section class="prod-rail-card"><h3>Mahallemiz</h3>' +
+      '<p>Türkiye’nin 32.000 mahallesi için ücretsiz komşuluk ağı. Telefon, adres, konum ve fotoğraf istemiyoruz.</p>' +
+      '<div class="prod-rail-stat"><span>Toplanan bilgi</span><b>2</b></div>' +
+      '<div class="prod-rail-stat"><span>Ücret</span><b>0 ₺</b></div></section>' +
+      '<section class="prod-rail-card"><h3>Kurallar</h3>' +
+      '<p>Komşuna saygı, gerçek bilgi; reklam ve siyaset yok. Şikâyet edebilirsin, moderasyon inceler.</p></section>' +
+      '<section class="prod-rail-card"><h3>Mahalle işletmeleri</h3>' +
+      '<p>Gerçek esnafı bul; işletme sahibiysen sakin hesabınla vergi levhanı yükleyerek başvur.</p>' +
+      '<button class="prod-btn ghost sm" data-view="businesses">İşletmelere git</button></section>';
   }
 
   function renderView() {
@@ -701,10 +748,11 @@
 
   function renderFeed() {
     var f = state.feed;
-    return '<div class="prod-grid"><div class="prod-stack">' +
-      '<div><p class="prod-eyebrow">' + esc(f.hoodName || 'Mahallen') + '</p><h1 class="prod-title">Mahalle akışı</h1>' +
-        '<p class="prod-sub">Komşuluk, dayanışma ve mahalle yaşamı. Yalnızca kendi mahallenin akışını görürsün.</p></div>' +
-      '<section class="prod-card"><form id="post-form" class="prod-composer">' +
+    return '<div class="prod-page-h"><div>' +
+        '<p class="prod-eyebrow">' + esc(f.hoodName || 'Mahallen') + ' · mahalle</p>' +
+        '<h1 class="prod-title">Mahalle akışı</h1>' +
+        '<p class="prod-sub">Komşuluk, dayanışma ve mahalle yaşamı. Yalnızca kendi mahallenin akışını görürsün.</p></div></div>' +
+      '<section class="prod-card prod-compose-card"><form id="post-form" class="prod-composer">' +
         '<div class="prod-composer-top"><select class="prod-select mini" id="post-cat">' +
           '<option value="sohbet">Sohbet</option><option value="duyuru">Duyuru</option><option value="yardim">Yardım</option><option value="kayip">Kayıp</option><option value="etkinlik">Etkinlik</option>' +
         '</select><span class="prod-muted" style="font-size:11.5px">Mahallene paylaş</span></div>' +
@@ -712,16 +760,13 @@
         '<div class="prod-row"><button class="prod-btn" id="post-send" type="submit">' + icon('send', 14) + ' Paylaş</button></div>' +
       '</form></section>' +
       (f.error ? '<p class="prod-error">' + esc(f.error) + '</p>' : '') +
-      '<section class="prod-card"><h2>Son paylaşımlar</h2>' +
-        (f.loading ? '<div class="prod-empty">Yükleniyor…</div>' :
-          f.posts.length ? f.posts.map(renderPost).join('') :
-          '<div class="prod-empty"><b>Henüz paylaşım yok</b>İlk komşu sen ol; mahallene bir merhaba yaz.</div>') +
-      '</section></div>' +
-      '<aside class="prod-side">' +
-        '<section class="prod-card"><h2>Mahallemiz</h2><p class="prod-sub" style="margin:0">Türkiye’nin 32.000 mahallesi için ücretsiz komşuluk ağı. Telefon, adres, konum ve fotoğraf yok.</p>' +
-          '<p class="prod-note">' + icon('check', 12) + ' Sadece e-posta + mahalle</p></section>' +
-        '<section class="prod-card"><h2>Kurallar</h2><p class="prod-sub" style="margin:0">Komşuna saygı, gerçek bilgi, reklam ve siyaset yok. Şikâyet edebilirsin; moderasyon inceler.</p></section>' +
-      '</aside></div>';
+      '<div class="prod-feed-list">' +
+        (f.loading ? '<section class="prod-card"><div class="prod-empty">Yükleniyor…</div></section>' :
+          f.posts.length ? f.posts.map(function (p) {
+            return '<section class="prod-card prod-feed-card">' + renderPost(p) + '</section>';
+          }).join('') :
+          '<section class="prod-card"><div class="prod-empty"><b>Henüz paylaşım yok</b>İlk komşu sen ol; mahallene bir merhaba yaz.</div></section>') +
+      '</div>';
   }
 
   function renderPost(p) {
