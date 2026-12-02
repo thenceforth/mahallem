@@ -1,9 +1,9 @@
 /* Mahallem service worker — uygulama kabuğunu önbelleğe alır.
    Sürüm her yayında artırılır; eski önbellekler activate'te silinir. */
-var CACHE = 'mahallem-v80';
+var CACHE = 'mahallem-v81';
 var CORE = [
   './', 'index.html', 'manifest.webmanifest',
-  'styles.css?v=80', 'sites.js?v=80', 'app.js?v=80', 'data.js?v=80', 'kaynaklar.js?v=80', 'vendor/qrcode.js?v=80',
+  'styles.css?v=81', 'sites.js?v=81', 'app.js?v=81', 'data.js?v=81', 'kaynaklar.js?v=81', 'vendor/qrcode.js?v=81',
   'favicon.svg', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'og.png'
 ];
 

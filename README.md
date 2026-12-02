@@ -395,7 +395,7 @@ Demo anahtarları: `?role=sakin`, `sakin2`, `sakin3`, `sakin4`, `sakin5`, `sakin
 Eski `?role=isletme`, `isletme2`, `isletme:<id>` bağlantıları geriye dönük olarak kurucu sakin hesabına yönlenir.
 Eski tarayıcı kayıtları v76'da bir kez yeni demo seed'ine geçirilir (`demoSeed`).
 
-## İşletme yönetimi: sakinlere yetki (v72–v78)
+## İşletme yönetimi: sakinlere yetki (v72–v81)
 
 Bir işletme yalnızca tek hesapla değil, **sakinlerle birlikte** yönetilebilir.
 
@@ -405,6 +405,9 @@ Bir işletme yalnızca tek hesapla değil, **sakinlerle birlikte** yönetilebili
   profilde üstte **İşletmelerim** düğmesi, sol menüde **İşletme paneli** görünür (v76).
 - **Davet + kabul** — işletme sahibi kullanıcı numarasıyla davet eder; sakin kabul/red eder.
   Davet kabul edilince panel açılır; reddedilince kayıt düşer.
+  - **Davet uyarısı:** davet edilen sakin giriş yaptığında akışın üstünde **İşletme yönetim daveti** bandı,
+    işletme adı, rol ve **Kabul et / Reddet** düğmeleri görünür; bildirim yalnızca davet edilen kullanıcıya düşer.
+    Kabul edilince panel ve rol yetkileri otomatik açılır (v81).
 - **Çoklu yönetici** — aynı işletmeyi birden fazla sakin yönetebilir.
 - **Roller ve yetkiler:**
   - **Sahip** — tüm panel bölümleri + yönetici yönetimi

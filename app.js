@@ -18,7 +18,7 @@
   function bizModsDefault() { return JSON.parse(JSON.stringify(BIZ_MODS_DEFAULT)); }
   var PILOT = 'Caferağa';
 var DEMO_SEED = 76;
-  window.MAHALLEM_VERSION = 80;
+  window.MAHALLEM_VERSION = 81;
   var SITE = 'https://thenceforth.github.io/mahallem/';
   var DAVET_CODES = ['CAFERAGA-7X2', 'DAVET-2026'];
 
@@ -1566,7 +1566,7 @@ var DEMO_SEED = 76;
             '<span><b>' + esc(me().display) + '</b><small>' + esc(state.hood.name) + ' · doğrulanmış</small></span>' +
           '</button>' +
         '</aside>' +
-        '<main class="main">' + roleBar() + mainFor(view) + '</main>' +
+        '<main class="main">' + roleBar() + bizDavetBanner() + mainFor(view) + '</main>' +
         '<aside class="rail">' + rail() + '</aside>' +
       '</div>' +
       '<nav class="tabbar">' +
@@ -3208,7 +3208,9 @@ var DEMO_SEED = 76;
   }
   function notifList() {
     var a = audOf();
-    return state.bildirimler.filter(function (x) { return (x.aud || 'sakin') === a; });
+    return state.bildirimler.filter(function (x) {
+    return (x.aud || 'sakin') === a && (!x.to || x.to === (me() && me().userNo));
+  });
   }
   function notifUnread() {
     return notifList().filter(function (x) { return !x.read; }).length;
@@ -3245,11 +3247,11 @@ var DEMO_SEED = 76;
     } catch (err) { toast('Takvim dosyası oluşturulamadı.'); }
   }
 
-  function notifAdd(aud, kind, text, view) {
+  function notifAdd(aud, kind, text, view, to) {
     if (state.notifPref === 'sessiz') return;
     state.bildirimler.unshift({
       id: 'n' + Date.now() + Math.random().toString(16).slice(2, 6),
-      aud: aud, kind: kind, text: text,
+      aud: aud, kind: kind, text: text, to: to || null,
       at: (state.notifPref === 'gunluk' ? 'günlük özet · ' : '') + 'az önce',
       read: false, view: view || 'bildirim'
     });
@@ -5235,6 +5237,24 @@ var DEMO_SEED = 76;
       });
     });
     return out;
+  }
+
+  function bizDavetBanner() {
+    var davet = bizDavetlerim();
+    if (!davet.length) return '';
+    return '<section class="card invite-banner">' +
+      '<div class="ib-h">' + icon('store', 18) +
+        '<div><b>İşletme yönetim daveti</b><span>' + davet.length + ' işletme seni yönetici olarak davet etti.</span></div></div>' +
+      davet.map(function (x) {
+        var biz = x.biz || {};
+        return '<div class="ib-row"><span class="ib-e">' + esc(biz.emoji || '🏪') + '</span>' +
+          '<div class="ib-b"><b>' + esc(biz.name || 'İşletme') + '</b>' +
+          '<small>' + esc(bizRolAdi(x.rec.role)) + ' · ' + esc(x.rec.by || 'İşletme') + ' tarafından davet edildin</small></div>' +
+          '<div class="ib-a"><button class="btn btn-primary btn-xs" data-action="biz-yetki-kabul" data-b="' + x.bizId + '" data-no="' + x.rec.no + '">Kabul et</button>' +
+          '<button class="btn btn-ghost btn-xs" data-action="biz-yetki-red" data-b="' + x.bizId + '" data-no="' + x.rec.no + '">Reddet</button></div></div>';
+      }).join('') +
+      '<p class="scope-note">Kabul ettiğinde işletme paneli ve rolünün yetkileri açılır; reddedersen davet listeden düşer.</p>' +
+      '</section>';
   }
 
   function roleBar() {
@@ -7845,7 +7865,7 @@ var DEMO_SEED = 76;
       list.push({ bizId: b.id, no: no, name: u.name, role: role, durum: 'davet', at: 'şimdi', by: me().display });
       state.bizYonetim[b.id] = list;
       state.bizDavetNo = '';
-      notifAdd('sakin', 'rapor', b.name + ' seni “' + bizRolAdi(role) + '” rolüyle yönetici olarak davet etti.', 'profile');
+      notifAdd('sakin', 'rapor', b.name + ' seni “' + bizRolAdi(role) + '” rolüyle yönetici olarak davet etti.', 'isletmelerim', no);
       save(); render();
       toast(u.name + ' · ' + bizRolAdi(role) + ' rolüyle davet edildi; kabul edince panel açılır.');
     },
