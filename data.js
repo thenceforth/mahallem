@@ -861,7 +861,7 @@ taksi: [
     e21: [
       { bizId: 'e21', no: 'MH-7788', name: 'Deniz Şahin', role: 'operasyon', durum: 'aktif', at: '3 hafta önce', by: 'Moda Lokantası' },
       { bizId: 'e21', no: 'MH-6801', name: 'Cem Aydın', role: 'personel', durum: 'aktif', at: '2 hafta önce', by: 'Moda Lokantası' },
-      { bizId: 'e21', no: 'MH-6808', name: 'Meltem Akyol', role: 'yonetici', durum: 'davet', at: 'Dün', by: 'Moda Lokantası' }
+      { bizId: 'e21', no: 'MH-6808', name: 'Meltem Akyol', role: 'sahip', durum: 'aktif', at: '5 ay önce', by: 'Moda Lokantası' }
     ]
   },
   gorevler: [

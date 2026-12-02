@@ -17,8 +17,8 @@
   };
   function bizModsDefault() { return JSON.parse(JSON.stringify(BIZ_MODS_DEFAULT)); }
   var PILOT = 'Caferağa';
-var DEMO_SEED = 74;
-  window.MAHALLEM_VERSION = 74;
+var DEMO_SEED = 75;
+  window.MAHALLEM_VERSION = 75;
   var SITE = 'https://thenceforth.github.io/mahallem/';
   var DAVET_CODES = ['CAFERAGA-7X2', 'DAVET-2026'];
 
@@ -589,6 +589,7 @@ var DEMO_SEED = 74;
         s.mesaiTalepleri = clone(D.mesaiTalepleri);
         s.yonetimBiz = null;
         s.demoSeed = DEMO_SEED;
+        if (s.user && s.user.account === 'İşletme') s.user = null;
       }
       return s;
     } catch (e) { return null; }
@@ -739,7 +740,7 @@ var DEMO_SEED = 74;
         '<header class="top">' + brand() +
           '<div class="top-r">' +
             '<span class="top-note">Caferağa · Kadıköy pilotu · sürüm ' + (window.MAHALLEM_VERSION || '') + '</span>' +
-            '<button class="btn btn-ghost btn-sm" data-action="demo-role" data-r="isletme">İşletme misiniz?</button>' +
+            '<button class="btn btn-ghost btn-sm" data-action="demo-role" data-r="sahip">İşletme sahibi misiniz?</button>' +
             '<button class="btn btn-ghost btn-sm" data-action="demo">Demo hesapla gez</button>' +
           '</div>' +
         '</header>' +
@@ -789,14 +790,13 @@ var DEMO_SEED = 74;
               demoCard('sakin6', 'Ayşe Yılmaz', 'Mahalleye yeni katılan komşu', 'Sakin', 'sakin'),
               demoCard('sakin2', 'Yeni Üye', 'Doğrulanmamış · okur, yazamaz', 'Kısıtlı', 'kurum')
             ]) +
-            demoGroup('İşletme yönetimi', 'Sahip, yönetici, operasyon ve personel ayrı hesaplardır.', [
-              demoCard('isletme', 'Hasan Usta Berber', 'İşletme hesabı · tam panel', 'İşletme', 'isletme'),
-              demoCard('sahip', 'Hasan Usta', 'Sakin işletme sahibi · e1', 'Sahip', 'isletme'),
+            demoGroup('İşletme yönetimi', 'Kurucu sakin hesabı işletmeyi içinde taşır; yönetici/operasyon/personel ayrı sakin hesaplarıdır.', [
+              demoCard('sahip', 'Hasan Usta', 'Hasan Usta Berber · kurucu sakin hesabı', 'Sahip', 'isletme'),
+              demoCard('meltem', 'Meltem Akyol', 'Moda Lokantası · kurucu sakin hesabı', 'Sahip', 'isletme'),
               demoCard('randevu', 'Barış Demir', 'Randevu sorumlusu · e1', 'Yönetici', 'isletme'),
               demoCard('yonetici', 'Cem Aydın', 'Personel sorumlusu · e21', 'Yönetici', 'isletme'),
               demoCard('operasyon', 'Deniz Şahin', 'Operasyon sorumlusu · e21', 'Yönetici', 'isletme'),
-              demoCard('personel', 'Ece Aydın', 'Personel modülleri · e21', 'Personel', 'personel'),
-              demoCard('isletme:e21', 'Moda Lokantası', 'Restoran işletme hesabı', 'İşletme', 'isletme')
+              demoCard('personel', 'Ece Aydın', 'Personel modülleri · e21', 'Personel', 'personel')
             ]) +
             demoGroup('Kurum ve mahalle', 'Resmî kanal ve iki imza kuralı.', [
               demoCard('kurum', 'Kadıköy Belediyesi', 'Kurum paneli · resmî duyuru', 'Kurum', 'kurum'),
@@ -809,8 +809,8 @@ var DEMO_SEED = 74;
             ]) +
           '</div>' +
           '<p class="scope-note">' + icon('lock', 13) +
-            ' Demo hesapları yalnızca rol deneyimini göstermek içindir; gerçek üründe her hesap kendi e-postasıyla ' +
-            'doğrulanır. İşletme sahibi, yöneticileri Yetkiler menüsünden davet eder.</p>' +
+            ' Demo hesapları yalnızca rol deneyimini göstermek içindir. İşletme hesabı ayrı bir hesap değildir: ' +
+            'kurucu sakin hesabının içinde İşletmelerim → panel olarak açılır. Gerçek üründe her hesap kendi e-postasıyla doğrulanır.</p>' +
           '<div class="land-cta-row">' +
             '<button class="btn btn-primary btn-sm" data-action="tour-start" data-r="sakin">Rehberli tura başla</button>' +
             '<a class="btn btn-ghost btn-sm" href="#demo-siteler">İşletme web siteleri</a>' +
@@ -848,7 +848,7 @@ var DEMO_SEED = 74;
             '<div class="land-cta-row">' +
               '<a class="btn btn-primary btn-sm" href="s/moda-lokantasi/" target="_blank" rel="noopener">Restoran sayfasını aç ↗</a>' +
               '<button class="btn btn-ghost btn-sm" data-action="tour-start" data-r="vardiya">Vardiya rehber turu</button>' +
-              '<button class="btn btn-ghost btn-sm" data-action="demo-role" data-r="isletme:e21">Restoran paneli</button>' +
+              '<button class="btn btn-ghost btn-sm" data-action="demo-role" data-r="meltem">Restoran sahibi paneli</button>' +
             '</div></div>' +
           '<div class="rf-art" aria-hidden="true"><span>🍽️</span><b>Moda Lokantası</b><small>Moda Cad. No:42 · Caferağa</small></div>' +
         '</div>' +
@@ -874,11 +874,11 @@ var DEMO_SEED = 74;
               '<a class="btn btn-ghost btn-sm" href="?role=veli&view=isletmelerim">Zeynep · yönetim davetini gör</a>' +
             '</div></div>' +
           '<div class="land-cta-row">' +
-            '<button class="btn btn-ghost btn-sm" data-action="demo-role" data-r="isletme:e8">Kuaför panelini dene</button>' +
-            '<button class="btn btn-ghost btn-sm" data-action="demo-role" data-r="isletme:e14">Veteriner panelini dene</button>' +
-            '<button class="btn btn-ghost btn-sm" data-action="demo-role" data-r="isletme:e20">Diş kliniği panelini dene</button>' +
-            '<button class="btn btn-ghost btn-sm" data-action="demo-role" data-r="isletme:e6">Oto servis panelini dene</button>' +
-            '<button class="btn btn-primary btn-sm" data-action="demo-role" data-r="isletme:e21">Restoran panelini dene</button>' +
+            '<button class="btn btn-ghost btn-sm" data-action="demo-role" data-r="isletme:e8">Kuaför sahibi panelini dene</button>' +
+            '<button class="btn btn-ghost btn-sm" data-action="demo-role" data-r="isletme:e14">Veteriner sahibi panelini dene</button>' +
+            '<button class="btn btn-ghost btn-sm" data-action="demo-role" data-r="isletme:e20">Diş kliniği sahibi panelini dene</button>' +
+            '<button class="btn btn-ghost btn-sm" data-action="demo-role" data-r="isletme:e6">Oto servis sahibi panelini dene</button>' +
+            '<button class="btn btn-primary btn-sm" data-action="demo-role" data-r="meltem">Restoran sahibi panelini dene</button>' +
             '<button class="btn btn-ghost btn-sm" data-action="tour-start" data-r="vardiya">Vardiya rehber turu</button>' +
           '</div>' +
           '<p class="scope-note">' + icon('layers', 13) +
@@ -1526,14 +1526,14 @@ var DEMO_SEED = 74;
               num(state.hood.verified) + ' komşu</small></div>' +
           '</div>' +
           '<nav class="nav">' + NAV.map(function (n) {
-            if ((bizMode() || isKurum()) && n.v === 'modullerim') return '';
+            if (isKurum() && n.v === 'modullerim') return '';
             return '<button class="' + (view === n.v ? 'on' : '') + '" data-action="goto" data-view="' + n.v + '">' +
               icon(n.ic, 19) + '<span>' + n.l + navBadge(n.v) + '</span></button>';
           }).join('') + '</nav>' +
           '<div class="nav-sep"></div>' +
           '<nav class="nav">' + (isKurum() ? [{ v: 'kurum', ic: 'bank', l: 'Kurum paneli' }] : bizMode() ? bizNavItems() : []).concat(NAV2).map(function (n) {
             var subs = (n.sub || []).filter(function (x) {
-              if (isIsletme() && (x.v === 'randevu' || x.v === 'durum')) return false;
+              if (state.user && state.user.account === 'İşletme' && (x.v === 'randevu' || x.v === 'durum')) return false;
               return true;
             });
             var isParent = !!(subs.length && subs.filter(function (s) { return s.v === view; }).length);
@@ -1563,9 +1563,9 @@ var DEMO_SEED = 74;
           icon('store', 19) + '<span>İşletmeler</span></button>' +
         '<button class="' + (view === 'esnaf' ? 'on' : '') + '" data-action="goto" data-view="esnaf">' +
           icon('bank', 19) + '<span>Kurumlar</span></button>' +
-        (isIsletme() || isKurum()
+        (bizMode() || isKurum()
           ? '<button class="' + (view === (isKurum() ? 'kurum' : 'isletme') ? 'on' : '') +
-              '" data-action="goto" data-view="' + (isIsletme() ? 'isletme' : 'kurum') + '">' +
+              '" data-action="goto" data-view="' + (isKurum() ? 'kurum' : 'isletme') + '">' +
               icon('layers', 19) + '<span>Panel</span></button>'
           : '<button class="' + (view === 'modullerim' ? 'on' : '') + '" data-action="goto" data-view="modullerim">' +
               icon('layers', 19) + '<span>Modüllerim</span></button>') +
@@ -1814,11 +1814,11 @@ var DEMO_SEED = 74;
               { v: 'gruplar', ic: 'users', l: 'Gruplar' }
             ]) +
             sec('İşletmeler', SHEET_BIZ) +
-            (isIsletme()
-              ? sec('İşletme', [{ v: 'isletme', ic: 'store', l: 'Panel' }, { v: 'moduller', ic: 'layers', l: 'Modüller' }]
-                .concat(modulAktif('randevu') ? [{ v: 'randevular', ic: 'calendar', l: 'Randevular' }] : [])
-                .concat(modulAktif('durum') ? [{ v: 'isler', ic: 'tool', l: 'İş emirleri' }] : [])
-                .concat(modulAktif('sayfa') ? [{ v: 'sayfa', ic: 'doc', l: 'Web sayfası' }] : []))
+            (bizMode()
+              ? sec('İşletme yönetimi', [{ v: 'isletme', ic: 'store', l: 'Panel' }, { v: 'isletmelerim', ic: 'store', l: 'İşletmelerim' }, { v: 'yetkiler', ic: 'lock', l: 'Yetkiler' }, { v: 'moduller', ic: 'layers', l: 'Modüller' }]
+                .concat(modulAktif('randevu') && bizPerm('randevu') ? [{ v: 'randevular', ic: 'calendar', l: 'Randevular' }] : [])
+                .concat(modulAktif('durum') && bizPerm('durum') ? [{ v: 'isler', ic: 'tool', l: 'İş emirleri' }] : [])
+                .concat(modulAktif('sayfa') && bizPerm('sayfa') ? [{ v: 'sayfa', ic: 'doc', l: 'Web sayfası' }] : []))
               : '') +
             sec('Hesap', [
               { v: 'profile', ic: 'users', l: 'Profil' }
@@ -2739,7 +2739,10 @@ var DEMO_SEED = 74;
   /* işletme modülleri                                                    */
   /* ------------------------------------------------------------------ */
   function bizId() {
-    if (isIsletme()) return (me() && me().bizId) || 'e1';
+    if (isIsletme()) {
+      if (state.yonetimBiz) return state.yonetimBiz;
+      return (me() && me().bizId) || 'e1';
+    }
     if (state.yonetimBiz && bizYonetimAktif(state.yonetimBiz)) return state.yonetimBiz;
     return (me() && me().bizId) || 'e1';
   }
@@ -4922,7 +4925,8 @@ var DEMO_SEED = 74;
     sakin4: { email: 'selin.k@ornek.com', display: 'Selin K.', account: 'sakin', since: '2025', userNo: 'MH-1187', verified: true },
     sakin5: { email: 'huseyin.a@ornek.com', display: 'Hüseyin A.', account: 'sakin', since: '2022', userNo: 'MH-6602', verified: true },
     sakin6: { email: 'ayse.yilmaz@ornek.com', display: 'Ayşe Yılmaz', account: 'sakin', since: '2026', userNo: 'MH-6606', verified: true },
-    sahip: { email: 'hasan.usta@ornek.com', display: 'Hasan Usta', account: 'sakin', since: '2021', userNo: 'MH-5201', verified: true },
+    sahip: { email: 'hasan.usta@ornek.com', display: 'Hasan Usta', account: 'sakin', since: '2021', userNo: 'MH-5201', verified: true, ownerBiz: 'e1' },
+    meltem: { email: 'meltem.akyol@ornek.com', display: 'Meltem Akyol', account: 'sakin', since: '2021', userNo: 'MH-6808', verified: true, ownerBiz: 'e21' },
     randevu: { email: 'baris.demir@ornek.com', display: 'Barış Demir', account: 'sakin', since: '2024', userNo: 'MH-9034', verified: true },
     operasyon: { email: 'deniz.sahin@ornek.com', display: 'Deniz Şahin', account: 'sakin', since: '2023', userNo: 'MH-7788', verified: true },
     yonetici: { email: 'cem.aydin@ornek.com', display: 'Cem Aydın', account: 'sakin', since: '2022', userNo: 'MH-6801', verified: true },
@@ -4931,30 +4935,69 @@ var DEMO_SEED = 74;
     site: { email: 'elif.kaya@ornek.com', display: 'Elif Kaya', account: 'sakin', since: '2022', userNo: 'MH-7312', verified: true },
     veli: { email: 'zeynep.arslan@ornek.com', display: 'Zeynep Arslan', account: 'sakin', since: '2024', userNo: 'MH-3345', verified: true },
     kurum: { email: 'basin@kadikoy.bel.tr', display: 'Kadıköy Belediyesi', account: 'Belediye', since: '2023' },
-    muhtar: { email: 'muhtar@caferaga.example', display: 'Caferağa Muhtarlığı', account: 'Muhtar', since: '2019' },
-    isletme: { email: 'info@hasanustaberber.example', display: 'Hasan Usta Berber', account: 'İşletme', since: '1994', bizId: 'e1' },
-    isletme2: { email: 'info@terziayse.example', display: 'Terzi Ayşe', account: 'İşletme', since: '2008', bizId: 'e5' }
+    muhtar: { email: 'muhtar@caferaga.example', display: 'Caferağa Muhtarlığı', account: 'Muhtar', since: '2019' }
   };
   var DEMO_MANAGER = {
-    sahip: { biz: 'e1', label: 'İşletme sahibi sakin: Hasan Usta · Hasan Usta Berber' },
     randevu: { biz: 'e1', label: 'Randevu sorumlusu: Barış Demir · Hasan Usta Berber' },
     operasyon: { biz: 'e21', label: 'Operasyon sorumlusu: Deniz Şahin · Moda Lokantası' },
     yonetici: { biz: 'e21', label: 'Personel sorumlusu: Cem Aydın · Moda Lokantası' }
   };
-
-  function demoAs(role) {
-    if (role && role.indexOf('isletme:') === 0) {
-      var bid = role.split(':')[1];
-      var biz = find(D.esnaf, bid);
-      if (biz) {
-        state.user = { email: 'info@' + bid + '.example', display: biz.name, account: 'İşletme', since: biz.since, bizId: bid };
-        state.demoRole = 'isletme';
-        state.view = 'isletme';
+  var DEMO_FOUNDERS = {
+    e1: DEMO_ACCOUNTS.sahip,
+    e21: DEMO_ACCOUNTS.meltem,
+    e5: { display: 'Ayşe Korkmaz', since: '2008', userNo: 'MH-7005', email: 'ayse.korkmaz@ornek.com' },
+    e6: { display: 'Turgut Özkan', since: '1999', userNo: 'MH-7006', email: 'turgut.ozkan@ornek.com' },
+    e8: { display: 'Seda Yılmaz', since: '2017', userNo: 'MH-7008', email: 'seda.yilmaz@ornek.com' },
+    e14: { display: 'Dr. Ayşe Yavuz', since: '2012', userNo: 'MH-7014', email: 'ayse.yavuz@ornek.com' },
+    e20: { display: 'Dr. Cemil Kaya', since: '2010', userNo: 'MH-7020', email: 'cemil.kaya@ornek.com' }
+  };
+  function demoFounderFor(bid) {
+    var b = find(D.esnaf, bid) || find(D.hizmet, bid);
+    if (!b) return null;
+    var seed = DEMO_FOUNDERS[bid];
+    if (!seed) {
+      var n = bid.replace(/\D/g, '');
+      var prefix = bid.charAt(0) === 'h' ? '71' : '70';
+      seed = { display: b.name + ' · kurucu', since: b.since, userNo: 'MH-' + prefix + ('00' + n).slice(-2), email: 'kurucu@' + bid + '.ornek' };
+    }
+    var founder = {
+      email: seed.email || ('kurucu@' + bid + '.ornek'), display: seed.display,
+      account: 'sakin', since: seed.since || '2020', userNo: seed.userNo, verified: true, ownerBiz: bid
+    };
+    var list = bizYonetimList(bid);
+    if (!list.some(function (r) { return r.no === founder.userNo; })) {
+      list.push({ bizId: bid, no: founder.userNo, name: founder.display, role: 'sahip', durum: 'aktif', at: 'demo', by: 'Demo kurucu' });
+      state.bizYonetim[bid] = list;
+    }
+    if (!(D.kullanicilar || []).some(function (u) { return u.no === founder.userNo; }) &&
+        !(state.yeniSakinler || []).some(function (u) { return u.no === founder.userNo; })) {
+      state.yeniSakinler = state.yeniSakinler || [];
+      state.yeniSakinler.push({ no: founder.userNo, name: founder.display, mahalle: state.hood.name, il: state.hood.il, kaynak: 'demo-kurucu' });
+    }
+    return founder;
+  }
+  function setBizOwnerDemo(bid) {
+    var f = demoFounderFor(bid);
+    if (!f) return false;
+    state.user = clone(f);
+    state.demoRole = 'sahip';
+    state.yonetimBiz = bid;
+    state.view = 'isletme';
     state.rvBiz = bid;
     state.rvBizStaff = null;
+    return true;
+  }
+
+  function demoAs(role) {
+    if (role === 'isletme') role = 'isletme:e1';
+    if (role === 'isletme2') role = 'isletme:e5';
+    if (role && role.indexOf('isletme:') === 0) {
+      var bid = role.split(':')[1];
+      if (setBizOwnerDemo(bid)) {
+        var fb = find(D.esnaf, bid) || find(D.hizmet, bid);
         save(); render();
         window.scrollTo(0, 0);
-        toast('İşletme görünümü: ' + biz.name);
+        toast('Kurucu sakin hesabı: ' + state.user.display + ' · ' + ((fb && fb.name) || bid));
         return;
       }
     }
@@ -4962,32 +5005,40 @@ var DEMO_SEED = 74;
     state.user = clone(a);
     state.demoRole = role;
     state.yonetimBiz = null;
-    if (a.bizId) { state.rvBiz = a.bizId; state.rvBizStaff = null; }
+    if (a.ownerBiz) { state.yonetimBiz = a.ownerBiz; state.rvBiz = a.ownerBiz; state.rvBizStaff = null; }
     var dm = DEMO_MANAGER[role];
     if (dm) state.yonetimBiz = dm.biz;
-    state.view = dm ? 'isletme'
+    state.view = (a.ownerBiz || dm) ? 'isletme'
       : role === 'personel' ? 'modullerim'
         : (role === 'kurum' || role === 'muhtar') ? 'kurum'
-          : role.indexOf('isletme') === 0 ? 'isletme'
-            : (role === 'site' || role === 'veli' || role === 'ogretmen') ? 'gruplar' : 'feed';
+          : (role === 'site' || role === 'veli' || role === 'ogretmen') ? 'gruplar' : 'feed';
     save(); render();
     window.scrollTo(0, 0);
+    if (a.ownerBiz) {
+      var ownB = find(D.esnaf, a.ownerBiz) || find(D.hizmet, a.ownerBiz);
+      toast('Kurucu sakin hesabı: ' + a.display + ' · ' + ((ownB && ownB.name) || a.ownerBiz));
+      return;
+    }
     toast(dm ? dm.label
       : role === 'personel' ? 'Personel görünümü: Ece Aydın · Moda Lokantası'
         : role === 'kurum' ? 'Kurum görünümü: Kadıköy Belediyesi'
           : role === 'muhtar' ? 'Muhtar görünümü: Caferağa Muhtarlığı'
-            : role === 'isletme' ? 'İşletme görünümü: Hasan Usta Berber'
-              : role === 'site' ? 'Site yöneticisi görünümü: Elif Kaya · Moda Sitesi Yönetimi'
-                : role === 'veli' ? 'Veli görünümü: Zeynep Arslan · 3-A Sınıf Velileri'
-                  : role === 'ogretmen' ? 'Öğretmen görünümü: Elif Öğretmen · 3-A Sınıf Velileri'
-                    : 'Sakin görünümü: ' + a.display);
+            : role === 'site' ? 'Site yöneticisi görünümü: Elif Kaya · Moda Sitesi Yönetimi'
+              : role === 'veli' ? 'Veli görünümü: Zeynep Arslan · 3-A Sınıf Velileri'
+                : role === 'ogretmen' ? 'Öğretmen görünümü: Elif Öğretmen · 3-A Sınıf Velileri'
+                  : 'Sakin görünümü: ' + a.display);
   }
 
   function isKurum() {
     var a = state.user && state.user.account;
     return a === 'Belediye' || a === 'Emniyet' || a === 'İtfaiye' || a === 'AFAD' || a === 'Muhtar';
   }
-  function isIsletme() { return state.user && state.user.account === 'İşletme'; }
+  function isIsletme() {
+    if (state.user && state.user.account === 'İşletme') return true;
+    if (!state.user || !state.yonetimBiz || !bizYonetimAktif(state.yonetimBiz)) return false;
+    var r = bizYonetimBenim(state.yonetimBiz);
+    return !!(r && r.role === 'sahip');
+  }
   var BIZ_ROLES = {
     sahip: { label: 'Sahip', caps: ['panel', 'randevu', 'durum', 'personel', 'ekip', 'sayfa', 'paylasim', 'ilanlar', 'analitik', 'moduller', 'sira', 'talepler', 'yoneticiler', 'ayarlar'] },
     yonetici: { label: 'Yönetici', caps: ['panel', 'randevu', 'durum', 'personel', 'ekip', 'sayfa', 'paylasim', 'ilanlar', 'analitik', 'moduller', 'sira', 'talepler', 'ayarlar'] },
@@ -5064,7 +5115,7 @@ var DEMO_SEED = 74;
 
   function roleBar() {
     if (!state.user) return '';
-    if (!isKurum() && !isIsletme() && bizMode()) {
+    if (!isKurum() && bizMode()) {
       var ben = bizYonetimBenim(bizId());
       return '<div class="rolebar isletme">' + icon('store', 16) +
         '<div><b>İşletme yönetimi</b><span>' + esc(bizRow().name) + ' · ' + esc(bizRolAdi(ben ? ben.role : 'goruntule')) +
@@ -5078,12 +5129,6 @@ var DEMO_SEED = 74;
         '<div><b>' + (muhtarMi ? 'Muhtar görünümü' : 'Kurum görünümü') + '</b><span>' + esc(me().display) +
           (muhtarMi ? ' · mahalle muhtarlığı · resmî aktör' : ' · makam hesabı · 2 imza kuralı') +
           '</span></div>' +
-        '<button class="btn btn-ghost btn-sm" data-action="demo-role" data-r="sakin">Sakin görünümüne dön</button></div>';
-    }
-    if (isIsletme()) {
-      return '<div class="rolebar isletme">' + icon('store', 16) +
-        '<div><b>İşletme görünümü</b><span>' + esc(me().display) +
-          ' · ücretli hesap · günde 1 promosyon</span></div>' +
         '<button class="btn btn-ghost btn-sm" data-action="demo-role" data-r="sakin">Sakin görünümüne dön</button></div>';
     }
     return '';
@@ -5450,7 +5495,7 @@ var DEMO_SEED = 74;
   function uyeKimlik() {
     if (!me()) return '';
     if (me().userNo) return me().userNo;
-    if (isIsletme() && me().bizId) return 'BIZ:' + me().bizId;
+    if (state.user && state.user.account === 'İşletme' && me().bizId) return 'BIZ:' + me().bizId;
     return '';
   }
   function grupById(id) { return (state.gruplar || []).filter(function (g) { return g.id === id; })[0] || null; }
@@ -6064,7 +6109,7 @@ var DEMO_SEED = 74;
 
   function talepCard(t) {
     var mine = t.user === me().display;
-    var teklifVerdi = (t.teklifler || []).some(function (x) { return x.bizId === bizId(); }) && isIsletme();
+    var teklifVerdi = (t.teklifler || []).some(function (x) { return x.bizId === bizId(); }) && bizMode() && bizPerm('talepler');
     return '<article class="card job talep">' +
         '<div class="job-h"><span class="job-e">🛠️</span>' +
           '<div><b>' + esc(t.user) + '</b><small>' + esc(t.cat) + ' · ' + esc(t.when) + '</small></div>' +
@@ -6080,7 +6125,7 @@ var DEMO_SEED = 74;
             ? (t.durum === 'acik'
               ? '<button class="btn btn-ghost btn-sm" data-action="talep-kapat" data-id="' + t.id + '">Talebi kapat</button>'
               : '<span class="muted">Talep kapandı</span>')
-            : isIsletme() && t.durum === 'acik'
+            : bizMode() && bizPerm('talepler') && t.durum === 'acik'
               ? (teklifVerdi
                 ? '<span class="trustgiven">' + icon('check', 12) + 'Teklif verdin · mesajlaşma açıldı</span>'
                 : '<button class="btn btn-primary btn-sm" data-action="teklif-ver" data-id="' + t.id + '">Teklif ver</button>')
@@ -6141,7 +6186,8 @@ var DEMO_SEED = 74;
   }
 
   function viewIsler() {
-    if (!isIsletme()) return viewFeed();
+    if (!bizMode()) return viewFeed();
+    if (!bizPerm('durum')) return yetkiYok('durum');
     if (!modulAktif('durum')) return modulKapali('Durum takibi', 'durum');
     return '' +
       '<div class="page-h"><div><p class="crumb">' + esc(bizRow().name) + ' · modül</p>' +
@@ -6261,9 +6307,9 @@ var DEMO_SEED = 74;
       '<p class="lead-p">Bu işletmede kimin neyi görebileceği ve yönetebileceği rol tabanlıdır. ' +
         'Yetkisiz bölümler menüde görünmez; doğrudan bağlantıda “Yetki yok” ekranı açılır.</p>' +
       '<section class="card pad"><div class="rv-panel-h"><h3>Benim yetkim</h3>' +
-        '<span class="softpill">' + (isIsletme() ? 'Sahip · işletme hesabı' : esc(bizRolAdi(role))) + '</span></div>' +
+        '<span class="softpill">' + (isIsletme() ? 'Sahip · sakin hesabı' : esc(bizRolAdi(role))) + '</span></div>' +
         '<p class="lead-p" style="margin:-2px 0 10px">' + esc(s.emoji || '🏪') + ' <b>' + esc(s.name) + '</b>' +
-          ' işletmesinde rolün: <b>' + (isIsletme() ? 'Sahip' : esc(bizRolAdi(role))) + '</b>. ' +
+          ' işletmesinde rolün: <b>' + (isIsletme() ? 'Sahip (kurucu sakin)' : esc(bizRolAdi(role))) + '</b>. ' +
           'Yöneticiysen yetki değişikliğini işletme sahibi yapar.</p>' +
         '<div class="followchips">' + ownCaps.map(function (c) {
           return '<span class="trustchip">' + esc(c) + '</span>';
@@ -6745,14 +6791,15 @@ var DEMO_SEED = 74;
 
       '<section class="card pad">' +
         '<h3>Demo görünümü</h3>' +
-        '<p class="muted">Aynı mahalleyi farklı hesaplarla gör: sakin, site yöneticisi, veli, öğretmen, ' +
-          'kurum (makam hesabı) ve işletme (ücretli hesap).</p>' +
+      '<p class="muted">Aynı mahalleyi rol bazlı sakin hesaplarıyla gör. İşletme paneli ayrı hesap değil; ' +
+        'kurucu/yönetici sakin hesabının içinde açılır.</p>' +
         '<div class="demo-btns">' +
-          [['sakin', 'Sakin · Merve'], ['site', 'Site yöneticisi'], ['veli', 'Veli · Zeynep'],
-            ['ogretmen', 'Öğretmen · Elif'], ['kurum', 'Kurum · Belediye'], ['isletme', 'İşletme · Berber']].map(function (r) {
-            return '<button class="btn btn-ghost btn-sm' + (state.demoRole === r[0] ? ' sel' : '') +
-              '" data-action="demo-role" data-r="' + r[0] + '">' + r[1] + '</button>';
-          }).join('') +
+      [['sakin', 'Sakin · Merve'], ['sakin3', 'Sakin · Derya'], ['sahip', 'Sahip · Hasan Usta'],
+      ['randevu', 'Randevu · Barış'], ['personel', 'Personel · Ece'], ['site', 'Site yöneticisi'],
+      ['veli', 'Veli · Zeynep'], ['ogretmen', 'Öğretmen · Elif'], ['kurum', 'Kurum · Belediye']].map(function (r) {
+        return '<button class="btn btn-ghost btn-sm' + (state.demoRole === r[0] ? ' sel' : '') +
+          '" data-action="demo-role" data-r="' + r[0] + '">' + r[1] + '</button>';
+        }).join('') +
         '</div>' +
       '</section>' +
 
@@ -6832,6 +6879,7 @@ var DEMO_SEED = 74;
   /* ------------------------------------------------------------------ */
   function demoLogin() {
     state.user = clone(DEMO_ACCOUNTS.sakin);
+  state.yonetimBiz = null;
     state.demoRole = 'sakin';
     state.view = 'feed';
     save();
@@ -6894,7 +6942,7 @@ var DEMO_SEED = 74;
     },
     'ilan-send': function () {
       if (!bizAction('ilanlar')) return;
-      if (!isIsletme()) return;
+      if (!bizMode()) return;
       if (!modulAktif('ekip')) { toast('Personel yönetimi modülü gerekli.'); return; }
       var f = state.ilanForm;
       if (!f.title.trim()) { toast('Pozisyon adı yaz.'); return; }
@@ -7039,7 +7087,7 @@ var DEMO_SEED = 74;
     },
     'teklif-ver': function (el) {
       var t = (state.talepler || []).filter(function (x) { return x.id === el.dataset.id; })[0];
-      if (!t || !isIsletme()) return;
+      if (!t || !bizMode()) return;
       t.teklifler = t.teklifler || [];
       if (t.teklifler.some(function (x) { return x.bizId === bizId(); })) { toast('Bu talebe zaten teklif verdin.'); return; }
       var b = bizRow();
@@ -7149,9 +7197,9 @@ var DEMO_SEED = 74;
         id: 'gr' + Date.now(), name: f.name.trim().slice(0, 60), type: f.type,
         desc: (f.desc || '').trim().slice(0, 200) || 'Özel grup', kurucu: me().display, createdAt: 'şimdi',
         kod: grupKodGen(f.name), mods: grupSablon(f.type).mods.slice(),
-        bizId: isIsletme() ? me().bizId : undefined,
+        bizId: bizMode() ? bizId() : undefined,
         members: [{ no: uyeKimlik() || 'MH-0000', name: me().display, role: 'kurucu', joined: 'şimdi',
-          bizId: isIsletme() ? me().bizId : undefined }],
+          bizId: bizMode() ? bizId() : undefined }],
         invites: [], kasa: [], aidat: [], anketler: [], sikayetler: [], arizalar: [],
         toplantilar: [], rezervasyonlar: [], fotos: []
       };
@@ -7537,7 +7585,7 @@ var DEMO_SEED = 74;
     },
     'biz-grup-kur': function () {
       if (!bizAction('ekip')) return;
-      if (!isIsletme()) return;
+      if (!bizMode()) return;
       if (!modulAktif('ekip')) { toast('Ekip grubu için Personel yönetimi modülü gerekli.'); return; }
       var b = bizRow();
       var mevcut = (state.gruplar || []).filter(function (g) { return g.bizId === b.id; })[0];
@@ -7639,8 +7687,8 @@ var DEMO_SEED = 74;
     },
     'biz-yonetim-ac': function (el) {
       var b = el.dataset.b;
-      if (!isIsletme() && !bizYonetimAktif(b)) { toast('Bu işletmede aktif yönetici değilsin.'); return; }
-      state.yonetimBiz = isIsletme() ? null : b;
+      if (!bizYonetimAktif(b)) { toast('Bu işletmede aktif yönetici değilsin.'); return; }
+      state.yonetimBiz = b;
       state.view = 'isletme';
       save(); render(); window.scrollTo(0, 0);
       toast('İşletme yönetimi: ' + (find(D.esnaf, b) || {}).name);
@@ -8993,7 +9041,7 @@ var DEMO_SEED = 74;
     else if (e.key === '?') { state.shortcuts.open = !state.shortcuts.open; render(); }
     else if (e.key === 'a' || e.key === 'A') { state.view = 'feed'; render(); window.scrollTo(0, 0); }
     else if (e.key === 'o' || e.key === 'O') {
-      state.view = isIsletme() ? 'isletme' : isKurum() ? 'kurum' : 'modullerim';
+      state.view = bizMode() ? 'isletme' : isKurum() ? 'kurum' : 'modullerim';
       render(); window.scrollTo(0, 0);
     }
     else if (e.key === 'p' || e.key === 'P') { state.view = 'profile'; render(); window.scrollTo(0, 0); }
@@ -9043,34 +9091,28 @@ var DEMO_SEED = 74;
       if (sp) { state.sitePage = sp; state.view = 'site'; }
     }
     if (q.has('demo') && !state.user) demoLogin();
-    if (q.get('role')) {
-      var rl = q.get('role');
-      if (rl.indexOf('isletme:') === 0) {
-        var biz = find(D.esnaf, rl.split(':')[1]);
-        if (biz) {
-          state.user = { email: 'info@' + biz.id + '.example', display: biz.name, account: 'İşletme', since: biz.since, bizId: biz.id };
-        state.rvBiz = biz.id;
-        state.rvBizStaff = null;
+      if (q.get('role')) {
+        var rl = q.get('role');
+        if (rl === 'isletme') rl = 'isletme:e1';
+        if (rl === 'isletme2') rl = 'isletme:e5';
+        if (rl.indexOf('isletme:') === 0) {
+          var bid = rl.split(':')[1];
+          if (!setBizOwnerDemo(bid)) state.user = clone(DEMO_ACCOUNTS.sakin);
+          if (q.get('view')) state.view = q.get('view');
         } else {
-          state.user = clone(DEMO_ACCOUNTS.sakin);
+          var demoAcc = DEMO_ACCOUNTS[rl] || DEMO_ACCOUNTS.sakin;
+          state.user = clone(demoAcc);
+          state.demoRole = rl;
+          state.yonetimBiz = null;
+          if (demoAcc.ownerBiz) { state.yonetimBiz = demoAcc.ownerBiz; state.rvBiz = demoAcc.ownerBiz; state.rvBizStaff = null; }
+          var demoMgr = DEMO_MANAGER[rl];
+          if (demoMgr) state.yonetimBiz = demoMgr.biz;
+          state.view = q.get('view') || ((demoAcc.ownerBiz || demoMgr) ? 'isletme'
+            : rl === 'personel' ? 'modullerim'
+              : (rl === 'kurum' || rl === 'muhtar') ? 'kurum'
+                : (rl === 'site' || rl === 'veli' || rl === 'ogretmen') ? 'gruplar' : 'feed');
         }
-        state.demoRole = 'isletme';
-        state.view = 'isletme';
-      } else {
-        var demoAcc = DEMO_ACCOUNTS[rl] || DEMO_ACCOUNTS.sakin;
-        state.user = clone(demoAcc);
-        state.demoRole = rl;
-        state.yonetimBiz = null;
-        if (demoAcc.bizId) { state.rvBiz = demoAcc.bizId; state.rvBizStaff = null; }
-        var demoMgr = DEMO_MANAGER[rl];
-        if (demoMgr) state.yonetimBiz = demoMgr.biz;
-        state.view = q.get('view') || (demoMgr ? 'isletme'
-          : rl === 'personel' ? 'modullerim'
-          : (rl === 'kurum' || rl === 'muhtar') ? 'kurum'
-          : rl.indexOf('isletme') === 0 ? 'isletme'
-          : (rl === 'site' || rl === 'veli' || rl === 'ogretmen') ? 'gruplar' : 'feed');
       }
-    }
     if (q.get('mah')) {
       var hh = buildHood(q.get('mah'), q.get('ilce') || 'Kadıköy', q.get('il') || 'İstanbul');
       state.hood = hh;

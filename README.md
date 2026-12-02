@@ -25,7 +25,7 @@ Sol menüde **Kurumlar · Mahalle · İşletmeler** ayrımı var; **İşletmeler
 **7/24 Acil hizmetler**, **Nöbetçi eczane**, **Taksi durağı** ve **Berber randevusu** alt menüsü durur.
 
 Mobilde alt menü **altı buton**: **Akış · İşletmeler · Kurumlar · Modüllerim · Mesajlar · Bildirimler**
-(mesaj ve bildirim sayaçları rozetli). İşletme hesabında "Modüllerim" yerine **Panel** çıkar.
+(mesaj ve bildirim sayaçları rozetli). Kurucu/yönetici sakin hesabında ikinci menüde **İşletme paneli** açılır; Modüllerim sakin modülleri olarak kalır.
 Menü (Etkinlikler, Mahalle, Profil, işletme paneli…) mobilde üst bardaki **hamburger** ile açılır;
 `?menu=1` / `?sheet=isletmeler` ile doğrudan da açılabilir.
 
@@ -45,7 +45,7 @@ Filtreler: Tümü · Acil 7/24 · Tamir · Ev & servis · Sağlık.
 
 ### Berber randevu (`?view=randevu`)
 
-İşletme hesaplarının **randevu** modülü. Pilot işletme **Hasan Usta Berber** (`e1`): hizmetler
+İşletmelerin **randevu** modülü. Pilot işletme **Hasan Usta Berber** (`e1`): hizmetler
 (saç 30 dk · sakal 15 dk · saç+sakal 45 dk · çocuk 20 dk, fiyatlı), iki personel (Hasan Usta,
 Emre), 3 gün (bugün / yarın / cumartesi) ve **30 dakikalık saat dilimleri**.
 
@@ -58,7 +58,7 @@ Emre), 3 gün (bugün / yarın / cumartesi) ve **30 dakikalık saat dilimleri**.
   **Hızlı ekle**: boş saat kutusuna dokun → walk-in anında eklenir (ad yazmak yok).
   "Randevu bağlantısını kopyala" ile paylaşılabilir link.
 - **Yön doğru**: randevuyu **sakin alır**, işletme **onaylar**. "Berber randevusu" menüsü yalnızca sakin
-  hesabında görünür; işletme hesabı `?view=randevu` adresine girerse "Bu ekran sakinler için" bilgi ekranı
+  hesabında görünür; işletme yöneticisi `?view=randevu` adresine girerse "Bu ekran sakinler için" bilgi ekranı
   ve panele yönlendirme çıkar. Kapıya gelen müşteri **boş saate dokunularak** walk-in eklenir.
 - **Gizlilik**: randevu yalnızca görünen ad + e-posta ile alınır; **telefon numarası istenmez**,
   berber iptalinde e-posta ile haber verilir. Randevu ve onay/iptal kararları **işlem günlüğüne**
@@ -74,15 +74,15 @@ türüne göre değişir: *"Kapıda kaldım, çilingir lazım. Mahalle: Caferağ
 *"Araç var mı? Mahalle: Caferağa — Moda Taksi Durağı"*, *"Nöbetçi misiniz? …"*.
 
 Uygulama telefon numarası **istemez ve saklamaz**; WhatsApp açıldığında kendi numaran
-karşı tarafla paylaşılır. Demo numaraları kurgusaldır — gerçek numara işletme hesabına eklenir.
+karşı tarafla paylaşılır. Demo numaraları kurgusaldır — gerçek numara işletme profiline eklenir.
 
 Taksi duraklarının kendi sayfası da var (`?view=taksi`): en yakın durak, araç sayısı,
 çalışma saati, mesafe. Araç çağırma uygulaması değil — bilgi ve uygulama içi mesaj.
 
 ### Demo görünümleri: kurum ve işletme
 
-Profil → **Demo görünümü** ile üç hesap arasında geçiş: **Sakin · Kurum · İşletme**.
-Doğrudan bağlantı: `?demo=1&role=kurum` / `?demo=1&role=isletme`.
+Profil → **Demo görünümü** ile rol bazlı sakin hesapları arasında geçiş. İşletme paneli ayrı bir hesap değildir;
+kurucu/yönetici sakin hesabının içinde açılır. Doğrudan bağlantı: `?role=kurum`, `?role=sahip`, `?role=meltem`.
 
 - **Kurum paneli** (`?view=kurum`): makam hesabı bandı, yetki özeti ve **iki sekmeli composer**:
   - **Duyuru** → Resmî kanal (kategori, acil sabitleme, şüpheli tarif yasağı)
@@ -90,10 +90,10 @@ Doğrudan bağlantı: `?demo=1&role=kurum` / `?demo=1&role=isletme`.
   Yayınlanan etkinlik Etkinlikler sayfasına ve mahalle akışına düşer.
 - **Composer sekmeleri her yerde**: sakin akışındaki *Gönderi* kutusunda da **Gönderi | Etkinlik**
   sekmeleri var; komşular tek yerden hem gönderi hem etkinlik paylaşır.
-- **İşletme paneli** (`?view=isletme`): rozetler, kayıtlı adres, ücretli hesap ve
-  **günde 1 promosyon** hakkı. Yayınlanan promosyon akışa **"Reklam"** etiketiyle düşer.
-- İki görünümde de üstte rol bandı + "Sakin görünümüne dön"; sol menüye panel linki eklenir.
-  Sakinler de işletme sahibi/yönetici olabilir: **İşletmelerim** profilde ve panel menüsünde görünür.
+- **İşletme paneli** (`?view=isletme`): kurucu sakin hesabının içinde rozetler, kayıtlı adres,
+  ücretli işletme profili ve **günde 1 promosyon** hakkı. Yayınlanan promosyon akışa **"Reklam"** etiketiyle düşer.
+- Kurucu/yönetici sakin hesabında üstte **İşletme yönetimi** bandı + "Sakin görünümü" düğmesi; sol menüde
+  **İşletmelerim / Yetkiler** ve panel linki. İşletme paneli sakin hesabının bir bölümüdür.
 
 ### İşletme modülleri (abonelik)
 
@@ -112,13 +112,13 @@ Sipariş & teslim ₺99 · Masa & rezervasyon ₺179 · Kuyruk/sıra ₺79 · Em
 Aidat & taksit ₺199 · Stok & fiyat listesi ₺109 · Komşuya indirim ₺119 · Servis & arıza bildirimi ₺139 ·
 Kurs & yoklama ₺159 · Personel & vardiya ₺149 · Memnuniyet anketi ₺69 · Etkinlik & duyuru ₺89
 
-**Demo hesapları:** ?role=isletme (berber), ?role=isletme2 (terzi) veya herhangi bir işletme için
-?role=isletme:<id> (ör. ?role=isletme:e6 oto servis). İşletmeler sayfasındaki her kartta **"Paneli gör"**
-düğmesi de o işletmenin panelini açar.
+**Demo hesapları:** işletme paneli kurucu sakin hesabındadır: `?role=sahip` (Hasan Usta · Hasan Usta Berber),
+`?role=meltem` (Meltem Akyol · Moda Lokantası). Eski `?role=isletme`, `?role=isletme2` ve `?role=isletme:<id>`
+bağlantıları aynı kurucu sakin hesabını açar; İşletmeler kartındaki **"Paneli gör"** de böyle çalışır.
 
 ### İşletmeler ve modül dağıtımı
 
-**36 işletme hesabı:** 21 dükkân + 12 hizmet işletmesi + 3 taksi durağı.
+**36 işletme kaydı:** 21 dükkân + 12 hizmet işletmesi + 3 taksi durağı; her işletmenin kurucusu bir sakin hesabıdır.
 
 | İşletme | Tür | Modüller |
 |---|---|---|
@@ -221,7 +221,7 @@ Kurum ve işletme hesapları bunun yerine kendi rol etiketlerini taşır.
 
 ## İşletme analitiği
 
-`?view=analitik` (işletme hesabı): son 7 günün görüntülenme, aramada görünme, randevu/iş talebi ve mesaj
+`?view=analitik` (kurucu/yönetici sakin hesabı): son 7 günün görüntülenme, aramada görünme, randevu/iş talebi ve mesaj
 sayıları; günlük çubuk grafik; dönüşüm oranı. İşletme panelinde “Bu hafta” özet şeridi olarak da görünür.
 Sayılar demo verisidir; gerçek üründe sunucu tarafı olay kaydından gelir ve kişisel veri içermez.
 
@@ -270,10 +270,10 @@ akışta/aramada listelenmez; yalnızca **kullanıcı numarasıyla davet edilen 
   Restoran rezervasyonu statik sayfada WhatsApp üzerinden yürür; uygulama içi randevu modülü restoranda kapalıdır.
 - Ekip grubunda gerçekçi haftalık vardiya planı (Ece Aydın, Burak Şen, Ayşe Demir), servis görevleri,
   izin talebi ve yılbaşı duyurusu var. Personel kendi vardiyasını “Benim” etiketiyle görür.
-- **Vardiya rehber turu** (`?role=isletme:e21` → panelde “Vardiya rehber turu” veya landing’de
+- **Vardiya rehber turu** (`?role=meltem` → panelde “Vardiya rehber turu” veya landing’de
   “Vardiya rehber turu”): 6 adımda ekip grubu → vardiya sekmesi → haftalık plan → modül yönetimi →
   personel görünümü (Ece Aydın’a geçer) → görev/izin. Tur adımları otomatik olarak görünüm ve sekmeleri değiştirir.
-- Demo: `?role=isletme:e21` restoran paneli; landing demo listesinde **restoran**; personel
+- Demo: `?role=meltem` restoran kurucu sakin paneli; landing demo listesinde **restoran**; personel
   `?role=personel` (Ece Aydın) restoran grubunda kendi vardiyasını görür.
 
 ## İşletme ekip grupları ve grup modülleri (v66)
@@ -289,7 +289,7 @@ akışta/aramada listelenmez; yalnızca **kullanıcı numarasıyla davet edilen 
 - **Vardiya**: haftalık Pzt–Paz planı; personel seç, saat ve görev yaz. Personel kendi vardiyasını “Benim” etiketiyle görür.
 - **Görevler**: yönetici personele görev atar; atanan kişi “Tamamla” der, yönetici takip eder.
 - **İzin / mesai**: personel tarih+not ile talep açar; yönetici onaylar/reddeder.
-- Demo: `?role=isletme` (Hasan Usta Berber) → Gruplar → **Hasan Usta Berber · Ekip**; `?role=personel` (Ece Aydın)
+- Demo: `?role=sahip` (Hasan Usta · e1) → Gruplar → **Hasan Usta Berber · Ekip**; `?role=personel` (Ece Aydın)
   Moda Lokantası ekip grubunda kendi vardiyasını görür; yönetici ve personel ayrı hesaplardır.
 
 ### Davet onayı ve davet bağlantıları (v65)
@@ -378,7 +378,7 @@ Sınıf/veli grubunu **öğretmen** kurar; velileri yine **üye numarasıyla** e
 Seed: 2 sıra kuyruğu (berber 3 kişi), 3 talep, 2 işletme notu, 3 sadakat kartı, 21 işletmeye
 çalışma saati. Aktif modül sayısı **10**.
 
-## Demo personası (v74)
+## Demo personası (v75)
 
 Landing'deki **Rol bazlı demo hesapları** bölümü 4 gruba ayrılır; her hesap **tek bir rolü** temsil eder.
 Aynı kullanıcıya birden fazla işletme yöneticiliği/topluluk görevi yüklenmez.
@@ -386,15 +386,16 @@ Aynı kullanıcıya birden fazla işletme yöneticiliği/topluluk görevi yükle
 | Grup | Demo hesapları |
 |---|---|
 | **Sakinler** | Merve K. (doğrulanmış), Derya Y., Selin K., Hüseyin A., Ayşe Yılmaz, Yeni Üye (doğrulanmamış) |
-| **İşletme yönetimi** | Hasan Usta Berber (işletme hesabı), Hasan Usta (sakin sahip · e1), Barış Demir (randevu · e1), Cem Aydın (personel · e21), Deniz Şahin (operasyon · e21), Ece Aydın (personel modülü · e21), Moda Lokantası (işletme hesabı) |
+| **İşletme yönetimi** | Hasan Usta (kurucu sakin · e1), Meltem Akyol (kurucu sakin · e21), Barış Demir (randevu · e1), Cem Aydın (personel · e21), Deniz Şahin (operasyon · e21), Ece Aydın (personel modülü · e21) |
 | **Kurum ve mahalle** | Kadıköy Belediyesi, Caferağa Muhtarlığı |
 | **Topluluklar** | Elif Kaya (site yöneticisi · Moda Sitesi), Zeynep Arslan (veli · Caferağa Velileri), Elif Öğretmen (3-A Sınıf Velileri) |
 
-Demo anahtarları: `?role=sakin`, `sakin2`, `sakin3`, `sakin4`, `sakin5`, `sakin6`, `sahip`, `randevu`,
-`operasyon`, `yonetici`, `personel`, `site`, `veli`, `ogretmen`, `isletme`, `isletme:e21`, `kurum`, `muhtar`.
-Eski tarayıcı kayıtları v74'te bir kez yeni demo seed'ine geçirilir (`demoSeed`).
+Demo anahtarları: `?role=sakin`, `sakin2`, `sakin3`, `sakin4`, `sakin5`, `sakin6`, `sahip`, `meltem`, `randevu`,
+`operasyon`, `yonetici`, `personel`, `site`, `veli`, `ogretmen`, `kurum`, `muhtar`.
+Eski `?role=isletme`, `isletme2`, `isletme:<id>` bağlantıları geriye dönük olarak kurucu sakin hesabına yönlenir.
+Eski tarayıcı kayıtları v75'te bir kez yeni demo seed'ine geçirilir (`demoSeed`).
 
-## İşletme yönetimi: sakinlere yetki (v72–v74)
+## İşletme yönetimi: sakinlere yetki (v72–v75)
 
 Bir işletme yalnızca tek hesapla değil, **sakinlerle birlikte** yönetilebilir.
 
@@ -420,10 +421,10 @@ Bir işletme yalnızca tek hesapla değil, **sakinlerle birlikte** yönetilebili
   Gerçek üründe sakin kendi hesabını açar, e-postasını doğrular ve daveti kabul eder.
 - Demo: `?role=sahip` → **İşletme sahibi sakin: Hasan Usta · Hasan Usta Berber**;
   `?role=randevu` → Barış Demir (randevu sorumlusu); `?role=operasyon` → Deniz Şahin (e21);
-  `?role=yonetici` → Cem Aydın (e21 personel sorumlusu); `?role=isletme&view=yetkiler` → Yetkiler + yönetici yönetimi.
-- Seed atamaları: **e1 Hasan Usta Berber** — Hasan Usta (sahip), Barış Demir (randevu sorumlusu);
-  **e21 Moda Lokantası** — Deniz Şahin (operasyon), Cem Aydın (personel sorumlusu), Meltem Akyol
-  (yönetici daveti). Diğer işletmelerde seed yönetici yok.
+  `?role=yonetici` → Cem Aydın (e21 personel sorumlusu); `?role=sahip&view=yetkiler` → Yetkiler + yönetici yönetimi.
+- Seed atamaları: **e1 Hasan Usta Berber** — Hasan Usta (kurucu/sahip), Barış Demir (randevu sorumlusu);
+  **e21 Moda Lokantası** — Meltem Akyol (kurucu/sahip), Deniz Şahin (operasyon), Cem Aydın (personel sorumlusu).
+  Diğer işletmelerde seed yönetici yok; "Paneli gör" demo kurucu sakin hesabı üretir.
 
 ## İş ilanları (personel alımı)
 
@@ -695,8 +696,8 @@ Mahalle sakinleri için dizin, arama veya toplu görünüm yok.
 - **Hero**: “Mahalle, doğrulanmış.” + güncel açıklama (belediye/muhtarlık/emniyet duyurusu, işletme ve
   personel modülleri, güven rozetleri, **puan yok**) + CTA (Mahallene katıl · Demo hesapla gez · **İşletme web sitesi**)
   + canlı önizleme kartı (yapılandırılmış kesinti duyurusu + rozetli kayıp ilanı) + istatistikler:
-  1.284 komşu · 36 işletme hesabı · 20 modül · 2 bilgi.
-- **Rol bazlı demo hesapları**: 6 sakin (Merve, Derya, Selin, Hüseyin, Ayşe, doğrulanmamış Yeni Üye); işletme tarafında işletme hesabı, sakin sahip (Hasan Usta), randevu (Barış), operasyon (Deniz), personel (Cem), personel modülü (Ece) ve restoran; kurumlar (belediye, muhtar); topluluklar (site yöneticisi Elif, veli Zeynep, öğretmen Elif). Yatırımcı demosunda her hesap tek rolü temsil eder.
+  1.284 komşu · 36 işletme kaydı · 20 modül · 2 bilgi.
+- **Rol bazlı demo hesapları**: 6 sakin (Merve, Derya, Selin, Hüseyin, Ayşe, doğrulanmamış Yeni Üye); işletme tarafında kurucu sakinler Hasan Usta (e1) ve Meltem Akyol (e21), yöneticiler Barış (randevu), Deniz (operasyon), Cem (personel), personel Ece; kurumlar (belediye, muhtar); topluluklar (site yöneticisi Elif, veli Zeynep, öğretmen Elif). Her hesap tek rolü temsil eder; işletme paneli kurucu sakin hesabının içindedir.
 - **Neler var?** 3×3 özellik ızgarası: mahalle akışı · etkinlikler · yapılandırılmış resmî kanal ·
   işletmeler ve modüller · personel ve ekip grubu · güven rozetleri · takip ve bildirim · mesajlaşma ·
   doğrulanmış sakin kuralı.
@@ -768,13 +769,13 @@ Kayıp ilanları akışın kategori filtresinde yaşar (`?view=kayip`).
 
 Akışın üstündeki kırmızı şeritten açılır: **bu gece nöbetçi eczane** (adres, mesafe,
 20:00–08:00), **7 günlük nöbet listesi** (tarihler çalışma anına göre üretilir) ve
-mahalledeki dört eczane. Liste, mahalle içinde kayıtlı adresi olan işletme hesabından
+mahalledeki dört eczane. Liste, mahalle içinde kayıtlı adresi olan işletme kaydından
 yayınlanır; gece acil ilaç notu ve 112 hatırlatması eşlik eder.
 
 ### Taksi durakları
 
 Akışın üstündeki üçüncü şeritten açılır (`?view=taksi`): en yakın durak, araç sayısı,
-çalışma saati ve mesafe. Duraklar **işletme hesabıdır** — mahalle içi kayıtlı adres şartı
+çalışma saati ve mesafe. Duraklar **işletme kaydıdır** — mahalle içi kayıtlı adres şartı
 onlarda da geçerli. Araç çağırma uygulaması değil; bilgi ve uygulama içi mesaj.
 Kurumlar sayfasında ayrı bölüm olarak da listelenir.
 
@@ -823,9 +824,9 @@ onaylar. Yayınlayan / hazırlayan / onaylayan bilgisi **iç kayıtta** tutulur,
 yalnızca "Makam hesabı · 2 imza" etiketi görünür. Personel değişince ya da hesap ele
 geçirilince risk azalır.
 
-### İşletme hesabı şartı
+### İşletme sahipliği ve kayıt şartı
 
-İşletmenin **mahalle sınırı içinde kayıtlı adresi** olmalı (demoda adres ve
+İşletmenin kurucusu **sakin hesabıdır**; işletme paneli bu hesabın içinde açılır. İşletmenin **mahalle sınırı içinde kayıtlı adresi** olmalı (demoda adres ve
 "Mahalle içi kayıtlı adres" etiketi görünür — bu, kişi adresinden farklı olarak
 kamuya açık işletme bilgisidir). İzinli paylaşım türleri: çalışma saati, kapanış,
 nöbetçi eczane ve **günde bir promosyon**. Promosyon sayacı kartta görünür.
