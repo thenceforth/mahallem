@@ -2573,7 +2573,7 @@ function toast(text) {
         api(base + 'group_polls?select=id,created_by,question,options,closed,created_at' + q + '&order=created_at.desc&limit=50'),
         api(base + 'group_poll_votes?select=poll_id,profile_id,option_index&limit=500'),
         api(base + 'group_feedback?select=id,created_by,kind,title,body,status,created_at' + q + '&order=created_at.desc&limit=100'),
-        api(base + 'group_events?select=id,created_by,kind,title,description,starts_at,place,created_at' + q + '&order=created_at.desc&limit=100')
+        api(base + 'group_events?select=id,created_by,kind,title,description,starts_at,place,meeting_id,created_at' + q + '&order=created_at.desc&limit=100')
       ]);
       sp.ledger = res[0] || [];
       sp.polls = res[1] || [];
@@ -2672,20 +2672,49 @@ function toast(text) {
   function renderSiteEvents() {
     var sp = state.sitePanel;
     var labels = { meeting: 'Toplantı duyurusu', event: 'Etkinlik duyurusu', decision: 'Toplantı kararı' };
-    var list = sp.events.length ? sp.events.map(function (x) {
-      return '<section class="prod-card"><b>' + esc(labels[x.kind] || '') + (x.starts_at ? ' · ' + siteDateTime(x.starts_at) : '') + '</b>' +
+    var meetings = sp.events.filter(function (x) { return x.kind === 'meeting'; });
+    var events = sp.events.filter(function (x) { return x.kind === 'event'; });
+    var decisions = sp.events.filter(function (x) { return x.kind === 'decision'; });
+    function decisionHtml(x) {
+      return '<div class="site-decision"><b>✓ ' + esc(x.title) + '</b>' + (x.description ? '<p>' + esc(x.description) + '</p>' : '') + '</div>';
+    }
+    function meetingHtml(m) {
+      var ds = decisions.filter(function (d) { return d.meeting_id === m.id; });
+      return '<section class="prod-card"><b>' + esc(labels[m.kind]) + (m.starts_at ? ' · ' + siteDateTime(m.starts_at) : '') + '</b>' +
+        '<h2 style="margin-top:6px">' + esc(m.title) + '</h2>' +
+        (m.place ? '<p class="prod-sub" style="margin:0 0 4px">📍 ' + esc(m.place) + '</p>' : '') +
+        (m.description ? '<p class="prod-sub" style="margin:0">' + esc(m.description) + '</p>' : '') +
+        (ds.length ? '<div class="site-decisions"><p class="prod-eyebrow" style="margin:12px 0 6px">Toplantı kararları</p>' + ds.map(decisionHtml).join('') + '</div>' : '<p class="prod-note" style="margin-top:10px">Bu toplantı için henüz karar yazılmadı.</p>') +
+        '</section>';
+    }
+    var html = '';
+    if (meetings.length) html += meetings.map(meetingHtml).join('');
+    if (events.length) html += events.map(function (x) {
+      return '<section class="prod-card"><b>' + esc(labels[x.kind]) + (x.starts_at ? ' · ' + siteDateTime(x.starts_at) : '') + '</b>' +
         '<h2 style="margin-top:6px">' + esc(x.title) + '</h2>' +
         (x.place ? '<p class="prod-sub" style="margin:0 0 4px">📍 ' + esc(x.place) + '</p>' : '') +
         (x.description ? '<p class="prod-sub" style="margin:0">' + esc(x.description) + '</p>' : '') + '</section>';
-    }).join('') : '<div class="prod-card"><div class="prod-empty">Henüz toplantı, etkinlik veya karar kaydı yok.</div></div>';
-    if (!sp.canManage) return '<div class="prod-feed-list">' + list + '</div>';
-    return '<div class="prod-feed-list">' + list + '</div><section class="prod-card"><h2>Yeni duyuru / karar</h2><form id="site-event-form">' +
-      '<label class="prod-field"><span>Tür</span><select class="prod-select" id="site-event-kind"><option value="meeting">Toplantı duyurusu</option><option value="event">Etkinlik duyurusu</option><option value="decision">Toplantı kararı</option></select></label>' +
+    }).join('');
+    var orphanDecisions = decisions.filter(function (x) { return !x.meeting_id; });
+    if (orphanDecisions.length) html += '<section class="prod-card"><h2>Diğer kararlar</h2>' + orphanDecisions.map(decisionHtml).join('') + '</section>';
+    if (!html) html = '<div class="prod-card"><div class="prod-empty">Henüz toplantı, etkinlik veya karar kaydı yok.</div></div>';
+    if (!sp.canManage) return '<div class="prod-feed-list">' + html + '</div>';
+    return '<div class="prod-feed-list">' + html + '</div>' +
+      '<section class="prod-card"><h2>Yeni toplantı / etkinlik duyurusu</h2><form id="site-event-form">' +
+      '<label class="prod-field"><span>Tür</span><select class="prod-select" id="site-event-kind"><option value="meeting">Toplantı duyurusu</option><option value="event">Etkinlik duyurusu</option></select></label>' +
       '<label class="prod-field"><span>Başlık</span><input class="prod-input" id="site-event-title" maxlength="140" required></label>' +
-      '<label class="prod-field"><span>Tarih / saat <small>kararlarda boş bırakılabilir</small></span><input class="prod-input" type="datetime-local" id="site-event-date"></label>' +
+      '<label class="prod-field"><span>Tarih / saat</span><input class="prod-input" type="datetime-local" id="site-event-date"></label>' +
       '<label class="prod-field"><span>Yer <small>isteğe bağlı</small></span><input class="prod-input" id="site-event-place" maxlength="120"></label>' +
       '<label class="prod-field"><span>Açıklama</span><textarea class="prod-textarea" id="site-event-desc" rows="3" maxlength="1500"></textarea></label>' +
-      '<button class="prod-btn" type="submit">Yayınla</button></form></section>';
+      '<button class="prod-btn" type="submit">Duyuruyu yayınla</button></form></section>' +
+      (meetings.length ? '<section class="prod-card"><h2>Toplantı kararı ekle</h2><p class="prod-sub" style="margin-top:-3px">Yapılan toplantının kararlarını ilgili toplantı duyurusuna ekle.</p><form id="site-decision-form">' +
+        '<label class="prod-field"><span>Toplantı</span><select class="prod-select" id="site-decision-meeting">' +
+        meetings.map(function (m) { return '<option value="' + m.id + '">' + esc(m.title) + (m.starts_at ? ' · ' + siteDate(m.starts_at) : '') + '</option>'; }).join('') +
+        '</select></label>' +
+        '<label class="prod-field"><span>Karar başlığı</span><input class="prod-input" id="site-decision-title" maxlength="160" required></label>' +
+        '<label class="prod-field"><span>Karar açıklaması</span><textarea class="prod-textarea" id="site-decision-desc" rows="3" maxlength="2000"></textarea></label>' +
+        '<button class="prod-btn" type="submit">Kararı ekle</button></form></section>'
+        : '<p class="prod-note">Toplantı kararı eklemek için önce toplantı duyurusu yap.</p>');
   }
 
   function bindGroupSite() {
@@ -2763,6 +2792,20 @@ function toast(text) {
         toast('Duyuru yayınlandı.');
         await loadSitePanel();
       } catch (err) { toast(err.message || 'Duyuru yayınlanamadı.'); }
+    };
+    var decisionForm = document.getElementById('site-decision-form');
+    if (decisionForm) decisionForm.onsubmit = async function (e) {
+      e.preventDefault();
+      try {
+        await api('/rest/v1/rpc/site_add_decision', { method: 'POST', body: JSON.stringify({
+          p_group_id: state.sitePanel.groupId,
+          p_meeting_id: document.getElementById('site-decision-meeting').value,
+          p_title: document.getElementById('site-decision-title').value,
+          p_description: document.getElementById('site-decision-desc').value
+        }) });
+        toast('Toplantı kararı eklendi.');
+        await loadSitePanel();
+      } catch (err) { toast(err.message || 'Karar eklenemedi.'); }
     };
   }
 
