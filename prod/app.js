@@ -18,7 +18,8 @@
     authError: '',
     onboard: { il: '', ilce: '', q: '', results: [], ils: [], ilceler: [] },
     feed: { posts: [], loading: false, error: '', comments: {} },
-    businesses: { rows: [], loading: false, error: '' },
+    businesses: { rows: [], owned: [], loading: false, error: '', panel: null, panelLoading: false, panelError: '' },
+    admin: { rows: [], loading: false, error: '' },
   };
 
   // ------------------------------------------------------------------
@@ -646,8 +647,8 @@
         '<div class="prod-top-actions"><button class="prod-avatar" id="go-profile" title="Profil">' + esc(initials(p.display_name)) + '</button></div>' +
       '</div><nav class="prod-nav">' +
         '<button data-view="feed" class="' + (state.view === 'feed' ? 'on' : '') + '">Akış</button>' +
-        '<button data-view="businesses" class="' + (state.view === 'businesses' ? 'on' : '') + '">İşletmeler</button>' +
-        '<button data-view="profile" class="' + (state.view === 'profile' ? 'on' : '') + '">Profil</button>' +
+        '<button data-view="businesses" class="' + (state.view.indexOf('business') === 0 ? 'on' : '') + '">İşletmeler</button>' +
+        '<button data-view="profile" class="' + (state.view === 'profile' || state.view === 'admin' ? 'on' : '') + '">Profil</button>' +
       '</nav></header>' +
       '<main class="prod-main">' + renderView() + '</main>';
     document.getElementById('go-profile').onclick = function () { go('profile'); };
@@ -660,6 +661,9 @@
   function renderView() {
     if (state.view === 'onboarding') return '';
     if (state.view === 'businesses') return renderBusinesses();
+    if (state.view === 'businessApply') return renderBusinessApply();
+    if (state.view === 'businessPanel') return renderBusinessPanel();
+    if (state.view === 'admin') return renderAdmin();
     if (state.view === 'profile') return renderProfile();
     return renderFeed();
   }
@@ -668,6 +672,9 @@
     state.view = view;
     if (view === 'feed') { loadFeed().then(renderApp); return; }
     if (view === 'businesses') { loadBusinesses().then(renderApp); return; }
+    if (view === 'businessApply') { renderApp(); return; }
+    if (view === 'businessPanel') { renderApp(); return; }
+    if (view === 'admin') { loadAdmin().then(renderApp); return; }
     renderApp();
   }
 
@@ -741,6 +748,10 @@
   }
 
   function bindView() {
+    if (state.view === 'businesses') { bindBusinessList(); return; }
+    if (state.view === 'businessApply') { bindBusinessApply(); return; }
+    if (state.view === 'businessPanel') { bindBusinessPanel(); return; }
+    if (state.view === 'admin') { bindAdmin(); return; }
     if (state.view !== 'feed') return;
     var form = document.getElementById('post-form');
     if (form) form.onsubmit = async function (e) {
@@ -795,23 +806,319 @@
   // ------------------------------------------------------------------
   async function loadBusinesses() {
     state.businesses.loading = true;
+    state.businesses.error = '';
     try {
-      state.businesses.rows = await api('/rest/v1/businesses?select=id,name,kind,address_public,verified&hood_id=eq.' + encodeURIComponent(state.profile.active_hood_id) + '&status=eq.active&order=name');
-    } catch (e) { state.businesses.error = e.message; }
-    state.businesses.loading = false;
+      var hood = state.profile.active_hood_id;
+      var uid = state.session.user_id;
+      state.businesses.rows = await api('/rest/v1/businesses?select=id,name,kind,address_public,verified&hood_id=eq.' + encodeURIComponent(hood) + '&status=eq.active&order=name');
+      try {
+        var own = await api('/rest/v1/business_members?select=business_id,role,status,business:businesses(id,name,kind,address_public,status,verified,review_note,applied_at)&profile_id=eq.' + encodeURIComponent(uid) + '&status=eq.active&order=created_at.desc');
+        state.businesses.owned = own || [];
+      } catch (e) {
+        state.businesses.owned = [];
+        state.businesses.error = e.message;
+      }
+    } catch (e) {
+      state.businesses.error = e.message || 'İşletmeler yüklenemedi.';
+    } finally {
+      state.businesses.loading = false;
+    }
   }
+
+  function bizStatus(b) {
+    if (!b) return '';
+    if (b.status === 'pending') return 'İnceleniyor';
+    if (b.status === 'active') return b.verified ? 'Doğrulanmış' : 'Yayında';
+    if (b.status === 'suspended') return 'Askıda';
+    if (b.status === 'closed') return 'Başvuru reddedildi';
+    return b.status || '';
+  }
+
   function renderBusinesses() {
     var b = state.businesses;
-    return '<div class="prod-grid"><div class="prod-stack"><div><p class="prod-eyebrow">' + esc(state.feed.hoodName || 'Mahallen') + '</p><h1 class="prod-title">İşletmeler</h1>' +
-      '<p class="prod-sub">Mahallendeki doğrulanmış işletmeler. Tüm işletme hesapları ve modüller ücretsizdir.</p></div>' +
+    var owned = b.owned || [];
+    var pending = owned.filter(function (x) { return x.business && x.business.status === 'pending'; });
+    var activeOwned = owned.filter(function (x) { return x.business && x.business.status === 'active'; });
+    return '<div class="prod-grid"><div class="prod-stack">' +
+      '<div><p class="prod-eyebrow">' + esc(state.feed.hoodName || 'Mahallen') + '</p><h1 class="prod-title">İşletmeler</h1>' +
+        '<p class="prod-sub">Mahallendeki gerçek işletmeler. İşletme açmak için önce sakin hesabınla giriş yapmalı; vergi levhanı yükleyerek başvurmalısın.</p></div>' +
+      (owned.length ? '<section class="prod-card"><h2>Benim işletmelerim</h2>' + owned.map(function (x) {
+        var biz = x.business;
+        if (!biz) return '';
+        return '<div class="prod-biz"><span class="prod-biz-ic">' + (biz.kind === 'Kafe' ? '☕' : biz.kind === 'Restoran' ? '🍽️' : biz.kind === 'Berber' ? '💈' : '🏪') + '</span>' +
+          '<div class="prod-biz-b"><b>' + esc(biz.name) + ' <span class="prod-badge">' + esc(bizStatus(biz)) + '</span></b>' +
+          '<small>' + esc(biz.kind) + (biz.address_public ? ' · ' + esc(biz.address_public) : '') + '</small></div>' +
+          (biz.status === 'active' ? '<button class="prod-btn sm" data-biz-manage="' + biz.id + '">Yönet</button>' : '') + '</div>';
+      }).join('') +
+      (pending.length ? '<p class="prod-note">Vergi levhası incelemesi tamamlanınca işletmen yayına alınır. Durumu işletme panelinden takip edebilirsin.</p>' : '') +
+      '</section>' : '') +
+      '<div class="prod-row"><button class="prod-btn" data-biz-apply="1">' + icon('store', 14) + ' Yeni işletme başvurusu</button></div>' +
       '<section class="prod-card"><h2>Mahalle işletmeleri</h2>' +
-      (b.error ? '<p class="prod-error">' + esc(b.error) + '</p>' : '') +
-      (b.loading ? '<div class="prod-empty">Yükleniyor…</div>' :
-        b.rows.length ? b.rows.map(function (x) {
-          return '<div class="prod-biz"><span class="prod-biz-ic">' + (x.kind === 'Kafe' ? '☕' : x.kind === 'Berber' ? '💈' : '🏪') + '</span>' +
-            '<div class="prod-biz-b"><b>' + esc(x.name) + (x.verified ? ' <span class="prod-badge">Doğrulanmış</span>' : '') + '</b><small>' + esc(x.kind) + '</small></div></div>';
-        }).join('') : '<div class="prod-empty"><b>Henüz işletme yok</b>İşletme sahipleri ücretsiz hesapla başvurabilir.</div>') +
-      '</section></div><aside class="prod-side"><section class="prod-card"><h2>Ücretsiz</h2><p class="prod-sub" style="margin:0">İşletme hesabı, web sitesi ve tüm modüller ücretsizdir. Reklam veya komisyon alınmaz.</p></section></aside></div>';
+        (b.error ? '<p class="prod-error">' + esc(b.error) + '</p>' : '') +
+        (b.loading ? '<div class="prod-empty">Yükleniyor…</div>' :
+          b.rows.length ? b.rows.map(function (x) {
+            return '<div class="prod-biz"><span class="prod-biz-ic">' + (x.kind === 'Kafe' ? '☕' : x.kind === 'Restoran' ? '🍽️' : x.kind === 'Berber' ? '💈' : '🏪') + '</span>' +
+              '<div class="prod-biz-b"><b>' + esc(x.name) + (x.verified ? ' <span class="prod-badge">Doğrulanmış</span>' : '') + '</b><small>' + esc(x.kind) + (x.address_public ? ' · ' + esc(x.address_public) : '') + '</small></div></div>';
+          }).join('') : '<div class="prod-empty"><b>Henüz yayında işletme yok</b>İlk gerçek işletme başvurusunu sen yapabilirsin.</div>') +
+      '</section></div>' +
+      '<aside class="prod-side">' +
+        '<section class="prod-card"><h2>İşletme açmak</h2><p class="prod-sub" style="margin:0 0 8px">Önce sakin olarak kayıtlı olmalısın. Ardından işletme bilgilerini ve vergi levhanı yükle.</p>' +
+          '<p class="prod-note">Belge herkese açık değildir; yalnızca platform incelemesinde kullanılır.</p></section>' +
+        '<section class="prod-card"><h2>Ücretsiz</h2><p class="prod-sub" style="margin:0">İşletme hesabı, vitrin ve tüm modüller ücretsizdir. Reklam veya komisyon alınmaz.</p></section>' +
+      '</aside></div>';
+  }
+
+  function renderBusinessApply() {
+    var f = state.businesses.form;
+    var kinds = ['Kafe', 'Restoran', 'Berber', 'Kuaför', 'Güzellik salonu', 'Terzi', 'Fırın', 'Bakkal', 'Veteriner', 'Klinik', 'Ayakkabı tamircisi', 'Diğer'];
+    return '<div class="prod-business-apply">' +
+      '<button class="prod-linkbtn" data-biz-back="1">← İşletmelere dön</button>' +
+      '<p class="prod-eyebrow" style="margin-top:16px">Sakin hesabıyla başvuru</p><h1 class="prod-title">İşletme başvurusu</h1>' +
+      '<p class="prod-sub">Önce sakin olarak kayıtlı olduğun doğrulanır. İşletmen, vergi levhası incelendikten sonra yayına alınır.</p>' +
+      (state.businesses.error ? '<p class="prod-error" style="margin-top:12px">' + esc(state.businesses.error) + '</p>' : '') +
+      '<section class="prod-card" style="margin-top:16px"><form id="biz-apply-form">' +
+        '<label class="prod-field"><span>İşletme adı</span><input class="prod-input" id="biz-name" maxlength="80" required placeholder="Örn. Moda Lokantası"></label>' +
+        '<label class="prod-field"><span>İşletme türü</span><select class="prod-select" id="biz-kind">' +
+          kinds.map(function (k) { return '<option value="' + esc(k) + '">' + esc(k) + '</option>'; }).join('') +
+        '</select></label>' +
+        '<label class="prod-field"><span>Herkese açık işletme adresi <small>isteğe bağlı</small></span><input class="prod-input" id="biz-address" maxlength="120" placeholder="Örn. Moda Cad. No:42, Caferağa"></label>' +
+        '<label class="prod-field"><span>Vergi levhası <small>PDF, JPG veya PNG · en fazla 5 MB</small></span>' +
+          '<input class="prod-input" type="file" id="biz-doc" accept="application/pdf,image/jpeg,image/png" required></label>' +
+        '<p class="prod-note">Vergi levhası özel bir kasada tutulur; herkese açık işletme sayfasında görünmez. Belgeyi yalnızca yetkili platform incelemesi görür.</p>' +
+        '<div class="prod-row"><button class="prod-btn" type="submit">Belgeyi gönder ve başvur</button>' +
+          '<button class="prod-btn ghost" type="button" data-biz-back="1">Vazgeç</button></div>' +
+      '</form></section></div>';
+  }
+
+  async function uploadBusinessDocument(file) {
+    var ext = '';
+    if (file.type === 'application/pdf') ext = '.pdf';
+    else if (file.type === 'image/jpeg') ext = '.jpg';
+    else if (file.type === 'image/png') ext = '.png';
+    else throw new Error('Yalnızca PDF, JPG veya PNG yükleyebilirsin.');
+    if (file.size > 5 * 1024 * 1024) throw new Error('Belge en fazla 5 MB olabilir.');
+    var path = state.session.user_id + '/' + crypto.randomUUID() + ext;
+    var encodedPath = path.split('/').map(encodeURIComponent).join('/');
+    var res = await fetch(CFG.supabaseUrl.replace(/\/$/, '') + '/storage/v1/object/business-documents/' + encodedPath, {
+      method: 'POST',
+      headers: {
+        apikey: CFG.supabaseKey,
+        Authorization: 'Bearer ' + state.session.access_token,
+        'Content-Type': file.type,
+        'x-upsert': 'false'
+      },
+      body: file
+    });
+    if (!res.ok) {
+      var text = await res.text();
+      var msg = text;
+      try { msg = JSON.parse(text).message || JSON.parse(text).error || text; } catch (e) {}
+      throw new Error(msg || 'Belge yüklenemedi.');
+    }
+    return path;
+  }
+
+  async function submitBusinessApplication() {
+    var name = document.getElementById('biz-name').value.trim();
+    var kind = document.getElementById('biz-kind').value;
+    var address = document.getElementById('biz-address').value.trim();
+    var file = document.getElementById('biz-doc').files[0];
+    if (!name || name.length < 2) { toast('İşletme adı en az 2 karakter olmalı.'); return; }
+    if (!file) { toast('Vergi levhasını yükle.'); return; }
+    var btn = document.querySelector('#biz-apply-form button[type="submit"]');
+    btn.disabled = true; btn.textContent = 'Belge yükleniyor…';
+    state.businesses.error = '';
+    try {
+      var path = await uploadBusinessDocument(file);
+      btn.textContent = 'Başvuru gönderiliyor…';
+      await api('/rest/v1/rpc/apply_business', {
+        method: 'POST',
+        body: JSON.stringify({ p_name: name, p_kind: kind, p_address: address, p_document_path: path })
+      });
+      state.businesses.form = { name: '', kind: '', address: '' };
+      state.view = 'businesses';
+      await loadBusinesses();
+      renderApp();
+      toast('Başvurun alındı; vergi levhası incelenecek.');
+    } catch (err) {
+      state.businesses.error = err.message || 'Başvuru gönderilemedi.';
+      renderApp();
+    }
+  }
+
+  async function loadBusinessPanel(id) {
+    state.businesses.panelLoading = true;
+    state.businesses.panelError = '';
+    try {
+      var b = await api('/rest/v1/businesses?select=id,name,kind,address_public,status,verified,review_note,applied_at&id=eq.' + encodeURIComponent(id));
+      if (!b || !b.length) throw new Error('İşletme bulunamadı.');
+      var mods = await api('/rest/v1/modules?select=id,name,description,status&order=name');
+      var active = await api('/rest/v1/business_modules?select=module_id&business_id=eq.' + encodeURIComponent(id));
+      var docs = await api('/rest/v1/business_documents?select=kind,status,created_at&business_id=eq.' + encodeURIComponent(id));
+      state.businesses.panel = { biz: b[0], modules: mods || [], active: (active || []).map(function (x) { return x.module_id; }), docs: docs || [] };
+    } catch (e) {
+      state.businesses.panelError = e.message || 'İşletme paneli yüklenemedi.';
+      state.businesses.panel = null;
+    } finally {
+      state.businesses.panelLoading = false;
+    }
+  }
+
+  function renderBusinessPanel() {
+    var p = state.businesses.panel;
+    if (state.businesses.panelLoading) return '<div class="prod-empty">İşletme paneli yükleniyor…</div>';
+    if (!p) return '<section class="prod-card"><p class="prod-error">' + esc(state.businesses.panelError || 'İşletme bulunamadı.') + '</p><button class="prod-btn ghost" data-biz-back="1">Geri</button></section>';
+    var biz = p.biz;
+    var canManage = biz.status === 'active';
+    return '<div class="prod-business-apply"><button class="prod-linkbtn" data-biz-back="1">← İşletmeler</button>' +
+      '<p class="prod-eyebrow" style="margin-top:16px">İşletme paneli</p><h1 class="prod-title">' + esc(biz.name) + '</h1>' +
+      '<p class="prod-sub">' + esc(biz.kind) + ' · ' + esc(bizStatus(biz)) + (biz.address_public ? ' · ' + esc(biz.address_public) : '') + '</p>' +
+      (biz.status === 'pending' ? '<p class="prod-note" style="padding:12px;border:1px solid var(--prod-line);border-radius:10px;background:#fff">Vergi levhası inceleniyor. Onaydan sonra modüllerini açabilirsin.</p>' : '') +
+      '<section class="prod-card" style="margin-top:16px"><h2>Belge durumu</h2>' + (p.docs.length ? p.docs.map(function (d) {
+        return '<div class="prod-row" style="justify-content:space-between;border-bottom:1px solid var(--prod-line);padding:8px 0"><span>Vergi levhası</span><span class="prod-badge">' + (d.status === 'approved' ? 'Onaylandı' : d.status === 'rejected' ? 'Reddedildi' : 'İnceleniyor') + '</span></div>';
+      }).join('') : '<p class="prod-sub">Belge kaydı yok.</p>') +
+      '<p class="prod-note">Belge herkese açık değildir; işletme sayfasında gösterilmez.</p></section>' +
+      '<section class="prod-card" style="margin-top:14px"><h2>Modüller</h2>' +
+      '<p class="prod-sub" style="margin-top:-3px">Tüm modüller ücretsizdir. Yalnızca açık modüller işletme panelinde görünür.</p>' +
+      (canManage ? '<div class="prod-mod-list">' + p.modules.filter(function (m) { return m.status === 'active'; }).map(function (m) {
+        var on = p.active.indexOf(m.id) > -1;
+        return '<div class="prod-mod-row"><div><b>' + esc(m.name) + '</b><small>' + esc(m.description || '') + '</small></div>' +
+          '<button class="prod-btn ' + (on ? 'ghost ' : '') + 'sm" data-mod-toggle="' + esc(m.id) + '">' + (on ? 'Kapat' : 'Ücretsiz aç') + '</button></div>';
+      }).join('') + '</div>' : '<p class="prod-note">Başvuru onaylanınca modüller açılır.</p>') +
+      '</section></div>';
+  }
+
+  async function loadAdmin() {
+    state.admin.loading = true;
+    state.admin.error = '';
+    try {
+      var rows = await api('/rest/v1/rpc/admin_pending_businesses', { method: 'POST', body: '{}' });
+      state.admin.rows = rows || [];
+    } catch (e) {
+      state.admin.error = e.message || 'Başvurular yüklenemedi.';
+    } finally {
+      state.admin.loading = false;
+    }
+  }
+
+  async function openBusinessDocument(path) {
+    var encoded = path.split('/').map(encodeURIComponent).join('/');
+    var res = await fetch(CFG.supabaseUrl.replace(/\/$/, '') + '/storage/v1/object/sign/business-documents/' + encoded, {
+      method: 'POST',
+      headers: {
+        apikey: CFG.supabaseKey,
+        Authorization: 'Bearer ' + state.session.access_token,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ expiresIn: 600 })
+    });
+    var data = await res.json().catch(function () { return {}; });
+    if (!res.ok) throw new Error(data.message || data.error || 'Belge bağlantısı oluşturulamadı.');
+    var signed = data.signedURL || data.signedUrl;
+    if (!signed) throw new Error('Belge bağlantısı alınamadı.');
+    var full = signed.indexOf('http') === 0 ? signed : CFG.supabaseUrl.replace(/\/$/, '') + '/storage/v1' + signed;
+    window.open(full, '_blank', 'noopener');
+  }
+
+  async function reviewBusiness(id, approved) {
+    var note = '';
+    if (!approved) { note = window.prompt('Red gerekçesi (isteğe bağlı):', '') || ''; }
+    await api('/rest/v1/rpc/review_business', {
+      method: 'POST',
+      body: JSON.stringify({ p_business_id: id, p_approved: approved, p_note: note })
+    });
+    await loadAdmin();
+    renderApp();
+    toast(approved ? 'İşletme onaylandı ve yayına alındı.' : 'Başvuru reddedildi.');
+  }
+
+  function renderAdmin() {
+    var a = state.admin;
+    return '<div class="prod-business-apply"><p class="prod-eyebrow">Platform yönetimi</p><h1 class="prod-title">İşletme başvuruları</h1>' +
+      '<p class="prod-sub">Vergi levhasını incele; onayladığında işletme mahalle dizininde yayına alınır.</p>' +
+      (a.error ? '<p class="prod-error" style="margin-top:12px">' + esc(a.error) + '</p>' : '') +
+      (a.loading ? '<div class="prod-empty">Başvurular yükleniyor…</div>' :
+        '<section class="prod-card" style="margin-top:16px">' + (a.rows.length ? a.rows.map(function (r) {
+          return '<div class="prod-biz" style="align-items:flex-start"><div class="prod-biz-b"><b>' + esc(r.name) + '</b>' +
+            '<small>' + esc(r.kind) + (r.address_public ? ' · ' + esc(r.address_public) : '') + '</small>' +
+            '<small>Sahip: ' + esc(r.owner_display) + ' · ' + esc(r.owner_no) + ' · ' + esc(r.applied_at ? new Date(r.applied_at).toLocaleDateString('tr-TR') : '') + '</small>' +
+            '<div class="prod-row" style="margin-top:8px">' +
+              (r.document_path ? '<button class="prod-btn sm" data-admin-doc="' + esc(r.document_path) + '">Vergi levhasını gör</button>' : '') +
+              '<button class="prod-btn sm" data-admin-approve="' + r.business_id + '">Onayla</button>' +
+              '<button class="prod-btn ghost sm" data-admin-reject="' + r.business_id + '">Reddet</button>' +
+            '</div></div></div>';
+        }).join('') : '<div class="prod-empty"><b>Bekleyen başvuru yok</b>Yeni işletme başvuruları burada görünür.</div>') + '</section>') +
+      '<div class="prod-row" style="margin-top:14px"><button class="prod-btn ghost" data-admin-back="1">← Profil</button></div></div>';
+  }
+
+  function bindAdmin() {
+    document.querySelectorAll('[data-admin-back]').forEach(function (b) { b.onclick = function () { go('profile'); }; });
+    document.querySelectorAll('[data-admin-doc]').forEach(function (b) {
+      b.onclick = async function () {
+        try { await openBusinessDocument(b.dataset.adminDoc); }
+        catch (e) { toast(e.message || 'Belge açılamadı.'); }
+      };
+    });
+    document.querySelectorAll('[data-admin-approve]').forEach(function (b) {
+      b.onclick = async function () {
+        if (!confirm('Bu işletmeyi vergi levhasını inceleyip onaylıyor musun?')) return;
+        try { await reviewBusiness(b.dataset.adminApprove, true); } catch (e) { toast(e.message || 'Onaylanamadı.'); }
+      };
+    });
+    document.querySelectorAll('[data-admin-reject]').forEach(function (b) {
+      b.onclick = async function () {
+        try { await reviewBusiness(b.dataset.adminReject, false); } catch (e) { toast(e.message || 'Reddedilemedi.'); }
+      };
+    });
+  }
+
+  function bindBusinessList() {
+    document.querySelectorAll('[data-biz-apply]').forEach(function (b) {
+      b.onclick = function () { state.view = 'businessApply'; state.businesses.error = ''; renderApp(); };
+    });
+    document.querySelectorAll('[data-biz-manage]').forEach(function (b) {
+      b.onclick = async function () {
+        state.view = 'businessPanel';
+        state.businesses.panelLoading = true;
+        renderApp();
+        await loadBusinessPanel(b.dataset.bizManage);
+        renderApp();
+      };
+    });
+  }
+  function bindBusinessApply() {
+    document.querySelectorAll('[data-biz-back]').forEach(function (b) {
+      b.onclick = function () { go('businesses'); };
+    });
+    var form = document.getElementById('biz-apply-form');
+    if (form) form.onsubmit = function (e) { e.preventDefault(); submitBusinessApplication(); };
+  }
+  function bindBusinessPanel() {
+    document.querySelectorAll('[data-biz-back]').forEach(function (b) {
+      b.onclick = function () { go('businesses'); };
+    });
+    document.querySelectorAll('[data-mod-toggle]').forEach(function (b) {
+      b.onclick = async function () {
+        var p = state.businesses.panel;
+        if (!p || !p.biz || p.biz.status !== 'active') return;
+        var id = b.dataset.modToggle;
+        var on = p.active.indexOf(id) > -1;
+        b.disabled = true;
+        try {
+          if (on) {
+            await api('/rest/v1/business_modules?business_id=eq.' + encodeURIComponent(p.biz.id) + '&module_id=eq.' + encodeURIComponent(id), { method: 'DELETE' });
+          } else {
+            await api('/rest/v1/business_modules', { method: 'POST', body: JSON.stringify({ business_id: p.biz.id, module_id: id }) });
+          }
+          await loadBusinessPanel(p.biz.id);
+          renderApp();
+          toast('Modül güncellendi.');
+        } catch (err) {
+          toast(err.message || 'Modül güncellenemedi.');
+          b.disabled = false;
+        }
+      };
+    });
   }
 
   // ------------------------------------------------------------------
@@ -829,7 +1136,9 @@
           '<span>Mahalle</span><b>' + esc(state.feed.hoodName || '—') + '</b>' +
           '<span>Toplanan veri</span><b>E-posta · mahalle · kullanıcı no</b></div>' +
         '<p class="prod-note">Telefon, adres, konum, fotoğraf ve gerçek isim istenmez. Profil fotoğrafı bilinçli olarak yoktur.</p></section>' +
-      '<section class="prod-card"><h2>Hesap</h2><div class="prod-row"><button class="prod-btn ghost" id="signout">' + icon('out', 14) + ' Çıkış yap</button></div></section>' +
+      '<section class="prod-card"><h2>Hesap</h2><div class="prod-row">' +
+        (p.role === 'admin' ? '<button class="prod-btn ghost" id="open-admin">Platform yönetimi</button>' : '') +
+        '<button class="prod-btn ghost" id="signout">' + icon('out', 14) + ' Çıkış yap</button></div></section>' +
       '</div><aside class="prod-side"><section class="prod-card"><h2>Mahalle değiştir</h2><p class="prod-sub" style="margin:0 0 10px">Başka bir mahalleye geçmek için yeni mahalle seç.</p><button class="prod-btn ghost sm" id="change-hood">Mahalle seç</button></section></aside></div>';
   }
 
@@ -849,6 +1158,7 @@
     var el = e.target.closest('button, [data-join]');
     if (!el) return;
     if (el.id === 'signout') { signOut(); return; }
+    if (el.id === 'open-admin') { go('admin'); return; }
     if (el.id === 'change-hood') { state.profile.active_hood_id = null; openOnboarding(); return; }
   });
 

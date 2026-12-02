@@ -263,3 +263,11 @@ a.prod-btn { text-decoration: none; }
 .prod-consent a { color: var(--prod-brand); text-decoration: underline; text-underline-offset: 2px; }
 .prod-consent-page { margin: 14px 0; padding: 12px; border: 1px solid var(--prod-line); border-radius: 10px; background: #FBFDFB; }
 .prod-consent-hint { padding: 10px 12px; border: 1px dashed var(--prod-line); border-radius: 10px; color: var(--prod-muted); font-size: 11.8px; line-height: 1.5; text-align: center; }
+
+/* ---------------- işletme başvurusu / paneli ---------------- */
+.prod-business-apply { max-width: 780px; margin: 0 auto; }
+.prod-mod-list { margin-top: 10px; }
+.prod-mod-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; border-top: 1px solid var(--prod-line); }
+.prod-mod-row:first-child { border-top: 0; }
+.prod-mod-row b { display: block; font-size: 13.5px; }
+.prod-mod-row small { display: block; color: var(--prod-muted); font-size: 11.5px; line-height: 1.45; margin-top: 2px; max-width: 480px; }
