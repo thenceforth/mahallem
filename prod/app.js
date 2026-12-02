@@ -254,7 +254,7 @@
             '<button class="prod-btn" id="auth-send" type="submit" style="width:100%">Giriş bağlantısı gönder</button>' +
           '</form>' +
           '<p class="prod-auth-help">Telefon, adres, konum veya fotoğraf istemiyoruz. Yalnızca e-posta ve mahalle.</p>' +
-          '<p class="prod-auth-help">Devam ederek <a href="../?view=kvkk" target="_blank" rel="noopener">KVKK aydınlatma metnini</a> ve <a href="../?view=kullanim" target="_blank" rel="noopener">kullanım koşullarını</a> kabul etmiş olursun.</p>' +
+          '<p class="prod-auth-help">Devam ederek <a href="legal.html#kvkk" target="_blank" rel="noopener">KVKK aydınlatma metnini</a> ve <a href="legal.html#kullanim" target="_blank" rel="noopener">kullanım koşullarını</a> kabul etmiş olursun.</p>' +
         '</section>' +
       '</div>';
     document.getElementById('auth-form').addEventListener('submit', async function (e) {
