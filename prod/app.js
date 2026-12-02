@@ -508,20 +508,38 @@ function toast(text) {
     if (host) host.innerHTML = '';
   }
 
-  var landingBubbleSide = 'left';
+  var landingPopupOrder = [];
+  var landingBubbleBands = [0, 1];
+
+  function nextLandingPopup() {
+    if (!landingPopupOrder.length) {
+      landingPopupOrder = LANDING_POPUPS.map(function (_, i) { return i; });
+      for (var i = landingPopupOrder.length - 1; i > 0; i--) {
+        var j = Math.floor(Math.random() * (i + 1));
+        var tmp = landingPopupOrder[i];
+        landingPopupOrder[i] = landingPopupOrder[j];
+        landingPopupOrder[j] = tmp;
+      }
+    }
+    return LANDING_POPUPS[landingPopupOrder.pop()];
+  }
+
   function spawnLandingBubble() {
     var host = document.getElementById('landing-live-popups');
     if (!host) { stopLandingPopups(); return; }
-    var p = LANDING_POPUPS[landingPopupIndex % LANDING_POPUPS.length];
-    landingPopupIndex++;
-    var side = landingBubbleSide;
-    landingBubbleSide = side === 'left' ? 'right' : 'left';
-    var old = host.querySelector('.landing-bubble.' + side);
-    if (old) old.remove();
-    var top = side === 'left' ? 17 : 49;
-    var offset = side === 'left' ? 1.2 : 1.2;
+    var p = nextLandingPopup();
+    var existing = [].slice.call(host.querySelectorAll('.landing-bubble'));
+    var usedBands = existing.map(function (b) { return Number(b.dataset.band); });
+    var availableBands = landingBubbleBands.filter(function (b) { return usedBands.indexOf(b) < 0; });
+    var band = availableBands.length ? availableBands[Math.floor(Math.random() * availableBands.length)] : landingBubbleBands[Math.floor(Math.random() * landingBubbleBands.length)];
+    existing.forEach(function (b) { if (Number(b.dataset.band) === band) b.remove(); });
+
+    var side = Math.random() < 0.5 ? 'left' : 'right';
+    var top = band === 0 ? (13 + Math.random() * 18) : (56 + Math.random() * 18);
+    var offset = 0.8 + Math.random() * 4;
     var bubble = document.createElement('div');
     bubble.className = 'landing-bubble ' + side;
+    bubble.dataset.band = String(band);
     bubble.style.setProperty('--bubble-accent', p.accent);
     bubble.style.top = top + 'vh';
     bubble.style[side] = offset + 'vw';
@@ -539,8 +557,7 @@ function toast(text) {
     stopLandingPopups();
     var host = document.getElementById('landing-live-popups');
     if (!host) return;
-    landingPopupIndex = Math.floor(Math.random() * LANDING_POPUPS.length);
-    landingBubbleSide = 'left';
+    landingPopupOrder = [];
     setTimeout(spawnLandingBubble, 400);
     landingPopupTimer = setInterval(spawnLandingBubble, 3000);
   }
