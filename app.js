@@ -17,8 +17,8 @@
   };
   function bizModsDefault() { return JSON.parse(JSON.stringify(BIZ_MODS_DEFAULT)); }
   var PILOT = 'Caferağa';
-var DEMO_SEED = 75;
-  window.MAHALLEM_VERSION = 77;
+var DEMO_SEED = 76;
+  window.MAHALLEM_VERSION = 78;
   var SITE = 'https://thenceforth.github.io/mahallem/';
   var DAVET_CODES = ['CAFERAGA-7X2', 'DAVET-2026'];
 
@@ -5047,15 +5047,27 @@ var DEMO_SEED = 75;
   var DEMO_FOUNDERS = {
     e1: DEMO_ACCOUNTS.sahip,
     e21: DEMO_ACCOUNTS.meltem,
+    e2: { display: 'Mehmet Sarı', since: '2004', userNo: 'MH-7002', email: 'mehmet.sari@ornek.com' },
     e5: { display: 'Ayşe Korkmaz', since: '2008', userNo: 'MH-7005', email: 'ayse.korkmaz@ornek.com' },
+    e10: { display: 'Ceren Aydın', since: '2018', userNo: 'MH-7010', email: 'ceren.aydin@ornek.com' },
     e6: { display: 'Turgut Özkan', since: '1999', userNo: 'MH-7006', email: 'turgut.ozkan@ornek.com' },
     e8: { display: 'Seda Yılmaz', since: '2017', userNo: 'MH-7008', email: 'seda.yilmaz@ornek.com' },
     e14: { display: 'Dr. Ayşe Yavuz', since: '2012', userNo: 'MH-7014', email: 'ayse.yavuz@ornek.com' },
+    e15: { display: 'Gülşen Yıldız', since: '2020', userNo: 'MH-7015', email: 'gulsen.yildiz@ornek.com' },
+    e16: { display: 'Kemal Öztürk', since: '2015', userNo: 'MH-7016', email: 'kemal.ozturk@ornek.com' },
+    e17: { display: 'Murat Yıldırım', since: '2016', userNo: 'MH-7017', email: 'murat.yildirim@ornek.com' },
     e20: { display: 'Dr. Cemil Kaya', since: '2010', userNo: 'MH-7020', email: 'cemil.kaya@ornek.com' }
   };
   function demoFounderFor(bid) {
     var b = find(D.esnaf, bid) || find(D.hizmet, bid);
     if (!b) return null;
+    var seeded = bizYonetimList(bid).filter(function (r) { return r.role === 'sahip' && r.durum === 'aktif'; })[0];
+    if (seeded) {
+      return {
+        email: 'kurucu@' + bid + '.ornek', display: seeded.name, account: 'sakin',
+        since: b.since || '2020', userNo: seeded.no, verified: true, ownerBiz: bid
+      };
+    }
     var seed = DEMO_FOUNDERS[bid];
     if (!seed) {
       var n = bid.replace(/\D/g, '');

@@ -574,7 +574,16 @@ taksi: [
     { no: 'MH-6620', name: 'Kerem Yıldız', sehir: 'İstanbul', not: '' },
     { no: 'MH-6603', name: 'Selin Koç', sehir: 'İstanbul', not: '' },
     { no: 'MH-6607', name: 'Emre Taş', sehir: 'İstanbul', not: '' },
-    { no: 'MH-6808', name: 'Meltem Akyol', sehir: 'İstanbul', not: '' }
+    { no: 'MH-6808', name: 'Meltem Akyol', sehir: 'İstanbul', not: '' },
+    { no: 'MH-7005', name: 'Ayşe Korkmaz', sehir: 'İstanbul', not: 'Terzi Ayşe kurucusu' },
+    { no: 'MH-7008', name: 'Seda Yılmaz', sehir: 'İstanbul', not: 'Kuaför Seda kurucusu' },
+    { no: 'MH-7010', name: 'Ceren Aydın', sehir: 'İstanbul', not: 'Moda Kahve kurucusu' },
+    { no: 'MH-7014', name: 'Dr. Ayşe Yavuz', sehir: 'İstanbul', not: 'Moda Veteriner kurucusu' },
+    { no: 'MH-7015', name: 'Gülşen Yıldız', sehir: 'İstanbul', not: 'Güzellik Salonu Elif kurucusu' },
+    { no: 'MH-7016', name: 'Kemal Öztürk', sehir: 'İstanbul', not: 'Ayakkabı Tamircisi Kemal kurucusu' },
+    { no: 'MH-7017', name: 'Murat Yıldırım', sehir: 'İstanbul', not: 'Halı Yıkama Moda kurucusu' },
+    { no: 'MH-7020', name: 'Dr. Cemil Kaya', sehir: 'İstanbul', not: 'Caferağa Diş Kliniği kurucusu' },
+    { no: 'MH-7002', name: 'Mehmet Sarı', sehir: 'İstanbul', not: 'Sarıyer Fırını kurucusu' }
   ],
 
   personel: [
@@ -857,6 +866,33 @@ taksi: [
     e1: [
       { bizId: 'e1', no: 'MH-5201', name: 'Hasan Usta', role: 'sahip', durum: 'aktif', at: '1 ay önce', by: 'Hasan Usta Berber' },
       { bizId: 'e1', no: 'MH-9034', name: 'Barış Demir', role: 'randevu', durum: 'aktif', at: '3 hafta önce', by: 'Hasan Usta Berber' }
+    ],
+    e2: [
+      { bizId: 'e2', no: 'MH-7002', name: 'Mehmet Sarı', role: 'sahip', durum: 'aktif', at: '1 yıl önce', by: 'Sarıyer Fırını' }
+    ],
+    e5: [
+      { bizId: 'e5', no: 'MH-7005', name: 'Ayşe Korkmaz', role: 'sahip', durum: 'aktif', at: '1 yıl önce', by: 'Terzi Ayşe' }
+    ],
+    e8: [
+      { bizId: 'e8', no: 'MH-7008', name: 'Seda Yılmaz', role: 'sahip', durum: 'aktif', at: '6 ay önce', by: 'Kuaför Seda' }
+    ],
+    e10: [
+      { bizId: 'e10', no: 'MH-7010', name: 'Ceren Aydın', role: 'sahip', durum: 'aktif', at: '8 ay önce', by: 'Moda Kahve' }
+    ],
+    e14: [
+      { bizId: 'e14', no: 'MH-7014', name: 'Dr. Ayşe Yavuz', role: 'sahip', durum: 'aktif', at: '1 yıl önce', by: 'Moda Veteriner' }
+    ],
+    e15: [
+      { bizId: 'e15', no: 'MH-7015', name: 'Gülşen Yıldız', role: 'sahip', durum: 'aktif', at: '5 ay önce', by: 'Güzellik Salonu Elif' }
+    ],
+    e16: [
+      { bizId: 'e16', no: 'MH-7016', name: 'Kemal Öztürk', role: 'sahip', durum: 'aktif', at: '2 yıl önce', by: 'Ayakkabı Tamircisi Kemal' }
+    ],
+    e17: [
+      { bizId: 'e17', no: 'MH-7017', name: 'Murat Yıldırım', role: 'sahip', durum: 'aktif', at: '1 yıl önce', by: 'Halı Yıkama Moda' }
+    ],
+    e20: [
+      { bizId: 'e20', no: 'MH-7020', name: 'Dr. Cemil Kaya', role: 'sahip', durum: 'aktif', at: '1 yıl önce', by: 'Caferağa Diş Kliniği' }
     ],
     e21: [
       { bizId: 'e21', no: 'MH-7788', name: 'Deniz Şahin', role: 'operasyon', durum: 'aktif', at: '3 hafta önce', by: 'Moda Lokantası' },

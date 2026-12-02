@@ -393,9 +393,9 @@ Aynı kullanıcıya birden fazla işletme yöneticiliği/topluluk görevi yükle
 Demo anahtarları: `?role=sakin`, `sakin2`, `sakin3`, `sakin4`, `sakin5`, `sakin6`, `sahip`, `meltem`, `randevu`,
 `operasyon`, `yonetici`, `personel`, `site`, `veli`, `ogretmen`, `kurum`, `muhtar`.
 Eski `?role=isletme`, `isletme2`, `isletme:<id>` bağlantıları geriye dönük olarak kurucu sakin hesabına yönlenir.
-Eski tarayıcı kayıtları v75'te bir kez yeni demo seed'ine geçirilir (`demoSeed`).
+Eski tarayıcı kayıtları v76'da bir kez yeni demo seed'ine geçirilir (`demoSeed`).
 
-## İşletme yönetimi: sakinlere yetki (v72–v77)
+## İşletme yönetimi: sakinlere yetki (v72–v78)
 
 Bir işletme yalnızca tek hesapla değil, **sakinlerle birlikte** yönetilebilir.
 
@@ -426,7 +426,27 @@ Bir işletme yalnızca tek hesapla değil, **sakinlerle birlikte** yönetilebili
   `?role=yonetici` → Cem Aydın (e21 personel sorumlusu); `?role=sahip&view=yetkiler` → Yetkiler + yönetici yönetimi.
 - Seed atamaları: **e1 Hasan Usta Berber** — Hasan Usta (kurucu/sahip), Barış Demir (randevu sorumlusu);
   **e21 Moda Lokantası** — Meltem Akyol (kurucu/sahip), Deniz Şahin (operasyon), Cem Aydın (personel sorumlusu).
-  Diğer işletmelerde seed yönetici yok; "Paneli gör" demo kurucu sakin hesabı üretir.
+  ### Kurucu sakin hesapları (v78)
+
+Statik vitrini olan **11 işletmenin tamamına** kurucu sakin hesabı tanımlandı.
+Her kurucu yalnızca kendi işletmesinin sahibidir; başka işletme/personel rolü yoktur.
+
+| İşletme | Kurucu sakin | Kullanıcı no |
+|---|---|---|
+| Hasan Usta Berber | Hasan Usta | MH-5201 |
+| Sarıyer Fırını | Mehmet Sarı | MH-7002 |
+| Terzi Ayşe | Ayşe Korkmaz | MH-7005 |
+| Kuaför Seda | Seda Yılmaz | MH-7008 |
+| Moda Kahve | Ceren Aydın | MH-7010 |
+| Moda Veteriner | Dr. Ayşe Yavuz | MH-7014 |
+| Güzellik Salonu Elif | Gülşen Yıldız | MH-7015 |
+| Ayakkabı Tamircisi Kemal | Kemal Öztürk | MH-7016 |
+| Halı Yıkama Moda | Murat Yıldırım | MH-7017 |
+| Caferağa Diş Kliniği | Dr. Cemil Kaya | MH-7020 |
+| Moda Lokantası | Meltem Akyol | MH-6808 |
+
+`?role=isletme:<id>` (ör. `?role=isletme:e2`) artık o işletmenin kurucu sakin hesabıyla açılır.
+Diğer işletmelerde seed yönetici yok; "Paneli gör" demo kurucu sakin hesabı üretir.
 
 ## Web sitesi stüdyosu + katlanabilir menü (v77)
 
