@@ -217,6 +217,12 @@
     var rows = await api('/rest/v1/profiles?select=id,display_name,user_no,role,active_hood_id,verified,created_at,display_name_set,terms_accepted_at,terms_version&id=eq.' + encodeURIComponent(state.session.user_id));
     if (!rows || !rows.length) throw new Error('Profil kaydı bulunamadı. Lütfen tekrar giriş yap.');
     state.profile = rows[0];
+    try {
+      var im = await api('/rest/v1/institution_members?select=role,status,institution:institutions(id,kind,name,il,ilce,status,verified)&profile_id=eq.' + encodeURIComponent(state.session.user_id) + '&status=eq.active');
+      state.profile.institutions = (im || []).map(function (x) { return x.institution; }).filter(Boolean);
+    } catch (e) {
+      state.profile.institutions = [];
+    }
     return state.profile;
   }
 
@@ -1402,6 +1408,9 @@
           '<span>Mahalle</span><b>' + esc(state.feed.hoodName || '—') + '</b>' +
           '<span>Toplanan veri</span><b>E-posta · mahalle · kullanıcı no</b></div>' +
         '<p class="prod-note">Telefon, adres, konum, fotoğraf ve gerçek isim istenmez. Profil fotoğrafı bilinçli olarak yoktur.</p></section>' +
+      ((p.institutions && p.institutions.length) ? '<section class="prod-card"><h2>Kurum hesaplarım</h2>' + p.institutions.map(function (x) {
+        return '<div class="prod-biz"><span class="prod-biz-ic">' + (x.kind === 'belediye' ? '🏛️' : '🏘️') + '</span><div class="prod-biz-b"><b>' + esc(x.name) + '</b><small>' + (x.kind === 'belediye' ? 'Belediye' : 'Muhtar') + ' · ' + esc(x.status === 'active' ? 'Onaylı' : 'İnceleniyor') + '</small></div></div>';
+      }).join('') + '</section>' : '') +
       '<section class="prod-card"><h2>Hesap aç</h2><p class="prod-sub" style="margin-top:-3px">Sakin hesabınla işletme, belediye veya muhtar hesabı başvurusu açabilirsin.</p><div class="prod-row">' +
         '<button class="prod-btn ghost sm" data-profile-account="business">İşletme hesabı</button>' +
         '<button class="prod-btn ghost sm" data-profile-account="belediye">Belediye hesabı</button>' +
