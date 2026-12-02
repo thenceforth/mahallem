@@ -921,9 +921,12 @@ function toast(text) {
         '<p class="prod-sub">Komşuluk, dayanışma ve mahalle yaşamı. Yalnızca kendi mahallenin akışını görürsün.</p></div></div>' +
       (canWriteFeed()
         ? '<section class="prod-card prod-compose-card"><form id="post-form" class="prod-composer">' +
-            '<div class="prod-composer-top"><select class="prod-select mini" id="post-cat">' +
-              '<option value="sohbet">Sohbet</option><option value="duyuru">Duyuru</option><option value="yardim">Yardım</option><option value="kayip">Kayıp</option><option value="etkinlik">Etkinlik</option>' +
-            '</select><span class="prod-muted" style="font-size:11.5px">Mahallene paylaş</span></div>' +
+            '<div class="prod-composer-top"><div class="prod-cat-pills" id="post-cat-pills">' +
+              [['sohbet','Sohbet'],['duyuru','Duyuru'],['etkinlik','Etkinlik'],['yardim','Yardım'],['kayip','Kayıp']].map(function (c, i) {
+                return '<button type="button" class="prod-cat-pill' + (i === 0 ? ' on' : '') + '" data-post-cat="' + c[0] + '">' + c[1] + '</button>';
+              }).join('') +
+            '</div><span class="prod-muted" style="font-size:11.5px">Mahallene paylaş</span></div>' +
+            '<input type="hidden" id="post-cat" value="sohbet">' +
             '<textarea class="prod-textarea" id="post-body" maxlength="5000" rows="3" placeholder="Mahallenle ne paylaşmak istersin?"></textarea>' +
             '<div class="prod-event-fields" id="event-fields" style="display:none">' +
               '<label class="prod-field"><span>Tarih</span><input class="prod-input" type="date" id="post-event-date"></label>' +
@@ -988,6 +991,14 @@ function toast(text) {
       if (!cat || !eventFields) return;
       eventFields.style.display = cat.value === 'etkinlik' ? 'grid' : 'none';
     }
+    var catPills = document.querySelectorAll('[data-post-cat]');
+    catPills.forEach(function (pill) {
+      pill.onclick = function () {
+        if (cat) cat.value = pill.dataset.postCat;
+        catPills.forEach(function (p) { p.classList.toggle('on', p === pill); });
+        syncEventFields();
+      };
+    });
     if (cat) { cat.onchange = syncEventFields; syncEventFields(); }
     var form = document.getElementById('post-form');
     if (form) form.onsubmit = async function (e) {
