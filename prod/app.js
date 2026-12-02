@@ -27,7 +27,7 @@
     mahalle: { hood: null, loading: false, error: '' },
     notifications: { items: [], loading: false, error: '' },
     widget: { items: [], loading: false, error: '' },
-    groups: { mine: [], all: [], loading: false, error: '', formOpen: false },
+    groups: { mine: [], all: [], loading: false, error: '', formOpen: false, detail: null, detailLoading: false, detailError: '', members: [], candidates: [], candidateQuery: '' },
   };
 
   // ------------------------------------------------------------------
@@ -947,6 +947,7 @@ function toast(text) {
     if (state.view === 'kurumlar') return renderKurumlar();
     if (state.view === 'widget') return renderWidget();
     if (state.view === 'groups') return renderGroups();
+    if (state.view === 'groupDetail') return renderGroupDetail();
     if (state.view === 'messages') return renderMessages();
     if (state.view === 'notifications') return renderNotifications();
     if (state.view === 'admin') return renderAdmin();
@@ -1139,6 +1140,7 @@ function toast(text) {
     if (state.view === 'verificationApply') { bindVerificationApply(); return; }
     if (state.view === 'kurumlar') { bindKurumlar(); return; }
     if (state.view === 'groups') { bindGroups(); return; }
+    if (state.view === 'groupDetail') { bindGroupDetail(); return; }
     if (state.view === 'admin') { bindAdmin(); return; }
     if (state.view !== 'feed') return;
     var cat = document.getElementById('post-cat');
@@ -2202,7 +2204,7 @@ function toast(text) {
     state.groups.error = '';
     try {
       var hood = state.profile.active_hood_id;
-      var all = await api('/rest/v1/groups?select=id,name,description,kind,visibility,created_at&hood_id=eq.' + encodeURIComponent(hood) + '&order=created_at.desc');
+      var all = await api('/rest/v1/groups?select=id,name,description,kind,visibility,owner_id,created_at&hood_id=eq.' + encodeURIComponent(hood) + '&order=created_at.desc');
       var mem = await api('/rest/v1/group_members?select=group_id,role,status&profile_id=eq.' + encodeURIComponent(state.session.user_id) + '&status=eq.active');
       var roles = {};
       (mem || []).forEach(function (x) { roles[x.group_id] = x.role; });
@@ -2231,7 +2233,7 @@ function toast(text) {
         '<div class="prod-biz-b"><b>' + esc(x.name) + ' <span class="prod-badge">' + esc(x.kind || 'Topluluk') + '</span></b>' +
         '<small>' + esc(groupVisibility(x.visibility)) + ' grup' + (joined ? ' · Üyesin' : '') + '</small>' +
         (x.description ? '<p style="margin:5px 0 0;color:var(--prod-muted);font-size:12.5px;line-height:1.5">' + esc(x.description) + '</p>' : '') + '</div>' +
-        (canJoin ? '<button class="prod-btn sm" data-group-join="' + x.id + '">Katıl</button>' : '') + '</div></section>';
+        (joined ? '<button class="prod-btn sm" data-group-open="' + x.id + '">Gruba gir</button>' : canJoin ? '<button class="prod-btn sm" data-group-join="' + x.id + '">Katıl</button>' : '') + '</div></section>';
     }
     return '<div class="prod-page-h"><div><p class="prod-eyebrow">Mahalle toplulukları</p><h1 class="prod-title">Gruplarım</h1>' +
       '<p class="prod-sub">Üye olduğun gruplar ve mahallendeki açık topluluklar.</p></div>' +
@@ -2315,8 +2317,122 @@ function toast(text) {
     document.querySelectorAll('[data-group-join]').forEach(function (b) {
       b.onclick = function () { b.disabled = true; joinGroup(b.dataset.groupJoin); };
     });
+    document.querySelectorAll('[data-group-open]').forEach(function (b) {
+      b.onclick = function () { openGroupDetail(b.dataset.groupOpen); };
+    });
     var form = document.getElementById('group-form');
     if (form) form.onsubmit = function (e) { e.preventDefault(); createGroup(); };
+  }
+
+  async function openGroupDetail(id) {
+    state.view = 'groupDetail';
+    state.groups.detailLoading = true;
+    state.groups.detailError = '';
+    state.groups.detail = null;
+    state.groups.members = [];
+    state.groups.candidates = [];
+    state.groups.candidateQuery = '';
+    renderApp();
+    try {
+      var group = (state.groups.all || []).filter(function (x) { return x.id === id; })[0];
+      if (!group) {
+        var rows = await api('/rest/v1/groups?select=id,name,description,kind,visibility,owner_id,created_at&id=eq.' + encodeURIComponent(id));
+        group = rows && rows[0];
+      }
+      if (!group) throw new Error('Grup bulunamadı.');
+      var members = await api('/rest/v1/rpc/group_members_detail', { method: 'POST', body: JSON.stringify({ p_group_id: id }) });
+      var self = (members || []).filter(function (m) { return m.profile_id === state.session.user_id; })[0];
+      var canManage = group.owner_id === state.session.user_id || !!(self && (self.role === 'kurucu' || self.role === 'yonetici'));
+      state.groups.detail = { group: group, canManage: canManage };
+      state.groups.members = members || [];
+      if (canManage) {
+        var candidates = await api('/rest/v1/rpc/group_candidates', { method: 'POST', body: JSON.stringify({ p_group_id: id, p_query: '' }) });
+        state.groups.candidates = candidates || [];
+      }
+    } catch (e) {
+      state.groups.detailError = e.message || 'Grup yüklenemedi.';
+    } finally {
+      state.groups.detailLoading = false;
+      renderApp();
+    }
+  }
+
+  function groupRoleLabel(role) {
+    return role === 'kurucu' ? 'Kurucu' : role === 'yonetici' ? 'Yönetici' : 'Üye';
+  }
+
+  function renderGroupDetail() {
+    if (state.groups.detailLoading) return '<div class="prod-card"><div class="prod-empty">Grup yükleniyor…</div></div>';
+    if (!state.groups.detail) return '<div class="prod-card"><p class="prod-error">' + esc(state.groups.detailError || 'Grup bulunamadı.') + '</p><button class="prod-btn ghost" data-group-back="1">Gruplarıma dön</button></div>';
+    var d = state.groups.detail;
+    var g = d.group;
+    var members = state.groups.members || [];
+    return '<div class="prod-business-apply"><button class="prod-linkbtn" data-group-back="1">← Gruplarım</button>' +
+      '<div class="prod-page-h" style="margin-top:16px"><div><p class="prod-eyebrow">' + esc(groupVisibility(g.visibility)) + ' grup · ' + esc(g.kind || 'Topluluk') + '</p>' +
+      '<h1 class="prod-title">' + esc(g.name) + '</h1><p class="prod-sub">' + (g.description ? esc(g.description) : 'Bu grubun henüz açıklaması yok.') + '</p></div></div>' +
+      '<section class="prod-card"><div class="prod-row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Üyeler</h2><span class="prod-badge">' + members.length + ' kişi</span></div>' +
+        '<div class="group-member-list">' + members.map(function (m) {
+          var isMe = m.profile_id === state.session.user_id;
+          return '<div class="group-member-row"><span class="prod-avatar">' + esc(initials(m.display_name)) + '</span>' +
+            '<div class="group-member-b"><b>' + esc(publicName(m.display_name)) + (isMe ? ' <small>(sen)</small>' : '') + (m.verified ? ' ' + verifyBadge('✓') : '') + '</b>' +
+            '<small>' + esc(m.user_no || 'sakin') + ' · ' + groupRoleLabel(m.role) + (m.status === 'invited' ? ' · Davetli' : '') + '</small></div></div>';
+        }).join('') + '</div></section>' +
+      (d.canManage ? '<section class="prod-card" style="margin-top:14px"><h2>Kişi ekle</h2>' +
+        '<p class="prod-sub" style="margin-top:-3px">Mahallendeki bir sakini adı veya MH- numarasıyla bulup gruba ekle.</p>' +
+        '<form id="group-add-form" class="prod-row" style="margin-top:10px"><input class="prod-input" id="group-add-query" maxlength="80" value="' + esc(state.groups.candidateQuery) + '" placeholder="İsim veya MH- numarası"><button class="prod-btn sm" type="submit">Kişi ara</button></form>' +
+        '<div class="group-add-results">' +
+          (state.groups.candidates.length ? state.groups.candidates.map(function (c) {
+            return '<div class="group-member-row group-candidate-row"><span class="prod-avatar">' + esc(initials(c.display_name)) + '</span>' +
+              '<div class="group-member-b"><b>' + esc(publicName(c.display_name)) + (c.verified ? ' ' + verifyBadge('✓') : '') + '</b><small>' + esc(c.user_no || 'sakin') + '</small></div>' +
+              '<button class="prod-btn sm" data-group-add="' + c.profile_id + '">Ekle</button></div>';
+          }).join('') : '<div class="prod-empty" style="padding:12px 0 2px">' + (state.groups.candidateQuery ? 'Bu aramayla kimse bulunamadı.' : 'Eklenebilecek komşular burada görünecek.') + '</div>') +
+        '</div>' +
+        '<p class="prod-note">Grup üyeleri yalnızca bu grubun üyelerini görebilir. Davetli ve özel gruplarda kişileri yine sen ekleyebilirsin.</p></section>' : '') +
+      '</div>';
+  }
+
+  async function searchGroupCandidates(query) {
+    if (!state.groups.detail) return;
+    state.groups.candidateQuery = String(query || '').trim();
+    try {
+      var rows = await api('/rest/v1/rpc/group_candidates', {
+        method: 'POST',
+        body: JSON.stringify({ p_group_id: state.groups.detail.group.id, p_query: state.groups.candidateQuery })
+      });
+      state.groups.candidates = rows || [];
+      renderApp();
+    } catch (e) {
+      toast(e.message || 'Kişi aranamadı.');
+    }
+  }
+
+  async function addGroupMember(profileId) {
+    if (!state.groups.detail) return;
+    var groupId = state.groups.detail.group.id;
+    try {
+      await api('/rest/v1/rpc/group_add_member', {
+        method: 'POST',
+        body: JSON.stringify({ p_group_id: groupId, p_profile_id: profileId })
+      });
+      await openGroupDetail(groupId);
+      toast('Kişi gruba eklendi.');
+    } catch (e) {
+      toast(e.message || 'Kişi gruba eklenemedi.');
+    }
+  }
+
+  function bindGroupDetail() {
+    document.querySelectorAll('[data-group-back]').forEach(function (b) {
+      b.onclick = function () { state.view = 'groups'; renderApp(); };
+    });
+    var form = document.getElementById('group-add-form');
+    if (form) form.onsubmit = function (e) {
+      e.preventDefault();
+      searchGroupCandidates(document.getElementById('group-add-query').value);
+    };
+    document.querySelectorAll('[data-group-add]').forEach(function (b) {
+      b.onclick = function () { b.disabled = true; addGroupMember(b.dataset.groupAdd); };
+    });
   }
 
   function bindBusinessList() {

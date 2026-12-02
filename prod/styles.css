@@ -616,3 +616,13 @@ body.prod-body {
   .site-live-preview { position: static; grid-row: 1; }
   .site-preview-card { max-width: 460px; }
 }
+
+/* ---------------- grup üyeleri ---------------- */
+.group-member-list { margin-top: 8px; }
+.group-member-row { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--prod-line); }
+.group-member-row:last-child { border-bottom: 0; }
+.group-member-b { display: flex; flex-direction: column; min-width: 0; }
+.group-member-b b { font-size: 13px; line-height: 1.25; }
+.group-member-b small { color: var(--prod-muted); font-size: 11px; margin-top: 2px; }
+.group-candidate-row button { margin-left: auto; }
+.group-add-results { margin-top: 10px; }
