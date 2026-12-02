@@ -1925,3 +1925,57 @@ kbd { font-family: inherit; font-size: 10.5px; font-weight: 700; background: var
 @media (max-width: 520px) {
   .demo-grid { grid-template-columns: 1fr; }
 }
+
+/* ---------------- profesyonel web sitesi stüdyosu ---------------- */
+.sq-bar { height: 7px; border-radius: 999px; background: var(--line-2); overflow: hidden; margin: 2px 0 8px; }
+.sq-bar i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #16694C, #4C9A73); transition: width .3s ease; }
+.sf2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+@media (min-width: 901px) { .site-prev { position: sticky; top: 84px; } }
+.ms-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 13px; font-size: 11px; font-weight: 650; }
+.ms-logo { display: flex; align-items: center; gap: 5px; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ms-mini { font-size: 9.5px; font-weight: 550; opacity: .65; white-space: nowrap; }
+.ms-cta { display: inline-block; margin-top: 8px; border-radius: 999px; padding: 5px 10px; background: rgba(255,255,255,.16); font-size: 10.5px; font-weight: 700; }
+.ms-stats { display: grid; grid-template-columns: repeat(3, 1fr); border-bottom: 1px solid rgba(0,0,0,.08); }
+.ms-stats span { padding: 9px 10px; text-align: center; border-right: 1px solid rgba(0,0,0,.07); }
+.ms-stats span:last-child { border-right: 0; }
+.ms-stats b { display: block; font-size: 13.5px; line-height: 1.15; }
+.ms-stats small { display: block; margin-top: 2px; font-size: 9.2px; opacity: .62; }
+.ms-sec-h { padding: 11px 15px 3px; font-size: 10px; font-weight: 750; text-transform: uppercase; letter-spacing: .06em; opacity: .62; }
+.ms-gallery { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 4px 15px 10px; }
+.ms-gallery span { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 58px; border: 1px dashed rgba(0,0,0,.16); border-radius: 9px; padding: 7px 4px; font-size: 9.6px; text-align: center; }
+.ms-gallery i { font-size: 17px; font-style: normal; line-height: 1; }
+.ms-faq { padding: 3px 15px 10px; }
+.ms-faq details { border-bottom: 1px solid rgba(0,0,0,.09); padding: 5px 0; font-size: 11.2px; }
+.ms-faq summary { cursor: pointer; font-weight: 650; font-size: 11px; }
+.ms-faq p { margin-top: 3px; opacity: .72; font-size: 10.8px; }
+.mini-site.layout-clean .ms-hero { text-align: left; padding-left: 20px; padding-right: 20px; }
+.mini-site.layout-clean .ms-hero b, .mini-site.layout-clean .ms-hero small, .mini-site.layout-clean .ms-hero .ms-emoji { display: block; }
+.mini-site.layout-menu .ms-hero { padding-bottom: 16px; }
+.mini-site.layout-menu .ms-stats { background: rgba(255,255,255,.5); }
+@media (max-width: 900px) { .sf2 { grid-template-columns: 1fr; } .site-prev { position: static; } }
+
+/* ---------------- katlanabilir sol menü ---------------- */
+.nav-item { display: flex; align-items: center; gap: 2px; }
+.nav-item > button:first-child { flex: 1; min-width: 0; }
+.nav-toggle {
+  flex: none; width: 27px; height: 27px; display: grid; place-items: center;
+  border-radius: 8px; color: var(--ink-3); background: transparent;
+}
+.nav-toggle:hover { background: rgba(255,255,255,.75); color: var(--ink); }
+.nav-toggle .ic { transition: transform .18s ease; transform: rotate(90deg); }
+.nav-item.collapsed .nav-toggle .ic { transform: rotate(0deg); }
+.nav-item.collapsed > button:first-child { color: var(--ink-2); }
+
+/* ---------------- public site · profesyonel bölümler ---------------- */
+.sp-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.sp-stats > div { border: 1px solid rgba(0,0,0,.08); border-radius: 12px; padding: 14px 12px; text-align: center; background: rgba(255,255,255,.65); }
+.sp-stats b { display: block; font-size: 20px; letter-spacing: -.02em; }
+.sp-stats span { display: block; margin-top: 2px; font-size: 12px; opacity: .62; }
+.sp-gallery { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.sp-gallery span { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 118px; border: 1px dashed rgba(0,0,0,.18); border-radius: 14px; background: rgba(255,255,255,.42); font-size: 12.5px; font-weight: 600; }
+.sp-gallery i { font-size: 30px; font-style: normal; line-height: 1; }
+.sp-faq details { padding: 12px 0; border-bottom: 1px solid rgba(0,0,0,.08); }
+.sp-faq details:last-child { border-bottom: 0; }
+.sp-faq summary { cursor: pointer; font-weight: 650; font-size: 14px; }
+.sp-faq p { margin-top: 5px; font-size: 13.5px; line-height: 1.6; opacity: .74; }
+@media (max-width: 700px) { .sp-stats { grid-template-columns: 1fr 1fr; } .sp-gallery { grid-template-columns: 1fr 1fr; } }

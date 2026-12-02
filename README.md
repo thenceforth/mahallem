@@ -395,7 +395,7 @@ Demo anahtarları: `?role=sakin`, `sakin2`, `sakin3`, `sakin4`, `sakin5`, `sakin
 Eski `?role=isletme`, `isletme2`, `isletme:<id>` bağlantıları geriye dönük olarak kurucu sakin hesabına yönlenir.
 Eski tarayıcı kayıtları v75'te bir kez yeni demo seed'ine geçirilir (`demoSeed`).
 
-## İşletme yönetimi: sakinlere yetki (v72–v76)
+## İşletme yönetimi: sakinlere yetki (v72–v77)
 
 Bir işletme yalnızca tek hesapla değil, **sakinlerle birlikte** yönetilebilir.
 
@@ -427,6 +427,19 @@ Bir işletme yalnızca tek hesapla değil, **sakinlerle birlikte** yönetilebili
 - Seed atamaları: **e1 Hasan Usta Berber** — Hasan Usta (kurucu/sahip), Barış Demir (randevu sorumlusu);
   **e21 Moda Lokantası** — Meltem Akyol (kurucu/sahip), Deniz Şahin (operasyon), Cem Aydın (personel sorumlusu).
   Diğer işletmelerde seed yönetici yok; "Paneli gör" demo kurucu sakin hesabı üretir.
+
+## Web sitesi stüdyosu + katlanabilir menü (v77)
+
+- **Profesyonel web sitesi stüdyosu**: kalite göstergesi, 5 sektör şablonu (berber, restoran, klinik,
+  butik, hizmet), 6 renk paleti, 3 düzen; **öne çıkanlar / galeri / SSS / SEO açıklaması / buton metni**
+  alanları; canlı, mobil uyumlu önizleme.
+- **Yayınlanmış site = açık modül**: statik sitesi olan işletmelerde (ör. Moda Lokantası) `sites.js`
+  içeriği editöre yüklenir ve **Web sayfası modülü otomatik açık** tutulur. Eski kayıtlarda eksik modül
+  ilk yüklemede onarılır.
+- **Sakin görünümü artık işletme menüsünü kapatmaz**: kurucu/yönetici sakin akışa döner, sol menüdeki
+  **İşletme paneli / İşletmelerim / Yetkiler** erişimi açık kalır.
+- **Katlanabilir sol menü**: **İşletme paneli** ve **İşletmeler** alt menüleri okla açılıp kapanır;
+  tercih `navClosed` olarak saklanır.
 
 ## İş ilanları (personel alımı)
 

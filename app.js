@@ -18,7 +18,7 @@
   function bizModsDefault() { return JSON.parse(JSON.stringify(BIZ_MODS_DEFAULT)); }
   var PILOT = 'Caferağa';
 var DEMO_SEED = 75;
-  window.MAHALLEM_VERSION = 76;
+  window.MAHALLEM_VERSION = 77;
   var SITE = 'https://thenceforth.github.io/mahallem/';
   var DAVET_CODES = ['CAFERAGA-7X2', 'DAVET-2026'];
 
@@ -386,6 +386,8 @@ var DEMO_SEED = 75;
       bizYonetim: clone(D.bizYonetim || {}),
       yeniSakinler: [],
       demoSeed: DEMO_SEED,
+      navClosed: {},
+
       yonetimBiz: null, bizDavetNo: '', bizDavetRol: 'randevu',
       yeniSakinAd: '', yeniSakinRol: 'personel',
       sites: {},
@@ -463,7 +465,7 @@ var DEMO_SEED = 75;
     audit: state.audit, reports: state.reports, evidence: state.evidence, randevular: state.randevular,
     bildirimler: state.bildirimler, threadler: state.threadler,
     bizModuller: state.bizModuller, modulTalep: state.modulTalep, isler: state.isler, sites: state.sites,
-    bizYonetim: state.bizYonetim, yeniSakinler: state.yeniSakinler, demoSeed: state.demoSeed, yonetimBiz: state.yonetimBiz,
+    bizYonetim: state.bizYonetim, navClosed: state.navClosed, yeniSakinler: state.yeniSakinler, demoSeed: state.demoSeed, yonetimBiz: state.yonetimBiz,
     sakinModuller: state.sakinModuller, personel: state.personel, gorevler: state.gorevler,
     mesaiTalepleri: state.mesaiTalepleri, followTypes: state.followTypes, followBiz: state.followBiz,
     notifPref: state.notifPref, rsvps: state.rsvps, trust: state.trust, trustVerdik: state.trustVerdik,
@@ -509,6 +511,7 @@ var DEMO_SEED = 75;
       s.threadler = d.threadler || clone(D.threadler);
       s.bizModuller = d.bizModuller || bizModsDefault();
       s.bizYonetim = d.bizYonetim || clone(D.bizYonetim || {});
+      s.navClosed = d.navClosed || {};
       s.yeniSakinler = d.yeniSakinler || [];
       if (d.demoSeed !== DEMO_SEED) {
         s.personel = clone(D.personel);
@@ -528,6 +531,10 @@ var DEMO_SEED = 75;
         var defs = bizModsDefault();
         Object.keys(defs).forEach(function (id) {
           if (!s.bizModuller[id]) s.bizModuller[id] = defs[id];
+        });
+        Object.keys(window.KAPI_SITES || {}).forEach(function (bid) {
+          var arr = s.bizModuller[bid] || (s.bizModuller[bid] = []);
+          if (arr.indexOf('sayfa') < 0) arr.push('sayfa');
         });
       })();
       s.modulTalep = d.modulTalep || {};
@@ -1538,9 +1545,13 @@ var DEMO_SEED = 75;
             });
             var isParent = !!(subs.length && subs.filter(function (s) { return s.v === view; }).length);
             var cls = (view === n.v || (n.v === 'gruplar' && view === 'grup')) ? 'on' : isParent ? 'parent-on' : '';
-            var out = '<button class="' + cls + '" data-action="goto" data-view="' + n.v + '">' +
-              icon(n.ic, 19) + '<span>' + n.l + navBadge(n.v) + '</span></button>';
-            if (subs.length) {
+            var closed = !!state.navClosed[n.v];
+            var out = '<div class="nav-item' + (subs.length ? ' has-sub' : '') + (closed ? ' collapsed' : '') + '">' +
+              '<button class="' + cls + '" data-action="goto" data-view="' + n.v + '">' +
+              icon(n.ic, 19) + '<span>' + n.l + navBadge(n.v) + '</span></button>' +
+              (subs.length ? '<button class="nav-toggle" data-action="nav-toggle" data-k="' + n.v + '" aria-label="Alt menüyü aç/kapat" aria-expanded="' + (!closed) + '">' + icon('arrow', 14) + '</button>' : '') +
+              '</div>';
+            if (subs.length && !closed) {
               out += '<div class="nav-sub">' + subs.map(function (s) {
                 return '<button class="' + (view === s.v ? 'on' : '') + '" data-action="goto" data-view="' + s.v + '">' +
                   '<span class="dot"></span>' + s.l + '</button>';
@@ -2416,10 +2427,27 @@ var DEMO_SEED = 75;
     yesil: { ad: 'Yeşil', bg: '#F7F7F4', hero: '#16694C', acc2: '#0F4B36', heroInk: '#FFFFFF', soft: '#E7F1EA', tint: '#F3F8F4', ink: '#14171A' },
     mavi: { ad: 'Mavi', bg: '#F4F7FB', hero: '#2F5E8C', acc2: '#1F4468', heroInk: '#FFFFFF', soft: '#E4ECF8', tint: '#F1F6FC', ink: '#14171A' },
     kiremit: { ad: 'Kiremit', bg: '#FBF6F2', hero: '#A34A2A', acc2: '#7E3620', heroInk: '#FFFFFF', soft: '#F6E5DA', tint: '#FBF3EE', ink: '#14171A' },
-    gece: { ad: 'Gece', bg: '#1E2622', hero: '#243B32', acc2: '#16241E', heroInk: '#FFFFFF', soft: '#2E4A3D', tint: '#22302A', ink: '#EDE8DD' }
+    gece: { ad: 'Gece', bg: '#1E2622', hero: '#243B32', acc2: '#16241E', heroInk: '#FFFFFF', soft: '#2E4A3D', tint: '#22302A', ink: '#EDE8DD' },
+    lacivert: { ad: 'Lacivert', bg: '#F4F6FA', hero: '#1F3358', acc2: '#142441', heroInk: '#FFFFFF', soft: '#E4EAF5', tint: '#F1F4FA', ink: '#141821' },
+    kum: { ad: 'Kum', bg: '#FAF7F0', hero: '#7A5A38', acc2: '#5A3D22', heroInk: '#FFFFFF', soft: '#EFE4D3', tint: '#F8F1E6', ink: '#201B16' }
   };
 
-  function siteOf(id) { return state.sites[id] || null; }
+  function siteNormalize(site) {
+    if (!site) return site;
+    site.sections = siteSections(site);
+    site.layout = site.layout || 'split';
+    site.cta = site.cta || ((site.modules || []).indexOf('randevu') > -1 ? 'Randevu al' : 'WhatsApp’tan yaz');
+    site.meta = site.meta || ((site.tagline || site.name || '') + ' · ' + (site.district || 'Caferağa') + ' mahallesinde.');
+    site.stats = site.stats || ('Kuruluş | ' + (site.since || '—') + '\nMahalle | ' + (site.district || 'Caferağa') + '\nHizmet | ' + (site.kind || 'İşletme'));
+    site.gallery = site.gallery || ('Vitrin | ' + (site.emoji || '🏪') + '\nHizmet | ✨\nMahalle | 📍');
+    site.faq = site.faq || ('Randevu gerekli mi? | WhatsApp’tan veya Mahallem üzerinden yazabilirsin.\nÖdeme nasıl? | Nakit ve kart kabul edilir.\nNerede? | ' + (site.addr || 'Mahalle içinde') + '.');
+    return site;
+  }
+  function siteOf(id) {
+    if (state.sites[id]) return siteNormalize(state.sites[id]);
+    if (window.KAPI_SITES && window.KAPI_SITES[id]) return siteNormalize(JSON.parse(JSON.stringify(window.KAPI_SITES[id])));
+    return null;
+  }
   function siteDefaults() {
     var b = bizRow();
     return {
@@ -2431,6 +2459,13 @@ var DEMO_SEED = 75;
       wa: b.wa, theme: 'yesil',
       kind: b.kind, district: state.hood.name,
       since: b.since,
+      cta: (b.allowed || []).indexOf('Randevu') > -1 ? 'Randevu al' : 'WhatsApp’tan yaz',
+      meta: b.note.slice(0, 150),
+      stats: 'Deneyim | ' + (new Date().getFullYear() - parseInt(b.since, 10)) + ' yıl\nMahalle | ' + state.hood.name + '\nHizmet | ' + (b.kind || 'İşletme'),
+      gallery: 'Vitrin | ' + (b.emoji || '🏪') + '\nHizmet noktası | ✨\nMahalle | 📍',
+      faq: 'Randevu gerekli mi? | WhatsApp’tan veya Mahallem üzerinden yazabilirsin.\nÖdeme nasıl? | Nakit ve kart kabul edilir.\nOtopark var mı? | Mahalle içi sokaklarda ücretsiz.',
+      sections: { about: true, services: true, stats: true, gallery: true, faq: true, hours: true, contact: true },
+      layout: 'split',
       tags: [(b.allowed || []).indexOf('Randevu') > -1 ? 'Randevu ile' : 'Kapı komşu', 'Mahalle içi', 'WhatsApp']
     };
   }
@@ -2466,6 +2501,60 @@ var DEMO_SEED = 75;
   function siteSub(site) {
     return siteSlug(site) + '.' + SITE_DOMAIN;
   }
+  function sitePairs(text, limit) {
+    return String(text || '').split(/\n+/).map(function (line) {
+      var p = line.split('|').map(function (x) { return x.trim(); });
+      return p[0] ? { a: p[0], b: p[1] || '', c: p[2] || '' } : null;
+    }).filter(Boolean).slice(0, limit || 8);
+  }
+  var SITE_SECTIONS = { about: 'Hakkında', services: 'Hizmetler', stats: 'Öne çıkanlar', gallery: 'Galeri', faq: 'SSS', hours: 'Saatler', contact: 'İletişim' };
+  function siteSections(site) {
+    var d = { about: true, services: true, stats: true, gallery: true, faq: true, hours: true, contact: true };
+    var src = (site && site.sections) || {};
+    Object.keys(d).forEach(function (k) { if (src[k] === false) d[k] = false; });
+    return d;
+  }
+  function siteQuality(site) {
+    var checks = [
+      [!!(site.name && site.name.trim()), 'İşletme adı'],
+      [!!(site.tagline && site.tagline.trim()), 'Slogan'],
+      [!!(site.about && site.about.trim()), 'Hakkında'],
+      [sitePairs(site.services).length > 0, 'Hizmet listesi'],
+      [!!(site.hours && site.hours.trim()), 'Çalışma saatleri'],
+      [!!(site.addr && site.addr.trim()), 'Adres'],
+      [!!(site.wa && site.wa.trim()), 'WhatsApp'],
+      [sitePairs(site.stats).length > 0, 'Öne çıkanlar'],
+      [sitePairs(site.gallery).length > 0, 'Galeri'],
+      [sitePairs(site.faq).length > 0, 'SSS'],
+      [!!(site.meta && site.meta.trim()), 'SEO açıklaması']
+    ];
+    var done = checks.filter(function (x) { return x[0]; }).length;
+    return { pct: Math.round(done / checks.length * 100), missing: checks.filter(function (x) { return !x[0]; }).map(function (x) { return x[1]; }) };
+  }
+  var SITE_PRESETS = {
+    berber: { ad: 'Berber / kuaför', theme: 'yesil', layout: 'split', cta: 'Randevu al',
+      stats: 'Deneyim | 30 yıl\nMahalle | Caferağa\nMemnuniyet | 4.9/5',
+      gallery: 'Salon | ✂️\nBekleme | ☕\nVitrin | 🪞',
+      faq: 'Randevu gerekli mi? | Evet, WhatsApp veya Mahallem üzerinden alabilirsin.\nÖdeme nasıl? | Nakit ve kart.\nÇocuk kesimi var mı? | Evet, her yaş için.' },
+    restoran: { ad: 'Restoran / kafe', theme: 'kiremit', layout: 'menu', cta: 'Rezervasyon',
+      stats: 'Kuruluş | 2015\nMutfak | Günlük\nKapasite | 48 kişi',
+      gallery: 'Teras | 🌿\nMutfak | 👨‍🍳\nTatlı | 🍰',
+      faq: 'Rezervasyon gerekli mi? | Kalabalık gruplar için önerilir.\nVegan seçenek var mı? | Günlük menüde en az 2 seçenek.\nÇocuk dostu mu? | Evet, mama sandalyesi var.' },
+    klinik: { ad: 'Klinik / sağlık', theme: 'mavi', layout: 'clean', cta: 'Randevu al',
+      stats: 'Uzman | 8 yıl\nHasta | 6.000+\nRandevu | Aynı gün',
+      gallery: 'Muayene | 🩺\nBekleme | 🛋️\nEkip | 👩‍⚕️',
+      faq: 'Randevu gerekli mi? | Evet, online veya telefonla.\nSigorta geçerli mi? | Anlaşmalı kurumlar listelenir.\nAcil kabul var mı? | Mesai içinde öncelik verilir.' },
+    butik: { ad: 'Butik / mağaza', theme: 'gece', layout: 'split', cta: 'WhatsApp’tan yaz',
+      stats: 'Kuruluş | 2012\nKoleksiyon | Sezonluk\nMahalle | Caferağa',
+      gallery: 'Vitrin | 👗\nYeni sezon | ✨\nAtölye | 🧵',
+      faq: 'Değişim var mı? | Etiketi açılmamış ürünlerde 14 gün.\nOtopark var mı? | Mahalle içi sokaklarda.\nRandevu? | Özel seçim için yazabilirsin.' },
+    hizmet: { ad: 'Hizmet / tamir', theme: 'lacivert', layout: 'clean', cta: 'Fiyat sor',
+      stats: 'Deneyim | 15 yıl\nYanıt | Aynı gün\nGaranti | 6 ay',
+      gallery: 'Atölye | 🛠️\nEkipman | ⚙️\nSaha | 🚐',
+      faq: 'Keşif ücretli mi? | İlk değerlendirme ücretsiz.\nGaranti var mı? | İşçilik 6 ay garantili.\nAcil servis? | Mesai içinde aynı gün.' }
+  };
+  var SITE_LAYOUTS = { split: 'Bölünmüş', clean: 'Sade', menu: 'Menü vitrin' };
+
   function siteServices(site) {
     return String(site.services || '').split('\n').map(function (l) {
       var p = l.split('|');
@@ -2476,80 +2565,74 @@ var DEMO_SEED = 75;
   function viewSayfa() {
     if (!bizMode()) return viewFeed();
     if (!bizPerm('sayfa')) return yetkiYok('sayfa');
+    var s = bizRow();
     var site = siteOf(bizId()) || siteDefaults();
     var t = SAYFA_TR[site.theme] || SAYFA_TR.yesil;
+    var sec = siteSections(site);
+    var q = siteQuality(site);
+    var stats = sitePairs(site.stats, 4);
+    var gallery = sitePairs(site.gallery, 3);
+    var faq = sitePairs(site.faq, 5);
+    var preview = '<div class="mini-site layout-' + esc(site.layout || 'split') + '" style="background:' + t.bg + ';color:' + t.ink + '">' +
+      '<div class="ms-top" style="background:' + t.soft + '"><span class="ms-logo">' + esc(site.emoji || '🏪') + ' ' + esc(site.name) + '</span><span class="ms-mini">' + esc(site.district || '') + '</span></div>' +
+      '<div class="ms-hero" style="background:' + t.hero + ';color:' + t.heroInk + '"><span class="ms-emoji">' + esc(site.emoji || '🏪') + '</span><b>' + esc(site.name) + '</b><small>' + esc(site.tagline) + '</small><span class="ms-cta">' + esc(site.cta || 'İletişim') + '</span></div>' +
+      (sec.stats && stats.length ? '<div class="ms-stats">' + stats.map(function (x) { return '<span><b>' + esc(x.b) + '</b><small>' + esc(x.a) + '</small></span>'; }).join('') + '</div>' : '') +
+      (sec.about && site.about ? '<p class="ms-about">' + esc(site.about) + '</p>' : '') +
+      (sec.services ? '<div class="ms-sec-h">Hizmetler</div><ul class="ms-list">' + siteServices(site).map(function (x) { return '<li><span>' + esc(x.n) + '</span><b>' + esc(x.p) + '</b></li>'; }).join('') + '</ul>' : '') +
+      (sec.gallery && gallery.length ? '<div class="ms-sec-h">Galeri</div><div class="ms-gallery">' + gallery.map(function (x) { return '<span><i>' + esc(x.b) + '</i>' + esc(x.a) + '</span>'; }).join('') + '</div>' : '') +
+      (sec.faq && faq.length ? '<div class="ms-sec-h">Sık sorulanlar</div><div class="ms-faq">' + faq.map(function (x) { return '<details><summary>' + esc(x.a) + '</summary><p>' + esc(x.b) + '</p></details>'; }).join('') + '</div>' : '') +
+      (sec.hours ? '<div class="ms-foot" style="background:' + t.soft + '">' + esc(site.hours) + ' · ' + esc(site.addr) + '</div>' : '') +
+      '</div>';
     return '' +
-      '<div class="page-h"><div><p class="crumb">' + esc(bizRow().name) + ' · web sayfası</p>' +
-        '<h1>Tek sayfa web sitesi</h1></div>' +
-        '<div class="pg-actions"><button class="btn btn-ghost btn-sm" data-action="goto" data-view="isletme">' +
-          icon('arrow', 15) + ' İşletme paneli</button><span class="count">🌐 ₺49/ay</span></div></div>' +
-      '<p class="lead-p">Domain ve hosting ücreti yok: sayfan Mahallem içinde barındırılır, ' +
-        'tek linkle paylaşılır. Aylık modül ücreti dışında ödeme yok.</p>' +
+      '<div class="page-h"><div><p class="crumb">' + esc(s.name) + ' · web sitesi</p>' +
+        '<h1>Web sitesi stüdyosu</h1></div>' +
+        '<div class="pg-actions"><button class="btn btn-ghost btn-sm" data-action="goto" data-view="isletme">' + icon('arrow', 15) + ' İşletme paneli</button><span class="count">' + q.pct + '% kalite · ₺49/ay</span></div></div>' +
+      '<p class="lead-p">Profesyonel tek sayfa vitrinini burada kur: hero, hizmetler, öne çıkanlar, galeri, SSS, SEO ve canlı önizleme. Domain/hosting ücreti yok; bağlantı anında paylaşılır.</p>' +
       '<div class="site-edit">' +
         '<section class="card pad">' +
-          '<h3>Sayfa bilgileri</h3>' +
+          '<div class="rv-panel-h"><h3>Sayfa kurulumu</h3><span class="softpill">' + q.pct + '% tamam</span></div>' +
+          '<div class="sq-bar"><i style="width:' + q.pct + '%"></i></div>' +
+          (q.missing.length ? '<p class="comp-note">' + icon('alert', 13) + ' Eksikler: ' + esc(q.missing.join(' · ')) + '</p>' : '<p class="comp-note">' + icon('check', 13) + ' Site profili tamam; yayına hazır.</p>') +
+          '<h4 class="sec-h">Hazır profesyonel şablon</h4>' +
+          '<div class="followchips">' + Object.keys(SITE_PRESETS).map(function (k) { return '<button class="chip sm" data-action="site-preset" data-k="' + k + '">' + SITE_PRESETS[k].ad + '</button>'; }).join('') + '</div>' +
+          '<h4 class="sec-h">Temel bilgiler</h4>' +
           '<label class="sf"><span>İşletme adı</span><input class="inp" data-bind="site-name" maxlength="60" value="' + esc(site.name) + '"></label>' +
           '<label class="sf"><span>Slogan</span><input class="inp" data-bind="site-tagline" maxlength="90" value="' + esc(site.tagline) + '"></label>' +
           '<label class="sf"><span>Hakkında</span><textarea class="inp" rows="3" data-bind="site-about" maxlength="400">' + esc(site.about) + '</textarea></label>' +
-          '<label class="sf"><span>Hizmetler <small>her satır: Ad | Fiyat</small></span>' +
-            '<textarea class="inp" rows="5" data-bind="site-services">' + esc(site.services) + '</textarea></label>' +
-          '<label class="sf"><span>Çalışma saatleri</span><input class="inp" data-bind="site-hours" maxlength="80" value="' + esc(site.hours) + '"></label>' +
-          '<label class="sf"><span>Adres</span><input class="inp" data-bind="site-addr" maxlength="80" value="' + esc(site.addr) + '"></label>' +
-          '<label class="sf"><span>WhatsApp <small>işletme numarası</small></span><input class="inp" data-bind="site-wa" maxlength="15" value="' + esc(site.wa) + '"></label>' +
-          '<label class="sf"><span>Bağlantı adı <small>slug · yalnızca a-z, 0-9 ve -</small></span>' +
-            '<input class="inp" data-bind="site-slug" maxlength="40" placeholder="hasan-usta-berber" value="' + esc(siteSlug(site)) + '"></label>' +
-          '<div class="sf"><span>Renk</span><div class="rv-chips">' + Object.keys(SAYFA_TR).map(function (k) {
-            return '<button class="chip ' + (site.theme === k ? 'on' : '') +
-              '" data-action="site-theme" data-k="' + k + '">' + SAYFA_TR[k].ad + '</button>';
-          }).join('') + '</div></div>' +
-          '<div class="demo-btns" style="margin-top:10px">' +
-            '<button class="btn btn-primary btn-sm" data-action="site-save">Kaydet ve yayınla</button>' +
-            '<button class="btn btn-ghost btn-sm" data-action="site-preview">Önizle</button>' +
-          '</div>' +
+          '<label class="sf"><span>Hizmetler <small>her satır: Ad | Fiyat</small></span><textarea class="inp" rows="6" data-bind="site-services">' + esc(site.services) + '</textarea></label>' +
+          '<div class="sf2"><label class="sf"><span>Çalışma saatleri</span><input class="inp" data-bind="site-hours" maxlength="80" value="' + esc(site.hours) + '"></label><label class="sf"><span>Adres</span><input class="inp" data-bind="site-addr" maxlength="80" value="' + esc(site.addr) + '"></label></div>' +
+          '<div class="sf2"><label class="sf"><span>WhatsApp <small>işletme numarası</small></span><input class="inp" data-bind="site-wa" maxlength="15" value="' + esc(site.wa) + '"></label><label class="sf"><span>Buton metni</span><input class="inp" data-bind="site-cta" maxlength="28" value="' + esc(site.cta || '') + '"></label></div>' +
+          '<label class="sf"><span>Bağlantı adı <small>slug · yalnızca a-z, 0-9 ve -</small></span><input class="inp" data-bind="site-slug" maxlength="40" value="' + esc(siteSlug(site)) + '"></label>' +
+          '<h4 class="sec-h">Profesyonel bölümler</h4><div class="followchips">' + Object.keys(SITE_SECTIONS).map(function (k) { return '<button class="chip sm ' + (sec[k] ? 'on' : '') + '" data-action="site-section" data-k="' + k + '">' + SITE_SECTIONS[k] + '</button>'; }).join('') + '</div>' +
+          '<label class="sf" style="margin-top:12px"><span>Öne çıkanlar <small>her satır: Başlık | Değer</small></span><textarea class="inp" rows="4" data-bind="site-stats">' + esc(site.stats || '') + '</textarea></label>' +
+          '<label class="sf"><span>Galeri <small>her satır: Başlık | Emoji</small></span><textarea class="inp" rows="4" data-bind="site-gallery">' + esc(site.gallery || '') + '</textarea></label>' +
+          '<label class="sf"><span>SSS <small>her satır: Soru | Cevap</small></span><textarea class="inp" rows="4" data-bind="site-faq">' + esc(site.faq || '') + '</textarea></label>' +
+          '<label class="sf"><span>SEO açıklaması <small>arama ve paylaşım</small></span><textarea class="inp" rows="2" data-bind="site-meta" maxlength="160">' + esc(site.meta || '') + '</textarea></label>' +
+          '<h4 class="sec-h">Görünüm</h4>' +
+          '<div class="sf"><span>Düzen</span><div class="rv-chips">' + Object.keys(SITE_LAYOUTS).map(function (k) { return '<button class="chip ' + ((site.layout || 'split') === k ? 'on' : '') + '" data-action="site-layout" data-k="' + k + '">' + SITE_LAYOUTS[k] + '</button>'; }).join('') + '</div></div>' +
+          '<div class="sf"><span>Renk paleti</span><div class="rv-chips">' + Object.keys(SAYFA_TR).map(function (k) { return '<button class="chip ' + (site.theme === k ? 'on' : '') + '" data-action="site-theme" data-k="' + k + '">' + SAYFA_TR[k].ad + '</button>'; }).join('') + '</div></div>' +
+          '<div class="demo-btns" style="margin-top:10px"><button class="btn btn-primary btn-sm" data-action="site-save">Kaydet ve yayınla</button><button class="btn btn-ghost btn-sm" data-action="site-open">Canlı önizleme</button></div>' +
         '</section>' +
         '<section class="card pad site-prev">' +
-          '<h3>Önizleme</h3>' +
-          '<div class="mini-site" style="background:' + t.bg + ';color:' + t.ink + '">' +
-            '<div class="ms-hero" style="background:' + t.hero + ';color:' + t.heroInk + '">' +
-              '<span class="ms-emoji">' + esc(site.emoji || '🏪') + '</span>' +
-              '<b>' + esc(site.name) + '</b><small>' + esc(site.tagline) + '</small></div>' +
-            '<p class="ms-about">' + esc(site.about) + '</p>' +
-            '<ul class="ms-list">' + siteServices(site).map(function (x) {
-              return '<li><span>' + esc(x.n) + '</span><b>' + esc(x.p) + '</b></li>';
-            }).join('') + '</ul>' +
-            '<div class="ms-foot" style="background:' + t.soft + '">' + esc(site.hours) + ' · ' + esc(site.addr) + '</div>' +
-          '</div>' +
-          '<p class="comp-note">' + icon('lock', 13) + ' Sayfa herkese açıktır; yalnızca burada girdiğin ' +
-            'işletme bilgileri görünür. Sakin verisi yayınlanmaz.</p>' +
-          '<div class="sit-links">' +
-            '<div class="sit-l">' +
-              '<small>Hedef adres — domain bağlanınca</small>' +
-              '<b>' + esc(siteSub(site)) + '</b>' +
-              '<div class="rv-chips"><button class="btn btn-ghost btn-xs" data-action="site-sub-copy">Kopyala</button>' +
-              '<span class="kchip">wildcard hosting gerekir</span></div>' +
-            '</div>' +
-            '<div class="sit-l">' +
-              '<small>Bugün çalışan adres</small>' +
-              '<b class="sit-path">…/s/' + esc(siteSlug(site)) + '/</b>' +
-              '<div class="rv-chips">' +
-                '<button class="btn btn-primary btn-xs" data-action="site-link">Bağlantıyı kopyala</button>' +
-                '<a class="btn btn-ghost btn-xs" href="s/' + esc(siteSlug(site)) + '/" target="_blank" rel="noopener noreferrer">Yeni sekmede aç</a>' +
-                '<button class="btn btn-ghost btn-xs" data-action="site-open">Önizle</button>' +
-              '</div>' +
-            '</div>' +
-          '</div>' +
+          '<div class="rv-panel-h"><h3>Canlı önizleme</h3><span class="softpill">' + esc(SITE_LAYOUTS[site.layout || 'split'] || 'Bölünmüş') + '</span></div>' +
+          preview +
+          '<p class="comp-note">' + icon('lock', 13) + ' Sayfa herkese açıktır; yalnızca burada girdiğin işletme bilgileri görünür. Sakin verisi yayınlanmaz.</p>' +
+          '<div class="sit-links"><div class="sit-l"><small>Hedef adres — domain bağlanınca</small><b>' + esc(siteSub(site)) + '</b><div class="rv-chips"><button class="btn btn-ghost btn-xs" data-action="site-sub-copy">Kopyala</button><span class="kchip">wildcard hosting gerekir</span></div></div>' +
+          '<div class="sit-l"><small>Bugün çalışan adres</small><b class="sit-path">…/s/' + esc(siteSlug(site)) + '/</b><div class="rv-chips"><button class="btn btn-primary btn-xs" data-action="site-link">Bağlantıyı kopyala</button><a class="btn btn-ghost btn-xs" href="s/' + esc(siteSlug(site)) + '/" target="_blank" rel="noopener noreferrer">Yeni sekmede aç</a></div></div></div>' +
         '</section>' +
       '</div>' +
-      '<p class="scope-note">' + icon('lock', 13) +
-        ' Tek sayfa; blog/ürün kataloğu/ödeme yok. Yıllık hosting veya domain ücreti ödemezsin.</p>';
+      '<p class="scope-note">' + icon('lock', 13) + ' Tek sayfa; blog/ürün kataloğu/ödeme yok. Yıllık hosting veya domain ücreti ödemezsin.</p>';
   }
-
   function viewSitePage() {
     var site = state.sitePage;
     if (!site) return '<div class="site-public"><p>Sayfa bulunamadı.</p></div>';
     var t = SAYFA_TR[site.theme] || SAYFA_TR.yesil;
     var wa = String(site.wa || '').replace(/[^\d]/g, '');
     var svc = siteServices(site);
+    var siteSec = siteSections(site);
+    var siteStats = sitePairs(site.stats, 4);
+    var siteGallery = sitePairs(site.gallery, 3);
+    var siteFaq = sitePairs(site.faq, 5);
     var ini = String(site.name || '').trim().split(/\s+/).slice(0, 2).map(function (w) { return w[0]; }).join('').toUpperCase() || 'M';
     var maps = 'https://www.google.com/maps/search/?api=1&query=' +
       encodeURIComponent((site.addr || '') + ' ' + (site.district || ''));
@@ -2651,6 +2734,24 @@ var DEMO_SEED = 75;
           '</div></section>'
         : '') +
 
+    (siteSec.stats && siteStats.length
+      ? '<section class="sp-sec" id="sp-one-cikanlar"><div class="sp-wrap"><div class="sp-sec-h"><h2>Öne çıkanlar</h2><small>Mahalle işletmesi</small></div>' +
+        '<div class="sp-stats">' + siteStats.map(function (x) {
+          return '<div><b>' + esc(x.b) + '</b><span>' + esc(x.a) + '</span></div>';
+        }).join('') + '</div></div></section>'
+      : '') +
+    (siteSec.gallery && siteGallery.length
+      ? '<section class="sp-sec" id="sp-galeri"><div class="sp-wrap"><div class="sp-sec-h"><h2>Galeri</h2><small>Mekândan kareler</small></div>' +
+        '<div class="sp-gallery">' + siteGallery.map(function (x) {
+          return '<span><i>' + esc(x.b) + '</i>' + esc(x.a) + '</span>';
+        }).join('') + '</div></div></section>'
+      : '') +
+    (siteSec.faq && siteFaq.length
+      ? '<section class="sp-sec" id="sp-sss"><div class="sp-wrap"><div class="sp-sec-h"><h2>Sık sorulan sorular</h2><small>Komşuların merak ettikleri</small></div>' +
+        '<div class="sp-card sp-faq">' + siteFaq.map(function (x) {
+          return '<details><summary>' + esc(x.a) + '</summary><p>' + esc(x.b) + '</p></details>';
+        }).join('') + '</div></div></section>'
+      : '') +
       '<section class="sp-sec" id="sp-bilgiler"><div class="sp-wrap">' +
         '<div class="sp-sec-h"><h2>Bilgiler</h2><small>Adres ve çalışma saatleri</small></div>' +
         '<div class="sp-two">' +
@@ -2750,6 +2851,7 @@ var DEMO_SEED = 75;
   function bizMods() {
     var m = state.bizModuller[bizId()];
     if (!m) { m = []; state.bizModuller[bizId()] = m; }
+    if (window.KAPI_SITES && window.KAPI_SITES[bizId()] && m.indexOf('sayfa') < 0) m.push('sayfa');
     return m;
   }
   function modulById(id) {
@@ -6901,6 +7003,11 @@ var DEMO_SEED = 75;
     'home': function () { state.view = 'welcome'; render(); },
     'demo': demoLogin,
     'demo-biz': function (el) { demoAs('isletme:' + el.dataset.id); },
+    'nav-toggle': function (el) {
+      var k = el.dataset.k;
+      state.navClosed[k] = !state.navClosed[k];
+      save(); render();
+    },
     'demo-role': function (el) { demoAs(el.dataset.r); },
     'off-cat': function (el) { state.offForm.cat = el.dataset.c; render(); },
     'off-level': function (el) { state.offForm.level = el.dataset.l; render(); },
@@ -7705,10 +7812,9 @@ var DEMO_SEED = 75;
       toast('İşletme yönetimi: ' + (find(D.esnaf, b) || {}).name);
     },
     'biz-yonetim-kapat': function () {
-      state.yonetimBiz = null;
       state.view = 'feed';
       save(); render(); window.scrollTo(0, 0);
-      toast('Sakin görünümüne döndün.');
+      toast('Sakin akışına döndün · işletme menüsü açık kaldı.');
     },
     'biz-davet-rol': function (el) { state.bizDavetRol = el.dataset.r; render(); },
     'biz-yetki-davet': function () {
@@ -8193,6 +8299,39 @@ var DEMO_SEED = 75;
       site.theme = el.dataset.k;
       state.sites[bizId()] = site;
       save(); render();
+    },
+    'site-layout': function (el) {
+      if (!bizAction('sayfa')) return;
+      var site = siteOf(bizId()) || siteDefaults();
+      site.layout = el.dataset.k;
+      state.sites[bizId()] = site;
+      save(); render();
+    },
+    'site-section': function (el) {
+      if (!bizAction('sayfa')) return;
+      var site = siteOf(bizId()) || siteDefaults();
+      var sec = siteSections(site);
+      sec[el.dataset.k] = !sec[el.dataset.k];
+      site.sections = sec;
+      state.sites[bizId()] = site;
+      save(); render();
+      toast(SITE_SECTIONS[el.dataset.k] + (sec[el.dataset.k] ? ' açıldı.' : ' kapatıldı.'));
+    },
+    'site-preset': function (el) {
+      if (!bizAction('sayfa')) return;
+      var p = SITE_PRESETS[el.dataset.k];
+      if (!p) return;
+      var site = siteOf(bizId()) || siteDefaults();
+      site.theme = p.theme;
+      site.layout = p.layout;
+      site.cta = p.cta;
+      site.sections = siteSections(site);
+      if (!site.stats) site.stats = p.stats;
+      if (!site.gallery) site.gallery = p.gallery;
+      if (!site.faq) site.faq = p.faq;
+      state.sites[bizId()] = site;
+      save(); render();
+      toast(p.ad + ' şablonu uygulandı.');
     },
     'site-save': function () {
       if (!bizAction('sayfa')) return;
