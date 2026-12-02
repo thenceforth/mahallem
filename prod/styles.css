@@ -521,3 +521,10 @@ body.prod-body {
   .prod-tabbar button svg { width: 18px; height: 18px; }
   .prod-toast { bottom: 82px !important; }
 }
+
+/* ---------------- etkinlik paylaşım alanları ---------------- */
+.prod-event-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 4px 0 10px; }
+.prod-event-fields .prod-field { margin-bottom: 0; }
+.prod-event-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; margin: 8px 0 4px; padding: 8px 10px; border-radius: 10px; background: var(--prod-brand-soft); color: var(--prod-brand); font-size: 12px; font-weight: 650; }
+.prod-event-meta svg { vertical-align: -2px; }
+@media (max-width: 520px) { .prod-event-fields { grid-template-columns: 1fr; } .prod-event-fields .prod-field[style] { grid-column: auto !important; } }

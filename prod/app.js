@@ -101,6 +101,7 @@
       bank: '<path d="M3 10 12 3l9 7"/><path d="M5 10v9M9 10v9M15 10v9M19 10v9M3 21h18"/>',
       bell: '<path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/>',
       layers: '<path d="m12 3 9 5-9 5-9-5z"/><path d="m3 12 9 5 9-5"/><path d="m3 16 9 5 9-5"/>',
+      calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/>',
       lock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
       shield: '<path d="M12 3 20 6v5c0 5-3.4 8.5-8 10-4.6-1.5-8-5-8-10V6z"/><path d="m9 12 2 2 4-4"/>',
       out: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',
@@ -897,7 +898,7 @@ function toast(text) {
       state.feed.hoodIl = h && h[0] ? h[0].il : '';
       state.feed.hoodIlce = h && h[0] ? h[0].ilce : '';
       }
-      var rows = await api('/rest/v1/posts?select=id,body,category,author_display,author_no,author_verified,created_at&hood_id=eq.' + encodeURIComponent(p.active_hood_id) + '&status=eq.published&order=created_at.desc&limit=30');
+      var rows = await api('/rest/v1/posts?select=id,body,category,author_display,author_no,author_verified,event_at,event_place,created_at&hood_id=eq.' + encodeURIComponent(p.active_hood_id) + '&status=eq.published&order=created_at.desc&limit=30');
       state.feed.posts = rows || [];
     } catch (e) {
       state.feed.error = e.message || 'Akış yüklenemedi.';
@@ -918,6 +919,11 @@ function toast(text) {
               '<option value="sohbet">Sohbet</option><option value="duyuru">Duyuru</option><option value="yardim">Yardım</option><option value="kayip">Kayıp</option><option value="etkinlik">Etkinlik</option>' +
             '</select><span class="prod-muted" style="font-size:11.5px">Mahallene paylaş</span></div>' +
             '<textarea class="prod-textarea" id="post-body" maxlength="5000" rows="3" placeholder="Mahallenle ne paylaşmak istersin?"></textarea>' +
+            '<div class="prod-event-fields" id="event-fields" style="display:none">' +
+              '<label class="prod-field"><span>Tarih</span><input class="prod-input" type="date" id="post-event-date"></label>' +
+              '<label class="prod-field"><span>Saat</span><input class="prod-input" type="time" id="post-event-time"></label>' +
+              '<label class="prod-field" style="grid-column:1/-1"><span>Yer</span><input class="prod-input" id="post-event-place" maxlength="120" placeholder="Örn. Mahalle parkı, kahve önü"></label>' +
+            '</div>' +
             '<div class="prod-row"><button class="prod-btn" id="post-send" type="submit">' + icon('send', 14) + ' Paylaş</button></div>' +
           '</form></section>'
         : '<section class="prod-card"><div class="prod-empty"><b>Onaylı sakin olmadan akışa yazamazsın</b>Mahalle gündemini okuyabilirsin; gönderi ve yorum için onaylı sakin olmalısın.<br><button class="prod-btn sm" style="margin-top:10px" data-open-verification="1">Onaylı sakin ol</button></div></section>') +
@@ -936,6 +942,10 @@ function toast(text) {
     return '<article class="prod-post"><div class="prod-post-h"><span class="prod-avatar">' + esc(initials(p.author_display)) + '</span>' +
       '<div class="prod-post-b"><b>' + esc(p.author_display || 'Komşu') + (p.author_verified ? ' ' + verifyBadge('✓ Onaylı') : '') + '</b><small>' + esc(timeAgo(p.created_at)) + ' · ' + esc(p.category || 'sohbet') + '</small></div></div>' +
       '<div class="prod-post-body">' + esc(p.body) + '</div>' +
+    (p.category === 'etkinlik' && (p.event_at || p.event_place) ? '<div class="prod-event-meta">' +
+      (p.event_at ? icon('calendar', 14) + ' ' + esc(new Date(p.event_at).toLocaleDateString('tr-TR', { weekday: 'short', day: 'numeric', month: 'short' })) + ' · ' + esc(new Date(p.event_at).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })) : '') +
+      (p.event_place ? (p.event_at ? ' · ' : '') + icon('pin', 14) + ' ' + esc(p.event_place) : '') +
+    '</div>' : '') +
       '<div class="prod-post-actions"><button class="prod-linkbtn" data-comments="' + p.id + '">' + icon('message', 13) + ' Yorumlar</button>' +
         '<button class="prod-linkbtn" data-report="' + p.id + '">' + icon('flag', 13) + ' Şikâyet</button></div>' +
       (comments !== undefined ? '<div class="prod-comments">' +
@@ -965,18 +975,39 @@ function toast(text) {
     if (state.view === 'kurumlar') { bindKurumlar(); return; }
     if (state.view === 'admin') { bindAdmin(); return; }
     if (state.view !== 'feed') return;
+    var cat = document.getElementById('post-cat');
+    var eventFields = document.getElementById('event-fields');
+    function syncEventFields() {
+      if (!cat || !eventFields) return;
+      eventFields.style.display = cat.value === 'etkinlik' ? 'grid' : 'none';
+    }
+    if (cat) { cat.onchange = syncEventFields; syncEventFields(); }
     var form = document.getElementById('post-form');
     if (form) form.onsubmit = async function (e) {
       e.preventDefault();
       var body = document.getElementById('post-body').value.trim();
       if (!body) return;
+      var category = document.getElementById('post-cat').value;
+      var eventAt = null;
+      var eventPlace = null;
+      if (category === 'etkinlik') {
+        var d = document.getElementById('post-event-date').value;
+        var t = document.getElementById('post-event-time').value;
+        var place = document.getElementById('post-event-place').value.trim();
+        if (!d || !t) { toast('Etkinlik için tarih ve saat seç.'); return; }
+        if (!place) { toast('Etkinlik için bir yer yaz.'); return; }
+        var parsed = new Date(d + 'T' + t);
+        if (isNaN(parsed.getTime())) { toast('Geçerli bir tarih ve saat seç.'); return; }
+        eventAt = parsed.toISOString();
+        eventPlace = place;
+      }
       var btn = document.getElementById('post-send');
       btn.disabled = true;
       try {
         await api('/rest/v1/posts', {
           method: 'POST',
           headers: { Prefer: 'return=minimal' },
-          body: JSON.stringify({ hood_id: state.profile.active_hood_id, author_id: state.session.user_id, body: body, category: document.getElementById('post-cat').value })
+          body: JSON.stringify({ hood_id: state.profile.active_hood_id, author_id: state.session.user_id, body: body, category: category, event_at: eventAt, event_place: eventPlace })
         });
         document.getElementById('post-body').value = '';
         await loadFeed();
