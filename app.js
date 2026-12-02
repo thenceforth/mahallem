@@ -18,7 +18,7 @@
   function bizModsDefault() { return JSON.parse(JSON.stringify(BIZ_MODS_DEFAULT)); }
   var PILOT = 'Caferağa';
 var DEMO_SEED = 76;
-  window.MAHALLEM_VERSION = 81;
+  window.MAHALLEM_VERSION = 82;
   var SITE = 'https://thenceforth.github.io/mahallem/';
   var DAVET_CODES = ['CAFERAGA-7X2', 'DAVET-2026'];
 
@@ -688,11 +688,11 @@ var DEMO_SEED = 76;
       t: 'Kullanım koşulları',
       sub: 'Mahalle ağının kuralları ve sınırları.',
       blocks: [
-        ['Kimler katılabilir', 'O mahallede oturan, çalışan veya okuyan 18 yaş üstü kişiler. Kurumlar doğrulanmış makam hesabıyla, işletmeler ücretli hesapla katılır.'],
+        ['Kimler katılabilir', 'O mahallede oturan, çalışan veya okuyan 18 yaş üstü kişiler. Kurumlar doğrulanmış makam hesabıyla, işletmeler ücretsiz hesapla katılır.'],
         ['Yasak içerik', 'Siyasi içerik (parti, aday, ideoloji), nefret/tehdit, şüpheli kişi tarifi, kişisel veri paylaşımı, spam, yanıltıcı kurum taklidi.'],
         ['Ticaret yasağı', 'Alım-satım, ikinci el, ödünç ve takas yoktur. İşletmeler yalnızca kendi hizmet modülleri ve günde 1 promosyon paylaşabilir.'],
         ['Moderasyon', 'Kurala aykırı içerik kaldırılır, uyarı verilir, tekrarında hesap kapatılır. Kararlar gerekçeli ve itiraza açıktır.'],
-        ['İşletme modülleri', 'Aylık ücret demo amaçlıdır; gerçek üründe otomatik yenileme ve iptal hakkı olacaktır. Modül kapatıldığında ilgili sayfa ve widget erişimi sona erer.'],
+        ['İşletme modülleri', 'Tüm modüller ücretsizdir; istediğin an açıp kapatabilirsin. Modül kapatıldığında ilgili sayfa ve widget erişimi gizlenir.'],
         ['Sorumluluk', 'Kullanıcı kendi paylaştığı içerikten sorumludur. Mahallem acil çağrı hattı değildir; acil durumda 112 aranır.'],
         ['Değişiklik', 'Koşullar değiştiğinde 30 gün önce uygulama içi bildirim yapılır. Onaylamayan hesabını kapatabilir.']
       ]
@@ -1056,13 +1056,13 @@ var DEMO_SEED = 76;
               'Telefon ve adres istenmez.</p></div>' +
           '<div class="modcards3">' +
             '<article class="card mc3"><span class="feat-ic" style="color:#6B5B95;background:#F0ECF8">' + icon('users', 19) + '</span>' +
-              '<b>Personel & vardiya</b><small>₺149/ay · kullanıcı numarası ile</small>' +
+              '<b>Personel & vardiya</b><small>Ücretsiz · kullanıcı numarası ile</small>' +
               '<p>MH-4821 gibi numarayla personel ekle, rol ver, haftalık vardiya planını gör.</p></article>' +
             '<article class="card mc3"><span class="feat-ic" style="color:#B0553C;background:#FBEAE4">' + icon('check', 19) + '</span>' +
-              '<b>İş atama & takip</b><small>₺149/ay · görev durumu</small>' +
+              '<b>İş atama & takip</b><small>Ücretsiz · görev durumu</small>' +
               '<p>İşletme görev verir; personel Bekliyor → İşlemde → Bitti olarak günceller, not ekler.</p></article>' +
             '<article class="card mc3"><span class="feat-ic" style="color:#2F7D5D;background:#E8F2EC">' + icon('clock', 19) + '</span>' +
-              '<b>Mesai & izin</b><small>₺99/ay · onay akışı</small>' +
+              '<b>Mesai & izin</b><small>Ücretsiz · onay akışı</small>' +
               '<p>Personel izin talebi açar; işletme onaylar veya reddeder. Tümü yalnızca ikisi arasında.</p></article>' +
           '</div>' +
           '<div class="land-cta-row">' +
@@ -1078,19 +1078,19 @@ var DEMO_SEED = 76;
 
         '<section class="biz-sec">' +
           '<div class="sec-h2"><p class="eyebrow"><span class="dot"></span>Mahalle işletmeleri için</p>' +
-            '<h2>Modül al, kendi sayfanı aç</h2>' +
-            '<p>Her modül işletme panelinde ayrı bir sayfa olarak çalışır; aylık küçük ücret, yıllık hosting derdi yok. ' +
+            '<h2>Modülleri aç, kendi sayfanı oluştur</h2>' +
+            '<p>Her modül işletme panelinde ayrı bir sayfa olarak çalışır; modüller ücretsizdir, yıllık hosting derdi yok. ' +
               '10 modül yayında, 10 modül yolda. Sıra numarası, çalışma saati otomasyonu, sadakat damga kartı, ' +
               'talep panosu, iş ilanları ve QR paylaşım kartı da işletme panelinde.</p></div>' +
           '<div class="modcards3">' +
             '<article class="card mc3"><span class="feat-ic" style="color:#16694C;background:#E7F1EA">' + icon('calendar', 19) + '</span>' +
-              '<b>Randevu yönetimi</b><small>₺149/ay · berber, kuaför, klinik</small>' +
+              '<b>Randevu yönetimi</b><small>Ücretsiz · berber, kuaför, klinik</small>' +
               '<p>Hizmet, personel, gün ve saat. Onay-iptal, walk-in kutusu, sakin “Randevularım”.</p></article>' +
             '<article class="card mc3"><span class="feat-ic" style="color:#8A5A2B;background:#F7EEE1">' + icon('layers', 19) + '</span>' +
-              '<b>Durum takibi</b><small>₺129/ay · terzi, oto servis, teknik servis</small>' +
+              '<b>Durum takibi</b><small>Ücretsiz · terzi, oto servis, teknik servis</small>' +
               '<p>İş emri koduyla müşteri durumu: alındı → işlemde → hazır → teslim. Otomatik bildirim.</p></article>' +
             '<article class="card mc3"><span class="feat-ic" style="color:#2F5E8C;background:#E4ECF8">' + icon('doc', 19) + '</span>' +
-              '<b>Tek sayfa web sitesi</b><small>₺49/ay · tüm işletmeler</small>' +
+              '<b>Tek sayfa web sitesi</b><small>Ücretsiz · tüm işletmeler</small>' +
               '<p>Profesyonel tek sayfa vitrin: hizmetler, saatler, adres, WhatsApp. Tek linkle paylaşılır.</p></article>' +
           '</div>' +
           '<div class="land-cta-row">' +
@@ -1632,7 +1632,7 @@ var DEMO_SEED = 76;
     });
     D.moduller.forEach(function (m) {
       if (((m.name || '') + ' ' + (m.desc || '')).toLowerCase().indexOf(q) > -1) {
-        hit('Modül', 'layers', m.name, '₺' + m.price + '/ay · ' + m.dur, 'moduller', m.emoji);
+        hit('Modül', 'layers', m.name, 'Ücretsiz · ' + m.dur, 'moduller', m.emoji);
       }
     });
     state.isIlanlari.filter(function (j) { return j.status === 'açık'; }).forEach(function (j) {
@@ -2588,7 +2588,7 @@ var DEMO_SEED = 76;
     return '' +
       '<div class="page-h"><div><p class="crumb">' + esc(s.name) + ' · web sitesi</p>' +
         '<h1>Web sitesi stüdyosu</h1></div>' +
-        '<div class="pg-actions"><button class="btn btn-ghost btn-sm" data-action="goto" data-view="isletme">' + icon('arrow', 15) + ' İşletme paneli</button><span class="count">' + q.pct + '% kalite · ₺49/ay</span></div></div>' +
+        '<div class="pg-actions"><button class="btn btn-ghost btn-sm" data-action="goto" data-view="isletme">' + icon('arrow', 15) + ' İşletme paneli</button><span class="count">' + q.pct + '% kalite · ücretsiz</span></div></div>' +
       '<p class="lead-p">Profesyonel tek sayfa vitrinini burada kur: hero, hizmetler, öne çıkanlar, galeri, SSS, SEO ve canlı önizleme. Domain/hosting ücreti yok; bağlantı anında paylaşılır.</p>' +
       '<div class="site-edit">' +
         '<section class="card pad">' +
@@ -2777,7 +2777,7 @@ var DEMO_SEED = 76;
                       ? '<span class="sp-badge">🎁 Damga kartın: ' + kart + '/' + sa.hedef + '</span>' : '';
                   })() +
                 '</div>' : '') +
-            '<p class="sp-note">Bu sayfa Mahallem üzerinde barındırılır; işletme aylık küçük bir modül ücreti öder, ' +
+            '<p class="sp-note">Bu sayfa Mahallem üzerinde ücretsiz barındırılır; işletme platforma aylık ücret ödemez, ' +
             'yıllık domain/hosting maliyeti yoktur.</p></article>' +
         '</div>' +
       '</div></section>' +
@@ -2876,12 +2876,6 @@ var DEMO_SEED = 76;
       return (state.bizModuller[k] || []).indexOf(id) > -1;
     }).length;
   }
-  function bizAylik() {
-    return bizMods().reduce(function (t, id) {
-      var m = modulById(id);
-      return t + (m ? m.price : 0);
-    }, 0);
-  }
   var DURUM_ADIM = ['Alındı', 'İşlemde', 'Hazır', 'Teslim edildi'];
 
   function durumTimeline(d) {
@@ -2899,7 +2893,7 @@ var DEMO_SEED = 76;
     var kullanan = modulKullanan(m.id);
     return '<article class="card mod' + (uygun ? ' uygun' : '') + '">' +
         '<div class="mod-h"><span class="mod-e">' + m.emoji + '</span>' +
-          '<div><b>' + esc(m.name) + '</b><small>' + esc(m.dur) + ' · ₺' + m.price + '/ay' +
+          '<div><b>' + esc(m.name) + '</b><small>' + esc(m.dur) + ' · Ücretsiz' +
             (kullanan ? ' · ' + kullanan + ' işletme kullanıyor' : '') + '</small></div>' +
           (on ? '<span class="adm-badge open">Aktif</span>' : uygun ? '<span class="adm-badge uygun-b">Sana uygun</span>' : '') +
         '</div>' +
@@ -2913,7 +2907,7 @@ var DEMO_SEED = 76;
             ? '<button class="btn btn-ghost btn-sm" data-action="modul-kapat" data-id="' + m.id + '">Modülü kapat</button>'
             : m.dur === 'Yayında'
               ? '<button class="btn btn-primary btn-sm" data-action="modul-al" data-id="' + m.id + '">' +
-                  'Satın al · ₺' + m.price + '/ay</button>'
+                  'Ücretsiz aç</button>'
               : '<button class="btn btn-ghost btn-sm" data-action="modul-talep" data-id="' + m.id + '">Talep et</button>' +
                 (talep ? '<span class="mod-talep">' + talep + ' işletme istedi</span>' : '')) +
         '</div>' +
@@ -2925,22 +2919,22 @@ var DEMO_SEED = 76;
     var aktif = bizMods();
     return '' +
       '<div class="page-h"><div><p class="crumb">' + esc(bizRow().name) + ' · modüller</p>' +
-        '<h1>Modül mağazası</h1></div>' +
+        '<h1>Modüller</h1></div>' +
         '<span class="count">' + aktif.length + ' aktif</span></div>' +
-      '<p class="lead-p">Modüller aylık abonelik. İstediğin an açıp kapatabilirsin; ' +
+      '<p class="lead-p">Tüm modüller ücretsiz. İstediğin an açıp kapatabilirsin; ' +
         'sadece açık modüllerin ekranı işletme panelinde görünür.</p>' +
       '<section class="card pad mod-sum">' +
         '<div class="rv-panel-h"><h3>Aktif modüller</h3>' +
-          '<span class="count">₺' + bizAylik() + '/ay</span></div>' +
+          '<span class="count">ücretsiz</span></div>' +
         '<div class="rv-chips">' + (aktif.length ? aktif.map(function (id) {
           var m = modulById(id);
           return m ? '<span class="rv-chip sm on"><b>' + m.emoji + ' ' + esc(m.name) + '</b>' +
-            '<small>₺' + m.price + '/ay</small></span>' : '';
+            '<small>Ücretsiz</small></span>' : '';
         }).join('') : '<span class="muted">Henüz modül açmadın. Randevu veya durum takibi ile başla.</span>') + '</div>' +
       '</section>' +
       '<div class="mods-grid">' + D.moduller.map(modulCard).join('') + '</div>' +
       '<p class="scope-note">' + icon('lock', 13) +
-        ' Demo: satın alma anında aktifleşir, ödeme alınmaz. Gerçek üründe abonelik + fatura gerekir.</p>';
+        ' Tüm modüller ücretsizdir; ödeme alınmaz, abonelik yoktur.</p>';
   }
 
   function durumPanel(s) {
@@ -3981,7 +3975,7 @@ var DEMO_SEED = 76;
 
       '<div class="plans">' +
         planCard('Sakin', 'Ücretsiz', 'Doğrulanmış mahalle sakini. Gönderi, yorum, etkinliğe katılım.', false) +
-        planCard('İşletme', 'Aylık 349 ₺', 'Mahalle içi kayıtlı adres şartı. Günde 1 promosyon, etkinlik, profil.', true) +
+        planCard('İşletme', 'Ücretsiz', 'Mahalle içi kayıtlı adres şartı. Günde 1 promosyon, etkinlik, profil.', true) +
         planCard('Kurum', 'Ücretsiz', 'Belediye, emniyet, itfaiye, AFAD: makam hesabı, iki imza kuralı.', false) +
       '</div>' +
 
@@ -4357,7 +4351,7 @@ var DEMO_SEED = 76;
           '<li>' + icon('check', 13) + 'Sakin gönderisini kaldıramaz, yorum silemez</li>' +
         '</ul>' +
         '<div class="krow">' +
-          '<span class="kchip">Aylık 349 ₺ · ücretli hesap</span>' +
+          '<span class="kchip">Ücretsiz hesap</span>' +
           '<span class="kchip ok">' + icon('check', 11) + 'Mahalle içi kayıtlı adres</span>' +
         '</div>' +
         '<p class="wa-note">' + icon('wa', 14) +
@@ -4497,8 +4491,7 @@ var DEMO_SEED = 76;
   }
 
   function shopCard(s) {
-    var paid = s.plan === 'Ücretli hesap';
-    var left = (s.promo ? s.promo.cap - s.promo.used : 0);
+        var left = (s.promo ? s.promo.cap - s.promo.used : 0);
     return '' +
       '<article class="card pro">' +
         bizPop(s) +
@@ -4509,7 +4502,7 @@ var DEMO_SEED = 76;
               (bizOpenNow(s) ? 'Açık' : 'Kapalı') + '</span>' +
             mahalleDostuChip(s) +
             (s.duty ? '<span class="dutytag sm">' + icon('clock', 10) + 'Bu gece nöbetçi</span>' : '') +
-            (paid ? '<span class="paidtag">Ücretli hesap</span>' : '<span class="softtag">Ücretsiz hesap</span>') + '</div>' +
+            '<span class="softtag">Ücretsiz hesap</span>' + '</div>' +
           '<div class="pro-job">' + esc(s.kind) + ' · ' + esc(s.addr) + ' · ' + s.since + '’den beri' +
             (trustOf('b:' + s.id).n ? ' · ' + trustChips('b:' + s.id, 2) + trustGiveBtn('b:' + s.id, s.name) : '') + '</div>' +
         (bizModChips(s.id)
@@ -5009,13 +5002,13 @@ var DEMO_SEED = 76;
       '<section class="card pad">' +
         '<h3>İşletme hesapları</h3>' +
         '<div class="adm-rows">' + D.esnaf.map(function (s) {
-          var paid = state.acc.esnaf[s.id] !== false;
-          return '<div class="adm-row' + (paid ? '' : ' off') + '">' +
+          var aktif = state.acc.esnaf[s.id] !== false;
+          return '<div class="adm-row' + (aktif ? '' : ' off') + '">' +
               '<div class="adm-r-b"><b>' + esc(s.name) + '</b><small>' + esc(s.kind) + ' · ' +
                 esc(s.addr) + '</small></div>' +
-              '<span class="adm-badge ' + (paid ? 'open' : 'closed') + '">' + (paid ? 'Ücretli' : 'Ücretsiz') + '</span>' +
+              '<span class="adm-badge ' + (aktif ? 'open' : 'closed') + '">' + (aktif ? 'Aktif' : 'Askıda') + '</span>' +
               '<button class="btn btn-ghost btn-xs" data-action="adm-paid" data-k="' + s.id + '">' +
-                (paid ? 'Ücretsize al' : 'Ücretli yap') + '</button>' +
+                (aktif ? 'Askıya al' : 'Geri aç') + '</button>' +
             '</div>';
         }).join('') + '</div>' +
       '</section>';
@@ -5389,9 +5382,9 @@ var DEMO_SEED = 76;
           icon('arrow', 15) + ' İşletme paneli</button></div>' +
       '<section class="card pad">' +
         '<h3>Bu modül kapalı</h3>' +
-        '<p class="lead-p">' + esc(name) + ' modülünü açmak için mağazadan satın al. ' +
+        '<p class="lead-p">' + esc(name) + ' modülünü ücretsiz açabilirsin. ' +
           'Modül açıldığında bu sayfa işletme panelinde görünür.</p>' +
-        '<button class="btn btn-primary btn-sm" data-action="goto" data-view="moduller">Modül mağazası</button>' +
+        '<button class="btn btn-primary btn-sm" data-action="goto" data-view="moduller">Tüm modüller</button>' +
       '</section>';
   }
 
@@ -5451,7 +5444,7 @@ var DEMO_SEED = 76;
               '<div><b>İş ilanı vermek için Personel yönetimi modülü gerekli</b>' +
               '<p>Modülü açtığında personel ekleyebilir, iş ilanı yayınlayabilir ve başvuruları görebilirsin. ' +
                 'Kullanıcı numarasıyla personel eşleştirme de bu modülle çalışır.</p></div>' +
-              '<button class="btn btn-primary btn-sm" data-action="goto" data-view="moduller">Modül mağazası</button></section>'
+              '<button class="btn btn-primary btn-sm" data-action="goto" data-view="moduller">Tüm modüller</button></section>'
           : '<section class="card pad">' +
               '<div class="rv-panel-h"><h3>İlanlarım · ' + mine.length + '</h3>' +
                 '<button class="btn btn-primary btn-sm" data-action="ilan-form">' +
@@ -6181,7 +6174,7 @@ var DEMO_SEED = 76;
         '<section class="card verifylock"><span class="vl-ic">' + icon('lock', 19) + '</span>' +
         '<div><b>Kuyruk / sıra modülü kapalı</b><p>Modülü açınca müşteriye sıra numarası verebilir, ' +
         'sıradakini çağırabilirsin.</p></div>' +
-        '<button class="btn btn-primary btn-sm" data-action="goto" data-view="moduller">Modül mağazası</button></section>';
+        '<button class="btn btn-primary btn-sm" data-action="goto" data-view="moduller">Tüm modüller</button></section>';
     }
     var q = siraOf(bizId());
     var aktif = (q.list || []).filter(function (x) { return x.durum !== 'bitti'; });
@@ -6374,7 +6367,7 @@ var DEMO_SEED = 76;
     }
     return '<button class="card bm" data-action="goto" data-view="' + target + '">' +
         '<div class="bm-h"><span class="bm-e">' + m.emoji + '</span>' +
-          '<div><b>' + esc(m.name) + '</b><small>₺' + m.price + '/ay</small></div></div>' +
+          '<div><b>' + esc(m.name) + '</b><small>Ücretsiz modül</small></div></div>' +
         '<span class="bm-stat">' + esc(stat) + '</span>' +
         '<span class="bm-a">Modülü aç ' + icon('arrow', 15) + '</span>' +
       '</button>';
@@ -6538,7 +6531,7 @@ var DEMO_SEED = 76;
             return (TRUST_BADGES[b] || {}).l || b;
           }).join(' · ') || 'henüz rozet yok') + '</span></div>' +
         '<div class="rc-mini"><b>Mahalle içi</b><span>' + esc(s.addr) + '</span></div>' +
-        '<div class="rc-mini"><b>Modüller</b><span>' + bizMods().length + ' aktif · ₺' + bizAylik() + '/ay</span></div>' +
+        '<div class="rc-mini"><b>Modüller</b><span>' + bizMods().length + ' aktif · ücretsiz</span></div>' +
       '</div>' +
 
       (function () {
@@ -6556,17 +6549,17 @@ var DEMO_SEED = 76;
       })() +
 
       '<div class="rv-panel-h" style="margin:4px 0 10px"><h3>Modüllerim</h3>' +
-        '<button class="btn btn-ghost btn-sm" data-action="goto" data-view="moduller">Modül mağazası</button></div>' +
+        '<button class="btn btn-ghost btn-sm" data-action="goto" data-view="moduller">Tüm modüller</button></div>' +
       '<div class="bizmods">' +
         bizMods().map(function (id) { return bmCard(id, rvBugun, rvBekleyen, acikIs); }).join('') +
         '<button class="card bm bm-add" data-action="goto" data-view="moduller">' +
           '<div class="bm-h"><span class="bm-e">+</span><div><b>Modül ekle</b>' +
             '<small>Her modül kendi sayfasında açılır</small></div></div>' +
-          '<span class="bm-a">Mağazayı aç ' + icon('arrow', 15) + '</span>' +
+          '<span class="bm-a">Tüm modüller ' + icon('arrow', 15) + '</span>' +
         '</button>' +
       '</div>' +
       '<p class="scope-note">' + icon('layers', 13) +
-        ' Modüller aylık ₺' + bizAylik() + ' · kapatınca ilgili sayfa panelden kalkar. Demo: ödeme alınmaz.</p>' +
+        ' Tüm modüller ücretsiz · kapatınca ilgili sayfa panelden kalkar.</p>' +
 
       (bizPerm('paylasim') ? '<section class="card composer" style="margin-top:14px">' +
         '<div class="comp-top">' + av(me().display) +
@@ -8599,9 +8592,9 @@ var DEMO_SEED = 76;
       var m = modulById(el.dataset.id);
       if (!m) return;
       if (bizMods().indexOf(m.id) < 0) bizMods().push(m.id);
-      audit('modul-al', m.id + ' · ₺' + m.price + '/ay');
+      audit('modul-al', m.id);
       save(); render();
-      toast(m.name + ' açıldı · ₺' + m.price + '/ay');
+      toast(m.name + ' ücretsiz açıldı.');
     },
     'modul-kapat': function (el) {
       var id = el.dataset.id;

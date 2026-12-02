@@ -91,26 +91,26 @@ kurucu/yönetici sakin hesabının içinde açılır. Doğrudan bağlantı: `?ro
 - **Composer sekmeleri her yerde**: sakin akışındaki *Gönderi* kutusunda da **Gönderi | Etkinlik**
   sekmeleri var; komşular tek yerden hem gönderi hem etkinlik paylaşır.
 - **İşletme paneli** (`?view=isletme`): kurucu sakin hesabının içinde rozetler, kayıtlı adres,
-  ücretli işletme profili ve **günde 1 promosyon** hakkı. Yayınlanan promosyon akışa **"Reklam"** etiketiyle düşer.
+  ücretsiz işletme profili ve **günde 1 promosyon** hakkı. Yayınlanan promosyon akışa **"Reklam"** etiketiyle düşer.
 - Kurucu/yönetici sakin hesabında üstte **İşletme yönetimi** bandı + "Sakin görünümü" düğmesi; sol menüde
   **İşletmelerim / Yetkiler** ve panel linki. İşletme paneli sakin hesabının bir bölümüdür.
 
-### İşletme modülleri (abonelik)
+### İşletme modülleri (ücretsiz)
 
-İşletme panelinde **Modüller** (?view=moduller). Modüller **aylık**; açıp kapatılabilir, yalnızca açık
-modüllerin ekranı panelde görünür. Demo: satın alma anında aktifleşir, ödeme alınmaz.
+İşletme panelinde **Modüller** (?view=moduller). Tüm modüller **ücretsiz**; açıp kapatılabilir, yalnızca açık
+modüllerin ekranı panelde görünür. Ödeme, abonelik veya fatura yoktur.
 
 **Yayında (çalışan modüller)**
-- **Randevu yönetimi** ₺149/ay — berber, kuaför, veteriner, klinik. Gün/personel takvimi, onay-iptal,
+- **Randevu yönetimi** — ücretsiz — berber, kuaför, veteriner, klinik. Gün/personel takvimi, onay-iptal,
   walk-in, "Randevularım".
-- **Durum takibi** ₺129/ay — terzi, oto servis, teknik servis. İş emri kodu (TF-1042) ile müşteri
+- **Durum takibi** — ücretsiz — terzi, oto servis, teknik servis. İş emri kodu (TF-1042) ile müşteri
   **Alındı → İşlemde → Hazır → Teslim edildi** aşamalarını görür (?view=durum); durum değişince bildirim.
   Panelde "+ Yeni iş emri", "İlerlet" ve müşteriye mesaj.
 
 **Yakında — talep topluyor** (kartlarda "Talep et", talep sayacı)
-Sipariş & teslim ₺99 · Masa & rezervasyon ₺179 · Kuyruk/sıra ₺79 · Emanet defteri ₺89 ·
-Aidat & taksit ₺199 · Stok & fiyat listesi ₺109 · Komşuya indirim ₺119 · Servis & arıza bildirimi ₺139 ·
-Kurs & yoklama ₺159 · Personel & vardiya ₺149 · Memnuniyet anketi ₺69 · Etkinlik & duyuru ₺89
+Sipariş & teslim · Masa & rezervasyon · Kuyruk/sıra · Emanet defteri ·
+Aidat & taksit · Stok & fiyat listesi · Komşuya indirim · Servis & arıza bildirimi ·
+Kurs & yoklama · Personel & vardiya · Memnuniyet anketi · Etkinlik & duyuru — hepsi ücretsiz
 
 **Demo hesapları:** işletme paneli kurucu sakin hesabındadır: `?role=sahip` (Hasan Usta · Hasan Usta Berber),
 `?role=meltem` (Meltem Akyol · Moda Lokantası). Eski `?role=isletme`, `?role=isletme2` ve `?role=isletme:<id>`
@@ -131,7 +131,7 @@ bağlantıları aynı kurucu sakin hesabını açar; İşletmeler kartındaki **
 | Sarıyer Fırını · Moda Kahve · Deniz Petshop · Şair Nefi Kasabı · Nalbur Hüseyin · Moda Eczanesi · Kahveci Kemal | Fırın/kafe/petshop/kasap/nalbur/eczane | Web sayfası |
 
 - İşletme kartlarında sahip olduğu modüller **rozet** olarak görünür (🌐 Tek sayfa web sitesi, 📅 Randevu…).
-- Modül mağazası her işletmenin türüne göre **"Sana uygun"** rozeti gösterir ve modülün kaç işletmede
+- Modüller her işletmenin türüne göre **"Sana uygun"** rozeti gösterir ve modülün kaç işletmede
   açık olduğunu yazar (4 işletme kullanıyor).
 - Yeni işletme eklemek: data.js → snaf dizisi; modül atamak: pp.js → BIZ_MODS_DEFAULT.
 
@@ -366,13 +366,13 @@ Sınıf/veli grubunu **öğretmen** kurar; velileri yine **üye numarasıyla** e
 
 | Araç | Ne yapar |
 |---|---|
-| **Sıra numarası** (modül, ₺79) | Sakin işletme kartından **Sıra al**; işletme paneli → Sıra: sıradakini çağır, bitir. Çağrılınca sakine bildirim gider. |
+| **Sıra numarası** (modül, ücretsiz) | Sakin işletme kartından **Sıra al**; işletme paneli → Sıra: sıradakini çağır, bitir. Çağrılınca sakine bildirim gider. |
 | **Çalışma saati otomasyonu** | İşletme panelinde açılış/kapanış ve kapalı günler; kartlarda/sitede **“Şimdi açık · 19:30’da kapanıyor”**, aramadaki “Açık olanlar” filtresi gerçek saate bağlı. |
 | **Randevu hatırlatma + no-show** | Panelde “Yarın için hatırlatma gönder”; randevu detayında **Gelmedi** işaretle → slot açılır, işletmeye özel no-show sayacı artar. |
 | **Talep panosu** (`?view=talepler`) | Sakin “ihtiyacım var” talebi açar; işletme **Teklif ver** → komşuyla mesajlaşma açılır. Ödeme/komisyon yok. |
 | **İşletme etkinliği** (etkinlik modülü) | Panelden etkinlik açılır; Etkinlikler ve akışta görünür. |
 | **Müşteri geri bildirimi** | İşletme sayfasından “İşletmeye özel not bırak” (puan değil, yalnızca işletme görür); panelde **Gelen notlar**. |
-| **Sadakat damga kartı** (modül, ₺119) | Sakin profilinde damga kartı (“3/5 · 1 ikram”); panelden **Damga ekle**, hedef dolunca ikram + bildirim. |
+| **Sadakat damga kartı** (modül, ücretsiz) | Sakin profilinde damga kartı (“3/5 · 1 ikram”); panelden **Damga ekle**, hedef dolunca ikram + bildirim. |
 | **QR / paylaşım kartı** (`?view=paylasim`) | İşletme sayfası için QR (tarayıcıda üretilir, dış servise veri gitmez), link kopyala, WhatsApp paylaş, yazdırılabilir kart. |
 
 Seed: 2 sıra kuyruğu (berber 3 kişi), 3 talep, 2 işletme notu, 3 sadakat kartı, 21 işletmeye
@@ -476,7 +476,7 @@ Mahalle işletmeleri personel arıyor; sakinler ilanları görüp başvuruyor.
 - **İşletme görünümü**: **İlanlarım** + “+ Yeni ilan” formu (pozisyon, tür, saatler, açıklama).
   İlan kapatılınca yeni başvuru alınmaz; yeniden açılabilir.
 - **Modül şartı**: iş ilanı vermek için **Personel yönetimi (ekip)** modülü açık olmalı; kapalıysa
-  modül mağazasına yönlendiren kilit kartı görünür (ör. terzi demo hesabı).
+  modüllere yönlendiren kilit kartı görünür (ör. terzi demo hesabı).
 - İlanlar **İşletmeler → İş ilanları** alt menüsünde, mobil menüde ve **global aramada** yer alır.
 - Seed: 6 ilan (5 açık, 1 kapalı) — berber çırağı, kuaför cumartesi, barista, fırın sabah vardiyası,
   veteriner asistanı, ayakkabı tamircisi çırağı.
@@ -486,14 +486,14 @@ Mahalle işletmeleri personel arıyor; sakinler ilanları görüp başvuruyor.
 İşletme, kendi personeliyle **kullanıcı numarası** üzerinden eşleşip modül atar. Personel şehir/alan
 dışında olsa da bulunur; telefon/adres istenmez.
 
-| Modül | Fiyat | Ne yapar |
+| Modül | Ücret | Ne yapar |
 |---|---|---|
-| 👥 **Personel yönetimi** (`ekip`) | ₺199/ay | Kullanıcı numarasıyla personel ekle, rol ver, modül ata, çıkar |
-| 🕒 **Personel & vardiya** (`vardiya`) | ₺149/ay | Haftalık vardiya planı; personel kendi vardiyasını görür |
-| 📌 **İş atama & takip** (`atama`) | ₺149/ay | İşletme görev verir; personel durumu günceller (Bekliyor → İşlemde → Bitti) |
-| 🗓️ **Mesai & izin** (`mesai`) | ₺99/ay | Personel izin talebi açar, işletme onaylar/reddeder |
-| 📊 Personel raporu (`rapor`) | ₺89/ay | Yakında — görev/vardiya/izin özeti |
-| 🧾 Sipariş toplama (`siparis`) | ₺129/ay | Yakında — sipariş listesi, personel işaretleme |
+| 👥 **Personel yönetimi** (`ekip`) | Ücretsiz | Kullanıcı numarasıyla personel ekle, rol ver, modül ata, çıkar |
+| 🕒 **Personel & vardiya** (`vardiya`) | Ücretsiz | Haftalık vardiya planı; personel kendi vardiyasını görür |
+| 📌 **İş atama & takip** (`atama`) | Ücretsiz | İşletme görev verir; personel durumu günceller (Bekliyor → İşlemde → Bitti) |
+| 🗓️ **Mesai & izin** (`mesai`) | Ücretsiz | Personel izin talebi açar, işletme onaylar/reddeder |
+| 📊 Personel raporu (`rapor`) | Ücretsiz | Yakında — görev/vardiya/izin özeti |
+| 🧾 Sipariş toplama (`siparis`) | Ücretsiz | Yakında — sipariş listesi, personel işaretleme |
 
 - **Kullanıcı numarası**: her sakinin profilinde `MH-4821` gibi bir numara var; işletme bu numarayla
   personelini ekler (demo numaralar: MH-4821, MH-7312, MH-9034, MH-1187, MH-6620, MH-3345).
@@ -552,7 +552,7 @@ Metinler **taslaktır**; yayına almadan önce KVKK/hukuk uzmanı incelemesi ger
 Sayfalar `sites.json` → `sayfa-uret.py` ile üretilir; randevu ayarları (hizmet/personel/gün/saat/dolu)
 `sites.json` içindeki `randevu` bloğundan gelir, eksik alanlar üreticide varsayılanla doldurulur.
 
-## İşletme tek sayfa web sitesi (`sayfa` modülü · ₺49/ay)
+## İşletme tek sayfa web sitesi (`sayfa` modülü · ücretsiz)
 
 İşletme, Mahallem içinde **kendi tek sayfalık sitesini** kurar; domain veya yıllık hosting ücreti ödemez.
 
@@ -623,7 +623,7 @@ Her modül **kendi sayfasında** açılır; işletme paneli artık bir özet ekr
   walk-in kutuları, paylaşım linki.
 - **İş emirleri** (`?view=isler`): yalnızca durum takibi açıksa; iş emri listesi, "İlerlet", yeni iş emri.
 - **Web sayfası** (`?view=sayfa`): yalnızca web sitesi modülü açıksa; editör + adresler.
-- **Modül mağazası** (`?view=moduller`): satın al / kapat / talep et.
+- **Modüller** (`?view=moduller`): ücretsiz aç / kapat / talep et.
 
 Sol menüde **İşletme paneli** altında yalnızca açık modüllerin bağlantıları görünür; kapalı modül
 adresine girilirse "Bu modül kapalı" ekranı ve mağaza bağlantısı çıkar. Sakin hesabı bu sayfalara
@@ -696,7 +696,7 @@ Dört sekme:
 - **Mahalleler**: tüm Türkiye listesi — mahalle/ilçe/il arama, il filtresi, sayfalama (40/sayfa),
   her satırda **Kapat/Aç**. Kapatılan mahalleye kayıt engellenir (`hoodOff` → localStorage).
 - **Moderasyon**: kaldırma istatistikleri + bekleyen bildirimler (Bırak / Kaldır).
-- **Hesaplar**: kurum doğrulamasını askıya alma, işletmeyi ücretli/ücretsiz yapma.
+- **Hesaplar**: kurum doğrulamasını askıya alma, işletme hesabını askıya alma / geri açma.
 
 Gerçek üründe bu panel **2FA + kurum SSO**, rol ayrımı (moderatör/editör/admin),
 değiştirilemez işlem günlüğü ve sunucu tarafı yetki kontrolü gerektirir; demo tamamen tarayıcıda.
@@ -914,7 +914,7 @@ nöbetçi eczane ve **günde bir promosyon**. Promosyon sayacı kartta görünü
 | WhatsApp yok | Uygulamada WhatsApp referansı ve köprüsü yok; bildirim yalnızca e-posta |
 | Bina/sokak yok | Mahalle dışında kapsam yok; komşu mahalleler sadece yayın görür |
 | Profil fotoğrafı yok | Baş harf avatarı; profilde gerekçesi yazılı |
-| İşletme = ücretli hesap | Aylık 349 ₺, reklam + etkinlik hakkı, "Ücretli hesap" etiketi |
+| İşletme = ücretsiz hesap | Reklam + etkinlik hakkı; "Ücretli hesap" etiketi yok |
 | Belediye = ayrı hesap | Kurumsal hesap: duyuru, reklam, etkinlik. Alt birimler (İtfaiye, Zabıta, AFAD) ayrı alt hesap |
 | Emniyet = kısıtlı | Yalnızca tek yönlü Resmî kanal; yorum, beğeni, mesaj ve kişi listesi yok |
 | Reklam şeffaf | Yalnızca işletme/belediye, "REKLAM" etiketi, hedefleme yok |
