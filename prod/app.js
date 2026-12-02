@@ -26,6 +26,7 @@
     verify: { error: '' },
     kurumlar: { rows: [], loading: false, error: '', hood: null },
     mahalle: { hood: null, loading: false, error: '' },
+    messages: { loading: false, error: '', conversations: [], chat: null, chatLoading: false, chatError: '' },
     notifications: { items: [], loading: false, error: '' },
     widget: { items: [], loading: false, error: '' },
     sitePanel: { groupId: null, group: null, tab: 'kasa', loading: false, error: '', canManage: false, isOwner: false, ledger: [], polls: [], votes: [], feedback: [], events: [] },
@@ -953,6 +954,7 @@ function toast(text) {
     if (state.view === 'groupDetail') return renderGroupDetail();
     if (state.view === 'groupSite') return renderGroupSite();
     if (state.view === 'messages') return renderMessages();
+    if (state.view === 'groupChat') return renderGroupChat();
     if (state.view === 'notifications') return renderNotifications();
     if (state.view === 'admin') return renderAdmin();
     if (state.view === 'profile') return renderProfile();
@@ -970,7 +972,7 @@ function toast(text) {
     if (view === 'widget') { loadWidget().then(renderApp); return; }
     if (view === 'groups') { loadGroups().then(renderApp); return; }
     if (view === 'notifications') { loadNotifications().then(renderApp); return; }
-    if (view === 'messages') { renderApp(); return; }
+    if (view === 'messages') { loadMessages().then(renderApp); return; }
     if (view === 'admin') { loadAdmin().then(renderApp); return; }
     renderApp();
   }
@@ -1216,6 +1218,8 @@ function toast(text) {
     if (state.view === 'groups') { bindGroups(); return; }
     if (state.view === 'groupDetail') { bindGroupDetail(); return; }
     if (state.view === 'groupSite') { bindGroupSite(); return; }
+    if (state.view === 'messages') { bindMessages(); return; }
+    if (state.view === 'groupChat') { bindGroupChat(); return; }
     if (state.view === 'admin') { bindAdmin(); return; }
     if (state.view !== 'feed') return;
     var cat = document.getElementById('post-cat');
@@ -2277,12 +2281,132 @@ function toast(text) {
         '<div class="prod-card"><div class="prod-empty"><b>Henüz bildirim yok</b>Başvurularının durumu burada görünecek.</div></div>');
   }
 
+  async function loadMessages() {
+    state.messages.loading = true;
+    state.messages.error = '';
+    renderApp();
+    try {
+      var gm = await api('/rest/v1/group_members?select=group_id,role,group:groups(id,name,kind)&profile_id=eq.' + encodeURIComponent(state.session.user_id) + '&status=eq.active');
+      var convos = (gm || []).filter(function (x) { return x.group; }).map(function (x) {
+        return { group_id: x.group_id, name: x.group.name, kind: x.group.kind, role: x.role, last: null };
+      });
+      var ids = convos.map(function (x) { return x.group_id; });
+      var latest = {};
+      if (ids.length) {
+        var msgs = await api('/rest/v1/group_messages?select=group_id,sender_display,body,created_at&group_id=in.(' + encodeURIComponent(ids.join(',')) + ')&order=created_at.desc&limit=300');
+        (msgs || []).forEach(function (m) { if (!latest[m.group_id]) latest[m.group_id] = m; });
+      }
+      convos.forEach(function (c) { c.last = latest[c.group_id] || null; });
+      convos.sort(function (a, b) {
+        var at = a.last ? new Date(a.last.created_at).getTime() : 0;
+        var bt = b.last ? new Date(b.last.created_at).getTime() : 0;
+        return bt - at || a.name.localeCompare(b.name, 'tr');
+      });
+      state.messages.conversations = convos;
+    } catch (e) {
+      state.messages.error = e.message || 'Mesajlar yüklenemedi.';
+      state.messages.conversations = [];
+    } finally {
+      state.messages.loading = false;
+      renderApp();
+    }
+  }
+
   function renderMessages() {
-    return '<div class="prod-page-h"><div><p class="prod-eyebrow">Hesap</p><h1 class="prod-title">Mesajlar</h1>' +
-      '<p class="prod-sub">Kurumlar ve işletmelerle mesajlaşma alanın.</p></div></div>' +
-      '<div class="prod-card"><div class="prod-empty"><b>Henüz mesajın yok</b>Kurum ve işletme mesajlaşması yakında aktif olacak. Şimdilik kurumları ve işletmeleri inceleyebilirsin.' +
-      '<div class="prod-row" style="justify-content:center;margin-top:12px"><button class="prod-btn sm" data-view="kurumlar">Kurumlara göz at</button>' +
-      '<button class="prod-btn ghost sm" data-view="businesses">İşletmelere göz at</button></div></div></div>';
+    var m = state.messages;
+    var list = m.conversations.length ? m.conversations.map(function (c) {
+      var preview = c.last ? (publicName(c.last.sender_display || 'Komşu') + ': ' + c.last.body) : 'Henüz mesaj yok. İlk mesajı sen yaz.';
+      return '<button type="button" class="chat-convo" data-chat-open="' + c.group_id + '" data-chat-name="' + esc(c.name) + '">' +
+        '<span class="chat-convo-ic">' + (c.kind === 'site' ? '🏢' : '👥') + '</span>' +
+        '<span class="chat-convo-b"><b>' + esc(c.name) + '</b><small>' + esc(preview) + '</small></span>' +
+        '<span class="chat-convo-side"><small>' + (c.last ? timeAgo(c.last.created_at) : 'Yeni') + '</small>' + icon('arrow', 14) + '</span></button>';
+    }).join('') : '<section class="prod-card"><div class="prod-empty"><b>Henüz grup sohbetin yok</b>Bir gruba katıldığında grup sohbeti burada görünecek.<div class="prod-row" style="justify-content:center;margin-top:12px"><button class="prod-btn sm" data-view="groups">Gruplarım</button></div></div></section>';
+    return '<div class="prod-page-h"><div><p class="prod-eyebrow">İletişim</p><h1 class="prod-title">Mesajlar</h1>' +
+      '<p class="prod-sub">Grup içi sohbetlerin. Mesajlar yalnızca ilgili grubun üyelerine görünür.</p></div></div>' +
+      (m.error ? '<p class="prod-error">' + esc(m.error) + '</p>' : '') +
+      (m.loading ? '<div class="prod-card"><div class="prod-empty">Sohbetler yükleniyor…</div></div>' : '<div class="prod-feed-list">' + list + '</div>');
+  }
+
+  function bindMessages() {
+    document.querySelectorAll('[data-chat-open]').forEach(function (b) {
+      b.onclick = function () { openGroupChat(b.dataset.chatOpen, b.dataset.chatName, 'messages'); };
+    });
+  }
+
+  async function openGroupChat(groupId, groupName, returnView) {
+    state.messages.chat = {
+      groupId: groupId, groupName: groupName || 'Grup', returnView: returnView || 'messages',
+      messages: [], loading: true, error: ''
+    };
+    state.view = 'groupChat';
+    renderApp();
+    await loadGroupChat();
+  }
+
+  async function loadGroupChat() {
+    var c = state.messages.chat;
+    if (!c) return;
+    c.loading = true; c.error = '';
+    renderApp();
+    try {
+      c.messages = await api('/rest/v1/group_messages?select=id,sender_id,sender_display,body,created_at&group_id=eq.' + encodeURIComponent(c.groupId) + '&order=created_at.asc&limit=100') || [];
+    } catch (e) {
+      c.error = e.message || 'Mesajlar yüklenemedi.';
+    } finally {
+      c.loading = false;
+      renderApp();
+    }
+  }
+
+  function renderGroupChat() {
+    var c = state.messages.chat;
+    if (!c) return '<div class="prod-card"><div class="prod-empty">Sohbet bulunamadı.</div></div>';
+    var thread = c.messages.length ? c.messages.map(function (m) {
+      var mine = m.sender_id === state.session.user_id;
+      return '<div class="chat-row ' + (mine ? 'mine' : '') + '"><div class="chat-bubble">' +
+        '<div class="chat-meta"><b>' + esc(mine ? 'Sen' : publicName(m.sender_display || 'Komşu')) + '</b><span>' + timeAgo(m.created_at) + '</span></div>' +
+        '<p>' + esc(m.body) + '</p></div></div>';
+    }).join('') : '<div class="chat-empty">Henüz mesaj yok. İlk mesajı sen yaz.</div>';
+    var backLabel = c.returnView === 'groupDetail' ? 'Gruba dön' : 'Mesajlar';
+    return '<div class="chat-screen"><div class="chat-head"><button class="prod-linkbtn" data-chat-back="1">← ' + backLabel + '</button>' +
+      '<div><h1>' + esc(c.groupName) + '</h1><small>Grup sohbeti · yalnızca üyeler</small></div></div>' +
+      (c.error ? '<p class="prod-error">' + esc(c.error) + '</p>' : '') +
+      (c.loading ? '<div class="prod-card"><div class="prod-empty">Mesajlar yükleniyor…</div></div>' : '<div class="chat-thread" id="chat-thread">' + thread + '</div>') +
+      '<form id="chat-form" class="chat-composer"><input class="prod-input" id="chat-body" maxlength="2000" placeholder="Gruba mesaj yaz…" autocomplete="off"><button class="prod-btn" type="submit">Gönder</button></form></div>';
+  }
+
+  async function sendGroupChatMessage() {
+    var c = state.messages.chat;
+    var input = document.getElementById('chat-body');
+    if (!c || !input) return;
+    var body = input.value.trim();
+    if (!body) return;
+    var btn = document.querySelector('#chat-form button[type="submit"]');
+    if (btn) btn.disabled = true;
+    try {
+      await api('/rest/v1/rpc/send_group_message', { method: 'POST', body: JSON.stringify({ p_group_id: c.groupId, p_body: body }) });
+      await loadGroupChat();
+    } catch (e) {
+      toast(e.message || 'Mesaj gönderilemedi.');
+      if (btn) btn.disabled = false;
+    }
+  }
+
+  function bindGroupChat() {
+    document.querySelectorAll('[data-chat-back]').forEach(function (b) {
+      b.onclick = function () {
+        var c = state.messages.chat;
+        if (c && c.returnView === 'groupDetail') {
+          state.view = 'groupDetail'; renderApp();
+        } else {
+          state.view = 'messages'; loadMessages();
+        }
+      };
+    });
+    var form = document.getElementById('chat-form');
+    if (form) form.onsubmit = function (e) { e.preventDefault(); sendGroupChatMessage(); };
+    var thread = document.getElementById('chat-thread');
+    if (thread) thread.scrollTop = thread.scrollHeight;
   }
 
   async function loadWidget() {
@@ -2852,6 +2976,7 @@ function toast(text) {
             '<small>' + esc(m.user_no || 'sakin') + ' · ' + groupRoleLabel(m.role, g.kind) + (m.status === 'invited' ? ' · Davetli' : '') + '</small></div>' +
             (d.canManage && m.profile_id !== g.owner_id ? '<button class="prod-linkbtn group-member-remove" data-group-remove="' + m.profile_id + '" data-member-name="' + esc(m.display_name) + '">' + (m.status === 'invited' ? 'Daveti iptal et' : 'Çıkar') + '</button>' : '') + '</div>';
         }).join('') + '</div></section>' +
+      '<section class="prod-card" style="margin-top:14px"><h2>Grup sohbeti</h2><p class="prod-sub" style="margin-top:-3px">Grup üyeleriyle yalnızca bu gruba özel sohbet edin.</p><button class="prod-btn sm" data-group-chat="' + g.id + '" style="margin-top:8px">Sohbeti aç</button></section>' +
       (d.canManage ? '<section class="prod-card" style="margin-top:14px"><h2>Kişi davet et</h2>' +
         '<p class="prod-sub" style="margin-top:-3px">Yalnızca MH- numarasıyla davet gönderebilirsin. Davet edilen kişi bildirim alır; kabul ederse gruba katılır.</p>' +
         '<form id="group-invite-no-form" class="prod-row" style="margin-top:10px"><input class="prod-input" id="group-invite-no" maxlength="20" placeholder="MH-212489"><button class="prod-btn sm" type="submit">Davet et</button></form>' +
@@ -2927,6 +3052,9 @@ function toast(text) {
 
     document.querySelectorAll('[data-group-remove]').forEach(function (b) {
       b.onclick = function () { removeGroupMember(b.dataset.groupRemove, b.dataset.memberName); };
+    });
+    document.querySelectorAll('[data-group-chat]').forEach(function (b) {
+      b.onclick = function () { openGroupChat(b.dataset.groupChat, (state.groups.detail && state.groups.detail.group ? state.groups.detail.group.name : 'Grup'), 'groupDetail'); };
     });
     document.querySelectorAll('[data-site-panel]').forEach(function (b) {
       b.onclick = function () { openGroupSitePanel(b.dataset.sitePanel); };
