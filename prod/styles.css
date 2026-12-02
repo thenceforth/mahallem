@@ -503,7 +503,7 @@ body.prod-body {
     font: inherit; font-size: 11px; font-weight: 800; place-items: center; cursor: pointer;
   }
   .prod-tabbar {
-    display: grid; grid-template-columns: repeat(6, 1fr);
+    display: grid; grid-template-columns: repeat(7, 1fr);
     position: fixed; left: 0; right: 0; bottom: 0; z-index: 100;
     background: rgba(255,255,255,.97); border-top: 1px solid var(--prod-line);
     padding: 6px 3px calc(6px + env(safe-area-inset-bottom));
@@ -513,7 +513,7 @@ body.prod-body {
   .prod-tabbar button {
     display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
     border: 0; background: transparent; color: var(--prod-muted); font: inherit;
-    font-size: 9px; font-weight: 600; line-height: 1.1; padding: 4px 1px; cursor: pointer;
+    font-size: 8.4px; font-weight: 600; line-height: 1.1; padding: 4px 1px; cursor: pointer;
     border-radius: 9px; min-width: 0;
   }
   .prod-tabbar button span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
@@ -528,3 +528,4 @@ body.prod-body {
 .prod-event-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; margin: 8px 0 4px; padding: 8px 10px; border-radius: 10px; background: var(--prod-brand-soft); color: var(--prod-brand); font-size: 12px; font-weight: 650; }
 .prod-event-meta svg { vertical-align: -2px; }
 @media (max-width: 520px) { .prod-event-fields { grid-template-columns: 1fr; } .prod-event-fields .prod-field[style] { grid-column: auto !important; } }
+

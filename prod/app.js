@@ -27,6 +27,7 @@
     mahalle: { hood: null, loading: false, error: '' },
     notifications: { items: [], loading: false, error: '' },
     widget: { items: [], loading: false, error: '' },
+    groups: { mine: [], all: [], loading: false, error: '', formOpen: false },
   };
 
   // ------------------------------------------------------------------
@@ -102,6 +103,7 @@
       bell: '<path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/>',
       layers: '<path d="m12 3 9 5-9 5-9-5z"/><path d="m3 12 9 5 9-5"/><path d="m3 16 9 5 9-5"/>',
       calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/>',
+      users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
       lock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
       shield: '<path d="M12 3 20 6v5c0 5-3.4 8.5-8 10-4.6-1.5-8-5-8-10V6z"/><path d="m9 12 2 2 4-4"/>',
       out: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',
@@ -812,6 +814,7 @@ function toast(text) {
             '<button data-view="kurumlar" class="' + (state.view === 'kurumlar' ? 'on' : '') + '">' + icon('bank', 19) + ' Kurumlar</button>' +
             '<button data-view="widget" class="' + (state.view === 'widget' ? 'on' : '') + '">' + icon('layers', 19) + ' Widget</button>' +
             '<button data-view="businesses" class="' + (state.view.indexOf('business') === 0 ? 'on' : '') + '">' + icon('store', 19) + ' İşletmeler</button>' +
+            '<button data-view="groups" class="' + (state.view === 'groups' ? 'on' : '') + '">' + icon('users', 19) + ' Gruplarım</button>' +
             '<button data-view="messages" class="' + (state.view === 'messages' ? 'on' : '') + '">' + icon('message', 19) + ' Mesajlar</button>' +
             '<button data-view="notifications" class="' + (state.view === 'notifications' ? 'on' : '') + '">' + icon('bell', 19) + ' Bildirimler</button>' +
             '<button data-view="profile" class="' + (state.view === 'profile' || state.view === 'admin' ? 'on' : '') + '">' + icon('user', 19) + ' Profil</button>' +
@@ -830,6 +833,7 @@ function toast(text) {
         '<button data-view="businesses" class="' + (state.view.indexOf('business') === 0 ? 'on' : '') + '">' + icon('store', 19) + '<span>İşletmeler</span></button>' +
         '<button data-view="kurumlar" class="' + (state.view === 'kurumlar' ? 'on' : '') + '">' + icon('bank', 19) + '<span>Kurumlar</span></button>' +
         '<button data-view="widget" class="' + (state.view === 'widget' ? 'on' : '') + '">' + icon('layers', 19) + '<span>Widget</span></button>' +
+        '<button data-view="groups" class="' + (state.view === 'groups' ? 'on' : '') + '">' + icon('users', 19) + '<span>Gruplarım</span></button>' +
         '<button data-view="messages" class="' + (state.view === 'messages' ? 'on' : '') + '">' + icon('message', 19) + '<span>Mesajlar</span></button>' +
         '<button data-view="notifications" class="' + (state.view === 'notifications' ? 'on' : '') + '">' + icon('bell', 19) + '<span>Bildirimler</span></button>' +
       '</nav>';
@@ -862,6 +866,7 @@ function toast(text) {
     if (state.view === 'mahalle') return renderMahalle();
     if (state.view === 'kurumlar') return renderKurumlar();
     if (state.view === 'widget') return renderWidget();
+    if (state.view === 'groups') return renderGroups();
     if (state.view === 'messages') return renderMessages();
     if (state.view === 'notifications') return renderNotifications();
     if (state.view === 'admin') return renderAdmin();
@@ -878,6 +883,7 @@ function toast(text) {
     if (view === 'mahalle') { loadMahalle().then(renderApp); return; }
     if (view === 'kurumlar') { loadKurumlar().then(renderApp); return; }
     if (view === 'widget') { loadWidget().then(renderApp); return; }
+    if (view === 'groups') { loadGroups().then(renderApp); return; }
     if (view === 'notifications') { loadNotifications().then(renderApp); return; }
     if (view === 'messages') { renderApp(); return; }
     if (view === 'admin') { loadAdmin().then(renderApp); return; }
@@ -973,6 +979,7 @@ function toast(text) {
     if (state.view === 'institutionApply') { bindInstitutionApply(); return; }
     if (state.view === 'verificationApply') { bindVerificationApply(); return; }
     if (state.view === 'kurumlar') { bindKurumlar(); return; }
+    if (state.view === 'groups') { bindGroups(); return; }
     if (state.view === 'admin') { bindAdmin(); return; }
     if (state.view !== 'feed') return;
     var cat = document.getElementById('post-cat');
@@ -1702,6 +1709,128 @@ function toast(text) {
         '<div class="prod-account-card"><span class="prod-account-ic">' + icon('bank', 20) + '</span><h3>Kurumlar</h3><p>Belediye ve muhtarlık hesaplarını gör.</p><button class="prod-btn ghost" data-view="kurumlar">Kurumlara git</button></div>' +
         '<div class="prod-account-card"><span class="prod-account-ic">' + icon('bell', 20) + '</span><h3>Bildirimler</h3><p>Başvuru ve hesap durumlarını takip et.</p><button class="prod-btn ghost" data-view="notifications">Bildirimlere git</button></div>' +
       '</div>';
+  }
+
+  async function loadGroups() {
+    state.groups.loading = true;
+    state.groups.error = '';
+    try {
+      var hood = state.profile.active_hood_id;
+      var all = await api('/rest/v1/groups?select=id,name,description,kind,visibility,created_at&hood_id=eq.' + encodeURIComponent(hood) + '&order=created_at.desc');
+      var mem = await api('/rest/v1/group_members?select=group_id,role,status&profile_id=eq.' + encodeURIComponent(state.session.user_id) + '&status=eq.active');
+      var roles = {};
+      (mem || []).forEach(function (x) { roles[x.group_id] = x.role; });
+      state.groups.roles = roles;
+      state.groups.all = all || [];
+      state.groups.mine = (all || []).filter(function (g) { return !!roles[g.id]; });
+    } catch (e) {
+      state.groups.error = e.message || 'Gruplar yüklenemedi.';
+      state.groups.all = [];
+      state.groups.mine = [];
+    } finally {
+      state.groups.loading = false;
+    }
+  }
+
+  function groupVisibility(v) {
+    return v === 'private' ? 'Özel' : v === 'invite' ? 'Davetli' : 'Mahalle';
+  }
+
+  function renderGroups() {
+    var g = state.groups;
+    function card(x) {
+      var joined = !!(g.roles && g.roles[x.id]);
+      var canJoin = x.visibility === 'hood' && !joined;
+      return '<section class="prod-card"><div class="prod-biz" style="align-items:flex-start"><span class="prod-biz-ic">👥</span>' +
+        '<div class="prod-biz-b"><b>' + esc(x.name) + ' <span class="prod-badge">' + esc(x.kind || 'Topluluk') + '</span></b>' +
+        '<small>' + esc(groupVisibility(x.visibility)) + ' grup' + (joined ? ' · Üyesin' : '') + '</small>' +
+        (x.description ? '<p style="margin:5px 0 0;color:var(--prod-muted);font-size:12.5px;line-height:1.5">' + esc(x.description) + '</p>' : '') + '</div>' +
+        (canJoin ? '<button class="prod-btn sm" data-group-join="' + x.id + '">Katıl</button>' : '') + '</div></section>';
+    }
+    return '<div class="prod-page-h"><div><p class="prod-eyebrow">Mahalle toplulukları</p><h1 class="prod-title">Gruplarım</h1>' +
+      '<p class="prod-sub">Üye olduğun gruplar ve mahallendeki açık topluluklar.</p></div>' +
+      '<button class="prod-btn sm" data-group-new="1">+ Yeni grup</button></div>' +
+      (g.formOpen ? '<section class="prod-card" style="margin-bottom:14px"><h2>Yeni grup</h2><form id="group-form">' +
+        '<label class="prod-field"><span>Grup adı</span><input class="prod-input" id="group-name" maxlength="80" required placeholder="Örn. Site sakinleri"></label>' +
+        '<div class="prod-row" style="gap:8px;align-items:flex-end"><label class="prod-field" style="flex:1"><span>Tür</span><select class="prod-select" id="group-kind">' +
+          '<option value="topluluk">Topluluk</option><option value="site">Site</option><option value="veli">Veli grubu</option><option value="okul">Okul</option><option value="hobi">Hobi</option><option value="diger">Diğer</option></select></label>' +
+          '<label class="prod-field" style="flex:1"><span>Görünürlük</span><select class="prod-select" id="group-visibility">' +
+          '<option value="hood">Mahalle (herkes görebilir)</option><option value="invite">Davetli</option><option value="private">Özel</option></select></label></div>' +
+        '<label class="prod-field"><span>Açıklama <small>isteğe bağlı</small></span><textarea class="prod-textarea" id="group-desc" maxlength="500" rows="2"></textarea></label>' +
+        '<div class="prod-row"><button class="prod-btn" type="submit">Grubu oluştur</button><button class="prod-btn ghost" type="button" data-group-cancel="1">Vazgeç</button></div>' +
+      '</form></section>' : '') +
+      (g.error ? '<p class="prod-error">' + esc(g.error) + '</p>' : '') +
+      (g.loading ? '<div class="prod-card"><div class="prod-empty">Gruplar yükleniyor…</div></div>' :
+        '<div class="prod-feed-list">' +
+          (g.mine.length ? '<div><p class="prod-eyebrow">Üye olduğun gruplar</p>' + g.mine.map(card).join('') + '</div>' : '') +
+          '<div style="margin-top:4px"><p class="prod-eyebrow">Mahalle grupları</p>' +
+            (g.all.length ? g.all.map(card).join('') : '<div class="prod-card"><div class="prod-empty"><b>Henüz grup yok</b>İlk grubu sen aç.</div></div>') +
+          '</div>' +
+        '</div>');
+  }
+
+  async function createGroup() {
+    var name = document.getElementById('group-name').value.trim();
+    if (name.length < 2) { toast('Grup adı en az 2 karakter olmalı.'); return; }
+    var btn = document.querySelector('#group-form button[type="submit"]');
+    btn.disabled = true; btn.textContent = 'Oluşturuluyor…';
+    state.groups.error = '';
+    try {
+      var rows = await api('/rest/v1/groups', {
+        method: 'POST',
+        headers: { Prefer: 'return=representation' },
+        body: JSON.stringify({
+          hood_id: state.profile.active_hood_id,
+          owner_id: state.session.user_id,
+          name: name,
+          description: document.getElementById('group-desc').value.trim() || null,
+          kind: document.getElementById('group-kind').value,
+          visibility: document.getElementById('group-visibility').value
+        })
+      });
+      if (!rows || !rows[0]) throw new Error('Grup oluşturulamadı.');
+      await api('/rest/v1/group_members', {
+        method: 'POST',
+        headers: { Prefer: 'resolution=ignore-duplicates,return=minimal' },
+        body: JSON.stringify({ group_id: rows[0].id, profile_id: state.session.user_id, role: 'kurucu', status: 'active' })
+      });
+      state.groups.formOpen = false;
+      await loadGroups();
+      renderApp();
+      toast('Grup oluşturuldu.');
+    } catch (err) {
+      state.groups.error = err.message || 'Grup oluşturulamadı.';
+      renderApp();
+    }
+  }
+
+  async function joinGroup(id) {
+    try {
+      await api('/rest/v1/group_members', {
+        method: 'POST',
+        headers: { Prefer: 'resolution=ignore-duplicates,return=minimal' },
+        body: JSON.stringify({ group_id: id, profile_id: state.session.user_id, role: 'uye', status: 'active' })
+      });
+      await loadGroups();
+      renderApp();
+      toast('Gruba katıldın.');
+    } catch (e) {
+      toast(e.message || 'Gruba katılınamadı.');
+    }
+  }
+
+  function bindGroups() {
+    document.querySelectorAll('[data-group-new]').forEach(function (b) {
+      b.onclick = function () { state.groups.formOpen = true; renderApp(); };
+    });
+    document.querySelectorAll('[data-group-cancel]').forEach(function (b) {
+      b.onclick = function () { state.groups.formOpen = false; renderApp(); };
+    });
+    document.querySelectorAll('[data-group-join]').forEach(function (b) {
+      b.onclick = function () { b.disabled = true; joinGroup(b.dataset.groupJoin); };
+    });
+    var form = document.getElementById('group-form');
+    if (form) form.onsubmit = function (e) { e.preventDefault(); createGroup(); };
   }
 
   function bindBusinessList() {
