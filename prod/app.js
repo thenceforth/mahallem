@@ -677,65 +677,20 @@ function toast(text) {
       renderAuth(state.authError);
     }
   };
+  function startGoogleRedirectAuth() {
+    var token = state.pendingInviteToken;
+    var redirect = 'https://mahallemiz.net/' + (token ? '?grup=' + encodeURIComponent(token) : '');
+    var base = CFG.supabaseUrl.replace(/\/$/, '');
+    window.location.href = base + '/auth/v1/authorize?provider=google&redirect_to=' + encodeURIComponent(redirect);
+  }
+
   function initGoogleButton() {
-    if (!CFG.googleClientId) return;
     var slot = document.getElementById('google-btn');
     if (!slot) return;
-    // Mobilde hızlı giriş her zaman görünür; onay yoksa giriş sonrası
-    // KVKK/kullanım koşulları ekranı zorunlu olarak gelir.
-    slot.innerHTML = '';
-    loadGoogleScript().then(function () {
-      function draw() {
-        slot.innerHTML = '';
-        var avail = slot.parentElement ? slot.parentElement.clientWidth : 320;
-        var width = Math.max(200, Math.min(320, Math.floor(avail - 4)));
-        window.google.accounts.id.initialize({
-          client_id: CFG.googleClientId,
-          callback: window.mhGoogleCredential,
-          ux_mode: 'popup',
-          button_auto_select: false,
-          auto_select: false,
-          cancel_on_tap_outside: true,
-          locale: 'tr'
-        });
-        window.google.accounts.id.renderButton(slot, {
-          type: 'standard', theme: 'filled_blue', size: 'large',
-          text: 'continue_with', shape: 'rectangular', locale: 'tr',
-          logo_alignment: 'left', width: width
-        });
-      }
-      draw();
-      // Mobil ağlarda GIS iframe'i bazen 0x0 kalabiliyor; yeniden dene.
-      setTimeout(function () {
-        var f = slot.querySelector('iframe');
-        if (!f || f.offsetWidth < 30) draw();
-      }, 1000);
-      setTimeout(function () {
-        var f = slot.querySelector('iframe');
-        if (f && f.offsetWidth >= 30) return;
-        // GIS hâlâ görünmüyorsa boş alan bırakma: tıklanabilir yedek buton.
-        slot.innerHTML = '<button type="button" class="prod-btn prod-google-fallback" id="google-fallback-btn" style="width:100%">' +
-          '<span style="font-weight:800;color:#fff">G</span> Google ile devam et</button>';
-        var fb = document.getElementById('google-fallback-btn');
-        if (!fb) return;
-        fb.onclick = function () {
-          try {
-            window.google.accounts.id.prompt(function (n) {
-              if (n.isNotDisplayed() || n.isSkippedMoment()) {
-                toast('Google bu tarayıcıda açılamıyor. E-posta ile devam edebilirsin.');
-                var email = document.getElementById('auth-email');
-                if (email) email.focus();
-              }
-            });
-          } catch (e) {
-            toast('Google bu tarayıcıda açılamıyor. E-posta ile devam edebilirsin.');
-          }
-        };
-      }, 2800);
-    }).catch(function () {
-      var wrap = document.getElementById('google-wrap');
-      if (wrap) wrap.innerHTML = '<div class="prod-consent-hint">Google girişi yüklenemedi. E-posta ile devam edebilirsin.</div>';
-    });
+    slot.innerHTML = '<button type="button" class="prod-btn prod-google-fallback" id="google-fallback-btn" style="width:100%">' +
+      '<span style="font-weight:800;color:#fff">G</span> Google ile devam et</button>';
+    var fb = document.getElementById('google-fallback-btn');
+    if (fb) fb.onclick = startGoogleRedirectAuth;
   }
 
   // ------------------------------------------------------------------
