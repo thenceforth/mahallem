@@ -35,7 +35,7 @@
     notifications: { items: [], loading: false, error: '', unread: 0 },
     widget: { items: [], loading: false, error: '' },
     sitePanel: { groupId: null, group: null, tab: 'kasa', loading: false, error: '', canManage: false, isOwner: false, isTeacher: false, ledger: [], editLedger: null, polls: [], votes: [], feedback: [], events: [], meetings: [] },
-    groups: { mine: [], all: [], discover: [], deleted: [], invites: [], loading: false, error: '', formOpen: false, detail: null, detailLoading: false, detailError: '', members: [], candidateQuery: '', inviteLink: null, inviteLoading: false },
+    groups: { mine: [], all: [], discover: [], deleted: [], invites: [], requests: [], loading: false, error: '', formOpen: false, detail: null, detailLoading: false, detailError: '', members: [], candidateQuery: '', inviteLink: null, inviteLoading: false },
   };
 
   // ------------------------------------------------------------------
@@ -428,7 +428,7 @@ function toast(text) {
     if (!state.inviteInfo) return '';
     var i = state.inviteInfo;
     return '<div class="prod-invite-banner"><span class="prod-invite-ic">' + icon('users', 20) + '</span>' +
-      '<div><b>' + esc(i.group_name) + ' grubuna davet edildin</b><small>' + esc(publicName(i.inviter_name || 'Bir komşu')) + ' seni davet etti. Üye olduktan sonra otomatik olarak gruba katılacaksın.</small></div>' +
+      '<div><b>' + esc(i.group_name) + ' grubuna davet edildin</b><small>' + esc(publicName(i.inviter_name || 'Bir komşu')) + ' seni davet etti. Üye olduktan sonra katılım isteğin grup yöneticisinin onayına gönderilecek.</small></div>' +
       '<span class="prod-badge">Davet</span></div>';
   }
 
@@ -458,7 +458,7 @@ function toast(text) {
         await refreshUnreadNotifications();
         renderApp();
         startUnreadPolling();
-        toast((joinedInvite.group_name || 'Gruba') + ' katıldın.');
+        toast(joinedInvite.approval_required ? 'Katılım isteğin gönderildi. Grup yöneticisinin onayı bekleniyor.' : (joinedInvite.group_name || 'Gruba') + ' katıldın.');
         return;
       }
       state.view = 'feed';
@@ -655,7 +655,7 @@ function toast(text) {
       state.view = 'groups';
       renderApp();
       startUnreadPolling();
-      toast((joinedInvite.group_name || 'Gruba') + ' katıldın.');
+      toast(joinedInvite.approval_required ? 'Katılım isteğin gönderildi. Grup yöneticisinin onayı bekleniyor.' : (joinedInvite.group_name || 'Gruba') + ' katıldın.');
       return;
     }
     state.view = 'feed';
@@ -2783,6 +2783,12 @@ function toast(text) {
       } catch (e) {
         state.groups.deleted = [];
       }
+      try {
+        var joinRequests = await api('/rest/v1/rpc/group_my_join_requests', { method: 'POST', body: '{}' });
+        state.groups.requests = joinRequests || [];
+      } catch (e) {
+        state.groups.requests = [];
+      }
     } catch (e) {
       state.groups.error = e.message || 'Gruplar yüklenemedi.';
       state.groups.all = [];
@@ -2833,7 +2839,10 @@ function toast(text) {
       (g.error ? '<p class="prod-error">' + esc(g.error) + '</p>' : '') +
       (g.loading ? '<div class="prod-card"><div class="prod-empty">Gruplar yükleniyor…</div></div>' :
         '<div class="prod-feed-list">' +
-          (g.deleted && g.deleted.length ? '<section class="prod-card group-archive-card" style="margin-bottom:14px"><h2>Silinen gruplar</h2><p class="prod-sub" style="margin-top:-3px">Gruplar 30 gün boyunca verileriyle birlikte burada bekler. Süre dolunca kalıcı olarak silinir.</p>' + g.deleted.map(function (x) {
+          (g.requests && g.requests.length ? '<section class="prod-card" style="margin-bottom:14px"><h2>Katılım isteklerin</h2><p class="prod-sub" style="margin-top:-3px">Grup yöneticisinin onayı bekleniyor.</p>' + g.requests.map(function (x) {
+        return '<div class="group-archive-row"><div><b>' + esc(x.group_name) + '</b><small>' + esc(groupKindLabel(x.kind)) + ' · ' + siteDate(x.requested_at) + ' tarihinde istek gönderildi</small></div><span class="prod-badge">Onay bekliyor</span></div>';
+      }).join('') + '</section>' : '') +
+      (g.deleted && g.deleted.length ? '<section class="prod-card group-archive-card" style="margin-bottom:14px"><h2>Silinen gruplar</h2><p class="prod-sub" style="margin-top:-3px">Gruplar 30 gün boyunca verileriyle birlikte burada bekler. Süre dolunca kalıcı olarak silinir.</p>' + g.deleted.map(function (x) {
         var left = groupPurgeDays(x);
         var leftText = left > 0 ? left + ' gün içinde kalıcı silinir' : 'Süre doldu, en kısa sürede kalıcı silinecek';
         return '<div class="group-archive-row"><div><b>' + esc(x.name) + '</b><small>' + esc(groupKindLabel(x.kind)) + ' · ' + esc(x.member_count || 0) + ' üye · ' + siteDate(x.deleted_at) + ' tarihinde silindi · ' + leftText + '</small></div><button class="prod-btn ghost sm" type="button" data-group-restore="' + x.id + '">Geri al</button></div>';
@@ -3594,17 +3603,18 @@ function toast(text) {
           var roleText = groupRoleLabel(m.role, g.kind) + (m.is_teacher ? ' · Öğretmen' : '');
           return '<div class="group-member-row"><span class="prod-avatar">' + esc(initials(m.display_name)) + '</span>' +
             '<div class="group-member-b"><b>' + esc(publicName(m.display_name)) + (isMe ? ' <small>(sen)</small>' : '') + (m.verified ? ' ' + verifyBadge('✓') : '') + '</b>' +
-            '<small>' + esc(m.user_no || 'sakin') + ' · ' + esc(roleText) + (m.status === 'invited' ? ' · Davetli' : '') + '</small></div>' +
+            '<small>' + esc(m.user_no || 'sakin') + ' · ' + esc(roleText) + (m.status === 'invited' ? ' · Davetli' : '') + (m.status === 'requested' ? ' · Katılım isteği' : '') + '</small></div>' +
             '<div class="group-member-actions">' +
-            (d.canManage && g.kind === 'veli' && m.status === 'active' ? '<button class="prod-linkbtn" data-group-teacher="' + m.profile_id + '" data-teacher-state="' + (m.is_teacher ? '1' : '0') + '">' + (m.is_teacher ? 'Öğretmenliği kaldır' : 'Öğretmen yap') + '</button>' : '') +
-            (d.canManage && m.profile_id !== g.owner_id ? '<button class="prod-linkbtn group-member-remove" data-group-remove="' + m.profile_id + '" data-member-name="' + esc(m.display_name) + '">' + (m.status === 'invited' ? 'Daveti iptal et' : 'Çıkar') + '</button>' : '') + '</div></div>';
+            (d.canManage && m.status === 'requested' ? '<button class="prod-btn sm" data-group-request-approve="' + m.profile_id + '">Onayla</button><button class="prod-btn ghost sm" data-group-request-reject="' + m.profile_id + '">Reddet</button>' :
+              (d.canManage && g.kind === 'veli' && m.status === 'active' ? '<button class="prod-linkbtn" data-group-teacher="' + m.profile_id + '" data-teacher-state="' + (m.is_teacher ? '1' : '0') + '">' + (m.is_teacher ? 'Öğretmenliği kaldır' : 'Öğretmen yap') + '</button>' : '') +
+              (d.canManage && m.profile_id !== g.owner_id && m.status !== 'requested' ? '<button class="prod-linkbtn group-member-remove" data-group-remove="' + m.profile_id + '" data-member-name="' + esc(m.display_name) + '">' + (m.status === 'invited' ? 'Daveti iptal et' : 'Çıkar') + '</button>' : '')) + '</div></div>';
         }).join('') + '</div></section>' +
       '<section class="prod-card" style="margin-top:14px"><h2>Grup sohbeti</h2><p class="prod-sub" style="margin-top:-3px">Grup üyeleriyle yalnızca bu gruba özel sohbet edin.</p><button class="prod-btn sm" data-group-chat="' + g.id + '" style="margin-top:8px">Sohbeti aç</button></section>' +
       (d.canManage ? '<section class="prod-card" style="margin-top:14px"><h2>Kişi davet et</h2>' +
         '<p class="prod-sub" style="margin-top:-3px">Yalnızca MH- numarasıyla davet gönderebilirsin. Davet edilen kişi bildirim alır; kabul ederse gruba katılır.</p>' +
         '<form id="group-invite-no-form" class="prod-row" style="margin-top:10px"><input class="prod-input" id="group-invite-no" maxlength="20" placeholder="MH-212489"><button class="prod-btn sm" type="submit">Davet et</button></form>' +
         '<p class="prod-note">İsimle sakin arama, kişi listesi veya personel kaydı yapılamaz. Gruba katılım yalnızca MH numarasına gönderilen davetin kabulüyle olur.</p></section>' : '') +
-      (d.canManage ? '<section class="prod-card group-invite-card" style="margin-top:14px"><h2>Davet linki ve karekod</h2><p class="prod-sub" style="margin-top:-3px">Bağlantıyı veya karekodu paylaş. Daveti alan kişi üye değilse kayıt olduktan sonra otomatik olarak gruba katılır.</p>' +
+      (d.canManage ? '<section class="prod-card group-invite-card" style="margin-top:14px"><h2>Davet linki ve karekod</h2><p class="prod-sub" style="margin-top:-3px">Bağlantıyı veya karekodu paylaş. Daveti alan kişi üye değilse kayıt olduktan sonra katılım isteği gönderir; grup yöneticisinin onayıyla gruba katılır.</p>' +
         (state.groups.inviteLink
           ? '<div class="group-invite-link-row"><input class="prod-input" id="group-invite-link" readonly value="' + esc(state.groups.inviteLink.url) + '"><button class="prod-btn sm" type="button" data-copy-invite="1">Kopyala</button><button class="prod-btn ghost sm" type="button" data-wa-invite="1">WhatsApp</button></div>' +
             '<div class="group-invite-qr" id="group-invite-qr"></div>' +
@@ -3785,6 +3795,16 @@ function toast(text) {
     } catch (e) { toast(e.message || 'Öğretmen ataması yapılamadı.'); }
   }
 
+  async function reviewGroupJoinRequest(profileId, approved) {
+    var gid = state.groups.detail && state.groups.detail.group ? state.groups.detail.group.id : null;
+    if (!gid) return;
+    try {
+      await api('/rest/v1/rpc/group_review_join_request', { method: 'POST', body: JSON.stringify({ p_group_id: gid, p_profile_id: profileId, p_approved: !!approved }) });
+      await openGroupDetail(gid);
+      toast(approved ? 'Katılım isteği onaylandı.' : 'Katılım isteği reddedildi.');
+    } catch (e) { toast(e.message || 'Katılım isteği yanıtlanamadı.'); }
+  }
+
   function bindGroupDetail() {
     document.querySelectorAll('[data-group-back]').forEach(function (b) {
       b.onclick = function () { state.view = 'groups'; renderApp(); };
@@ -3795,6 +3815,12 @@ function toast(text) {
     });
     document.querySelectorAll('[data-group-teacher]').forEach(function (b) {
       b.onclick = function () { b.disabled = true; setGroupTeacher(b.dataset.groupTeacher, b.dataset.teacherState !== '1'); };
+    });
+    document.querySelectorAll('[data-group-request-approve]').forEach(function (b) {
+      b.onclick = function () { b.disabled = true; reviewGroupJoinRequest(b.dataset.groupRequestApprove, true); };
+    });
+    document.querySelectorAll('[data-group-request-reject]').forEach(function (b) {
+      b.onclick = function () { b.disabled = true; reviewGroupJoinRequest(b.dataset.groupRequestReject, false); };
     });
     document.querySelectorAll('[data-group-chat]').forEach(function (b) {
       b.onclick = function () { var dg = state.groups.detail && state.groups.detail.group; openGroupChat(b.dataset.groupChat, dg ? dg.name : 'Grup', 'groupDetail', dg ? dg.kind : ''); };
