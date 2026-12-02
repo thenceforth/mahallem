@@ -519,18 +519,22 @@ function toast(text) {
     loadGoogleScript().then(function () {
       function draw() {
         slot.innerHTML = '';
+        var avail = slot.parentElement ? slot.parentElement.clientWidth : 320;
+        var width = Math.max(200, Math.min(320, Math.floor(avail - 4)));
         window.google.accounts.id.initialize({
           client_id: CFG.googleClientId,
           callback: window.mhGoogleCredential,
           ux_mode: 'popup',
+          use_fedcm_for_button: true,
+          button_auto_select: false,
           auto_select: false,
           cancel_on_tap_outside: true,
           locale: 'tr'
         });
         window.google.accounts.id.renderButton(slot, {
-          type: 'standard', theme: 'outline', size: 'large',
+          type: 'standard', theme: 'filled_blue', size: 'large',
           text: 'continue_with', shape: 'rectangular', locale: 'tr',
-          logo_alignment: 'left', width: 320
+          logo_alignment: 'left', width: width
         });
       }
       draw();
@@ -563,6 +567,7 @@ function toast(text) {
           (state.authError ? '<p class="prod-error" style="margin-top:12px">' + esc(state.authError) + '</p>' : '') +
           (state.authMessage ? '<p class="prod-error" style="margin-top:12px;background:#E7F1EA;border-color:#CFE3D6;color:#16694C">' + esc(state.authMessage) + '</p>' : '') +
           '<div class="prod-oauth" id="google-wrap"><div id="google-btn"></div></div>' +
+          '<p class="prod-auth-help" style="margin-top:-4px">Google düğmesi açılmıyorsa aşağıdaki e-posta bağlantısını kullanabilirsin.</p>' +
           '<div class="prod-divider"><span>veya e-posta ile</span></div>' +
           '<form id="auth-form" style="margin-top:10px">' +
             '<label class="prod-field"><span>Görünen ad</span><input class="prod-input" id="auth-name" maxlength="40" autocomplete="name" placeholder="Örn. Merve K."></label>' +
