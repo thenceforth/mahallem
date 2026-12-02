@@ -27,7 +27,7 @@
     mahalle: { hood: null, loading: false, error: '' },
     notifications: { items: [], loading: false, error: '' },
     widget: { items: [], loading: false, error: '' },
-    groups: { mine: [], all: [], discover: [], invites: [], loading: false, error: '', formOpen: false, detail: null, detailLoading: false, detailError: '', members: [], candidates: [], candidateQuery: '' },
+    groups: { mine: [], all: [], discover: [], invites: [], loading: false, error: '', formOpen: false, detail: null, detailLoading: false, detailError: '', members: [], candidateQuery: '' },
   };
 
   // ------------------------------------------------------------------
@@ -2442,8 +2442,6 @@ function toast(text) {
     state.groups.detailError = '';
     state.groups.detail = null;
     state.groups.members = [];
-    state.groups.candidates = [];
-    state.groups.candidateQuery = '';
     renderApp();
     try {
       var group = (state.groups.all || []).filter(function (x) { return x.id === id; })[0];
@@ -2457,10 +2455,6 @@ function toast(text) {
       var canManage = group.owner_id === state.session.user_id || !!(self && (self.role === 'kurucu' || self.role === 'yonetici'));
       state.groups.detail = { group: group, canManage: canManage };
       state.groups.members = members || [];
-      if (canManage) {
-        var candidates = await api('/rest/v1/rpc/group_candidates', { method: 'POST', body: JSON.stringify({ p_group_id: id, p_query: '' }) });
-        state.groups.candidates = candidates || [];
-      }
     } catch (e) {
       state.groups.detailError = e.message || 'Grup yüklenemedi.';
     } finally {
@@ -2490,35 +2484,11 @@ function toast(text) {
             '<small>' + esc(m.user_no || 'sakin') + ' · ' + groupRoleLabel(m.role) + (m.status === 'invited' ? ' · Davetli' : '') + '</small></div>' +
             (d.canManage && m.profile_id !== g.owner_id ? '<button class="prod-linkbtn group-member-remove" data-group-remove="' + m.profile_id + '" data-member-name="' + esc(m.display_name) + '">' + (m.status === 'invited' ? 'Daveti iptal et' : 'Çıkar') + '</button>' : '') + '</div>';
         }).join('') + '</div></section>' +
-      (d.canManage ? '<section class="prod-card" style="margin-top:14px"><h2>Kişi ekle</h2>' +
-        '<p class="prod-sub" style="margin-top:-3px">Mahallendeki bir sakini adı veya MH- numarasıyla bulup gruba ekle.</p>' +
-        '<form id="group-add-form" class="prod-row" style="margin-top:10px"><input class="prod-input" id="group-add-query" maxlength="80" value="' + esc(state.groups.candidateQuery) + '" placeholder="İsim veya MH- numarası"><button class="prod-btn sm" type="submit">Kişi ara</button></form>' +
-        '<div class="group-add-results">' +
-          (state.groups.candidates.length ? state.groups.candidates.map(function (c) {
-            return '<div class="group-member-row group-candidate-row"><span class="prod-avatar">' + esc(initials(c.display_name)) + '</span>' +
-              '<div class="group-member-b"><b>' + esc(publicName(c.display_name)) + (c.verified ? ' ' + verifyBadge('✓') : '') + '</b><small>' + esc(c.user_no || 'sakin') + '</small></div>' +
-              '<button class="prod-btn sm" data-group-add="' + c.profile_id + '">Davet et</button></div>';
-          }).join('') : '<div class="prod-empty" style="padding:12px 0 2px">' + (state.groups.candidateQuery ? 'Bu aramayla kimse bulunamadı.' : 'Eklenebilecek komşular burada görünecek.') + '</div>') +
-        '</div>' +
-        '<div style="border-top:1px solid var(--prod-line);margin-top:14px;padding-top:12px"><b style="font-size:13px">MH numarasıyla davet et</b><p class="prod-sub" style="margin:3px 0 8px">Başka mahalledeki bir arkadaşını MH- numarasıyla gruba davet edebilirsin. Bildirim alır; kabul ederse üye olur.</p>' +
-        '<form id="group-invite-no-form" class="prod-row"><input class="prod-input" id="group-invite-no" maxlength="20" placeholder="MH-212489"><button class="prod-btn sm" type="submit">Davet et</button></form></div>' +
-        '<p class="prod-note">Grup üyeleri yalnızca bu grubun üyelerini görebilir. Davetli ve özel gruplarda kişileri yine sen davet edebilirsin.</p></section>' : '') +
+      (d.canManage ? '<section class="prod-card" style="margin-top:14px"><h2>Kişi davet et</h2>' +
+        '<p class="prod-sub" style="margin-top:-3px">Yalnızca MH- numarasıyla davet gönderebilirsin. Davet edilen kişi bildirim alır; kabul ederse gruba katılır.</p>' +
+        '<form id="group-invite-no-form" class="prod-row" style="margin-top:10px"><input class="prod-input" id="group-invite-no" maxlength="20" placeholder="MH-212489"><button class="prod-btn sm" type="submit">Davet et</button></form>' +
+        '<p class="prod-note">İsimle sakin arama, kişi listesi veya personel kaydı yapılamaz. Gruba katılım yalnızca MH numarasına gönderilen davetin kabulüyle olur.</p></section>' : '') +
       '</div>';
-  }
-
-  async function searchGroupCandidates(query) {
-    if (!state.groups.detail) return;
-    state.groups.candidateQuery = String(query || '').trim();
-    try {
-      var rows = await api('/rest/v1/rpc/group_candidates', {
-        method: 'POST',
-        body: JSON.stringify({ p_group_id: state.groups.detail.group.id, p_query: state.groups.candidateQuery })
-      });
-      state.groups.candidates = rows || [];
-      renderApp();
-    } catch (e) {
-      toast(e.message || 'Kişi aranamadı.');
-    }
   }
 
   async function inviteGroupByNo(userNo) {
@@ -2535,21 +2505,6 @@ function toast(text) {
       toast('Davet gönderildi.');
     } catch (e) {
       toast(e.message || 'Davet gönderilemedi.');
-    }
-  }
-
-  async function addGroupMember(profileId) {
-    if (!state.groups.detail) return;
-    var groupId = state.groups.detail.group.id;
-    try {
-      await api('/rest/v1/rpc/group_add_member', {
-        method: 'POST',
-        body: JSON.stringify({ p_group_id: groupId, p_profile_id: profileId })
-      });
-      await openGroupDetail(groupId);
-      toast('Davet gönderildi; kişi kabul edince gruba katılacak.');
-    } catch (e) {
-      toast(e.message || 'Kişi gruba eklenemedi.');
     }
   }
 
@@ -2580,14 +2535,7 @@ function toast(text) {
     document.querySelectorAll('[data-group-back]').forEach(function (b) {
       b.onclick = function () { state.view = 'groups'; renderApp(); };
     });
-    var form = document.getElementById('group-add-form');
-    if (form) form.onsubmit = function (e) {
-      e.preventDefault();
-      searchGroupCandidates(document.getElementById('group-add-query').value);
-    };
-    document.querySelectorAll('[data-group-add]').forEach(function (b) {
-      b.onclick = function () { b.disabled = true; addGroupMember(b.dataset.groupAdd); };
-    });
+
     document.querySelectorAll('[data-group-remove]').forEach(function (b) {
       b.onclick = function () { removeGroupMember(b.dataset.groupRemove, b.dataset.memberName); };
     });
