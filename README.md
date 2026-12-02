@@ -460,7 +460,7 @@ Diğer işletmelerde seed yönetici yok; "Paneli gör" demo kurucu sakin hesabı
   **İşletme paneli / İşletmelerim / Yetkiler** erişimi açık kalır.
 - **Katlanabilir sol menü**: **İşletme paneli** ve **İşletmeler** başlık düğmelerine tıklayınca
   alt menü açılıp kapanır; ok ayrı bir düğme değil, başlık düğmesinin içindedir. Tercih `navClosed`
-  olarak saklanır (v79).
+  olarak saklanır (v79). **Sol menü kendi içinde kayar**; orta akışın sonuna kadar inmek gerekmez (v80).
 
 ## İş ilanları (personel alımı)
 

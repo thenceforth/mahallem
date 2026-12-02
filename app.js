@@ -18,7 +18,7 @@
   function bizModsDefault() { return JSON.parse(JSON.stringify(BIZ_MODS_DEFAULT)); }
   var PILOT = 'Caferağa';
 var DEMO_SEED = 76;
-  window.MAHALLEM_VERSION = 79;
+  window.MAHALLEM_VERSION = 80;
   var SITE = 'https://thenceforth.github.io/mahallem/';
   var DAVET_CODES = ['CAFERAGA-7X2', 'DAVET-2026'];
 
