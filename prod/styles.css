@@ -1103,3 +1103,27 @@ body.prod-body {
   .att-actions { justify-content: flex-start; }
   .veli-form-child { align-items: flex-start; }
 }
+
+/* ---------------- ana sayfa canlı mahalle popup'ları ---------------- */
+.landing-live-popups { position: fixed; left: 20px; bottom: 20px; z-index: 90; width: min(324px, calc(100vw - 28px)); pointer-events: none; }
+.landing-live-pop { pointer-events: auto; position: relative; width: 100%; background: #fff; border: 1px solid #E8E1D4; border-left: 3px solid var(--pop-accent, #16694C); border-radius: 15px; padding: 13px 14px; box-shadow: 0 18px 48px rgba(24,42,31,.18); opacity: 0; transform: translateY(12px) scale(.98); transition: opacity .38s ease, transform .38s ease; }
+.landing-live-pop.show { opacity: 1; transform: translateY(0) scale(1); }
+.landing-live-close { position: absolute; top: 7px; right: 8px; width: 24px; height: 24px; border: 0; border-radius: 50%; background: transparent; color: #8A8174; font-size: 18px; line-height: 1; cursor: pointer; }
+.landing-live-close:hover { background: #F3EFE6; color: #1B2A22; }
+.landing-live-kicker { display: flex; align-items: center; gap: 5px; color: var(--pop-accent, #16694C); font-size: 9px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; }
+.landing-live-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #2F9E66; box-shadow: 0 0 0 0 rgba(47,158,102,.45); animation: landingLivePulse 1.8s infinite; }
+.landing-live-emoji { font-size: 22px; line-height: 1; margin: 8px 0 4px; }
+.landing-live-pop > b { display: block; padding-right: 15px; color: #1B2A22; font-size: 13px; line-height: 1.35; letter-spacing: -.01em; }
+.landing-live-pop > p { margin: 4px 0 9px; color: #6F7168; font-size: 11px; line-height: 1.5; }
+.landing-live-cta { display: inline-flex; align-items: center; gap: 5px; border: 0; background: transparent; padding: 0; color: var(--pop-accent, #16694C); font: inherit; font-size: 10.5px; font-weight: 800; cursor: pointer; }
+.landing-live-cta:hover { text-decoration: underline; }
+@keyframes landingLivePulse { 0%,100% { box-shadow: 0 0 0 0 rgba(47,158,102,.4); } 50% { box-shadow: 0 0 0 4px rgba(47,158,102,0); } }
+@media (max-width: 600px) {
+  .landing-live-popups { left: 12px; right: 12px; bottom: 12px; width: auto; }
+  .landing-live-pop { border-radius: 13px; padding: 11px 12px; }
+  .landing-live-pop > p { margin-bottom: 7px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .landing-live-pop { transition: none; transform: none; }
+  .landing-live-dot { animation: none; }
+}
