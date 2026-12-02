@@ -18,7 +18,7 @@
   function bizModsDefault() { return JSON.parse(JSON.stringify(BIZ_MODS_DEFAULT)); }
   var PILOT = 'Caferağa';
 var DEMO_SEED = 76;
-  window.MAHALLEM_VERSION = 78;
+  window.MAHALLEM_VERSION = 79;
   var SITE = 'https://thenceforth.github.io/mahallem/';
   var DAVET_CODES = ['CAFERAGA-7X2', 'DAVET-2026'];
 
@@ -1546,11 +1546,13 @@ var DEMO_SEED = 76;
             var isParent = !!(subs.length && subs.filter(function (s) { return s.v === view; }).length);
             var cls = (view === n.v || (n.v === 'gruplar' && view === 'grup')) ? 'on' : isParent ? 'parent-on' : '';
             var closed = !!state.navClosed[n.v];
-            var out = '<div class="nav-item' + (subs.length ? ' has-sub' : '') + (closed ? ' collapsed' : '') + '">' +
-              '<button class="' + cls + '" data-action="goto" data-view="' + n.v + '">' +
-              icon(n.ic, 19) + '<span>' + n.l + navBadge(n.v) + '</span></button>' +
-              (subs.length ? '<button class="nav-toggle" data-action="nav-toggle" data-k="' + n.v + '" aria-label="Alt menüyü aç/kapat" aria-expanded="' + (!closed) + '">' + icon('arrow', 14) + '</button>' : '') +
-              '</div>';
+            var out = '<button class="' + cls + (subs.length ? ' nav-parent' : '') + '" ' +
+              (subs.length
+                ? 'data-action="nav-toggle" data-k="' + n.v + '" aria-expanded="' + (!closed) + '"'
+                : 'data-action="goto" data-view="' + n.v + '"') + '>' +
+              icon(n.ic, 19) + '<span>' + n.l + navBadge(n.v) + '</span>' +
+              (subs.length ? '<span class="nav-arrow">' + icon('arrow', 14) + '</span>' : '') +
+              '</button>';
             if (subs.length && !closed) {
               out += '<div class="nav-sub">' + subs.map(function (s) {
                 return '<button class="' + (view === s.v ? 'on' : '') + '" data-action="goto" data-view="' + s.v + '">' +

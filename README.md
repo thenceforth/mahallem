@@ -458,8 +458,9 @@ Diğer işletmelerde seed yönetici yok; "Paneli gör" demo kurucu sakin hesabı
   ilk yüklemede onarılır.
 - **Sakin görünümü artık işletme menüsünü kapatmaz**: kurucu/yönetici sakin akışa döner, sol menüdeki
   **İşletme paneli / İşletmelerim / Yetkiler** erişimi açık kalır.
-- **Katlanabilir sol menü**: **İşletme paneli** ve **İşletmeler** alt menüleri okla açılıp kapanır;
-  tercih `navClosed` olarak saklanır.
+- **Katlanabilir sol menü**: **İşletme paneli** ve **İşletmeler** başlık düğmelerine tıklayınca
+  alt menü açılıp kapanır; ok ayrı bir düğme değil, başlık düğmesinin içindedir. Tercih `navClosed`
+  olarak saklanır (v79).
 
 ## İş ilanları (personel alımı)
 

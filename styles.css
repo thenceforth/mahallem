@@ -1955,16 +1955,14 @@ kbd { font-family: inherit; font-size: 10.5px; font-weight: 700; background: var
 @media (max-width: 900px) { .sf2 { grid-template-columns: 1fr; } .site-prev { position: static; } }
 
 /* ---------------- katlanabilir sol menü ---------------- */
-.nav-item { display: flex; align-items: center; gap: 2px; }
-.nav-item > button:first-child { flex: 1; min-width: 0; }
-.nav-toggle {
-  flex: none; width: 27px; height: 27px; display: grid; place-items: center;
-  border-radius: 8px; color: var(--ink-3); background: transparent;
+.nav button.nav-parent { padding-right: 10px; }
+.nav-arrow {
+  flex: none; margin-left: auto; display: inline-grid; place-items: center;
+  color: var(--ink-3); transition: transform .18s ease; transform: rotate(0deg);
 }
-.nav-toggle:hover { background: rgba(255,255,255,.75); color: var(--ink); }
-.nav-toggle .ic { transition: transform .18s ease; transform: rotate(90deg); }
-.nav-item.collapsed .nav-toggle .ic { transform: rotate(0deg); }
-.nav-item.collapsed > button:first-child { color: var(--ink-2); }
+.nav button.nav-parent:hover .nav-arrow { color: var(--ink); }
+.nav button.nav-parent[aria-expanded="true"] .nav-arrow { transform: rotate(90deg); }
+.nav button.nav-parent[aria-expanded="false"] .nav-arrow { transform: rotate(0deg); }
 
 /* ---------------- public site · profesyonel bölümler ---------------- */
 .sp-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
