@@ -28,6 +28,14 @@
   // yardımcılar
   // ------------------------------------------------------------------
   // ------------------------------------------------------------------
+  // onay sürümü
+  // ------------------------------------------------------------------
+  function needsConsent() {
+    var v = CFG.consentVersion || '2026-12-02';
+    return !state.profile || !state.profile.terms_accepted_at || state.profile.terms_version !== v;
+  }
+
+  // ------------------------------------------------------------------
   // hesap açılış türü
   // ------------------------------------------------------------------
   function accountTypeLabel(type) {
@@ -47,7 +55,7 @@
   }
   function startAccount(type) {
     setPendingAccount(type);
-    if (state.session && state.profile && state.profile.active_hood_id && state.profile.terms_accepted_at && state.profile.display_name_set) {
+    if (state.session && state.profile && state.profile.active_hood_id && !needsConsent() && state.profile.display_name_set) {
       if (type === 'business') {
         state.view = 'businessApply';
         state.businesses.error = '';
@@ -237,7 +245,7 @@
       body: JSON.stringify({
         email: email,
         create_user: true,
-        data: { display_name: displayName || '', consent_version: CFG.consentVersion || '' },
+        data: { display_name: displayName || '' },
       })
     });
   }
@@ -275,7 +283,7 @@
       history.replaceState(null, '', location.pathname);
       await loadUser();
       await loadProfile();
-      if (!state.profile.terms_accepted_at) { renderConsent(); return; }
+      if (needsConsent()) { renderConsent(); return; }
       if (!state.profile.display_name_set) { renderDisplayName(); return; }
       if (!state.profile.active_hood_id) { await openOnboarding(); return; }
       state.view = 'feed';
@@ -445,12 +453,12 @@
     history.replaceState(null, '', location.pathname);
     await loadUser();
     await loadProfile();
-    if (state.consentChecked && !state.profile.terms_accepted_at) { await acceptTerms(); }
-    if (!state.profile.terms_accepted_at) { renderConsent(); return; }
+    if (needsConsent()) { renderConsent(); return; }
     if (!state.profile.display_name_set) { renderDisplayName(); return; }
     await routeAfterProfile();
   }
   async function routeAfterProfile() {
+    if (needsConsent()) { renderConsent(); return; }
     if (!state.profile.active_hood_id) { await openOnboarding(); return; }
     var pending = getPendingAccount();
     if (pending === 'business') {
@@ -534,9 +542,6 @@
   (pending ? '<p class="prod-account-pending">' + icon('check', 13) + ' Seçilen hesap türü: <b>' + esc(pendingLabel) + '</b></p>' : '') +
           (state.authError ? '<p class="prod-error" style="margin-top:12px">' + esc(state.authError) + '</p>' : '') +
           (state.authMessage ? '<p class="prod-error" style="margin-top:12px;background:#E7F1EA;border-color:#CFE3D6;color:#16694C">' + esc(state.authMessage) + '</p>' : '') +
-          '<label class="prod-consent"><input type="checkbox" id="auth-consent"><span>' +
-            '<a href="legal.html#kvkk" target="_blank" rel="noopener">KVKK aydınlatma metnini</a> ve ' +
-            '<a href="legal.html#kullanim" target="_blank" rel="noopener">kullanım koşullarını</a> okudum; kabul ediyorum.</span></label>' +
           '<div class="prod-oauth" id="google-wrap"><div id="google-btn"></div></div>' +
           '<div class="prod-divider"><span>veya e-posta ile</span></div>' +
           '<form id="auth-form" style="margin-top:10px">' +
@@ -545,6 +550,7 @@
             '<button class="prod-btn" id="auth-send" type="submit" style="width:100%">Giriş bağlantısı gönder</button>' +
           '</form>' +
           '<p class="prod-auth-help">Telefon, adres, konum veya fotoğraf istemiyoruz. Yalnızca e-posta ve mahalle.</p>' +
+        '<p class="prod-auth-help">Girişten sonra yalnızca gerekliyse <a href="legal.html#kvkk" target="_blank" rel="noopener">KVKK</a> ve <a href="legal.html#kullanim" target="_blank" rel="noopener">kullanım koşulları</a> onayı istenir.</p>' +
         '</section>' +
       '</div>';
     var back = document.getElementById('auth-back');
@@ -554,8 +560,6 @@
       if (state.authBusy) return;
       var email = document.getElementById('auth-email').value.trim();
       var name = document.getElementById('auth-name').value.trim();
-      var consent = document.getElementById('auth-consent');
-      if (!consent || !consent.checked) { renderAuth('Devam etmek için KVKK ve kullanım koşulları onayını işaretle.'); return; }
       if (!email || email.indexOf('@') < 1) { renderAuth('Geçerli bir e-posta yaz.'); return; }
       state.authBusy = true;
       var btn = document.getElementById('auth-send');
@@ -571,14 +575,6 @@
         renderAuth(err.message || 'Bağlantı gönderilemedi.');
       }
     });
-    var consentBox = document.getElementById('auth-consent');
-    if (consentBox) {
-      consentBox.checked = !!state.consentChecked;
-      consentBox.onchange = function () {
-        state.consentChecked = consentBox.checked;
-        initGoogleButton();
-      };
-    }
     initGoogleButton();
   }
 
