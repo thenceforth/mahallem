@@ -2696,6 +2696,13 @@ function toast(text) {
     return v === 'private' ? 'Özel' : v === 'invite' ? 'Davetli' : 'Mahalle';
   }
 
+  function groupPurgeDays(x) {
+    var at = x && x.deleted_at ? new Date(x.deleted_at).getTime() : 0;
+    if (!at) return 30;
+    var left = Math.ceil((at + 30 * 86400000 - Date.now()) / 86400000);
+    return Math.max(0, left);
+  }
+
   function renderGroups() {
     var g = state.groups;
     function card(x) {
@@ -2722,8 +2729,10 @@ function toast(text) {
       (g.error ? '<p class="prod-error">' + esc(g.error) + '</p>' : '') +
       (g.loading ? '<div class="prod-card"><div class="prod-empty">Gruplar yükleniyor…</div></div>' :
         '<div class="prod-feed-list">' +
-          (g.deleted && g.deleted.length ? '<section class="prod-card group-archive-card" style="margin-bottom:14px"><h2>Silinen gruplar</h2><p class="prod-sub" style="margin-top:-3px">Silinen gruplar verileriyle birlikte burada bekler. İstediğinde geri alabilirsin.</p>' + g.deleted.map(function (x) {
-        return '<div class="group-archive-row"><div><b>' + esc(x.name) + '</b><small>' + esc(groupKindLabel(x.kind)) + ' · ' + esc(x.member_count || 0) + ' üye · ' + siteDate(x.deleted_at) + ' tarihinde silindi</small></div><button class="prod-btn ghost sm" type="button" data-group-restore="' + x.id + '">Geri al</button></div>';
+          (g.deleted && g.deleted.length ? '<section class="prod-card group-archive-card" style="margin-bottom:14px"><h2>Silinen gruplar</h2><p class="prod-sub" style="margin-top:-3px">Gruplar 30 gün boyunca verileriyle birlikte burada bekler. Süre dolunca kalıcı olarak silinir.</p>' + g.deleted.map(function (x) {
+        var left = groupPurgeDays(x);
+        var leftText = left > 0 ? left + ' gün içinde kalıcı silinir' : 'Süre doldu, en kısa sürede kalıcı silinecek';
+        return '<div class="group-archive-row"><div><b>' + esc(x.name) + '</b><small>' + esc(groupKindLabel(x.kind)) + ' · ' + esc(x.member_count || 0) + ' üye · ' + siteDate(x.deleted_at) + ' tarihinde silindi · ' + leftText + '</small></div><button class="prod-btn ghost sm" type="button" data-group-restore="' + x.id + '">Geri al</button></div>';
       }).join('') + '</section>' : '') +
       (g.invites.length ? '<section class="prod-card" style="margin-bottom:14px"><h2>Grup davetlerin</h2>' + g.invites.map(function (inv) {
         return '<div class="group-invite-row"><div class="group-member-b"><b>' + esc(inv.group_name) + '</b><small>' + esc(publicName(inv.owner_name)) + ' seni davet etti' + (inv.kind ? ' · ' + esc(inv.kind) : '') + '</small>' +
@@ -2854,7 +2863,7 @@ function toast(text) {
     var g = state.groups.detail && state.groups.detail.group;
     var sure = await siteConfirm({
       title: 'Grubu sil?',
-      text: '“' + (g ? g.name : 'Bu grup') + '” arşivlenecek. Üyeler, kasa, anketler, mesajlar ve diğer tüm veriler korunur; istediğinde geri alabilirsin.',
+      text: '“' + (g ? g.name : 'Bu grup') + '” arşivlenecek. Üyeler, kasa, anketler, mesajlar ve diğer tüm veriler korunur. 30 gün içinde geri alabilirsin; süre dolunca kalıcı olarak silinir.',
       confirmLabel: 'Grubu sil',
       cancelLabel: 'Vazgeç',
       danger: true
@@ -3360,7 +3369,7 @@ function toast(text) {
             '<p class="prod-note">Karekod 30 gün geçerlidir. Yeni link oluşturmak için tekrar oluşturabilirsin.</p>'
           : '<button class="prod-btn sm" type="button" data-create-invite-link="' + g.id + '"' + (state.groups.inviteLoading ? ' disabled' : '') + '>' + (state.groups.inviteLoading ? 'Oluşturuluyor…' : 'Davet linki oluştur') + '</button>') +
         '</section>' : '') +
-      (d.isOwner ? '<section class="prod-card group-danger-zone" style="margin-top:14px"><h2>Grubu sil</h2><p class="prod-sub">Grup arşivlenir; üyeler, mesajlar, kasa, anketler ve diğer veriler silinmez. Silinen gruplardan geri alabilirsin.</p><button class="prod-btn sm group-delete-btn" type="button" data-group-delete="' + g.id + '">Grubu sil</button></section>' : '') +
+      (d.isOwner ? '<section class="prod-card group-danger-zone" style="margin-top:14px"><h2>Grubu sil</h2><p class="prod-sub">Grup arşivlenir; üyeler, mesajlar, kasa, anketler ve diğer veriler 30 gün boyunca korunur. Bu süre içinde geri alabilirsin; süre dolunca kalıcı olarak silinir.</p><button class="prod-btn sm group-delete-btn" type="button" data-group-delete="' + g.id + '">Grubu sil</button></section>' : '') +
       '</div>';
   }
 
