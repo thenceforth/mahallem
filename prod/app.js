@@ -17,7 +17,7 @@
     authMessage: '',
     authError: '',
     onboard: { il: '', ilce: '', q: '', results: [], ils: [], ilceler: [] },
-    feed: { posts: [], loading: false, error: '', comments: {}, editId: null },
+    feed: { posts: [], loading: false, error: '', comments: {}, editId: null, stats: null },
     businesses: { rows: [], owned: [], loading: false, error: '', panel: null, panelLoading: false, panelError: '' },
     admin: { rows: [], institutions: [], loading: false, error: '' },
     pendingAccount: '',
@@ -914,10 +914,20 @@ function toast(text) {
   }
 
   function renderRail() {
-    return '<section class="prod-rail-card"><h3>Mahallemiz</h3>' +
-      '<p>Türkiye’nin 32.000 mahallesi için ücretsiz komşuluk ağı. Telefon, adres, konum ve fotoğraf istemiyoruz.</p>' +
-      '<div class="prod-rail-stat"><span>Toplanan bilgi</span><b>2</b></div>' +
-      '<div class="prod-rail-stat"><span>Ücret</span><b>0 ₺</b></div></section>' +
+    var s = state.feed.stats;
+    function num(n) { return Number(n || 0).toLocaleString('tr-TR'); }
+    return '<section class="prod-rail-card"><h3>Mahalle istatistikleri</h3>' +
+      '<p class="prod-rail-sub">' + esc(state.feed.hoodName || 'Mahalle') + (state.feed.hoodIlce ? ' · ' + esc(state.feed.hoodIlce) : '') + '</p>' +
+      (s
+        ? '<div class="prod-stat-grid">' +
+            '<div><b>' + num(s.residents) + '</b><span>Sakin</span></div>' +
+            '<div><b>' + num(s.verified_residents) + '</b><span>Onaylı sakin</span></div>' +
+            '<div><b>' + num(s.posts) + '</b><span>Gönderi</span></div>' +
+            '<div><b>' + num(s.businesses) + '</b><span>İşletme</span></div>' +
+            '<div><b>' + num(s.institutions) + '</b><span>Kurum</span></div>' +
+          '</div>'
+        : '<div class="prod-empty" style="padding:14px 0 2px">İstatistikler yükleniyor…</div>') +
+      '</section>' +
       '<section class="prod-rail-card"><h3>Kurallar</h3>' +
       '<p>Komşuna saygı, gerçek bilgi; reklam ve siyaset yok. Şikâyet edebilirsin, moderasyon inceler.</p></section>' +
       '<section class="prod-rail-card"><h3>Mahalle işletmeleri</h3>' +
@@ -975,6 +985,12 @@ function toast(text) {
       }
       var rows = await api('/rest/v1/posts?select=id,body,category,author_id,author_display,author_no,author_verified,event_at,event_place,created_at&hood_id=eq.' + encodeURIComponent(p.active_hood_id) + '&status=eq.published&order=created_at.desc&limit=30');
       state.feed.posts = rows || [];
+    try {
+      var st = await api('/rest/v1/rpc/hood_stats', { method: 'POST', body: JSON.stringify({ p_hood_id: p.active_hood_id }) });
+      state.feed.stats = st && st[0] ? st[0] : null;
+    } catch (e) {
+      state.feed.stats = null;
+    }
     } catch (e) {
       state.feed.error = e.message || 'Akış yüklenemedi.';
     } finally {
