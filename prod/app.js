@@ -2734,7 +2734,12 @@ function toast(text) {
     return isNaN(d.getTime()) ? '' : d.toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' }) + ' · ' + d.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
   }
   function pollOptions(p) {
-    try { var o = JSON.parse(p.options); return Array.isArray(o) ? o : []; } catch (e) { return []; }
+    if (Array.isArray(p.options)) return p.options;
+    if (Array.isArray(p.options && p.options.value)) return p.options.value;
+    if (typeof p.options === 'string') {
+      try { var o = JSON.parse(p.options); return Array.isArray(o) ? o : []; } catch (e) { return []; }
+    }
+    return [];
   }
 
   async function openGroupSitePanel(groupId) {
