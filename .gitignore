@@ -1,0 +1,5 @@
+.env.local
+.env
+.secrets/
+node_modules/
+backend/.supabase/
