@@ -485,27 +485,35 @@
     if (!CFG.googleClientId) return;
     var slot = document.getElementById('google-btn');
     if (!slot) return;
-    if (!state.consentChecked) {
-      slot.innerHTML = '<div class="prod-consent-hint">Google ile devam etmek için önce aşağıdaki onayı işaretle.</div>';
-      return;
-    }
+    // Mobilde hızlı giriş her zaman görünür; onay yoksa giriş sonrası
+    // KVKK/kullanım koşulları ekranı zorunlu olarak gelir.
     slot.innerHTML = '';
     loadGoogleScript().then(function () {
-      window.google.accounts.id.initialize({
-        client_id: CFG.googleClientId,
-        callback: window.mhGoogleCredential,
-        ux_mode: 'popup',
-        auto_select: false,
-        cancel_on_tap_outside: true
-      });
-      window.google.accounts.id.renderButton(slot, {
-        type: 'standard', theme: 'outline', size: 'large',
-        text: 'continue_with', shape: 'rectangular', locale: 'tr',
-        logo_alignment: 'left', width: 320
-      });
+      function draw() {
+        slot.innerHTML = '';
+        window.google.accounts.id.initialize({
+          client_id: CFG.googleClientId,
+          callback: window.mhGoogleCredential,
+          ux_mode: 'popup',
+          auto_select: false,
+          cancel_on_tap_outside: true,
+          locale: 'tr'
+        });
+        window.google.accounts.id.renderButton(slot, {
+          type: 'standard', theme: 'outline', size: 'large',
+          text: 'continue_with', shape: 'rectangular', locale: 'tr',
+          logo_alignment: 'left', width: 320
+        });
+      }
+      draw();
+      // Mobil ağlarda GIS iframe'i bazen 0x0 kalabiliyor; bir kez yeniden dene.
+      setTimeout(function () {
+        var f = slot.querySelector('iframe');
+        if (!f || f.offsetWidth < 30) draw();
+      }, 900);
     }).catch(function () {
       var wrap = document.getElementById('google-wrap');
-      if (wrap) wrap.remove();
+      if (wrap) wrap.innerHTML = '<div class="prod-consent-hint">Google girişi yüklenemedi. E-posta ile devam edebilirsin.</div>';
     });
   }
 
