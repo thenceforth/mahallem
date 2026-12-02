@@ -34,7 +34,7 @@
     messages: { loading: false, error: '', conversations: [], chat: null, chatLoading: false, chatError: '' },
     notifications: { items: [], loading: false, error: '', unread: 0 },
     widget: { items: [], loading: false, error: '' },
-    sitePanel: { groupId: null, group: null, tab: 'kasa', loading: false, error: '', canManage: false, isOwner: false, isTeacher: false, ledger: [], editLedger: null, polls: [], votes: [], feedback: [], events: [], meetings: [] },
+    sitePanel: { groupId: null, group: null, tab: 'kasa', loading: false, error: '', canManage: false, isOwner: false, isTeacher: false, ledger: [], editLedger: null, polls: [], votes: [], feedback: [], events: [], meetings: [], announcements: [], tasks: [], rsvps: [] },
     groups: { mine: [], all: [], discover: [], deleted: [], invites: [], requests: [], loading: false, error: '', formOpen: false, detail: null, detailLoading: false, detailError: '', members: [], candidateQuery: '', inviteLink: null, inviteLoading: false },
   };
 
@@ -3076,7 +3076,7 @@ function toast(text) {
     var d = state.groups.detail;
     state.sitePanel = { groupId: groupId, group: d.group, tab: 'kasa', loading: true, error: '',
       canManage: !!d.canManage, isOwner: !!d.isOwner, isTeacher: !!((state.groups.members || []).filter(function (m) { return m.profile_id === state.session.user_id; })[0] || {}).is_teacher,
-      ledger: [], editLedger: null, polls: [], votes: [], feedback: [], events: [], meetings: [] };
+      ledger: [], editLedger: null, polls: [], votes: [], feedback: [], events: [], meetings: [], announcements: [], tasks: [], rsvps: [] };
     state.view = 'groupSite';
     renderApp();
     await loadSitePanel();
@@ -3106,6 +3106,18 @@ function toast(text) {
         try { sp.meetings = await api('/rest/v1/rpc/veli_meeting_slots', { method: 'POST', body: JSON.stringify({ p_group_id: gid }) }) || []; }
         catch (e) { sp.meetings = []; }
       } else { sp.meetings = []; }
+      try {
+        var extra = await Promise.all([
+          api('/rest/v1/rpc/group_announcements_list', { method: 'POST', body: JSON.stringify({ p_group_id: gid }) }),
+          api('/rest/v1/rpc/group_tasks_list', { method: 'POST', body: JSON.stringify({ p_group_id: gid }) }),
+          api('/rest/v1/rpc/group_event_rsvps_list', { method: 'POST', body: JSON.stringify({ p_group_id: gid }) })
+        ]);
+        sp.announcements = extra[0] || [];
+        sp.tasks = extra[1] || [];
+        sp.rsvps = extra[2] || [];
+      } catch (e) {
+        sp.announcements = []; sp.tasks = []; sp.rsvps = [];
+      }
     } catch (e) {
       sp.error = e.message || 'Site yönetimi verileri yüklenemedi.';
     } finally {
@@ -3126,6 +3138,8 @@ function toast(text) {
     var pendingFeedback = sp.feedback.filter(function (f) { return f.status === 'new'; }).length;
     var tabs = [
       ['kasa', isVeli ? 'Sınıf Kasası' : 'Kasa ve Harcamalar', 'bank'],
+      ['duyuru', 'Duyurular', 'bell'],
+      ['gorev', isVeli ? 'Ödev & Görevler' : 'Görevler', 'check'],
       ['anket', 'Anketler', 'layers'],
       ['gorus', 'Öneri & Şikayet', 'message'],
       ['toplanti', 'Toplantı & Etkinlik', 'calendar']
@@ -3140,6 +3154,8 @@ function toast(text) {
     if (sp.loading) content = '<section class="prod-card"><div class="prod-empty">' + (isVeli ? 'Veli grubu' : 'Site yönetimi') + ' verileri yükleniyor…</div></section>';
     else if (sp.error) content = '<section class="prod-card"><p class="prod-error">' + esc(sp.error) + '</p></section>';
     else if (sp.tab === 'kasa') content = renderSiteLedger();
+    else if (sp.tab === 'duyuru') content = renderSiteAnnouncements();
+    else if (sp.tab === 'gorev') content = renderSiteTasks();
     else if (sp.tab === 'anket') content = renderSitePolls();
     else if (sp.tab === 'gorus') content = renderSiteFeedback();
     else if (sp.tab === 'gorusme') content = renderVeliMeetings();
@@ -3179,6 +3195,51 @@ function toast(text) {
     return '<div class="site-admin-grid"><section class="prod-card site-main-card"><div class="site-section-head"><div><p class="prod-eyebrow" style="margin:0 0 2px">Mali özet</p><h2 style="margin:0">' + (state.sitePanel.group && state.sitePanel.group.kind === 'veli' ? 'Sınıf kasası hareketleri' : 'Kasa hareketleri') + '</h2></div><span class="prod-badge">' + sp.ledger.length + ' kayıt</span></div>' +
       '<div class="site-kasa-mini"><div><span>Gelir</span><b class="in">' + siteMoney(income) + '</b></div><div><span>Gider</span><b class="out">' + siteMoney(expense) + '</b></div><div><span>Bakiye</span><b>' + siteMoney(total) + '</b></div></div>' +
       '<div class="site-table"><div class="site-table-head"><span>Tarih</span><span>Açıklama</span><span>Tür</span><span>Tutar</span><span>İşlem</span></div>' + rows + '</div></section>' + form + '</div>';
+  }
+
+  function renderSiteAnnouncements() {
+    var sp = state.sitePanel;
+    var canPublish = sp.canManage || sp.isTeacher;
+    var list = sp.announcements || [];
+    var cards = list.length ? list.map(function (a) {
+      return '<section class="prod-card group-ann-card' + (a.pinned ? ' pinned' : '') + '"><div class="group-ann-head"><div><span class="site-type-pill">' + (a.pinned ? '📌 Sabit duyuru' : 'Duyuru') + '</span><h3>' + esc(a.title) + '</h3><small>' + esc(publicName(a.creator_display || 'Yönetici')) + ' · ' + siteDateTime(a.created_at) + '</small></div>' +
+        (canPublish ? '<div class="group-ann-actions"><button class="prod-linkbtn" type="button" data-ann-pin="' + a.id + '" data-pinned="' + (a.pinned ? '1' : '0') + '">' + (a.pinned ? 'Sabit kaldır' : 'Sabitle') + '</button><button class="prod-linkbtn site-danger-link" type="button" data-ann-delete="' + a.id + '">Sil</button></div>' : '') + '</div>' +
+        (a.body ? '<p class="group-ann-body">' + esc(a.body) + '</p>' : '') + '</section>';
+    }).join('') : '<section class="prod-card"><div class="prod-empty"><b>Henüz duyuru yok</b>' + (canPublish ? 'İlk duyuruyu yayınlayarak grubu bilgilendir.' : 'Yönetici duyuru yayınladığında burada görünecek.') + '</div></section>';
+    var form = canPublish ? '<section class="prod-card site-form-card"><h2>Yeni duyuru</h2><p class="prod-sub" style="margin-top:-4px">Grubun tamamına görünür ve bildirim gönderilir.</p><form id="group-announcement-form">' +
+      '<label class="prod-field"><span>Başlık</span><input class="prod-input" id="ann-title" maxlength="160" required placeholder="Örn. Asansör bakımı hakkında"></label>' +
+      '<label class="prod-field"><span>Duyuru metni</span><textarea class="prod-textarea" id="ann-body" rows="5" maxlength="5000" placeholder="Duyuru detayları…"></textarea></label>' +
+      '<label class="prod-consent"><input type="checkbox" id="ann-pinned"><span>Önemli — panonun üstüne sabitle</span></label><button class="prod-btn" type="submit">Duyuruyu yayınla</button></form></section>' : '';
+    return '<div class="site-admin-grid"><div class="prod-feed-list">' + cards + '</div>' + form + '</div>';
+  }
+
+  function renderSiteTasks() {
+    var sp = state.sitePanel;
+    var canPublish = sp.canManage || sp.isTeacher;
+    var list = sp.tasks || [];
+    var members = (state.groups.members || []).filter(function (m) { return m.status === 'active'; });
+    var today = new Date().toISOString().slice(0, 10);
+    var cards = list.length ? list.map(function (t) {
+      var total = Number(t.total_count || 0) || 1;
+      var done = Number(t.completed_count || 0);
+      var pct = Math.min(100, Math.round(done * 100 / total));
+      var overdue = t.due_date && t.due_date < today && !t.closed_at;
+      var mineAssigned = !t.assigned_to || t.assigned_to === state.session.user_id;
+      var canToggle = !t.closed_at && (mineAssigned || canPublish);
+      return '<section class="prod-card group-task-card' + (t.closed_at ? ' closed' : '') + '"><div class="group-task-head"><div><span class="site-type-pill">' + (t.closed_at ? 'Kapandı' : overdue ? 'Gecikti' : 'Görev') + '</span><h3>' + esc(t.title) + '</h3>' +
+        '<small>' + (t.due_date ? 'Son tarih: ' + siteDate(t.due_date) : 'Son tarih yok') + ' · ' + (t.assigned_to ? esc(publicName(t.assigned_display || 'Üye')) : 'Tüm grup') + ' · ' + esc(publicName(t.creator_display || 'Yönetici')) + '</small></div>' +
+        (canPublish ? '<div class="group-task-manage"><button class="prod-linkbtn" type="button" data-task-close="' + t.id + '" data-closed="' + (t.closed_at ? '1' : '0') + '">' + (t.closed_at ? 'Yeniden aç' : 'Kapat') + '</button><button class="prod-linkbtn site-danger-link" type="button" data-task-delete="' + t.id + '">Sil</button></div>' : '') + '</div>' +
+        (t.description ? '<p class="prod-sub" style="margin:7px 0 0">' + esc(t.description) + '</p>' : '') +
+        '<div class="group-task-progress"><div><i style="width:' + pct + '%"></i></div><span>' + done + '/' + total + ' tamamlandı</span></div>' +
+        (canToggle ? '<div class="group-task-actions"><button class="prod-btn sm ' + (t.completed_by_me ? 'ghost' : '') + '" type="button" data-task-toggle="' + t.id + '">' + (t.completed_by_me ? 'Geri al' : 'Tamamladım') + '</button></div>' : '') + '</section>';
+    }).join('') : '<section class="prod-card"><div class="prod-empty"><b>Henüz görev yok</b>' + (canPublish ? 'Gruba bir görev veya ödev ekle.' : 'Yönetici görev eklediğinde burada görünecek.') + '</div></section>';
+    var form = canPublish ? '<section class="prod-card site-form-card"><h2>' + (state.sitePanel.group && state.sitePanel.group.kind === 'veli' ? 'Yeni ödev / görev' : 'Yeni görev') + '</h2><p class="prod-sub" style="margin-top:-4px">Sorumluluk ver, ilerlemeyi takip et.</p><form id="group-task-form">' +
+      '<label class="prod-field"><span>Başlık</span><input class="prod-input" id="task-title" maxlength="160" required placeholder="Örn. Merdiven temizliği"></label>' +
+      '<label class="prod-field"><span>Detay</span><textarea class="prod-textarea" id="task-desc" rows="3" maxlength="2000"></textarea></label>' +
+      '<div class="prod-row" style="gap:8px;align-items:flex-start"><label class="prod-field" style="flex:1"><span>Son tarih</span><input class="prod-input" type="date" id="task-due" min="' + today + '"></label>' +
+      '<label class="prod-field" style="flex:1"><span>Kime?</span><select class="prod-select" id="task-assigned"><option value="">Tüm grup</option>' + members.map(function (m) { return '<option value="' + m.profile_id + '">' + esc(publicName(m.display_name)) + '</option>'; }).join('') + '</select></label></div>' +
+      '<button class="prod-btn" type="submit">Görevi ekle</button></form></section>' : '';
+    return '<div class="site-admin-grid"><div class="prod-feed-list">' + cards + '</div>' + form + '</div>';
   }
 
   function renderSitePolls() {
@@ -3362,17 +3423,27 @@ function toast(text) {
     function decisionHtml(x) {
       return '<div class="site-decision"><b>✓ ' + esc(x.title) + '</b>' + (x.description ? '<p>' + esc(x.description) + '</p>' : '') + '</div>';
     }
+    function rsvpHtml(eventId) {
+      var rows = (sp.rsvps || []).filter(function (r) { return r.event_id === eventId; });
+      var yes = rows.filter(function (r) { return r.status === 'yes'; });
+      var no = rows.filter(function (r) { return r.status === 'no'; });
+      var mine = rows.filter(function (r) { return r.profile_id === state.session.user_id; })[0];
+      var canSeeNames = sp.canManage || sp.isTeacher;
+      return '<div class="event-rsvp"><div class="event-rsvp-info"><b>Katılım</b><small>' + yes.length + ' katılıyor · ' + no.length + ' katılmıyor' + (canSeeNames && yes.length ? ' · ' + yes.map(function (r) { return esc(publicName(r.display_name)); }).join(', ') : '') + '</small></div>' +
+        '<div class="event-rsvp-actions"><button type="button" class="rsvp-btn' + (mine && mine.status === 'yes' ? ' on' : '') + '" data-event-rsvp="' + eventId + '" data-rsvp-status="yes">Katılıyorum</button><button type="button" class="rsvp-btn' + (mine && mine.status === 'no' ? ' on' : '') + '" data-event-rsvp="' + eventId + '" data-rsvp-status="no">Katılmıyorum</button></div></div>';
+    }
     function meetingHtml(m) {
       var ds = decisions.filter(function (d) { return d.meeting_id === m.id; });
       return '<section class="prod-card site-meeting-card"><div class="site-item-head"><div><span class="site-type-pill">' + esc(labels[m.kind]) + '</span><h3>' + esc(m.title) + '</h3><small>' + (m.starts_at ? siteDateTime(m.starts_at) : 'Tarih belirtilmedi') + (m.place ? ' · ' + esc(m.place) : '') + '</small></div></div>' +
         (m.description ? '<p class="prod-sub" style="margin:8px 0 0">' + esc(m.description) + '</p>' : '') +
+        rsvpHtml(m.id) +
         (ds.length ? '<div class="site-decisions"><p class="prod-eyebrow" style="margin:12px 0 6px">Toplantı kararları</p>' + ds.map(decisionHtml).join('') + '</div>' : '<p class="prod-note" style="margin-top:10px">Henüz karar yazılmadı.</p>') + '</section>';
     }
     var html = '';
     if (meetings.length) html += meetings.map(meetingHtml).join('');
     if (events.length) html += events.map(function (x) {
       return '<section class="prod-card site-meeting-card"><div class="site-item-head"><div><span class="site-type-pill event">' + esc(labels[x.kind]) + '</span><h3>' + esc(x.title) + '</h3><small>' + (x.starts_at ? siteDateTime(x.starts_at) : 'Tarih belirtilmedi') + (x.place ? ' · ' + esc(x.place) : '') + '</small></div></div>' +
-        (x.description ? '<p class="prod-sub" style="margin:8px 0 0">' + esc(x.description) + '</p>' : '') + '</section>';
+        (x.description ? '<p class="prod-sub" style="margin:8px 0 0">' + esc(x.description) + '</p>' : '') + rsvpHtml(x.id) + '</section>';
     }).join('');
     var orphanDecisions = decisions.filter(function (x) { return !x.meeting_id; });
     if (orphanDecisions.length) html += '<section class="prod-card"><h2>Diğer kararlar</h2>' + orphanDecisions.map(decisionHtml).join('') + '</section>';
@@ -3398,6 +3469,65 @@ function toast(text) {
     return '<div class="site-admin-grid"><div class="prod-feed-list">' + html + '</div>' + forms + '</div>';
   }
 
+  async function addGroupAnnouncement() {
+    var title = document.getElementById('ann-title');
+    var body = document.getElementById('ann-body');
+    var pinned = document.getElementById('ann-pinned');
+    if (!title || title.value.trim().length < 2) { toast('Duyuru başlığı gerekli.'); return; }
+    try {
+      await api('/rest/v1/rpc/group_announcement_add', { method: 'POST', body: JSON.stringify({ p_group_id: state.sitePanel.groupId, p_title: title.value, p_body: body ? body.value : '', p_pinned: !!(pinned && pinned.checked) }) });
+      await loadSitePanel();
+      toast('Duyuru yayınlandı.');
+    } catch (e) { toast(e.message || 'Duyuru yayınlanamadı.'); }
+  }
+
+  async function pinGroupAnnouncement(id, pinned) {
+    try { await api('/rest/v1/rpc/group_announcement_pin', { method: 'POST', body: JSON.stringify({ p_announcement_id: id, p_pinned: pinned }) }); await loadSitePanel(); }
+    catch (e) { toast(e.message || 'Duyuru güncellenemedi.'); }
+  }
+
+  async function deleteGroupAnnouncement(id) {
+    var sure = await siteConfirm({ title: 'Duyuruyu sil?', text: 'Bu duyuru gruptan kaldırılacak.', confirmLabel: 'Sil', cancelLabel: 'Vazgeç', danger: true });
+    if (!sure) return;
+    try { await api('/rest/v1/rpc/group_announcement_delete', { method: 'POST', body: JSON.stringify({ p_announcement_id: id }) }); await loadSitePanel(); toast('Duyuru silindi.'); }
+    catch (e) { toast(e.message || 'Duyuru silinemedi.'); }
+  }
+
+  async function addGroupTask() {
+    var title = document.getElementById('task-title');
+    var desc = document.getElementById('task-desc');
+    var due = document.getElementById('task-due');
+    var assigned = document.getElementById('task-assigned');
+    if (!title || title.value.trim().length < 2) { toast('Görev başlığı gerekli.'); return; }
+    try {
+      await api('/rest/v1/rpc/group_task_add', { method: 'POST', body: JSON.stringify({ p_group_id: state.sitePanel.groupId, p_title: title.value, p_description: desc ? desc.value : '', p_due_date: due && due.value ? due.value : null, p_assigned_to: assigned && assigned.value ? assigned.value : null }) });
+      await loadSitePanel();
+      toast('Görev eklendi.');
+    } catch (e) { toast(e.message || 'Görev eklenemedi.'); }
+  }
+
+  async function toggleGroupTask(id) {
+    try { var done = await api('/rest/v1/rpc/group_task_toggle_complete', { method: 'POST', body: JSON.stringify({ p_task_id: id }) }); await loadSitePanel(); toast(done ? 'Görev tamamlandı.' : 'Görev geri alındı.'); }
+    catch (e) { toast(e.message || 'Görev güncellenemedi.'); }
+  }
+
+  async function closeGroupTask(id, closed) {
+    try { await api('/rest/v1/rpc/group_task_close', { method: 'POST', body: JSON.stringify({ p_task_id: id, p_closed: !!closed }) }); await loadSitePanel(); toast(closed ? 'Görev kapatıldı.' : 'Görev yeniden açıldı.'); }
+    catch (e) { toast(e.message || 'Görev güncellenemedi.'); }
+  }
+
+  async function deleteGroupTask(id) {
+    var sure = await siteConfirm({ title: 'Görevi sil?', text: 'Görev ve tamamlama kayıtları silinecek.', confirmLabel: 'Sil', cancelLabel: 'Vazgeç', danger: true });
+    if (!sure) return;
+    try { await api('/rest/v1/rpc/group_task_delete', { method: 'POST', body: JSON.stringify({ p_task_id: id }) }); await loadSitePanel(); toast('Görev silindi.'); }
+    catch (e) { toast(e.message || 'Görev silinemedi.'); }
+  }
+
+  async function setGroupEventRsvp(eventId, status) {
+    try { await api('/rest/v1/rpc/group_event_rsvp_set', { method: 'POST', body: JSON.stringify({ p_event_id: eventId, p_status: status }) }); await loadSitePanel(); }
+    catch (e) { toast(e.message || 'Katılım kaydedilemedi.'); }
+  }
+
   function bindGroupSite() {
     document.querySelectorAll('[data-site-back]').forEach(function (b) {
       b.onclick = function () { state.view = 'groupDetail'; renderApp(); };
@@ -3415,6 +3545,28 @@ function toast(text) {
     });
     document.querySelectorAll('[data-veli-close-slot]').forEach(function (b) {
       b.onclick = function () { closeVeliSlot(b.dataset.veliCloseSlot); };
+    });
+    var annForm = document.getElementById('group-announcement-form');
+    if (annForm) annForm.onsubmit = function (e) { e.preventDefault(); addGroupAnnouncement(); };
+    document.querySelectorAll('[data-ann-pin]').forEach(function (b) {
+      b.onclick = function () { pinGroupAnnouncement(b.dataset.annPin, b.dataset.pinned !== '1'); };
+    });
+    document.querySelectorAll('[data-ann-delete]').forEach(function (b) {
+      b.onclick = function () { deleteGroupAnnouncement(b.dataset.annDelete); };
+    });
+    var taskForm = document.getElementById('group-task-form');
+    if (taskForm) taskForm.onsubmit = function (e) { e.preventDefault(); addGroupTask(); };
+    document.querySelectorAll('[data-task-toggle]').forEach(function (b) {
+      b.onclick = function () { b.disabled = true; toggleGroupTask(b.dataset.taskToggle); };
+    });
+    document.querySelectorAll('[data-task-close]').forEach(function (b) {
+      b.onclick = function () { closeGroupTask(b.dataset.taskClose, b.dataset.closed !== '1'); };
+    });
+    document.querySelectorAll('[data-task-delete]').forEach(function (b) {
+      b.onclick = function () { deleteGroupTask(b.dataset.taskDelete); };
+    });
+    document.querySelectorAll('[data-event-rsvp]').forEach(function (b) {
+      b.onclick = function () { setGroupEventRsvp(b.dataset.eventRsvp, b.dataset.rsvpStatus); };
     });
     var ledgerForm = document.getElementById('site-ledger-form');
     if (ledgerForm) ledgerForm.onsubmit = async function (e) {

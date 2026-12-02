@@ -991,3 +991,33 @@ body.prod-body {
   .veli-meeting-slot-actions .prod-btn, .veli-meeting-slot-actions .prod-linkbtn { font-size: 10.5px; }
   .group-member-actions { justify-content: flex-start; width: 100%; }
 }
+
+/* ---------------- grup duyuru / görev / etkinlik katılımı ---------------- */
+.group-ann-card.pinned { border-left: 3px solid var(--prod-brand); background: #FCFEFC; }
+.group-ann-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.group-ann-head h3 { margin: 4px 0 2px; font-size: 15px; }
+.group-ann-head small { color: var(--prod-muted); font-size: 10.5px; }
+.group-ann-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.group-ann-body { margin: 9px 0 0; color: var(--prod-ink); font-size: 12.5px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
+.group-task-card.closed { opacity: .72; background: #FAF9F5; }
+.group-task-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.group-task-head h3 { margin: 4px 0 2px; font-size: 14.5px; }
+.group-task-head small { color: var(--prod-muted); font-size: 10.5px; line-height: 1.5; }
+.group-task-manage { display: flex; gap: 7px; flex-shrink: 0; }
+.group-task-progress { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+.group-task-progress > div { flex: 1; height: 6px; border-radius: 999px; background: #EEE9DE; overflow: hidden; }
+.group-task-progress i { display: block; height: 100%; border-radius: 999px; background: var(--prod-brand); }
+.group-task-progress span { color: var(--prod-muted); font-size: 9.5px; white-space: nowrap; }
+.group-task-actions { margin-top: 8px; }
+.event-rsvp { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 10px; padding-top: 9px; border-top: 1px solid var(--prod-line); }
+.event-rsvp-info b { display: block; font-size: 10.5px; }
+.event-rsvp-info small { display: block; color: var(--prod-muted); font-size: 10px; margin-top: 2px; }
+.event-rsvp-actions { display: flex; gap: 4px; flex-wrap: wrap; }
+.rsvp-btn { border: 1px solid var(--prod-line); background: #fff; color: var(--prod-muted); border-radius: 999px; padding: 5px 9px; font: inherit; font-size: 10px; font-weight: 650; cursor: pointer; }
+.rsvp-btn:hover { border-color: var(--prod-brand); color: var(--prod-brand); }
+.rsvp-btn.on { background: var(--prod-brand); border-color: var(--prod-brand); color: #fff; }
+@media (max-width: 600px) {
+  .group-ann-head, .group-task-head { flex-direction: column; }
+  .group-ann-actions, .group-task-manage { justify-content: flex-start; }
+  .event-rsvp { align-items: flex-start; }
+}
