@@ -3239,8 +3239,10 @@ function toast(text) {
         '<p class="prod-note">İsimle sakin arama, kişi listesi veya personel kaydı yapılamaz. Gruba katılım yalnızca MH numarasına gönderilen davetin kabulüyle olur.</p></section>' : '') +
       (d.canManage ? '<section class="prod-card group-invite-card" style="margin-top:14px"><h2>Davet linki ve karekod</h2><p class="prod-sub" style="margin-top:-3px">Bağlantıyı veya karekodu paylaş. Daveti alan kişi üye değilse kayıt olduktan sonra otomatik olarak gruba katılır.</p>' +
         (state.groups.inviteLink
-          ? '<div class="group-invite-link-row"><input class="prod-input" id="group-invite-link" readonly value="' + esc(state.groups.inviteLink.url) + '"><button class="prod-btn sm" type="button" data-copy-invite="1">Kopyala</button></div>' +
-            '<div class="group-invite-qr" id="group-invite-qr"></div><p class="prod-note">Karekod 30 gün geçerlidir. Yeni link oluşturmak için tekrar oluşturabilirsin.</p>'
+          ? '<div class="group-invite-link-row"><input class="prod-input" id="group-invite-link" readonly value="' + esc(state.groups.inviteLink.url) + '"><button class="prod-btn sm" type="button" data-copy-invite="1">Kopyala</button><button class="prod-btn ghost sm" type="button" data-wa-invite="1">WhatsApp</button></div>' +
+            '<div class="group-invite-qr" id="group-invite-qr"></div>' +
+            '<div class="group-invite-share-row"><button class="prod-btn sm" type="button" data-wa-qr="1">Karekodu WhatsApp’ta paylaş</button><button class="prod-btn ghost sm" type="button" data-download-qr="1">Karekodu indir</button></div>' +
+            '<p class="prod-note">Karekod 30 gün geçerlidir. Yeni link oluşturmak için tekrar oluşturabilirsin.</p>'
           : '<button class="prod-btn sm" type="button" data-create-invite-link="' + g.id + '"' + (state.groups.inviteLoading ? ' disabled' : '') + '>' + (state.groups.inviteLoading ? 'Oluşturuluyor…' : 'Davet linki oluştur') + '</button>') +
         '</section>' : '') +
       '</div>';
@@ -3338,6 +3340,73 @@ function toast(text) {
     }
   }
 
+  function inviteShareText() {
+    var g = state.groups.detail && state.groups.detail.group;
+    var link = state.groups.inviteLink;
+    if (!g || !link) return '';
+    return '“' + g.name + '” grubuna davetlisin! Mahallemiz’de gruba katılmak için: ' + link.url;
+  }
+
+  function inviteWhatsAppUrl() {
+    return 'https://wa.me/?text=' + encodeURIComponent(inviteShareText());
+  }
+
+  function qrPngBlob() {
+    return new Promise(function (resolve, reject) {
+      var svg = document.querySelector('#group-invite-qr svg');
+      if (!svg) { reject(new Error('Önce karekodu oluştur.')); return; }
+      var xml = new XMLSerializer().serializeToString(svg);
+      var blob = new Blob([xml], { type: 'image/svg+xml;charset=utf-8' });
+      var url = URL.createObjectURL(blob);
+      var img = new Image();
+      img.onload = function () {
+        var canvas = document.createElement('canvas');
+        canvas.width = 640; canvas.height = 640;
+        var ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, 640, 640);
+        ctx.drawImage(img, 0, 0, 640, 640);
+        URL.revokeObjectURL(url);
+        canvas.toBlob(function (png) { png ? resolve(png) : reject(new Error('Karekod oluşturulamadı.')); }, 'image/png');
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); reject(new Error('Karekod görseli oluşturulamadı.')); };
+      img.src = url;
+    });
+  }
+
+  function downloadQrBlob(blob) {
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'mahallemiz-grup-daveti.png';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+  }
+
+  async function shareQrWhatsApp() {
+    var g = state.groups.detail && state.groups.detail.group;
+    if (!state.groups.inviteLink) return;
+    try {
+      var png = await qrPngBlob();
+      var file = new File([png], 'mahallemiz-grup-daveti.png', { type: 'image/png' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({ files: [file], title: 'Mahallemiz grup daveti', text: inviteShareText() });
+        return;
+      }
+      downloadQrBlob(png);
+      toast('Karekod indirildi. WhatsApp’a fotoğraf olarak ekleyebilirsin.');
+      window.open(inviteWhatsAppUrl(), '_blank', 'noopener');
+    } catch (e) {
+      if (e && e.name === 'AbortError') return;
+      toast(e.message || 'Karekod paylaşılamadı.');
+    }
+  }
+
+  async function downloadQr() {
+    try { downloadQrBlob(await qrPngBlob()); toast('Karekod indirildi.'); }
+    catch (e) { toast(e.message || 'Karekod indirilemedi.'); }
+  }
+
   function bindGroupDetail() {
     document.querySelectorAll('[data-group-back]').forEach(function (b) {
       b.onclick = function () { state.view = 'groups'; renderApp(); };
@@ -3359,6 +3428,18 @@ function toast(text) {
         try { await navigator.clipboard.writeText(link.url); toast('Davet linki kopyalandı.'); }
         catch (e) { var input = document.getElementById('group-invite-link'); if (input) { input.focus(); input.select(); } toast('Linki elle kopyalayabilirsin.'); }
       };
+    });
+    document.querySelectorAll('[data-wa-invite]').forEach(function (b) {
+      b.onclick = function () {
+        if (!state.groups.inviteLink) return;
+        window.open(inviteWhatsAppUrl(), '_blank', 'noopener');
+      };
+    });
+    document.querySelectorAll('[data-wa-qr]').forEach(function (b) {
+      b.onclick = function () { shareQrWhatsApp(); };
+    });
+    document.querySelectorAll('[data-download-qr]').forEach(function (b) {
+      b.onclick = function () { downloadQr(); };
     });
     renderGroupInviteQr();
     document.querySelectorAll('[data-site-panel]').forEach(function (b) {

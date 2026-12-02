@@ -895,3 +895,9 @@ body.prod-body {
   .group-invite-link-row { flex-direction: column; align-items: stretch; }
   .group-invite-qr { width: 160px; }
 }
+
+.group-invite-share-row { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 8px; }
+@media (max-width: 560px) {
+  .group-invite-link-row .prod-btn { flex: 1; }
+  .group-invite-share-row .prod-btn { flex: 1; }
+}
