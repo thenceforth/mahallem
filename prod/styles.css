@@ -648,3 +648,11 @@ body.prod-body {
 .group-invite-row .prod-row { flex-shrink: 0; }
 
 .group-member-remove { margin-left: auto; flex-shrink: 0; color: #A33A2A !important; }
+
+.prod-avatar-img { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; display: block; }
+.prod-profile-photo { width: 46px; height: 46px; border-radius: 13px; background: var(--prod-brand-soft); color: var(--prod-brand); display: inline-flex; align-items: center; justify-content: center; font-size: 22px; overflow: hidden; flex-shrink: 0; }
+.prod-profile-photo.big { width: 68px; height: 68px; border-radius: 18px; font-size: 30px; }
+.prod-biz-link { text-decoration: none; color: inherit; cursor: pointer; transition: background .15s ease, transform .15s ease; }
+.prod-biz-link:hover { background: #FCFAF5; transform: translateY(-1px); }
+.prod-biz-open { margin-left: auto; color: var(--prod-brand); font-size: 10.5px; font-weight: 700; white-space: nowrap; }
+.prod-biz-ic { overflow: hidden; }

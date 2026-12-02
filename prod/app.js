@@ -18,6 +18,7 @@
     authError: '',
     onboard: { il: '', ilce: '', q: '', results: [], ils: [], ilceler: [] },
     feed: { posts: [], loading: false, error: '', comments: {}, editId: null, stats: null, scope: 'mahalle', scopeLoading: false, scopeError: '', wide: null },
+    instProfile: { loading: false, row: null, error: '' },
     businesses: { rows: [], owned: [], loading: false, error: '', panel: null, panelLoading: false, panelError: '', site: null, siteLoading: false, siteError: '' },
     admin: { rows: [], institutions: [], loading: false, error: '' },
     pendingAccount: '',
@@ -314,7 +315,7 @@ function toast(text) {
     if (!rows || !rows.length) throw new Error('Profil kaydı bulunamadı. Lütfen tekrar giriş yap.');
     state.profile = rows[0];
     try {
-      var im = await api('/rest/v1/institution_members?select=role,status,institution:institutions(id,kind,name,il,ilce,status,verified)&profile_id=eq.' + encodeURIComponent(state.session.user_id) + '&status=eq.active');
+      var im = await api('/rest/v1/institution_members?select=role,status,institution:institutions(id,kind,name,il,ilce,status,verified,avatar_url)&profile_id=eq.' + encodeURIComponent(state.session.user_id) + '&status=eq.active');
       state.profile.institutions = (im || []).map(function (x) { return x.institution; }).filter(Boolean);
     } catch (e) {
       state.profile.institutions = [];
@@ -941,6 +942,7 @@ function toast(text) {
     if (state.view === 'businessApply') return renderBusinessApply();
     if (state.view === 'businessPanel') return renderBusinessPanel();
     if (state.view === 'businessSite') return renderBusinessSiteEditor();
+    if (state.view === 'institutionProfile') return renderInstitutionProfile();
     if (state.view === 'institutionApply') return renderInstitutionApply();
     if (state.view === 'verificationApply') return renderVerificationApply();
     if (state.view === 'mahalle') return renderMahalle();
@@ -1022,7 +1024,7 @@ function toast(text) {
       state.feed.hoodName = h.name;
       state.feed.hoodIl = h.il;
       state.feed.hoodIlce = h.ilce;
-      var params = 'select=id,name,kind,il,ilce,hood_id,verified&status=eq.active&il=eq.' + encodeURIComponent(h.il);
+      var params = 'select=id,name,kind,il,ilce,hood_id,verified,avatar_url&status=eq.active&il=eq.' + encodeURIComponent(h.il);
       if (scope !== 'il') params += '&ilce=eq.' + encodeURIComponent(h.ilce);
       var institutions = await api('/rest/v1/institutions?' + params + '&order=name.asc&limit=200');
       state.feed.wide = { scope: scope, il: h.il, ilce: h.ilce, institutions: institutions || [] };
@@ -1043,7 +1045,7 @@ function toast(text) {
     var belediyeler = institutions.filter(function (x) { return x.kind === 'belediye'; });
     var muhtarlar = institutions.filter(function (x) { return x.kind === 'muhtar'; });
     function instCard(x) {
-      return '<div class="prod-biz group-inst-row"><span class="prod-biz-ic">' + (x.kind === 'belediye' ? '🏛️' : '🏘️') + '</span>' +
+      return '<div class="prod-biz group-inst-row"><span class="prod-biz-ic">' + instAvatar(x) + '</span>' +
         '<div class="prod-biz-b"><b>' + esc(x.name) + (x.verified ? ' <span class="prod-badge">Onaylı</span>' : '') + '</b>' +
         '<small>' + (x.kind === 'belediye' ? 'Belediye' : 'Muhtarlık') + ' · ' + esc(x.il) + ' / ' + esc(x.ilce) + '</small></div></div>';
     }
@@ -1205,6 +1207,7 @@ function toast(text) {
     if (state.view === 'businessApply') { bindBusinessApply(); return; }
     if (state.view === 'businessPanel') { bindBusinessPanel(); return; }
     if (state.view === 'businessSite') { bindBusinessSiteEditor(); return; }
+    if (state.view === 'institutionProfile') { bindInstitutionProfile(); return; }
     if (state.view === 'institutionApply') { bindInstitutionApply(); return; }
     if (state.view === 'verificationApply') { bindVerificationApply(); return; }
     if (state.view === 'kurumlar') { bindKurumlar(); return; }
@@ -1347,9 +1350,19 @@ function toast(text) {
     try {
       var hood = state.profile.active_hood_id;
       var uid = state.session.user_id;
-      state.businesses.rows = await api('/rest/v1/businesses?select=id,name,kind,address_public,verified&hood_id=eq.' + encodeURIComponent(hood) + '&status=eq.active&order=name');
+      state.businesses.rows = await api('/rest/v1/businesses?select=id,name,kind,address_public,avatar_url,verified&hood_id=eq.' + encodeURIComponent(hood) + '&status=eq.active&order=name');
+      var rowList = state.businesses.rows || [];
+      if (rowList.length) {
+        try {
+          var ids = rowList.map(function (x) { return x.id; }).join(',');
+          var sites = await api('/rest/v1/business_sites?select=business_id,slug&published=eq.true&business_id=in.(' + encodeURIComponent(ids) + ')');
+          var siteMap = {};
+          (sites || []).forEach(function (x) { siteMap[x.business_id] = x.slug; });
+          rowList.forEach(function (x) { x.site_slug = siteMap[x.id] || ''; });
+        } catch (e) {}
+      }
       try {
-        var own = await api('/rest/v1/business_members?select=business_id,role,status,business:businesses(id,name,kind,address_public,status,verified,review_note,applied_at)&profile_id=eq.' + encodeURIComponent(uid) + '&status=eq.active&order=created_at.desc');
+        var own = await api('/rest/v1/business_members?select=business_id,role,status,business:businesses(id,name,kind,address_public,avatar_url,status,verified,review_note,applied_at)&profile_id=eq.' + encodeURIComponent(uid) + '&status=eq.active&order=created_at.desc');
         state.businesses.owned = own || [];
       } catch (e) {
         state.businesses.owned = [];
@@ -1360,6 +1373,33 @@ function toast(text) {
     } finally {
       state.businesses.loading = false;
     }
+  }
+
+  async function uploadProfileImage(file, prefix) {
+    var allowed = ['image/jpeg', 'image/png', 'image/webp'];
+    if (!file || allowed.indexOf(file.type) < 0) throw new Error('Sadece JPG, PNG veya WebP yükleyebilirsin.');
+    if (file.size > 2 * 1024 * 1024) throw new Error('Profil fotoğrafı en fazla 2 MB olabilir.');
+    var ext = file.type === 'image/png' ? 'png' : file.type === 'image/webp' ? 'webp' : 'jpg';
+    var rand = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2);
+    var path = state.session.user_id + '/' + prefix + '-' + rand + '.' + ext;
+    var encoded = path.split('/').map(encodeURIComponent).join('/');
+    var res = await fetch(CFG.supabaseUrl.replace(/\/$/, '') + '/storage/v1/object/profile-media/' + encoded, {
+      method: 'POST',
+      headers: { apikey: CFG.supabaseKey, Authorization: 'Bearer ' + state.session.access_token, 'Content-Type': file.type },
+      body: file
+    });
+    var data = await res.json().catch(function () { return null; });
+    if (!res.ok) throw new Error((data && (data.message || data.error)) || 'Fotoğraf yüklenemedi.');
+    return CFG.supabaseUrl.replace(/\/$/, '') + '/storage/v1/object/public/profile-media/' + encoded;
+  }
+
+  function bizAvatar(x) {
+    var emoji = x.kind === 'Kafe' ? '☕' : x.kind === 'Restoran' ? '🍽️' : x.kind === 'Berber' ? '💈' : '🏪';
+    return x.avatar_url ? '<img class="prod-avatar-img" src="' + esc(x.avatar_url) + '" alt="">' : emoji;
+  }
+
+  function instAvatar(x) {
+    return x.avatar_url ? '<img class="prod-avatar-img" src="' + esc(x.avatar_url) + '" alt="">' : (x.kind === 'belediye' ? '🏛️' : '🏘️');
   }
 
   function bizStatus(b) {
@@ -1382,7 +1422,7 @@ function toast(text) {
       (owned.length ? '<section class="prod-card"><h2>Benim işletmelerim</h2>' + owned.map(function (x) {
         var biz = x.business;
         if (!biz) return '';
-        return '<div class="prod-biz"><span class="prod-biz-ic">' + (biz.kind === 'Kafe' ? '☕' : biz.kind === 'Restoran' ? '🍽️' : biz.kind === 'Berber' ? '💈' : '🏪') + '</span>' +
+        return '<div class="prod-biz"><span class="prod-biz-ic">' + bizAvatar(biz) + '</span>' +
           '<div class="prod-biz-b"><b>' + esc(biz.name) + ' <span class="prod-badge">' + esc(bizStatus(biz)) + '</span></b>' +
           '<small>' + esc(biz.kind) + (biz.address_public ? ' · ' + esc(biz.address_public) : '') + '</small></div>' +
           (biz.status === 'active' ? '<button class="prod-btn sm" data-biz-manage="' + biz.id + '">Yönet</button>' : '') + '</div>';
@@ -1394,8 +1434,12 @@ function toast(text) {
         (b.error ? '<p class="prod-error">' + esc(b.error) + '</p>' : '') +
         (b.loading ? '<div class="prod-empty">Yükleniyor…</div>' :
           b.rows.length ? b.rows.map(function (x) {
-            return '<div class="prod-biz"><span class="prod-biz-ic">' + (x.kind === 'Kafe' ? '☕' : x.kind === 'Restoran' ? '🍽️' : x.kind === 'Berber' ? '💈' : '🏪') + '</span>' +
-              '<div class="prod-biz-b"><b>' + esc(x.name) + (x.verified ? ' <span class="prod-badge">Doğrulanmış</span>' : '') + '</b><small>' + esc(x.kind) + (x.address_public ? ' · ' + esc(x.address_public) : '') + '</small></div></div>';
+            var inner = '<span class="prod-biz-ic">' + bizAvatar(x) + '</span>' +
+              '<div class="prod-biz-b"><b>' + esc(x.name) + (x.verified ? ' <span class="prod-badge">Doğrulanmış</span>' : '') + '</b><small>' + esc(x.kind) + (x.address_public ? ' · ' + esc(x.address_public) : '') + '</small></div>' +
+              (x.site_slug ? '<span class="prod-biz-open">Siteyi aç ↗</span>' : '');
+            return x.site_slug
+              ? '<a class="prod-biz prod-biz-link" href="https://' + esc(x.site_slug) + '.mahallemiz.net/" target="_blank" rel="noopener">' + inner + '</a>'
+              : '<div class="prod-biz">' + inner + '</div>';
           }).join('') : '<div class="prod-empty"><b>Henüz yayında işletme yok</b>İlk gerçek işletme başvurusunu sen yapabilirsin.</div>') +
       '</section></div>' +
       '<aside class="prod-side">' +
@@ -1490,7 +1534,7 @@ function toast(text) {
     state.businesses.panelLoading = true;
     state.businesses.panelError = '';
     try {
-      var b = await api('/rest/v1/businesses?select=id,name,kind,address_public,status,verified,review_note,applied_at&id=eq.' + encodeURIComponent(id));
+      var b = await api('/rest/v1/businesses?select=id,name,kind,address_public,avatar_url,status,verified,review_note,applied_at&id=eq.' + encodeURIComponent(id));
       if (!b || !b.length) throw new Error('İşletme bulunamadı.');
       var mods = await api('/rest/v1/modules?select=id,name,description,status&order=name');
       var active = await api('/rest/v1/business_modules?select=module_id&business_id=eq.' + encodeURIComponent(id));
@@ -1516,6 +1560,11 @@ function toast(text) {
       (canManage ? '<section class="prod-card" style="margin-top:14px"><h2>Tek sayfa web siten</h2>' +
         '<p class="prod-sub" style="margin-top:-3px">İşletmen için mahallemiz.net üzerinde herkese açık bir vitrin oluştur. Modül kapalıysa otomatik açılır.</p>' +
         '<button class="prod-btn sm" style="margin-top:10px" data-open-site="' + biz.id + '">Site oluştur / düzenle</button></section>' : '') +
+      (canManage ? '<section class="prod-card" style="margin-top:14px"><h2>Profil fotoğrafı</h2>' +
+        '<div class="prod-row" style="align-items:center;gap:12px;margin-top:4px"><span class="prod-profile-photo">' + bizAvatar(biz) + '</span>' +
+        '<div><p class="prod-sub" style="margin:0 0 6px">İşletme kartında görünen logo veya fotoğraf.</p>' +
+        '<input type="file" id="biz-avatar-input" accept="image/jpeg,image/png,image/webp" hidden><button class="prod-btn ghost sm" type="button" data-biz-avatar-pick="1">Fotoğraf seç</button>' +
+        (biz.avatar_url ? ' <button class="prod-linkbtn" type="button" data-biz-avatar-remove="1" style="margin-left:8px;color:#A33A2A">Kaldır</button>' : '') + '</div></div></section>' : '') +
       (biz.status === 'pending' ? '<p class="prod-note" style="padding:12px;border:1px solid var(--prod-line);border-radius:10px;background:#fff">Vergi levhası inceleniyor. Onaydan sonra modüllerini açabilirsin.</p>' : '') +
       '<section class="prod-card" style="margin-top:16px"><h2>Belge durumu</h2>' + (p.docs.length ? p.docs.map(function (d) {
         return '<div class="prod-row" style="justify-content:space-between;border-bottom:1px solid var(--prod-line);padding:8px 0"><span>Vergi levhası</span><span class="prod-badge">' + (d.status === 'approved' ? 'Onaylandı' : d.status === 'rejected' ? 'Reddedildi' : 'İnceleniyor') + '</span></div>';
@@ -2098,7 +2147,7 @@ function toast(text) {
       var h = await fetchHoodMeta();
       state.kurumlar.hood = h;
       if (!h) throw new Error('Mahalle bulunamadı.');
-      var base = '/rest/v1/institutions?select=id,kind,name,il,ilce,hood_id,status,verified&status=eq.active';
+      var base = '/rest/v1/institutions?select=id,kind,name,il,ilce,hood_id,status,verified,avatar_url&status=eq.active';
       var muhtar = await api(base + '&kind=eq.muhtar&hood_id=eq.' + encodeURIComponent(h.id));
       var belediye = await api(base + '&kind=eq.belediye&il=eq.' + encodeURIComponent(h.il) + '&ilce=eq.' + encodeURIComponent(h.ilce));
       state.kurumlar.rows = (belediye || []).concat(muhtar || []);
@@ -2122,7 +2171,7 @@ function toast(text) {
           '<div class="prod-row" style="justify-content:center;margin-top:12px"><button class="prod-btn sm" data-kurum-account="belediye">Belediye hesabı aç</button>' +
           '<button class="prod-btn ghost sm" data-kurum-account="muhtar">Muhtar hesabı aç</button></div></div></section>' :
         '<div class="prod-feed-list">' + k.rows.map(function (x) {
-          return '<section class="prod-card"><div class="prod-biz"><span class="prod-biz-ic">' + (x.kind === 'belediye' ? '🏛️' : '🏘️') + '</span>' +
+          return '<section class="prod-card"><div class="prod-biz"><span class="prod-biz-ic">' + instAvatar(x) + '</span>' +
             '<div class="prod-biz-b"><b>' + esc(x.name) + ' <span class="prod-badge">' + (x.verified ? 'Onaylı kurum' : 'Kurum') + '</span></b>' +
             '<small>' + (x.kind === 'belediye' ? 'Belediye' : 'Muhtar') + ' · ' + esc(x.il) + ' / ' + esc(x.ilce) + '</small></div></div></section>';
         }).join('') + '</div>') +
@@ -2571,6 +2620,36 @@ function toast(text) {
     document.querySelectorAll('[data-biz-back]').forEach(function (b) {
       b.onclick = function () { go('businesses'); };
     });
+    document.querySelectorAll('[data-biz-avatar-pick]').forEach(function (b) {
+      b.onclick = function () { var i = document.getElementById('biz-avatar-input'); if (i) i.click(); };
+    });
+    var bizAvInput = document.getElementById('biz-avatar-input');
+    if (bizAvInput) bizAvInput.onchange = async function () {
+      var panel = state.businesses.panel;
+      var file = bizAvInput.files && bizAvInput.files[0];
+      if (!file || !panel || !panel.biz) return;
+      try {
+        toast('Fotoğraf yükleniyor…');
+        var url = await uploadProfileImage(file, 'business-' + panel.biz.id);
+        await api('/rest/v1/rpc/set_business_avatar', { method: 'POST', body: JSON.stringify({ p_business_id: panel.biz.id, p_avatar_url: url }) });
+        await loadBusinessPanel(panel.biz.id);
+        renderApp();
+        toast('İşletme fotoğrafı güncellendi.');
+      } catch (e) { toast(e.message || 'Fotoğraf yüklenemedi.'); }
+      finally { bizAvInput.value = ''; }
+    };
+    document.querySelectorAll('[data-biz-avatar-remove]').forEach(function (b) {
+      b.onclick = async function () {
+        var panel = state.businesses.panel;
+        if (!panel || !panel.biz) return;
+        try {
+          await api('/rest/v1/rpc/set_business_avatar', { method: 'POST', body: JSON.stringify({ p_business_id: panel.biz.id, p_avatar_url: null }) });
+          await loadBusinessPanel(panel.biz.id);
+          renderApp();
+          toast('İşletme fotoğrafı kaldırıldı.');
+        } catch (e) { toast(e.message || 'Fotoğraf kaldırılamadı.'); }
+      };
+    });
     document.querySelectorAll('[data-open-site]').forEach(function (b) {
       b.onclick = function () { openWebsiteEditorForBusiness(b.dataset.openSite); };
     });
@@ -2604,6 +2683,73 @@ function toast(text) {
   // ------------------------------------------------------------------
   // profil
   // ------------------------------------------------------------------
+  async function openInstitutionProfile(id) {
+    state.view = 'institutionProfile';
+    state.instProfile = { loading: true, row: null, error: '' };
+    renderApp();
+    try {
+      var rows = await api('/rest/v1/institutions?select=id,name,kind,il,ilce,avatar_url,status,verified&id=eq.' + encodeURIComponent(id));
+      if (!rows || !rows[0]) throw new Error('Kurum bulunamadı.');
+      state.instProfile.row = rows[0];
+    } catch (e) {
+      state.instProfile.error = e.message || 'Kurum yüklenemedi.';
+    } finally {
+      state.instProfile.loading = false;
+      renderApp();
+    }
+  }
+
+  function renderInstitutionProfile() {
+    var p = state.instProfile;
+    if (p.loading) return '<div class="prod-card"><div class="prod-empty">Kurum yükleniyor…</div></div>';
+    if (!p.row) return '<div class="prod-card"><p class="prod-error">' + esc(p.error || 'Kurum bulunamadı.') + '</p><button class="prod-btn ghost" data-inst-back="1">Profile dön</button></div>';
+    var x = p.row;
+    return '<div class="prod-business-apply"><button class="prod-linkbtn" data-inst-back="1">← Profile dön</button>' +
+      '<p class="prod-eyebrow" style="margin-top:16px">Kurum hesabı</p><h1 class="prod-title">' + esc(x.name) + '</h1>' +
+      '<p class="prod-sub">' + (x.kind === 'belediye' ? 'Belediye' : 'Muhtar') + ' · ' + esc(x.il) + ' / ' + esc(x.ilce) + '</p>' +
+      '<section class="prod-card" style="margin-top:16px"><h2>Profil fotoğrafı</h2>' +
+        '<div class="prod-row" style="align-items:center;gap:14px;margin-top:6px"><span class="prod-profile-photo big">' + instAvatar(x) + '</span>' +
+        '<div><p class="prod-sub" style="margin:0 0 8px">Kurum kartlarında görünen resmî logo veya fotoğraf.</p>' +
+        '<input type="file" id="inst-avatar-input" accept="image/jpeg,image/png,image/webp" hidden><button class="prod-btn ghost sm" type="button" data-inst-avatar-pick="1">Fotoğraf seç</button>' +
+        (x.avatar_url ? ' <button class="prod-linkbtn" type="button" data-inst-avatar-remove="1" style="margin-left:8px;color:#A33A2A">Kaldır</button>' : '') +
+        '</div></div><p class="prod-note">Fotoğraf herkese açık görünür; belge veya kişisel bilgi yüklemeyin.</p></section></div>';
+  }
+
+  async function bindInstitutionProfile() {
+    document.querySelectorAll('[data-inst-back]').forEach(function (b) {
+      b.onclick = function () { state.view = 'profile'; renderApp(); };
+    });
+    var input = document.getElementById('inst-avatar-input');
+    document.querySelectorAll('[data-inst-avatar-pick]').forEach(function (b) {
+      b.onclick = function () { if (input) input.click(); };
+    });
+    if (input) input.onchange = async function () {
+      var row = state.instProfile.row;
+      var file = input.files && input.files[0];
+      if (!row || !file) return;
+      try {
+        toast('Fotoğraf yükleniyor…');
+        var url = await uploadProfileImage(file, 'institution-' + row.id);
+        await api('/rest/v1/rpc/set_institution_avatar', { method: 'POST', body: JSON.stringify({ p_institution_id: row.id, p_avatar_url: url }) });
+        await openInstitutionProfile(row.id);
+        toast('Kurum fotoğrafı güncellendi.');
+      } catch (e) {
+        toast(e.message || 'Fotoğraf yüklenemedi.');
+      } finally { input.value = ''; }
+    };
+    document.querySelectorAll('[data-inst-avatar-remove]').forEach(function (b) {
+      b.onclick = async function () {
+        var row = state.instProfile.row;
+        if (!row) return;
+        try {
+          await api('/rest/v1/rpc/set_institution_avatar', { method: 'POST', body: JSON.stringify({ p_institution_id: row.id, p_avatar_url: null }) });
+          await openInstitutionProfile(row.id);
+          toast('Kurum fotoğrafı kaldırıldı.');
+        } catch (e) { toast(e.message || 'Fotoğraf kaldırılamadı.'); }
+      };
+    });
+  }
+
   function renderProfile() {
     var p = state.profile;
     var email = state.user && state.user.email ? state.user.email : '';
@@ -2617,9 +2763,10 @@ function toast(text) {
           '<span>E-posta</span><b>' + esc(masked) + '</b>' +
           '<span>Mahalle</span><b>' + esc(state.feed.hoodName || '—') + '</b>' +
           '<span>Toplanan veri</span><b>E-posta · mahalle · kullanıcı no</b></div>' +
-        '<p class="prod-note">Telefon, adres, konum, fotoğraf ve gerçek isim istenmez. Profil fotoğrafı bilinçli olarak yoktur.</p></section>' +
+        '<p class="prod-note">Telefon, adres, konum ve gerçek isim istenmez. Sakin profil fotoğrafı bilinçli olarak yoktur; işletme ve kurum hesapları logo ekleyebilir.</p></section>' +
       ((p.institutions && p.institutions.length) ? '<section class="prod-card"><h2>Kurum hesaplarım</h2>' + p.institutions.map(function (x) {
-        return '<div class="prod-biz"><span class="prod-biz-ic">' + (x.kind === 'belediye' ? '🏛️' : '🏘️') + '</span><div class="prod-biz-b"><b>' + esc(x.name) + '</b><small>' + (x.kind === 'belediye' ? 'Belediye' : 'Muhtar') + ' · ' + esc(x.status === 'active' ? 'Onaylı' : 'İnceleniyor') + '</small></div></div>';
+        return '<div class="prod-biz"><span class="prod-biz-ic">' + instAvatar(x) + '</span><div class="prod-biz-b"><b>' + esc(x.name) + '</b><small>' + (x.kind === 'belediye' ? 'Belediye' : 'Muhtar') + ' · ' + esc(x.status === 'active' ? 'Onaylı' : 'İnceleniyor') + '</small></div>' +
+    (x.status === 'active' ? '<button class="prod-btn ghost sm" data-inst-photo="' + x.id + '">Fotoğraf</button>' : '') + '</div>';
       }).join('') + '</section>' : '') +
       '<section class="prod-card"><h2>Onaylı sakin</h2>' +
         (isVerifiedResident()
@@ -2658,6 +2805,7 @@ function toast(text) {
     if (el.id === 'open-admin') { go('admin'); return; }
     if (el.dataset && el.dataset.profileAccount) { startAccount(el.dataset.profileAccount); return; }
     if (el.dataset && el.dataset.openVerification !== undefined) { openVerificationApply(); return; }
+    if (el.dataset && el.dataset.instPhoto) { openInstitutionProfile(el.dataset.instPhoto); return; }
     if (el.id === 'change-hood') { state.profile.active_hood_id = null; openOnboarding(); return; }
   });
 

@@ -61,7 +61,10 @@
     ROOT.innerHTML =
       '<section class="site-card">' +
         (d.cover_url ? '<div class="site-cover"><img src="' + esc(d.cover_url) + '" alt="' + esc(d.business_name) + '"></div>' : '') +
-        '<span class="site-kind">' + esc(d.kind || 'Mahalle işletmesi') + '</span>' +
+        '<div class="site-brandline">' +
+          (d.business_avatar ? '<img class="site-avatar" src="' + esc(d.business_avatar) + '" alt="' + esc(d.business_name) + '">' : '') +
+          '<span class="site-kind">' + esc(d.kind || 'Mahalle işletmesi') + '</span>' +
+        '</div>' +
         '<h1>' + esc(d.business_name) + '</h1>' +
         '<p class="site-headline">' + esc(d.headline || '') + '</p>' +
         '<div class="site-meta">' +
