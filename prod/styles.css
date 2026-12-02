@@ -901,3 +901,12 @@ body.prod-body {
   .group-invite-link-row .prod-btn { flex: 1; }
   .group-invite-share-row .prod-btn { flex: 1; }
 }
+
+/* ---------------- uygulama olarak yukle ---------------- */
+.prod-install-side { margin-top: 8px; display: flex; align-items: center; justify-content: center; gap: 7px; width: 100%; padding: 9px 10px; border: 1px solid var(--prod-line); border-radius: 10px; background: #fff; color: var(--prod-brand); font: inherit; font-size: 11.5px; font-weight: 650; cursor: pointer; }
+.prod-install-side:hover { background: var(--prod-brand-soft); }
+.prod-install-chip { display: none; position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(76px + env(safe-area-inset-bottom)); z-index: 55; align-items: center; gap: 2px; padding: 4px; border-radius: 999px; background: #fff; border: 1px solid var(--prod-line); box-shadow: 0 8px 26px rgba(20,45,35,.16); }
+.prod-install-chip-main { display: flex; align-items: center; gap: 7px; border: 0; border-radius: 999px; background: var(--prod-brand); color: #fff; padding: 8px 13px; font: inherit; font-size: 11.5px; font-weight: 650; cursor: pointer; white-space: nowrap; }
+.prod-install-chip-x { display: flex; align-items: center; justify-content: center; width: 27px; height: 27px; border: 0; border-radius: 50%; background: transparent; color: var(--prod-muted); cursor: pointer; }
+.prod-install-chip-x:hover { background: var(--prod-soft); }
+@media (min-width: 901px) { .prod-install-chip { display: none !important; } }

@@ -117,6 +117,7 @@
       lock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
       shield: '<path d="M12 3 20 6v5c0 5-3.4 8.5-8 10-4.6-1.5-8-5-8-10V6z"/><path d="m9 12 2 2 4-4"/>',
       out: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',
+      download: '<path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/>',
       arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>'
     };
     return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (paths[name] || '') + '</svg>';
@@ -503,7 +504,7 @@ function toast(text) {
         '<p class="prod-hero-lead">Komşularını bul, mahalle gündemini takip et, gerçek yerel işletmeleri keşfet. ' +
         'Telefon, adres, konum veya fotoğraf istemiyoruz; sadece e-posta ve mahalle.</p>' +
         '<div class="prod-hero-actions"><button class="prod-btn lg" id="landing-cta">Ücretsiz katıl ' + icon('arrow', 15) + '</button>' +
-        '<a class="prod-btn ghost lg" href="#nasil">Nasıl çalışır?</a></div>' +
+        '<a class="prod-btn ghost lg" href="#nasil">Nasıl çalışır?</a><button class="prod-btn ghost lg" type="button" data-pwa-install="1">' + icon('download', 15) + ' Uygulamayı yükle</button></div>' +
         '<div class="prod-account-quick"><span>Hesap aç:</span>' +
           '<button class="prod-btn ghost sm" data-account="business">İşletme</button>' +
           '<button class="prod-btn ghost sm" data-account="belediye">Belediye</button>' +
@@ -937,6 +938,95 @@ function toast(text) {
     unreadPollTimer = setInterval(function () { if (state.session) refreshUnreadNotifications(); }, 30000);
   }
 
+  var pwaDeferredPrompt = null;
+  var pwaInstalled = false;
+  var pwaDismissed = false;
+  try { pwaDismissed = localStorage.getItem('mh.prod.pwaDismissed') === '1'; } catch (e) {}
+
+  function pwaStandalone() {
+    return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+  }
+
+  function pwaIos() {
+    var ua = navigator.userAgent || '';
+    return /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  }
+
+  function updatePwaUi() {
+    var canShow = !pwaStandalone() && !pwaInstalled;
+    document.querySelectorAll('[data-pwa-install]').forEach(function (el) {
+      el.style.display = canShow ? '' : 'none';
+    });
+    var chip = document.getElementById('pwa-install-chip');
+    if (chip) {
+      var mobile = window.matchMedia && window.matchMedia('(max-width: 900px)').matches;
+      chip.style.display = (canShow && !pwaDismissed && mobile) ? 'flex' : 'none';
+    }
+  }
+
+  function pwaInstallHelp() {
+    var ios = pwaIos();
+    var text = ios
+      ? 'Safari’de alttaki Paylaş simgesine dokun, menüden “Ana Ekrana Ekle”yi seç. Adı “Mahallemiz” olarak kaydedebilirsin.'
+      : 'Tarayıcı menüsündeki “Uygulamayı yükle” veya “Ana ekrana ekle” seçeneğini kullan. Kurulumdan sonra Mahallemiz kendi penceresinde açılır.';
+    return siteConfirm({
+      title: 'Mahallemiz’i ana ekrana ekle',
+      text: text,
+      confirmLabel: 'Anladım',
+      cancelLabel: 'Kapat'
+    });
+  }
+
+  async function installMahallemizApp() {
+    if (pwaStandalone() || pwaInstalled) return;
+    if (pwaDeferredPrompt) {
+      var prompt = pwaDeferredPrompt;
+      pwaDeferredPrompt = null;
+      try {
+        prompt.prompt();
+        var choice = await prompt.userChoice;
+        if (choice && choice.outcome === 'accepted') toast('Mahallemiz ana ekrana ekleniyor…');
+      } catch (e) {}
+      updatePwaUi();
+      return;
+    }
+    pwaInstallHelp();
+  }
+
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault();
+    pwaDeferredPrompt = e;
+    updatePwaUi();
+  });
+  window.addEventListener('appinstalled', function () {
+    pwaInstalled = true;
+    pwaDeferredPrompt = null;
+    updatePwaUi();
+  });
+  document.addEventListener('click', function (e) {
+    var installBtn = e.target.closest && e.target.closest('[data-pwa-install]');
+    if (installBtn) {
+      e.preventDefault();
+      installMahallemizApp();
+      return;
+    }
+    var dismissBtn = e.target.closest && e.target.closest('[data-pwa-dismiss]');
+    if (dismissBtn) {
+      e.preventDefault();
+      pwaDismissed = true;
+      try { localStorage.setItem('mh.prod.pwaDismissed', '1'); } catch (err) {}
+      updatePwaUi();
+    }
+  });
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('/sw.js').catch(function () {});
+    });
+  }
+  if (window.MutationObserver) {
+    new MutationObserver(function () { updatePwaUi(); }).observe(document.getElementById('app'), { childList: true });
+  }
+
   function renderApp() {
     var p = state.profile;
     var hood = p && p.active_hood_id ? (state.feed.hoodName || 'Mahalle') : 'Mahalle';
@@ -964,6 +1054,7 @@ function toast(text) {
             '<span><b>' + esc(publicName(p.display_name)) + '</b><small>' + esc(hood) + ' · ' + esc(p.user_no || 'sakin') + '</small></span>' +
             (isVerifiedResident() ? verifyBadge('✓') : '') +
           '</button>' +
+          '<button type="button" class="prod-install-side" data-pwa-install="1">' + icon('download', 16) + ' Uygulamayı yükle</button>' +
         '</aside>' +
         '<main class="prod-shell-main">' + renderView() + '</main>' +
         (isFeed ? '<aside class="prod-shell-rail">' + renderRail() + '</aside>' : '') +
@@ -976,7 +1067,8 @@ function toast(text) {
         '<button data-view="groups" class="' + (state.view === 'groups' ? 'on' : '') + '">' + icon('users', 19) + '<span>Gruplarım</span></button>' +
         '<button data-view="messages" class="' + (state.view === 'messages' ? 'on' : '') + '">' + icon('message', 19) + '<span>Mesajlar</span></button>' +
         '<button data-view="notifications" class="' + (state.view === 'notifications' ? 'on' : '') + '">' + icon('bell', 19) + '<span>Bildirimler</span><span class="prod-nav-badge" data-nav-notif-badge style="display:none"></span></button>' +
-      '</nav>';
+      '</nav>' +
+      '<div class="prod-install-chip" id="pwa-install-chip"><button type="button" class="prod-install-chip-main" data-pwa-install="1">' + icon('download', 16) + '<span>Uygulamayı yükle</span></button><button type="button" class="prod-install-chip-x" data-pwa-dismiss="1" aria-label="Kapat">' + icon('x', 12) + '</button></div>';
     document.getElementById('go-profile').onclick = function () { go('profile'); };
     document.querySelectorAll('[data-view]').forEach(function (b) {
       b.onclick = function () { go(b.dataset.view); };
@@ -3637,7 +3729,7 @@ function toast(text) {
   });
 
   var _renderApp = renderApp;
-  renderApp = function () { _renderApp(); updateNavBadges(); if (state.view === 'profile') { var s = document.getElementById('signout'); if (s) s.onclick = signOut; var c = document.getElementById('change-hood'); if (c) c.onclick = function () { openOnboarding(); }; } };
+  renderApp = function () { _renderApp(); updateNavBadges(); updatePwaUi(); if (state.view === 'profile') { var s = document.getElementById('signout'); if (s) s.onclick = signOut; var c = document.getElementById('change-hood'); if (c) c.onclick = function () { openOnboarding(); }; } };
 
   boot();
 })();
