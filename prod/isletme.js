@@ -48,10 +48,15 @@
     var meta = document.querySelector('meta[name="description"]');
     if (meta) meta.setAttribute('content', d.headline || d.business_name + ' mahalle işletmesi.');
     var services = String(d.services || '').split(/\n|,/).map(function (x) { return x.trim(); }).filter(Boolean);
+    var gallery = Array.isArray(d.gallery) ? d.gallery : [];
+    if (!gallery.length && typeof d.gallery === 'string') {
+      try { var parsed = JSON.parse(d.gallery); if (Array.isArray(parsed)) gallery = parsed; } catch (e) { gallery = []; }
+    }
     var phone = String(d.phone || '').trim();
     var wa = waNumber(d.whatsapp || d.phone);
     ROOT.innerHTML =
       '<section class="site-card">' +
+        (d.cover_url ? '<div class="site-cover"><img src="' + esc(d.cover_url) + '" alt="' + esc(d.business_name) + '"></div>' : '') +
         '<span class="site-kind">' + esc(d.kind || 'Mahalle işletmesi') + '</span>' +
         '<h1>' + esc(d.business_name) + '</h1>' +
         '<p class="site-headline">' + esc(d.headline || '') + '</p>' +
@@ -69,6 +74,8 @@
         (d.description ? '<section class="site-panel"><h2>Hakkında</h2><p>' + esc(d.description) + '</p></section>' : '') +
         (services.length ? '<section class="site-panel"><h2>Hizmetler</h2><div class="site-services">' +
           services.map(function (s) { return '<div class="site-service">✓ ' + esc(s) + '</div>'; }).join('') + '</div></section>' : '') +
+        (gallery.length ? '<section class="site-panel" style="grid-column:1/-1"><h2>Fotoğraflar</h2><div class="site-gallery">' +
+          gallery.slice(0, 12).map(function (url) { return '<img src="' + esc(url) + '" alt="' + esc(d.business_name) + '">'; }).join('') + '</div></section>' : '') +
       '</div>' +
       (d.address ? '<div class="site-card" style="padding:16px 20px"><b style="font-size:13px">Adres</b><p style="margin:5px 0 0;color:var(--prod-muted);font-size:13.5px">' + esc(d.address) + '</p></div>' : '');
   }

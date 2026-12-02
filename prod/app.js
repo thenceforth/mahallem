@@ -1493,7 +1493,7 @@ function toast(text) {
     state.view = 'businessSite';
     renderApp();
     try {
-      var rows = await api('/rest/v1/business_sites?select=slug,headline,description,services,address,hours,phone,whatsapp,published&business_id=eq.' + encodeURIComponent(id));
+      var rows = await api('/rest/v1/business_sites?select=slug,headline,description,services,address,hours,phone,whatsapp,cover_url,gallery,published&business_id=eq.' + encodeURIComponent(id));
       state.businesses.site = rows && rows[0] ? rows[0] : null;
     } catch (e) {
       state.businesses.siteError = e.message || 'Site bilgisi yüklenemedi.';
@@ -1504,6 +1504,42 @@ function toast(text) {
     }
   }
 
+  async function uploadSiteImage(file) {
+    var allowed = ['image/jpeg', 'image/png', 'image/webp'];
+    if (!file || allowed.indexOf(file.type) < 0) throw new Error('Sadece JPG, PNG veya WebP yükleyebilirsin.');
+    if (file.size > 5 * 1024 * 1024) throw new Error('Fotoğraf en fazla 5 MB olabilir.');
+    var ext = file.type === 'image/png' ? 'png' : file.type === 'image/webp' ? 'webp' : 'jpg';
+    var rand = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2);
+    var path = state.session.user_id + '/' + rand + '.' + ext;
+    var encodedPath = path.split('/').map(encodeURIComponent).join('/');
+    var res = await fetch(CFG.supabaseUrl.replace(/\/$/, '') + '/storage/v1/object/business-site-media/' + encodedPath, {
+      method: 'POST',
+      headers: {
+        apikey: CFG.supabaseKey,
+        Authorization: 'Bearer ' + state.session.access_token,
+        'Content-Type': file.type
+      },
+      body: file
+    });
+    var data = await res.json().catch(function () { return null; });
+    if (!res.ok) throw new Error((data && (data.message || data.error)) || 'Fotoğraf yüklenemedi.');
+    return CFG.supabaseUrl.replace(/\/$/, '') + '/storage/v1/object/public/business-site-media/' + encodedPath;
+  }
+
+  function siteGalleryHtml(urls) {
+    if (!urls || !urls.length) return '<div class="site-gallery-empty">Henüz fotoğraf yok.</div>';
+    return urls.map(function (url, i) {
+      return '<div class="site-gallery-thumb"><img src="' + esc(url) + '" alt=""><button type="button" class="site-gallery-remove" data-remove-gallery="' + i + '" aria-label="Fotoğrafı kaldır">×</button></div>';
+    }).join('');
+  }
+
+  function sitePreviewGalleryHtml(urls) {
+    if (!urls || !urls.length) return '';
+    return '<div class="site-preview-gallery">' + urls.slice(0, 6).map(function (url) {
+      return '<img src="' + esc(url) + '" alt="">';
+    }).join('') + '</div>';
+  }
+
   function renderBusinessSiteEditor() {
     var p = state.businesses.panel;
     var biz = p && p.biz ? p.biz : null;
@@ -1512,26 +1548,50 @@ function toast(text) {
     var s = state.businesses.site || {};
     var slug = s.slug || slugify(biz.name);
     var headline = s.headline || biz.name;
+    var gallery = Array.isArray(s.gallery) ? s.gallery : [];
+    var cover = s.cover_url || '';
     var publicUrl = slug ? (location.origin + '/isletme?slug=' + encodeURIComponent(slug)) : '';
-    return '<div class="prod-business-apply"><button class="prod-linkbtn" data-site-back="1">← İşletme paneline dön</button>' +
-      '<p class="prod-eyebrow" style="margin-top:16px">Tek sayfa web sitesi</p><h1 class="prod-title">' + esc(biz.name) + ' · web sitesi</h1>' +
-      '<p class="prod-sub">İşletmen için mahallemiz.net üzerinde herkese açık tek sayfalık bir vitrin oluştur. Yayınladığında linki paylaşabilirsin.</p>' +
+    return '<div class="prod-site-editor"><button class="prod-linkbtn" data-site-back="1">← İşletme paneline dön</button>' +
+      '<div class="site-editor-head"><div><p class="prod-eyebrow" style="margin-top:16px">Tek sayfa web sitesi</p><h1 class="prod-title">' + esc(biz.name) + '</h1>' +
+      '<p class="prod-sub">Bilgileri yazdıkça sağdaki canlı önizleme güncellenir. Fotoğraf ekleyebilir, kapak seçebilirsin.</p></div>' +
+      (publicUrl ? '<a class="prod-btn ghost sm" href="' + esc(publicUrl) + '" target="_blank" rel="noopener">Siteyi aç</a>' : '') + '</div>' +
       (state.businesses.siteError ? '<p class="prod-error" style="margin-top:12px">' + esc(state.businesses.siteError) + '</p>' : '') +
-      '<section class="prod-card" style="margin-top:16px"><form id="business-site-form">' +
-        '<label class="prod-field"><span>Site adresi <small>mahallemiz.net/isletme?slug=...</small></span><input class="prod-input" id="site-slug" maxlength="80" required value="' + esc(slug) + '" placeholder="ornek-isletme"></label>' +
-        '<label class="prod-field"><span>Vitrin başlığı</span><input class="prod-input" id="site-headline" maxlength="120" required value="' + esc(headline) + '" placeholder="Örn. Mahallenin en taze fırını"></label>' +
-        '<label class="prod-field"><span>Hakkında</span><textarea class="prod-textarea" id="site-description" maxlength="2000" rows="4" placeholder="İşletmeni ve hizmetlerini anlat…">' + esc(s.description || '') + '</textarea></label>' +
-        '<label class="prod-field"><span>Hizmetler <small>her satıra bir hizmet</small></span><textarea class="prod-textarea" id="site-services" maxlength="1000" rows="4" placeholder="Örn. Taze ekmek&#10;Kahvaltı&#10;Pastane">' + esc(s.services || '') + '</textarea></label>' +
-        '<label class="prod-field"><span>Açık adres <small>herkese açık</small></span><input class="prod-input" id="site-address" maxlength="160" value="' + esc(s.address || biz.address_public || '') + '"></label>' +
-        '<div class="prod-row" style="gap:8px;align-items:flex-start"><label class="prod-field" style="flex:1"><span>Çalışma saatleri</span><input class="prod-input" id="site-hours" maxlength="160" value="' + esc(s.hours || '') + '" placeholder="Örn. Her gün 08:00–20:00"></label>' +
-        '<label class="prod-field" style="flex:1"><span>Telefon <small>isteğe bağlı</small></span><input class="prod-input" id="site-phone" maxlength="30" value="' + esc(s.phone || '') + '" placeholder="05xx xxx xx xx"></label></div>' +
-        '<label class="prod-field"><span>WhatsApp <small>isteğe bağlı</small></span><input class="prod-input" id="site-whatsapp" maxlength="30" value="' + esc(s.whatsapp || '') + '" placeholder="05xx xxx xx xx"></label>' +
-        '<label class="prod-consent"><input type="checkbox" id="site-published"' + (s.published ? ' checked' : '') + '><span>Siteyi yayında tut</span></label>' +
-        '<div class="prod-row" style="margin-top:12px"><button class="prod-btn" type="submit">Kaydet</button>' +
-          (publicUrl ? '<a class="prod-btn ghost" href="' + esc(publicUrl) + '" target="_blank" rel="noopener">Siteyi aç</a>' : '') +
-          '<button class="prod-btn ghost" type="button" data-site-back="1">Vazgeç</button></div>' +
-        '<p class="prod-note">Site adresini değiştirirsen eski link çalışmaz. Yayınlanan siteler yalnızca gerçek işletmeler için görünür.</p>' +
-      '</form></section></div>';
+      '<div class="site-editor-grid"><form id="business-site-form" class="site-editor-form">' +
+        '<section class="prod-card"><h2>Temel bilgiler</h2>' +
+          '<label class="prod-field"><span>Site adresi <small>mahallemiz.net/isletme?slug=...</small></span><input class="prod-input" id="site-slug" maxlength="80" required value="' + esc(slug) + '" placeholder="ornek-isletme"></label>' +
+          '<label class="prod-field"><span>Vitrin başlığı</span><input class="prod-input" id="site-headline" maxlength="120" required value="' + esc(headline) + '" placeholder="Örn. Mahallenin en taze fırını"></label>' +
+          '<label class="prod-field"><span>Hakkında</span><textarea class="prod-textarea" id="site-description" maxlength="2000" rows="3" placeholder="İşletmeni ve hizmetlerini anlat…">' + esc(s.description || '') + '</textarea></label>' +
+          '<label class="prod-field"><span>Hizmetler <small>virgül veya satırla ayır</small></span><textarea class="prod-textarea" id="site-services" maxlength="1000" rows="3" placeholder="Taze ekmek, Kahvaltı, Pastane">' + esc(s.services || '') + '</textarea></label>' +
+        '</section>' +
+        '<section class="prod-card"><h2>Fotoğraflar</h2>' +
+          '<div class="site-media-block"><div class="site-media-copy"><b>Kapak fotoğrafı</b><small>Sayfanın en üstünde görünür. Yatay fotoğraf daha iyi durur.</small></div>' +
+            '<div class="site-cover-editor"><div id="site-cover-preview">' + (cover ? '<img src="' + esc(cover) + '" alt="">' : '<div class="site-gallery-empty">Kapak fotoğrafı seçilmedi.</div>') + '</div>' +
+              '<input type="file" id="site-cover-input" accept="image/jpeg,image/png,image/webp" hidden><input type="hidden" id="site-cover-url" value="' + esc(cover) + '"></div>' +
+            '<button type="button" class="prod-btn ghost sm" data-cover-pick="1">Kapak fotoğrafı seç</button></div>' +
+          '<div class="site-media-block"><div class="site-media-copy"><b>Galeri</b><small>En fazla 12 fotoğraf. İlk fotoğraflar önizlemede görünür.</small></div>' +
+            '<input type="file" id="site-gallery-input" accept="image/jpeg,image/png,image/webp" multiple hidden><input type="hidden" id="site-gallery-urls" value="' + esc(JSON.stringify(gallery)) + '">' +
+            '<div class="site-gallery-editor" id="site-gallery-preview">' + siteGalleryHtml(gallery) + '</div>' +
+            '<button type="button" class="prod-btn ghost sm" data-gallery-pick="1" style="margin-top:8px">+ Fotoğraf ekle</button></div>' +
+        '</section>' +
+        '<section class="prod-card"><h2>İletişim</h2>' +
+          '<label class="prod-field"><span>Açık adres <small>herkese açık</small></span><input class="prod-input" id="site-address" maxlength="160" value="' + esc(s.address || biz.address_public || '') + '"></label>' +
+          '<div class="prod-row" style="gap:8px;align-items:flex-start"><label class="prod-field" style="flex:1"><span>Çalışma saatleri</span><input class="prod-input" id="site-hours" maxlength="160" value="' + esc(s.hours || '') + '" placeholder="Örn. Her gün 08:00–20:00"></label>' +
+          '<label class="prod-field" style="flex:1"><span>Telefon <small>isteğe bağlı</small></span><input class="prod-input" id="site-phone" maxlength="30" value="' + esc(s.phone || '') + '" placeholder="05xx xxx xx xx"></label></div>' +
+          '<label class="prod-field"><span>WhatsApp <small>isteğe bağlı</small></span><input class="prod-input" id="site-whatsapp" maxlength="30" value="' + esc(s.whatsapp || '') + '" placeholder="05xx xxx xx xx"></label>' +
+          '<label class="prod-consent"><input type="checkbox" id="site-published"' + (s.published ? ' checked' : '') + '><span>Siteyi yayında tut</span></label>' +
+          '<div class="prod-row" style="margin-top:12px"><button class="prod-btn" type="submit">Kaydet</button><button class="prod-btn ghost" type="button" data-site-back="1">Vazgeç</button></div>' +
+          '<p class="prod-note">Fotoğraflar yalnızca işletme sahibi tarafından yüklenebilir. Yayınlanan sayfa herkes tarafından görülebilir.</p>' +
+        '</section>' +
+      '</form>' +
+      '<aside class="site-live-preview"><div class="site-preview-label">Canlı önizleme</div>' +
+        '<div class="site-preview-card"><div class="site-preview-cover" id="preview-cover">' + (cover ? '<img src="' + esc(cover) + '" alt="">' : '<div class="site-preview-cover-empty">Kapak fotoğrafı</div>') + '</div>' +
+          '<div class="site-preview-in"><span class="site-preview-kind">' + esc(biz.kind) + '</span>' +
+            '<h1 id="preview-headline">' + esc(headline) + '</h1><p class="site-preview-desc" id="preview-description">' + esc(s.description || 'İşletme açıklaması burada görünecek.') + '</p>' +
+            '<div class="site-preview-meta" id="preview-meta"></div>' +
+            '<div class="site-preview-services" id="preview-services"></div>' +
+            '<div id="preview-gallery">' + sitePreviewGalleryHtml(gallery) + '</div>' +
+          '</div></div></aside>' +
+      '</div></div>';
   }
 
   async function saveBusinessSite() {
@@ -1539,6 +1599,8 @@ function toast(text) {
     if (!p || !p.biz) return;
     var slug = slugify(document.getElementById('site-slug').value);
     var headline = document.getElementById('site-headline').value.trim();
+    var gallery = [];
+    try { gallery = JSON.parse(document.getElementById('site-gallery-urls').value || '[]'); } catch (e) { gallery = []; }
     var btn = document.querySelector('#business-site-form button[type="submit"]');
     if (!slug || slug.length < 3) { toast('Site adresi en az 3 karakter olmalı.'); return; }
     if (!headline) { toast('Vitrin başlığı gerekli.'); return; }
@@ -1557,7 +1619,9 @@ function toast(text) {
           p_hours: document.getElementById('site-hours').value.trim(),
           p_phone: document.getElementById('site-phone').value.trim(),
           p_whatsapp: document.getElementById('site-whatsapp').value.trim(),
-          p_published: document.getElementById('site-published').checked
+          p_published: document.getElementById('site-published').checked,
+          p_cover_url: document.getElementById('site-cover-url').value,
+          p_gallery: gallery
         })
       });
       await openBusinessSiteEditor(p.biz.id);
@@ -1571,13 +1635,96 @@ function toast(text) {
 
   function bindBusinessSiteEditor() {
     document.querySelectorAll('[data-site-back]').forEach(function (b) {
-      b.onclick = function () {
-        state.view = 'businessPanel';
-        renderApp();
-      };
+      b.onclick = function () { state.view = 'businessPanel'; renderApp(); };
     });
     var form = document.getElementById('business-site-form');
-    if (form) form.onsubmit = function (e) { e.preventDefault(); saveBusinessSite(); };
+    if (!form) return;
+    var coverInput = document.getElementById('site-cover-input');
+    var coverUrl = document.getElementById('site-cover-url');
+    var galleryInput = document.getElementById('site-gallery-input');
+    var galleryUrls = document.getElementById('site-gallery-urls');
+    var galleryPreview = document.getElementById('site-gallery-preview');
+    var coverPreview = document.getElementById('site-cover-preview');
+    function currentGallery() {
+      try { var v = JSON.parse(galleryUrls.value || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; }
+    }
+    function setGallery(list) {
+      galleryUrls.value = JSON.stringify(list);
+      galleryPreview.innerHTML = siteGalleryHtml(list);
+      bindRemoveGallery();
+      updatePreview();
+    }
+    function bindRemoveGallery() {
+      galleryPreview.querySelectorAll('[data-remove-gallery]').forEach(function (b) {
+        b.onclick = function () {
+          var list = currentGallery();
+          list.splice(Number(b.dataset.removeGallery), 1);
+          setGallery(list);
+        };
+      });
+    }
+    function updatePreview() {
+      var h = document.getElementById('site-headline').value.trim();
+      var d = document.getElementById('site-description').value.trim();
+      var svc = document.getElementById('site-services').value.split(/[\n,]+/).map(function (x) { return x.trim(); }).filter(Boolean);
+      var addr = document.getElementById('site-address').value.trim();
+      var hrs = document.getElementById('site-hours').value.trim();
+      document.getElementById('preview-headline').textContent = h || 'Vitrin başlığı';
+      document.getElementById('preview-description').textContent = d || 'İşletme açıklaması burada görünecek.';
+      var meta = [];
+      if (addr) meta.push('📍 ' + addr);
+      if (hrs) meta.push('🕘 ' + hrs);
+      document.getElementById('preview-meta').innerHTML = meta.map(function (x) { return '<span>' + esc(x) + '</span>'; }).join('');
+      document.getElementById('preview-services').innerHTML = svc.slice(0, 4).map(function (x) { return '<span>✓ ' + esc(x) + '</span>'; }).join('');
+      var cover = coverUrl.value;
+      document.getElementById('preview-cover').innerHTML = cover ? '<img src="' + esc(cover) + '" alt="">' : '<div class="site-preview-cover-empty">Kapak fotoğrafı</div>';
+      document.getElementById('preview-gallery').innerHTML = sitePreviewGalleryHtml(currentGallery());
+    }
+    ['site-headline', 'site-description', 'site-services', 'site-address', 'site-hours'].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.addEventListener('input', updatePreview);
+    });
+    document.querySelectorAll('[data-cover-pick]').forEach(function (b) {
+      b.onclick = function () { coverInput.click(); };
+    });
+    coverInput.onchange = async function () {
+      var file = coverInput.files && coverInput.files[0];
+      if (!file) return;
+      try {
+        toast('Kapak fotoğrafı yükleniyor…');
+        coverUrl.value = await uploadSiteImage(file);
+        coverPreview.innerHTML = '<img src="' + esc(coverUrl.value) + '" alt="">';
+        updatePreview();
+        toast('Kapak fotoğrafı eklendi.');
+      } catch (e) {
+        toast(e.message || 'Fotoğraf yüklenemedi.');
+      } finally {
+        coverInput.value = '';
+      }
+    };
+    document.querySelectorAll('[data-gallery-pick]').forEach(function (b) {
+      b.onclick = function () { galleryInput.click(); };
+    });
+    galleryInput.onchange = async function () {
+      var files = Array.prototype.slice.call(galleryInput.files || []);
+      if (!files.length) return;
+      var list = currentGallery();
+      try {
+        for (var i = 0; i < files.length && list.length < 12; i++) {
+          toast('Fotoğraf yükleniyor…');
+          list.push(await uploadSiteImage(files[i]));
+          setGallery(list);
+        }
+        toast('Fotoğraflar eklendi.');
+      } catch (e) {
+        toast(e.message || 'Fotoğraf yüklenemedi.');
+      } finally {
+        galleryInput.value = '';
+      }
+    };
+    bindRemoveGallery();
+    updatePreview();
+    form.onsubmit = function (e) { e.preventDefault(); saveBusinessSite(); };
   }
 
   async function loadAdmin() {
