@@ -34,7 +34,7 @@
     messages: { loading: false, error: '', conversations: [], chat: null, chatLoading: false, chatError: '' },
     notifications: { items: [], loading: false, error: '', unread: 0 },
     widget: { items: [], loading: false, error: '' },
-    sitePanel: { groupId: null, group: null, tab: 'kasa', loading: false, error: '', canManage: false, isOwner: false, isTeacher: false, ledger: [], editLedger: null, polls: [], votes: [], feedback: [], events: [], meetings: [], announcements: [], tasks: [], rsvps: [] },
+    sitePanel: { groupId: null, group: null, tab: 'kasa', loading: false, error: '', canManage: false, isOwner: false, isTeacher: false, ledger: [], editLedger: null, polls: [], votes: [], feedback: [], events: [], meetings: [], announcements: [], tasks: [], rsvps: [], buildings: [], units: [], unitNotices: [] },
     groups: { mine: [], all: [], discover: [], deleted: [], invites: [], requests: [], loading: false, error: '', formOpen: false, detail: null, detailLoading: false, detailError: '', members: [], candidateQuery: '', inviteLink: null, inviteLoading: false },
   };
 
@@ -3076,7 +3076,7 @@ function toast(text) {
     var d = state.groups.detail;
     state.sitePanel = { groupId: groupId, group: d.group, tab: 'kasa', loading: true, error: '',
       canManage: !!d.canManage, isOwner: !!d.isOwner, isTeacher: !!((state.groups.members || []).filter(function (m) { return m.profile_id === state.session.user_id; })[0] || {}).is_teacher,
-      ledger: [], editLedger: null, polls: [], votes: [], feedback: [], events: [], meetings: [], announcements: [], tasks: [], rsvps: [] };
+      ledger: [], editLedger: null, polls: [], votes: [], feedback: [], events: [], meetings: [], announcements: [], tasks: [], rsvps: [], buildings: [], units: [], unitNotices: [] };
     state.view = 'groupSite';
     renderApp();
     await loadSitePanel();
@@ -3118,6 +3118,19 @@ function toast(text) {
       } catch (e) {
         sp.announcements = []; sp.tasks = []; sp.rsvps = [];
       }
+      sp.buildings = []; sp.units = []; sp.unitNotices = [];
+      if (sp.group && sp.group.kind === 'site') {
+        try {
+          var structure = await Promise.all([
+            api('/rest/v1/rpc/site_building_list', { method: 'POST', body: JSON.stringify({ p_group_id: gid }) }),
+            api('/rest/v1/rpc/site_unit_list', { method: 'POST', body: JSON.stringify({ p_group_id: gid }) }),
+            api('/rest/v1/rpc/site_unit_notices_list', { method: 'POST', body: JSON.stringify({ p_group_id: gid }) })
+          ]);
+          sp.buildings = structure[0] || [];
+          sp.units = structure[1] || [];
+          sp.unitNotices = structure[2] || [];
+        } catch (e) { sp.buildings = []; sp.units = []; sp.unitNotices = []; }
+      }
     } catch (e) {
       sp.error = e.message || 'Site yönetimi verileri yüklenemedi.';
     } finally {
@@ -3144,6 +3157,7 @@ function toast(text) {
       ['gorus', 'Öneri & Şikayet', 'message'],
       ['toplanti', 'Toplantı & Etkinlik', 'calendar']
     ];
+    if (!isVeli) tabs.unshift(['birim', 'Bina & Daire', 'home']);
     if (isVeli) tabs.push(['gorusme', 'Veli Görüşmeleri', 'users']);
     var tabHtml = '<div class="site-admin-tabs">' + tabs.map(function (t) {
       return '<button type="button" class="site-admin-tab' + (sp.tab === t[0] ? ' on' : '') + '" data-site-tab="' + t[0] + '">' + icon(t[2], 15) + '<span>' + t[1] + '</span>' +
@@ -3153,6 +3167,7 @@ function toast(text) {
     var content = '';
     if (sp.loading) content = '<section class="prod-card"><div class="prod-empty">' + (isVeli ? 'Veli grubu' : 'Site yönetimi') + ' verileri yükleniyor…</div></section>';
     else if (sp.error) content = '<section class="prod-card"><p class="prod-error">' + esc(sp.error) + '</p></section>';
+    else if (sp.tab === 'birim') content = renderSiteStructure();
     else if (sp.tab === 'kasa') content = renderSiteLedger();
     else if (sp.tab === 'duyuru') content = renderSiteAnnouncements();
     else if (sp.tab === 'gorev') content = renderSiteTasks();
@@ -3171,6 +3186,51 @@ function toast(text) {
         '<div class="site-kpi"><span>Açık anket</span><b>' + openPolls + '</b><small>' + sp.polls.length + ' toplam anket</small></div>' +
         '<div class="site-kpi"><span>Bekleyen talep</span><b>' + pendingFeedback + '</b><small>' + sp.feedback.length + ' toplam kayıt</small></div>' +
       '</div>' + tabHtml + '<div class="site-admin-content">' + content + '</div></div>';
+  }
+
+  function renderSiteStructure() {
+    var sp = state.sitePanel;
+    var canManage = sp.canManage;
+    var buildings = sp.buildings || [];
+    var units = sp.units || [];
+    var notices = sp.unitNotices || [];
+    var members = (state.groups.members || []).filter(function (m) { return m.status === 'active'; });
+    var assigned = units.filter(function (u) { return u.resident_id; }).length;
+    var unitOptions = units.map(function (u) { return '<option value="' + u.unit_id + '">' + esc(u.building_name) + ' · Daire ' + esc(u.unit_no) + '</option>'; }).join('');
+
+    if (!canManage) {
+      var myCards = units.length ? units.map(function (u) {
+        return '<section class="prod-card site-unit-card mine"><span class="site-unit-ic">🏠</span><div><h3>' + esc(u.building_name) + ' · Daire ' + esc(u.unit_no) + '</h3><p class="prod-sub" style="margin:3px 0 0">' + (u.floor ? esc(u.floor) + ' · ' : '') + 'Daire sorumlusu: ' + esc(publicName(u.resident_display || 'Sen')) + '</p></div></section>';
+      }).join('') : '<section class="prod-card"><div class="prod-empty"><b>Henüz bir daireye atanmadın</b>Site yöneticisi daire atamasını yaptığında burada görünecek.</div></section>';
+      var noticeCards = notices.length ? notices.map(function (n) {
+        return '<section class="prod-card group-ann-card"><div class="group-ann-head"><div><span class="site-type-pill">' + esc(n.target_type === 'all' ? 'Tüm site' : n.target_type === 'building' ? n.building_name || 'Bina' : n.unit_no ? 'Daire ' + n.unit_no : 'Daire') + '</span><h3>' + esc(n.title) + '</h3><small>' + esc(publicName(n.creator_display || 'Yönetici')) + ' · ' + siteDateTime(n.created_at) + '</small></div></div>' + (n.body ? '<p class="group-ann-body">' + esc(n.body) + '</p>' : '') + '</section>';
+      }).join('') : '<section class="prod-card"><div class="prod-empty">Henüz daire bilgilendirmesi yok.</div></section>';
+      return '<div class="site-admin-grid"><div class="prod-feed-list"><div class="site-structure-stats"><div><b>' + units.length + '</b><span>Dairem</span></div><div><b>' + notices.length + '</b><span>Bilgilendirme</span></div></div>' + myCards + '<p class="prod-eyebrow" style="margin:14px 0 6px">Daire bilgilendirmeleri</p>' + noticeCards + '</div></div>';
+    }
+
+    var buildingCards = buildings.length ? buildings.map(function (b) {
+      var bu = units.filter(function (u) { return u.building_id === b.building_id; });
+      var rows = bu.length ? bu.map(function (u) {
+        var opts = '<option value="">Atanmamış</option>' + members.map(function (m) {
+          return '<option value="' + m.profile_id + '"' + (u.resident_id === m.profile_id ? ' selected' : '') + '>' + esc(publicName(m.display_name)) + ' · ' + esc(m.user_no) + '</option>';
+        }).join('');
+        return '<div class="site-unit-row"><div><b>Daire ' + esc(u.unit_no) + '</b><small>' + (u.floor ? esc(u.floor) + ' · ' : '') + (u.resident_display ? esc(publicName(u.resident_display)) : 'Atanmamış') + '</small></div><select class="prod-select site-unit-assign" data-unit-assign="' + u.unit_id + '">' + opts + '</select></div>';
+      }).join('') : '<p class="prod-note">Bu binada henüz daire yok.</p>';
+      return '<section class="prod-card site-building-card"><div class="site-building-head"><div><h3>🏢 ' + esc(b.name) + '</h3><small>' + Number(b.unit_count || 0) + ' daire · ' + Number(b.assigned_count || 0) + ' atama</small></div><button class="prod-linkbtn site-danger-link" type="button" data-building-delete="' + b.building_id + '">Binayı sil</button></div><div class="site-unit-list">' + rows + '</div></section>';
+    }).join('') : '<section class="prod-card"><div class="prod-empty"><b>Henüz bina yok</b>Önce bina ekleyerek daireleri oluştur.</div></section>';
+
+    var buildingOptions = buildings.map(function (b) { return '<option value="' + b.building_id + '">' + esc(b.name) + '</option>'; }).join('');
+    var forms = '<section class="prod-card site-form-card"><h2>Bina ekle</h2><p class="prod-sub" style="margin-top:-4px">Bir sitede en fazla 30 bina kaydı olabilir.</p><form id="site-building-form"><label class="prod-field"><span>Bina adı</span><input class="prod-input" id="site-building-name" maxlength="80" required placeholder="Örn. A Blok"></label><button class="prod-btn" type="submit">Bina ekle</button></form></section>' +
+      '<section class="prod-card site-form-card"><h2>Daire ekle</h2><p class="prod-sub" style="margin-top:-4px">Toplam 500 daire sınırı vardır.</p><form id="site-units-form"><label class="prod-field"><span>Bina</span><select class="prod-select" id="site-unit-building" required>' + buildingOptions + '</select></label><div class="prod-row" style="gap:8px;align-items:flex-start"><label class="prod-field" style="flex:1"><span>Başlangıç no</span><input class="prod-input" type="number" id="site-unit-start" min="1" value="1" required></label><label class="prod-field" style="flex:1"><span>Adet</span><input class="prod-input" type="number" id="site-unit-count" min="1" max="100" value="10" required></label><label class="prod-field" style="flex:1"><span>Kat</span><input class="prod-input" id="site-unit-floor" maxlength="20" placeholder="Örn. 3"></label></div><button class="prod-btn" type="submit">Daireleri oluştur</button></form></section>' +
+      '<section class="prod-card site-form-card"><h2>Daire bilgilendirmesi gönder</h2><p class="prod-sub" style="margin-top:-4px">Yalnızca hedef dairelerin sorumlularına bildirim gider.</p><form id="site-unit-notice-form"><label class="prod-field"><span>Başlık</span><input class="prod-input" id="site-notice-title" maxlength="160" required></label><label class="prod-field"><span>Mesaj</span><textarea class="prod-textarea" id="site-notice-body" rows="3" maxlength="3000"></textarea></label><label class="prod-field"><span>Hedef</span><select class="prod-select" id="site-notice-target"><option value="all">Tüm site</option><option value="building">Belirli bina</option><option value="unit">Belirli daire</option></select></label><label class="prod-field" id="site-notice-building-wrap" style="display:none"><span>Bina</span><select class="prod-select" id="site-notice-building">' + buildingOptions + '</select></label><label class="prod-field" id="site-notice-unit-wrap" style="display:none"><span>Daire</span><select class="prod-select" id="site-notice-unit">' + unitOptions + '</select></label><button class="prod-btn" type="submit">Bilgilendirmeyi gönder</button></form></section>';
+
+    var noticeCards = notices.length ? notices.map(function (n) {
+      var target = n.target_type === 'all' ? 'Tüm site' : n.target_type === 'building' ? (n.building_name || 'Bina') : (n.unit_no ? 'Daire ' + n.unit_no : 'Daire');
+      return '<div class="site-notice-row"><div><b>' + esc(n.title) + '</b><small>' + esc(target) + ' · ' + esc(publicName(n.creator_display || 'Yönetici')) + ' · ' + siteDateTime(n.created_at) + '</small>' + (n.body ? '<p>' + esc(n.body) + '</p>' : '') + '</div></div>';
+    }).join('') : '<p class="prod-note">Henüz daire bilgilendirmesi gönderilmedi.</p>';
+
+    var stats = '<div class="site-structure-stats"><div><b>' + buildings.length + '</b><span>Bina / 30</span></div><div><b>' + units.length + '</b><span>Daire / 500</span></div><div><b>' + assigned + '</b><span>Atanmış daire</span></div><div><b>' + (units.length - assigned) + '</b><span>Boş daire</span></div><div><b>' + notices.length + '</b><span>Bilgilendirme</span></div></div>';
+    return '<div class="site-admin-grid"><div class="prod-feed-list">' + stats + buildingCards + '<section class="prod-card"><h2>Daire bilgilendirme geçmişi</h2>' + noticeCards + '</section></div>' + forms + '</div>';
   }
 
   function renderSiteLedger() {
@@ -3528,6 +3588,60 @@ function toast(text) {
     catch (e) { toast(e.message || 'Katılım kaydedilemedi.'); }
   }
 
+  async function addSiteBuilding() {
+    var input = document.getElementById('site-building-name');
+    if (!input || input.value.trim().length < 2) { toast('Bina adı gerekli.'); return; }
+    try {
+      await api('/rest/v1/rpc/site_add_building', { method: 'POST', body: JSON.stringify({ p_group_id: state.sitePanel.groupId, p_name: input.value }) });
+      await loadSitePanel();
+      toast('Bina eklendi.');
+    } catch (e) { toast(e.message || 'Bina eklenemedi.'); }
+  }
+
+  async function deleteSiteBuilding(id) {
+    var sure = await siteConfirm({ title: 'Binayı sil?', text: 'Bu binaya bağlı daireler de silinecek. Bu işlem geri alınamaz.', confirmLabel: 'Binayı sil', cancelLabel: 'Vazgeç', danger: true });
+    if (!sure) return;
+    try { await api('/rest/v1/rpc/site_delete_building', { method: 'POST', body: JSON.stringify({ p_building_id: id }) }); await loadSitePanel(); toast('Bina silindi.'); }
+    catch (e) { toast(e.message || 'Bina silinemedi.'); }
+  }
+
+  async function addSiteUnits() {
+    var building = document.getElementById('site-unit-building');
+    var start = document.getElementById('site-unit-start');
+    var count = document.getElementById('site-unit-count');
+    var floor = document.getElementById('site-unit-floor');
+    if (!building || !building.value) { toast('Önce bina ekle.'); return; }
+    try {
+      var added = await api('/rest/v1/rpc/site_add_units', { method: 'POST', body: JSON.stringify({ p_group_id: state.sitePanel.groupId, p_building_id: building.value, p_start_no: Number(start.value), p_count: Number(count.value), p_floor: floor ? floor.value : '' }) });
+      await loadSitePanel();
+      toast(added + ' daire oluşturuldu.');
+    } catch (e) { toast(e.message || 'Daireler oluşturulamadı.'); }
+  }
+
+  async function assignSiteUnit(unitId, profileId) {
+    try { await api('/rest/v1/rpc/site_assign_unit', { method: 'POST', body: JSON.stringify({ p_unit_id: unitId, p_profile_id: profileId || null }) }); await loadSitePanel(); toast(profileId ? 'Daire ataması kaydedildi.' : 'Daire ataması kaldırıldı.'); }
+    catch (e) { toast(e.message || 'Daire atanamadı.'); }
+  }
+
+  async function sendSiteUnitNotice() {
+    var title = document.getElementById('site-notice-title');
+    var body = document.getElementById('site-notice-body');
+    var target = document.getElementById('site-notice-target');
+    var building = document.getElementById('site-notice-building');
+    var unit = document.getElementById('site-notice-unit');
+    if (!title || title.value.trim().length < 2) { toast('Bilgilendirme başlığı gerekli.'); return; }
+    try {
+      await api('/rest/v1/rpc/site_unit_notice_add', { method: 'POST', body: JSON.stringify({
+        p_group_id: state.sitePanel.groupId, p_title: title.value, p_body: body ? body.value : '',
+        p_target_type: target.value,
+        p_building_id: target.value === 'building' && building ? building.value : null,
+        p_unit_id: target.value === 'unit' && unit ? unit.value : null
+      }) });
+      await loadSitePanel();
+      toast('Daire bilgilendirmesi gönderildi.');
+    } catch (e) { toast(e.message || 'Bilgilendirme gönderilemedi.'); }
+  }
+
   function bindGroupSite() {
     document.querySelectorAll('[data-site-back]').forEach(function (b) {
       b.onclick = function () { state.view = 'groupDetail'; renderApp(); };
@@ -3568,6 +3682,27 @@ function toast(text) {
     document.querySelectorAll('[data-event-rsvp]').forEach(function (b) {
       b.onclick = function () { setGroupEventRsvp(b.dataset.eventRsvp, b.dataset.rsvpStatus); };
     });
+    var siteBuildingForm = document.getElementById('site-building-form');
+    if (siteBuildingForm) siteBuildingForm.onsubmit = function (e) { e.preventDefault(); addSiteBuilding(); };
+    document.querySelectorAll('[data-building-delete]').forEach(function (b) {
+      b.onclick = function () { deleteSiteBuilding(b.dataset.buildingDelete); };
+    });
+    var siteUnitsForm = document.getElementById('site-units-form');
+    if (siteUnitsForm) siteUnitsForm.onsubmit = function (e) { e.preventDefault(); addSiteUnits(); };
+    document.querySelectorAll('[data-unit-assign]').forEach(function (s) {
+      s.onchange = function () { assignSiteUnit(s.dataset.unitAssign, s.value); };
+    });
+    var siteNoticeForm = document.getElementById('site-unit-notice-form');
+    if (siteNoticeForm) siteNoticeForm.onsubmit = function (e) { e.preventDefault(); sendSiteUnitNotice(); };
+    var noticeTarget = document.getElementById('site-notice-target');
+    if (noticeTarget) {
+      noticeTarget.onchange = function () {
+        var buildingWrap = document.getElementById('site-notice-building-wrap');
+        var unitWrap = document.getElementById('site-notice-unit-wrap');
+        if (buildingWrap) buildingWrap.style.display = noticeTarget.value === 'building' ? '' : 'none';
+        if (unitWrap) unitWrap.style.display = noticeTarget.value === 'unit' ? '' : 'none';
+      };
+    }
     var ledgerForm = document.getElementById('site-ledger-form');
     if (ledgerForm) ledgerForm.onsubmit = async function (e) {
       e.preventDefault();

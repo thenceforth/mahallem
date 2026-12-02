@@ -1021,3 +1021,33 @@ body.prod-body {
   .group-ann-actions, .group-task-manage { justify-content: flex-start; }
   .event-rsvp { align-items: flex-start; }
 }
+
+/* ---------------- bina / daire yönetimi ---------------- */
+.site-structure-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(105px, 1fr)); gap: 7px; margin-bottom: 10px; }
+.site-structure-stats div { background: #fff; border: 1px solid var(--prod-line); border-radius: 11px; padding: 9px 10px; box-shadow: var(--prod-shadow); }
+.site-structure-stats b { display: block; font-size: 18px; letter-spacing: -.03em; }
+.site-structure-stats span { color: var(--prod-muted); font-size: 9.5px; }
+.site-building-card { padding: 13px; }
+.site-building-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-bottom: 8px; border-bottom: 1px solid #F0ECE3; }
+.site-building-head h3 { margin: 0; font-size: 13.5px; }
+.site-building-head small { display: block; color: var(--prod-muted); font-size: 10px; margin-top: 2px; }
+.site-unit-list { display: flex; flex-direction: column; }
+.site-unit-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 0; border-top: 1px solid #F6F2EA; }
+.site-unit-row:first-child { border-top: 0; }
+.site-unit-row b { display: block; font-size: 11.5px; }
+.site-unit-row small { display: block; color: var(--prod-muted); font-size: 10px; margin-top: 1px; }
+.site-unit-assign { max-width: 220px; font-size: 10.5px; padding: 5px 7px; }
+.site-unit-card { display: flex; align-items: center; gap: 10px; }
+.site-unit-card.mine { border-color: #C8DFD2; background: #FBFEFC; }
+.site-unit-ic { width: 38px; height: 38px; border-radius: 11px; background: var(--prod-brand-soft); display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+.site-unit-card h3 { margin: 0; font-size: 14px; }
+.site-notice-row { padding: 8px 0; border-top: 1px solid #F2EEE5; }
+.site-notice-row:first-of-type { border-top: 0; }
+.site-notice-row b { display: block; font-size: 12px; }
+.site-notice-row small { display: block; color: var(--prod-muted); font-size: 10px; margin-top: 2px; }
+.site-notice-row p { margin: 5px 0 0; color: var(--prod-ink); font-size: 11.5px; line-height: 1.5; white-space: pre-wrap; }
+@media (max-width: 600px) {
+  .site-unit-row { align-items: flex-start; flex-direction: column; }
+  .site-unit-assign { max-width: 100%; width: 100%; }
+  .site-building-head { align-items: flex-start; }
+}
