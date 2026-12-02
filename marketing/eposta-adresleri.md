@@ -6,8 +6,7 @@ Tüm adresler **mahallemiz.net** alan adına bağlıdır. Gelen postalar `mehmet
 
 | Adres | Kullanım |
 |---|---|
-| mehmet@mahallemiz.net | Kişisel |
-| alper@mahallemiz.net | Kişisel alternatif |
+| **alper@mahallemiz.net** | **Birincil kişisel adres** |
 | basin@mahallemiz.net | Basın ve medya |
 | info@mahallemiz.net | Genel bilgi |
 | iletisim@mahallemiz.net | Genel iletişim |
