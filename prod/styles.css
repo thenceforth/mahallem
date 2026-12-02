@@ -849,3 +849,16 @@ body.prod-body {
 .prod-nav button { position: relative; }
 .prod-sidebar button { position: relative; }
 .prod-tabbar .prod-nav-badge { position: absolute; top: 3px; right: calc(50% - 23px); margin: 0; min-width: 15px; height: 15px; font-size: 8px; border: 1px solid var(--prod-bg); }
+
+/* kasa satır işlemleri */
+.site-table-head, .site-table-row { grid-template-columns: 78px minmax(0, 1fr) 56px 96px 100px; }
+.site-row-actions { display: flex; gap: 7px; justify-content: flex-end; align-items: center; }
+.site-row-actions .prod-linkbtn { font-size: 10px; }
+.site-danger-link { color: #A33A2A !important; }
+@media (max-width: 600px) {
+  .site-table-head, .site-table-row { grid-template-columns: 54px minmax(0, 1fr) 78px 76px; }
+  .site-table-head span:nth-child(3), .site-table-row .site-type-tag { display: none; }
+  .site-table-head span:nth-child(5) { text-align: right; }
+  .site-row-actions { gap: 5px; }
+  .site-row-actions .prod-linkbtn { font-size: 9px; }
+}

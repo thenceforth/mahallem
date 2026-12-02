@@ -30,7 +30,7 @@
     messages: { loading: false, error: '', conversations: [], chat: null, chatLoading: false, chatError: '' },
     notifications: { items: [], loading: false, error: '', unread: 0 },
     widget: { items: [], loading: false, error: '' },
-    sitePanel: { groupId: null, group: null, tab: 'kasa', loading: false, error: '', canManage: false, isOwner: false, ledger: [], polls: [], votes: [], feedback: [], events: [] },
+    sitePanel: { groupId: null, group: null, tab: 'kasa', loading: false, error: '', canManage: false, isOwner: false, ledger: [], editLedger: null, polls: [], votes: [], feedback: [], events: [] },
     groups: { mine: [], all: [], discover: [], invites: [], loading: false, error: '', formOpen: false, detail: null, detailLoading: false, detailError: '', members: [], candidateQuery: '' },
   };
 
@@ -2744,7 +2744,7 @@ function toast(text) {
     if (!state.groups.detail) { toast('Grup bulunamadı.'); return; }
     var d = state.groups.detail;
     state.sitePanel = { groupId: groupId, group: d.group, tab: 'kasa', loading: true, error: '',
-      canManage: !!d.canManage, isOwner: !!d.isOwner, ledger: [], polls: [], votes: [], feedback: [], events: [] };
+      canManage: !!d.canManage, isOwner: !!d.isOwner, ledger: [], editLedger: null, polls: [], votes: [], feedback: [], events: [] };
     state.view = 'groupSite';
     renderApp();
     await loadSitePanel();
@@ -2820,24 +2820,26 @@ function toast(text) {
 
   function renderSiteLedger() {
     var sp = state.sitePanel;
+    var edit = sp.editLedger;
     var total = 0, income = 0, expense = 0;
     sp.ledger.forEach(function (x) { var a = Number(x.amount) || 0; total += x.kind === 'income' ? a : -a; if (x.kind === 'income') income += a; else expense += a; });
     var rows = sp.ledger.length ? sp.ledger.map(function (x) {
       return '<div class="site-table-row"><span>' + siteDate(x.entry_date) + '</span>' +
         '<span><b>' + esc(x.title) + '</b>' + (x.note ? '<small>' + esc(x.note) + '</small>' : '') + '</span>' +
         '<span class="site-type-tag ' + (x.kind === 'income' ? 'in' : 'out') + '">' + (x.kind === 'income' ? 'Gelir' : 'Gider') + '</span>' +
-        '<strong class="' + (x.kind === 'income' ? 'in' : 'out') + '">' + (x.kind === 'income' ? '+' : '−') + siteMoney(x.amount) + '</strong></div>';
+        '<strong class="' + (x.kind === 'income' ? 'in' : 'out') + '">' + (x.kind === 'income' ? '+' : '−') + siteMoney(x.amount) + '</strong>' +
+        (sp.canManage ? '<span class="site-row-actions"><button class="prod-linkbtn" data-ledger-edit="' + x.id + '">Düzenle</button><button class="prod-linkbtn site-danger-link" data-ledger-delete="' + x.id + '">Sil</button></span>' : '<span></span>') + '</div>';
     }).join('') : '<div class="prod-empty" style="padding:18px">Henüz kasa hareketi yok.</div>';
-    var form = sp.canManage ? '<section class="prod-card site-form-card"><h2>Yeni hareket</h2><p class="prod-sub" style="margin-top:-4px">Gelir veya gider kaydı ekle.</p><form id="site-ledger-form">' +
-      '<div class="prod-row" style="gap:8px;align-items:flex-start"><label class="prod-field" style="flex:1"><span>Tür</span><select class="prod-select" id="site-ledger-kind"><option value="income">Gelir</option><option value="expense">Gider</option></select></label>' +
-      '<label class="prod-field" style="flex:1"><span>Tutar (₺)</span><input class="prod-input" type="number" id="site-ledger-amount" min="0.01" step="0.01" required></label></div>' +
-      '<label class="prod-field"><span>Açıklama</span><input class="prod-input" id="site-ledger-title" maxlength="120" required placeholder="Örn. Aidat tahsilatı"></label>' +
-      '<div class="prod-row" style="gap:8px;align-items:flex-start"><label class="prod-field" style="flex:1"><span>Tarih</span><input class="prod-input" type="date" id="site-ledger-date" value="' + new Date().toISOString().slice(0, 10) + '"></label>' +
-      '<label class="prod-field" style="flex:1"><span>Not</span><input class="prod-input" id="site-ledger-note" maxlength="200" placeholder="İsteğe bağlı"></label></div>' +
-      '<button class="prod-btn" type="submit">Hareketi kaydet</button></form></section>' : '';
+    var form = sp.canManage ? '<section class="prod-card site-form-card"><h2>' + (edit ? 'Kasa kaydını düzenle' : 'Yeni hareket') + '</h2><p class="prod-sub" style="margin-top:-4px">' + (edit ? 'Kaydı güncelle veya vazgeç.' : 'Gelir veya gider kaydı ekle.') + '</p><form id="site-ledger-form">' +
+      '<div class="prod-row" style="gap:8px;align-items:flex-start"><label class="prod-field" style="flex:1"><span>Tür</span><select class="prod-select" id="site-ledger-kind"><option value="income"' + (edit && edit.kind === 'income' ? ' selected' : '') + '>Gelir</option><option value="expense"' + (edit && edit.kind === 'expense' ? ' selected' : '') + '>Gider</option></select></label>' +
+      '<label class="prod-field" style="flex:1"><span>Tutar (₺)</span><input class="prod-input" type="number" id="site-ledger-amount" min="0.01" step="0.01" required value="' + (edit ? esc(edit.amount) : '') + '"></label></div>' +
+      '<label class="prod-field"><span>Açıklama</span><input class="prod-input" id="site-ledger-title" maxlength="120" required value="' + (edit ? esc(edit.title) : '') + '" placeholder="Örn. Aidat tahsilatı"></label>' +
+      '<div class="prod-row" style="gap:8px;align-items:flex-start"><label class="prod-field" style="flex:1"><span>Tarih</span><input class="prod-input" type="date" id="site-ledger-date" value="' + (edit ? esc(edit.entry_date) : new Date().toISOString().slice(0, 10)) + '"></label>' +
+      '<label class="prod-field" style="flex:1"><span>Not</span><input class="prod-input" id="site-ledger-note" maxlength="200" value="' + (edit ? esc(edit.note || '') : '') + '" placeholder="İsteğe bağlı"></label></div>' +
+      '<div class="prod-row"><button class="prod-btn" type="submit">' + (edit ? 'Güncelle' : 'Hareketi kaydet') + '</button>' + (edit ? '<button class="prod-btn ghost" type="button" data-ledger-cancel="1">Vazgeç</button>' : '') + '</div></form></section>' : '';
     return '<div class="site-admin-grid"><section class="prod-card site-main-card"><div class="site-section-head"><div><p class="prod-eyebrow" style="margin:0 0 2px">Mali özet</p><h2 style="margin:0">Kasa hareketleri</h2></div><span class="prod-badge">' + sp.ledger.length + ' kayıt</span></div>' +
       '<div class="site-kasa-mini"><div><span>Gelir</span><b class="in">' + siteMoney(income) + '</b></div><div><span>Gider</span><b class="out">' + siteMoney(expense) + '</b></div><div><span>Bakiye</span><b>' + siteMoney(total) + '</b></div></div>' +
-      '<div class="site-table"><div class="site-table-head"><span>Tarih</span><span>Açıklama</span><span>Tür</span><span>Tutar</span></div>' + rows + '</div></section>' + form + '</div>';
+      '<div class="site-table"><div class="site-table-head"><span>Tarih</span><span>Açıklama</span><span>Tür</span><span>Tutar</span><span>İşlem</span></div>' + rows + '</div></section>' + form + '</div>';
   }
 
   function renderSitePolls() {
@@ -2936,19 +2938,51 @@ function toast(text) {
     var ledgerForm = document.getElementById('site-ledger-form');
     if (ledgerForm) ledgerForm.onsubmit = async function (e) {
       e.preventDefault();
+      var editing = state.sitePanel.editLedger;
+      var payload = {
+        p_kind: document.getElementById('site-ledger-kind').value,
+        p_title: document.getElementById('site-ledger-title').value,
+        p_amount: Number(document.getElementById('site-ledger-amount').value),
+        p_date: document.getElementById('site-ledger-date').value || null,
+        p_note: document.getElementById('site-ledger-note').value
+      };
+      if (editing) payload.p_id = editing.id; else payload.p_group_id = state.sitePanel.groupId;
       try {
-        await api('/rest/v1/rpc/site_add_ledger', { method: 'POST', body: JSON.stringify({
-          p_group_id: state.sitePanel.groupId,
-          p_kind: document.getElementById('site-ledger-kind').value,
-          p_title: document.getElementById('site-ledger-title').value,
-          p_amount: Number(document.getElementById('site-ledger-amount').value),
-          p_date: document.getElementById('site-ledger-date').value || null,
-          p_note: document.getElementById('site-ledger-note').value
-        }) });
-        toast('Kasa kaydı eklendi.');
+        await api(editing ? '/rest/v1/rpc/site_update_ledger' : '/rest/v1/rpc/site_add_ledger', { method: 'POST', body: JSON.stringify(payload) });
+        state.sitePanel.editLedger = null;
+        toast(editing ? 'Kasa kaydı güncellendi.' : 'Kasa kaydı eklendi.');
         await loadSitePanel();
-      } catch (err) { toast(err.message || 'Kasa kaydı eklenemedi.'); }
+      } catch (err) { toast(err.message || 'Kasa kaydı kaydedilemedi.'); }
     };
+    document.querySelectorAll('[data-ledger-edit]').forEach(function (b) {
+      b.onclick = function () {
+        var row = (state.sitePanel.ledger || []).filter(function (x) { return x.id === b.dataset.ledgerEdit; })[0];
+        if (!row) return;
+        state.sitePanel.editLedger = row;
+        renderApp();
+      };
+    });
+    document.querySelectorAll('[data-ledger-cancel]').forEach(function (b) {
+      b.onclick = function () { state.sitePanel.editLedger = null; renderApp(); };
+    });
+    document.querySelectorAll('[data-ledger-delete]').forEach(function (b) {
+      b.onclick = async function () {
+        var sure = await siteConfirm({
+          title: 'Kasa kaydını sil?',
+          text: 'Bu kasa hareketi kalıcı olarak silinecek. Kasa bakiyesi buna göre güncellenecek.',
+          confirmLabel: 'Kaydı sil',
+          cancelLabel: 'Vazgeç',
+          danger: true
+        });
+        if (!sure) return;
+        try {
+          await api('/rest/v1/rpc/site_delete_ledger', { method: 'POST', body: JSON.stringify({ p_id: b.dataset.ledgerDelete }) });
+          if (state.sitePanel.editLedger && state.sitePanel.editLedger.id === b.dataset.ledgerDelete) state.sitePanel.editLedger = null;
+          toast('Kasa kaydı silindi.');
+          await loadSitePanel();
+        } catch (err) { toast(err.message || 'Kasa kaydı silinemedi.'); }
+      };
+    });
     var pollForm = document.getElementById('site-poll-form');
     if (pollForm) pollForm.onsubmit = async function (e) {
       e.preventDefault();
