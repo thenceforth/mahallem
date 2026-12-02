@@ -172,7 +172,7 @@
   }
 
   async function loadProfile() {
-    var rows = await api('/rest/v1/profiles?select=id,display_name,user_no,role,active_hood_id,verified,created_at&id=eq.' + encodeURIComponent(state.session.user_id));
+    var rows = await api('/rest/v1/profiles?select=id,display_name,user_no,role,active_hood_id,verified,created_at,display_name_set&id=eq.' + encodeURIComponent(state.session.user_id));
     if (!rows || !rows.length) throw new Error('Profil kaydı bulunamadı. Lütfen tekrar giriş yap.');
     state.profile = rows[0];
     return state.profile;
@@ -227,6 +227,7 @@
       history.replaceState(null, '', location.pathname);
       await loadUser();
       await loadProfile();
+      if (!state.profile.display_name_set) { renderDisplayName(); return; }
       if (!state.profile.active_hood_id) { await openOnboarding(); return; }
       state.view = 'feed';
       await loadFeed();
@@ -340,6 +341,10 @@
     history.replaceState(null, '', location.pathname);
     await loadUser();
     await loadProfile();
+    if (!state.profile.display_name_set) { renderDisplayName(); return; }
+    await routeAfterProfile();
+  }
+  async function routeAfterProfile() {
     if (!state.profile.active_hood_id) { await openOnboarding(); return; }
     state.view = 'feed';
     await loadFeed();
@@ -373,7 +378,7 @@
       });
       window.google.accounts.id.renderButton(slot, {
         type: 'standard', theme: 'outline', size: 'large',
-        text: 'continue_with', shape: 'rectangular',
+        text: 'continue_with', shape: 'rectangular', locale: 'tr',
         logo_alignment: 'left', width: 320
       });
     }).catch(function () {
@@ -392,8 +397,8 @@
         '<div class="prod-auth-brand"><button class="prod-linkbtn" id="auth-back" type="button">← Ana sayfa</button><br><a class="prod-brand" href="./">' + icon('home', 22) + ' Mahallemiz</a>' +
           '<p class="prod-sub">Mahallenin gerçek komşuluk ağı. E-posta ile giriş yap, mahalleni seç, komşularınla buluş.</p></div>' +
         '<section class="prod-card">' +
-          '<h2>E-posta ile giriş</h2>' +
-          '<p class="prod-sub" style="margin-top:-3px">Şifre yok. E-postana tek kullanımlık bir giriş bağlantısı göndeririz.</p>' +
+          '<h2>Hızlı giriş</h2>' +
+          '<p class="prod-sub" style="margin-top:-3px">Google ile devam et veya e-posta bağlantısıyla giriş yap. Şifre yok.</p>' +
           (state.authError ? '<p class="prod-error" style="margin-top:12px">' + esc(state.authError) + '</p>' : '') +
           (state.authMessage ? '<p class="prod-error" style="margin-top:12px;background:#E7F1EA;border-color:#CFE3D6;color:#16694C">' + esc(state.authMessage) + '</p>' : '') +
           '<div class="prod-oauth" id="google-wrap"><div id="google-btn"></div></div>' +
@@ -430,6 +435,47 @@
       }
     });
     initGoogleButton();
+  }
+
+  // ------------------------------------------------------------------
+  // görünen ad seçimi (Google dahil)
+  // ------------------------------------------------------------------
+  function renderDisplayName() {
+    APP.innerHTML =
+      '<div class="prod-auth-wrap">' +
+        '<div class="prod-auth-brand"><a class="prod-brand" href="./">' + icon('home', 22) + ' Mahallemiz</a>' +
+          '<p class="prod-sub">Mahallemiz’e hoş geldin. Google hesabındaki adın otomatik kullanılmaz; mahallede görünecek adı sen seçersin.</p></div>' +
+        '<section class="prod-card">' +
+          '<h2>Mahallede görünecek adın</h2>' +
+          '<p class="prod-sub" style="margin-top:-3px">Bu ad komşularına görünür. Gerçek adını kullanmak zorunda değilsin; en az 2 karakter yeterli.</p>' +
+          '<form id="name-form" style="margin-top:14px">' +
+            '<label class="prod-field"><span>Görünen ad</span><input class="prod-input" id="display-name" maxlength="40" minlength="2" autocomplete="nickname" placeholder="Örn. Merve K." required></label>' +
+            '<button class="prod-btn" type="submit" style="width:100%">Adımı kaydet ve devam et</button>' +
+          '</form>' +
+          '<div class="prod-row" style="margin-top:12px"><button class="prod-btn ghost sm" id="name-signout">Çıkış yap</button></div>' +
+        '</section>' +
+      '</div>';
+    document.getElementById('name-signout').onclick = signOut;
+    document.getElementById('name-form').addEventListener('submit', async function (e) {
+      e.preventDefault();
+      var name = document.getElementById('display-name').value.trim();
+      if (name.length < 2) { toast('En az 2 karakterlik bir ad yaz.'); return; }
+      var btn = e.target.querySelector('button[type="submit"]');
+      btn.disabled = true; btn.textContent = 'Kaydediliyor…';
+      try {
+        await api('/rest/v1/profiles?id=eq.' + encodeURIComponent(state.session.user_id), {
+          method: 'PATCH',
+          headers: { Prefer: 'return=representation' },
+          body: JSON.stringify({ display_name: name, display_name_set: true })
+        });
+        state.profile.display_name = name;
+        state.profile.display_name_set = true;
+        await routeAfterProfile();
+      } catch (err) {
+        toast(err.message || 'Ad kaydedilemedi.');
+        btn.disabled = false; btn.textContent = 'Adımı kaydet ve devam et';
+      }
+    });
   }
 
   // ------------------------------------------------------------------
