@@ -545,3 +545,8 @@ body.prod-body {
   .prod-cat-pills { gap: 4px; }
   .prod-cat-pill { padding: 5px 9px; font-size: 11px; }
 }
+
+/* ---------------- gönderi düzenleme ---------------- */
+.prod-edit-post { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+.prod-edit-post .prod-textarea { min-height: 90px; }
+.prod-edit-post .prod-cat-pills { margin: 0; }

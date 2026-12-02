@@ -17,7 +17,7 @@
     authMessage: '',
     authError: '',
     onboard: { il: '', ilce: '', q: '', results: [], ils: [], ilceler: [] },
-    feed: { posts: [], loading: false, error: '', comments: {} },
+    feed: { posts: [], loading: false, error: '', comments: {}, editId: null },
     businesses: { rows: [], owned: [], loading: false, error: '', panel: null, panelLoading: false, panelError: '' },
     admin: { rows: [], institutions: [], loading: false, error: '' },
     pendingAccount: '',
@@ -103,6 +103,8 @@
       bell: '<path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/>',
       layers: '<path d="m12 3 9 5-9 5-9-5z"/><path d="m3 12 9 5 9-5"/><path d="m3 16 9 5 9-5"/>',
       calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/>',
+      trash: '<path d="M3 6h18M8 6V4h8v2M19 6l-1 15H6L5 6M10 11v6M14 11v6"/>',
+      edit: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
       users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
       lock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
       shield: '<path d="M12 3 20 6v5c0 5-3.4 8.5-8 10-4.6-1.5-8-5-8-10V6z"/><path d="m9 12 2 2 4-4"/>',
@@ -904,7 +906,7 @@ function toast(text) {
       state.feed.hoodIl = h && h[0] ? h[0].il : '';
       state.feed.hoodIlce = h && h[0] ? h[0].ilce : '';
       }
-      var rows = await api('/rest/v1/posts?select=id,body,category,author_display,author_no,author_verified,event_at,event_place,created_at&hood_id=eq.' + encodeURIComponent(p.active_hood_id) + '&status=eq.published&order=created_at.desc&limit=30');
+      var rows = await api('/rest/v1/posts?select=id,body,category,author_id,author_display,author_no,author_verified,event_at,event_place,created_at&hood_id=eq.' + encodeURIComponent(p.active_hood_id) + '&status=eq.published&order=created_at.desc&limit=30');
       state.feed.posts = rows || [];
     } catch (e) {
       state.feed.error = e.message || 'Akış yüklenemedi.';
@@ -946,7 +948,42 @@ function toast(text) {
       '</div>';
   }
 
+  function two(n) { return String(n).padStart(2, '0'); }
+  function dateInputValue(iso) {
+    if (!iso) return '';
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return '';
+    return d.getFullYear() + '-' + two(d.getMonth() + 1) + '-' + two(d.getDate());
+  }
+  function timeInputValue(iso) {
+    if (!iso) return '';
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return '';
+    return two(d.getHours()) + ':' + two(d.getMinutes());
+  }
+  function renderEditPost(p) {
+    var cats = [['sohbet','Sohbet'],['duyuru','Duyuru'],['etkinlik','Etkinlik'],['yardim','Yardım'],['kayip','Kayıp']];
+    var category = p.category || 'sohbet';
+    return '<article class="prod-post"><div class="prod-post-h"><span class="prod-avatar">' + esc(initials(p.author_display)) + '</span>' +
+      '<div class="prod-post-b"><b>' + esc(p.author_display || 'Komşu') + ' <span class="prod-badge">Düzenleniyor</span></b>' +
+      '<small>' + esc(timeAgo(p.created_at)) + '</small></div></div>' +
+      '<form class="prod-edit-post" data-edit-form="' + p.id + '">' +
+        '<div class="prod-cat-pills">' + cats.map(function (c) {
+          return '<button type="button" class="prod-cat-pill' + (c[0] === category ? ' on' : '') + '" data-edit-cat="' + c[0] + '">' + c[1] + '</button>';
+        }).join('') + '</div>' +
+        '<input type="hidden" id="edit-cat" value="' + esc(category) + '">' +
+        '<textarea class="prod-textarea" id="edit-body" maxlength="5000" rows="3">' + esc(p.body) + '</textarea>' +
+        '<div class="prod-event-fields" id="edit-event-fields" style="display:' + (category === 'etkinlik' ? 'grid' : 'none') + '">' +
+          '<label class="prod-field"><span>Tarih</span><input class="prod-input" type="date" id="edit-event-date" value="' + dateInputValue(p.event_at) + '"></label>' +
+          '<label class="prod-field"><span>Saat</span><input class="prod-input" type="time" id="edit-event-time" value="' + timeInputValue(p.event_at) + '"></label>' +
+          '<label class="prod-field" style="grid-column:1/-1"><span>Yer</span><input class="prod-input" id="edit-event-place" maxlength="120" value="' + esc(p.event_place || '') + '"></label>' +
+        '</div>' +
+        '<div class="prod-row"><button class="prod-btn sm" type="submit">Kaydet</button><button class="prod-btn ghost sm" type="button" data-edit-cancel="1">Vazgeç</button></div>' +
+      '</form></article>';
+  }
+
   function renderPost(p) {
+    if (state.feed.editId === p.id) return renderEditPost(p);
     var comments = state.feed.comments[p.id];
     return '<article class="prod-post"><div class="prod-post-h"><span class="prod-avatar">' + esc(initials(p.author_display)) + '</span>' +
       '<div class="prod-post-b"><b>' + esc(p.author_display || 'Komşu') + (p.author_verified ? ' ' + verifyBadge('✓ Onaylı') : '') + '</b><small>' + esc(timeAgo(p.created_at)) + ' · ' + esc(p.category || 'sohbet') + '</small></div></div>' +
@@ -956,7 +993,9 @@ function toast(text) {
       (p.event_place ? (p.event_at ? ' · ' : '') + icon('pin', 14) + ' ' + esc(p.event_place) : '') +
     '</div>' : '') +
       '<div class="prod-post-actions"><button class="prod-linkbtn" data-comments="' + p.id + '">' + icon('message', 13) + ' Yorumlar</button>' +
-        '<button class="prod-linkbtn" data-report="' + p.id + '">' + icon('flag', 13) + ' Şikâyet</button></div>' +
+        '<button class="prod-linkbtn" data-report="' + p.id + '">' + icon('flag', 13) + ' Şikâyet</button>' +
+        (p.author_id === state.session.user_id ? '<button class="prod-linkbtn" data-edit-post="' + p.id + '">' + icon('edit', 13) + ' Düzenle</button>' : '') +
+        (p.author_id === state.session.user_id ? '<button class="prod-linkbtn" data-delete-post="' + p.id + '">' + icon('trash', 13) + ' Sil</button>' : '') + '</div>' +
       (comments !== undefined ? '<div class="prod-comments">' +
         (comments.length ? comments.map(function (c) {
           return '<div class="prod-comment"><b>' + esc(c.author_display || 'Komşu') + (c.author_verified ? ' ' + verifyBadge('✓') : '') + ':</b><span>' + esc(c.body) + '</span></div>';
@@ -973,6 +1012,38 @@ function toast(text) {
       state.feed.comments[postId] = rows || [];
     } catch (e) { state.feed.comments[postId] = []; }
     renderApp();
+  }
+
+  async function saveEditedPost(id) {
+    var body = document.getElementById('edit-body').value.trim();
+    if (!body) { toast('Gönderi boş olamaz.'); return; }
+    var category = document.getElementById('edit-cat').value;
+    var eventAt = null;
+    var eventPlace = null;
+    if (category === 'etkinlik') {
+      var d = document.getElementById('edit-event-date').value;
+      var t = document.getElementById('edit-event-time').value;
+      var place = document.getElementById('edit-event-place').value.trim();
+      if (!d || !t) { toast('Etkinlik için tarih ve saat seç.'); return; }
+      if (!place) { toast('Etkinlik için bir yer yaz.'); return; }
+      var parsed = new Date(d + 'T' + t);
+      if (isNaN(parsed.getTime())) { toast('Geçerli bir tarih ve saat seç.'); return; }
+      eventAt = parsed.toISOString();
+      eventPlace = place;
+    }
+    try {
+      await api('/rest/v1/posts?id=eq.' + encodeURIComponent(id), {
+        method: 'PATCH',
+        headers: { Prefer: 'return=minimal' },
+        body: JSON.stringify({ body: body, category: category, event_at: eventAt, event_place: eventPlace })
+      });
+      state.feed.editId = null;
+      await loadFeed();
+      renderApp();
+      toast('Gönderin güncellendi.');
+    } catch (e) {
+      toast(e.message || 'Gönderi güncellenemedi.');
+    }
   }
 
   function bindView() {
@@ -1033,6 +1104,45 @@ function toast(text) {
         toast('Paylaşımın mahallene eklendi.');
       } catch (err) { toast(err.message || 'Paylaşım gönderilemedi.'); btn.disabled = false; }
     };
+    document.querySelectorAll('[data-edit-post]').forEach(function (b) {
+      b.onclick = function () { state.feed.editId = b.dataset.editPost; renderApp(); };
+    });
+    document.querySelectorAll('[data-edit-cancel]').forEach(function (b) {
+      b.onclick = function () { state.feed.editId = null; renderApp(); };
+    });
+    var editCat = document.getElementById('edit-cat');
+    var editEventFields = document.getElementById('edit-event-fields');
+    function syncEditEventFields() {
+      if (!editCat || !editEventFields) return;
+      editEventFields.style.display = editCat.value === 'etkinlik' ? 'grid' : 'none';
+    }
+    document.querySelectorAll('[data-edit-cat]').forEach(function (pill) {
+      pill.onclick = function () {
+        if (editCat) editCat.value = pill.dataset.editCat;
+        document.querySelectorAll('[data-edit-cat]').forEach(function (p) { p.classList.toggle('on', p === pill); });
+        syncEditEventFields();
+      };
+    });
+    var editForm = document.querySelector('[data-edit-form]');
+    if (editForm) editForm.onsubmit = async function (e) {
+      e.preventDefault();
+      await saveEditedPost(editForm.dataset.editForm);
+    };
+    document.querySelectorAll('[data-delete-post]').forEach(function (b) {
+      b.onclick = async function () {
+        if (!confirm('Bu gönderiyi silmek istediğine emin misin?')) return;
+        b.disabled = true;
+        try {
+          await api('/rest/v1/posts?id=eq.' + encodeURIComponent(b.dataset.deletePost), { method: 'DELETE' });
+          await loadFeed();
+          renderApp();
+          toast('Gönderin silindi.');
+        } catch (e) {
+          toast(e.message || 'Gönderi silinemedi.');
+          b.disabled = false;
+        }
+      };
+    });
     document.querySelectorAll('[data-comments]').forEach(function (b) {
       b.onclick = function () { loadComments(b.dataset.comments); };
     });
