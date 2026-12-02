@@ -934,3 +934,10 @@ body.prod-body {
   .chat-edit-form { min-width: 0; width: 100%; }
   .chat-actions { gap: 6px; }
 }
+
+/* Kendi mesaj balonundaki düzenle/sil aksiyonlarını görünür yap */
+.chat-row.mine .chat-actions { margin-top: 6px; padding-top: 5px; border-top: 1px solid rgba(255,255,255,.22); }
+.chat-row.mine .chat-actions .prod-linkbtn { display: inline-flex; align-items: center; justify-content: center; color: #fff !important; background: rgba(255,255,255,.17); border-radius: 6px; padding: 3px 8px; font-size: 10px; font-weight: 700; line-height: 1.2; }
+.chat-row.mine .chat-actions .prod-linkbtn:hover { background: rgba(255,255,255,.28); color: #fff !important; }
+.chat-row.mine .chat-actions .site-danger-link { color: #FFE3DD !important; background: rgba(255,255,255,.12); }
+.chat-row.mine .chat-actions .site-danger-link:hover { color: #fff !important; background: rgba(163,58,42,.55); }
