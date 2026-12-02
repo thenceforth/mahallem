@@ -874,3 +874,7 @@ body.prod-body {
 .site-custom-answers span { background: #FCFAF5; border: 1px solid var(--prod-line); border-radius: 8px; padding: 6px 8px; font-size: 11.5px; color: var(--prod-ink); line-height: 1.4; }
 
 .site-poll-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+
+.site-badge-line { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; margin-bottom: 5px; }
+.site-feedback-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+@media (max-width: 560px) { .site-feedback-actions { width: 100%; justify-content: flex-start; } }

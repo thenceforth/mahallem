@@ -2768,7 +2768,7 @@ function toast(text) {
         api(base + 'group_ledger?select=id,created_by,kind,title,amount,entry_date,note,created_at' + q + '&order=entry_date.desc&limit=100'),
         api(base + 'group_polls?select=id,created_by,question,options,closed,created_at' + q + '&order=created_at.desc&limit=50'),
         api(base + 'group_poll_votes?select=poll_id,profile_id,option_index,custom_text&limit=500'),
-        api(base + 'group_feedback?select=id,created_by,kind,title,body,status,created_at' + q + '&order=created_at.desc&limit=100'),
+        api(base + 'group_feedback?select=id,created_by,kind,title,body,status,published,published_at,created_at' + q + '&order=created_at.desc&limit=100'),
         api(base + 'group_events?select=id,created_by,kind,title,description,starts_at,place,meeting_id,created_at' + q + '&order=created_at.desc&limit=100')
       ]);
       sp.ledger = res[0] || [];
@@ -2887,15 +2887,19 @@ function toast(text) {
     var kinds = { suggestion: 'Öneri', complaint: 'Şikayet' };
     var statuses = { new: 'Yeni', reviewing: 'İnceleniyor', resolved: 'Çözüldü' };
     var list = sp.feedback.length ? sp.feedback.map(function (x) {
-      return '<section class="prod-card site-feedback-card"><div class="site-item-head"><div><span class="site-status-pill ' + x.status + '">' + esc(statuses[x.status] || x.status) + '</span><h3>' + (x.kind === 'complaint' ? '⚠️ ' : '💡 ') + esc(x.title) + '</h3><small>' + esc(kinds[x.kind] || '') + ' · ' + siteDate(x.created_at) + '</small></div>' +
-        (sp.canManage ? '<select class="prod-select site-status-select" data-feedback-status="' + x.id + '"><option value="new"' + (x.status === 'new' ? ' selected' : '') + '>Yeni</option><option value="reviewing"' + (x.status === 'reviewing' ? ' selected' : '') + '>İnceleniyor</option><option value="resolved"' + (x.status === 'resolved' ? ' selected' : '') + '>Çözüldü</option></select>' : '') + '</div>' +
+      var publication = x.published ? '<span class="site-status-pill resolved">Yayında</span>' : '<span class="site-status-pill new">Onay bekliyor</span>';
+      return '<section class="prod-card site-feedback-card"><div class="site-item-head"><div><div class="site-badge-line">' + publication + '<span class="site-status-pill ' + x.status + '">' + esc(statuses[x.status] || x.status) + '</span></div><h3>' + (x.kind === 'complaint' ? '⚠️ ' : '💡 ') + esc(x.title) + '</h3><small>' + esc(kinds[x.kind] || '') + ' · ' + siteDate(x.created_at) + (x.published_at ? ' · Yayın: ' + siteDate(x.published_at) : '') + '</small></div>' +
+        (sp.canManage ? '<div class="site-feedback-actions">' +
+          '<button class="prod-linkbtn ' + (x.published ? 'site-danger-link' : '') + '" data-feedback-publish="' + x.id + '" data-feedback-published="' + (x.published ? '1' : '0') + '">' + (x.published ? 'Yayından kaldır' : 'Yayınla') + '</button>' +
+          '<select class="prod-select site-status-select" data-feedback-status="' + x.id + '"><option value="new"' + (x.status === 'new' ? ' selected' : '') + '>Yeni</option><option value="reviewing"' + (x.status === 'reviewing' ? ' selected' : '') + '>İnceleniyor</option><option value="resolved"' + (x.status === 'resolved' ? ' selected' : '') + '>Çözüldü</option></select></div>' : '') + '</div>' +
         (x.body ? '<p class="prod-sub" style="margin:8px 0 0">' + esc(x.body) + '</p>' : '') + '</section>';
     }).join('') : '<section class="prod-card"><div class="prod-empty">Henüz öneri veya şikayet yok.</div></section>';
-    var form = '<section class="prod-card site-form-card"><h2>Öneri / şikayet gönder</h2><p class="prod-sub" style="margin-top:-4px">Site yönetimine iletmek istediğin konuyu yaz.</p><form id="site-feedback-form">' +
+    var form = '<section class="prod-card site-form-card"><h2>Öneri / şikayet gönder</h2><p class="prod-sub" style="margin-top:-4px">Site yönetimine iletmek istediğin konuyu yaz. Gönderin yönetici onayından sonra gruba yayınlanır.</p><form id="site-feedback-form">' +
       '<label class="prod-field"><span>Tür</span><select class="prod-select" id="site-feedback-kind"><option value="suggestion">Öneri</option><option value="complaint">Şikayet</option></select></label>' +
       '<label class="prod-field"><span>Başlık</span><input class="prod-input" id="site-feedback-title" maxlength="120" required></label>' +
       '<label class="prod-field"><span>Detay</span><textarea class="prod-textarea" id="site-feedback-body" rows="4" maxlength="1000"></textarea></label>' +
-      '<button class="prod-btn" type="submit">Gönder</button></form>' + (sp.canManage ? '' : '<p class="prod-note">Yalnızca kendi gönderilerini görürsün.</p>') + '</section>';
+      '<button class="prod-btn" type="submit">Gönder</button></form>' +
+      '<p class="prod-note">' + (sp.canManage ? 'Yayınla dediğin kayıtlar tüm grup üyelerine görünür.' : 'Yalnızca kendi gönderilerini ve yöneticinin yayınladığı kayıtları görürsün.') + '</p></section>';
     return '<div class="site-admin-grid"><div class="prod-feed-list">' + list + '</div>' + form + '</div>';
   }
 
@@ -3052,6 +3056,20 @@ function toast(text) {
           toast('Anket silindi.');
           await loadSitePanel();
         } catch (err) { toast(err.message || 'Anket silinemedi.'); }
+      };
+    });
+    document.querySelectorAll('[data-feedback-publish]').forEach(function (b) {
+      b.onclick = async function () {
+        var publishing = b.dataset.feedbackPublished !== '1';
+        if (!publishing) {
+          var sure = await siteConfirm({ title: 'Yayından kaldır?', text: 'Bu kayıt grup üyelerinin göremeyeceği şekilde gizlenecek.', confirmLabel: 'Yayından kaldır', cancelLabel: 'Vazgeç', danger: true });
+          if (!sure) return;
+        }
+        try {
+          await api('/rest/v1/rpc/site_publish_feedback', { method: 'POST', body: JSON.stringify({ p_feedback_id: b.dataset.feedbackPublish, p_publish: publishing }) });
+          toast(publishing ? 'Kayıt gruba yayınlandı.' : 'Kayıt yayından kaldırıldı.');
+          await loadSitePanel();
+        } catch (err) { toast(err.message || 'İşlem yapılamadı.'); }
       };
     });
     var feedbackForm = document.getElementById('site-feedback-form');
