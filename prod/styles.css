@@ -1217,3 +1217,18 @@ body.prod-body {
 .landing-bubble-a { color: var(--prod-brand, #16694C) !important; border-top-color: color-mix(in srgb, var(--prod-brand, #16694C) 35%, #DDD5C7) !important; font-weight: 600; }
 .landing-bubble-a .qa-label { color: var(--prod-brand, #16694C) !important; }
 .landing-bubble-a .qa-mark { background: var(--prod-brand-soft, #E7F1EA) !important; color: var(--prod-brand, #16694C) !important; }
+
+/* ---------------- SSS / SEO içerik ---------------- */
+.prod-faq { width: min(1080px, calc(100% - 32px)); margin: 44px auto 8px; display: grid; grid-template-columns: .8fr 1.2fr; gap: 28px; align-items: start; }
+.prod-faq-head h2 { margin: 8px 0 7px; font-size: clamp(24px, 3vw, 34px); letter-spacing: -.04em; line-height: 1.1; }
+.prod-faq-head p { margin: 0; color: var(--prod-muted); font-size: 13px; line-height: 1.6; }
+.prod-faq-list { display: flex; flex-direction: column; gap: 7px; }
+.prod-faq-list details { background: #fff; border: 1px solid var(--prod-line); border-radius: 11px; padding: 0 14px; box-shadow: var(--prod-shadow); }
+.prod-faq-list summary { cursor: pointer; padding: 12px 0; font-size: 13px; font-weight: 700; color: var(--prod-ink); list-style: none; position: relative; padding-right: 20px; }
+.prod-faq-list summary::-webkit-details-marker { display: none; }
+.prod-faq-list summary::after { content: '+'; position: absolute; right: 0; top: 10px; color: var(--prod-brand); font-size: 18px; font-weight: 500; }
+.prod-faq-list details[open] summary::after { content: '−'; }
+.prod-faq-list p { margin: 0; padding: 0 0 12px; color: var(--prod-muted); font-size: 12px; line-height: 1.65; }
+@media (max-width: 800px) {
+  .prod-faq { grid-template-columns: 1fr; gap: 12px; margin-top: 32px; }
+}

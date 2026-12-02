@@ -1,0 +1,11 @@
+name = "mahallemiz-seo"
+main = "worker.js"
+compatibility_date = "2026-12-02"
+workers_dev = false
+routes = [
+  { pattern = "mahallemiz.net/sitemap.xml", zone_name = "mahallemiz.net" }
+]
+
+[vars]
+SUPABASE_URL = "https://mxywhidfpwyuqwvpdaxf.supabase.co"
+SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im14eXdoaWRmcHd5dXF3dnBkYXhmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYxOTAxNjEsImV4cCI6MjExMTc2NjE2MX0.wc3X-oILTarWmFEWn4o8k1e8e0OKS6YQC8JF3mp2X-s"

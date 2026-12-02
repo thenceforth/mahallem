@@ -17,6 +17,8 @@
     return d;
   }
   function empty(title, text) {
+    var robots = document.querySelector('meta[name="robots"]');
+    if (robots) robots.setAttribute('content', 'noindex, follow');
     ROOT.innerHTML = '<section class="site-empty"><h1>' + esc(title) + '</h1><p>' + esc(text) + '</p>' +
       '<a class="prod-btn" href="./">Mahallemiz’e git</a></section>';
   }
@@ -41,16 +43,29 @@
         empty('Bu işletme sayfası yayında değil', 'Sayfa henüz yayınlanmamış veya işletme aktif değil.');
         return;
       }
-      render(data[0]);
+      render(data[0], slug);
     } catch (e) {
       empty('Sayfa yüklenemedi', e.message || 'Lütfen daha sonra tekrar dene.');
     }
   }
 
-  function render(d) {
-    document.title = d.business_name + ' · Mahallemiz';
-    var meta = document.querySelector('meta[name="description"]');
-    if (meta) meta.setAttribute('content', d.headline || d.business_name + ' mahalle işletmesi.');
+  function render(d, slug) {
+    var description = String(d.headline || d.description || d.business_name + ' mahalle işletmesi.').replace(/\s+/g, ' ').trim();
+    if (description.length > 158) description = description.slice(0, 155).trim() + '…';
+    var pageUrl = 'https://' + slug + '.mahallemiz.net/';
+    var image = d.cover_url || d.business_avatar || 'https://mahallemiz.net/og-image.png';
+    document.title = d.business_name + ' — Mahallemiz';
+    function setMeta(selector, value) { var el = document.querySelector(selector); if (el) el.setAttribute('content', value); }
+    setMeta('meta[name="description"]', description);
+    setMeta('meta[property="og:title"]', d.business_name + ' — Mahallemiz');
+    setMeta('meta[property="og:description"]', description);
+    setMeta('meta[property="og:url"]', pageUrl);
+    setMeta('meta[property="og:image"]', image);
+    setMeta('meta[name="twitter:title"]', d.business_name + ' — Mahallemiz');
+    setMeta('meta[name="twitter:description"]', description);
+    setMeta('meta[name="twitter:image"]', image);
+    var canonical = document.getElementById('seo-canonical');
+    if (canonical) canonical.setAttribute('href', pageUrl);
     var services = String(d.services || '').split(/\n|,/).map(function (x) { return x.trim(); }).filter(Boolean);
     var gallery = Array.isArray(d.gallery) ? d.gallery : [];
     if (!gallery.length && typeof d.gallery === 'string') {

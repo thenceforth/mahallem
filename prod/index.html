@@ -3,8 +3,27 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Mahallemiz · Mahallenin komşuluk ağı</title>
-  <meta name="description" content="Mahallemiz, mahalle sakinlerinin birbirini bulduğu ücretsiz komşuluk ağıdır.">
+  <title>Mahallemiz — Mahallenin komşuluk ağı</title>
+  <meta name="description" content="Mahallemiz, aynı mahallede yaşayan komşuların buluştuğu ücretsiz komşuluk ağı. Mahalle gündemini takip et, yerel işletmeleri keşfet, grup kur, etkinlik ve dayanışmada buluş.">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+  <link rel="canonical" href="https://mahallemiz.net/">
+  <link rel="alternate" hreflang="tr" href="https://mahallemiz.net/">
+  <link rel="alternate" hreflang="x-default" href="https://mahallemiz.net/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Mahallemiz">
+  <meta property="og:locale" content="tr_TR">
+  <meta property="og:title" content="Mahallemiz — Mahallenin komşuluk ağı">
+  <meta property="og:description" content="Mahalle gündemini takip et, yerel işletmeleri keşfet, gruplarda buluş ve dayanışmaya katıl. Ücretsiz, reklamsız, mahallene ait.">
+  <meta property="og:url" content="https://mahallemiz.net/">
+  <meta property="og:image" content="https://mahallemiz.net/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Mahallemiz — mahallenin komşuluk ağı">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Mahallemiz — Mahallenin komşuluk ağı">
+  <meta name="twitter:description" content="Mahalle gündemi, yerel işletmeler, gruplar ve dayanışma. Ücretsiz komşuluk ağı.">
+  <meta name="twitter:image" content="https://mahallemiz.net/og-image.png">
+  <link rel="preconnect" href="https://mxywhidfpwyuqwvpdaxf.supabase.co" crossorigin>
   <meta name="theme-color" content="#16694C">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -13,7 +32,8 @@
   <link rel="manifest" href="manifest.json">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="styles.css?v=57">
+  <link rel="stylesheet" href="styles.css?v=58">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://mahallemiz.net/#organization","name":"Mahallemiz","url":"https://mahallemiz.net/","logo":"https://mahallemiz.net/icons/icon-512.png","description":"Türkiye'deki mahalle sakinlerinin buluştuğu ücretsiz komşuluk ağı."},{"@type":"WebSite","@id":"https://mahallemiz.net/#website","url":"https://mahallemiz.net/","name":"Mahallemiz","inLanguage":"tr-TR","publisher":{"@id":"https://mahallemiz.net/#organization"}},{"@type":"SoftwareApplication","name":"Mahallemiz","applicationCategory":"SocialNetworkingApplication","operatingSystem":"Web, Android, iOS","url":"https://mahallemiz.net/","offers":{"@type":"Offer","price":"0","priceCurrency":"TRY"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Mahallemiz nedir?","acceptedAnswer":{"@type":"Answer","text":"Mahallemiz, aynı mahallede yaşayan komşuların birbirini bulduğu, yerel gündemi takip ettiği ve dayanıştığı ücretsiz komşuluk ağıdır."}},{"@type":"Question","name":"Mahallemiz ücretsiz mi?","acceptedAnswer":{"@type":"Answer","text":"Evet. Sakinler, işletmeler ve kurumlar için temel özellikler ücretsizdir; reklam, komisyon ve üyelik ücreti yoktur."}},{"@type":"Question","name":"Hangi bilgiler isteniyor?","acceptedAnswer":{"@type":"Answer","text":"Yalnızca e-posta, görünen ad ve mahalle bilgisi istenir. Telefon numarası, açık adres, konum veya profil fotoğrafı zorunlu değildir."}},{"@type":"Question","name":"Site yönetimi ve veli grupları neler yapabilir?","acceptedAnswer":{"@type":"Answer","text":"Site yönetimi aidat, bina/daire, arıza talebi, duyuru ve toplantıları yönetebilir; veli grupları öğretmen-veli görüşmesi, yoklama, izin formları, duyuru ve ödev takibi yapabilir."}},{"@type":"Question","name":"Yerel işletmeler nasıl katılır?","acceptedAnswer":{"@type":"Answer","text":"İşletme sahipleri sakin hesabıyla başvurup vergi levhasını yükleyebilir; onay sonrası işletme profili ve mahallemiz.net alt alanında web sitesi oluşturabilir."}}]}]}</script>
 </head>
 <body class="prod-body">
   <div id="app" class="prod-app">
@@ -21,7 +41,20 @@
   </div>
   <div id="toast" class="prod-toast" role="status" aria-live="polite"></div>
   <script src="qr.js?v=1"></script>
+  <noscript>
+    <main style="max-width:860px;margin:40px auto;padding:0 20px;font-family:Segoe UI,Arial,sans-serif;line-height:1.7;color:#203026">
+      <h1>Mahallemiz — Mahallenin komşuluk ağı</h1>
+      <p>Mahallemiz, aynı mahallede yaşayan komşuların birbirini bulduğu, mahalle gündemini takip ettiği ve dayanıştığı ücretsiz komşuluk ağıdır. Telefon, açık adres veya konum istemeden; e-posta, görünen ad ve mahalle bilgisiyle çalışır.</p>
+      <h2>Mahallenizde neler var?</h2>
+      <p>Mahalle duvarında komşuluk paylaşımları, yerel gündem, kayıp–bulundu duyuruları, etkinlikler ve dayanışma çağrıları. Mahallenizdeki gerçek işletmeleri keşfedebilir, yerel esnafla iletişime geçebilirsiniz.</p>
+      <h2>Site yönetimi ve veli grupları</h2>
+      <p>Site yönetimi gruplarında aidat, bina/daire, arıza talebi, duyuru, toplantı ve daire bilgilendirmesi; veli gruplarında öğretmen–veli görüşme takvimi, yoklama, izin formları, ödev takibi ve sınıf duyuruları bulunur.</p>
+      <h2>Mahallemiz ücretsiz mi?</h2>
+      <p>Evet. Temel özellikler ücretsizdir; reklam, komisyon ve üyelik ücreti yoktur. Mahallenize katılmak için <a href="./?giris=1">ücretsiz kayıt olun</a>.</p>
+      <p><a href="legal.html">Gizlilik, KVKK ve kullanım koşulları</a></p>
+    </main>
+  </noscript>
   <script src="config.js?v=3"></script>
-  <script src="app.js?v=85"></script>
+  <script src="app.js?v=86"></script>
 </body>
 </html>

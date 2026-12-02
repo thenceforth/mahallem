@@ -658,11 +658,18 @@ function toast(text) {
       '<p>Telefon numarası, açık adres, konum, doğum tarihi ve profil fotoğrafı istemiyoruz. Yalnızca e-posta, görünen ad ve mahalle bilgisiyle çalışıyoruz.</p></div>' +
       '<div class="prod-privacy-list"><span>✓ Telefon yok</span><span>✓ Adres yok</span><span>✓ Konum yok</span><span>✓ Fotoğraf yok</span></div></section>' +
 
+    '<section class="prod-faq" id="sss"><div class="prod-faq-head"><span class="prod-kicker">Merak edilenler</span><h2>Mahallemiz hakkında sık sorulan sorular</h2><p>Komşuluk, gizlilik, gruplar ve yerel işletmeler hakkında kısa cevaplar.</p></div><div class="prod-faq-list">' +
+    '<details><summary>Mahallemiz nedir?</summary><p>Mahallemiz, aynı mahallede yaşayan komşuların birbirini bulduğu, yerel gündemi takip ettiği ve dayanıştığı ücretsiz komşuluk ağıdır.</p></details>' +
+    '<details><summary>Mahallemiz ücretsiz mi?</summary><p>Evet. Sakinler, işletmeler ve kurumlar için temel özellikler ücretsizdir; reklam, komisyon ve üyelik ücreti yoktur.</p></details>' +
+    '<details><summary>Hangi bilgiler isteniyor?</summary><p>Yalnızca e-posta, görünen ad ve mahalle bilgisi istenir. Telefon numarası, açık adres, konum veya profil fotoğrafı zorunlu değildir.</p></details>' +
+    '<details><summary>Site yönetimi ve veli grupları neler yapabilir?</summary><p>Site yönetimi aidat, bina/daire, arıza talebi, duyuru ve toplantıları yönetebilir; veli grupları öğretmen-veli görüşmesi, yoklama, izin formları, duyuru ve ödev takibi yapabilir.</p></details>' +
+    '<details><summary>Yerel işletmeler nasıl katılır?</summary><p>İşletme sahipleri sakin hesabıyla başvurup vergi levhasını yükleyebilir; onay sonrası işletme profili ve mahallemiz.net alt alanında web sitesi oluşturabilir.</p></details>' +
+    '</div></section>' +
     '<section class="prod-final-cta"><h2>Mahallenin komşuluk ağına katıl.</h2>' +
       '<p>Ücretsiz. Reklamsız. Mahallene ait.</p><button class="prod-btn lg" id="landing-cta-bottom">Ücretsiz katıl ' + icon('arrow', 15) + '</button></section>' +
 
     '<footer class="prod-landing-footer"><a class="prod-brand" href="./">' + icon('home', 18) + ' Mahallemiz</a>' +
-      '<div class="prod-row"><a href="legal.html#kvkk">KVKK</a><a href="legal.html#gizlilik">Gizlilik</a><a href="legal.html#kullanim">Kullanım koşulları</a></div>' +
+      '<div class="prod-row"><a href="#sss">SSS</a><a href="legal.html#kvkk">KVKK</a><a href="legal.html#gizlilik">Gizlilik</a><a href="legal.html#kullanim">Kullanım koşulları</a></div>' +
       '<span>© 2026 Mahallemiz · Tüm hesaplar ve modüller ücretsiz</span></footer>' +
     '<div id="landing-live-popups" class="landing-bubble-layer" aria-hidden="true"></div>' +
     '</div>';

@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+
+Disallow: /admin.html
+Disallow: /*?giris=1
+Disallow: /api/
+
+Sitemap: https://mahallemiz.net/sitemap.xml
