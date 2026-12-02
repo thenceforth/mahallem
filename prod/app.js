@@ -18,7 +18,7 @@
     authError: '',
     onboard: { il: '', ilce: '', q: '', results: [], ils: [], ilceler: [] },
     feed: { posts: [], loading: false, error: '', comments: {}, editId: null, stats: null },
-    businesses: { rows: [], owned: [], loading: false, error: '', panel: null, panelLoading: false, panelError: '' },
+    businesses: { rows: [], owned: [], loading: false, error: '', panel: null, panelLoading: false, panelError: '', site: null, siteLoading: false, siteError: '' },
     admin: { rows: [], institutions: [], loading: false, error: '' },
     pendingAccount: '',
     inst: { kind: '', hood: null, loading: false, error: '', done: false, form: { name: '' } },
@@ -940,6 +940,7 @@ function toast(text) {
     if (state.view === 'businesses') return renderBusinesses();
     if (state.view === 'businessApply') return renderBusinessApply();
     if (state.view === 'businessPanel') return renderBusinessPanel();
+    if (state.view === 'businessSite') return renderBusinessSiteEditor();
     if (state.view === 'institutionApply') return renderInstitutionApply();
     if (state.view === 'verificationApply') return renderVerificationApply();
     if (state.view === 'mahalle') return renderMahalle();
@@ -1133,6 +1134,7 @@ function toast(text) {
     if (state.view === 'businesses') { bindBusinessList(); return; }
     if (state.view === 'businessApply') { bindBusinessApply(); return; }
     if (state.view === 'businessPanel') { bindBusinessPanel(); return; }
+    if (state.view === 'businessSite') { bindBusinessSiteEditor(); return; }
     if (state.view === 'institutionApply') { bindInstitutionApply(); return; }
     if (state.view === 'verificationApply') { bindVerificationApply(); return; }
     if (state.view === 'kurumlar') { bindKurumlar(); return; }
@@ -1437,6 +1439,9 @@ function toast(text) {
     return '<div class="prod-business-apply"><button class="prod-linkbtn" data-biz-back="1">← İşletmeler</button>' +
       '<p class="prod-eyebrow" style="margin-top:16px">İşletme paneli</p><h1 class="prod-title">' + esc(biz.name) + '</h1>' +
       '<p class="prod-sub">' + esc(biz.kind) + ' · ' + esc(bizStatus(biz)) + (biz.address_public ? ' · ' + esc(biz.address_public) : '') + '</p>' +
+      (canManage ? '<section class="prod-card" style="margin-top:14px"><h2>Tek sayfa web siten</h2>' +
+        '<p class="prod-sub" style="margin-top:-3px">İşletmen için mahallemiz.net üzerinde herkese açık bir vitrin oluştur. Modül kapalıysa otomatik açılır.</p>' +
+        '<button class="prod-btn sm" style="margin-top:10px" data-open-site="' + biz.id + '">Site oluştur / düzenle</button></section>' : '') +
       (biz.status === 'pending' ? '<p class="prod-note" style="padding:12px;border:1px solid var(--prod-line);border-radius:10px;background:#fff">Vergi levhası inceleniyor. Onaydan sonra modüllerini açabilirsin.</p>' : '') +
       '<section class="prod-card" style="margin-top:16px"><h2>Belge durumu</h2>' + (p.docs.length ? p.docs.map(function (d) {
         return '<div class="prod-row" style="justify-content:space-between;border-bottom:1px solid var(--prod-line);padding:8px 0"><span>Vergi levhası</span><span class="prod-badge">' + (d.status === 'approved' ? 'Onaylandı' : d.status === 'rejected' ? 'Reddedildi' : 'İnceleniyor') + '</span></div>';
@@ -1447,9 +1452,132 @@ function toast(text) {
       (canManage ? '<div class="prod-mod-list">' + p.modules.filter(function (m) { return m.status === 'active'; }).map(function (m) {
         var on = p.active.indexOf(m.id) > -1;
         return '<div class="prod-mod-row"><div><b>' + esc(m.name) + '</b><small>' + esc(m.description || '') + '</small></div>' +
-          '<button class="prod-btn ' + (on ? 'ghost ' : '') + 'sm" data-mod-toggle="' + esc(m.id) + '">' + (on ? 'Kapat' : 'Ücretsiz aç') + '</button></div>';
+          '<div class="prod-row" style="gap:6px;flex-wrap:nowrap;align-items:center">' +
+          (on && m.id === 'sayfa' ? '<button class="prod-btn sm" data-edit-site="' + biz.id + '">Siteyi düzenle</button>' : '') +
+          '<button class="prod-btn ' + (on ? 'ghost ' : '') + 'sm" data-mod-toggle="' + esc(m.id) + '">' + (on ? 'Kapat' : 'Ücretsiz aç') + '</button></div></div>';
       }).join('') + '</div>' : '<p class="prod-note">Başvuru onaylanınca modüller açılır.</p>') +
       '</section></div>';
+  }
+
+  function slugify(text) {
+    return String(text || '').toLowerCase()
+      .replace(/ı/g, 'i').replace(/İ/g, 'i')
+      .replace(/ş/g, 's').replace(/Ş/g, 's')
+      .replace(/ğ/g, 'g').replace(/Ğ/g, 'g')
+      .replace(/ü/g, 'u').replace(/Ü/g, 'u')
+      .replace(/ö/g, 'o').replace(/Ö/g, 'o')
+      .replace(/ç/g, 'c').replace(/Ç/g, 'c')
+      .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 80);
+  }
+
+  async function openWebsiteEditorForBusiness(id) {
+    try {
+      var p = state.businesses.panel;
+      if (!p || !p.active || p.active.indexOf('sayfa') < 0) {
+        await api('/rest/v1/business_modules', {
+          method: 'POST',
+          headers: { Prefer: 'resolution=ignore-duplicates,return=minimal' },
+          body: JSON.stringify({ business_id: id, module_id: 'sayfa' })
+        });
+        await loadBusinessPanel(id);
+      }
+      await openBusinessSiteEditor(id);
+    } catch (e) {
+      toast(e.message || 'Web sitesi açılamadı.');
+    }
+  }
+
+  async function openBusinessSiteEditor(id) {
+    state.businesses.siteLoading = true;
+    state.businesses.siteError = '';
+    state.view = 'businessSite';
+    renderApp();
+    try {
+      var rows = await api('/rest/v1/business_sites?select=slug,headline,description,services,address,hours,phone,whatsapp,published&business_id=eq.' + encodeURIComponent(id));
+      state.businesses.site = rows && rows[0] ? rows[0] : null;
+    } catch (e) {
+      state.businesses.siteError = e.message || 'Site bilgisi yüklenemedi.';
+      state.businesses.site = null;
+    } finally {
+      state.businesses.siteLoading = false;
+      renderApp();
+    }
+  }
+
+  function renderBusinessSiteEditor() {
+    var p = state.businesses.panel;
+    var biz = p && p.biz ? p.biz : null;
+    if (state.businesses.siteLoading) return '<div class="prod-card"><div class="prod-empty">Site yükleniyor…</div></div>';
+    if (!biz) return '<div class="prod-card"><p class="prod-error">İşletme bulunamadı.</p><button class="prod-btn ghost" data-site-back="1">Geri</button></div>';
+    var s = state.businesses.site || {};
+    var slug = s.slug || slugify(biz.name);
+    var headline = s.headline || biz.name;
+    var publicUrl = slug ? (location.origin + '/isletme?slug=' + encodeURIComponent(slug)) : '';
+    return '<div class="prod-business-apply"><button class="prod-linkbtn" data-site-back="1">← İşletme paneline dön</button>' +
+      '<p class="prod-eyebrow" style="margin-top:16px">Tek sayfa web sitesi</p><h1 class="prod-title">' + esc(biz.name) + ' · web sitesi</h1>' +
+      '<p class="prod-sub">İşletmen için mahallemiz.net üzerinde herkese açık tek sayfalık bir vitrin oluştur. Yayınladığında linki paylaşabilirsin.</p>' +
+      (state.businesses.siteError ? '<p class="prod-error" style="margin-top:12px">' + esc(state.businesses.siteError) + '</p>' : '') +
+      '<section class="prod-card" style="margin-top:16px"><form id="business-site-form">' +
+        '<label class="prod-field"><span>Site adresi <small>mahallemiz.net/isletme?slug=...</small></span><input class="prod-input" id="site-slug" maxlength="80" required value="' + esc(slug) + '" placeholder="ornek-isletme"></label>' +
+        '<label class="prod-field"><span>Vitrin başlığı</span><input class="prod-input" id="site-headline" maxlength="120" required value="' + esc(headline) + '" placeholder="Örn. Mahallenin en taze fırını"></label>' +
+        '<label class="prod-field"><span>Hakkında</span><textarea class="prod-textarea" id="site-description" maxlength="2000" rows="4" placeholder="İşletmeni ve hizmetlerini anlat…">' + esc(s.description || '') + '</textarea></label>' +
+        '<label class="prod-field"><span>Hizmetler <small>her satıra bir hizmet</small></span><textarea class="prod-textarea" id="site-services" maxlength="1000" rows="4" placeholder="Örn. Taze ekmek&#10;Kahvaltı&#10;Pastane">' + esc(s.services || '') + '</textarea></label>' +
+        '<label class="prod-field"><span>Açık adres <small>herkese açık</small></span><input class="prod-input" id="site-address" maxlength="160" value="' + esc(s.address || biz.address_public || '') + '"></label>' +
+        '<div class="prod-row" style="gap:8px;align-items:flex-start"><label class="prod-field" style="flex:1"><span>Çalışma saatleri</span><input class="prod-input" id="site-hours" maxlength="160" value="' + esc(s.hours || '') + '" placeholder="Örn. Her gün 08:00–20:00"></label>' +
+        '<label class="prod-field" style="flex:1"><span>Telefon <small>isteğe bağlı</small></span><input class="prod-input" id="site-phone" maxlength="30" value="' + esc(s.phone || '') + '" placeholder="05xx xxx xx xx"></label></div>' +
+        '<label class="prod-field"><span>WhatsApp <small>isteğe bağlı</small></span><input class="prod-input" id="site-whatsapp" maxlength="30" value="' + esc(s.whatsapp || '') + '" placeholder="05xx xxx xx xx"></label>' +
+        '<label class="prod-consent"><input type="checkbox" id="site-published"' + (s.published ? ' checked' : '') + '><span>Siteyi yayında tut</span></label>' +
+        '<div class="prod-row" style="margin-top:12px"><button class="prod-btn" type="submit">Kaydet</button>' +
+          (publicUrl ? '<a class="prod-btn ghost" href="' + esc(publicUrl) + '" target="_blank" rel="noopener">Siteyi aç</a>' : '') +
+          '<button class="prod-btn ghost" type="button" data-site-back="1">Vazgeç</button></div>' +
+        '<p class="prod-note">Site adresini değiştirirsen eski link çalışmaz. Yayınlanan siteler yalnızca gerçek işletmeler için görünür.</p>' +
+      '</form></section></div>';
+  }
+
+  async function saveBusinessSite() {
+    var p = state.businesses.panel;
+    if (!p || !p.biz) return;
+    var slug = slugify(document.getElementById('site-slug').value);
+    var headline = document.getElementById('site-headline').value.trim();
+    var btn = document.querySelector('#business-site-form button[type="submit"]');
+    if (!slug || slug.length < 3) { toast('Site adresi en az 3 karakter olmalı.'); return; }
+    if (!headline) { toast('Vitrin başlığı gerekli.'); return; }
+    btn.disabled = true; btn.textContent = 'Kaydediliyor…';
+    state.businesses.siteError = '';
+    try {
+      await api('/rest/v1/rpc/save_business_site', {
+        method: 'POST',
+        body: JSON.stringify({
+          p_business_id: p.biz.id,
+          p_slug: slug,
+          p_headline: headline,
+          p_description: document.getElementById('site-description').value.trim(),
+          p_services: document.getElementById('site-services').value.trim(),
+          p_address: document.getElementById('site-address').value.trim(),
+          p_hours: document.getElementById('site-hours').value.trim(),
+          p_phone: document.getElementById('site-phone').value.trim(),
+          p_whatsapp: document.getElementById('site-whatsapp').value.trim(),
+          p_published: document.getElementById('site-published').checked
+        })
+      });
+      await openBusinessSiteEditor(p.biz.id);
+      toast('Web siten kaydedildi.');
+    } catch (e) {
+      state.businesses.siteError = e.message || 'Site kaydedilemedi.';
+      btn.disabled = false; btn.textContent = 'Kaydet';
+      renderApp();
+    }
+  }
+
+  function bindBusinessSiteEditor() {
+    document.querySelectorAll('[data-site-back]').forEach(function (b) {
+      b.onclick = function () {
+        state.view = 'businessPanel';
+        renderApp();
+      };
+    });
+    var form = document.getElementById('business-site-form');
+    if (form) form.onsubmit = function (e) { e.preventDefault(); saveBusinessSite(); };
   }
 
   async function loadAdmin() {
@@ -2068,6 +2196,12 @@ function toast(text) {
   function bindBusinessPanel() {
     document.querySelectorAll('[data-biz-back]').forEach(function (b) {
       b.onclick = function () { go('businesses'); };
+    });
+    document.querySelectorAll('[data-open-site]').forEach(function (b) {
+      b.onclick = function () { openWebsiteEditorForBusiness(b.dataset.openSite); };
+    });
+    document.querySelectorAll('[data-edit-site]').forEach(function (b) {
+      b.onclick = function () { openBusinessSiteEditor(b.dataset.editSite); };
     });
     document.querySelectorAll('[data-mod-toggle]').forEach(function (b) {
       b.onclick = async function () {
