@@ -2705,8 +2705,9 @@ function toast(text) {
         var modRows = await api('/rest/v1/group_modules?select=module_id&group_id=eq.' + encodeURIComponent(id));
         modules = (modRows || []).map(function (m) { return m.module_id; });
       } catch (e) { modules = []; }
-      if (group.kind === 'site' && modules.indexOf('site_yonetimi') < 0) modules.push('site_yonetimi');
-      state.groups.detail = { group: group, canManage: canManage, isOwner: isOwner, modules: modules };
+      var adminModule = group.kind === 'site' ? 'site_yonetimi' : (group.kind === 'veli' ? 'veli_yonetimi' : '');
+      if (adminModule && modules.indexOf(adminModule) < 0) modules.push(adminModule);
+      state.groups.detail = { group: group, canManage: canManage, isOwner: isOwner, modules: modules, adminModule: adminModule };
       state.groups.members = members || [];
     } catch (e) {
       state.groups.detailError = e.message || 'Grup yüklenemedi.';
@@ -2717,7 +2718,7 @@ function toast(text) {
   }
 
   function groupRoleLabel(role, kind) {
-    return role === 'kurucu' ? (kind === 'site' ? 'Site yöneticisi' : 'Kurucu') : role === 'yonetici' ? 'Yönetici' : 'Üye';
+    return role === 'kurucu' ? (kind === 'site' ? 'Site yöneticisi' : kind === 'veli' ? 'Veli grubu yöneticisi' : 'Kurucu') : role === 'yonetici' ? 'Yönetici' : 'Üye';
   }
 
   function siteMoney(n) {
@@ -2787,13 +2788,14 @@ function toast(text) {
     var sp = state.sitePanel;
     var g = sp.group;
     if (!g) return '<div class="prod-card"><div class="prod-empty">Grup yükleniyor…</div></div>';
+    var isVeli = g.kind === 'veli';
     var members = state.groups.members || [];
     var balance = 0;
     sp.ledger.forEach(function (x) { balance += x.kind === 'income' ? Number(x.amount) || 0 : -(Number(x.amount) || 0); });
     var openPolls = sp.polls.filter(function (p) { return !p.closed; }).length;
     var pendingFeedback = sp.feedback.filter(function (f) { return f.status === 'new'; }).length;
     var tabs = [
-      ['kasa', 'Kasa ve Harcamalar', 'bank'],
+      ['kasa', isVeli ? 'Sınıf Kasası' : 'Kasa ve Harcamalar', 'bank'],
       ['anket', 'Anketler', 'layers'],
       ['gorus', 'Öneri & Şikayet', 'message'],
       ['toplanti', 'Toplantı & Etkinlik', 'calendar']
@@ -2804,20 +2806,20 @@ function toast(text) {
         (t[0] === 'gorus' && pendingFeedback ? '<b>' + pendingFeedback + '</b>' : '') + '</button>';
     }).join('') + '</div>';
     var content = '';
-    if (sp.loading) content = '<section class="prod-card"><div class="prod-empty">Site yönetimi verileri yükleniyor…</div></section>';
+    if (sp.loading) content = '<section class="prod-card"><div class="prod-empty">' + (isVeli ? 'Veli grubu' : 'Site yönetimi') + ' verileri yükleniyor…</div></section>';
     else if (sp.error) content = '<section class="prod-card"><p class="prod-error">' + esc(sp.error) + '</p></section>';
     else if (sp.tab === 'kasa') content = renderSiteLedger();
     else if (sp.tab === 'anket') content = renderSitePolls();
     else if (sp.tab === 'gorus') content = renderSiteFeedback();
     else content = renderSiteEvents();
     return '<div class="site-admin">' +
-      '<div class="site-admin-head"><div class="site-admin-logo">' + icon('bank', 24) + '</div>' +
-        '<div class="site-admin-head-b"><p class="prod-eyebrow">Site yönetimi paneli</p><h1>' + esc(g.name) + '</h1>' +
+      '<div class="site-admin-head"><div class="site-admin-logo">' + icon(isVeli ? 'users' : 'bank', 24) + '</div>' +
+        '<div class="site-admin-head-b"><p class="prod-eyebrow">' + (isVeli ? 'Veli grubu yönetimi paneli' : 'Site yönetimi paneli') + '</p><h1>' + esc(g.name) + '</h1>' +
         '<p class="prod-sub">' + members.length + ' üye · ' + (sp.canManage ? 'Yönetici görünümü' : 'Üye görünümü') + '</p></div>' +
         '<button class="prod-btn ghost sm" data-site-back="1">← Gruba dön</button></div>' +
       '<div class="site-kpis">' +
-        '<div class="site-kpi"><span>Kasa bakiyesi</span><b>' + siteMoney(balance) + '</b><small>Gelir − gider</small></div>' +
-        '<div class="site-kpi"><span>Grup üyesi</span><b>' + members.length + '</b><small>Aktif sakin</small></div>' +
+        '<div class="site-kpi"><span>' + (isVeli ? 'Sınıf kasası' : 'Kasa bakiyesi') + '</span><b>' + siteMoney(balance) + '</b><small>Gelir − gider</small></div>' +
+        '<div class="site-kpi"><span>' + (isVeli ? 'Veli sayısı' : 'Grup üyesi') + '</span><b>' + members.length + '</b><small>' + (isVeli ? 'Aktif veli' : 'Aktif sakin') + '</small></div>' +
         '<div class="site-kpi"><span>Açık anket</span><b>' + openPolls + '</b><small>' + sp.polls.length + ' toplam anket</small></div>' +
         '<div class="site-kpi"><span>Bekleyen talep</span><b>' + pendingFeedback + '</b><small>' + sp.feedback.length + ' toplam kayıt</small></div>' +
       '</div>' + tabHtml + '<div class="site-admin-content">' + content + '</div></div>';
@@ -2842,7 +2844,7 @@ function toast(text) {
       '<div class="prod-row" style="gap:8px;align-items:flex-start"><label class="prod-field" style="flex:1"><span>Tarih</span><input class="prod-input" type="date" id="site-ledger-date" value="' + (edit ? esc(edit.entry_date) : new Date().toISOString().slice(0, 10)) + '"></label>' +
       '<label class="prod-field" style="flex:1"><span>Not</span><input class="prod-input" id="site-ledger-note" maxlength="200" value="' + (edit ? esc(edit.note || '') : '') + '" placeholder="İsteğe bağlı"></label></div>' +
       '<div class="prod-row"><button class="prod-btn" type="submit">' + (edit ? 'Güncelle' : 'Hareketi kaydet') + '</button>' + (edit ? '<button class="prod-btn ghost" type="button" data-ledger-cancel="1">Vazgeç</button>' : '') + '</div></form></section>' : '';
-    return '<div class="site-admin-grid"><section class="prod-card site-main-card"><div class="site-section-head"><div><p class="prod-eyebrow" style="margin:0 0 2px">Mali özet</p><h2 style="margin:0">Kasa hareketleri</h2></div><span class="prod-badge">' + sp.ledger.length + ' kayıt</span></div>' +
+    return '<div class="site-admin-grid"><section class="prod-card site-main-card"><div class="site-section-head"><div><p class="prod-eyebrow" style="margin:0 0 2px">Mali özet</p><h2 style="margin:0">' + (state.sitePanel.group && state.sitePanel.group.kind === 'veli' ? 'Sınıf kasası hareketleri' : 'Kasa hareketleri') + '</h2></div><span class="prod-badge">' + sp.ledger.length + ' kayıt</span></div>' +
       '<div class="site-kasa-mini"><div><span>Gelir</span><b class="in">' + siteMoney(income) + '</b></div><div><span>Gider</span><b class="out">' + siteMoney(expense) + '</b></div><div><span>Bakiye</span><b>' + siteMoney(total) + '</b></div></div>' +
       '<div class="site-table"><div class="site-table-head"><span>Tarih</span><span>Açıklama</span><span>Tür</span><span>Tutar</span><span>İşlem</span></div>' + rows + '</div></section>' + form + '</div>';
   }
@@ -3101,10 +3103,14 @@ function toast(text) {
     var d = state.groups.detail;
     var g = d.group;
     var members = state.groups.members || [];
+    var isVeli = g.kind === 'veli';
+    var adminTitle = isVeli ? 'Veli Grubu Yönetimi' : 'Site Yönetimi';
+    var adminDesc = isVeli ? 'Veli grubu olarak oluşturuldu. Kurucu veli grubu yöneticisidir; yönetim aktif bir üyeye devredilebilir.' : 'Site yönetimi grubu olarak oluşturuldu. Kurucu site yöneticisidir; yönetim aktif bir üyeye devredilebilir.';
+    var adminPanelLabel = isVeli ? 'Veli grubu panelini aç' : 'Site yönetimi panelini aç';
     return '<div class="prod-business-apply"><button class="prod-linkbtn" data-group-back="1">← Gruplarım</button>' +
       '<div class="prod-page-h" style="margin-top:16px"><div><p class="prod-eyebrow">' + esc(groupVisibility(g.visibility)) + ' grup · ' + esc(groupKindLabel(g.kind)) + '</p>' +
       '<h1 class="prod-title">' + esc(g.name) + '</h1><p class="prod-sub">' + (g.description ? esc(g.description) : 'Bu grubun henüz açıklaması yok.') + '</p></div></div>' +
-      (d.modules && d.modules.indexOf('site_yonetimi') >= 0 ? '<section class="prod-card" style="margin-bottom:14px"><div class="prod-row" style="justify-content:space-between;align-items:flex-start"><div><p class="prod-eyebrow" style="margin:0 0 4px">Otomatik modül</p><h2 style="margin:0">Site Yönetimi</h2><p class="prod-sub" style="margin:4px 0 0">Site yönetimi grubu olarak oluşturuldu. Kurucu site yöneticisidir; yönetim aktif bir üyeye devredilebilir.</p>' + '<button class="prod-btn sm" style="margin-top:10px" data-site-panel="' + g.id + '">Site yönetimi panelini aç</button>' + '</div><span class="prod-badge">Yüklü</span></div>' +
+      (d.modules && d.adminModule && d.modules.indexOf(d.adminModule) >= 0 ? '<section class="prod-card" style="margin-bottom:14px"><div class="prod-row" style="justify-content:space-between;align-items:flex-start"><div><p class="prod-eyebrow" style="margin:0 0 4px">Otomatik modül</p><h2 style="margin:0">' + esc(adminTitle) + '</h2><p class="prod-sub" style="margin:4px 0 0">' + esc(adminDesc) + '</p>' + '<button class="prod-btn sm" style="margin-top:10px" data-site-panel="' + g.id + '">' + esc(adminPanelLabel) + '</button>' + '</div><span class="prod-badge">Yüklü</span></div>' +
         (d.isOwner ? (function () {
           var others = members.filter(function (m) { return m.status === 'active' && m.profile_id !== g.owner_id; });
           if (!others.length) return '<p class="prod-note" style="margin-top:12px">Yönetimi devretmek için önce aktif bir üye eklemelisin.</p>';
