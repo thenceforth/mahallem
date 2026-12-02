@@ -2356,6 +2356,10 @@ function toast(text) {
     }
   }
 
+  function groupKindLabel(kind) {
+    return kind === 'site' ? 'Site yönetimi' : kind === 'veli' ? 'Veli grubu' : kind === 'okul' ? 'Okul' : kind === 'hobi' ? 'Hobi' : kind === 'diger' ? 'Diğer' : 'Topluluk';
+  }
+
   function groupVisibility(v) {
     return v === 'private' ? 'Özel' : v === 'invite' ? 'Davetli' : 'Mahalle';
   }
@@ -2366,7 +2370,7 @@ function toast(text) {
       var joined = !!(g.roles && g.roles[x.id]);
       var canJoin = x.visibility === 'hood' && !joined;
       return '<section class="prod-card"><div class="prod-biz" style="align-items:flex-start"><span class="prod-biz-ic">👥</span>' +
-        '<div class="prod-biz-b"><b>' + esc(x.name) + ' <span class="prod-badge">' + esc(x.kind || 'Topluluk') + '</span></b>' +
+        '<div class="prod-biz-b"><b>' + esc(x.name) + ' <span class="prod-badge">' + esc(groupKindLabel(x.kind)) + '</span></b>' +
         '<small>' + esc(groupVisibility(x.visibility)) + ' grup' + (joined ? ' · Üyesin' : '') + '</small>' +
         (x.description ? '<p style="margin:5px 0 0;color:var(--prod-muted);font-size:12.5px;line-height:1.5">' + esc(x.description) + '</p>' : '') + '</div>' +
         (joined ? '<button class="prod-btn sm" data-group-open="' + x.id + '">Gruba gir</button>' : canJoin ? '<button class="prod-btn sm" data-group-join="' + x.id + '">Katıl</button>' : '') + '</div></section>';
@@ -2377,7 +2381,7 @@ function toast(text) {
       (g.formOpen ? '<section class="prod-card" style="margin-bottom:14px"><h2>Yeni grup</h2><form id="group-form">' +
         '<label class="prod-field"><span>Grup adı</span><input class="prod-input" id="group-name" maxlength="80" required placeholder="Örn. Site sakinleri"></label>' +
         '<div class="prod-row" style="gap:8px;align-items:flex-end"><label class="prod-field" style="flex:1"><span>Tür</span><select class="prod-select" id="group-kind">' +
-          '<option value="topluluk">Topluluk</option><option value="site">Site</option><option value="veli">Veli grubu</option><option value="okul">Okul</option><option value="hobi">Hobi</option><option value="diger">Diğer</option></select></label>' +
+          '<option value="topluluk">Topluluk</option><option value="site">Site yönetimi</option><option value="veli">Veli grubu</option><option value="okul">Okul</option><option value="hobi">Hobi</option><option value="diger">Diğer</option></select></label>' +
           '<label class="prod-field" style="flex:1"><span>Görünürlük</span><select class="prod-select" id="group-visibility">' +
           '<option value="hood">Mahalle (herkes görebilir)</option><option value="invite">Davetli</option><option value="private">Özel</option></select></label></div>' +
         '<label class="prod-field"><span>Açıklama <small>isteğe bağlı</small></span><textarea class="prod-textarea" id="group-desc" maxlength="500" rows="2"></textarea></label>' +
@@ -2502,7 +2506,14 @@ function toast(text) {
       var members = await api('/rest/v1/rpc/group_members_detail', { method: 'POST', body: JSON.stringify({ p_group_id: id }) });
       var self = (members || []).filter(function (m) { return m.profile_id === state.session.user_id; })[0];
       var canManage = group.owner_id === state.session.user_id || !!(self && (self.role === 'kurucu' || self.role === 'yonetici'));
-      state.groups.detail = { group: group, canManage: canManage };
+      var isOwner = group.owner_id === state.session.user_id;
+      var modules = [];
+      try {
+        var modRows = await api('/rest/v1/group_modules?select=module_id&group_id=eq.' + encodeURIComponent(id));
+        modules = (modRows || []).map(function (m) { return m.module_id; });
+      } catch (e) { modules = []; }
+      if (group.kind === 'site' && modules.indexOf('site_yonetimi') < 0) modules.push('site_yonetimi');
+      state.groups.detail = { group: group, canManage: canManage, isOwner: isOwner, modules: modules };
       state.groups.members = members || [];
     } catch (e) {
       state.groups.detailError = e.message || 'Grup yüklenemedi.';
@@ -2512,8 +2523,8 @@ function toast(text) {
     }
   }
 
-  function groupRoleLabel(role) {
-    return role === 'kurucu' ? 'Kurucu' : role === 'yonetici' ? 'Yönetici' : 'Üye';
+  function groupRoleLabel(role, kind) {
+    return role === 'kurucu' ? (kind === 'site' ? 'Site yöneticisi' : 'Kurucu') : role === 'yonetici' ? 'Yönetici' : 'Üye';
   }
 
   function renderGroupDetail() {
@@ -2523,14 +2534,22 @@ function toast(text) {
     var g = d.group;
     var members = state.groups.members || [];
     return '<div class="prod-business-apply"><button class="prod-linkbtn" data-group-back="1">← Gruplarım</button>' +
-      '<div class="prod-page-h" style="margin-top:16px"><div><p class="prod-eyebrow">' + esc(groupVisibility(g.visibility)) + ' grup · ' + esc(g.kind || 'Topluluk') + '</p>' +
+      '<div class="prod-page-h" style="margin-top:16px"><div><p class="prod-eyebrow">' + esc(groupVisibility(g.visibility)) + ' grup · ' + esc(groupKindLabel(g.kind)) + '</p>' +
       '<h1 class="prod-title">' + esc(g.name) + '</h1><p class="prod-sub">' + (g.description ? esc(g.description) : 'Bu grubun henüz açıklaması yok.') + '</p></div></div>' +
+      (d.modules && d.modules.indexOf('site_yonetimi') >= 0 ? '<section class="prod-card" style="margin-bottom:14px"><div class="prod-row" style="justify-content:space-between;align-items:flex-start"><div><p class="prod-eyebrow" style="margin:0 0 4px">Otomatik modül</p><h2 style="margin:0">Site Yönetimi</h2><p class="prod-sub" style="margin:4px 0 0">Site yönetimi grubu olarak oluşturuldu. Kurucu site yöneticisidir; yönetim aktif bir üyeye devredilebilir.</p></div><span class="prod-badge">Yüklü</span></div>' +
+        (d.isOwner ? (function () {
+          var others = members.filter(function (m) { return m.status === 'active' && m.profile_id !== g.owner_id; });
+          if (!others.length) return '<p class="prod-note" style="margin-top:12px">Yönetimi devretmek için önce aktif bir üye eklemelisin.</p>';
+          return '<div style="border-top:1px solid var(--prod-line);margin-top:12px;padding-top:12px"><label class="prod-field"><span>Yönetimi devret</span><select class="prod-select" id="group-transfer-member"><option value="">Aktif üye seç</option>' +
+            others.map(function (m) { return '<option value="' + m.profile_id + '">' + esc(publicName(m.display_name)) + ' · ' + esc(m.user_no || 'sakin') + '</option>'; }).join('') +
+            '</select></label><button class="prod-btn sm" type="button" data-group-transfer="1">Yönetimi devret</button></div>';
+        })() : '') + '</section>' : '') +
       '<section class="prod-card"><div class="prod-row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Üyeler</h2><span class="prod-badge">' + members.length + ' kişi</span></div>' +
         '<div class="group-member-list">' + members.map(function (m) {
           var isMe = m.profile_id === state.session.user_id;
           return '<div class="group-member-row"><span class="prod-avatar">' + esc(initials(m.display_name)) + '</span>' +
             '<div class="group-member-b"><b>' + esc(publicName(m.display_name)) + (isMe ? ' <small>(sen)</small>' : '') + (m.verified ? ' ' + verifyBadge('✓') : '') + '</b>' +
-            '<small>' + esc(m.user_no || 'sakin') + ' · ' + groupRoleLabel(m.role) + (m.status === 'invited' ? ' · Davetli' : '') + '</small></div>' +
+            '<small>' + esc(m.user_no || 'sakin') + ' · ' + groupRoleLabel(m.role, g.kind) + (m.status === 'invited' ? ' · Davetli' : '') + '</small></div>' +
             (d.canManage && m.profile_id !== g.owner_id ? '<button class="prod-linkbtn group-member-remove" data-group-remove="' + m.profile_id + '" data-member-name="' + esc(m.display_name) + '">' + (m.status === 'invited' ? 'Daveti iptal et' : 'Çıkar') + '</button>' : '') + '</div>';
         }).join('') + '</div></section>' +
       (d.canManage ? '<section class="prod-card" style="margin-top:14px"><h2>Kişi davet et</h2>' +
@@ -2554,6 +2573,27 @@ function toast(text) {
       toast('Davet gönderildi.');
     } catch (e) {
       toast(e.message || 'Davet gönderilemedi.');
+    }
+  }
+
+  async function transferGroupManagement(profileId) {
+    if (!state.groups.detail) return;
+    var groupId = state.groups.detail.group.id;
+    var target = (state.groups.members || []).filter(function (m) { return m.profile_id === profileId; })[0];
+    var sure = await siteConfirm({
+      title: 'Yönetimi devret?',
+      text: (target ? publicName(target.display_name) : 'Seçilen kişi') + ' grup yöneticisi olacak. Bu işlemden sonra yönetim yetkilerin karşı tarafa geçer.',
+      confirmLabel: 'Yönetimi devret',
+      cancelLabel: 'Vazgeç'
+    });
+    if (!sure) return;
+    try {
+      await api('/rest/v1/rpc/group_transfer_management', { method: 'POST', body: JSON.stringify({ p_group_id: groupId, p_profile_id: profileId }) });
+      await loadGroups();
+      await openGroupDetail(groupId);
+      toast('Grup yönetimi devredildi.');
+    } catch (e) {
+      toast(e.message || 'Yönetim devredilemedi.');
     }
   }
 
@@ -2587,6 +2627,14 @@ function toast(text) {
 
     document.querySelectorAll('[data-group-remove]').forEach(function (b) {
       b.onclick = function () { removeGroupMember(b.dataset.groupRemove, b.dataset.memberName); };
+    });
+    document.querySelectorAll('[data-group-transfer]').forEach(function (b) {
+      b.onclick = function () {
+        var sel = document.getElementById('group-transfer-member');
+        if (!sel || !sel.value) { toast('Devredilecek aktif üyeyi seç.'); return; }
+        b.disabled = true;
+        transferGroupManagement(sel.value);
+      };
     });
     var noForm = document.getElementById('group-invite-no-form');
     if (noForm) noForm.onsubmit = function (e) {
