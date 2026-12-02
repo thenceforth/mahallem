@@ -18,7 +18,7 @@
   function bizModsDefault() { return JSON.parse(JSON.stringify(BIZ_MODS_DEFAULT)); }
   var PILOT = 'Caferağa';
 var DEMO_SEED = 75;
-  window.MAHALLEM_VERSION = 75;
+  window.MAHALLEM_VERSION = 76;
   var SITE = 'https://thenceforth.github.io/mahallem/';
   var DAVET_CODES = ['CAFERAGA-7X2', 'DAVET-2026'];
 
@@ -5095,6 +5095,14 @@ var DEMO_SEED = 75;
     }
     return 'MH-' + String(Date.now()).slice(-4);
   }
+  function autoBizContext() {
+    if (!state.user) return;
+    if (state.yonetimBiz && bizYonetimAktif(state.yonetimBiz)) return;
+    var list = bizYonetimlerim();
+    if (!list.length) return;
+    var pick = list.filter(function (x) { return x.rec.role === 'sahip'; })[0] || list[0];
+    state.yonetimBiz = pick.bizId;
+  }
   function bizYonetimlerim() {
     var out = [];
     Object.keys(state.bizYonetim || {}).forEach(function (b) {
@@ -6595,9 +6603,32 @@ var DEMO_SEED = 75;
   }
 
   function viewProfile() {
+    autoBizContext();
     var u = me();
     return '' +
-      '<div class="page-h"><div><p class="crumb">Hesap</p><h1>Profil</h1></div></div>' +
+      '<div class="page-h"><div><p class="crumb">Hesap</p><h1>Profil</h1></div>' +
+        (bizYonetimlerim().length ? '<button class="btn btn-primary btn-sm" data-action="goto" data-view="isletmelerim">' + icon('store', 15) + 'İşletmelerim</button>' : '') +
+        '</div>' +
+      (function () {
+        var aktif = bizYonetimlerim(), davet = bizDavetlerim();
+        if (!aktif.length && !davet.length) return '';
+        return '<section class="card pad"><div class="rv-panel-h"><h3>İşletmelerim</h3>' +
+          '<button class="btn btn-ghost btn-xs" data-action="goto" data-view="isletmelerim">Tümünü gör</button></div>' +
+          '<p class="lead-p" style="margin:-2px 0 10px">Yönettiğin işletmeler ve bekleyen yönetim davetleri. ' +
+            'Yetki rolüne göre panel bölümleri açılır.</p>' +
+          aktif.map(function (x) {
+            return '<div class="sadrow"><b>' + x.biz.emoji + ' ' + esc(x.biz.name) + '</b>' +
+              '<small>' + esc(bizRolAdi(x.rec.role)) + ' · ' + (x.rec.role === 'sahip' ? 'işletme sahibi' : 'aktif yönetici') + '</small>' +
+              '<button class="btn btn-primary btn-xs" data-action="biz-yonetim-ac" data-b="' + x.bizId + '">Paneli aç</button></div>';
+          }).join('') +
+          davet.map(function (x) {
+            return '<div class="sadrow"><b>' + x.biz.emoji + ' ' + esc(x.biz.name) + '</b>' +
+              '<small>' + esc(bizRolAdi(x.rec.role)) + ' · davet · ' + esc(x.rec.by || '') + '</small>' +
+              '<button class="btn btn-primary btn-xs" data-action="biz-yetki-kabul" data-b="' + x.bizId + '" data-no="' + x.rec.no + '">Kabul et</button>' +
+              '<button class="btn btn-ghost btn-xs" data-action="biz-yetki-red" data-b="' + x.bizId + '" data-no="' + x.rec.no + '">Reddet</button></div>';
+          }).join('') +
+          '</section>';
+      })() +
 
       '<section class="card me">' +
         '<div class="me-l">' + av(u.display, 'lg') +
@@ -6650,26 +6681,6 @@ var DEMO_SEED = 75;
             }).join('') + '</div>') +
       '</section>' +
 
-      (function () {
-        var aktif = bizYonetimlerim(), davet = bizDavetlerim();
-        if (!aktif.length && !davet.length) return '';
-        return '<section class="card pad"><div class="rv-panel-h"><h3>İşletmelerim</h3>' +
-          '<button class="btn btn-ghost btn-xs" data-action="goto" data-view="isletmelerim">Tümünü gör</button></div>' +
-          '<p class="lead-p" style="margin:-2px 0 10px">Yönettiğin işletmeler ve bekleyen yönetim davetleri. ' +
-            'Yetki rolüne göre panel bölümleri açılır.</p>' +
-          aktif.map(function (x) {
-            return '<div class="sadrow"><b>' + x.biz.emoji + ' ' + esc(x.biz.name) + '</b>' +
-              '<small>' + esc(bizRolAdi(x.rec.role)) + ' · ' + (x.rec.role === 'sahip' ? 'işletme sahibi' : 'aktif yönetici') + '</small>' +
-              '<button class="btn btn-primary btn-xs" data-action="biz-yonetim-ac" data-b="' + x.bizId + '">Paneli aç</button></div>';
-          }).join('') +
-          davet.map(function (x) {
-            return '<div class="sadrow"><b>' + x.biz.emoji + ' ' + esc(x.biz.name) + '</b>' +
-              '<small>' + esc(bizRolAdi(x.rec.role)) + ' · davet · ' + esc(x.rec.by || '') + '</small>' +
-              '<button class="btn btn-primary btn-xs" data-action="biz-yetki-kabul" data-b="' + x.bizId + '" data-no="' + x.rec.no + '">Kabul et</button>' +
-              '<button class="btn btn-ghost btn-xs" data-action="biz-yetki-red" data-b="' + x.bizId + '" data-no="' + x.rec.no + '">Reddet</button></div>';
-          }).join('') +
-          '</section>';
-      })() +
 
       '<section class="card pad">' +
         '<h3>Kullanıcı numaran</h3>' +
@@ -9113,6 +9124,8 @@ var DEMO_SEED = 75;
                 : (rl === 'site' || rl === 'veli' || rl === 'ogretmen') ? 'gruplar' : 'feed');
         }
       }
+      if (state.user) autoBizContext();
+
     if (q.get('mah')) {
       var hh = buildHood(q.get('mah'), q.get('ilce') || 'Kadıköy', q.get('il') || 'İstanbul');
       state.hood = hh;
