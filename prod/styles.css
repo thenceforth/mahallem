@@ -862,3 +862,13 @@ body.prod-body {
   .site-row-actions { gap: 5px; }
   .site-row-actions .prod-linkbtn { font-size: 9px; }
 }
+
+/* anket yazılı cevap */
+.site-custom-answer { border-top: 1px solid var(--prod-line); margin-top: 10px; padding-top: 10px; }
+.site-custom-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 7px; }
+.site-custom-head b { font-size: 12px; }
+.site-custom-head small { color: var(--prod-muted); font-size: 10px; }
+.site-custom-form { gap: 6px; align-items: center; }
+.site-custom-form .prod-input { flex: 1; }
+.site-custom-answers { display: flex; flex-direction: column; gap: 5px; margin-top: 7px; }
+.site-custom-answers span { background: #FCFAF5; border: 1px solid var(--prod-line); border-radius: 8px; padding: 6px 8px; font-size: 11.5px; color: var(--prod-ink); line-height: 1.4; }

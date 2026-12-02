@@ -2761,7 +2761,7 @@ function toast(text) {
       var res = await Promise.all([
         api(base + 'group_ledger?select=id,created_by,kind,title,amount,entry_date,note,created_at' + q + '&order=entry_date.desc&limit=100'),
         api(base + 'group_polls?select=id,created_by,question,options,closed,created_at' + q + '&order=created_at.desc&limit=50'),
-        api(base + 'group_poll_votes?select=poll_id,profile_id,option_index&limit=500'),
+        api(base + 'group_poll_votes?select=poll_id,profile_id,option_index,custom_text&limit=500'),
         api(base + 'group_feedback?select=id,created_by,kind,title,body,status,created_at' + q + '&order=created_at.desc&limit=100'),
         api(base + 'group_events?select=id,created_by,kind,title,description,starts_at,place,meeting_id,created_at' + q + '&order=created_at.desc&limit=100')
       ]);
@@ -2846,22 +2846,30 @@ function toast(text) {
     var sp = state.sitePanel;
     var list = sp.polls.length ? sp.polls.map(function (p) {
       var opts = pollOptions(p);
+      var customIndex = -1;
+      for (var oi = 0; oi < opts.length; oi++) { if (!String(opts[oi]).trim()) { customIndex = oi; break; } }
       var votes = sp.votes.filter(function (v) { return v.poll_id === p.id; });
       var mine = votes.filter(function (v) { return v.profile_id === state.session.user_id; })[0];
       var total = votes.length;
       var optHtml = opts.map(function (o, i) {
+        if (!String(o).trim()) return '';
         var count = votes.filter(function (v) { return v.option_index === i; }).length;
         var pct = total ? Math.round(count * 100 / total) : 0;
         return '<button type="button" class="site-poll-option' + (mine && mine.option_index === i ? ' on' : '') + '" data-site-vote-poll="' + p.id + '" data-site-vote-option="' + i + '"' + (p.closed ? ' disabled' : '') + '>' +
           '<span><b>' + esc(o) + '</b><small>' + count + ' oy · %' + pct + '</small></span><i style="width:' + pct + '%"></i></button>';
       }).join('');
+      var customVotes = votes.filter(function (v) { return v.option_index === customIndex && v.custom_text; });
+      var customHtml = customIndex >= 0 ? '<div class="site-custom-answer"><div class="site-custom-head"><b>Yazılı cevap</b><small>' + customVotes.length + ' yanıt</small></div>' +
+        (!p.closed ? '<div class="prod-row site-custom-form"><input class="prod-input" id="site-custom-answer-' + p.id + '" maxlength="300" placeholder="Cevabını yaz…" value="' + (mine && mine.option_index === customIndex ? esc(mine.custom_text || '') : '') + '"><button class="prod-btn sm" type="button" data-site-vote-custom-poll="' + p.id + '" data-site-vote-custom-option="' + customIndex + '">Gönder</button></div>' : '') +
+        (customVotes.length ? '<div class="site-custom-answers">' + customVotes.map(function (v) { return '<span>' + esc(v.custom_text) + '</span>'; }).join('') + '</div>' : '') + '</div>' : '';
       return '<section class="prod-card site-poll-card"><div class="site-item-head"><div><span class="site-status-pill ' + (p.closed ? 'closed' : 'open') + '">' + (p.closed ? 'Kapandı' : 'Açık') + '</span><h3>' + esc(p.question) + '</h3><small>' + total + ' oy kullanıldı</small></div>' +
         (sp.canManage && !p.closed ? '<button class="prod-linkbtn" data-site-close-poll="' + p.id + '">Anketi kapat</button>' : '') + '</div>' +
-        '<div class="site-poll-options">' + optHtml + '</div></section>';
+        '<div class="site-poll-options">' + optHtml + '</div>' + customHtml + '</section>';
     }).join('') : '<section class="prod-card"><div class="prod-empty">Henüz anket açılmadı.</div></section>';
     var form = sp.canManage ? '<section class="prod-card site-form-card"><h2>Yeni anket</h2><p class="prod-sub" style="margin-top:-4px">Grup üyelerinin oyuna sun.</p><form id="site-poll-form">' +
       '<label class="prod-field"><span>Soru</span><input class="prod-input" id="site-poll-question" maxlength="160" required placeholder="Örn. Asansör bakımı yapılsın mı?"></label>' +
-      '<label class="prod-field"><span>Seçenekler <small>her satıra bir seçenek</small></span><textarea class="prod-textarea" id="site-poll-options" rows="4" required placeholder="Evet&#10;Hayır&#10;Fikrim yok"></textarea></label>' +
+      '<label class="prod-field"><span>Seçenekler <small>her satıra bir seçenek, en az 2</small></span><textarea class="prod-textarea" id="site-poll-options" rows="4" required placeholder="Evet&#10;Hayır&#10;Fikrim yok"></textarea></label>' +
+      '<label class="prod-consent"><input type="checkbox" id="site-poll-custom"><span>Yazılı cevap seçeneği ekle</span></label>' +
       '<button class="prod-btn" type="submit">Anketi aç</button></form></section>' : '';
     return '<div class="site-admin-grid"><div class="prod-feed-list">' + list + '</div>' + form + '</div>';
   }
@@ -2987,6 +2995,7 @@ function toast(text) {
     if (pollForm) pollForm.onsubmit = async function (e) {
       e.preventDefault();
       var options = document.getElementById('site-poll-options').value.split('\n').map(function (x) { return x.trim(); }).filter(Boolean);
+      if (document.getElementById('site-poll-custom') && document.getElementById('site-poll-custom').checked) options.push('');
       try {
         await api('/rest/v1/rpc/site_add_poll', { method: 'POST', body: JSON.stringify({ p_group_id: state.sitePanel.groupId, p_question: document.getElementById('site-poll-question').value, p_options: options }) });
         toast('Anket açıldı.');
@@ -2996,7 +3005,18 @@ function toast(text) {
     document.querySelectorAll('[data-site-vote-poll]').forEach(function (b) {
       b.onclick = async function () {
         try {
-          await api('/rest/v1/rpc/site_vote_poll', { method: 'POST', body: JSON.stringify({ p_poll_id: b.dataset.siteVotePoll, p_option: Number(b.dataset.siteVoteOption) }) });
+          await api('/rest/v1/rpc/site_vote_poll', { method: 'POST', body: JSON.stringify({ p_poll_id: b.dataset.siteVotePoll, p_option: Number(b.dataset.siteVoteOption), p_custom_text: null }) });
+          await loadSitePanel();
+        } catch (err) { toast(err.message || 'Oy verilemedi.'); }
+      };
+    });
+    document.querySelectorAll('[data-site-vote-custom-poll]').forEach(function (b) {
+      b.onclick = async function () {
+        var input = document.getElementById('site-custom-answer-' + b.dataset.siteVoteCustomPoll);
+        var text = input ? input.value.trim() : '';
+        if (!text) { toast('Yazılı cevabını yaz.'); return; }
+        try {
+          await api('/rest/v1/rpc/site_vote_poll', { method: 'POST', body: JSON.stringify({ p_poll_id: b.dataset.siteVoteCustomPoll, p_option: Number(b.dataset.siteVoteCustomOption), p_custom_text: text }) });
           await loadSitePanel();
         } catch (err) { toast(err.message || 'Oy verilemedi.'); }
       };
