@@ -784,7 +784,7 @@
           '</nav>' +
           '<button class="prod-shell-user" id="go-profile">' +
             '<span class="prod-avatar">' + esc(initials(p.display_name)) + '</span>' +
-            '<span><b>' + esc(p.display_name) + '</b><small>' + esc(hood) + ' · ' + esc(p.user_no || 'sakin') + '</small></span>' +
+            '<span><b>' + esc(p.display_name) + (isVerifiedResident() ? ' <span class="prod-badge">✓</span>' : '') + '</b><small>' + esc(hood) + ' · ' + esc(p.user_no || 'sakin') + '</small></span>' +
           '</button>' +
         '</aside>' +
         '<main class="prod-shell-main">' + renderView() + '</main>' +
@@ -853,7 +853,7 @@
       state.feed.hoodIl = h && h[0] ? h[0].il : '';
       state.feed.hoodIlce = h && h[0] ? h[0].ilce : '';
       }
-      var rows = await api('/rest/v1/posts?select=id,body,category,author_display,author_no,created_at&hood_id=eq.' + encodeURIComponent(p.active_hood_id) + '&status=eq.published&order=created_at.desc&limit=30');
+      var rows = await api('/rest/v1/posts?select=id,body,category,author_display,author_no,author_verified,created_at&hood_id=eq.' + encodeURIComponent(p.active_hood_id) + '&status=eq.published&order=created_at.desc&limit=30');
       state.feed.posts = rows || [];
     } catch (e) {
       state.feed.error = e.message || 'Akış yüklenemedi.';
@@ -890,13 +890,13 @@
   function renderPost(p) {
     var comments = state.feed.comments[p.id];
     return '<article class="prod-post"><div class="prod-post-h"><span class="prod-avatar">' + esc(initials(p.author_display)) + '</span>' +
-      '<div class="prod-post-b"><b>' + esc(p.author_display || 'Komşu') + '</b><small>' + esc(timeAgo(p.created_at)) + ' · ' + esc(p.category || 'sohbet') + '</small></div></div>' +
+      '<div class="prod-post-b"><b>' + esc(p.author_display || 'Komşu') + (p.author_verified ? ' <span class="prod-badge">✓ Onaylı</span>' : '') + '</b><small>' + esc(timeAgo(p.created_at)) + ' · ' + esc(p.category || 'sohbet') + '</small></div></div>' +
       '<div class="prod-post-body">' + esc(p.body) + '</div>' +
       '<div class="prod-post-actions"><button class="prod-linkbtn" data-comments="' + p.id + '">' + icon('message', 13) + ' Yorumlar</button>' +
         '<button class="prod-linkbtn" data-report="' + p.id + '">' + icon('flag', 13) + ' Şikâyet</button></div>' +
       (comments !== undefined ? '<div class="prod-comments">' +
         (comments.length ? comments.map(function (c) {
-          return '<div class="prod-comment"><b>' + esc(c.author_display || 'Komşu') + ':</b><span>' + esc(c.body) + '</span></div>';
+          return '<div class="prod-comment"><b>' + esc(c.author_display || 'Komşu') + (c.author_verified ? ' <span class="prod-badge">✓</span>' : '') + ':</b><span>' + esc(c.body) + '</span></div>';
         }).join('') : '<div class="prod-muted" style="font-size:12px;margin:6px 0">Henüz yorum yok.</div>') +
         (canWriteFeed()
           ? '<form class="prod-row" data-cform="' + p.id + '" style="margin-top:8px"><input class="prod-input" data-cinput="' + p.id + '" maxlength="2000" placeholder="Yorum yaz…"><button class="prod-btn sm" type="submit">Gönder</button></form>'
@@ -906,7 +906,7 @@
 
   async function loadComments(postId) {
     try {
-      var rows = await api('/rest/v1/comments?select=id,body,author_display,created_at&post_id=eq.' + encodeURIComponent(postId) + '&status=eq.published&order=created_at.asc&limit=50');
+      var rows = await api('/rest/v1/comments?select=id,body,author_display,author_verified,created_at&post_id=eq.' + encodeURIComponent(postId) + '&status=eq.published&order=created_at.asc&limit=50');
       state.feed.comments[postId] = rows || [];
     } catch (e) { state.feed.comments[postId] = []; }
     renderApp();
@@ -1641,7 +1641,8 @@
     var masked = email ? email.replace(/^(.)(.*)(@.*)$/, function (_, a, b, c) { return a + '***' + c; }) : '—';
     return '<div class="prod-grid"><div class="prod-stack"><div><p class="prod-eyebrow">Hesap</p><h1 class="prod-title">Profil</h1></div>' +
       '<section class="prod-card"><div class="prod-profile-h"><span class="prod-avatar">' + esc(initials(p.display_name)) + '</span>' +
-        '<div><b>' + esc(p.display_name) + '</b><div style="margin-top:4px"><span class="prod-badge">Doğrulanmış e-posta</span></div></div></div>' +
+        '<div><b>' + esc(p.display_name) + '</b><div style="margin-top:4px"><span class="prod-badge">Doğrulanmış e-posta</span>' +
+        (isVerifiedResident() ? ' <span class="prod-badge">' + (p.role === 'admin' ? 'Yönetici' : '✓ Onaylı sakin') + '</span>' : '') + '</div></div></div>' +
         '<div class="prod-kv" style="margin-top:16px"><span>Kullanıcı no</span><b>' + esc(p.user_no) + '</b>' +
           '<span>E-posta</span><b>' + esc(masked) + '</b>' +
           '<span>Mahalle</span><b>' + esc(state.feed.hoodName || '—') + '</b>' +
