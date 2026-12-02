@@ -21,6 +21,15 @@
       .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
   }
+  function publicName(name) {
+    var n = String(name == null ? '' : name).trim().replace(/\s+/g, ' ');
+    if (!n) return 'Komşu';
+    if (n === 'Yeni komşu') return n;
+    var parts = n.split(' ');
+    if (parts.length === 1) return parts[0];
+    var last = parts[parts.length - 1].replace(/\./g, '');
+    return parts[0] + ' ' + last.charAt(0).toLocaleUpperCase('tr') + '.';
+  }
   function avatar(name) {
     return String(name || '?').trim().split(/\s+/).slice(0, 2).map(function (x) { return x[0] || ''; }).join('').toLocaleUpperCase('tr');
   }
@@ -203,7 +212,7 @@
       return '<div class="adm-card"><div class="adm-card-top"><div>' +
         '<h3>' + esc(r.name) + '</h3>' +
         '<div class="adm-meta">' + esc(r.kind) + (r.address_public ? ' · ' + esc(r.address_public) : '') + '<br>' +
-          'Sahip: ' + esc(r.owner_display) + ' · ' + esc(r.owner_no) + ' · ' + esc(r.hood_name || '—') + ' · ' + fmtDate(r.applied_at) + '</div>' +
+          'Sahip: ' + esc(publicName(r.owner_display)) + ' · ' + esc(r.owner_no) + ' · ' + esc(r.hood_name || '—') + ' · ' + fmtDate(r.applied_at) + '</div>' +
         '</div><span class="adm-badge ' + statusClass(r.status) + '">' + statusLabel(r.status) + '</span></div>' +
         '<div class="adm-actions">' +
           (r.document_path ? '<button class="prod-btn sm" data-doc="business-documents"' + ' data-path="' + esc(r.document_path) + '">Vergi levhasını gör</button>' : '') +
@@ -219,7 +228,7 @@
       return '<div class="adm-card"><div class="adm-card-top"><div>' +
         '<h3>' + esc(r.name) + '</h3>' +
         '<div class="adm-meta">' + esc(r.il) + ' / ' + esc(r.ilce) + (r.hood_name ? ' · ' + esc(r.hood_name) + ' Mahallesi' : '') + '<br>' +
-          'Yetkili sakin: ' + esc(r.owner_display) + ' · ' + esc(r.owner_no) + ' · ' + fmtDate(r.applied_at) + '</div>' +
+          'Yetkili sakin: ' + esc(publicName(r.owner_display)) + ' · ' + esc(r.owner_no) + ' · ' + fmtDate(r.applied_at) + '</div>' +
         '</div><span class="adm-badge ' + statusClass(r.status) + '">' + statusLabel(r.status) + '</span></div>' +
         '<div class="adm-actions">' +
           (r.document_path ? '<button class="prod-btn sm" data-doc="institution-documents"' + ' data-path="' + esc(r.document_path) + '">Yetki belgesini gör</button>' : '') +
@@ -233,7 +242,7 @@
     if (!state.verifications.length) return '<div class="adm-empty"><b>Doğrulama başvurusu yok</b>Onaylı sakin başvuruları burada görünecek.</div>';
     return state.verifications.map(function (r) {
       return '<div class="adm-card"><div class="adm-card-top"><div>' +
-        '<h3>' + esc(r.display_name) + ' · ' + esc(r.user_no) + '</h3>' +
+        '<h3>' + esc(publicName(r.display_name)) + ' · ' + esc(r.user_no) + '</h3>' +
         '<div class="adm-meta">' + esc(r.hood_name || 'Mahalle yok') + ' · ' + fmtDate(r.applied_at) + '</div>' +
         (r.note ? '<div class="adm-meta" style="margin-top:6px">“' + esc(r.note) + '”</div>' : '') +
         (r.review_note ? '<div class="adm-meta">Not: ' + esc(r.review_note) + '</div>' : '') +
@@ -250,7 +259,7 @@
     if (!state.residents.length) return '<div class="adm-empty"><b>Sakin kaydı yok</b>Kayıtlı sakinler burada görünecek.</div>';
     return state.residents.map(function (r) {
       return '<div class="adm-card"><div class="adm-card-top"><div>' +
-        '<h3>' + esc(r.display_name) + '</h3>' +
+        '<h3>' + esc(publicName(r.display_name)) + '</h3>' +
         '<div class="adm-meta">' + esc(r.user_no) + ' · ' + esc(r.hood_name || 'Mahalle seçilmedi') + ' · ' +
           esc(r.role === 'admin' ? 'Platform yöneticisi' : r.role === 'sakin' ? 'Sakin' : r.role) + ' · ' + fmtDate(r.created_at) + '</div>' +
         '</div><span class="adm-badge ' + (r.verified ? 'active' : 'pending') + '">' + (r.verified ? 'Onaylı sakin' : 'Sakin') + '</span></div></div>';

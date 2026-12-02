@@ -195,6 +195,15 @@ function toast(text) {
   function initials(name) {
     return String(name || '?').trim().split(/\s+/).slice(0, 2).map(function (x) { return x[0] || ''; }).join('').toLocaleUpperCase('tr');
   }
+  function publicName(name) {
+    var n = String(name == null ? '' : name).trim().replace(/\s+/g, ' ');
+    if (!n) return 'Komşu';
+    if (n === 'Yeni komşu') return n;
+    var parts = n.split(' ');
+    if (parts.length === 1) return parts[0];
+    var last = parts[parts.length - 1].replace(/\./g, '');
+    return parts[0] + ' ' + last.charAt(0).toLocaleUpperCase('tr') + '.';
+  }
   function decodeJwt(token) {
     try {
       var b = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
@@ -881,7 +890,7 @@ function toast(text) {
           '</nav>' +
           '<button class="prod-shell-user" id="go-profile">' +
             '<span class="prod-avatar">' + esc(initials(p.display_name)) + '</span>' +
-            '<span><b>' + esc(p.display_name) + '</b><small>' + esc(hood) + ' · ' + esc(p.user_no || 'sakin') + '</small></span>' +
+            '<span><b>' + esc(publicName(p.display_name)) + '</b><small>' + esc(hood) + ' · ' + esc(p.user_no || 'sakin') + '</small></span>' +
             (isVerifiedResident() ? verifyBadge('✓') : '') +
           '</button>' +
         '</aside>' +
@@ -1023,7 +1032,7 @@ function toast(text) {
     var cats = [['sohbet','Sohbet'],['duyuru','Duyuru'],['etkinlik','Etkinlik'],['yardim','Yardım'],['kayip','Kayıp']];
     var category = p.category || 'sohbet';
     return '<article class="prod-post"><div class="prod-post-h"><span class="prod-avatar">' + esc(initials(p.author_display)) + '</span>' +
-      '<div class="prod-post-b"><b>' + esc(p.author_display || 'Komşu') + ' <span class="prod-badge">Düzenleniyor</span></b>' +
+      '<div class="prod-post-b"><b>' + esc(publicName(p.author_display || 'Komşu')) + ' <span class="prod-badge">Düzenleniyor</span></b>' +
       '<small>' + esc(timeAgo(p.created_at)) + '</small></div></div>' +
       '<form class="prod-edit-post" data-edit-form="' + p.id + '">' +
         '<div class="prod-cat-pills">' + cats.map(function (c) {
@@ -1044,7 +1053,7 @@ function toast(text) {
     if (state.feed.editId === p.id) return renderEditPost(p);
     var comments = state.feed.comments[p.id];
     return '<article class="prod-post"><div class="prod-post-h"><span class="prod-avatar">' + esc(initials(p.author_display)) + '</span>' +
-      '<div class="prod-post-b"><b>' + esc(p.author_display || 'Komşu') + (p.author_verified ? ' ' + verifyBadge('✓ Onaylı') : '') + '</b><small>' + esc(timeAgo(p.created_at)) + ' · ' + esc(p.category || 'sohbet') + '</small></div></div>' +
+      '<div class="prod-post-b"><b>' + esc(publicName(p.author_display || 'Komşu')) + (p.author_verified ? ' ' + verifyBadge('✓ Onaylı') : '') + '</b><small>' + esc(timeAgo(p.created_at)) + ' · ' + esc(p.category || 'sohbet') + '</small></div></div>' +
       '<div class="prod-post-body">' + esc(p.body) + '</div>' +
     (p.category === 'etkinlik' && (p.event_at || p.event_place) ? '<div class="prod-event-meta">' +
       (p.event_at ? icon('calendar', 14) + ' ' + esc(new Date(p.event_at).toLocaleDateString('tr-TR', { weekday: 'short', day: 'numeric', month: 'short' })) + ' · ' + esc(new Date(p.event_at).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })) : '') +
@@ -1056,7 +1065,7 @@ function toast(text) {
         (p.author_id === state.session.user_id ? '<button class="prod-linkbtn" data-delete-post="' + p.id + '">' + icon('trash', 13) + ' Sil</button>' : '') + '</div>' +
       (comments !== undefined ? '<div class="prod-comments">' +
         (comments.length ? comments.map(function (c) {
-          return '<div class="prod-comment"><b>' + esc(c.author_display || 'Komşu') + (c.author_verified ? ' ' + verifyBadge('✓') : '') + ':</b><span>' + esc(c.body) + '</span></div>';
+          return '<div class="prod-comment"><b>' + esc(publicName(c.author_display || 'Komşu')) + (c.author_verified ? ' ' + verifyBadge('✓') : '') + ':</b><span>' + esc(c.body) + '</span></div>';
         }).join('') : '<div class="prod-muted" style="font-size:12px;margin:6px 0">Henüz yorum yok.</div>') +
         (canWriteFeed()
           ? '<form class="prod-row" data-cform="' + p.id + '" style="margin-top:8px"><input class="prod-input" data-cinput="' + p.id + '" maxlength="2000" placeholder="Yorum yaz…"><button class="prod-btn sm" type="submit">Gönder</button></form>'
@@ -1494,7 +1503,7 @@ function toast(text) {
     var bizRows = (a.rows || []).map(function (r) {
       return '<div class="prod-biz" style="align-items:flex-start"><div class="prod-biz-b"><b>' + esc(r.name) + '</b>' +
         '<small>' + esc(r.kind) + (r.address_public ? ' · ' + esc(r.address_public) : '') + '</small>' +
-        '<small>Sahip: ' + esc(r.owner_display) + ' · ' + esc(r.owner_no) + ' · ' + esc(r.applied_at ? new Date(r.applied_at).toLocaleDateString('tr-TR') : '') + '</small>' +
+        '<small>Sahip: ' + esc(publicName(r.owner_display)) + ' · ' + esc(r.owner_no) + ' · ' + esc(r.applied_at ? new Date(r.applied_at).toLocaleDateString('tr-TR') : '') + '</small>' +
         '<div class="prod-row" style="margin-top:8px">' +
           (r.document_path ? '<button class="prod-btn sm" data-admin-doc="' + esc(r.document_path) + '">Vergi levhasını gör</button>' : '') +
           '<button class="prod-btn sm" data-admin-approve="' + r.business_id + '">Onayla</button>' +
@@ -1505,7 +1514,7 @@ function toast(text) {
       var kind = r.kind === 'belediye' ? 'Belediye' : 'Muhtar';
       return '<div class="prod-biz" style="align-items:flex-start"><div class="prod-biz-b"><b>' + kind + ' · ' + esc(r.name) + '</b>' +
         '<small>' + esc(r.il) + ' / ' + esc(r.ilce) + (r.hood_name ? ' · ' + esc(r.hood_name) + ' Mahallesi' : '') + '</small>' +
-        '<small>Sahip: ' + esc(r.owner_display) + ' · ' + esc(r.owner_no) + ' · ' + esc(r.applied_at ? new Date(r.applied_at).toLocaleDateString('tr-TR') : '') + '</small>' +
+        '<small>Sahip: ' + esc(publicName(r.owner_display)) + ' · ' + esc(r.owner_no) + ' · ' + esc(r.applied_at ? new Date(r.applied_at).toLocaleDateString('tr-TR') : '') + '</small>' +
         '<div class="prod-row" style="margin-top:8px">' +
           (r.document_path ? '<button class="prod-btn sm" data-admin-inst-doc="' + esc(r.document_path) + '">Yetki belgesini gör</button>' : '') +
           '<button class="prod-btn sm" data-admin-inst-approve="' + r.institution_id + '">Onayla</button>' +
@@ -2077,7 +2086,7 @@ function toast(text) {
     var masked = email ? email.replace(/^(.)(.*)(@.*)$/, function (_, a, b, c) { return a + '***' + c; }) : '—';
     return '<div class="prod-grid"><div class="prod-stack"><div><p class="prod-eyebrow">Hesap</p><h1 class="prod-title">Profil</h1></div>' +
       '<section class="prod-card"><div class="prod-profile-h"><span class="prod-avatar">' + esc(initials(p.display_name)) + '</span>' +
-        '<div><b>' + esc(p.display_name) + '</b><div style="margin-top:4px"><span class="prod-badge">Doğrulanmış e-posta</span>' +
+        '<div><b>' + esc(publicName(p.display_name)) + '</b><div style="margin-top:4px"><span class="prod-badge">Doğrulanmış e-posta</span>' +
         (p.role === 'admin' ? ' <span class="prod-badge">Yönetici</span>' : '') +
         (isVerifiedResident() ? ' ' + verifyBadge('✓ Onaylı sakin') : '') + '</div></div></div>' +
         '<div class="prod-kv" style="margin-top:16px"><span>Kullanıcı no</span><b>' + esc(p.user_no) + '</b>' +
