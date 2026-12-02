@@ -2591,21 +2591,40 @@ function toast(text) {
     var sp = state.sitePanel;
     var g = sp.group;
     if (!g) return '<div class="prod-card"><div class="prod-empty">Grup yükleniyor…</div></div>';
-    var tabs = [['kasa', 'Kasa ve Harcamalar'], ['anket', 'Anketler'], ['gorus', 'Öneri & Şikayet'], ['toplanti', 'Toplantı & Etkinlik']];
-    var tabHtml = '<div class="prod-scope-tabs">' + tabs.map(function (t) {
-      return '<button type="button" class="prod-scope-tab' + (sp.tab === t[0] ? ' on' : '') + '" data-site-tab="' + t[0] + '">' + t[1] + '</button>';
+    var members = state.groups.members || [];
+    var balance = 0;
+    sp.ledger.forEach(function (x) { balance += x.kind === 'income' ? Number(x.amount) || 0 : -(Number(x.amount) || 0); });
+    var openPolls = sp.polls.filter(function (p) { return !p.closed; }).length;
+    var pendingFeedback = sp.feedback.filter(function (f) { return f.status === 'new'; }).length;
+    var tabs = [
+      ['kasa', 'Kasa ve Harcamalar', 'bank'],
+      ['anket', 'Anketler', 'layers'],
+      ['gorus', 'Öneri & Şikayet', 'message'],
+      ['toplanti', 'Toplantı & Etkinlik', 'calendar']
+    ];
+    var tabHtml = '<div class="site-admin-tabs">' + tabs.map(function (t) {
+      return '<button type="button" class="site-admin-tab' + (sp.tab === t[0] ? ' on' : '') + '" data-site-tab="' + t[0] + '">' + icon(t[2], 15) + '<span>' + t[1] + '</span>' +
+        (t[0] === 'anket' && openPolls ? '<b>' + openPolls + '</b>' : '') +
+        (t[0] === 'gorus' && pendingFeedback ? '<b>' + pendingFeedback + '</b>' : '') + '</button>';
     }).join('') + '</div>';
     var content = '';
-    if (sp.loading) content = '<div class="prod-card"><div class="prod-empty">Site yönetimi yükleniyor…</div></div>';
-    else if (sp.error) content = '<div class="prod-card"><p class="prod-error">' + esc(sp.error) + '</p></div>';
+    if (sp.loading) content = '<section class="prod-card"><div class="prod-empty">Site yönetimi verileri yükleniyor…</div></section>';
+    else if (sp.error) content = '<section class="prod-card"><p class="prod-error">' + esc(sp.error) + '</p></section>';
     else if (sp.tab === 'kasa') content = renderSiteLedger();
     else if (sp.tab === 'anket') content = renderSitePolls();
     else if (sp.tab === 'gorus') content = renderSiteFeedback();
     else content = renderSiteEvents();
-    return '<div class="prod-business-apply"><button class="prod-linkbtn" data-site-back="1">← Gruba dön</button>' +
-      '<p class="prod-eyebrow" style="margin-top:16px">Site yönetimi modülü</p><h1 class="prod-title">' + esc(g.name) + '</h1>' +
-      '<p class="prod-sub">Kasa, anket, öneri/şikayet ve toplantı kayıtları. Yalnızca grup üyeleri görebilir.</p>' +
-      tabHtml + content + '</div>';
+    return '<div class="site-admin">' +
+      '<div class="site-admin-head"><div class="site-admin-logo">' + icon('bank', 24) + '</div>' +
+        '<div class="site-admin-head-b"><p class="prod-eyebrow">Site yönetimi paneli</p><h1>' + esc(g.name) + '</h1>' +
+        '<p class="prod-sub">' + members.length + ' üye · ' + (sp.canManage ? 'Yönetici görünümü' : 'Üye görünümü') + '</p></div>' +
+        '<button class="prod-btn ghost sm" data-site-back="1">← Gruba dön</button></div>' +
+      '<div class="site-kpis">' +
+        '<div class="site-kpi"><span>Kasa bakiyesi</span><b>' + siteMoney(balance) + '</b><small>Gelir − gider</small></div>' +
+        '<div class="site-kpi"><span>Grup üyesi</span><b>' + members.length + '</b><small>Aktif sakin</small></div>' +
+        '<div class="site-kpi"><span>Açık anket</span><b>' + openPolls + '</b><small>' + sp.polls.length + ' toplam anket</small></div>' +
+        '<div class="site-kpi"><span>Bekleyen talep</span><b>' + pendingFeedback + '</b><small>' + sp.feedback.length + ' toplam kayıt</small></div>' +
+      '</div>' + tabHtml + '<div class="site-admin-content">' + content + '</div></div>';
   }
 
   function renderSiteLedger() {
@@ -2613,24 +2632,26 @@ function toast(text) {
     var total = 0, income = 0, expense = 0;
     sp.ledger.forEach(function (x) { var a = Number(x.amount) || 0; total += x.kind === 'income' ? a : -a; if (x.kind === 'income') income += a; else expense += a; });
     var rows = sp.ledger.length ? sp.ledger.map(function (x) {
-      return '<div class="site-ledger-row"><div><b>' + esc(x.title) + '</b><small>' + siteDate(x.entry_date) + (x.note ? ' · ' + esc(x.note) : '') + '</small></div>' +
-        '<span class="site-ledger-amount ' + (x.kind === 'income' ? 'in' : 'out') + '">' + (x.kind === 'income' ? '+' : '−') + siteMoney(x.amount) + '</span></div>';
-    }).join('') : '<div class="prod-empty" style="padding:12px 0 2px">Henüz kasa kaydı yok.</div>';
-    return '<div class="site-kasa-summary"><div><span>Kasa bakiyesi</span><b>' + siteMoney(total) + '</b></div><div><span>Gelir</span><b>' + siteMoney(income) + '</b></div><div><span>Gider</span><b>' + siteMoney(expense) + '</b></div></div>' +
-      '<section class="prod-card"><h2>Kasa hareketleri</h2>' + rows + '</section>' +
-      (sp.canManage ? '<section class="prod-card"><h2>Yeni kasa kaydı</h2><form id="site-ledger-form">' +
-        '<div class="prod-row" style="gap:8px;align-items:flex-start"><label class="prod-field" style="flex:1"><span>Tür</span><select class="prod-select" id="site-ledger-kind"><option value="income">Gelir</option><option value="expense">Gider</option></select></label>' +
-        '<label class="prod-field" style="flex:1"><span>Tutar</span><input class="prod-input" type="number" id="site-ledger-amount" min="0.01" step="0.01" required></label></div>' +
-        '<label class="prod-field"><span>Açıklama</span><input class="prod-input" id="site-ledger-title" maxlength="120" required placeholder="Örn. Aidat tahsilatı"></label>' +
-        '<div class="prod-row" style="gap:8px;align-items:flex-start"><label class="prod-field" style="flex:1"><span>Tarih</span><input class="prod-input" type="date" id="site-ledger-date"></label>' +
-        '<label class="prod-field" style="flex:1"><span>Not <small>isteğe bağlı</small></span><input class="prod-input" id="site-ledger-note" maxlength="200"></label></div>' +
-        '<button class="prod-btn" type="submit">Kaydet</button></form></section>' : '');
+      return '<div class="site-table-row"><span>' + siteDate(x.entry_date) + '</span>' +
+        '<span><b>' + esc(x.title) + '</b>' + (x.note ? '<small>' + esc(x.note) + '</small>' : '') + '</span>' +
+        '<span class="site-type-tag ' + (x.kind === 'income' ? 'in' : 'out') + '">' + (x.kind === 'income' ? 'Gelir' : 'Gider') + '</span>' +
+        '<strong class="' + (x.kind === 'income' ? 'in' : 'out') + '">' + (x.kind === 'income' ? '+' : '−') + siteMoney(x.amount) + '</strong></div>';
+    }).join('') : '<div class="prod-empty" style="padding:18px">Henüz kasa hareketi yok.</div>';
+    var form = sp.canManage ? '<section class="prod-card site-form-card"><h2>Yeni hareket</h2><p class="prod-sub" style="margin-top:-4px">Gelir veya gider kaydı ekle.</p><form id="site-ledger-form">' +
+      '<div class="prod-row" style="gap:8px;align-items:flex-start"><label class="prod-field" style="flex:1"><span>Tür</span><select class="prod-select" id="site-ledger-kind"><option value="income">Gelir</option><option value="expense">Gider</option></select></label>' +
+      '<label class="prod-field" style="flex:1"><span>Tutar (₺)</span><input class="prod-input" type="number" id="site-ledger-amount" min="0.01" step="0.01" required></label></div>' +
+      '<label class="prod-field"><span>Açıklama</span><input class="prod-input" id="site-ledger-title" maxlength="120" required placeholder="Örn. Aidat tahsilatı"></label>' +
+      '<div class="prod-row" style="gap:8px;align-items:flex-start"><label class="prod-field" style="flex:1"><span>Tarih</span><input class="prod-input" type="date" id="site-ledger-date" value="' + new Date().toISOString().slice(0, 10) + '"></label>' +
+      '<label class="prod-field" style="flex:1"><span>Not</span><input class="prod-input" id="site-ledger-note" maxlength="200" placeholder="İsteğe bağlı"></label></div>' +
+      '<button class="prod-btn" type="submit">Hareketi kaydet</button></form></section>' : '';
+    return '<div class="site-admin-grid"><section class="prod-card site-main-card"><div class="site-section-head"><div><p class="prod-eyebrow" style="margin:0 0 2px">Mali özet</p><h2 style="margin:0">Kasa hareketleri</h2></div><span class="prod-badge">' + sp.ledger.length + ' kayıt</span></div>' +
+      '<div class="site-kasa-mini"><div><span>Gelir</span><b class="in">' + siteMoney(income) + '</b></div><div><span>Gider</span><b class="out">' + siteMoney(expense) + '</b></div><div><span>Bakiye</span><b>' + siteMoney(total) + '</b></div></div>' +
+      '<div class="site-table"><div class="site-table-head"><span>Tarih</span><span>Açıklama</span><span>Tür</span><span>Tutar</span></div>' + rows + '</div></section>' + form + '</div>';
   }
 
   function renderSitePolls() {
     var sp = state.sitePanel;
-    if (!sp.polls.length && !sp.canManage) return '<div class="prod-card"><div class="prod-empty">Henüz anket yok.</div></div>';
-    var html = sp.polls.map(function (p) {
+    var list = sp.polls.length ? sp.polls.map(function (p) {
       var opts = pollOptions(p);
       var votes = sp.votes.filter(function (v) { return v.poll_id === p.id; });
       var mine = votes.filter(function (v) { return v.profile_id === state.session.user_id; })[0];
@@ -2641,15 +2662,15 @@ function toast(text) {
         return '<button type="button" class="site-poll-option' + (mine && mine.option_index === i ? ' on' : '') + '" data-site-vote-poll="' + p.id + '" data-site-vote-option="' + i + '"' + (p.closed ? ' disabled' : '') + '>' +
           '<span><b>' + esc(o) + '</b><small>' + count + ' oy · %' + pct + '</small></span><i style="width:' + pct + '%"></i></button>';
       }).join('');
-      return '<section class="prod-card"><div class="prod-row" style="justify-content:space-between;align-items:flex-start"><div><b>' + esc(p.question) + '</b><small class="prod-muted" style="display:block;margin-top:3px">' + (p.closed ? 'Kapandı' : 'Açık') + ' · ' + total + ' oy</small></div>' +
+      return '<section class="prod-card site-poll-card"><div class="site-item-head"><div><span class="site-status-pill ' + (p.closed ? 'closed' : 'open') + '">' + (p.closed ? 'Kapandı' : 'Açık') + '</span><h3>' + esc(p.question) + '</h3><small>' + total + ' oy kullanıldı</small></div>' +
         (sp.canManage && !p.closed ? '<button class="prod-linkbtn" data-site-close-poll="' + p.id + '">Anketi kapat</button>' : '') + '</div>' +
         '<div class="site-poll-options">' + optHtml + '</div></section>';
-    }).join('');
-    if (sp.canManage) html += '<section class="prod-card"><h2>Yeni anket</h2><form id="site-poll-form">' +
-      '<label class="prod-field"><span>Soru</span><input class="prod-input" id="site-poll-question" maxlength="160" required></label>' +
-      '<label class="prod-field"><span>Seçenekler <small>her satıra bir seçenek, 2–8</small></span><textarea class="prod-textarea" id="site-poll-options" rows="4" required placeholder="Evet&#10;Hayır&#10;Fikrim yok"></textarea></label>' +
-      '<button class="prod-btn" type="submit">Anket aç</button></form></section>';
-    return '<div class="prod-feed-list">' + html + '</div>';
+    }).join('') : '<section class="prod-card"><div class="prod-empty">Henüz anket açılmadı.</div></section>';
+    var form = sp.canManage ? '<section class="prod-card site-form-card"><h2>Yeni anket</h2><p class="prod-sub" style="margin-top:-4px">Grup üyelerinin oyuna sun.</p><form id="site-poll-form">' +
+      '<label class="prod-field"><span>Soru</span><input class="prod-input" id="site-poll-question" maxlength="160" required placeholder="Örn. Asansör bakımı yapılsın mı?"></label>' +
+      '<label class="prod-field"><span>Seçenekler <small>her satıra bir seçenek</small></span><textarea class="prod-textarea" id="site-poll-options" rows="4" required placeholder="Evet&#10;Hayır&#10;Fikrim yok"></textarea></label>' +
+      '<button class="prod-btn" type="submit">Anketi aç</button></form></section>' : '';
+    return '<div class="site-admin-grid"><div class="prod-feed-list">' + list + '</div>' + form + '</div>';
   }
 
   function renderSiteFeedback() {
@@ -2657,16 +2678,16 @@ function toast(text) {
     var kinds = { suggestion: 'Öneri', complaint: 'Şikayet' };
     var statuses = { new: 'Yeni', reviewing: 'İnceleniyor', resolved: 'Çözüldü' };
     var list = sp.feedback.length ? sp.feedback.map(function (x) {
-      return '<section class="prod-card"><div class="prod-row" style="justify-content:space-between;align-items:flex-start"><div><b>' + (x.kind === 'complaint' ? '⚠️ ' : '💡 ') + esc(x.title) + '</b><small class="prod-muted" style="display:block;margin-top:3px">' + esc(kinds[x.kind] || '') + ' · ' + siteDate(x.created_at) + ' · ' + esc(statuses[x.status] || x.status) + '</small></div>' +
-        (sp.canManage ? '<select class="prod-select" style="max-width:145px" data-feedback-status="' + x.id + '"><option value="new"' + (x.status === 'new' ? ' selected' : '') + '>Yeni</option><option value="reviewing"' + (x.status === 'reviewing' ? ' selected' : '') + '>İnceleniyor</option><option value="resolved"' + (x.status === 'resolved' ? ' selected' : '') + '>Çözüldü</option></select>' : '') + '</div>' +
-        (x.body ? '<p class="prod-sub" style="margin:6px 0 0">' + esc(x.body) + '</p>' : '') + '</section>';
-    }).join('') : '<div class="prod-card"><div class="prod-empty">Henüz öneri veya şikayet yok.</div></div>';
-    return '<div class="prod-feed-list">' + list + '</div><section class="prod-card"><h2>Öneri veya şikayet gönder</h2><form id="site-feedback-form">' +
+      return '<section class="prod-card site-feedback-card"><div class="site-item-head"><div><span class="site-status-pill ' + x.status + '">' + esc(statuses[x.status] || x.status) + '</span><h3>' + (x.kind === 'complaint' ? '⚠️ ' : '💡 ') + esc(x.title) + '</h3><small>' + esc(kinds[x.kind] || '') + ' · ' + siteDate(x.created_at) + '</small></div>' +
+        (sp.canManage ? '<select class="prod-select site-status-select" data-feedback-status="' + x.id + '"><option value="new"' + (x.status === 'new' ? ' selected' : '') + '>Yeni</option><option value="reviewing"' + (x.status === 'reviewing' ? ' selected' : '') + '>İnceleniyor</option><option value="resolved"' + (x.status === 'resolved' ? ' selected' : '') + '>Çözüldü</option></select>' : '') + '</div>' +
+        (x.body ? '<p class="prod-sub" style="margin:8px 0 0">' + esc(x.body) + '</p>' : '') + '</section>';
+    }).join('') : '<section class="prod-card"><div class="prod-empty">Henüz öneri veya şikayet yok.</div></section>';
+    var form = '<section class="prod-card site-form-card"><h2>Öneri / şikayet gönder</h2><p class="prod-sub" style="margin-top:-4px">Site yönetimine iletmek istediğin konuyu yaz.</p><form id="site-feedback-form">' +
       '<label class="prod-field"><span>Tür</span><select class="prod-select" id="site-feedback-kind"><option value="suggestion">Öneri</option><option value="complaint">Şikayet</option></select></label>' +
       '<label class="prod-field"><span>Başlık</span><input class="prod-input" id="site-feedback-title" maxlength="120" required></label>' +
-      '<label class="prod-field"><span>Detay</span><textarea class="prod-textarea" id="site-feedback-body" rows="3" maxlength="1000"></textarea></label>' +
-      '<button class="prod-btn" type="submit">Gönder</button></form>' +
-      (sp.canManage ? '' : '<p class="prod-note">Yalnızca kendi gönderilerini görürsün; site yönetimi tümünü görür.</p>') + '</section>';
+      '<label class="prod-field"><span>Detay</span><textarea class="prod-textarea" id="site-feedback-body" rows="4" maxlength="1000"></textarea></label>' +
+      '<button class="prod-btn" type="submit">Gönder</button></form>' + (sp.canManage ? '' : '<p class="prod-note">Yalnızca kendi gönderilerini görürsün.</p>') + '</section>';
+    return '<div class="site-admin-grid"><div class="prod-feed-list">' + list + '</div>' + form + '</div>';
   }
 
   function renderSiteEvents() {
@@ -2680,41 +2701,38 @@ function toast(text) {
     }
     function meetingHtml(m) {
       var ds = decisions.filter(function (d) { return d.meeting_id === m.id; });
-      return '<section class="prod-card"><b>' + esc(labels[m.kind]) + (m.starts_at ? ' · ' + siteDateTime(m.starts_at) : '') + '</b>' +
-        '<h2 style="margin-top:6px">' + esc(m.title) + '</h2>' +
-        (m.place ? '<p class="prod-sub" style="margin:0 0 4px">📍 ' + esc(m.place) + '</p>' : '') +
-        (m.description ? '<p class="prod-sub" style="margin:0">' + esc(m.description) + '</p>' : '') +
-        (ds.length ? '<div class="site-decisions"><p class="prod-eyebrow" style="margin:12px 0 6px">Toplantı kararları</p>' + ds.map(decisionHtml).join('') + '</div>' : '<p class="prod-note" style="margin-top:10px">Bu toplantı için henüz karar yazılmadı.</p>') +
-        '</section>';
+      return '<section class="prod-card site-meeting-card"><div class="site-item-head"><div><span class="site-type-pill">' + esc(labels[m.kind]) + '</span><h3>' + esc(m.title) + '</h3><small>' + (m.starts_at ? siteDateTime(m.starts_at) : 'Tarih belirtilmedi') + (m.place ? ' · ' + esc(m.place) : '') + '</small></div></div>' +
+        (m.description ? '<p class="prod-sub" style="margin:8px 0 0">' + esc(m.description) + '</p>' : '') +
+        (ds.length ? '<div class="site-decisions"><p class="prod-eyebrow" style="margin:12px 0 6px">Toplantı kararları</p>' + ds.map(decisionHtml).join('') + '</div>' : '<p class="prod-note" style="margin-top:10px">Henüz karar yazılmadı.</p>') + '</section>';
     }
     var html = '';
     if (meetings.length) html += meetings.map(meetingHtml).join('');
     if (events.length) html += events.map(function (x) {
-      return '<section class="prod-card"><b>' + esc(labels[x.kind]) + (x.starts_at ? ' · ' + siteDateTime(x.starts_at) : '') + '</b>' +
-        '<h2 style="margin-top:6px">' + esc(x.title) + '</h2>' +
-        (x.place ? '<p class="prod-sub" style="margin:0 0 4px">📍 ' + esc(x.place) + '</p>' : '') +
-        (x.description ? '<p class="prod-sub" style="margin:0">' + esc(x.description) + '</p>' : '') + '</section>';
+      return '<section class="prod-card site-meeting-card"><div class="site-item-head"><div><span class="site-type-pill event">' + esc(labels[x.kind]) + '</span><h3>' + esc(x.title) + '</h3><small>' + (x.starts_at ? siteDateTime(x.starts_at) : 'Tarih belirtilmedi') + (x.place ? ' · ' + esc(x.place) : '') + '</small></div></div>' +
+        (x.description ? '<p class="prod-sub" style="margin:8px 0 0">' + esc(x.description) + '</p>' : '') + '</section>';
     }).join('');
     var orphanDecisions = decisions.filter(function (x) { return !x.meeting_id; });
     if (orphanDecisions.length) html += '<section class="prod-card"><h2>Diğer kararlar</h2>' + orphanDecisions.map(decisionHtml).join('') + '</section>';
-    if (!html) html = '<div class="prod-card"><div class="prod-empty">Henüz toplantı, etkinlik veya karar kaydı yok.</div></div>';
-    if (!sp.canManage) return '<div class="prod-feed-list">' + html + '</div>';
-    return '<div class="prod-feed-list">' + html + '</div>' +
-      '<section class="prod-card"><h2>Yeni toplantı / etkinlik duyurusu</h2><form id="site-event-form">' +
-      '<label class="prod-field"><span>Tür</span><select class="prod-select" id="site-event-kind"><option value="meeting">Toplantı duyurusu</option><option value="event">Etkinlik duyurusu</option></select></label>' +
-      '<label class="prod-field"><span>Başlık</span><input class="prod-input" id="site-event-title" maxlength="140" required></label>' +
-      '<label class="prod-field"><span>Tarih / saat</span><input class="prod-input" type="datetime-local" id="site-event-date"></label>' +
-      '<label class="prod-field"><span>Yer <small>isteğe bağlı</small></span><input class="prod-input" id="site-event-place" maxlength="120"></label>' +
-      '<label class="prod-field"><span>Açıklama</span><textarea class="prod-textarea" id="site-event-desc" rows="3" maxlength="1500"></textarea></label>' +
-      '<button class="prod-btn" type="submit">Duyuruyu yayınla</button></form></section>' +
-      (meetings.length ? '<section class="prod-card"><h2>Toplantı kararı ekle</h2><p class="prod-sub" style="margin-top:-3px">Yapılan toplantının kararlarını ilgili toplantı duyurusuna ekle.</p><form id="site-decision-form">' +
-        '<label class="prod-field"><span>Toplantı</span><select class="prod-select" id="site-decision-meeting">' +
-        meetings.map(function (m) { return '<option value="' + m.id + '">' + esc(m.title) + (m.starts_at ? ' · ' + siteDate(m.starts_at) : '') + '</option>'; }).join('') +
-        '</select></label>' +
-        '<label class="prod-field"><span>Karar başlığı</span><input class="prod-input" id="site-decision-title" maxlength="160" required></label>' +
-        '<label class="prod-field"><span>Karar açıklaması</span><textarea class="prod-textarea" id="site-decision-desc" rows="3" maxlength="2000"></textarea></label>' +
-        '<button class="prod-btn" type="submit">Kararı ekle</button></form></section>'
-        : '<p class="prod-note">Toplantı kararı eklemek için önce toplantı duyurusu yap.</p>');
+    if (!html) html = '<section class="prod-card"><div class="prod-empty">Henüz toplantı, etkinlik veya karar kaydı yok.</div></section>';
+    var forms = '';
+    if (sp.canManage) {
+      forms = '<section class="prod-card site-form-card"><h2>Yeni duyuru</h2><form id="site-event-form">' +
+        '<label class="prod-field"><span>Tür</span><select class="prod-select" id="site-event-kind"><option value="meeting">Toplantı duyurusu</option><option value="event">Etkinlik duyurusu</option></select></label>' +
+        '<label class="prod-field"><span>Başlık</span><input class="prod-input" id="site-event-title" maxlength="140" required></label>' +
+        '<label class="prod-field"><span>Tarih / saat</span><input class="prod-input" type="datetime-local" id="site-event-date"></label>' +
+        '<label class="prod-field"><span>Yer</span><input class="prod-input" id="site-event-place" maxlength="120" placeholder="İsteğe bağlı"></label>' +
+        '<label class="prod-field"><span>Açıklama</span><textarea class="prod-textarea" id="site-event-desc" rows="3" maxlength="1500"></textarea></label>' +
+        '<button class="prod-btn" type="submit">Duyuruyu yayınla</button></form></section>' +
+        (meetings.length ? '<section class="prod-card site-form-card"><h2>Toplantı kararı ekle</h2><p class="prod-sub" style="margin-top:-4px">Kararı ilgili toplantı duyurusuna bağla.</p><form id="site-decision-form">' +
+          '<label class="prod-field"><span>Toplantı</span><select class="prod-select" id="site-decision-meeting">' +
+          meetings.map(function (m) { return '<option value="' + m.id + '">' + esc(m.title) + (m.starts_at ? ' · ' + siteDate(m.starts_at) : '') + '</option>'; }).join('') +
+          '</select></label>' +
+          '<label class="prod-field"><span>Karar başlığı</span><input class="prod-input" id="site-decision-title" maxlength="160" required></label>' +
+          '<label class="prod-field"><span>Karar açıklaması</span><textarea class="prod-textarea" id="site-decision-desc" rows="3" maxlength="2000"></textarea></label>' +
+          '<button class="prod-btn" type="submit">Kararı ekle</button></form></section>'
+          : '<p class="prod-note">Toplantı kararı eklemek için önce toplantı duyurusu yap.</p>');
+    }
+    return '<div class="site-admin-grid"><div class="prod-feed-list">' + html + '</div>' + forms + '</div>';
   }
 
   function bindGroupSite() {
