@@ -7,6 +7,10 @@
   var state = {
     session: null,
     profile: null,
+    profiles: [],
+    detail: null,
+    detailLoading: false,
+    search: '',
     businesses: [],
     institutions: [],
     residents: [],
@@ -114,8 +118,41 @@
     if (!v) return '—';
     try { return new Date(v).toLocaleDateString('tr-TR', { day: '2-digit', month: 'short', year: 'numeric' }); } catch (e) { return '—'; }
   }
+  function fmtDateTime(v) {
+    if (!v) return '—';
+    try { return new Date(v).toLocaleString('tr-TR', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }); } catch (e) { return '—'; }
+  }
   function kindLabel(kind) {
     return kind === 'belediye' ? 'Belediye' : kind === 'muhtar' ? 'Muhtar' : esc(kind || '');
+  }
+  function roleLabel(role) {
+    return role === 'admin' ? 'Platform yöneticisi' : role === 'isletme' ? 'İşletme sahibi' : role === 'kurum' ? 'Kurum yetkilisi' : 'Sakin';
+  }
+  function profileTypeLabel(p) {
+    if (p.role === 'admin') return 'Yönetici';
+    if (Number(p.business_count || 0) > 0) return 'İşletme sahibi';
+    if (Number(p.institution_count || 0) > 0) return 'Kurum yetkilisi';
+    return 'Sakin';
+  }
+  function profileMatches(p) {
+    var q = (state.search || '').trim().toLocaleLowerCase('tr');
+    if (!q) return true;
+    return [p.display_name, p.user_no, p.email, p.hood_name, p.role].join(' ').toLocaleLowerCase('tr').indexOf(q) >= 0;
+  }
+  function businessMatches(r) {
+    var q = (state.search || '').trim().toLocaleLowerCase('tr');
+    if (!q) return true;
+    return [r.name, r.kind, r.address_public, r.owner_display, r.owner_no, r.hood_name, r.status].join(' ').toLocaleLowerCase('tr').indexOf(q) >= 0;
+  }
+  function institutionMatches(r) {
+    var q = (state.search || '').trim().toLocaleLowerCase('tr');
+    if (!q) return true;
+    return [r.name, r.il, r.ilce, r.hood_name, r.owner_display, r.owner_no, r.status].join(' ').toLocaleLowerCase('tr').indexOf(q) >= 0;
+  }
+  function verificationMatches(r) {
+    var q = (state.search || '').trim().toLocaleLowerCase('tr');
+    if (!q) return true;
+    return [r.display_name, r.user_no, r.hood_name, r.status, r.note, r.review_note].join(' ').toLocaleLowerCase('tr').indexOf(q) >= 0;
   }
 
   async function loadAll() {
@@ -123,12 +160,14 @@
       api('/rest/v1/rpc/admin_business_applications', { method: 'POST', body: '{}' }),
       api('/rest/v1/rpc/admin_institution_applications', { method: 'POST', body: '{}' }),
       api('/rest/v1/rpc/admin_residents', { method: 'POST', body: '{}' }),
-      api('/rest/v1/rpc/admin_resident_verifications', { method: 'POST', body: '{}' })
+      api('/rest/v1/rpc/admin_resident_verifications', { method: 'POST', body: '{}' }),
+      api('/rest/v1/rpc/admin_profiles', { method: 'POST', body: '{}' })
     ]);
     state.businesses = res[0] || [];
     state.institutions = res[1] || [];
     state.residents = res[2] || [];
     state.verifications = res[3] || [];
+    state.profiles = res[4] || [];
   }
 
   function gate(title, text, kind) {
@@ -154,16 +193,20 @@
     var belediyeler = state.institutions.filter(function (x) { return x.kind === 'belediye'; });
     var muhtarlar = state.institutions.filter(function (x) { return x.kind === 'muhtar'; });
     var pendingVer = state.verifications.filter(function (x) { return x.status === 'pending'; }).length;
+    var verifiedResidents = state.profiles.filter(function (x) { return x.verified; }).length;
+    var businessOwners = state.profiles.filter(function (x) { return Number(x.business_count || 0) > 0; }).length;
     var tabs = [
+      { id: 'profiles', label: 'Profiller', count: state.profiles.length, pending: 0 },
+      { id: 'residents', label: 'Sakinler', count: state.residents.length, pending: 0 },
       { id: 'business', label: 'İşletme başvuruları', count: state.businesses.length, pending: pendingBiz },
-      { id: 'belediye', label: 'Belediye başvuruları', count: belediyeler.length, pending: pendInstFor(belediyeler) },
-      { id: 'muhtar', label: 'Muhtar başvuruları', count: muhtarlar.length, pending: pendInstFor(muhtarlar) },
-      { id: 'residents', label: 'Sakin başvuruları', count: state.residents.length, pending: 0 },
-      { id: 'verification', label: 'Sakin doğrulama', count: state.verifications.length, pending: pendingVer }
+      { id: 'belediye', label: 'Belediye', count: belediyeler.length, pending: pendInstFor(belediyeler) },
+      { id: 'muhtar', label: 'Muhtar', count: muhtarlar.length, pending: pendInstFor(muhtarlar) },
+      { id: 'verification', label: 'Doğrulama', count: state.verifications.length, pending: pendingVer }
     ];
     var body = '';
-    if (state.loading) body = '<div class="adm-empty">Başvurular yükleniyor…</div>';
+    if (state.loading) body = '<div class="adm-empty">Yönetim verileri yükleniyor…</div>';
     else if (state.error) body = '<div class="adm-empty" style="color:#A33A2A">' + esc(state.error) + '</div>';
+    else if (state.tab === 'profiles') body = listProfiles();
     else if (state.tab === 'business') body = listBusinesses();
     else if (state.tab === 'belediye') body = listInstitutions(belediyeler, 'Belediye');
     else if (state.tab === 'muhtar') body = listInstitutions(muhtarlar, 'Muhtar');
@@ -176,21 +219,26 @@
             esc(state.profile.display_name) + ' · ' + esc(state.profile.user_no) + '</span>' +
             '<a class="prod-btn ghost sm" href="/">Siteye dön</a>' +
             '<button class="prod-btn ghost sm" id="adm-logout">Çıkış</button></div></header>' +
-        '<div class="adm-head"><div><h1>Başvuru yönetimi</h1>' +
-          '<p>İşletme, belediye, muhtar ve onaylı sakin kayıtlarını buradan görüntüle.</p></div></div>' +
+        '<div class="adm-head"><div><h1>Yönetim paneli</h1>' +
+          '<p>Kayıtlı profilleri, işletme/kurum başvurularını ve doğrulamaları tek yerden yönet.</p></div>' +
+          '<span class="adm-live">● Canlı veri · ' + new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }) + '</span></div>' +
         '<div class="adm-stats">' +
-          '<div class="adm-stat"><b>' + pendingBiz + '</b><span>Bekleyen işletme</span></div>' +
-          '<div class="adm-stat"><b>' + pendingInst + '</b><span>Bekleyen kurum</span></div>' +
-          '<div class="adm-stat"><b>' + (activeBiz + activeInst) + '</b><span>Onaylı işletme + kurum</span></div>' +
-          '<div class="adm-stat"><b>' + state.residents.filter(function (x) { return x.verified; }).length + '</b><span>Onaylı sakin</span></div>' +
+          '<div class="adm-stat"><b>' + state.profiles.length + '</b><span>Toplam profil</span></div>' +
+          '<div class="adm-stat"><b>' + verifiedResidents + '</b><span>Onaylı sakin</span></div>' +
+          '<div class="adm-stat"><b>' + businessOwners + '</b><span>İşletme sahibi</span></div>' +
+          '<div class="adm-stat"><b>' + (activeBiz + activeInst) + '</b><span>Aktif işletme + kurum</span></div>' +
+          '<div class="adm-stat"><b>' + (pendingBiz + pendingInst) + '</b><span>Bekleyen başvuru</span></div>' +
           '<div class="adm-stat"><b>' + pendingVer + '</b><span>Bekleyen doğrulama</span></div>' +
         '</div>' +
         '<div class="adm-tabs">' + tabs.map(function (t) {
           return '<button class="adm-tab' + (state.tab === t.id ? ' on' : '') + '" data-tab="' + t.id + '">' + t.label +
             ' <span style="opacity:.7">' + t.count + (t.pending ? ' · ' + t.pending + ' bekliyor' : '') + '</span></button>';
         }).join('') + '</div>' +
+        '<div class="adm-toolbar"><input class="prod-input adm-search" id="adm-search" placeholder="Ad, MH no, e-posta veya mahalle ara…" value="' + esc(state.search) + '">' +
+          (state.tab === 'profiles' ? '<button class="prod-btn ghost sm" type="button" data-export-profiles="1">CSV indir</button>' : '') +
+          '<span class="adm-result">' + (/^\s*$/.test(state.search) ? 'Tüm kayıtlar' : 'Arama sonuçları') + '</span></div>' +
         '<div class="adm-list">' + body + '</div>' +
-      '</div>';
+      '</div>' + renderProfileModal();
 
     document.getElementById('adm-logout').onclick = function () {
       clearSession();
@@ -199,7 +247,58 @@
     document.querySelectorAll('[data-tab]').forEach(function (b) {
       b.onclick = function () { state.tab = b.dataset.tab; render(); };
     });
+    var search = document.getElementById('adm-search');
+    if (search) {
+      search.oninput = function () {
+        var pos = this.selectionStart;
+        state.search = this.value;
+        render();
+        var again = document.getElementById('adm-search');
+        if (again) { again.focus(); try { again.setSelectionRange(pos, pos); } catch (e) {} }
+      };
+    }
     bindActions();
+  }
+
+  function renderProfileModal() {
+    if (!state.detail) return '';
+    var d = state.detail;
+    if (d.loading) return '<div class="adm-modal-backdrop" data-profile-close="1"><div class="adm-profile-modal"><div class="adm-empty">Profil yükleniyor…</div></div></div>';
+    if (d.error) return '<div class="adm-modal-backdrop" data-profile-close="1"><div class="adm-profile-modal"><p class="prod-error">' + esc(d.error) + '</p><button class="prod-btn ghost sm" type="button" data-profile-close="1">Kapat</button></div></div>';
+    var businesses = Array.isArray(d.businesses) ? d.businesses : [];
+    var institutions = Array.isArray(d.institutions) ? d.institutions : [];
+    var ver = d.verification_status === 'approved' ? 'Onaylı' : d.verification_status === 'pending' ? 'Bekliyor' : d.verification_status === 'rejected' ? 'Reddedildi' : 'Başvuru yok';
+    return '<div class="adm-modal-backdrop" data-profile-close="1"><section class="adm-profile-modal" role="dialog" aria-modal="true" aria-label="Profil detayı">' +
+      '<button class="adm-modal-x" type="button" data-profile-close="1" aria-label="Kapat">×</button>' +
+      '<div class="adm-profile-head"><span class="adm-profile-avatar">' + esc(avatar(d.display_name)) + '</span><div><h2>' + esc(publicName(d.display_name)) + '</h2>' +
+        '<p>' + esc(d.user_no) + ' · ' + esc(d.role === 'admin' ? 'Platform yöneticisi' : businesses.length ? 'İşletme sahibi' : institutions.length ? 'Kurum yetkilisi' : 'Sakin') + ' · ' + esc(d.hood_name || 'Mahalle seçilmedi') + '</p>' +
+        '<div class="adm-profile-badges"><span class="adm-badge ' + (d.verified ? 'active' : 'pending') + '">' + (d.verified ? 'Onaylı sakin' : 'Sakin') + '</span>' +
+        '<span class="adm-badge ' + (d.email_confirmed_at ? 'active' : 'pending') + '">' + (d.email_confirmed_at ? 'E-posta doğrulandı' : 'E-posta bekliyor') + '</span></div></div></div>' +
+      '<div class="adm-profile-info">' +
+        '<div><span>E-posta</span><b>' + esc(d.email || '—') + '</b></div>' +
+        '<div><span>Kayıt tarihi</span><b>' + fmtDateTime(d.registered_at) + '</b></div>' +
+        '<div><span>Son giriş</span><b>' + fmtDateTime(d.last_sign_in_at) + '</b></div>' +
+        '<div><span>Mahalle</span><b>' + esc(d.hood_name || '—') + (d.il ? '<small>' + esc(d.il) + (d.ilce ? ' / ' + esc(d.ilce) : '') + '</small>' : '') + '</div>' +
+        '<div><span>KVKK onayı</span><b>' + fmtDateTime(d.kvkk_accepted_at) + '</b></div>' +
+        '<div><span>Kullanım koşulları</span><b>' + fmtDateTime(d.terms_accepted_at) + '</b></div>' +
+      '</div>' +
+      '<div class="adm-profile-stats"><div><b>' + (d.posts_count || 0) + '</b><span>Gönderi</span></div><div><b>' + (d.comments_count || 0) + '</b><span>Yorum</span></div><div><b>' + (d.groups_count || 0) + '</b><span>Grup</span></div><div><b>' + businesses.length + '</b><span>İşletme</span></div><div><b>' + institutions.length + '</b><span>Kurum</span></div></div>' +
+      '<div class="adm-profile-section"><h3>Doğrulama</h3><p>' + esc(ver) + (d.verification_note ? ' · ' + esc(d.verification_note) : '') + '</p></div>' +
+      (businesses.length ? '<div class="adm-profile-section"><h3>İşletmeler</h3>' + businesses.map(function (b) { return '<div class="adm-mini-row"><span>' + esc(b.name) + '</span><span class="adm-badge ' + statusClass(b.status) + '">' + statusLabel(b.status) + '</span></div>'; }).join('') + '</div>' : '') +
+      (institutions.length ? '<div class="adm-profile-section"><h3>Kurumlar</h3>' + institutions.map(function (i) { return '<div class="adm-mini-row"><span>' + esc(i.name) + '</span><span class="adm-badge ' + statusClass(i.status) + '">' + statusLabel(i.status) + '</span></div>'; }).join('') + '</div>' : '') +
+      '<div class="adm-profile-foot"><button class="prod-btn ghost sm" type="button" data-copy-email="' + esc(d.email || '') + '">E-postayı kopyala</button><button class="prod-btn sm" type="button" data-profile-close="1">Kapat</button></div></section></div>';
+  }
+
+  function listProfiles() {
+    var rows = state.profiles.filter(profileMatches);
+    if (!rows.length) return '<div class="adm-empty"><b>Sonuç bulunamadı</b>Arama kriterlerini değiştirerek tekrar dene.</div>';
+    return rows.map(function (r) {
+      return '<div class="adm-card adm-profile-card"><div class="adm-card-top"><div class="adm-profile-line"><span class="adm-profile-avatar sm">' + esc(avatar(r.display_name)) + '</span><div>' +
+        '<h3>' + esc(publicName(r.display_name)) + ' <span class="adm-badge ' + (r.role === 'admin' ? 'suspended' : r.verified ? 'active' : 'pending') + '">' + esc(profileTypeLabel(r)) + '</span></h3>' +
+        '<div class="adm-meta">' + esc(r.user_no) + ' · ' + esc(r.email || 'E-posta yok') + '<br>' + esc(r.hood_name || 'Mahalle seçilmedi') + ' · Kayıt: ' + fmtDate(r.registered_at) + '</div></div></div>' +
+        '<div class="adm-meta" style="text-align:right">' + Number(r.business_count || 0) + ' işletme · ' + Number(r.posts_count || 0) + ' gönderi</div></div>' +
+        '<div class="adm-actions"><button class="prod-btn sm" type="button" data-profile="' + r.profile_id + '">Profili gör</button></div></div>';
+    }).join('');
   }
 
   function pendInstFor(rows) {
@@ -207,14 +306,16 @@
   }
 
   function listBusinesses() {
-    if (!state.businesses.length) return '<div class="adm-empty"><b>Henüz işletme başvurusu yok</b>Yeni başvurular burada görünecek.</div>';
-    return state.businesses.map(function (r) {
+    var rows = state.businesses.filter(businessMatches);
+    if (!rows.length) return '<div class="adm-empty"><b>Sonuç bulunamadı</b>Bu filtreye uygun işletme yok.</div>';
+    return rows.map(function (r) {
       return '<div class="adm-card"><div class="adm-card-top"><div>' +
         '<h3>' + esc(r.name) + '</h3>' +
         '<div class="adm-meta">' + esc(r.kind) + (r.address_public ? ' · ' + esc(r.address_public) : '') + '<br>' +
           'Sahip: ' + esc(publicName(r.owner_display)) + ' · ' + esc(r.owner_no) + ' · ' + esc(r.hood_name || '—') + ' · ' + fmtDate(r.applied_at) + '</div>' +
         '</div><span class="adm-badge ' + statusClass(r.status) + '">' + statusLabel(r.status) + '</span></div>' +
         '<div class="adm-actions">' +
+          '<button class="prod-btn ghost sm" type="button" data-profile="' + r.owner_id + '">Sahip profilini gör</button>' +
           (r.document_path ? '<button class="prod-btn sm" data-doc="business-documents"' + ' data-path="' + esc(r.document_path) + '">Vergi levhasını gör</button>' : '') +
           (r.status === 'pending' ? '<button class="prod-btn sm" data-approve-biz="' + r.business_id + '">Onayla</button>' +
             '<button class="prod-btn ghost sm" data-reject-biz="' + r.business_id + '">Reddet</button>' : '') +
@@ -223,7 +324,8 @@
   }
 
   function listInstitutions(rows, label) {
-    if (!rows.length) return '<div class="adm-empty"><b>Henüz ' + label.toLowerCase() + ' başvurusu yok</b>Yeni başvurular burada görünecek.</div>';
+    var rows = rows.filter(institutionMatches);
+    if (!rows.length) return '<div class="adm-empty"><b>Sonuç bulunamadı</b>Bu filtreye uygun ' + label.toLowerCase() + ' başvurusu yok.</div>';
     return rows.map(function (r) {
       return '<div class="adm-card"><div class="adm-card-top"><div>' +
         '<h3>' + esc(r.name) + '</h3>' +
@@ -231,6 +333,7 @@
           'Yetkili sakin: ' + esc(publicName(r.owner_display)) + ' · ' + esc(r.owner_no) + ' · ' + fmtDate(r.applied_at) + '</div>' +
         '</div><span class="adm-badge ' + statusClass(r.status) + '">' + statusLabel(r.status) + '</span></div>' +
         '<div class="adm-actions">' +
+          '<button class="prod-btn ghost sm" type="button" data-profile="' + r.owner_id + '">Yetkili profilini gör</button>' +
           (r.document_path ? '<button class="prod-btn sm" data-doc="institution-documents"' + ' data-path="' + esc(r.document_path) + '">Yetki belgesini gör</button>' : '') +
           (r.status === 'pending' ? '<button class="prod-btn sm" data-approve-inst="' + r.institution_id + '">Onayla</button>' +
             '<button class="prod-btn ghost sm" data-reject-inst="' + r.institution_id + '">Reddet</button>' : '') +
@@ -239,14 +342,16 @@
   }
 
   function listVerifications() {
-    if (!state.verifications.length) return '<div class="adm-empty"><b>Doğrulama başvurusu yok</b>Onaylı sakin başvuruları burada görünecek.</div>';
-    return state.verifications.map(function (r) {
+    var rows = state.verifications.filter(verificationMatches);
+    if (!rows.length) return '<div class="adm-empty"><b>Sonuç bulunamadı</b>Bu filtreye uygun doğrulama yok.</div>';
+    return rows.map(function (r) {
       return '<div class="adm-card"><div class="adm-card-top"><div>' +
         '<h3>' + esc(publicName(r.display_name)) + ' · ' + esc(r.user_no) + '</h3>' +
         '<div class="adm-meta">' + esc(r.hood_name || 'Mahalle yok') + ' · ' + fmtDate(r.applied_at) + '</div>' +
         (r.note ? '<div class="adm-meta" style="margin-top:6px">“' + esc(r.note) + '”</div>' : '') +
         (r.review_note ? '<div class="adm-meta">Not: ' + esc(r.review_note) + '</div>' : '') +
         '</div><span class="adm-badge ' + statusClass(r.status) + '">' + statusLabel(r.status) + '</span></div>' +
+        '<div class="adm-actions"><button class="prod-btn ghost sm" type="button" data-profile="' + r.profile_id + '">Profili gör</button></div>' +
         (r.status === 'pending'
           ? '<div class="adm-actions"><button class="prod-btn sm" data-approve-ver="' + r.verification_id + '">Onayla</button>' +
             '<button class="prod-btn ghost sm" data-reject-ver="' + r.verification_id + '">Reddet</button></div>'
@@ -256,13 +361,15 @@
   }
 
   function listResidents() {
-    if (!state.residents.length) return '<div class="adm-empty"><b>Sakin kaydı yok</b>Kayıtlı sakinler burada görünecek.</div>';
-    return state.residents.map(function (r) {
+    var rows = state.residents.filter(profileMatches);
+    if (!rows.length) return '<div class="adm-empty"><b>Sonuç bulunamadı</b>Bu filtreye uygun sakin yok.</div>';
+    return rows.map(function (r) {
       return '<div class="adm-card"><div class="adm-card-top"><div>' +
         '<h3>' + esc(publicName(r.display_name)) + '</h3>' +
         '<div class="adm-meta">' + esc(r.user_no) + ' · ' + esc(r.hood_name || 'Mahalle seçilmedi') + ' · ' +
           esc(r.role === 'admin' ? 'Platform yöneticisi' : r.role === 'sakin' ? 'Sakin' : r.role) + ' · ' + fmtDate(r.created_at) + '</div>' +
-        '</div><span class="adm-badge ' + (r.verified ? 'active' : 'pending') + '">' + (r.verified ? 'Onaylı sakin' : 'Sakin') + '</span></div></div>';
+        '</div><span class="adm-badge ' + (r.verified ? 'active' : 'pending') + '">' + (r.verified ? 'Onaylı sakin' : 'Sakin') + '</span></div>' +
+        '<div class="adm-actions"><button class="prod-btn ghost sm" type="button" data-profile="' + r.profile_id + '">Profili gör</button></div></div>';
     }).join('');
   }
 
@@ -314,6 +421,33 @@
     await loadAll(); state.loading = false; render();
   }
 
+  async function openProfile(profileId) {
+    if (!profileId) return;
+    state.detail = { loading: true };
+    render();
+    try {
+      var rows = await api('/rest/v1/rpc/admin_profile_detail', { method: 'POST', body: JSON.stringify({ p_profile_id: profileId }) });
+      state.detail = rows && rows[0] ? rows[0] : { error: 'Profil bulunamadı.' };
+    } catch (e) {
+      state.detail = { error: e.message || 'Profil yüklenemedi.' };
+    }
+    render();
+  }
+
+  function exportProfiles() {
+    var rows = [['Ad Soyad', 'MH No', 'E-posta', 'Rol', 'Mahalle', 'Kayıt Tarihi', 'Sakin Onayı', 'İşletme Sayısı']];
+    state.profiles.forEach(function (p) {
+      rows.push([p.display_name || '', p.user_no || '', p.email || '', profileTypeLabel(p), p.hood_name || '', fmtDate(p.registered_at), p.verified ? 'Evet' : 'Hayır', p.business_count || 0]);
+    });
+    var csv = rows.map(function (r) { return r.map(function (v) { return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; }).join(';'); }).join('\n');
+    var blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'mahallemiz-profiller.csv';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+  }
+
   function bindActions() {
     document.querySelectorAll('[data-doc]').forEach(function (b) {
       b.onclick = async function () {
@@ -359,6 +493,26 @@
         try { await reviewVerification(b.dataset.rejectVer, false); }
         catch (e) { alert(e.message || 'Reddedilemedi.'); }
       };
+    });
+    document.querySelectorAll('[data-profile]').forEach(function (b) {
+      b.onclick = function () { openProfile(b.dataset.profile); };
+    });
+    document.querySelectorAll('[data-profile-close]').forEach(function (b) {
+      b.onclick = function (e) {
+        if (e.target !== b) return;
+        state.detail = null; render();
+      };
+    });
+    document.querySelectorAll('[data-copy-email]').forEach(function (b) {
+      b.onclick = async function () {
+        var email = b.dataset.copyEmail || '';
+        if (!email) { alert('E-posta adresi yok.'); return; }
+        try { await navigator.clipboard.writeText(email); alert('E-posta kopyalandı.'); }
+        catch (e) { alert(email); }
+      };
+    });
+    document.querySelectorAll('[data-export-profiles]').forEach(function (b) {
+      b.onclick = exportProfiles;
     });
   }
 
