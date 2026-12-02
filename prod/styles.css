@@ -910,3 +910,16 @@ body.prod-body {
 .prod-install-chip-x { display: flex; align-items: center; justify-content: center; width: 27px; height: 27px; border: 0; border-radius: 50%; background: transparent; color: var(--prod-muted); cursor: pointer; }
 .prod-install-chip-x:hover { background: var(--prod-soft); }
 @media (min-width: 901px) { .prod-install-chip { display: none !important; } }
+
+/* ---------------- silinen gruplar / arşiv ---------------- */
+.group-archive-card { border-style: dashed; }
+.group-archive-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 0; border-top: 1px solid var(--prod-line); }
+.group-archive-row:first-of-type { border-top: 0; }
+.group-archive-row b { display: block; font-size: 12.5px; }
+.group-archive-row small { display: block; margin-top: 2px; color: var(--prod-muted); font-size: 10.5px; }
+.group-danger-zone { border: 1px solid #E7C9C2; background: #FFFBF9; }
+.group-delete-btn { background: #A33A2A !important; border-color: #A33A2A !important; color: #fff !important; }
+@media (max-width: 560px) {
+  .group-archive-row { align-items: flex-start; }
+  .group-archive-row .prod-btn { flex-shrink: 0; }
+}

@@ -35,7 +35,7 @@
     notifications: { items: [], loading: false, error: '', unread: 0 },
     widget: { items: [], loading: false, error: '' },
     sitePanel: { groupId: null, group: null, tab: 'kasa', loading: false, error: '', canManage: false, isOwner: false, ledger: [], editLedger: null, polls: [], votes: [], feedback: [], events: [] },
-    groups: { mine: [], all: [], discover: [], invites: [], loading: false, error: '', formOpen: false, detail: null, detailLoading: false, detailError: '', members: [], candidateQuery: '', inviteLink: null, inviteLoading: false },
+    groups: { mine: [], all: [], discover: [], deleted: [], invites: [], loading: false, error: '', formOpen: false, detail: null, detailLoading: false, detailError: '', members: [], candidateQuery: '', inviteLink: null, inviteLoading: false },
   };
 
   // ------------------------------------------------------------------
@@ -2673,6 +2673,12 @@ function toast(text) {
       } catch (e) {
         state.groups.invites = [];
       }
+      try {
+        var deletedRows = await api('/rest/v1/rpc/group_deleted_list', { method: 'POST', body: '{}' });
+        state.groups.deleted = deletedRows || [];
+      } catch (e) {
+        state.groups.deleted = [];
+      }
     } catch (e) {
       state.groups.error = e.message || 'Gruplar yüklenemedi.';
       state.groups.all = [];
@@ -2716,7 +2722,10 @@ function toast(text) {
       (g.error ? '<p class="prod-error">' + esc(g.error) + '</p>' : '') +
       (g.loading ? '<div class="prod-card"><div class="prod-empty">Gruplar yükleniyor…</div></div>' :
         '<div class="prod-feed-list">' +
-          (g.invites.length ? '<section class="prod-card" style="margin-bottom:14px"><h2>Grup davetlerin</h2>' + g.invites.map(function (inv) {
+          (g.deleted && g.deleted.length ? '<section class="prod-card group-archive-card" style="margin-bottom:14px"><h2>Silinen gruplar</h2><p class="prod-sub" style="margin-top:-3px">Silinen gruplar verileriyle birlikte burada bekler. İstediğinde geri alabilirsin.</p>' + g.deleted.map(function (x) {
+        return '<div class="group-archive-row"><div><b>' + esc(x.name) + '</b><small>' + esc(groupKindLabel(x.kind)) + ' · ' + esc(x.member_count || 0) + ' üye · ' + siteDate(x.deleted_at) + ' tarihinde silindi</small></div><button class="prod-btn ghost sm" type="button" data-group-restore="' + x.id + '">Geri al</button></div>';
+      }).join('') + '</section>' : '') +
+      (g.invites.length ? '<section class="prod-card" style="margin-bottom:14px"><h2>Grup davetlerin</h2>' + g.invites.map(function (inv) {
         return '<div class="group-invite-row"><div class="group-member-b"><b>' + esc(inv.group_name) + '</b><small>' + esc(publicName(inv.owner_name)) + ' seni davet etti' + (inv.kind ? ' · ' + esc(inv.kind) : '') + '</small>' +
           (inv.description ? '<p style="margin:4px 0 0;color:var(--prod-muted);font-size:12px;line-height:1.5">' + esc(inv.description) + '</p>' : '') + '</div>' +
           '<div class="prod-row" style="gap:6px;flex-wrap:nowrap"><button class="prod-btn sm" data-group-accept="' + inv.group_id + '">Kabul et</button><button class="prod-btn ghost sm" data-group-decline="' + inv.group_id + '">Reddet</button></div></div>';
@@ -2822,6 +2831,9 @@ function toast(text) {
     document.querySelectorAll('[data-group-join]').forEach(function (b) {
       b.onclick = function () { b.disabled = true; joinGroup(b.dataset.groupJoin); };
     });
+    document.querySelectorAll('[data-group-restore]').forEach(function (b) {
+      b.onclick = function () { b.disabled = true; restoreGroup(b.dataset.groupRestore); };
+    });
     document.querySelectorAll('[data-group-open]').forEach(function (b) {
       b.onclick = function () { openGroupDetail(b.dataset.groupOpen); };
     });
@@ -2835,6 +2847,40 @@ function toast(text) {
     if (form) form.onsubmit = function (e) { e.preventDefault(); createGroup(); };
     var groupKind = document.getElementById('group-kind');
     if (groupKind) { groupKind.onchange = syncGroupVisibility; syncGroupVisibility(); }
+  }
+
+  async function deleteGroup(groupId) {
+    if (!groupId) return;
+    var g = state.groups.detail && state.groups.detail.group;
+    var sure = await siteConfirm({
+      title: 'Grubu sil?',
+      text: '“' + (g ? g.name : 'Bu grup') + '” arşivlenecek. Üyeler, kasa, anketler, mesajlar ve diğer tüm veriler korunur; istediğinde geri alabilirsin.',
+      confirmLabel: 'Grubu sil',
+      cancelLabel: 'Vazgeç',
+      danger: true
+    });
+    if (!sure) return;
+    try {
+      await api('/rest/v1/rpc/group_soft_delete', { method: 'POST', body: JSON.stringify({ p_group_id: groupId }) });
+      state.groups.detail = null;
+      state.view = 'groups';
+      await loadGroups();
+      renderApp();
+      toast('Grup silindi. Silinen gruplardan geri alabilirsin.');
+    } catch (e) {
+      toast(e.message || 'Grup silinemedi.');
+    }
+  }
+
+  async function restoreGroup(groupId) {
+    try {
+      await api('/rest/v1/rpc/group_restore', { method: 'POST', body: JSON.stringify({ p_group_id: groupId }) });
+      await loadGroups();
+      renderApp();
+      toast('Grup geri alındı. Tüm verileri korunuyor.');
+    } catch (e) {
+      toast(e.message || 'Grup geri alınamadı.');
+    }
   }
 
   async function openGroupDetail(id) {
@@ -3314,6 +3360,7 @@ function toast(text) {
             '<p class="prod-note">Karekod 30 gün geçerlidir. Yeni link oluşturmak için tekrar oluşturabilirsin.</p>'
           : '<button class="prod-btn sm" type="button" data-create-invite-link="' + g.id + '"' + (state.groups.inviteLoading ? ' disabled' : '') + '>' + (state.groups.inviteLoading ? 'Oluşturuluyor…' : 'Davet linki oluştur') + '</button>') +
         '</section>' : '') +
+      (d.isOwner ? '<section class="prod-card group-danger-zone" style="margin-top:14px"><h2>Grubu sil</h2><p class="prod-sub">Grup arşivlenir; üyeler, mesajlar, kasa, anketler ve diğer veriler silinmez. Silinen gruplardan geri alabilirsin.</p><button class="prod-btn sm group-delete-btn" type="button" data-group-delete="' + g.id + '">Grubu sil</button></section>' : '') +
       '</div>';
   }
 
@@ -3489,6 +3536,9 @@ function toast(text) {
     });
     document.querySelectorAll('[data-create-invite-link]').forEach(function (b) {
       b.onclick = function () { generateGroupInviteLink(b.dataset.createInviteLink); };
+    });
+    document.querySelectorAll('[data-group-delete]').forEach(function (b) {
+      b.onclick = function () { b.disabled = true; deleteGroup(b.dataset.groupDelete); b.disabled = false; };
     });
     document.querySelectorAll('[data-copy-invite]').forEach(function (b) {
       b.onclick = async function () {
