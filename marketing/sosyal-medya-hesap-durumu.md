@@ -6,12 +6,12 @@ Tarih: 3 Aralık 2026
 
 ### X (Twitter)
 - Görünen ad: **Mahallemiz**
-- Kullanıcı adı: **@MehmetAlperZTR1** (mevcut hesap; kullanıcı adı değişikliği güvenlik doğrulaması istiyor)
+- Kullanıcı adı: **@mahallemiznet** (3 Aralık 2026 itibarıyla değiştirildi)
 - Bio, konum, web sitesi, profil ve banner güncellendi.
 - Paylaşımlar:
   - “Mahalle, yeniden komşuluk.”
   - Mahallemiz tanıtımı + 81 il / 1.010 ilçe / 32.000 mahalle + bağlantı
-- Profil: https://x.com/MehmetAlperZTR1
+- Profil: https://x.com/mahallemiznet
 
 ### Instagram
 - Kullanıcı adı: **@mahallemiznet**
