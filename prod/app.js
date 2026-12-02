@@ -2709,7 +2709,7 @@ function toast(text) {
         '<div class="prod-row" style="gap:8px;align-items:flex-end"><label class="prod-field" style="flex:1"><span>Tür</span><select class="prod-select" id="group-kind">' +
           '<option value="topluluk">Topluluk</option><option value="site">Site yönetimi</option><option value="veli">Veli grubu</option><option value="okul">Okul</option><option value="hobi">Hobi</option><option value="diger">Diğer</option></select></label>' +
           '<label class="prod-field" style="flex:1"><span>Görünürlük</span><select class="prod-select" id="group-visibility">' +
-          '<option value="hood">Mahalle (herkes görebilir)</option><option value="invite">Davetli</option><option value="private">Özel</option></select></label></div>' +
+          '<option value="hood">Mahalle (herkes görebilir)</option><option value="invite">Davetli</option><option value="private">Özel</option></select><small id="group-visibility-hint"></small></label></div>' +
         '<label class="prod-field"><span>Açıklama <small>isteğe bağlı</small></span><textarea class="prod-textarea" id="group-desc" maxlength="500" rows="2"></textarea></label>' +
         '<div class="prod-row"><button class="prod-btn" type="submit">Grubu oluştur</button><button class="prod-btn ghost" type="button" data-group-cancel="1">Vazgeç</button></div>' +
       '</form></section>' : '') +
@@ -2731,6 +2731,8 @@ function toast(text) {
   async function createGroup() {
     var name = document.getElementById('group-name').value.trim();
     if (name.length < 2) { toast('Grup adı en az 2 karakter olmalı.'); return; }
+    var groupKind = document.getElementById('group-kind').value;
+    var visibility = (groupKind === 'site' || groupKind === 'veli') ? 'private' : document.getElementById('group-visibility').value;
     var btn = document.querySelector('#group-form button[type="submit"]');
     btn.disabled = true; btn.textContent = 'Oluşturuluyor…';
     state.groups.error = '';
@@ -2743,8 +2745,8 @@ function toast(text) {
           owner_id: state.session.user_id,
           name: name,
           description: document.getElementById('group-desc').value.trim() || null,
-          kind: document.getElementById('group-kind').value,
-          visibility: document.getElementById('group-visibility').value
+          kind: groupKind,
+          visibility: visibility
         })
       });
       if (!rows || !rows[0]) throw new Error('Grup oluşturulamadı.');
@@ -2792,6 +2794,24 @@ function toast(text) {
     }
   }
 
+  function syncGroupVisibility() {
+    var kind = document.getElementById('group-kind');
+    var vis = document.getElementById('group-visibility');
+    var hint = document.getElementById('group-visibility-hint');
+    if (!kind || !vis) return;
+    if (kind.value === 'site' || kind.value === 'veli') {
+      vis.innerHTML = '<option value="private">Özel — yalnızca grup üyeleri görebilir</option>';
+      vis.value = 'private';
+      vis.disabled = true;
+      if (hint) hint.textContent = 'Site yönetimi ve veli grupları her zaman özel kurulur.';
+    } else if (vis.disabled) {
+      vis.disabled = false;
+      vis.innerHTML = '<option value="hood">Mahalle (herkes görebilir)</option><option value="invite">Davetli</option><option value="private">Özel</option>';
+      vis.value = 'hood';
+      if (hint) hint.textContent = '';
+    }
+  }
+
   function bindGroups() {
     document.querySelectorAll('[data-group-new]').forEach(function (b) {
       b.onclick = function () { state.groups.formOpen = true; renderApp(); };
@@ -2813,6 +2833,8 @@ function toast(text) {
     });
     var form = document.getElementById('group-form');
     if (form) form.onsubmit = function (e) { e.preventDefault(); createGroup(); };
+    var groupKind = document.getElementById('group-kind');
+    if (groupKind) { groupKind.onchange = syncGroupVisibility; syncGroupVisibility(); }
   }
 
   async function openGroupDetail(id) {
