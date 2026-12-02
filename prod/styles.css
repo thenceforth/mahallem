@@ -252,3 +252,14 @@ a.prod-btn { text-decoration: none; }
 .prod-oauth #google-btn { max-width: 100%; }
 .prod-divider { display: flex; align-items: center; gap: 10px; color: var(--prod-muted); font-size: 10.5px; margin: 6px 0 12px; }
 .prod-divider::before, .prod-divider::after { content: ''; height: 1px; background: var(--prod-line); flex: 1; }
+
+/* ---------------- zorunlu onay ---------------- */
+.prod-consent {
+  display: flex; align-items: flex-start; gap: 8px;
+  margin: 4px 0 10px; color: var(--prod-muted);
+  font-size: 11.8px; line-height: 1.5;
+}
+.prod-consent input { flex: none; width: 15px; height: 15px; margin-top: 2px; accent-color: var(--prod-brand); }
+.prod-consent a { color: var(--prod-brand); text-decoration: underline; text-underline-offset: 2px; }
+.prod-consent-page { margin: 14px 0; padding: 12px; border: 1px solid var(--prod-line); border-radius: 10px; background: #FBFDFB; }
+.prod-consent-hint { padding: 10px 12px; border: 1px dashed var(--prod-line); border-radius: 10px; color: var(--prod-muted); font-size: 11.8px; line-height: 1.5; text-align: center; }

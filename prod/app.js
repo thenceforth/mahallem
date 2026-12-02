@@ -13,6 +13,7 @@
     profile: null,
     view: 'feed',
     authBusy: false,
+    consentChecked: false,
     authMessage: '',
     authError: '',
     onboard: { il: '', ilce: '', q: '', results: [], ils: [], ilceler: [] },
@@ -172,7 +173,7 @@
   }
 
   async function loadProfile() {
-    var rows = await api('/rest/v1/profiles?select=id,display_name,user_no,role,active_hood_id,verified,created_at,display_name_set&id=eq.' + encodeURIComponent(state.session.user_id));
+    var rows = await api('/rest/v1/profiles?select=id,display_name,user_no,role,active_hood_id,verified,created_at,display_name_set,terms_accepted_at,terms_version&id=eq.' + encodeURIComponent(state.session.user_id));
     if (!rows || !rows.length) throw new Error('Profil kaydı bulunamadı. Lütfen tekrar giriş yap.');
     state.profile = rows[0];
     return state.profile;
@@ -189,7 +190,7 @@
       body: JSON.stringify({
         email: email,
         create_user: true,
-        data: { display_name: displayName || '' },
+        data: { display_name: displayName || '', consent_version: CFG.consentVersion || '' },
       })
     });
   }
@@ -227,6 +228,7 @@
       history.replaceState(null, '', location.pathname);
       await loadUser();
       await loadProfile();
+      if (!state.profile.terms_accepted_at) { renderConsent(); return; }
       if (!state.profile.display_name_set) { renderDisplayName(); return; }
       if (!state.profile.active_hood_id) { await openOnboarding(); return; }
       state.view = 'feed';
@@ -336,11 +338,21 @@
     });
     return googleScriptPromise;
   }
+  async function acceptTerms() {
+    await api('/rest/v1/rpc/accept_terms', {
+      method: 'POST',
+      body: JSON.stringify({ p_version: CFG.consentVersion || '2026-12-02' })
+    });
+    await loadProfile();
+  }
+
   async function completeGoogleSession(data) {
     saveSession(normalizeSession(data));
     history.replaceState(null, '', location.pathname);
     await loadUser();
     await loadProfile();
+    if (state.consentChecked && !state.profile.terms_accepted_at) { await acceptTerms(); }
+    if (!state.profile.terms_accepted_at) { renderConsent(); return; }
     if (!state.profile.display_name_set) { renderDisplayName(); return; }
     await routeAfterProfile();
   }
@@ -368,6 +380,11 @@
     if (!CFG.googleClientId) return;
     var slot = document.getElementById('google-btn');
     if (!slot) return;
+    if (!state.consentChecked) {
+      slot.innerHTML = '<div class="prod-consent-hint">Google ile devam etmek için önce aşağıdaki onayı işaretle.</div>';
+      return;
+    }
+    slot.innerHTML = '';
     loadGoogleScript().then(function () {
       window.google.accounts.id.initialize({
         client_id: CFG.googleClientId,
@@ -401,6 +418,9 @@
           '<p class="prod-sub" style="margin-top:-3px">Google ile devam et veya e-posta bağlantısıyla giriş yap. Şifre yok.</p>' +
           (state.authError ? '<p class="prod-error" style="margin-top:12px">' + esc(state.authError) + '</p>' : '') +
           (state.authMessage ? '<p class="prod-error" style="margin-top:12px;background:#E7F1EA;border-color:#CFE3D6;color:#16694C">' + esc(state.authMessage) + '</p>' : '') +
+          '<label class="prod-consent"><input type="checkbox" id="auth-consent"><span>' +
+            '<a href="legal.html#kvkk" target="_blank" rel="noopener">KVKK aydınlatma metnini</a> ve ' +
+            '<a href="legal.html#kullanim" target="_blank" rel="noopener">kullanım koşullarını</a> okudum; kabul ediyorum.</span></label>' +
           '<div class="prod-oauth" id="google-wrap"><div id="google-btn"></div></div>' +
           '<div class="prod-divider"><span>veya e-posta ile</span></div>' +
           '<form id="auth-form" style="margin-top:10px">' +
@@ -409,7 +429,6 @@
             '<button class="prod-btn" id="auth-send" type="submit" style="width:100%">Giriş bağlantısı gönder</button>' +
           '</form>' +
           '<p class="prod-auth-help">Telefon, adres, konum veya fotoğraf istemiyoruz. Yalnızca e-posta ve mahalle.</p>' +
-          '<p class="prod-auth-help">Devam ederek <a href="legal.html#kvkk" target="_blank" rel="noopener">KVKK aydınlatma metnini</a> ve <a href="legal.html#kullanim" target="_blank" rel="noopener">kullanım koşullarını</a> kabul etmiş olursun.</p>' +
         '</section>' +
       '</div>';
     var back = document.getElementById('auth-back');
@@ -419,6 +438,8 @@
       if (state.authBusy) return;
       var email = document.getElementById('auth-email').value.trim();
       var name = document.getElementById('auth-name').value.trim();
+      var consent = document.getElementById('auth-consent');
+      if (!consent || !consent.checked) { renderAuth('Devam etmek için KVKK ve kullanım koşulları onayını işaretle.'); return; }
       if (!email || email.indexOf('@') < 1) { renderAuth('Geçerli bir e-posta yaz.'); return; }
       state.authBusy = true;
       var btn = document.getElementById('auth-send');
@@ -434,7 +455,51 @@
         renderAuth(err.message || 'Bağlantı gönderilemedi.');
       }
     });
+    var consentBox = document.getElementById('auth-consent');
+    if (consentBox) {
+      consentBox.checked = !!state.consentChecked;
+      consentBox.onchange = function () {
+        state.consentChecked = consentBox.checked;
+        initGoogleButton();
+      };
+    }
     initGoogleButton();
+  }
+
+  // ------------------------------------------------------------------
+  // KVKK / kullanım koşulları onay ekranı
+  // ------------------------------------------------------------------
+  function renderConsent() {
+    APP.innerHTML =
+      '<div class="prod-auth-wrap">' +
+        '<div class="prod-auth-brand"><a class="prod-brand" href="./">' + icon('home', 22) + ' Mahallemiz</a>' +
+          '<p class="prod-sub">Devam etmeden önce iki metni kabul etmen gerekiyor. Onayın hesabına kaydedilir.</p></div>' +
+        '<section class="prod-card">' +
+          '<h2>Kullanım koşulları</h2>' +
+          '<p class="prod-sub" style="margin-top:-3px">Mahallemiz’i kullanmak için KVKK aydınlatma metnini ve kullanım koşullarını okumalısın.</p>' +
+          '<label class="prod-consent prod-consent-page"><input type="checkbox" id="consent-page-check"><span>' +
+            '<a href="legal.html#kvkk" target="_blank" rel="noopener">KVKK aydınlatma metnini</a> ve ' +
+            '<a href="legal.html#kullanim" target="_blank" rel="noopener">kullanım koşullarını</a> okudum; kabul ediyorum.</span></label>' +
+          '<button class="prod-btn" id="consent-continue" style="width:100%">Kabul et ve devam et</button>' +
+          '<div class="prod-row" style="margin-top:12px"><button class="prod-btn ghost sm" id="consent-signout">Çıkış yap</button></div>' +
+          '<p class="prod-note">Metin sürümü: ' + esc(CFG.consentVersion || '2026-12-02') + '</p>' +
+        '</section>' +
+      '</div>';
+    document.getElementById('consent-signout').onclick = signOut;
+    document.getElementById('consent-continue').onclick = async function () {
+      var cb = document.getElementById('consent-page-check');
+      if (!cb || !cb.checked) { toast('Devam etmek için onay kutusunu işaretle.'); return; }
+      var btn = document.getElementById('consent-continue');
+      btn.disabled = true; btn.textContent = 'Kaydediliyor…';
+      try {
+        await acceptTerms();
+        if (!state.profile.display_name_set) { renderDisplayName(); return; }
+        await routeAfterProfile();
+      } catch (err) {
+        toast(err.message || 'Onay kaydedilemedi.');
+        btn.disabled = false; btn.textContent = 'Kabul et ve devam et';
+      }
+    };
   }
 
   // ------------------------------------------------------------------
@@ -771,6 +836,7 @@
   function bindProfile() {}
   function signOut() {
     clearSession();
+    state.consentChecked = false;
     history.replaceState(null, '', location.pathname);
     renderLanding();
     toast('Çıkış yapıldı.');
