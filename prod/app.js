@@ -23,6 +23,10 @@
     businesses: { rows: [], owned: [], loading: false, error: '', panel: null, panelLoading: false, panelError: '', site: null, siteLoading: false, siteError: '' },
     admin: { rows: [], institutions: [], loading: false, error: '' },
     pendingAccount: '',
+  pendingInviteToken: null,
+  inviteInfo: null,
+  inviteError: '',
+  inviteJoining: false,
     inst: { kind: '', hood: null, loading: false, error: '', done: false, form: { name: '' } },
     verify: { error: '' },
     kurumlar: { rows: [], loading: false, error: '', hood: null },
@@ -31,7 +35,7 @@
     notifications: { items: [], loading: false, error: '', unread: 0 },
     widget: { items: [], loading: false, error: '' },
     sitePanel: { groupId: null, group: null, tab: 'kasa', loading: false, error: '', canManage: false, isOwner: false, ledger: [], editLedger: null, polls: [], votes: [], feedback: [], events: [] },
-    groups: { mine: [], all: [], discover: [], invites: [], loading: false, error: '', formOpen: false, detail: null, detailLoading: false, detailError: '', members: [], candidateQuery: '' },
+    groups: { mine: [], all: [], discover: [], invites: [], loading: false, error: '', formOpen: false, detail: null, detailLoading: false, detailError: '', members: [], candidateQuery: '', inviteLink: null, inviteLoading: false },
   };
 
   // ------------------------------------------------------------------
@@ -367,14 +371,76 @@ function toast(text) {
   // ------------------------------------------------------------------
   // yükleme
   // ------------------------------------------------------------------
+  function captureInviteToken() {
+    try {
+      var key = 'mh.prod.groupInvite.v1';
+      var token = new URLSearchParams(location.search).get('grup');
+      if (token) {
+        localStorage.setItem(key, token);
+        state.pendingInviteToken = token;
+        var u = new URL(location.href);
+        u.searchParams.delete('grup');
+        history.replaceState(null, '', u.pathname + (u.search || ''));
+      } else {
+        state.pendingInviteToken = localStorage.getItem(key) || null;
+      }
+    } catch (e) {
+      state.pendingInviteToken = null;
+    }
+  }
+
+  async function prepareInviteInfo() {
+    if (!state.pendingInviteToken) return;
+    try {
+      var rows = await api('/rest/v1/rpc/group_invite_info', { method: 'POST', body: JSON.stringify({ p_token: state.pendingInviteToken }) });
+      state.inviteInfo = rows && rows[0] ? rows[0] : null;
+    } catch (e) {
+      state.inviteInfo = null;
+    }
+  }
+
+  function clearPendingInvite() {
+    try { localStorage.removeItem('mh.prod.groupInvite.v1'); } catch (e) {}
+    state.pendingInviteToken = null;
+    state.inviteInfo = null;
+  }
+
+  async function processPendingGroupInvite() {
+    if (!state.pendingInviteToken || state.inviteJoining) return null;
+    var token = state.pendingInviteToken;
+    state.inviteJoining = true;
+    try {
+      var rows = await api('/rest/v1/rpc/accept_group_invite', { method: 'POST', body: JSON.stringify({ p_token: token }) });
+      var g = rows && rows[0] ? rows[0] : null;
+      clearPendingInvite();
+      return g;
+    } catch (e) {
+      state.inviteError = e.message || 'Grup daveti kabul edilemedi.';
+      clearPendingInvite();
+      return null;
+    } finally {
+      state.inviteJoining = false;
+    }
+  }
+
+  function inviteBanner() {
+    if (!state.inviteInfo) return '';
+    var i = state.inviteInfo;
+    return '<div class="prod-invite-banner"><span class="prod-invite-ic">' + icon('users', 20) + '</span>' +
+      '<div><b>' + esc(i.group_name) + ' grubuna davet edildin</b><small>' + esc(publicName(i.inviter_name || 'Bir komşu')) + ' seni davet etti. Üye olduktan sonra otomatik olarak gruba katılacaksın.</small></div>' +
+      '<span class="prod-badge">Davet</span></div>';
+  }
+
   async function boot() {
     try {
+      captureInviteToken();
       state.session = consumeHashSession() || loadStoredSession();
       if (state.session && sessionExpired(state.session)) {
         var ok = await refreshSession();
         if (!ok) state.session = null;
       }
       if (!state.session) {
+        if (state.pendingInviteToken) await prepareInviteInfo();
         if (authRequested()) renderAuth(); else renderLanding();
         return;
       }
@@ -384,6 +450,16 @@ function toast(text) {
       if (needsConsent()) { renderConsent(); return; }
       if (!state.profile.display_name_set) { renderDisplayName(); return; }
       if (!state.profile.active_hood_id) { await openOnboarding(); return; }
+      var joinedInvite = await processPendingGroupInvite();
+      if (joinedInvite) {
+        await loadGroups();
+        state.view = 'groups';
+        await refreshUnreadNotifications();
+        renderApp();
+        startUnreadPolling();
+        toast((joinedInvite.group_name || 'Gruba') + ' katıldın.');
+        return;
+      }
       state.view = 'feed';
       await loadFeed();
       await refreshUnreadNotifications();
@@ -418,6 +494,7 @@ function toast(text) {
     '<header class="prod-landing-top"><a class="prod-brand" href="./">' + icon('home', 22) + ' Mahallemiz</a>' +
       '<div class="prod-row"><button class="prod-btn ghost sm" id="landing-login">Giriş yap</button>' +
       '<button class="prod-btn sm" id="landing-cta-top">Ücretsiz katıl</button></div></header>' +
+    inviteBanner() +
 
     '<section class="prod-hero">' +
       '<div class="prod-hero-l">' +
@@ -569,6 +646,15 @@ function toast(text) {
     }
     if (pending === 'belediye' || pending === 'muhtar') {
       await openInstitutionApply(pending);
+      return;
+    }
+    var joinedInvite = await processPendingGroupInvite();
+    if (joinedInvite) {
+      await loadGroups();
+      state.view = 'groups';
+      renderApp();
+      startUnreadPolling();
+      toast((joinedInvite.group_name || 'Gruba') + ' katıldın.');
       return;
     }
     state.view = 'feed';
@@ -2687,6 +2773,8 @@ function toast(text) {
     state.groups.detailLoading = true;
     state.groups.detailError = '';
     state.groups.detail = null;
+    state.groups.inviteLink = null;
+    state.groups.inviteLoading = false;
     state.groups.members = [];
     renderApp();
     try {
@@ -3149,6 +3237,12 @@ function toast(text) {
         '<p class="prod-sub" style="margin-top:-3px">Yalnızca MH- numarasıyla davet gönderebilirsin. Davet edilen kişi bildirim alır; kabul ederse gruba katılır.</p>' +
         '<form id="group-invite-no-form" class="prod-row" style="margin-top:10px"><input class="prod-input" id="group-invite-no" maxlength="20" placeholder="MH-212489"><button class="prod-btn sm" type="submit">Davet et</button></form>' +
         '<p class="prod-note">İsimle sakin arama, kişi listesi veya personel kaydı yapılamaz. Gruba katılım yalnızca MH numarasına gönderilen davetin kabulüyle olur.</p></section>' : '') +
+      (d.canManage ? '<section class="prod-card group-invite-card" style="margin-top:14px"><h2>Davet linki ve karekod</h2><p class="prod-sub" style="margin-top:-3px">Bağlantıyı veya karekodu paylaş. Daveti alan kişi üye değilse kayıt olduktan sonra otomatik olarak gruba katılır.</p>' +
+        (state.groups.inviteLink
+          ? '<div class="group-invite-link-row"><input class="prod-input" id="group-invite-link" readonly value="' + esc(state.groups.inviteLink.url) + '"><button class="prod-btn sm" type="button" data-copy-invite="1">Kopyala</button></div>' +
+            '<div class="group-invite-qr" id="group-invite-qr"></div><p class="prod-note">Karekod 30 gün geçerlidir. Yeni link oluşturmak için tekrar oluşturabilirsin.</p>'
+          : '<button class="prod-btn sm" type="button" data-create-invite-link="' + g.id + '"' + (state.groups.inviteLoading ? ' disabled' : '') + '>' + (state.groups.inviteLoading ? 'Oluşturuluyor…' : 'Davet linki oluştur') + '</button>') +
+        '</section>' : '') +
       '</div>';
   }
 
@@ -3213,6 +3307,37 @@ function toast(text) {
     }
   }
 
+  async function generateGroupInviteLink(groupId) {
+    state.groups.inviteLoading = true;
+    renderApp();
+    try {
+      var token = await api('/rest/v1/rpc/create_group_invite', { method: 'POST', body: JSON.stringify({ p_group_id: groupId }) });
+      state.groups.inviteLink = { token: token, url: location.origin + '/?grup=' + encodeURIComponent(token) };
+      state.groups.inviteLoading = false;
+      renderApp();
+      toast('Davet linki oluşturuldu.');
+    } catch (e) {
+      state.groups.inviteLoading = false;
+      renderApp();
+      toast(e.message || 'Davet linki oluşturulamadı.');
+    }
+  }
+
+  function renderGroupInviteQr() {
+    var box = document.getElementById('group-invite-qr');
+    var link = state.groups.inviteLink;
+    if (!box || !link) return;
+    try {
+      if (!window.qrcode) { box.textContent = 'Karekod için qr.js yüklenemedi.'; return; }
+      var qr = qrcode(0, 'M');
+      qr.addData(link.url);
+      qr.make();
+      box.innerHTML = qr.createSvgTag({ cellSize: 4, margin: 4 });
+    } catch (e) {
+      box.textContent = 'Karekod oluşturulamadı. Linki kopyalayabilirsin.';
+    }
+  }
+
   function bindGroupDetail() {
     document.querySelectorAll('[data-group-back]').forEach(function (b) {
       b.onclick = function () { state.view = 'groups'; renderApp(); };
@@ -3224,6 +3349,18 @@ function toast(text) {
     document.querySelectorAll('[data-group-chat]').forEach(function (b) {
       b.onclick = function () { var dg = state.groups.detail && state.groups.detail.group; openGroupChat(b.dataset.groupChat, dg ? dg.name : 'Grup', 'groupDetail', dg ? dg.kind : ''); };
     });
+    document.querySelectorAll('[data-create-invite-link]').forEach(function (b) {
+      b.onclick = function () { generateGroupInviteLink(b.dataset.createInviteLink); };
+    });
+    document.querySelectorAll('[data-copy-invite]').forEach(function (b) {
+      b.onclick = async function () {
+        var link = state.groups.inviteLink;
+        if (!link) return;
+        try { await navigator.clipboard.writeText(link.url); toast('Davet linki kopyalandı.'); }
+        catch (e) { var input = document.getElementById('group-invite-link'); if (input) { input.focus(); input.select(); } toast('Linki elle kopyalayabilirsin.'); }
+      };
+    });
+    renderGroupInviteQr();
     document.querySelectorAll('[data-site-panel]').forEach(function (b) {
       b.onclick = function () { openGroupSitePanel(b.dataset.sitePanel); };
     });
