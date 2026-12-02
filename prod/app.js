@@ -23,6 +23,9 @@
     pendingAccount: '',
     inst: { kind: '', hood: null, loading: false, error: '', done: false, form: { name: '' } },
     verify: { error: '' },
+    kurumlar: { rows: [], loading: false, error: '', hood: null },
+    mahalle: { hood: null, loading: false, error: '' },
+    notifications: { items: [], loading: false, error: '' },
   };
 
   // ------------------------------------------------------------------
@@ -95,6 +98,7 @@
       message: '<path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4z"/>',
       flag: '<path d="M4 22V4h11l-2 4 2 4H4"/>',
       bank: '<path d="M3 10 12 3l9 7"/><path d="M5 10v9M9 10v9M15 10v9M19 10v9M3 21h18"/>',
+      bell: '<path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/>',
       lock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
       shield: '<path d="M12 3 20 6v5c0 5-3.4 8.5-8 10-4.6-1.5-8-5-8-10V6z"/><path d="m9 12 2 2 4-4"/>',
       out: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',
@@ -771,7 +775,11 @@
             '<div><b>' + esc(hood) + '</b><small>Mahallemiz · komşuluk ağı</small></div></div>' +
           '<nav class="prod-shell-nav">' +
             '<button data-view="feed" class="' + (state.view === 'feed' ? 'on' : '') + '">' + icon('home', 19) + ' Akış</button>' +
+            '<button data-view="mahalle" class="' + (state.view === 'mahalle' ? 'on' : '') + '">' + icon('pin', 19) + ' Mahalle</button>' +
+            '<button data-view="kurumlar" class="' + (state.view === 'kurumlar' ? 'on' : '') + '">' + icon('bank', 19) + ' Kurumlar</button>' +
             '<button data-view="businesses" class="' + (state.view.indexOf('business') === 0 ? 'on' : '') + '">' + icon('store', 19) + ' İşletmeler</button>' +
+            '<button data-view="messages" class="' + (state.view === 'messages' ? 'on' : '') + '">' + icon('message', 19) + ' Mesajlar</button>' +
+            '<button data-view="notifications" class="' + (state.view === 'notifications' ? 'on' : '') + '">' + icon('bell', 19) + ' Bildirimler</button>' +
             '<button data-view="profile" class="' + (state.view === 'profile' || state.view === 'admin' ? 'on' : '') + '">' + icon('user', 19) + ' Profil</button>' +
           '</nav>' +
           '<button class="prod-shell-user" id="go-profile">' +
@@ -808,6 +816,10 @@
     if (state.view === 'businessPanel') return renderBusinessPanel();
     if (state.view === 'institutionApply') return renderInstitutionApply();
     if (state.view === 'verificationApply') return renderVerificationApply();
+    if (state.view === 'mahalle') return renderMahalle();
+    if (state.view === 'kurumlar') return renderKurumlar();
+    if (state.view === 'messages') return renderMessages();
+    if (state.view === 'notifications') return renderNotifications();
     if (state.view === 'admin') return renderAdmin();
     if (state.view === 'profile') return renderProfile();
     return renderFeed();
@@ -819,6 +831,10 @@
     if (view === 'businesses') { loadBusinesses().then(renderApp); return; }
     if (view === 'businessApply') { renderApp(); return; }
     if (view === 'businessPanel') { renderApp(); return; }
+    if (view === 'mahalle') { loadMahalle().then(renderApp); return; }
+    if (view === 'kurumlar') { loadKurumlar().then(renderApp); return; }
+    if (view === 'notifications') { loadNotifications().then(renderApp); return; }
+    if (view === 'messages') { renderApp(); return; }
     if (view === 'admin') { loadAdmin().then(renderApp); return; }
     renderApp();
   }
@@ -834,6 +850,8 @@
       if (!state.feed.hoodName) {
         var h = await api('/rest/v1/hoods?select=id,il,ilce,name&id=eq.' + encodeURIComponent(p.active_hood_id));
         state.feed.hoodName = h && h[0] ? h[0].name : '';
+      state.feed.hoodIl = h && h[0] ? h[0].il : '';
+      state.feed.hoodIlce = h && h[0] ? h[0].ilce : '';
       }
       var rows = await api('/rest/v1/posts?select=id,body,category,author_display,author_no,created_at&hood_id=eq.' + encodeURIComponent(p.active_hood_id) + '&status=eq.published&order=created_at.desc&limit=30');
       state.feed.posts = rows || [];
@@ -900,6 +918,7 @@
     if (state.view === 'businessPanel') { bindBusinessPanel(); return; }
     if (state.view === 'institutionApply') { bindInstitutionApply(); return; }
     if (state.view === 'verificationApply') { bindVerificationApply(); return; }
+    if (state.view === 'kurumlar') { bindKurumlar(); return; }
     if (state.view === 'admin') { bindAdmin(); return; }
     if (state.view !== 'feed') return;
     var form = document.getElementById('post-form');
@@ -1417,6 +1436,151 @@
     });
     var form = document.getElementById('verify-form');
     if (form) form.onsubmit = function (e) { e.preventDefault(); submitResidentVerification(); };
+  }
+
+  async function fetchHoodMeta() {
+    var h = await api('/rest/v1/hoods?select=id,il,ilce,name&id=eq.' + encodeURIComponent(state.profile.active_hood_id));
+    var row = h && h[0] ? h[0] : null;
+    if (row) {
+      state.feed.hoodName = row.name;
+      state.feed.hoodIl = row.il;
+      state.feed.hoodIlce = row.ilce;
+    }
+    return row;
+  }
+
+  async function loadKurumlar() {
+    state.kurumlar.loading = true;
+    state.kurumlar.error = '';
+    try {
+      var h = await fetchHoodMeta();
+      state.kurumlar.hood = h;
+      if (!h) throw new Error('Mahalle bulunamadı.');
+      var base = '/rest/v1/institutions?select=id,kind,name,il,ilce,hood_id,status,verified&status=eq.active';
+      var muhtar = await api(base + '&kind=eq.muhtar&hood_id=eq.' + encodeURIComponent(h.id));
+      var belediye = await api(base + '&kind=eq.belediye&il=eq.' + encodeURIComponent(h.il) + '&ilce=eq.' + encodeURIComponent(h.ilce));
+      state.kurumlar.rows = (belediye || []).concat(muhtar || []);
+    } catch (e) {
+      state.kurumlar.error = e.message || 'Kurumlar yüklenemedi.';
+      state.kurumlar.rows = [];
+    } finally {
+      state.kurumlar.loading = false;
+    }
+  }
+
+  function renderKurumlar() {
+    var k = state.kurumlar;
+    var empty = !k.loading && !k.error && !k.rows.length;
+    return '<div class="prod-page-h"><div><p class="prod-eyebrow">' + esc(state.feed.hoodName || 'Mahallen') + ' · ' + esc(state.feed.hoodIlce || '') + '</p>' +
+      '<h1 class="prod-title">Kurumlar</h1><p class="prod-sub">Mahallenizin bağlı olduğu belediye ve muhtarlık hesapları.</p></div></div>' +
+      (k.loading ? '<div class="prod-card"><div class="prod-empty">Kurumlar yükleniyor…</div></div>' :
+        k.error ? '<div class="prod-card"><div class="prod-empty" style="color:#A33A2A">' + esc(k.error) + '</div></div>' :
+        empty ? '<section class="prod-card"><div class="prod-empty"><b>Mahallenizin bağlı olduğu kurumların hesapları henüz aktif olmamıştır</b>' +
+          'Belediye veya muhtarlık henüz Mahallemiz’de resmî hesap açmamış. Kurum yetkilisiysen ücretsiz hesap başvurusu yapabilirsin.' +
+          '<div class="prod-row" style="justify-content:center;margin-top:12px"><button class="prod-btn sm" data-kurum-account="belediye">Belediye hesabı aç</button>' +
+          '<button class="prod-btn ghost sm" data-kurum-account="muhtar">Muhtar hesabı aç</button></div></div></section>' :
+        '<div class="prod-feed-list">' + k.rows.map(function (x) {
+          return '<section class="prod-card"><div class="prod-biz"><span class="prod-biz-ic">' + (x.kind === 'belediye' ? '🏛️' : '🏘️') + '</span>' +
+            '<div class="prod-biz-b"><b>' + esc(x.name) + ' <span class="prod-badge">' + (x.verified ? 'Onaylı kurum' : 'Kurum') + '</span></b>' +
+            '<small>' + (x.kind === 'belediye' ? 'Belediye' : 'Muhtar') + ' · ' + esc(x.il) + ' / ' + esc(x.ilce) + '</small></div></div></section>';
+        }).join('') + '</div>') +
+      '<p class="prod-note" style="margin-top:14px">Kurum hesapları ücretsizdir. Resmî hesap açmak için sakin girişi ve yetki belgesi gerekir.</p>';
+  }
+
+  function bindKurumlar() {
+    document.querySelectorAll('[data-kurum-account]').forEach(function (b) {
+      b.onclick = function () { startAccount(b.dataset.kurumAccount); };
+    });
+  }
+
+  async function loadMahalle() {
+    state.mahalle.loading = true;
+    try {
+      var h = await fetchHoodMeta();
+      var biz = await api('/rest/v1/businesses?select=id&hood_id=eq.' + encodeURIComponent(h.id) + '&status=eq.active');
+      var muhtar = await api('/rest/v1/institutions?select=id&status=eq.active&kind=eq.muhtar&hood_id=eq.' + encodeURIComponent(h.id));
+      var belediye = await api('/rest/v1/institutions?select=id&status=eq.active&kind=eq.belediye&il=eq.' + encodeURIComponent(h.il) + '&ilce=eq.' + encodeURIComponent(h.ilce));
+      var posts = await api('/rest/v1/posts?select=id&hood_id=eq.' + encodeURIComponent(h.id) + '&status=eq.published');
+      state.mahalle.hood = h;
+      state.mahalle.bizCount = (biz || []).length;
+      state.mahalle.instCount = (muhtar || []).length + (belediye || []).length;
+      state.mahalle.postCount = (posts || []).length;
+    } catch (e) {
+      state.mahalle.error = e.message || 'Mahalle yüklenemedi.';
+    } finally {
+      state.mahalle.loading = false;
+    }
+  }
+
+  function renderMahalle() {
+    var m = state.mahalle;
+    if (m.loading) return '<div class="prod-card"><div class="prod-empty">Mahalle yükleniyor…</div></div>';
+    if (m.error || !m.hood) return '<div class="prod-card"><div class="prod-empty" style="color:#A33A2A">' + esc(m.error || 'Mahalle bulunamadı.') + '</div></div>';
+    var h = m.hood;
+    return '<div class="prod-page-h"><div><p class="prod-eyebrow">Mahalle</p><h1 class="prod-title">' + esc(h.name) + '</h1>' +
+      '<p class="prod-sub">' + esc(h.ilce) + ' / ' + esc(h.il) + ' · Mahallemiz’deki komşuluk alanın.</p></div>' +
+      '<button class="prod-btn ghost sm" id="change-hood">Mahalle değiştir</button></div>' +
+      '<div class="prod-account-grid" style="margin-top:2px">' +
+        '<div class="prod-account-card"><span class="prod-account-ic">' + icon('home', 20) + '</span><h3>' + esc(h.name) + '</h3><p>Sadece bu mahallenin akışını ve komşularını görürsün.</p><button class="prod-btn ghost" data-view="feed">Akışa git</button></div>' +
+        '<div class="prod-account-card"><span class="prod-account-ic">' + icon('store', 20) + '</span><h3>Mahalle işletmeleri</h3><p>' + m.bizCount + ' gerçek işletme kaydı.</p><button class="prod-btn ghost" data-view="businesses">İşletmeleri gör</button></div>' +
+        '<div class="prod-account-card"><span class="prod-account-ic">' + icon('bank', 20) + '</span><h3>Resmî kurumlar</h3><p>' + (m.instCount ? m.instCount + ' aktif kurum hesabı.' : 'Bağlı kurum hesapları henüz aktif değil.') + '</p><button class="prod-btn ghost" data-view="kurumlar">Kurumları gör</button></div>' +
+      '</div>' +
+      '<div class="prod-row" style="margin-top:16px"><span class="prod-badge">' + m.postCount + ' yayınlanmış gönderi</span><span class="prod-badge">' + m.bizCount + ' işletme</span><span class="prod-badge">' + m.instCount + ' kurum</span></div>';
+  }
+
+  async function loadNotifications() {
+    state.notifications.loading = true;
+    state.notifications.error = '';
+    var items = [];
+    try {
+      var p = state.profile;
+      if (p.verification) {
+        if (p.verification.status === 'pending') items.push({ icon: 'check', title: 'Onaylı sakin başvurun inceleniyor', note: 'Başvurun platform yöneticisi tarafından değerlendirilecek.' });
+        else if (p.verification.status === 'approved') items.push({ icon: 'check', title: 'Onaylı sakin oldun', note: 'Artık mahalle akışına gönderi ve yorum yazabilirsin.' });
+        else if (p.verification.status === 'rejected') items.push({ icon: 'x', title: 'Onaylı sakin başvurun reddedildi', note: p.verification.review_note || 'Profilinden yeniden başvurabilirsin.' });
+      }
+      var bm = await api('/rest/v1/business_members?select=business:businesses(id,name,status,verified)&profile_id=eq.' + encodeURIComponent(state.session.user_id) + '&status=eq.active');
+      (bm || []).forEach(function (x) {
+        if (!x.business) return;
+        if (x.business.status === 'pending') items.push({ icon: 'store', title: x.business.name + ' başvurusu inceleniyor', note: 'Vergi levhası incelemesi tamamlanınca yayına alınacak.' });
+        else if (x.business.status === 'active') items.push({ icon: 'store', title: x.business.name + ' yayında', note: 'İşletmen mahalle dizininde görünüyor.' });
+      });
+      (p.institutions || []).forEach(function (x) {
+        if (x.status === 'pending') items.push({ icon: 'bank', title: x.name + ' başvurusu inceleniyor', note: 'Yetki belgesi incelemesi tamamlanınca hesap açılacak.' });
+        else if (x.status === 'active') items.push({ icon: 'bank', title: x.name + ' hesabı aktif', note: 'Kurum hesabın onaylandı.' });
+      });
+      var ownInst = await api('/rest/v1/institutions?select=id,name,kind,status&owner_id=eq.' + encodeURIComponent(state.session.user_id));
+      (ownInst || []).forEach(function (x) {
+        if (p.institutions && p.institutions.some(function (y) { return y.id === x.id; })) return;
+        if (x.status === 'pending') items.push({ icon: 'bank', title: x.name + ' başvurusu inceleniyor', note: 'Yetki belgesi incelemesi tamamlanınca hesap açılacak.' });
+      });
+      state.notifications.items = items;
+    } catch (e) {
+      state.notifications.error = e.message || 'Bildirimler yüklenemedi.';
+    } finally {
+      state.notifications.loading = false;
+    }
+  }
+
+  function renderNotifications() {
+    var n = state.notifications;
+    return '<div class="prod-page-h"><div><p class="prod-eyebrow">Hesap</p><h1 class="prod-title">Bildirimler</h1>' +
+      '<p class="prod-sub">Başvuruların ve hesabınla ilgili güncel durumlar.</p></div></div>' +
+      (n.loading ? '<div class="prod-card"><div class="prod-empty">Bildirimler yükleniyor…</div></div>' :
+        n.error ? '<div class="prod-card"><div class="prod-error">' + esc(n.error) + '</div></div>' :
+        n.items.length ? '<div class="prod-feed-list">' + n.items.map(function (x) {
+          return '<section class="prod-card"><div class="prod-biz"><span class="prod-biz-ic">' + icon(x.icon, 18) + '</span>' +
+            '<div class="prod-biz-b"><b>' + esc(x.title) + '</b><small>' + esc(x.note) + '</small></div></div></section>';
+        }).join('') + '</div>' :
+        '<div class="prod-card"><div class="prod-empty"><b>Henüz bildirim yok</b>Başvurularının durumu burada görünecek.</div></div>');
+  }
+
+  function renderMessages() {
+    return '<div class="prod-page-h"><div><p class="prod-eyebrow">Hesap</p><h1 class="prod-title">Mesajlar</h1>' +
+      '<p class="prod-sub">Kurumlar ve işletmelerle mesajlaşma alanın.</p></div></div>' +
+      '<div class="prod-card"><div class="prod-empty"><b>Henüz mesajın yok</b>Kurum ve işletme mesajlaşması yakında aktif olacak. Şimdilik kurumları ve işletmeleri inceleyebilirsin.' +
+      '<div class="prod-row" style="justify-content:center;margin-top:12px"><button class="prod-btn sm" data-view="kurumlar">Kurumlara göz at</button>' +
+      '<button class="prod-btn ghost sm" data-view="businesses">İşletmelere göz at</button></div></div></div>';
   }
 
   function bindBusinessList() {
