@@ -1187,3 +1187,12 @@ body.prod-body {
 @media (prefers-reduced-motion: reduce) {
   .landing-bubble.show, .landing-bubble-emoji, .landing-bubble-label i, .landing-bubble::before { animation: none !important; }
 }
+
+/* tam sloganlar için daha geniş, üst üste binmeyen baloncuklar */
+.landing-bubble { max-width: 330px; padding: 12px 14px 12px 15px; }
+.landing-bubble-text { font-size: 12px; line-height: 1.48; overflow-wrap: anywhere; }
+.landing-bubble.right { max-width: 330px; }
+@media (max-width: 600px) {
+  .landing-bubble, .landing-bubble.right { max-width: 205px; padding: 10px 11px; }
+  .landing-bubble-text { font-size: 10.5px; line-height: 1.45; }
+}

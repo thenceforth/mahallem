@@ -492,14 +492,14 @@ function toast(text) {
   var landingPopupTimer = null;
   var landingPopupIndex = 0;
   var LANDING_POPUPS = [
-    { emoji: '🔑', text: 'Anahtarlarınızı mı kaybettiniz? Mahalle duvarında biri bulmuş olabilir.', accent: '#B58B5A' },
-    { emoji: '🗞️', text: 'Ulusal gündem yorucu. Yerel mahalle gündemi burada.', accent: '#16694C' },
-    { emoji: '🐈', text: 'Kediniz mi kaçtı? Belki bir komşunuzu ziyarete gitmiştir.', accent: '#8A5A2B' },
-    { emoji: '🌙', text: 'Dün gece sokağınızda ne oldu? Mahalle duvarında konuşuluyor.', accent: '#5D4E86' },
-    { emoji: '✂️', text: 'Mahallenizde terzi varmış; haberiniz yok muydu?', accent: '#A33A2A' },
-    { emoji: '🎪', text: 'Çok yakınınızda insanlar buluşuyor. Etkinlikleri kaçırmayın.', accent: '#B58B5A' },
-    { emoji: '💃', text: 'Mahalle meydanında dans gösterisi olabilir. Duvara bakın.', accent: '#8A5A2B' },
-    { emoji: '🤝', text: 'Burada siyaset yok; dayanışma ve komşuluk var.', accent: '#16694C' }
+    { emoji: '🔑', text: 'Anahtarlarınızı mı kaybettiniz? Belki de mahallenizdeki sakinlerden biri bulmuş ve mahalle duvarında paylaşmıştır.', accent: '#B58B5A' },
+    { emoji: '🗞️', text: 'Türkiye ve Dünya gündeminden sıkıldınız mı? Yereldeki gündemi takip edin. Çevrenizden bir haber, mahallenizde oturmayın.', accent: '#16694C' },
+    { emoji: '🐈', text: 'Kediniz evden mi kaçtı? Belki de bir komşunuzu ziyarete gitmiştir.', accent: '#8A5A2B' },
+    { emoji: '🌙', text: 'Dün gece evinizin sokağında bir olay mı oldu? Ama ne olduğunu bilemiyorsunuz değil mi? Mahalle duvarında sakinler konuşuyorlar ama.', accent: '#5D4E86' },
+    { emoji: '✂️', text: 'Mahallenizde terzi varmış ama senin haberin mi yoktu? Artık haberin var.', accent: '#A33A2A' },
+    { emoji: '🎪', text: 'Etkinlikler: Ya da çevrenizdeki etkinliklerden haberiniz mi yok? Belki de çok yakınınızda insanlar etkinliklerde buluşuyor ve iletişimlerini kaybetmiyor. Siz de katılın.', accent: '#B58B5A' },
+    { emoji: '💃', text: 'Dans Gösterisi: Belki de bir dans gösterisini mahallenin meydanında sergilemek istiyorsunuz ama kime haber vereceksiniz? Tabii ki mahallenin duvarında etkinlik paylaşacaksınız.', accent: '#8A5A2B' },
+    { emoji: '🤝', text: 'Dayanışma: Burada siyaset yok! Kırgınlık yok! Dayanışma ve yardımlaşma var!', accent: '#16694C' }
   ];
 
   function stopLandingPopups() {
@@ -508,28 +508,31 @@ function toast(text) {
     if (host) host.innerHTML = '';
   }
 
+  var landingBubbleSide = 'left';
   function spawnLandingBubble() {
     var host = document.getElementById('landing-live-popups');
     if (!host) { stopLandingPopups(); return; }
-    if (host.children.length >= 5) return;
     var p = LANDING_POPUPS[landingPopupIndex % LANDING_POPUPS.length];
     landingPopupIndex++;
-    var side = Math.random() < 0.5 ? 'left' : 'right';
-    var top = 19 + Math.random() * 50;
-    var offset = 1 + Math.random() * 5;
+    var side = landingBubbleSide;
+    landingBubbleSide = side === 'left' ? 'right' : 'left';
+    var old = host.querySelector('.landing-bubble.' + side);
+    if (old) old.remove();
+    var top = side === 'left' ? 17 : 49;
+    var offset = side === 'left' ? 1.2 : 1.2;
     var bubble = document.createElement('div');
     bubble.className = 'landing-bubble ' + side;
     bubble.style.setProperty('--bubble-accent', p.accent);
     bubble.style.top = top + 'vh';
     bubble.style[side] = offset + 'vw';
-    bubble.style.setProperty('--bubble-rot', ((Math.random() * 5) - 2.5) + 'deg');
+    bubble.style.setProperty('--bubble-rot', ((Math.random() * 3) - 1.5) + 'deg');
     bubble.innerHTML = '<span class="landing-bubble-label"><i></i>Mahallemiz</span><span class="landing-bubble-body"><span class="landing-bubble-emoji">' + p.emoji + '</span><span class="landing-bubble-text">' + esc(p.text) + '</span></span>';
     host.appendChild(bubble);
     setTimeout(function () { bubble.classList.add('show'); }, 30);
     setTimeout(function () {
       bubble.classList.remove('show');
       setTimeout(function () { bubble.remove(); }, 650);
-    }, 4200);
+    }, 5200);
   }
 
   function startLandingPopups() {
@@ -537,8 +540,8 @@ function toast(text) {
     var host = document.getElementById('landing-live-popups');
     if (!host) return;
     landingPopupIndex = Math.floor(Math.random() * LANDING_POPUPS.length);
-    setTimeout(spawnLandingBubble, 300);
-    setTimeout(spawnLandingBubble, 1100);
+    landingBubbleSide = 'left';
+    setTimeout(spawnLandingBubble, 400);
     landingPopupTimer = setInterval(spawnLandingBubble, 3000);
   }
 
