@@ -26,6 +26,7 @@
     kurumlar: { rows: [], loading: false, error: '', hood: null },
     mahalle: { hood: null, loading: false, error: '' },
     notifications: { items: [], loading: false, error: '' },
+    widget: { items: [], loading: false, error: '' },
   };
 
   // ------------------------------------------------------------------
@@ -99,6 +100,7 @@
       flag: '<path d="M4 22V4h11l-2 4 2 4H4"/>',
       bank: '<path d="M3 10 12 3l9 7"/><path d="M5 10v9M9 10v9M15 10v9M19 10v9M3 21h18"/>',
       bell: '<path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/>',
+      layers: '<path d="m12 3 9 5-9 5-9-5z"/><path d="m3 12 9 5 9-5"/><path d="m3 16 9 5 9-5"/>',
       lock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
       shield: '<path d="M12 3 20 6v5c0 5-3.4 8.5-8 10-4.6-1.5-8-5-8-10V6z"/><path d="m9 12 2 2 4-4"/>',
       out: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',
@@ -800,12 +802,14 @@ function toast(text) {
       '<div class="prod-shell' + (isFeed ? '' : ' no-rail') + '">' +
         '<aside class="prod-shell-side">' +
           '<a class="prod-brand" href="./">' + icon('home', 22) + ' Mahallemiz</a>' +
+          '<button class="prod-mobile-avatar" data-view="profile" aria-label="Profil">' + esc(initials(p.display_name)) + '</button>' +
           '<div class="prod-shell-hood"><span class="prod-shell-hood-ic">' + icon('pin', 16) + '</span>' +
             '<div><b>' + esc(hood) + '</b><small>Mahallemiz · komşuluk ağı</small></div></div>' +
           '<nav class="prod-shell-nav">' +
             '<button data-view="feed" class="' + (state.view === 'feed' ? 'on' : '') + '">' + icon('home', 19) + ' Akış</button>' +
             '<button data-view="mahalle" class="' + (state.view === 'mahalle' ? 'on' : '') + '">' + icon('pin', 19) + ' Mahalle</button>' +
             '<button data-view="kurumlar" class="' + (state.view === 'kurumlar' ? 'on' : '') + '">' + icon('bank', 19) + ' Kurumlar</button>' +
+            '<button data-view="widget" class="' + (state.view === 'widget' ? 'on' : '') + '">' + icon('layers', 19) + ' Widget</button>' +
             '<button data-view="businesses" class="' + (state.view.indexOf('business') === 0 ? 'on' : '') + '">' + icon('store', 19) + ' İşletmeler</button>' +
             '<button data-view="messages" class="' + (state.view === 'messages' ? 'on' : '') + '">' + icon('message', 19) + ' Mesajlar</button>' +
             '<button data-view="notifications" class="' + (state.view === 'notifications' ? 'on' : '') + '">' + icon('bell', 19) + ' Bildirimler</button>' +
@@ -819,7 +823,15 @@ function toast(text) {
         '</aside>' +
         '<main class="prod-shell-main">' + renderView() + '</main>' +
         (isFeed ? '<aside class="prod-shell-rail">' + renderRail() + '</aside>' : '') +
-      '</div>';
+      '</div>' +
+      '<nav class="prod-tabbar" aria-label="Mobil menü">' +
+        '<button data-view="feed" class="' + (state.view === 'feed' ? 'on' : '') + '">' + icon('home', 19) + '<span>Akış</span></button>' +
+        '<button data-view="businesses" class="' + (state.view.indexOf('business') === 0 ? 'on' : '') + '">' + icon('store', 19) + '<span>İşletmeler</span></button>' +
+        '<button data-view="kurumlar" class="' + (state.view === 'kurumlar' ? 'on' : '') + '">' + icon('bank', 19) + '<span>Kurumlar</span></button>' +
+        '<button data-view="widget" class="' + (state.view === 'widget' ? 'on' : '') + '">' + icon('layers', 19) + '<span>Widget</span></button>' +
+        '<button data-view="messages" class="' + (state.view === 'messages' ? 'on' : '') + '">' + icon('message', 19) + '<span>Mesajlar</span></button>' +
+        '<button data-view="notifications" class="' + (state.view === 'notifications' ? 'on' : '') + '">' + icon('bell', 19) + '<span>Bildirimler</span></button>' +
+      '</nav>';
     document.getElementById('go-profile').onclick = function () { go('profile'); };
     document.querySelectorAll('[data-view]').forEach(function (b) {
       b.onclick = function () { go(b.dataset.view); };
@@ -848,6 +860,7 @@ function toast(text) {
     if (state.view === 'verificationApply') return renderVerificationApply();
     if (state.view === 'mahalle') return renderMahalle();
     if (state.view === 'kurumlar') return renderKurumlar();
+    if (state.view === 'widget') return renderWidget();
     if (state.view === 'messages') return renderMessages();
     if (state.view === 'notifications') return renderNotifications();
     if (state.view === 'admin') return renderAdmin();
@@ -863,6 +876,7 @@ function toast(text) {
     if (view === 'businessPanel') { renderApp(); return; }
     if (view === 'mahalle') { loadMahalle().then(renderApp); return; }
     if (view === 'kurumlar') { loadKurumlar().then(renderApp); return; }
+    if (view === 'widget') { loadWidget().then(renderApp); return; }
     if (view === 'notifications') { loadNotifications().then(renderApp); return; }
     if (view === 'messages') { renderApp(); return; }
     if (view === 'admin') { loadAdmin().then(renderApp); return; }
@@ -1611,6 +1625,52 @@ function toast(text) {
       '<div class="prod-card"><div class="prod-empty"><b>Henüz mesajın yok</b>Kurum ve işletme mesajlaşması yakında aktif olacak. Şimdilik kurumları ve işletmeleri inceleyebilirsin.' +
       '<div class="prod-row" style="justify-content:center;margin-top:12px"><button class="prod-btn sm" data-view="kurumlar">Kurumlara göz at</button>' +
       '<button class="prod-btn ghost sm" data-view="businesses">İşletmelere göz at</button></div></div></div>';
+  }
+
+  async function loadWidget() {
+    state.widget.loading = true;
+    state.widget.error = '';
+    try {
+      var h = await fetchHoodMeta();
+      var biz = await api('/rest/v1/businesses?select=id,name,kind&hood_id=eq.' + encodeURIComponent(h.id) + '&status=eq.active');
+      var mods = await api('/rest/v1/modules?select=id,name,description&status=eq.active');
+      var bm = [];
+      if (biz && biz.length) {
+        var ids = biz.map(function (x) { return x.id; }).join(',');
+        bm = await api('/rest/v1/business_modules?select=business_id,module_id&business_id=in.(' + ids + ')');
+      }
+      var bizMap = {};
+      (biz || []).forEach(function (x) { bizMap[x.id] = x; });
+      var modMap = {};
+      (mods || []).forEach(function (x) { modMap[x.id] = x; });
+      state.widget.items = (bm || []).map(function (x) {
+        return { business: bizMap[x.business_id], module: modMap[x.module_id] };
+      }).filter(function (x) { return x.business && x.module; });
+    } catch (e) {
+      state.widget.error = e.message || 'Widget’lar yüklenemedi.';
+      state.widget.items = [];
+    } finally {
+      state.widget.loading = false;
+    }
+  }
+
+  function renderWidget() {
+    var w = state.widget;
+    return '<div class="prod-page-h"><div><p class="prod-eyebrow">Mahalle araçları</p><h1 class="prod-title">Widget</h1>' +
+      '<p class="prod-sub">Mahallendeki işletmelerin açık modülleri ve hızlı mahalle erişimleri.</p></div></div>' +
+      (w.loading ? '<div class="prod-card"><div class="prod-empty">Widget’lar yükleniyor…</div></div>' :
+        w.error ? '<div class="prod-card"><div class="prod-error">' + esc(w.error) + '</div></div>' :
+        w.items.length ? '<div class="prod-account-grid">' + w.items.map(function (x) {
+          return '<div class="prod-account-card"><span class="prod-account-ic">' + icon('layers', 20) + '</span>' +
+            '<h3>' + esc(x.module.name) + '</h3><p>' + esc(x.business.name) + ' · ' + esc(x.business.kind) + '<br>' + esc(x.module.description || '') + '</p>' +
+            '<span class="prod-badge">İşletme modülü</span></div>';
+        }).join('') + '</div>' :
+        '<div class="prod-card"><div class="prod-empty"><b>Henüz açık işletme modülü yok</b>Mahallendeki işletmeler modül açtığında burada görünür.</div></div>') +
+      '<div class="prod-account-grid" style="margin-top:16px">' +
+        '<div class="prod-account-card"><span class="prod-account-ic">' + icon('pin', 20) + '</span><h3>Mahalle</h3><p>Mahalle bilgileri ve gündemine git.</p><button class="prod-btn ghost" data-view="mahalle">Mahalleyi aç</button></div>' +
+        '<div class="prod-account-card"><span class="prod-account-ic">' + icon('bank', 20) + '</span><h3>Kurumlar</h3><p>Belediye ve muhtarlık hesaplarını gör.</p><button class="prod-btn ghost" data-view="kurumlar">Kurumlara git</button></div>' +
+        '<div class="prod-account-card"><span class="prod-account-ic">' + icon('bell', 20) + '</span><h3>Bildirimler</h3><p>Başvuru ve hesap durumlarını takip et.</p><button class="prod-btn ghost" data-view="notifications">Bildirimlere git</button></div>' +
+      '</div>';
   }
 
   function bindBusinessList() {
