@@ -2542,6 +2542,12 @@ function toast(text) {
     return d.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' });
   }
 
+  var CHAT_EMOJIS = ['😀','😃','😄','😁','😆','😅','😂','🤣','😊','😇','🙂','😉','😍','🤩','😘','😋','😜','🤪','🤨','🧐','🤓','😎','🥳','😏','😒','😞','😔','😟','😕','🙁','😣','😖','😫','😩','🥺','😢','😭','😤','😠','😡','🤯','😳','🥵','🥶','😱','😨','😰','😥','🤔','🤭','🤫','😶','😐','😑','😬','🙄','😮','😲','🥱','😴','🤤','😪','😵','🤐','🥴','🤢','🤮','🤧','😷','🤒','🤕','🤑','🤠','😈','👻','💀','👽','🤖','💩','👍','👎','👌','✌️','🤞','🤟','🤘','🤙','👈','👉','👆','👇','☝️','👋','🤚','🖐️','🖖','🙌','👏','🙏','💪','❤️','🧡','💛','💚','💙','💜','🖤','🤍','💔','💯','✅','❌','🎉','🎊','🔥','⭐','🌟','✨','🎂','☕','🌸','🌹','🌞','🌙'];
+  function chatEmojiPickerHtml() {
+    return '<div class="chat-emoji-panel" id="chat-emoji-panel" hidden><div class="chat-emoji-title">Emoji seç</div><div class="chat-emoji-grid">' +
+      CHAT_EMOJIS.map(function (e) { return '<button type="button" data-emoji="' + esc(e) + '" aria-label="' + esc(e) + '">' + e + '</button>'; }).join('') + '</div></div>';
+  }
+
   function renderGroupChat() {
     var c = state.messages.chat;
     if (!c) return '<div class="prod-card"><div class="prod-empty">Sohbet bulunamadı.</div></div>';
@@ -2574,7 +2580,7 @@ function toast(text) {
       '<button class="chat-refresh" type="button" data-chat-refresh="1" aria-label="Yenile">↻</button></div>' +
       (c.error ? '<p class="prod-error">' + esc(c.error) + '</p>' : '') +
       (c.loading ? '<div class="chat-thread chat-loading"><div class="prod-empty">Mesajlar yükleniyor…</div></div>' : '<div class="chat-thread" id="chat-thread">' + thread + '</div>') +
-      '<form id="chat-form" class="chat-composer"><div class="chat-composer-in"><input class="prod-input" id="chat-body" maxlength="2000" placeholder="Gruba mesaj yaz…" autocomplete="off">' +
+      '<form id="chat-form" class="chat-composer"><div class="chat-composer-in"><div class="chat-emoji-wrap"><button type="button" class="chat-emoji-btn" data-emoji-toggle="1" aria-label="Emoji ekle" aria-expanded="false">☺️</button>' + chatEmojiPickerHtml() + '</div><input class="prod-input" id="chat-body" maxlength="2000" placeholder="Gruba mesaj yaz…" autocomplete="off">' +
       '<button class="chat-send" type="submit" aria-label="Gönder">' + icon('send', 18) + '</button></div>' +
       '<small class="chat-hint">Grup üyeleri bu mesajı görebilir.</small></form></div>';
   }
@@ -2626,6 +2632,15 @@ function toast(text) {
     }
   }
 
+  document.addEventListener('click', function (e) {
+    var panel = document.getElementById('chat-emoji-panel');
+    if (!panel || panel.hidden) return;
+    if (e.target.closest && e.target.closest('.chat-emoji-wrap')) return;
+    panel.hidden = true;
+    var toggle = document.querySelector('[data-emoji-toggle]');
+    if (toggle) toggle.setAttribute('aria-expanded', 'false');
+  });
+
   function bindGroupChat() {
     document.querySelectorAll('[data-chat-back]').forEach(function (b) {
       b.onclick = function () {
@@ -2662,6 +2677,34 @@ function toast(text) {
     });
     document.querySelectorAll('[data-chat-delete]').forEach(function (b) {
       b.onclick = function () { deleteGroupChatMessage(b.dataset.chatDelete); };
+    });
+    document.querySelectorAll('[data-emoji-toggle]').forEach(function (b) {
+      b.onclick = function (e) {
+        e.preventDefault();
+        var panel = document.getElementById('chat-emoji-panel');
+        if (!panel) return;
+        panel.hidden = !panel.hidden;
+        b.setAttribute('aria-expanded', panel.hidden ? 'false' : 'true');
+      };
+    });
+    document.querySelectorAll('[data-emoji]').forEach(function (b) {
+      b.onclick = function (e) {
+        e.preventDefault();
+        var input = document.getElementById('chat-body');
+        if (!input) return;
+        var emoji = b.dataset.emoji || '';
+        var start = typeof input.selectionStart === 'number' ? input.selectionStart : input.value.length;
+        var end = typeof input.selectionEnd === 'number' ? input.selectionEnd : start;
+        if (input.value.length + emoji.length > 2000) { toast('Mesaj çok uzun.'); return; }
+        input.value = input.value.slice(0, start) + emoji + input.value.slice(end);
+        input.focus();
+        var pos = start + emoji.length;
+        try { input.setSelectionRange(pos, pos); } catch (err) {}
+        var panel = document.getElementById('chat-emoji-panel');
+        if (panel) panel.hidden = true;
+        var toggle = document.querySelector('[data-emoji-toggle]');
+        if (toggle) toggle.setAttribute('aria-expanded', 'false');
+      };
     });
     var form = document.getElementById('chat-form');
     if (form) form.onsubmit = function (e) { e.preventDefault(); sendGroupChatMessage(); };
