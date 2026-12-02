@@ -485,3 +485,5 @@ body.prod-body {
 .prod-verify-badge:focus-visible::before { opacity: 1; }
 .prod-shell-user > .prod-verify-badge { align-self: flex-start; margin-top: 2px; }
 
+
+.prod-google-fallback { background: #4285F4 !important; color: #fff !important; box-shadow: 0 8px 22px -12px rgba(66,133,244,.8) !important; }

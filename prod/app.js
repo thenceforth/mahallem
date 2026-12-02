@@ -525,7 +525,6 @@ function toast(text) {
           client_id: CFG.googleClientId,
           callback: window.mhGoogleCredential,
           ux_mode: 'popup',
-          use_fedcm_for_button: true,
           button_auto_select: false,
           auto_select: false,
           cancel_on_tap_outside: true,
@@ -538,11 +537,33 @@ function toast(text) {
         });
       }
       draw();
-      // Mobil ağlarda GIS iframe'i bazen 0x0 kalabiliyor; bir kez yeniden dene.
+      // Mobil ağlarda GIS iframe'i bazen 0x0 kalabiliyor; yeniden dene.
       setTimeout(function () {
         var f = slot.querySelector('iframe');
         if (!f || f.offsetWidth < 30) draw();
-      }, 900);
+      }, 1000);
+      setTimeout(function () {
+        var f = slot.querySelector('iframe');
+        if (f && f.offsetWidth >= 30) return;
+        // GIS hâlâ görünmüyorsa boş alan bırakma: tıklanabilir yedek buton.
+        slot.innerHTML = '<button type="button" class="prod-btn prod-google-fallback" id="google-fallback-btn" style="width:100%">' +
+          '<span style="font-weight:800;color:#fff">G</span> Google ile devam et</button>';
+        var fb = document.getElementById('google-fallback-btn');
+        if (!fb) return;
+        fb.onclick = function () {
+          try {
+            window.google.accounts.id.prompt(function (n) {
+              if (n.isNotDisplayed() || n.isSkippedMoment()) {
+                toast('Google bu tarayıcıda açılamıyor. E-posta ile devam edebilirsin.');
+                var email = document.getElementById('auth-email');
+                if (email) email.focus();
+              }
+            });
+          } catch (e) {
+            toast('Google bu tarayıcıda açılamıyor. E-posta ile devam edebilirsin.');
+          }
+        };
+      }, 2800);
     }).catch(function () {
       var wrap = document.getElementById('google-wrap');
       if (wrap) wrap.innerHTML = '<div class="prod-consent-hint">Google girişi yüklenemedi. E-posta ile devam edebilirsin.</div>';
