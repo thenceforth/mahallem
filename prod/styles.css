@@ -843,3 +843,9 @@ body.prod-body {
   .chat-hint { display: none; }
 }
 .chat-back svg { transform: rotate(180deg); }
+
+/* ---------------- bildirim sayacı ---------------- */
+.prod-nav-badge { min-width: 17px; height: 17px; padding: 0 5px; margin-left: auto; border-radius: 999px; background: #A33A2A; color: #fff; font-size: 9px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; line-height: 1; }
+.prod-nav button { position: relative; }
+.prod-sidebar button { position: relative; }
+.prod-tabbar .prod-nav-badge { position: absolute; top: 3px; right: calc(50% - 23px); margin: 0; min-width: 15px; height: 15px; font-size: 8px; border: 1px solid var(--prod-bg); }

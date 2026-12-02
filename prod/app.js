@@ -7,6 +7,7 @@
   var TOAST = document.getElementById('toast');
   var SESSION_KEY = 'mh.prod.session.v1';
 
+  var unreadPollTimer = null;
   var state = {
     session: null,
     user: null,
@@ -27,7 +28,7 @@
     kurumlar: { rows: [], loading: false, error: '', hood: null },
     mahalle: { hood: null, loading: false, error: '' },
     messages: { loading: false, error: '', conversations: [], chat: null, chatLoading: false, chatError: '' },
-    notifications: { items: [], loading: false, error: '' },
+    notifications: { items: [], loading: false, error: '', unread: 0 },
     widget: { items: [], loading: false, error: '' },
     sitePanel: { groupId: null, group: null, tab: 'kasa', loading: false, error: '', canManage: false, isOwner: false, ledger: [], polls: [], votes: [], feedback: [], events: [] },
     groups: { mine: [], all: [], discover: [], invites: [], loading: false, error: '', formOpen: false, detail: null, detailLoading: false, detailError: '', members: [], candidateQuery: '' },
@@ -385,7 +386,9 @@ function toast(text) {
       if (!state.profile.active_hood_id) { await openOnboarding(); return; }
       state.view = 'feed';
       await loadFeed();
+      await refreshUnreadNotifications();
       renderApp();
+      startUnreadPolling();
     } catch (e) {
       clearSession();
       renderAuth(String(e.message || e));
@@ -570,7 +573,9 @@ function toast(text) {
     }
     state.view = 'feed';
     await loadFeed();
+    await refreshUnreadNotifications();
     renderApp();
+    startUnreadPolling();
   }
   window.mhGoogleCredential = async function (response) {
     try {
@@ -869,6 +874,28 @@ function toast(text) {
   // ------------------------------------------------------------------
   // uygulama kabuğu
   // ------------------------------------------------------------------
+  function updateNavBadges() {
+    var n = state.notifications.unread || 0;
+    document.querySelectorAll('[data-nav-notif-badge]').forEach(function (el) {
+      el.textContent = n > 99 ? '99+' : String(n);
+      el.style.display = n > 0 ? 'inline-flex' : 'none';
+    });
+  }
+
+  async function refreshUnreadNotifications() {
+    if (!state.session || !state.profile) return;
+    try {
+      var rows = await api('/rest/v1/notifications?select=id&profile_id=eq.' + encodeURIComponent(state.session.user_id) + '&read_at=is.null&limit=100');
+      state.notifications.unread = (rows || []).length;
+      updateNavBadges();
+    } catch (e) {}
+  }
+
+  function startUnreadPolling() {
+    if (unreadPollTimer) return;
+    unreadPollTimer = setInterval(function () { if (state.session) refreshUnreadNotifications(); }, 30000);
+  }
+
   function renderApp() {
     var p = state.profile;
     var hood = p && p.active_hood_id ? (state.feed.hoodName || 'Mahalle') : 'Mahalle';
@@ -888,7 +915,7 @@ function toast(text) {
             '<button data-view="businesses" class="' + (state.view.indexOf('business') === 0 ? 'on' : '') + '">' + icon('store', 19) + ' İşletmeler</button>' +
             '<button data-view="groups" class="' + (state.view === 'groups' ? 'on' : '') + '">' + icon('users', 19) + ' Gruplarım</button>' +
             '<button data-view="messages" class="' + (state.view === 'messages' ? 'on' : '') + '">' + icon('message', 19) + ' Mesajlar</button>' +
-            '<button data-view="notifications" class="' + (state.view === 'notifications' ? 'on' : '') + '">' + icon('bell', 19) + ' Bildirimler</button>' +
+            '<button data-view="notifications" class="' + (state.view === 'notifications' ? 'on' : '') + '">' + icon('bell', 19) + ' Bildirimler<span class="prod-nav-badge" data-nav-notif-badge style="display:none"></span></button>' +
             '<button data-view="profile" class="' + (state.view === 'profile' || state.view === 'admin' ? 'on' : '') + '">' + icon('user', 19) + ' Profil</button>' +
           '</nav>' +
           '<button class="prod-shell-user" id="go-profile">' +
@@ -907,7 +934,7 @@ function toast(text) {
         '<button data-view="widget" class="' + (state.view === 'widget' ? 'on' : '') + '">' + icon('layers', 19) + '<span>Widget</span></button>' +
         '<button data-view="groups" class="' + (state.view === 'groups' ? 'on' : '') + '">' + icon('users', 19) + '<span>Gruplarım</span></button>' +
         '<button data-view="messages" class="' + (state.view === 'messages' ? 'on' : '') + '">' + icon('message', 19) + '<span>Mesajlar</span></button>' +
-        '<button data-view="notifications" class="' + (state.view === 'notifications' ? 'on' : '') + '">' + icon('bell', 19) + '<span>Bildirimler</span></button>' +
+        '<button data-view="notifications" class="' + (state.view === 'notifications' ? 'on' : '') + '">' + icon('bell', 19) + '<span>Bildirimler</span><span class="prod-nav-badge" data-nav-notif-badge style="display:none"></span></button>' +
       '</nav>';
     document.getElementById('go-profile').onclick = function () { go('profile'); };
     document.querySelectorAll('[data-view]').forEach(function (b) {
@@ -2260,6 +2287,17 @@ function toast(text) {
       });
     } catch (e) { noteItems = []; }
     state.notifications.items = noteItems.concat(items);
+    if (noteItems.length) {
+      try {
+        await api('/rest/v1/notifications?profile_id=eq.' + encodeURIComponent(state.session.user_id) + '&read_at=is.null', {
+          method: 'PATCH',
+          headers: { Prefer: 'return=minimal' },
+          body: JSON.stringify({ read_at: new Date().toISOString() })
+        });
+      } catch (e) {}
+      state.notifications.unread = 0;
+      updateNavBadges();
+    }
     } catch (e) {
       state.notifications.error = e.message || 'Bildirimler yüklenemedi.';
     } finally {
@@ -2736,6 +2774,7 @@ function toast(text) {
       sp.error = e.message || 'Site yönetimi verileri yüklenemedi.';
     } finally {
       sp.loading = false; renderApp();
+      refreshUnreadNotifications();
     }
   }
 
@@ -3324,7 +3363,7 @@ function toast(text) {
   });
 
   var _renderApp = renderApp;
-  renderApp = function () { _renderApp(); if (state.view === 'profile') { var s = document.getElementById('signout'); if (s) s.onclick = signOut; var c = document.getElementById('change-hood'); if (c) c.onclick = function () { openOnboarding(); }; } };
+  renderApp = function () { _renderApp(); updateNavBadges(); if (state.view === 'profile') { var s = document.getElementById('signout'); if (s) s.onclick = signOut; var c = document.getElementById('change-hood'); if (c) c.onclick = function () { openOnboarding(); }; } };
 
   boot();
 })();
