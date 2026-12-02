@@ -1416,7 +1416,7 @@
         '<button class="prod-btn ghost sm" data-profile-account="belediye">Belediye hesabı</button>' +
         '<button class="prod-btn ghost sm" data-profile-account="muhtar">Muhtar hesabı</button></div></section>' +
       '<section class="prod-card"><h2>Hesap</h2><div class="prod-row">' +
-        (p.role === 'admin' ? '<button class="prod-btn ghost" id="open-admin">Platform yönetimi</button>' : '') +
+        (p.role === 'admin' ? '<a class="prod-btn ghost" href="/admin" target="_blank" rel="noopener">Yönetim sayfası</a>' : '') +
         '<button class="prod-btn ghost" id="signout">' + icon('out', 14) + ' Çıkış yap</button></div></section>' +
       '</div><aside class="prod-side"><section class="prod-card"><h2>Mahalle değiştir</h2><p class="prod-sub" style="margin:0 0 10px">Başka bir mahalleye geçmek için yeni mahalle seç.</p><button class="prod-btn ghost sm" id="change-hood">Mahalle seç</button></section></aside></div>';
   }

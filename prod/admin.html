@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Yönetim · Mahallemiz</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css?v=6">
+  <style>
+    .adm-wrap { max-width: 1180px; margin: 0 auto; padding: 22px 24px 60px; }
+    .adm-top { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding-bottom: 16px; border-bottom: 1px solid var(--prod-line); }
+    .adm-top .prod-brand { color: var(--prod-ink); font-size: 19px; }
+    .adm-top-right { margin-left: auto; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .adm-user { display: flex; align-items: center; gap: 8px; color: var(--prod-muted); font-size: 12.5px; }
+    .adm-user .prod-avatar { width: 30px; height: 30px; }
+    .adm-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin: 22px 0 16px; flex-wrap: wrap; }
+    .adm-head h1 { margin: 0; font-size: clamp(26px, 3.3vw, 34px); letter-spacing: -.035em; }
+    .adm-head p { margin: 5px 0 0; color: var(--prod-muted); font-size: 13px; }
+    .adm-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 16px; }
+    .adm-stat { background: #fff; border: 1px solid var(--prod-line); border-radius: 14px; padding: 13px 15px; box-shadow: var(--prod-shadow); }
+    .adm-stat b { display: block; font-size: 24px; letter-spacing: -.04em; line-height: 1.1; }
+    .adm-stat span { display: block; color: var(--prod-muted); font-size: 11.5px; margin-top: 3px; }
+    .adm-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin: 4px 0 14px; }
+    .adm-tab { border: 1px solid var(--prod-line); background: #fff; border-radius: 999px; padding: 8px 13px; font: inherit; font-size: 12.5px; font-weight: 650; color: var(--prod-muted); cursor: pointer; }
+    .adm-tab.on { background: var(--prod-brand); color: #fff; border-color: var(--prod-brand); }
+    .adm-list { display: flex; flex-direction: column; gap: 10px; }
+    .adm-card { background: #fff; border: 1px solid var(--prod-line); border-radius: 15px; padding: 15px 16px; box-shadow: var(--prod-shadow); }
+    .adm-card-top { display: flex; align-items: flex-start; gap: 12px; justify-content: space-between; }
+    .adm-card h3 { margin: 0; font-size: 15px; letter-spacing: -.015em; }
+    .adm-meta { color: var(--prod-muted); font-size: 12px; line-height: 1.55; margin-top: 3px; }
+    .adm-badge { display: inline-flex; align-items: center; border-radius: 999px; padding: 3px 9px; font-size: 10.5px; font-weight: 700; white-space: nowrap; }
+    .adm-badge.pending { background: #FBF1DE; color: #8A5A2B; }
+    .adm-badge.active { background: #E7F1EA; color: #16694C; }
+    .adm-badge.closed { background: #FBE9E5; color: #A33A2A; }
+    .adm-badge.suspended { background: #F0ECF8; color: #5D4E86; }
+    .adm-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 11px; }
+    .adm-empty { background: #fff; border: 1px dashed var(--prod-line); border-radius: 15px; padding: 28px 16px; text-align: center; color: var(--prod-muted); font-size: 13px; }
+    .adm-gate { max-width: 480px; margin: 80px auto; background: #fff; border: 1px solid var(--prod-line); border-radius: 18px; padding: 28px; box-shadow: var(--prod-shadow); text-align: center; }
+    .adm-gate h1 { margin: 0 0 8px; font-size: 24px; letter-spacing: -.03em; }
+    .adm-gate p { margin: 0 0 16px; color: var(--prod-muted); font-size: 13.5px; line-height: 1.6; }
+    .adm-note { margin-top: 12px; color: var(--prod-muted); font-size: 11.5px; line-height: 1.5; }
+    @media (max-width: 700px) {
+      .adm-stats { grid-template-columns: 1fr 1fr; }
+      .adm-wrap { padding: 16px 16px 40px; }
+      .adm-card-top { flex-direction: column; }
+    }
+  </style>
+</head>
+<body class="prod-body">
+  <div id="admin-root"><div class="prod-loading">Yönetim yükleniyor…</div></div>
+  <script src="config.js"></script>
+  <script src="admin.js?v=2"></script>
+</body>
+</html>
