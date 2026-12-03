@@ -1490,6 +1490,7 @@ function toast(text) {
   function renderPost(p) {
     if (state.feed.editId === p.id) return renderEditPost(p);
     var comments = state.feed.comments[p.id];
+    var commentCount = Number(p.comment_count) || (comments ? comments.length : 0);
     var inst = p.institution ? (Array.isArray(p.institution) ? p.institution[0] : p.institution) : null;
     var authorName = inst ? inst.name : publicName(p.author_display || 'Komşu');
     var authorBadge = inst ? ' ' + verifyBadge('✓ Resmî') : (p.author_verified ? ' ' + verifyBadge('✓ Onaylı') : '');
@@ -1502,7 +1503,7 @@ function toast(text) {
       (p.event_at ? icon('calendar', 14) + ' ' + esc(new Date(p.event_at).toLocaleDateString('tr-TR', { weekday: 'short', day: 'numeric', month: 'short' })) + ' · ' + esc(new Date(p.event_at).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })) : '') +
       (p.event_place ? (p.event_at ? ' · ' : '') + icon('pin', 14) + ' ' + esc(p.event_place) : '') +
     '</div>' : '') +
-      '<div class="prod-post-actions"><button class="prod-linkbtn" data-comments="' + p.id + '">' + icon('message', 13) + ' Yorumlar</button>' +
+      '<div class="prod-post-actions"><button class="prod-linkbtn" data-comments="' + p.id + '">' + icon('message', 13) + ' Yorumlar' + (commentCount > 0 ? ' (' + commentCount + ')' : '') + '</button>' +
         '<button class="prod-linkbtn" data-report="' + p.id + '">' + icon('flag', 13) + ' Şikâyet</button>' +
         (p.author_id === state.session.user_id ? '<button class="prod-linkbtn" data-edit-post="' + p.id + '">' + icon('edit', 13) + ' Düzenle</button>' : '') +
         (p.author_id === state.session.user_id ? '<button class="prod-linkbtn" data-delete-post="' + p.id + '">' + icon('trash', 13) + ' Sil</button>' : '') + '</div>' +
@@ -1740,6 +1741,8 @@ function toast(text) {
         try {
           await api('/rest/v1/comments', { method: 'POST', body: JSON.stringify({ post_id: id, author_id: state.session.user_id, body: body }) });
           input.value = '';
+          var source = (state.feed.posts || []).filter(function (x) { return x.id === id; })[0];
+          if (source) source.comment_count = (Number(source.comment_count) || 0) + 1;
           await loadComments(id);
         } catch (err) { toast(err.message || 'Yorum gönderilemedi.'); }
       };

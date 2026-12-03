@@ -136,3 +136,11 @@
 - Mobil sağa/sola kaydırma ile kapsam değişiyor.
 - UI testi: ilçe kapsamında paylaşım oluşturuldu; İlçe ve İl akışında görünür; sağa kaydırma İl’e geçti.
 - Canlı sürüm: `app.js?v=100`.
+
+
+## Yorum sayısı
+
+- Akış gönderilerinde yorum varsa buton **“Yorumlar (n)”** biçiminde sayı gösteriyor.
+- Yorum yoksa yalnızca “Yorumlar” görünüyor.
+- Yeni yorumdan sonra sayı anında artıyor.
+- Test: 2 yorumlu gönderide buton **Yorumlar (2)** göründü.
