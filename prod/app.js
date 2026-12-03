@@ -1496,9 +1496,10 @@ function toast(text) {
               [['sohbet','Sohbet'],['duyuru','Duyuru'],['etkinlik','Etkinlik'],['yardim','Yardım'],['kayip','Kayıp']].map(function (c, i) {
                 return '<button type="button" class="prod-cat-pill' + (i === 0 ? ' on' : '') + '" data-post-cat="' + c[0] + '">' + c[1] + '</button>';
               }).join('') +
-            '</div><span class="prod-muted" style="font-size:11.5px">Mahallene paylaş</span></div>' +
+            '</div></div>' +
             '<input type="hidden" id="post-cat" value="sohbet">' +
-            '<textarea class="prod-textarea" id="post-body" maxlength="5000" rows="3" placeholder="Mahallenle ne paylaşmak istersin?"></textarea>' +
+            '<textarea class="prod-textarea" id="post-body" maxlength="5000" rows="3" placeholder="Ne paylaşmak istersin?"></textarea>' +
+            '<p class="prod-note" style="margin:7px 0 0">Paylaşımın il genelinde görünür. Mahalle ve ilçe sekmeleri yalnızca görünümü daraltır.</p>' +
             '<div class="prod-event-fields" id="event-fields" style="display:none">' +
               '<label class="prod-field"><span>Tarih</span><input class="prod-input" type="date" id="post-event-date"></label>' +
               '<label class="prod-field"><span>Saat</span><input class="prod-input" type="time" id="post-event-time"></label>' +
@@ -1514,7 +1515,7 @@ function toast(text) {
           f.posts.length ? f.posts.map(function (p) {
             return '<section class="prod-card prod-feed-card">' + renderPost(p) + '</section>';
           }).join('') :
-          '<section class="prod-card"><div class="prod-empty"><b>Henüz paylaşım yok</b>İlk komşu sen ol; mahallene bir merhaba yaz.</div></section>') +
+          '<section class="prod-card"><div class="prod-empty"><b>Henüz paylaşım yok</b>İlk paylaşımı sen yap; bir merhaba yeter.</div></section>') +
       '</div></div>';
   }
 
@@ -1772,7 +1773,7 @@ function toast(text) {
         document.getElementById('post-body').value = '';
         await loadFeed();
         renderApp();
-        toast('Paylaşımın mahallene eklendi.');
+        toast('Paylaşımın il genelinde yayınlandı.');
       } catch (err) { toast(err.message || 'Paylaşım gönderilemedi.'); btn.disabled = false; }
     };
     document.querySelectorAll('[data-edit-post]').forEach(function (b) {
