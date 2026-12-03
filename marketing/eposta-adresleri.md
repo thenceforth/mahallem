@@ -25,6 +25,13 @@ Tüm adresler **mahallemiz.net** alan adına bağlıdır. Gelen postalar `mehmet
 
 ## Giden posta gönderme
 
+**Gmail gönderim ayarı tamamlandı.**
+
+- `alper@mahallemiz.net` Gmail’e “başka adresten gönder” olarak eklendi.
+- Resend SMTP: `smtp.resend.com`, port `465`, SSL.
+- Gmail tarafından **doğrulandı**.
+- `alper@mahallemiz.net` şu anda **varsayılan gönderen** adres.
+
 Resend SMTP bilgileri ve API anahtarı `.secrets/resend.env` dosyasında tutulur. Gmail’de “Başka adresten e-posta gönder” özelliğiyle `basin@mahallemiz.net` adresi eklenebilir.
 
 > Şifreler ve API anahtarları repoya eklenmez.
