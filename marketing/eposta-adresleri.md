@@ -58,3 +58,12 @@ Resend SMTP bilgileri ve API anahtarı `.secrets/resend.env` dosyasında tutulur
 - Yeni kullanıcılar için hesap sunucu tarafında oluşturuluyor.
 - IP/e-posta bazlı saatlik gönderim sınırı var; istek kayıtları 1 gün sonra siliniyor.
 - Test: yeni ve mevcut kullanıcı için gönderim 200; Resend’de **delivered**.
+
+## Bu ben değilim
+
+- Giriş e-postasının alt bilgisine **“Bu ben değilim”** bağlantısı eklendi (Türkçe + İngilizce).
+- Bağlantı doğrudan işlem yapmaz; `/giris-iptal` sayfasında kullanıcı butona bastığında çalışır. Böylece e-posta güvenlik tarayıcıları yanlışlıkla işlem tetiklemez.
+- Doğrulanmamış yeni hesap varsa kaldırılır.
+- E-posta zaten doğrulanmış bir hesaba aitse hesap silinmez; kullanıcı korunur.
+- Bildirim token’ları 24 saat sonra geçersiz olur; günlük temizlik görevi vardır.
+- Test: yeni e-posta + sahte hesap oluşturuldu, “bu ben değilim” işlemi hesabı sildi.
