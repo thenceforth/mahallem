@@ -657,7 +657,7 @@ function toast(text) {
       '</div>' +
     '</section>' +
 
-    '<section class="prod-account-band" id="hesap-ac">' +
+    '<span id="hesap" aria-hidden="true"></span><section class="prod-account-band" id="hesap-ac">' +
       '<div class="prod-sec-head"><span class="prod-kicker">Hesap türü</span><h2>Hangi hesabı açacaksın?</h2>' +
       '<p>Hepsi tek bir sakin hesabıyla başlar. Önce sakin girişi yaparsın; ardından seçtiğin hesabın başvuru formu açılır.</p></div>' +
       '<div class="prod-account-grid">' +

@@ -73,6 +73,12 @@
 - `/basin` sayfasına belediye ürün güncellemesi eklendi.
 - `/belediyeler` sayfası sitemap’e eklendi.
 
+## Dönüşüm düzeltmesi
+
+- Belediye e-postalarındaki `/#hesap` bağlantısı, sayfadaki hesap bölümüne gitmiyordu.
+- Ana sayfaya `id="hesap"` çapası eklendi.
+- `app.js?v=97` yayında.
+
 ## Site / ürün
 
 - Belediye resmî e-posta alan adıyla **otomatik onay** devrede.
