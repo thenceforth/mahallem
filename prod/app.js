@@ -1255,7 +1255,6 @@ function toast(text) {
       '<div class="prod-shell' + (isFeed ? '' : ' no-rail') + '">' +
         '<aside class="prod-shell-side">' +
           '<a class="prod-brand" href="./">' + icon('home', 22) + ' Mahallemiz</a>' +
-          '<button class="prod-mobile-avatar" data-view="profile" aria-label="Profil">' + esc(initials(p.display_name)) + '</button>' +
           '<div class="prod-shell-hood"><span class="prod-shell-hood-ic">' + icon('pin', 16) + '</span>' +
             '<div><b>' + esc(hood) + '</b><small>Mahallemiz · komşuluk ağı</small></div></div>' +
           '<nav class="prod-shell-nav">' +
@@ -1274,7 +1273,17 @@ function toast(text) {
             '<span><b>' + esc(publicName(p.display_name)) + '</b><small>' + esc(hood) + ' · ' + esc(p.user_no || 'sakin') + '</small></span>' +
             (isVerifiedResident() ? verifyBadge('✓') : '') +
           '</button>' +
-          '<button type="button" class="prod-install-side" data-pwa-install="1">' + icon('download', 16) + ' Uygulamayı yükle</button>' +
+          '<button type="button" class="prod-install-side" data-pwa-install="1">' + icon('download', 16) + '<span class="prod-install-label">Uygulamayı yükle</span></button>' +
+          '<button type="button" class="prod-mobile-menu" id="mobile-menu-btn" aria-label="Hesap menüsü" aria-expanded="false">' +
+            '<span class="prod-mobile-menu-lines" aria-hidden="true"><i></i><i></i><i></i></span>' +
+            '<span class="prod-mobile-menu-initials">' + esc(initials(p.display_name)) + '</span>' +
+          '</button>' +
+          '<div class="prod-mobile-menu-pop" id="mobile-menu-pop" hidden>' +
+            '<div class="prod-mobile-menu-user"><span class="prod-avatar">' + esc(initials(p.display_name)) + '</span><div><b>' + esc(publicName(p.display_name)) + '</b><small>' + esc(hood) + ' · ' + esc(p.user_no || 'sakin') + '</small></div></div>' +
+            '<button type="button" class="prod-mobile-menu-item" data-view="profile">' + icon('user', 16) + ' Profil</button>' +
+            '<button type="button" class="prod-mobile-menu-item" data-view="notifications">' + icon('bell', 16) + ' Bildirimler</button>' +
+            '<button type="button" class="prod-mobile-menu-item prod-mobile-menu-signout" id="mobile-signout">' + icon('out', 16) + ' Çıkış yap</button>' +
+          '</div>' +
         '</aside>' +
         '<main class="prod-shell-main">' + renderView() + '</main>' +
         (isFeed ? '<aside class="prod-shell-rail">' + renderRail() + '</aside>' : '') +
@@ -1293,6 +1302,18 @@ function toast(text) {
     document.querySelectorAll('[data-view]').forEach(function (b) {
       b.onclick = function () { go(b.dataset.view); };
     });
+    var mobileMenuBtn = document.getElementById('mobile-menu-btn');
+    var mobileMenuPop = document.getElementById('mobile-menu-pop');
+    if (mobileMenuBtn && mobileMenuPop) {
+      mobileMenuBtn.onclick = function (e) {
+        e.stopPropagation();
+        var willOpen = mobileMenuPop.hidden;
+        mobileMenuPop.hidden = !willOpen;
+        mobileMenuBtn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+      };
+    }
+    var mobileSignout = document.getElementById('mobile-signout');
+    if (mobileSignout) mobileSignout.onclick = signOut;
     bindView();
   }
 
@@ -5174,6 +5195,12 @@ function toast(text) {
   // global event delegation (view değişimlerinden sonra)
   // ------------------------------------------------------------------
   document.addEventListener('click', function (e) {
+    var mobilePop = document.getElementById('mobile-menu-pop');
+    if (mobilePop && !mobilePop.hidden && !e.target.closest('#mobile-menu-btn') && !e.target.closest('#mobile-menu-pop')) {
+      mobilePop.hidden = true;
+      var mb = document.getElementById('mobile-menu-btn');
+      if (mb) mb.setAttribute('aria-expanded', 'false');
+    }
     var el = e.target.closest('button, [data-join]');
     if (!el) return;
     if (el.id === 'signout') { signOut(); return; }
