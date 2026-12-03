@@ -1250,3 +1250,24 @@ body.prod-body {
   .prod-share { grid-template-columns: 1fr; gap: 16px; padding: 20px; margin-top: 30px; }
   .prod-share-actions { justify-content: flex-start; }
 }
+
+/* ---------------- bülten ---------------- */
+.prod-newsletter { width: min(1080px, calc(100% - 32px)); margin: 22px auto 0; padding: 24px; border: 1px solid var(--prod-line); border-radius: 18px; background: #fff; box-shadow: var(--prod-shadow); display: grid; grid-template-columns: 1.1fr .9fr; gap: 24px; align-items: center; }
+.prod-newsletter h2 { margin: 7px 0 6px; font-size: clamp(22px, 3vw, 30px); letter-spacing: -.04em; line-height: 1.1; }
+.prod-newsletter p { margin: 0; color: var(--prod-muted); font-size: 12.5px; line-height: 1.6; max-width: 560px; }
+.prod-newsletter-form { display: flex; flex-direction: column; gap: 8px; }
+.prod-newsletter-form label:not(.prod-newsletter-consent) { display: flex; flex-direction: column; gap: 5px; color: var(--prod-muted); font-size: 10px; font-weight: 700; letter-spacing: .02em; }
+.prod-newsletter-form input[type=email] { width: 100%; border: 1px solid var(--prod-line); border-radius: 9px; background: #FCFAF5; padding: 11px 12px; font: inherit; font-size: 13px; color: var(--prod-ink); outline: none; }
+.prod-newsletter-form input[type=email]:focus { border-color: var(--prod-brand); background: #fff; }
+.prod-newsletter-consent { display: flex; align-items: flex-start; gap: 7px; color: var(--prod-muted); font-size: 10px; line-height: 1.45; cursor: pointer; }
+.prod-newsletter-consent input { margin-top: 2px; accent-color: var(--prod-brand); }
+.prod-newsletter-consent a { color: var(--prod-brand); text-decoration: underline; }
+.prod-newsletter-form .prod-btn { align-self: flex-start; }
+.prod-newsletter-status { min-height: 15px; color: var(--prod-brand); font-size: 11px; font-weight: 600; }
+.bulten-page { max-width: 680px; margin: 0 auto; padding: 34px 20px 60px; }
+.bulten-card { background: #fff; border: 1px solid var(--prod-line); border-radius: 18px; box-shadow: var(--prod-shadow); padding: 30px; }
+.bulten-card h1 { margin: 8px 0 10px; font-size: clamp(30px, 5vw, 44px); letter-spacing: -.05em; line-height: 1.05; }
+.bulten-card p { color: var(--prod-muted); font-size: 14px; line-height: 1.7; }
+.bulten-card .prod-btn { margin-top: 12px; }
+.bulten-error { color: #A33A2A; }
+@media (max-width: 800px) { .prod-newsletter { grid-template-columns: 1fr; gap: 16px; padding: 19px; } }

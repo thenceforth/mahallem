@@ -187,9 +187,125 @@ async function districtPage(env, ilSlug, ilceSlug) {
   return pageHtml({ title: district.ilce + ' mahalleleri — ' + province.il, description: province.il + ' ' + district.ilce + '’daki ' + hoods.length + ' mahalleyi keşfet. Mahalleni bul, komşularınla tanış ve mahalle gündemini takip et.', path: '/mahalleler/' + ilSlug + '/' + ilceSlug, breadcrumbs: breadcrumbs, body: body });
 }
 
+function newsletterJson(data, status) {
+  return new Response(JSON.stringify(data), { status: status || 200, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
+}
+
+async function newsletterDb(env, path, options) {
+  const res = await fetch(env.SUPABASE_URL.replace(/\/$/, '') + '/rest/v1/' + path, {
+    method: (options && options.method) || 'GET',
+    headers: {
+      apikey: env.SUPABASE_SERVICE_ROLE_KEY,
+      Authorization: 'Bearer ' + env.SUPABASE_SERVICE_ROLE_KEY,
+      'Content-Type': 'application/json',
+      Prefer: (options && options.prefer) || 'return=representation'
+    },
+    body: options && options.body ? JSON.stringify(options.body) : undefined
+  });
+  const text = await res.text();
+  let data = null;
+  try { data = text ? JSON.parse(text) : null; } catch (e) { data = text; }
+  if (!res.ok) throw new Error('DB ' + res.status + ' ' + (typeof data === 'string' ? data : JSON.stringify(data)));
+  return data;
+}
+
+async function newsletterSend(env, payload) {
+  const res = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: {
+      Authorization: 'Bearer ' + env.RESEND_API_KEY,
+      'Content-Type': 'application/json; charset=utf-8',
+      'User-Agent': 'MahallemizNewsletter/1.0',
+      Accept: 'application/json'
+    },
+    body: JSON.stringify(payload)
+  });
+  const data = await res.json().catch(function () { return null; });
+  if (!res.ok) throw new Error('Resend ' + res.status + ' ' + JSON.stringify(data));
+  return data;
+}
+
+async function newsletter(request, env, url) {
+  const path = url.pathname;
+  try {
+    if (path === '/api/newsletter/subscribe' && request.method === 'POST') {
+      const body = await request.json().catch(function () { return {}; });
+      const email = String(body.email || '').trim().toLowerCase();
+      const name = String(body.name || '').trim().slice(0, 120);
+      const consent = body.consent === true;
+      if (!consent) return newsletterJson({ ok: false, error: 'Onay gerekli.' }, 400);
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || email.length > 254) return newsletterJson({ ok: false, error: 'Geçerli bir e-posta adresi girin.' }, 400);
+      const existing = await newsletterDb(env, 'newsletter_subscribers?email=eq.' + encodeURIComponent(email) + '&select=id,status');
+      if (Array.isArray(existing) && existing.some(function (x) { return x.status === 'confirmed'; })) {
+        return newsletterJson({ ok: true, status: 'already' });
+      }
+      const token = crypto.randomUUID();
+      await newsletterDb(env, 'newsletter_subscribers?on_conflict=email', {
+        method: 'POST',
+        prefer: 'resolution=merge-duplicates,return=minimal',
+        body: { email: email, name: name || null, status: 'pending', token: token, source: 'site', consent_at: new Date().toISOString(), updated_at: new Date().toISOString(), confirmed_at: null, unsubscribed_at: null }
+      });
+      const confirm = 'https://mahallemiz.net/api/newsletter/confirm?token=' + encodeURIComponent(token);
+      const unsubscribe = 'https://mahallemiz.net/api/newsletter/unsubscribe?token=' + encodeURIComponent(token);
+      const html = '<div style="font-family:Segoe UI,Arial,sans-serif;color:#1B2A22;line-height:1.65;max-width:600px">' +
+        '<h1 style="color:#16694C;font-size:28px;letter-spacing:-.04em">Mahallemiz bülteni</h1>' +
+        '<p>Merhaba' + (name ? ' ' + name : '') + ',</p>' +
+        '<p>Mahallemiz bültenine abone olmak üzeresin. Onaylamak için aşağıdaki bağlantıya tıkla.</p>' +
+        '<p><a href="' + confirm + '" style="display:inline-block;background:#16694C;color:#fff;text-decoration:none;border-radius:8px;padding:12px 18px;font-weight:700">Aboneliği onayla</a></p>' +
+        '<p style="font-size:12px;color:#5F665E">Bu isteği sen yapmadıysan bu e-postayı yok sayabilirsin. <a href="' + unsubscribe + '">Abonelikten çık</a></p>' +
+        '</div>';
+      const text = 'Mahallemiz bülteni\n\nAboneliğini onayla: ' + confirm + '\n\nAbonelikten çık: ' + unsubscribe;
+      try {
+        await newsletterSend(env, { from: 'Mahallemiz <merhaba@mahallemiz.net>', to: [email], reply_to: 'alper@mahallemiz.net', subject: 'Mahallemiz bülten aboneliğini onayla', html: html, text: text });
+      } catch (e) {
+        return newsletterJson({ ok: false, error: 'Onay e-postası gönderilemedi. Lütfen tekrar dene.' }, 502);
+      }
+      return newsletterJson({ ok: true, status: 'pending' });
+    }
+    if (path === '/api/newsletter/confirm') {
+      const token = String(url.searchParams.get('token') || '');
+      if (!/^[0-9a-f-]{36}$/i.test(token)) return Response.redirect('https://mahallemiz.net/bulten?durum=hata', 302);
+      await newsletterDb(env, 'newsletter_subscribers?token=eq.' + encodeURIComponent(token), { method: 'PATCH', prefer: 'return=minimal', body: { status: 'confirmed', confirmed_at: new Date().toISOString(), updated_at: new Date().toISOString() } });
+      return Response.redirect('https://mahallemiz.net/bulten?durum=onaylandi', 302);
+    }
+    if (path === '/api/newsletter/unsubscribe') {
+      const token = String(url.searchParams.get('token') || '');
+      if (!/^[0-9a-f-]{36}$/i.test(token)) return Response.redirect('https://mahallemiz.net/bulten?durum=hata', 302);
+      await newsletterDb(env, 'newsletter_subscribers?token=eq.' + encodeURIComponent(token), { method: 'PATCH', prefer: 'return=minimal', body: { status: 'unsubscribed', unsubscribed_at: new Date().toISOString(), updated_at: new Date().toISOString() } });
+      return Response.redirect('https://mahallemiz.net/bulten?durum=ayrildi', 302);
+    }
+    if (path === '/api/newsletter/send' && request.method === 'POST') {
+      const auth = request.headers.get('authorization') || '';
+      if (!env.NEWSLETTER_ADMIN_TOKEN || auth !== 'Bearer ' + env.NEWSLETTER_ADMIN_TOKEN) return newsletterJson({ ok: false, error: 'Yetkisiz.' }, 401);
+      const body = await request.json().catch(function () { return {}; });
+      const subject = String(body.subject || '').trim();
+      const html = String(body.html || '').trim();
+      const text = String(body.text || '').trim();
+      if (!subject || (!html && !text)) return newsletterJson({ ok: false, error: 'Konu ve içerik gerekli.' }, 400);
+      const rows = await newsletterDb(env, 'newsletter_subscribers?status=eq.confirmed&select=email,token&limit=1000');
+      let sent = 0;
+      const errors = [];
+      for (const row of (rows || [])) {
+        const unsub = 'https://mahallemiz.net/api/newsletter/unsubscribe?token=' + encodeURIComponent(row.token);
+        const personalHtml = html.replace(/\{\{unsubscribe_url\}\}/g, unsub);
+        const personalText = (text || html.replace(/<[^>]+>/g, ' ')).replace(/\{\{unsubscribe_url\}\}/g, unsub);
+        try {
+          await newsletterSend(env, { from: 'Mahallemiz <merhaba@mahallemiz.net>', to: [row.email], reply_to: 'alper@mahallemiz.net', subject: subject, html: personalHtml, text: personalText });
+          sent++;
+        } catch (e) { errors.push({ email: row.email, error: String(e.message || e) }); }
+      }
+      return newsletterJson({ ok: errors.length === 0, sent: sent, errors: errors });
+    }
+    return newsletterJson({ ok: false, error: 'Bulunamadı.' }, 404);
+  } catch (e) {
+    return newsletterJson({ ok: false, error: String(e.message || e) }, 500);
+  }
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (url.pathname.startsWith('/api/newsletter/')) return newsletter(request, env, url);
     if (url.pathname === '/sitemap.xml') return sitemap(env);
     if (url.pathname === '/mahalleler' || url.pathname === '/mahalleler/') {
       return htmlResponse(await directoryPage(env));

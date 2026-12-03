@@ -568,6 +568,36 @@ function toast(text) {
     landingPopupTimer = setInterval(spawnLandingBubble, 3000);
   }
 
+  async function submitNewsletter(e) {
+    if (e) e.preventDefault();
+    var email = document.getElementById('newsletter-email');
+    var consent = document.getElementById('newsletter-consent');
+    var status = document.getElementById('newsletter-status');
+    var button = e && e.target ? e.target.querySelector('button[type="submit"]') : null;
+    if (!email || !consent) return;
+    if (!email.value.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.value.trim())) {
+      if (status) status.textContent = 'Geçerli bir e-posta adresi gir.';
+      return;
+    }
+    if (!consent.checked) {
+      if (status) status.textContent = 'Devam etmek için KVKK onayını işaretle.';
+      return;
+    }
+    if (status) status.textContent = 'Gönderiliyor…';
+    if (button) button.disabled = true;
+    try {
+      var res = await fetch('/api/newsletter/subscribe', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: email.value.trim(), consent: true }) });
+      var data = await res.json().catch(function () { return {}; });
+      if (!res.ok || !data.ok) throw new Error(data.error || 'Abonelik başlatılamadı.');
+      if (status) status.textContent = data.status === 'already' ? 'Bu e-posta zaten onaylı bülten abonesi.' : 'Onay bağlantısı e-posta adresine gönderildi. Gelen kutunu kontrol et.';
+      if (data.status !== 'already' && e && e.target) e.target.reset();
+    } catch (err) {
+      if (status) status.textContent = err.message || 'Bir hata oluştu; lütfen tekrar dene.';
+    } finally {
+      if (button) button.disabled = false;
+    }
+  }
+
   function shareLanding(platform) {
     var url = 'https://mahallemiz.net/';
     var text = 'Mahallemiz — mahallenin komşuluk ağı. Mahallene katıl, komşularınla tanış:';
@@ -692,8 +722,10 @@ function toast(text) {
     '<button type="button" class="prod-share-btn ghost" data-share="copy">Bağlantıyı kopyala</button></div></section>' +
 
     '<footer class="prod-landing-footer"><a class="prod-brand" href="./">' + icon('home', 18) + ' Mahallemiz</a>' +
-      '<div class="prod-row"><a href="mahalleler">Mahalle rehberi</a><a href="basin">Basın</a><a href="#sss">SSS</a><a href="legal#kvkk">KVKK</a><a href="legal#gizlilik">Gizlilik</a><a href="legal#kullanim">Kullanım koşulları</a></div>' +
+      '<div class="prod-row"><a href="mahalleler">Mahalle rehberi</a><a href="#bulten">Bülten</a><a href="basin">Basın</a><a href="#sss">SSS</a><a href="legal#kvkk">KVKK</a><a href="legal#gizlilik">Gizlilik</a><a href="legal#kullanim">Kullanım koşulları</a></div>' +
       '<span>© 2026 Mahallemiz · Tüm hesaplar ve modüller ücretsiz</span></footer>' +
+    '<section class="prod-newsletter" id="bulten"><div class="prod-newsletter-copy"><span class="prod-kicker">Mahallemiz bülteni</span><h2>Mahalledeki yenilikler e-postanda.</h2><p>Yeni özellikler, yerel rehber ve tanıtım haberleri için abone ol. Yalnızca onay verdiğin adrese göndeririz.</p></div>' +
+    '<form id="newsletter-form" class="prod-newsletter-form" novalidate><label>E-posta adresin<input id="newsletter-email" type="email" autocomplete="email" placeholder="ornek@eposta.com" required></label><label class="prod-newsletter-consent"><input id="newsletter-consent" type="checkbox" required> <span><a href="legal#kvkk" target="_blank" rel="noopener">KVKK aydınlatma metnini</a> okudum; tanıtım e-postası almak istiyorum.</span></label><button class="prod-btn" type="submit">Bültene abone ol</button><span id="newsletter-status" class="prod-newsletter-status" role="status"></span></form></section>' +
     '<div id="landing-live-popups" class="landing-bubble-layer" aria-hidden="true"></div>' +
     '</div>';
 
@@ -711,6 +743,8 @@ function toast(text) {
   document.querySelectorAll('[data-share]').forEach(function (b) {
     b.onclick = function () { shareLanding(b.dataset.share); };
   });
+  var newsletterForm = document.getElementById('newsletter-form');
+  if (newsletterForm) newsletterForm.onsubmit = submitNewsletter;
   startLandingPopups();
 }
 

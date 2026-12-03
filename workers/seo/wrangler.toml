@@ -5,7 +5,8 @@ workers_dev = false
 routes = [
   { pattern = "mahallemiz.net/sitemap.xml", zone_name = "mahallemiz.net" },
   { pattern = "mahallemiz.net/mahalleler", zone_name = "mahallemiz.net" },
-  { pattern = "mahallemiz.net/mahalleler/*", zone_name = "mahallemiz.net" }
+  { pattern = "mahallemiz.net/mahalleler/*", zone_name = "mahallemiz.net" },
+  { pattern = "mahallemiz.net/api/newsletter/*", zone_name = "mahallemiz.net" }
 ]
 
 [vars]
