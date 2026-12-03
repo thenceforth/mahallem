@@ -16,3 +16,11 @@
 - Adana/Aladağ sınırındaki **31 mahalle duvarına** otomatik yayınlandı.
 - PostgREST kurum ilişkisi doğrulandı.
 
+
+## UI testi
+
+- Belediye hesabıyla giriş yapıldı.
+- Akışta “Resmî duyuru” besteci göründü.
+- Duyuru gönderildi; 31 mahalle duvarına yayınlandı.
+- Gönderi, “Wall UI Belediyesi ✓ Resmî” etiketiyle akışta göründü.
+- Test verileri temizlendi.
