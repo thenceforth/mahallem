@@ -17,7 +17,7 @@ Tarih: 3 Aralık 2026
 - Kullanıcı adı: **@mahallemiznet**
 - Görünen ad: **Mahallemiz**
 - Hesap **geri açıldı**; 3 Aralık 2026 itibarıyla aktif.
-- **4 gönderi** yayında.
+- **5 gönderi** yayında.
 - Bio’da `mahallemiz.net` yer alıyor.
 - Profil: https://www.instagram.com/mahallemiznet/
 
