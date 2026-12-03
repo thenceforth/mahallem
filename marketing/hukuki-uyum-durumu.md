@@ -48,3 +48,18 @@
 3. e-Devlet entegrasyon cevabının beklenmesi.
 4. KVKK VERBİS ve yurt dışı aktarım kontrolleri.
 5. Veri ihlali ve içerik kaldırma prosedürlerinin yazılması.
+
+
+## 3 Aralık 2026 akşam güncellemesi
+
+- Yasal metinler 1.2 sürümüne çıkarıldı:
+  - yaş onayı verisinin kapsamı,
+  - IP/tarayıcı bilgisi içerebilen güvenlik kayıtları,
+  - veri ihlali bildirimi,
+  - yurt dışı aktarım,
+  - VERBİS değerlendirmesi,
+  - 5651 içerik kaldırma ve yasal talep kanalı.
+- İç prosedürler yazıldı: `marketing/hukuki-uyum-prosedurleri.md`.
+- 1 milyon altı olduğu için temsilci, 48 saat ve 6 aylık raporlama yükümlülükleri kapsam dışı.
+- 5651 yer sağlayıcı bildirimi için resmî portal: `https://yersaglayici.siberguvenlik.gov.tr/` ve e-Devlet “BTK Yer Sağlayıcılığı Bildirimi”.
+- Yer sağlayıcı sınıflandırması netleşmeden IP/trafik kaydı başlatılmadı; cihaz parmak izi eklenmeyecek.
