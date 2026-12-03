@@ -347,16 +347,15 @@ function toast(text) {
   // auth / sihirli bağlantı
   // ------------------------------------------------------------------
   async function sendMagicLink(email, displayName) {
-    var redirect = location.origin + location.pathname;
-    var q = '/auth/v1/otp?redirect_to=' + encodeURIComponent(redirect);
-    return authFetch(q, {
+    var res = await fetch('/api/auth/send-link', {
       method: 'POST',
-      body: JSON.stringify({
-        email: email,
-        create_user: true,
-        data: { display_name: displayName || '' },
-      })
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: email, display_name: displayName || '' })
     });
+    var data = {};
+    try { data = await res.json(); } catch (e) {}
+    if (!res.ok) throw new Error(data.error || 'Giriş bağlantısı gönderilemedi.');
+    return data;
   }
 
   function consumeHashSession() {

@@ -47,3 +47,14 @@ Resend SMTP bilgileri ve API anahtarı `.secrets/resend.env` dosyasında tutulur
 - Supabase e-posta gönderim limiti **200/saat** olarak ayarlandı.
 - `noreply@mahallemiz.net` Cloudflare Email Routing’e eklendi; gelen iletiler Gmail’e yönleniyor.
 - Test giriş bağlantısı gönderildi; Resend logunda **Delivered** göründü.
+
+## Giriş e-postası — özel gönderim
+
+- Uygulama artık giriş bağlantısını Supabase’in varsayılan şablonuyla değil, **kendi Cloudflare Pages Function** üzerinden gönderiyor.
+- Gönderen: `Mahallemiz <noreply@mahallemiz.net>`
+- Konu: `Mahallemiz giriş bağlantın hazır · Your Mahallemiz sign-in link`
+- İçerik iki dilli: üstte Türkçe, altta İngilizce.
+- Bağlantı `mahallemiz.net/api/auth/verify` üzerinden Supabase doğrulamasına yönleniyor; e-postada ham `supabase.co` bağlantısı gösterilmiyor.
+- Yeni kullanıcılar için hesap sunucu tarafında oluşturuluyor.
+- IP/e-posta bazlı saatlik gönderim sınırı var; istek kayıtları 1 gün sonra siliniyor.
+- Test: yeni ve mevcut kullanıcı için gönderim 200; Resend’de **delivered**.
