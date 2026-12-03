@@ -154,3 +154,12 @@
 - Sekmeye tıklama da animasyonlu geçiş yapıyor.
 - Mobil dokunmatik kaydırma korunuyor.
 - Canlı sürüm: `app.js?v=103`.
+
+
+## Bölge istatistikleri
+
+- Sağ üstteki istatistik paneli artık **Mahalle / İlçe / İl** satırlarını içeriyor.
+- İlçe satırı ilçedeki tüm mahallelerin toplamını gösteriyor.
+- İl satırı ildeki tüm mahallelerin toplamını gösteriyor.
+- Sakin, onaylı sakin, gönderi, işletme ve kurum sayıları yer alıyor.
+- Canlı sürüm: `app.js?v=104`.

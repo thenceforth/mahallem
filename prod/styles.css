@@ -1275,3 +1275,14 @@ body.prod-body {
 #feed-anim-panel { cursor: grab; touch-action: pan-y; will-change: transform, opacity; }
 #feed-anim-panel:active { cursor: grabbing; }
 #feed-anim-panel button, #feed-anim-panel a, #feed-anim-panel input, #feed-anim-panel textarea, #feed-anim-panel select { cursor: pointer; }
+
+/* bölge istatistik tablosu */
+.prod-region-table { width:100%; border-collapse:collapse; font-size:9.6px; table-layout:fixed; }
+.prod-region-table thead th { color:var(--prod-muted); font-size:8px; font-weight:800; text-align:right; padding:0 0 5px; letter-spacing:.01em; }
+.prod-region-table thead th:first-child { text-align:left; }
+.prod-region-table tbody th { text-align:left; padding:7px 2px 7px 0; border-top:1px solid var(--prod-line); font-weight:700; overflow:hidden; }
+.prod-region-table tbody td { text-align:right; padding:7px 0 7px 2px; border-top:1px solid var(--prod-line); color:var(--prod-ink); font-variant-numeric:tabular-nums; }
+.prod-region-table tbody th b { display:block; font-size:10px; line-height:1.2; }
+.prod-region-table tbody th small { display:block; color:var(--prod-muted); font-size:8.5px; font-weight:500; line-height:1.2; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.prod-region-table tbody tr.on th b { color:var(--prod-brand); }
+.prod-region-table tbody tr.on td { background:#F7FCF9; }

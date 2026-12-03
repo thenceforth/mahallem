@@ -18,7 +18,7 @@
     authMessage: '',
     authError: '',
     onboard: { il: '', ilce: '', q: '', results: [], ils: [], ilceler: [] },
-    feed: { posts: [], loading: false, error: '', comments: {}, editId: null, stats: null, scope: 'mahalle', scopeLoading: false, scopeError: '', wide: null },
+    feed: { posts: [], loading: false, error: '', comments: {}, editId: null, stats: null, regionStats: [], scope: 'mahalle', scopeLoading: false, scopeError: '', wide: null },
     instProfile: { loading: false, row: null, error: '' },
     businesses: { rows: [], owned: [], loading: false, error: '', panel: null, panelLoading: false, panelError: '', site: null, siteLoading: false, siteError: '' },
     admin: { rows: [], institutions: [], loading: false, error: '' },
@@ -1235,10 +1235,16 @@ function toast(text) {
 
   function renderRail() {
     var s = state.feed.stats;
+    var rs = state.feed.regionStats || [];
+    var labels = { mahalle: 'Mahalle', ilce: 'İlçe', il: 'İl' };
     function num(n) { return Number(n || 0).toLocaleString('tr-TR'); }
-    return '<section class="prod-rail-card"><h3>Mahalle istatistikleri</h3>' +
-      '<p class="prod-rail-sub">' + esc(state.feed.hoodName || 'Mahalle') + (state.feed.hoodIlce ? ' · ' + esc(state.feed.hoodIlce) : '') + '</p>' +
-      (s
+    var regionTable = rs.length
+      ? '<table class="prod-region-table"><thead><tr><th>Bölge</th><th>Sakin</th><th>Onaylı</th><th>Gönderi</th><th>İşl.</th><th>Kurum</th></tr></thead><tbody>' +
+        rs.map(function (r) {
+          return '<tr class="' + (state.feed.scope === r.scope ? 'on' : '') + '"><th><b>' + esc(labels[r.scope] || r.scope) + '</b><small>' + esc(r.label || '') + '</small></th>' +
+            '<td>' + num(r.residents) + '</td><td>' + num(r.verified_residents) + '</td><td>' + num(r.posts) + '</td><td>' + num(r.businesses) + '</td><td>' + num(r.institutions) + '</td></tr>';
+        }).join('') + '</tbody></table>'
+      : (s
         ? '<div class="prod-stat-grid">' +
             '<div><b>' + num(s.residents) + '</b><span>Sakin</span></div>' +
             '<div><b>' + num(s.verified_residents) + '</b><span>Onaylı sakin</span></div>' +
@@ -1246,7 +1252,10 @@ function toast(text) {
             '<div><b>' + num(s.businesses) + '</b><span>İşletme</span></div>' +
             '<div><b>' + num(s.institutions) + '</b><span>Kurum</span></div>' +
           '</div>'
-        : '<div class="prod-empty" style="padding:14px 0 2px">İstatistikler yükleniyor…</div>') +
+        : '<div class="prod-empty" style="padding:14px 0 2px">İstatistikler yükleniyor…</div>');
+    return '<section class="prod-rail-card"><h3>Bölge istatistikleri</h3>' +
+      '<p class="prod-rail-sub">Mahalle · İlçe · İl</p>' +
+      regionTable +
       '</section>' +
       '<section class="prod-rail-card"><h3>Kurallar</h3>' +
       '<p>Komşuna saygı, gerçek bilgi; reklam ve siyaset yok. Şikâyet edebilirsin, moderasyon inceler.</p></section>' +
@@ -1323,6 +1332,12 @@ function toast(text) {
       state.feed.stats = st && st[0] ? st[0] : null;
     } catch (e) {
       state.feed.stats = null;
+    }
+    try {
+      var rs = await api('/rest/v1/rpc/hood_region_stats', { method: 'POST', body: JSON.stringify({ p_hood_id: p.active_hood_id }) });
+      state.feed.regionStats = rs || [];
+    } catch (e) {
+      state.feed.regionStats = [];
     }
     } catch (e) {
       state.feed.error = e.message || 'Akış yüklenemedi.';
