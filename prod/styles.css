@@ -1313,3 +1313,46 @@ body.prod-body {
 .prod-comment-reply { font-size: 12.3px; }
 .prod-comment-reply .prod-comment-time { font-size: 10px; }
 .prod-comment-reply-form .prod-input { min-width: 0; }
+/* Profesyonel yorum görünümü */
+.prod-comments { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--prod-line); }
+.prod-comments-head { display: flex; align-items: center; gap: 7px; padding: 0 2px 6px; }
+.prod-comments-title { font-size: 12.5px; font-weight: 800; letter-spacing: .01em; color: var(--prod-ink); }
+.prod-comments-count { display: inline-flex; align-items: center; justify-content: center; min-width: 19px; height: 19px; padding: 0 6px; border-radius: 99px; background: #EEF5F0; color: var(--prod-brand); font-size: 10.5px; font-weight: 800; }
+.prod-comments-empty { padding: 12px 2px 10px; color: var(--prod-muted); font-size: 12.2px; }
+.prod-comment { display: grid; grid-template-columns: 30px minmax(0, 1fr); column-gap: 10px; margin: 0; padding: 10px 2px; border-top: 1px solid #F0ECE3; font-size: 12.8px; line-height: 1.5; }
+.prod-comments-head + .prod-comment { border-top: 0; }
+.prod-comment-avatar { width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: #E8F2EC; color: var(--prod-brand); font-size: 10.5px; font-weight: 800; letter-spacing: .02em; flex: none; }
+.prod-comment-main { min-width: 0; }
+.prod-comment-top { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; min-height: 20px; }
+.prod-comment-author { font-size: 12.5px; font-weight: 800; color: var(--prod-ink); }
+.prod-comment-time { margin-left: auto; padding-left: 6px; color: var(--prod-muted); font-size: 10.5px; white-space: nowrap; font-weight: 500; }
+.prod-comment-body { margin-top: 3px; color: var(--prod-ink); line-height: 1.55; overflow-wrap: anywhere; white-space: pre-wrap; }
+.prod-comment-actions { display: flex; align-items: center; gap: 12px; margin-top: 5px; }
+.prod-comment-action { border: 0; background: none; padding: 0; color: var(--prod-muted); font: inherit; font-size: 10.8px; font-weight: 700; cursor: pointer; }
+.prod-comment-action:hover { color: var(--prod-brand); }
+.prod-comment-action--danger:hover { color: #A33131; }
+.prod-comment-replies { margin: 5px 0 0 12px; padding-left: 11px; border-left: 2px solid #E8EFE9; }
+.prod-comment--reply { grid-template-columns: 24px minmax(0, 1fr); column-gap: 8px; padding: 8px 0 8px 2px; border-top-color: #F5F1E9; }
+.prod-comment--reply .prod-comment-avatar { width: 24px; height: 24px; font-size: 9px; }
+.prod-comment--reply .prod-comment-author { font-size: 11.8px; }
+.prod-comment--reply .prod-comment-body { font-size: 12.1px; color: #3E4B44; }
+.prod-comment--reply .prod-comment-time { font-size: 10px; }
+.prod-comment-avatar--sm { width: 26px; height: 26px; font-size: 9.5px; }
+.prod-comment-reply-form { display: none; align-items: center; gap: 8px; margin: 4px 0 10px 40px; }
+.prod-comment-reply-form .prod-input { flex: 1; min-width: 0; font-size: 12.3px; }
+.prod-comment-composer { display: flex; align-items: center; gap: 8px; margin-top: 8px; padding-top: 11px; border-top: 1px solid #F0ECE3; }
+.prod-comment-composer .prod-input { flex: 1; min-width: 0; }
+.prod-comment-composer .prod-btn { flex: none; }
+.prod-comment-locked { padding: 10px 0 2px; color: var(--prod-muted); font-size: 12px; }
+@media (max-width: 520px) {
+  .prod-comment { grid-template-columns: 27px minmax(0, 1fr); column-gap: 8px; }
+  .prod-comment-avatar { width: 27px; height: 27px; font-size: 9.5px; }
+  .prod-comment-time { margin-left: 0; width: 100%; padding-left: 0; }
+  .prod-comment-reply-form { margin-left: 35px; }
+  .prod-comment-composer .prod-btn { padding-left: 12px; padding-right: 12px; }
+}
+/* Aksiyonlar: bağlantı görünümü, sade tipografi */
+.prod-comment-actions .prod-comment-action { text-decoration: none !important; color: var(--prod-muted) !important; background: transparent; border: 0; padding: 0; font-size: 10.8px; font-weight: 700; }
+.prod-comment-actions .prod-comment-action:hover { color: var(--prod-brand) !important; }
+.prod-comment-actions .prod-comment-action--danger:hover { color: #A33131 !important; }
+.prod-comment-time { padding-right: 3px; }

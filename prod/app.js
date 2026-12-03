@@ -1623,19 +1623,28 @@ function toast(text) {
 
   function renderCommentRow(c, postId, replies, isReply) {
     var own = c.author_id === state.session.user_id;
+    var name = publicName(c.author_display || 'Komşu');
     var commentTime = timeAgo(c.created_at);
     var fullTime = c.created_at ? new Date(c.created_at).toLocaleString('tr-TR') : '';
     var actions = '';
-    if (own) actions += '<button class="prod-linkbtn" type="button" data-edit-comment="' + c.id + '">Düzenle</button><button class="prod-linkbtn" type="button" data-delete-comment="' + c.id + '">Sil</button>';
-    if (!isReply && canWriteFeed()) actions += '<button class="prod-linkbtn" type="button" data-reply-comment="' + c.id + '">Yanıtla</button>';
-    var html = '<div class="prod-comment' + (isReply ? ' prod-comment-reply' : '') + '" data-comment-row="' + c.id + '"><b>' + esc(publicName(c.author_display || 'Komşu')) + (c.author_verified ? ' ' + verifyBadge('✓') : '') + ':</b><span class="prod-comment-body">' + esc(c.body) + '</span>' +
-      '<small class="prod-comment-time" title="' + esc(fullTime) + '">' + esc(commentTime) + '</small>' +
-      (actions ? '<span class="prod-comment-actions">' + actions + '</span>' : '') + '</div>';
+    if (own) {
+      actions += '<button class="prod-comment-action" type="button" data-edit-comment="' + c.id + '">Düzenle</button>';
+      actions += '<button class="prod-comment-action prod-comment-action--danger" type="button" data-delete-comment="' + c.id + '">Sil</button>';
+    }
+    if (!isReply && canWriteFeed()) actions += '<button class="prod-comment-action" type="button" data-reply-comment="' + c.id + '">Yanıtla</button>';
+    var html = '<div class="prod-comment' + (isReply ? ' prod-comment--reply' : '') + '" data-comment-row="' + c.id + '">' +
+      '<span class="prod-comment-avatar" aria-hidden="true">' + esc(initials(name)) + '</span>' +
+      '<div class="prod-comment-main">' +
+        '<div class="prod-comment-top"><span class="prod-comment-author">' + esc(name) + '</span>' + (c.author_verified ? verifyBadge('✓') : '') +
+          '<time class="prod-comment-time" title="' + esc(fullTime) + '" datetime="' + esc(c.created_at || '') + '">' + esc(commentTime) + '</time></div>' +
+        '<div class="prod-comment-body">' + esc(c.body) + '</div>' +
+        (actions ? '<div class="prod-comment-actions">' + actions + '</div>' : '') +
+      '</div></div>';
     if (replies && replies.length) {
       html += '<div class="prod-comment-replies">' + replies.map(function (r) { return renderCommentRow(r, postId, [], true); }).join('') + '</div>';
     }
     if (!isReply && canWriteFeed()) {
-      html += '<form class="prod-row prod-comment-reply-form" data-rform="' + c.id + '" style="display:none;margin:4px 0 8px 18px"><input class="prod-input" data-rinput="' + c.id + '" maxlength="2000" placeholder="Yanıt yaz…"><button class="prod-btn sm" type="submit">Gönder</button></form>';
+      html += '<form class="prod-comment-reply-form" data-rform="' + c.id + '" style="display:none"><span class="prod-comment-avatar prod-comment-avatar--sm" aria-hidden="true">' + esc(initials(state.profile.display_name || 'Ben')) + '</span><input class="prod-input" data-rinput="' + c.id + '" maxlength="2000" placeholder="Yanıt yaz…"><button class="prod-btn sm" type="submit">Gönder</button></form>';
     }
     return html;
   }
@@ -1661,6 +1670,7 @@ function toast(text) {
         (p.author_id === state.session.user_id ? '<button class="prod-linkbtn" data-edit-post="' + p.id + '">' + icon('edit', 13) + ' Düzenle</button>' : '') +
         (p.author_id === state.session.user_id ? '<button class="prod-linkbtn" data-delete-post="' + p.id + '">' + icon('trash', 13) + ' Sil</button>' : '') + '</div>' +
       (comments !== undefined ? '<div class="prod-comments">' +
+        '<div class="prod-comments-head"><span class="prod-comments-title">Yorumlar</span><span class="prod-comments-count">' + commentCount + '</span></div>' +
         (comments.length ? (function () {
           var roots = comments.filter(function (c) { return !c.parent_comment_id; });
           var byParent = {};
@@ -1671,10 +1681,10 @@ function toast(text) {
             }
           });
           return roots.map(function (c) { return renderCommentRow(c, p.id, byParent[c.id] || []); }).join('');
-        })() : '<div class="prod-muted" style="font-size:12px;margin:6px 0">Henüz yorum yok.</div>') +
+        })() : '<div class="prod-comments-empty">Henüz yorum yok. İlk yorumu sen yaz.</div>') +
         (canWriteFeed()
-          ? '<form class="prod-row" data-cform="' + p.id + '" style="margin-top:8px"><input class="prod-input" data-cinput="' + p.id + '" maxlength="2000" placeholder="Yorum yaz…"><button class="prod-btn sm" type="submit">Gönder</button></form>'
-          : '<div class="prod-muted" style="font-size:12px;margin:8px 0">Yorum yapmak için onaylı sakin olmalısın. <button class="prod-linkbtn" data-open-verification="1">Başvur</button></div>') +
+          ? '<form class="prod-comment-composer" data-cform="' + p.id + '"><span class="prod-comment-avatar prod-comment-avatar--sm" aria-hidden="true">' + esc(initials(state.profile.display_name || 'Ben')) + '</span><input class="prod-input" data-cinput="' + p.id + '" maxlength="2000" placeholder="Bir yorum yaz…"><button class="prod-btn sm" type="submit">Gönder</button></form>'
+          : '<div class="prod-comment-locked">Yorum yapmak için onaylı sakin olmalısın. <button class="prod-linkbtn" data-open-verification="1">Başvur</button></div>') +
         '</div>' : '') + '</article>';
   }
 
@@ -1682,6 +1692,8 @@ function toast(text) {
     try {
       var rows = await api('/rest/v1/comments?select=id,body,author_id,author_display,author_verified,created_at,parent_comment_id&post_id=eq.' + encodeURIComponent(postId) + '&status=eq.published&order=created_at.asc&limit=50');
       state.feed.comments[postId] = rows || [];
+      var sourcePost = (state.feed.posts || []).filter(function (x) { return x.id === postId; })[0];
+      if (sourcePost) sourcePost.comment_count = (rows || []).length;
     } catch (e) { state.feed.comments[postId] = []; }
     renderApp();
   }
