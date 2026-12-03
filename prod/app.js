@@ -438,6 +438,18 @@ function toast(text) {
       '<span class="prod-badge">Davet</span></div>';
   }
 
+  function logTrafficEvent(event) {
+    try {
+      var uid = state.profile && state.profile.id ? state.profile.id : null;
+      fetch('/api/traffic', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        keepalive: true,
+        body: JSON.stringify({ event: event, path: location.pathname, user_id: uid })
+      }).catch(function () {});
+    } catch (e) {}
+  }
+
   async function boot() {
     try {
       captureInviteToken();
@@ -449,11 +461,13 @@ function toast(text) {
       if (!state.session) {
         if (state.pendingInviteToken) await prepareInviteInfo();
         if (authRequested()) renderAuth(); else renderLanding();
+        logTrafficEvent(authRequested() ? 'auth_view' : 'landing_view');
         return;
       }
       history.replaceState(null, '', location.pathname);
       await loadUser();
       await loadProfile();
+      logTrafficEvent('app_open');
       if (!state.profile.age_confirmed_at) { renderAgeGate(); return; }
       if (needsConsent()) { renderConsent(); return; }
       if (!state.profile.display_name_set) { renderDisplayName(); return; }

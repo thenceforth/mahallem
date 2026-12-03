@@ -63,3 +63,14 @@
 - 1 milyon altı olduğu için temsilci, 48 saat ve 6 aylık raporlama yükümlülükleri kapsam dışı.
 - 5651 yer sağlayıcı bildirimi için resmî portal: `https://yersaglayici.siberguvenlik.gov.tr/` ve e-Devlet “BTK Yer Sağlayıcılığı Bildirimi”.
 - Yer sağlayıcı sınıflandırması netleşmeden IP/trafik kaydı başlatılmadı; cihaz parmak izi eklenmeyecek.
+
+## Trafik kaydı — uygulandı
+
+- `traffic_logs` tablosu eklendi.
+- Kaydedilenler: tarih/saat, IP adresi, tarayıcı bilgisi, sayfa yolu, olay türü ve giriş yapılmışsa profil kimliği.
+- Cihaz parmak izi, reklam kimliği veya donanım kimliği **kaydedilmiyor**.
+- Kayıtlar yalnızca sunucu tarafındaki Cloudflare Pages Function üzerinden alınıyor; istemciden gelen IP’ye güvenilmiyor.
+- Tabloya istemci erişimi kapalı; yalnızca service role erişebiliyor.
+- 2 yıldan eski kayıtlar için `cleanup_traffic_logs` ve günlük `pg_cron` görevi aktif.
+- Uygulama açılışı ve landing görüntülemesi kaydediliyor.
+- Tam 5651 “trafik bilgisi” kapsamı için yer sağlayıcı sınıflandırması ve ek erişim logları ayrıca değerlendirilmeli.
