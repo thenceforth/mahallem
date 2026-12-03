@@ -32,6 +32,16 @@
 - Türkiye geneli tanıtım ve mahalle rehberi gönderileri yayında.
 - Site alt bilgisinde X bağlantısı var.
 
+## Belediye kayıt ekranı E2E testi
+
+- Resmî alan adlı test hesabıyla giriş yapıldı.
+- Profil → Belediye hesabı → otomatik onay akışı uçtan uca test edildi.
+- Belge istemeden başvuru gönderildi.
+- Kurum **active / verified** oluştu.
+- Otomatik onay sonrası profil yenileme hatası bulundu ve düzeltildi.
+- Profil sayfasında **Kurum hesaplarım → Aladağ Belediyesi · Onaylı** görünür.
+- Test verileri temizlendi.
+
 ## Site / ürün
 
 - Belediye resmî e-posta alan adıyla **otomatik onay** devrede.

@@ -2398,6 +2398,9 @@ function toast(text) {
       state.inst.done = true;
       state.inst.autoApproved = auto;
       clearPendingAccount();
+      if (auto) {
+        try { await loadProfile(); } catch (e) {}
+      }
       renderApp();
       toast(auto ? 'Belediye hesabın otomatik onaylandı.' : 'Başvurun alındı; yetki belgesi incelenecek.');
     } catch (err) {
