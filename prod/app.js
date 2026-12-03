@@ -1308,8 +1308,16 @@ function toast(text) {
       state.feed.hoodIl = h && h[0] ? h[0].il : '';
       state.feed.hoodIlce = h && h[0] ? h[0].ilce : '';
       }
-      var rows = await api('/rest/v1/posts?select=id,body,category,author_id,author_display,author_no,author_verified,event_at,event_place,created_at,institution_id,institution:institutions(id,name,kind,avatar_url,verified)&hood_id=eq.' + encodeURIComponent(p.active_hood_id) + '&status=eq.published&order=created_at.desc&limit=30');
-      state.feed.posts = rows || [];
+      var rows = await api('/rest/v1/rpc/hood_scope_feed', {
+        method: 'POST',
+        body: JSON.stringify({ p_hood_id: p.active_hood_id, p_scope: state.feed.scope || 'mahalle', p_limit: 30 })
+      });
+      state.feed.posts = (rows || []).map(function (r) {
+        if (r.institution_id) {
+          r.institution = { id: r.institution_id, name: r.institution_name, kind: r.institution_kind, avatar_url: r.institution_avatar_url, verified: r.institution_verified };
+        }
+        return r;
+      });
     try {
       var st = await api('/rest/v1/rpc/hood_stats', { method: 'POST', body: JSON.stringify({ p_hood_id: p.active_hood_id }) });
       state.feed.stats = st && st[0] ? st[0] : null;
@@ -1324,13 +1332,12 @@ function toast(text) {
   }
 
   function setFeedScope(scope) {
+    if (scope !== 'mahalle' && scope !== 'ilce' && scope !== 'il') return;
     state.view = 'feed';
     state.feed.scope = scope;
-    if (scope === 'mahalle') {
-      loadFeed().then(renderApp);
-      return;
-    }
-    loadWideScope(scope);
+    state.feed.error = '';
+    state.feed.posts = [];
+    loadFeed().then(renderApp);
   }
 
   async function loadWideScope(scope) {
@@ -1402,21 +1409,21 @@ function toast(text) {
     var f = state.feed;
     var scope = f.scope || 'mahalle';
     var scopeNames = { mahalle: 'Mahallem', ilce: 'İlçe', il: 'İl' };
+    var scopeTitles = { mahalle: 'Mahalle akışı', ilce: 'İlçe akışı', il: 'İl akışı' };
     var scopeSub = scope === 'mahalle'
-      ? 'Komşuluk, dayanışma ve mahalle yaşamı. Yalnızca kendi mahallenin akışını görürsün.'
+      ? 'Kendi mahallenin paylaşımları. Sağa/sola kaydırarak ilçe ve il akışına geç.'
       : scope === 'ilce'
-          ? 'İlçendeki aktif belediye ve muhtarlık hesapları.'
-          : 'İlindeki aktif resmî kurum hesapları.';
+          ? 'İlçendeki tüm mahallelerin paylaşımları; kendi mahallen dahil.'
+          : 'İlindeki tüm ilçelerin paylaşımları; kendi ilçen ve mahallen dahil.';
     var scopeTabs = '<div class="prod-scope-tabs">' +
       ['mahalle', 'ilce', 'il'].map(function (key) {
         return '<button type="button" class="prod-scope-tab' + (scope === key ? ' on' : '') + '" data-feed-scope="' + key + '">' + scopeNames[key] + '</button>';
       }).join('') + '</div>';
     var header = '<div class="prod-page-h"><div>' +
       '<p class="prod-eyebrow">' + esc(scope === 'mahalle' ? (f.hoodName || 'Mahallen') : (scope === 'il' ? (f.hoodIl || 'İl') : (f.hoodIlce || 'İlçe'))) + ' · kapsam</p>' +
-      '<h1 class="prod-title">' + (scope === 'mahalle' ? 'Mahalle akışı' : scope === 'ilce' ? 'İlçe kurumları' : 'İl kurumları') + '</h1>' +
+      '<h1 class="prod-title">' + scopeTitles[scope] + '</h1>' +
       '<p class="prod-sub">' + scopeSub + '</p></div></div>';
-    if (scope !== 'mahalle') return header + scopeTabs + renderWideScope(scope);
-    var instComposer = renderInstitutionComposer(myAnnouncementInstitution());
+    var instComposer = scope === 'mahalle' ? renderInstitutionComposer(myAnnouncementInstitution()) : '';
     return header + scopeTabs + instComposer +
       (canWriteFeed()
         ? '<section class="prod-card prod-compose-card"><form id="post-form" class="prod-composer">' +
@@ -1436,7 +1443,8 @@ function toast(text) {
           '</form></section>'
         : (instComposer ? '' : '<section class="prod-card"><div class="prod-empty"><b>Onaylı sakin olmadan akışa yazamazsın</b>Mahalle gündemini okuyabilirsin; gönderi ve yorum için onaylı sakin olmalısın.<br><button class="prod-btn sm" style="margin-top:10px" data-open-verification="1">Onaylı sakin ol</button></div></section>')) +
       (f.error ? '<p class="prod-error">' + esc(f.error) + '</p>' : '') +
-      '<div class="prod-feed-list">' +
+      '<div class="prod-muted" style="text-align:center;font-size:11px;margin:8px 0 6px">← sağa/sola kaydır →</div>' +
+      '<div class="prod-feed-list" id="feed-swipe-area">' +
         (f.loading ? '<section class="prod-card"><div class="prod-empty">Yükleniyor…</div></section>' :
           f.posts.length ? f.posts.map(function (p) {
             return '<section class="prod-card prod-feed-card">' + renderPost(p) + '</section>';
@@ -1573,6 +1581,30 @@ function toast(text) {
     document.querySelectorAll('[data-feed-scope]').forEach(function (b) {
       b.onclick = function () { setFeedScope(b.dataset.feedScope); };
     });
+    var swipeArea = document.getElementById('feed-swipe-area');
+    if (swipeArea) {
+      var swipeX = 0, swipeY = 0;
+      swipeArea.addEventListener('touchstart', function (e) {
+        if (!e.touches || e.touches.length !== 1) return;
+        if (e.target.closest('button, a, input, textarea, select, form')) return;
+        swipeX = e.touches[0].clientX;
+        swipeY = e.touches[0].clientY;
+      }, { passive: true });
+      swipeArea.addEventListener('touchend', function (e) {
+        if (!swipeX) return;
+        if (e.target.closest('button, a, input, textarea, select, form')) { swipeX = 0; return; }
+        var t = e.changedTouches && e.changedTouches[0];
+        if (!t) { swipeX = 0; return; }
+        var dx = t.clientX - swipeX;
+        var dy = t.clientY - swipeY;
+        swipeX = 0;
+        if (Math.abs(dx) < 55 || Math.abs(dx) < Math.abs(dy) * 1.35) return;
+        var order = ['mahalle', 'ilce', 'il'];
+        var idx = order.indexOf(state.feed.scope || 'mahalle');
+        var next = dx < 0 ? order[idx + 1] : order[idx - 1];
+        if (next && next !== state.feed.scope) setFeedScope(next);
+      }, { passive: true });
+    }
     var catPills = document.querySelectorAll('[data-post-cat]');
     catPills.forEach(function (pill) {
       pill.onclick = function () {

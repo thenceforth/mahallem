@@ -125,3 +125,14 @@
   - Aynı ildeki farklı ilçe, yalnızca il gönderisini görür.
   - UI’da ilçe gönderisi oluşturuldu ve kaydedildi.
   - Dokunmatik kaydırma ile İlçe → İl geçişi doğrulandı.
+
+
+## Kümülatif akış kapsamı — düzeltilmiş sürüm
+
+- Paylaşımlar yalnızca yazarın mahallesine yazılır; paylaşım sırasında il/ilçe seçimi yok.
+- **Mahalle:** kendi mahallesi, her zaman.
+- **İlçe:** kendi ilçesindeki tüm mahalleler; kendi mahallesi dahil.
+- **İl:** kendi ilindeki tüm ilçeler; kendi ilçesi ve mahallesi dahil.
+- Mobil sağa/sola kaydırma ile kapsam değişiyor.
+- UI testi: ilçe kapsamında paylaşım oluşturuldu; İlçe ve İl akışında görünür; sağa kaydırma İl’e geçti.
+- Canlı sürüm: `app.js?v=100`.
