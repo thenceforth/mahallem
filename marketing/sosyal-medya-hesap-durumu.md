@@ -28,9 +28,11 @@ Tarih: 3 Aralık 2026
 
 ## Instagram
 
-- @mahallemiznet hesabı oluşturuldu.
-- 3 Aralık 2026’da doğrulama itirazı gönderildi; Instagram inceleme süresinin yaklaşık 1 saat olduğunu bildiriyor.
-- İnceleme tamamlanana kadar profil görünür değil.
+- **@mahallemiznet hesabı geri açıldı.**
+- Instagram itirazı kabul edildi; hesap 3 Aralık 2026’da yeniden aktif oldu.
+- Profilde 3 gönderi var.
+- Bio’da mahallemiz.net yer alıyor.
+- Web’de profil bağlantısı düzenlenemiyor; mobil uygulamadan eklenebilir.
 
 ## Gmail gönderim ayarı
 

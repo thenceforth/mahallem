@@ -1,0 +1,45 @@
+# Gece Operasyonu Raporu — 3 Aralık 2026
+
+## Belediye e-posta gönderimi
+
+- Hedeflenen resmî belediye adresi: **428**
+- Başarıyla gönderilen: **428**
+- Gönderim hatası: **0** (Türkçe karakter içeren 4 adres ASCII’ye çevrilerek yeniden gönderildi)
+- Gönderen: `basin@mahallemiz.net`
+- Gönderim aracı: Resend Pro (50.000/ay)
+- Her iletide:
+  - kurum adına hitap
+  - ücretsiz üyelik ve otomatik onay bilgisi
+  - demo/katılım bağlantısı
+  - `List-Unsubscribe` başlığı
+  - yanıtlayarak çıkma seçeneği
+
+## Gelen yanıtlar
+
+- **Güzelbahçe Belediyesi (İzmir)** — “İletiniz tarafımıza ulaşmıştır, sorumlu müdürlüğe bilgi verilmiştir.” Yanıt olarak demo teklifi gönderildi.
+- **Marmaris Belediyesi** — otomatik yanıt (Halk Masası).
+- **Söğüt Belediyesi** — otomatik yanıt (fatura birimi).
+- Basın kuruluşlarından henüz yanıt yok.
+
+## Instagram
+
+- `@mahallemiznet` hesabı **geri açıldı**.
+- 3 gönderi yayında.
+- Site alt bilgisine Instagram bağlantısı eklendi.
+
+## X
+
+- Türkiye geneli tanıtım ve mahalle rehberi gönderileri yayında.
+- Site alt bilgisinde X bağlantısı var.
+
+## Site / ürün
+
+- Belediye resmî e-posta alan adıyla **otomatik onay** devrede.
+- `app.js?v=93` yayında.
+- Bülten altyapısı ve Resend Pro aktif.
+
+## Bekleyen
+
+- Sabah 08:00 kontrolü planlandı.
+- Muhtarlara doğrudan e-posta için merkezi adres listesi yok; TBB ve Muhtarlar Federasyonu dağıtım kanalı kullanıldı.
+- Instagram bio bağlantısı mobil uygulamadan düzenlenebilir.
