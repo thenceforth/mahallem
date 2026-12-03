@@ -42,6 +42,22 @@
 - Profil sayfasında **Kurum hesaplarım → Aladağ Belediyesi · Onaylı** görünür.
 - Test verileri temizlendi.
 
+## Belediye duvar duyuruları
+
+- Belediye hesapları ilçedeki tüm mahalle duvarlarına tek işlemle resmî duyuru gönderebiliyor.
+- Muhtarlık hesapları kendi mahalle duvarına gönderiyor.
+- Duyurular anında yayınlanıyor; 2 dakikalık spam koruması var.
+- Test: Adana/Aladağ’da 31 mahalle duvarına tek duyuru yayınlandı.
+
+## Tanıtım
+
+- `/belediyeler` sayfası yayında ve sitemap’e eklendi.
+- IndexNow’a bildirildi.
+- X’te belediye ve duvar duyurusu paylaşıldı.
+- Instagram’da 4. gönderi yayınlandı.
+- 6 basın kuruluşuna belediye ürün güncellemesi gönderildi.
+- TBB ve Muhtarlar Federasyonu’na güncelleme iletildi.
+
 ## Site / ürün
 
 - Belediye resmî e-posta alan adıyla **otomatik onay** devrede.

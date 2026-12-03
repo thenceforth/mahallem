@@ -25,3 +25,8 @@ Türkiye’nin mahalle komşuluk ağı Mahallemiz yayında
 - Gelen yanıtlar `mehmetalper77@gmail.com` adresine düşer.
 - Basın kiti bağlantısı: https://mahallemiz.net/basin
 - Ürün bağlantısı: https://mahallemiz.net
+
+## 3 Aralık 2026 — Belediye ürün güncellemesi
+
+- Webrazzi, ShiftDelete, Webtekno, Tamindir, MediaCat ve Marketing Türkiye’ye “Mahallemiz belediyelere ücretsiz dijital altyapı sunuyor” konulu güncelleme gönderildi.
+- Konu: belediye hesaplarında otomatik onay, duvara resmî duyuru ve 428 belediyeye gönderilen davet.

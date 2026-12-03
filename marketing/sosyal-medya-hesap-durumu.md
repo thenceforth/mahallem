@@ -16,7 +16,9 @@ Tarih: 3 Aralık 2026
 ### Instagram
 - Kullanıcı adı: **@mahallemiznet**
 - Görünen ad: **Mahallemiz**
-- Bio, logo ve ilk gönderi yayınlandı.
+- Hesap **geri açıldı**; 3 Aralık 2026 itibarıyla aktif.
+- **4 gönderi** yayında.
+- Bio’da `mahallemiz.net` yer alıyor.
 - Profil: https://www.instagram.com/mahallemiznet/
 
 ## TikTok
@@ -26,18 +28,10 @@ Tarih: 3 Aralık 2026
 - Profil adı ve bio kaydı bu doğrulama hatası nedeniyle tamamlanamadı.
 - Hesap girişi mevcut; kullanıcı adı ve profil düzenlemesi TikTok uygulamasından yapılmalı.
 
-## Instagram
-
-- **@mahallemiznet hesabı geri açıldı.**
-- Instagram itirazı kabul edildi; hesap 3 Aralık 2026’da yeniden aktif oldu.
-- Profilde 3 gönderi var.
-- Bio’da mahallemiz.net yer alıyor.
-- Web’de profil bağlantısı düzenlenemiyor; mobil uygulamadan eklenebilir.
-
 ## Gmail gönderim ayarı
 
 - Marka adresleri gelen posta için çalışıyor.
-- Gmail “başka adresten gönder” ayarı tamamlanmadı; giden posta Resend API/SMTP üzerinden yapılabiliyor.
+- Gmail “başka adresten gönder” ayarı **tamamlandı**; `alper@mahallemiz.net` varsayılan gönderen.
 
 ## Tamamlanamayanlar
 
