@@ -30,3 +30,22 @@ Türkiye’nin mahalle komşuluk ağı Mahallemiz yayında
 
 - Webrazzi, ShiftDelete, Webtekno, Tamindir, MediaCat ve Marketing Türkiye’ye “Mahallemiz belediyelere ücretsiz dijital altyapı sunuyor” konulu güncelleme gönderildi.
 - Konu: belediye hesaplarında otomatik onay, duvara resmî duyuru ve 428 belediyeye gönderilen davet.
+
+## 3 Aralık 2026 — Ulusal basın turu
+
+Aşağıdaki kurumlara “Mahallemiz belediyelere ücretsiz dijital altyapı sunuyor” konulu basın bülteni gönderildi:
+
+- Anadolu Ajansı — yenimedya@aa.com.tr
+- TRT Haber — trthaber@trthaber.com
+- BBC Türkçe — tr@bbc.co.uk
+- DW Türkçe — turkish@dw.de
+- Sözcü — net@sozcu.com.tr
+- Hürriyet — okuriletisim@hurriyet.com.tr
+- Milliyet — milliyetdijital@milliyet.com.tr
+- Cumhuriyet — kurumsal@cumhuriyet.com.tr
+- Diken — info@diken.com.tr
+- BirGün — birgun@birgun.net
+- Bloomberg HT — editor@bloomberght.com
+- Ekonomim — ekonomim@nbe.com.tr
+
+Toplam basın gönderimi: **18 kurum** (6 önceki + 12 yeni).

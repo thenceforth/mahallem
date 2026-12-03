@@ -66,6 +66,13 @@
 - 6 basın kuruluşuna belediye ürün güncellemesi gönderildi.
 - TBB ve Muhtarlar Federasyonu’na güncelleme iletildi.
 
+## Ulusal basın turu
+
+- Anadolu Ajansı, TRT Haber, BBC Türkçe, DW Türkçe, Sözcü, Hürriyet, Milliyet, Cumhuriyet, Diken, BirGün, Bloomberg HT ve Ekonomim’e basın bülteni gönderildi.
+- Toplam basın gönderimi 18 kuruma ulaştı.
+- `/basin` sayfasına belediye ürün güncellemesi eklendi.
+- `/belediyeler` sayfası sitemap’e eklendi.
+
 ## Site / ürün
 
 - Belediye resmî e-posta alan adıyla **otomatik onay** devrede.
