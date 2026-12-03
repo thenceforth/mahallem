@@ -55,3 +55,12 @@
 
 - Google OAuth ekranında `supabase.co` görünmeye devam eder; bu Supabase’in auth altyapısıdır. Tamamen kaldırmak için Supabase özel auth domaini gerekir.
 - Melih’in gördüğü hesap seçimi bizim e-posta gönderimimiz değildir.
+
+## 8. Yaş sınırı ve yasal uyum
+
+- Türkiye'de 1 Kasım 2026 itibarıyla sosyal ağ sağlayıcıları için yaş doğrulama düzenlemesi yürürlükte.
+- 15 yaş altına hizmet yasağı; 15-17 yaş için ayrıştırılmış hizmet ve e-Devlet yaş belirteci zorunluluğu bulunuyor.
+- Mahallemiz politika olarak **18+** seçildi.
+- Uygulamaya 18+ yaş kapısı eklendi; yaş onayı verilmeden akış/paylaşım kullanılamıyor.
+- Yaş onayları `age_confirmations` tablosunda yalnızca tarih ve politika sürümü olarak tutuluyor; doğum tarihi toplanmıyor.
+- **Eksik kalan:** Tam yasal uyum için e-Devlet yaş belirteci entegrasyonu gerekir. Mevcut kapı beyana dayalı geçici uygulamadır.

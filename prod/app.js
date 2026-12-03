@@ -323,6 +323,12 @@ function toast(text) {
     if (!rows || !rows.length) throw new Error('Profil kaydı bulunamadı. Lütfen tekrar giriş yap.');
     state.profile = rows[0];
     try {
+      var ac = await api('/rest/v1/age_confirmations?select=confirmed_at,policy_version&profile_id=eq.' + encodeURIComponent(state.session.user_id));
+      state.profile.age_confirmed_at = ac && ac[0] ? ac[0].confirmed_at : null;
+    } catch (e) {
+      state.profile.age_confirmed_at = null;
+    }
+    try {
       var im = await api('/rest/v1/institution_members?select=role,status,institution:institutions(id,kind,name,il,ilce,status,verified,avatar_url)&profile_id=eq.' + encodeURIComponent(state.session.user_id) + '&status=eq.active');
       state.profile.institutions = (im || []).map(function (x) { return x.institution; }).filter(Boolean);
     } catch (e) {
@@ -448,6 +454,7 @@ function toast(text) {
       history.replaceState(null, '', location.pathname);
       await loadUser();
       await loadProfile();
+      if (!state.profile.age_confirmed_at) { renderAgeGate(); return; }
       if (needsConsent()) { renderConsent(); return; }
       if (!state.profile.display_name_set) { renderDisplayName(); return; }
       if (!state.profile.active_hood_id) { await openOnboarding(); return; }
@@ -786,6 +793,7 @@ function toast(text) {
     history.replaceState(null, '', location.pathname);
     await loadUser();
     await loadProfile();
+    if (!state.profile.age_confirmed_at) { renderAgeGate(); return; }
     if (needsConsent()) { renderConsent(); return; }
     if (!state.profile.display_name_set) { renderDisplayName(); return; }
     await routeAfterProfile();
@@ -852,6 +860,39 @@ function toast(text) {
   // ------------------------------------------------------------------
   // auth ekranı
   // ------------------------------------------------------------------
+  function renderAgeGate() {
+    stopLandingPopups();
+    APP.innerHTML = '<div class="prod-auth-wrap">' +
+      '<div class="prod-auth-brand"><a class="prod-brand" href="./">' + icon('home', 22) + ' Mahallemiz</a>' +
+      '<p class="prod-sub">Mahallenin gerçek komşuluk ağı.</p></div>' +
+      '<section class="prod-card">' +
+        '<span class="prod-kicker">Yaş doğrulaması</span>' +
+        '<h2>18 yaş ve üzeri</h2>' +
+        '<p class="prod-sub" style="margin-top:-3px">Mahallemiz yalnızca 18 yaşını doldurmuş kullanıcılar içindir. Devam etmek için aşağıdaki onayı vermen gerekiyor.</p>' +
+        '<label class="prod-field" style="flex-direction:row;align-items:flex-start;gap:8px;margin-top:14px"><input type="checkbox" id="age-confirm-check" style="margin-top:3px;accent-color:var(--prod-brand)"><span style="font-size:12px;line-height:1.5">18 yaşını doldurduğumu onaylıyorum. <a href="legal" target="_blank" rel="noopener">Kullanım koşulları</a></span></label>' +
+        '<p class="prod-error" id="age-confirm-error" style="display:none;margin-top:10px"></p>' +
+        '<button class="prod-btn" id="age-confirm-btn" type="button" style="width:100%;margin-top:12px">Devam et</button>' +
+        '<p class="prod-auth-help" style="margin-top:12px">18 yaşından küçük olduğu tespit edilen hesaplar kapatılır. Yanlış yaş beyanı hesabın kapatılmasına yol açabilir.</p>' +
+      '</section></div>';
+    var btn = document.getElementById('age-confirm-btn');
+    var check = document.getElementById('age-confirm-check');
+    var err = document.getElementById('age-confirm-error');
+    if (btn) btn.onclick = async function () {
+      if (!check || !check.checked) {
+        if (err) { err.textContent = 'Devam etmek için 18 yaş onayını işaretle.'; err.style.display = 'block'; }
+        return;
+      }
+      btn.disabled = true; btn.textContent = 'Kaydediliyor…';
+      try {
+        await api('/rest/v1/rpc/confirm_age', { method: 'POST', body: JSON.stringify({ p_policy_version: '2026-12-03' }) });
+        await boot();
+      } catch (e) {
+        btn.disabled = false; btn.textContent = 'Devam et';
+        if (err) { err.textContent = e.message || 'Yaş onayı kaydedilemedi.'; err.style.display = 'block'; }
+      }
+    };
+  }
+
   function authErrorMessage(message) {
     var m = String(message || '');
     if (/email rate limit|rate limit exceeded/i.test(m)) return 'Çok fazla giriş bağlantısı istendi. Lütfen birkaç dakika sonra tekrar dene.';
@@ -871,7 +912,7 @@ function toast(text) {
           '<p class="prod-sub">Mahallenin gerçek komşuluk ağı. E-posta ile giriş yap, mahalleni seç, komşularınla buluş.</p></div>' +
         '<section class="prod-card">' +
           '<h2>' + (pending ? 'Önce sakin girişi' : 'Hızlı giriş') + '</h2>' +
-          '<p class="prod-sub" style="margin-top:-3px">' + (pending ? pendingLabel + ' hesabı açmak için önce sakin hesabınla giriş yapmalısın. Girişten sonra başvuru formu otomatik açılacak.' : 'Google ile devam et veya e-posta bağlantısıyla giriş yap. Şifre yok.') + '</p>' +
+          '<p class="prod-sub" style="margin-top:-3px">' + (pending ? pendingLabel + ' hesabı açmak için önce sakin hesabınla giriş yapmalısın. Girişten sonra başvuru formu otomatik açılacak.' : 'Google ile devam et veya e-posta bağlantısıyla giriş yap. Şifre yok. Mahallemiz 18 yaş ve üzeri kullanıcılar içindir.') + '</p>' +
   (pending ? '<p class="prod-account-pending">' + icon('check', 13) + ' Seçilen hesap türü: <b>' + esc(pendingLabel) + '</b></p>' : '') +
           (state.authError ? '<p class="prod-error" style="margin-top:12px">' + esc(state.authError) + '</p>' : '') +
           (state.authMessage ? '<p class="prod-error" style="margin-top:12px;background:#E7F1EA;border-color:#CFE3D6;color:#16694C">' + esc(state.authMessage) + '</p>' : '') +
