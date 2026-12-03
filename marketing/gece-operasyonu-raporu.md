@@ -103,3 +103,11 @@
 - Belediye e-postalarındaki `/#hesap` bağlantısı için çapa ve otomatik kaydırma düzeltmesi yapıldı.
 - Bilgisayar uyku/hibernate kapalı; tarayıcı açık.
 
+
+
+## 10:00 güncellemesi
+
+- Şehitkamil Belediyesi telefon/adres bilgisi istedi; platformun online olduğu ve demo yapılabileceği yanıtı gönderildi.
+- Atakum Belediyesi otomatik başvuru kaydı oluşturdu (no: 127810).
+- Basın kuruluşlarından yeni yanıt yok.
+- Site `app.js?v=98`; `/#hesap` çapa kaydırması düzeltildi.
