@@ -1418,3 +1418,8 @@ body.prod-body {
 }
 /* Mobilde yüzen kurulum çipi yerine üstteki kurulum düğmesi kullanılır */
 @media (max-width: 1040px) { .prod-install-chip { display: none !important; } }
+/* Mobilde kurulum ve hesap/menü düğmeleri aynı hizada */
+@media (max-width: 1040px) {
+  .prod-install-side { margin: 0 0 0 auto !important; align-self: center; }
+  .prod-mobile-menu { margin: 0 !important; align-self: center; }
+}
