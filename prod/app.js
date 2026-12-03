@@ -1355,6 +1355,8 @@ function toast(text) {
     var order = ['mahalle', 'ilce', 'il'];
     if (typeof direction !== 'number') direction = order.indexOf(scope) > order.indexOf(state.feed.scope) ? 1 : -1;
     var oldPanel = document.getElementById('feed-anim-panel');
+    var oldMain = oldPanel ? oldPanel.closest('.prod-shell-main') : null;
+    if (oldMain) oldMain.classList.add('feed-anim-clipping');
     var oldRect = oldPanel ? oldPanel.getBoundingClientRect() : null;
     var ghost = oldPanel ? oldPanel.cloneNode(true) : null;
     if (ghost) {
@@ -1371,10 +1373,12 @@ function toast(text) {
       await loadFeed({ withStats: false });
       renderApp();
       var newPanel = document.getElementById('feed-anim-panel');
+      var newMain = newPanel ? newPanel.closest('.prod-shell-main') : null;
+      if (newMain) newMain.classList.add('feed-anim-clipping');
       if (ghost && oldRect && newPanel) {
         var newRect = newPanel.getBoundingClientRect();
         var dist = Math.max(newRect.width || oldRect.width, 280);
-        ghost.style.cssText = 'position:fixed;left:' + oldRect.left + 'px;top:' + oldRect.top + 'px;width:' + oldRect.width + 'px;height:' + oldRect.height + 'px;margin:0;z-index:9999;pointer-events:none;overflow:hidden;background:#F5F0E7;';
+        ghost.style.cssText = 'position:fixed;left:' + oldRect.left + 'px;top:' + oldRect.top + 'px;width:' + oldRect.width + 'px;height:' + oldRect.height + 'px;margin:0;z-index:5;pointer-events:none;overflow:hidden;background:#F5F0E7;';
         document.body.appendChild(ghost);
         newPanel.style.transform = 'translateX(' + (direction * dist) + 'px)';
         var outAnim = ghost.animate([
@@ -1401,6 +1405,7 @@ function toast(text) {
       }
     } finally {
       if (ghost && ghost.parentNode) ghost.remove();
+      document.querySelectorAll('.prod-shell-main.feed-anim-clipping').forEach(function (el) { el.classList.remove('feed-anim-clipping'); });
       state.feed.switching = false;
     }
   }

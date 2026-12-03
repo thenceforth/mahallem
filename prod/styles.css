@@ -1286,3 +1286,5 @@ body.prod-body {
 .prod-region-table tbody th small { display:block; color:var(--prod-muted); font-size:8.5px; font-weight:500; line-height:1.2; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .prod-region-table tbody tr.on th b { color:var(--prod-brand); }
 .prod-region-table tbody tr.on td { background:#F7FCF9; }
+
+.prod-shell-main.feed-anim-clipping { overflow: hidden; }

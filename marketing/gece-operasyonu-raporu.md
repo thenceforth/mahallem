@@ -174,3 +174,12 @@
 - Animasyon kapanması için zaman aşımı koruması eklendi.
 - Masaüstü sürükleme ve mobil kaydırma aynı animasyonu kullanıyor.
 - Canlı sürüm: `app.js?v=107`.
+
+
+## Animasyon alanı sınırlandırması
+
+- Akış geçiş animasyonu artık yalnızca orta içerik alanında çalışıyor.
+- Sol menü ve sağ istatistik paneli animasyon sırasında kapanmıyor/üzerine taşmıyor.
+- Yeni panel `overflow: hidden` ile ana içerik alanına kırpılıyor.
+- Hayalet (eski panel) katmanı da içerik sınırları içinde konumlanıyor.
+- Canlı sürüm: `app.js?v=109`.
