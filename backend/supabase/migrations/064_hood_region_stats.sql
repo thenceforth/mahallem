@@ -39,7 +39,11 @@ as $$
     group by r.scope
   ),
   post_stats as (
-    select r.scope, count(*)::bigint as posts
+    select r.scope,
+      count(distinct case
+        when po.institution_id is null then po.id::text
+        else po.institution_id::text || '|' || md5(po.body) || '|' || to_char(po.created_at, 'YYYYMMDDHH24MI')
+      end)::bigint as posts
     from regions r join public.posts po on po.hood_id = r.hood_id and po.status = 'published'
     group by r.scope
   ),
