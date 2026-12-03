@@ -5004,11 +5004,60 @@ function toast(text) {
         '<button class="prod-btn ghost sm" data-profile-account="muhtar">Muhtar hesabı</button></div></section>' +
       '<section class="prod-card"><h2>Hesap</h2><div class="prod-row">' +
         (p.role === 'admin' ? '<a class="prod-btn ghost" href="/admin" target="_blank" rel="noopener">Yönetim sayfası</a>' : '') +
-        '<button class="prod-btn ghost" id="signout">' + icon('out', 14) + ' Çıkış yap</button></div></section>' +
+        '<button class="prod-btn ghost" id="signout">' + icon('out', 14) + ' Çıkış yap</button>' +
+        (p.role === 'admin' ? '' : '<button class="prod-btn ghost danger" id="delete-account">Hesabımı sil</button>') + '</div></section>' +
       '</div><aside class="prod-side"><section class="prod-card"><h2>Mahalle değiştir</h2><p class="prod-sub" style="margin:0 0 10px">Başka bir mahalleye geçmek için yeni mahalle seç.</p><button class="prod-btn ghost sm" id="change-hood">Mahalle seç</button></section></aside></div>';
   }
 
   function bindProfile() {}
+  function openDeleteAccount() {
+    if (!state.session || !state.session.access_token) return;
+    var wrap = document.createElement('div');
+    wrap.className = 'prod-modal-backdrop';
+    wrap.id = 'delete-account-modal';
+    wrap.innerHTML = '<section class="prod-modal" role="dialog" aria-modal="true" aria-labelledby="delete-modal-title">' +
+      '<h2 id="delete-modal-title">Hesabını sil</h2>' +
+      '<p class="prod-sub">Bu işlem geri alınamaz. Profilin, gönderilerin, yorumların, mahalle üyeliğin ve varsa grup/işletme/kurum bağlantıların silinir. Yasal olarak saklanması gereken trafik kayıtları 2 yıl saklanır.</p>' +
+      '<label class="prod-field"><span>Onaylamak için <b>SİL</b> yaz</span><input class="prod-input" id="delete-confirm-input" autocomplete="off" autocapitalize="characters"></label>' +
+      '<p class="prod-error" id="delete-account-error" style="display:none"></p>' +
+      '<div class="prod-row" style="justify-content:flex-end;margin-top:14px">' +
+        '<button class="prod-btn ghost" type="button" id="delete-cancel">Vazgeç</button>' +
+        '<button class="prod-btn danger" type="button" id="delete-account-confirm">Hesabımı sil</button>' +
+      '</div></section>';
+    document.body.appendChild(wrap);
+    var input = document.getElementById('delete-confirm-input');
+    var err = document.getElementById('delete-account-error');
+    var btn = document.getElementById('delete-account-confirm');
+    function close() { wrap.remove(); }
+    document.getElementById('delete-cancel').onclick = close;
+    wrap.addEventListener('click', function (e) { if (e.target === wrap) close(); });
+    document.addEventListener('keydown', function esc(e) { if (e.key === 'Escape') { close(); document.removeEventListener('keydown', esc); } });
+    btn.onclick = async function () {
+      if (input.value.trim().toUpperCase() !== 'SİL') {
+        err.textContent = 'Devam etmek için SİL yazmalısın.'; err.style.display = 'block'; return;
+      }
+      btn.disabled = true; btn.textContent = 'Siliniyor…';
+      try {
+        var res = await fetch('/api/delete-account', { method: 'POST', headers: { Authorization: 'Bearer ' + state.session.access_token } });
+        if (res.status !== 204) {
+          var data = {}; try { data = await res.json(); } catch (e) {}
+          throw new Error(data.error || 'Hesap silinemedi.');
+        }
+        close();
+        clearSession();
+        state.consentChecked = false;
+        clearPendingAccount();
+        history.replaceState(null, '', location.pathname);
+        renderLanding();
+        toast('Hesabın silindi. Görüşürüz.');
+      } catch (e) {
+        err.textContent = e.message || 'Hesap silinemedi.'; err.style.display = 'block';
+        btn.disabled = false; btn.textContent = 'Hesabımı sil';
+      }
+    };
+    setTimeout(function () { input.focus(); }, 30);
+  }
+
   function signOut() {
     clearSession();
     state.consentChecked = false;
@@ -5025,6 +5074,7 @@ function toast(text) {
     var el = e.target.closest('button, [data-join]');
     if (!el) return;
     if (el.id === 'signout') { signOut(); return; }
+    if (el.id === 'delete-account') { openDeleteAccount(); return; }
     if (el.id === 'open-admin') { go('admin'); return; }
     if (el.dataset && el.dataset.profileAccount) { startAccount(el.dataset.profileAccount); return; }
     if (el.dataset && el.dataset.openVerification !== undefined) { openVerificationApply(); return; }

@@ -1292,3 +1292,11 @@ body.prod-body {
 /* giriş güven notu */
 .prod-auth-note { margin: 10px 0 12px; padding: 10px 12px; border: 1px solid #D9E8DF; border-radius: 10px; background: #F7FCF9; color: var(--prod-muted); font-size: 10.8px; line-height: 1.55; }
 .prod-auth-note b { color: var(--prod-ink); }
+
+.prod-modal-backdrop { position:fixed; inset:0; z-index:10000; display:flex; align-items:center; justify-content:center; padding:20px; background:rgba(20,28,24,.48); backdrop-filter:blur(2px); }
+.prod-modal { width:min(460px,100%); background:#fff; border-radius:16px; padding:22px; box-shadow:0 18px 60px rgba(0,0,0,.22); }
+.prod-modal h2 { margin:0 0 8px; }
+.prod-modal .prod-field { margin-top:14px; }
+.prod-btn.danger, .prod-btn.ghost.danger { border-color:#E3B4B4; color:#A33131; }
+.prod-btn.danger { background:#A33131; border-color:#A33131; color:#fff; }
+.prod-btn.danger:hover { background:#8C2727; border-color:#8C2727; }

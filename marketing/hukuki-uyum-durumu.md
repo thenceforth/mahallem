@@ -74,3 +74,15 @@
 - 2 yıldan eski kayıtlar için `cleanup_traffic_logs` ve günlük `pg_cron` görevi aktif.
 - Uygulama açılışı ve landing görüntülemesi kaydediliyor.
 - Tam 5651 “trafik bilgisi” kapsamı için yer sağlayıcı sınıflandırması ve ek erişim logları ayrıca değerlendirilmeli.
+
+
+## Hesap silme — self servis
+
+- Profil ekranına **Hesabımı sil** eklendi.
+- Onay için kullanıcıdan **SİL** yazması istenir.
+- `/api/delete-account` sunucu tarafında oturum belirtecini doğrular.
+- Auth kullanıcısı silinir; profil, gönderi, yorum, mahalle üyeliği ve bağlı kayıtlar cascade ile kaldırılır.
+- Bülten kaydı e-posta üzerinden silinir.
+- Yönetici hesapları bu ekrandan silinemez.
+- Trafik kayıtları yasal saklama süresi boyunca (2 yıl) tutulur.
+- Test kullanıcısıyla doğrulandı; API 204 döndü ve profil kaydı silindi.
