@@ -18,7 +18,7 @@
     authMessage: '',
     authError: '',
     onboard: { il: '', ilce: '', q: '', results: [], ils: [], ilceler: [] },
-    feed: { posts: [], loading: false, error: '', comments: {}, editId: null, stats: null, regionStats: [], scope: 'mahalle', scopeLoading: false, scopeError: '', wide: null },
+    feed: { posts: [], loading: false, error: '', comments: {}, editId: null, stats: null, regionStats: [], scope: 'mahalle', switching: false, scopeLoading: false, scopeError: '', wide: null },
     instProfile: { loading: false, row: null, error: '' },
     businesses: { rows: [], owned: [], loading: false, error: '', panel: null, panelLoading: false, panelError: '', site: null, siteLoading: false, siteError: '' },
     admin: { rows: [], institutions: [], loading: false, error: '' },
@@ -1306,7 +1306,8 @@ function toast(text) {
   // ------------------------------------------------------------------
   // akış
   // ------------------------------------------------------------------
-  async function loadFeed() {
+  async function loadFeed(opts) {
+    var withStats = !opts || opts.withStats !== false;
     state.feed.loading = true;
     state.feed.error = '';
     try {
@@ -1327,17 +1328,19 @@ function toast(text) {
         }
         return r;
       });
-    try {
-      var st = await api('/rest/v1/rpc/hood_stats', { method: 'POST', body: JSON.stringify({ p_hood_id: p.active_hood_id }) });
-      state.feed.stats = st && st[0] ? st[0] : null;
-    } catch (e) {
-      state.feed.stats = null;
-    }
-    try {
-      var rs = await api('/rest/v1/rpc/hood_region_stats', { method: 'POST', body: JSON.stringify({ p_hood_id: p.active_hood_id }) });
-      state.feed.regionStats = rs || [];
-    } catch (e) {
-      state.feed.regionStats = [];
+    if (withStats) {
+      try {
+        var st = await api('/rest/v1/rpc/hood_stats', { method: 'POST', body: JSON.stringify({ p_hood_id: p.active_hood_id }) });
+        state.feed.stats = st && st[0] ? st[0] : null;
+      } catch (e) {
+        state.feed.stats = null;
+      }
+      try {
+        var rs = await api('/rest/v1/rpc/hood_region_stats', { method: 'POST', body: JSON.stringify({ p_hood_id: p.active_hood_id }) });
+        state.feed.regionStats = rs || [];
+      } catch (e) {
+        state.feed.regionStats = [];
+      }
     }
     } catch (e) {
       state.feed.error = e.message || 'Akış yüklenemedi.';
@@ -1348,30 +1351,57 @@ function toast(text) {
 
   async function setFeedScope(scope, direction) {
     if (scope !== 'mahalle' && scope !== 'ilce' && scope !== 'il') return;
-    if (scope === state.feed.scope) return;
+    if (scope === state.feed.scope || state.feed.switching) return;
     var order = ['mahalle', 'ilce', 'il'];
     if (typeof direction !== 'number') direction = order.indexOf(scope) > order.indexOf(state.feed.scope) ? 1 : -1;
-    var panel = document.getElementById('feed-anim-panel');
-    if (panel && panel.animate) {
-      try {
-        await panel.animate([
-          { transform: 'translateX(0)', opacity: 1 },
-          { transform: 'translateX(' + (-26 * direction) + 'px)', opacity: 0 }
-        ], { duration: 140, easing: 'ease-in' }).finished;
-      } catch (e) {}
+    var oldPanel = document.getElementById('feed-anim-panel');
+    var oldRect = oldPanel ? oldPanel.getBoundingClientRect() : null;
+    var ghost = oldPanel ? oldPanel.cloneNode(true) : null;
+    if (ghost) {
+      ghost.removeAttribute('id');
+      Array.prototype.forEach.call(ghost.querySelectorAll('[id]'), function (el) { el.removeAttribute('id'); });
+      ghost.setAttribute('aria-hidden', 'true');
     }
+    state.feed.switching = true;
     state.view = 'feed';
     state.feed.scope = scope;
     state.feed.error = '';
     state.feed.posts = [];
-    await loadFeed();
-    renderApp();
-    var nextPanel = document.getElementById('feed-anim-panel');
-    if (nextPanel && nextPanel.animate) {
-      nextPanel.animate([
-        { transform: 'translateX(' + (26 * direction) + 'px)', opacity: 0 },
-        { transform: 'translateX(0)', opacity: 1 }
-      ], { duration: 190, easing: 'ease-out' });
+    try {
+      await loadFeed({ withStats: false });
+      renderApp();
+      var newPanel = document.getElementById('feed-anim-panel');
+      if (ghost && oldRect && newPanel) {
+        var newRect = newPanel.getBoundingClientRect();
+        var dist = Math.max(newRect.width || oldRect.width, 280);
+        ghost.style.cssText = 'position:fixed;left:' + oldRect.left + 'px;top:' + oldRect.top + 'px;width:' + oldRect.width + 'px;height:' + oldRect.height + 'px;margin:0;z-index:9999;pointer-events:none;overflow:hidden;background:#F5F0E7;';
+        document.body.appendChild(ghost);
+        newPanel.style.transform = 'translateX(' + (direction * dist) + 'px)';
+        var outAnim = ghost.animate([
+          { transform: 'translateX(0)' },
+          { transform: 'translateX(' + (-direction * dist) + 'px)' }
+        ], { duration: 340, easing: 'cubic-bezier(.22,.7,.2,1)', fill: 'both' });
+        var inAnim = newPanel.animate([
+          { transform: 'translateX(' + (direction * dist) + 'px)' },
+          { transform: 'translateX(0)' }
+        ], { duration: 340, easing: 'cubic-bezier(.22,.7,.2,1)', fill: 'both' });
+        await Promise.race([
+          Promise.all([outAnim.finished.catch(function () {}), inAnim.finished.catch(function () {})]),
+          new Promise(function (resolve) { setTimeout(resolve, 650); })
+        ]);
+        ghost.remove();
+        ghost = null;
+        if (newPanel.getAnimations) {
+          newPanel.getAnimations().forEach(function (a) { try { a.cancel(); } catch (e) {} });
+        }
+        newPanel.style.transform = '';
+      } else if (ghost) {
+        ghost.remove();
+        ghost = null;
+      }
+    } finally {
+      if (ghost && ghost.parentNode) ghost.remove();
+      state.feed.switching = false;
     }
   }
 

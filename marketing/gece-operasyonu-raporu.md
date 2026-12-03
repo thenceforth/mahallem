@@ -163,3 +163,14 @@
 - İl satırı ildeki tüm mahallelerin toplamını gösteriyor.
 - Sakin, onaylı sakin, gönderi, işletme ve kurum sayıları yer alıyor.
 - Canlı sürüm: `app.js?v=104`.
+
+
+## Akış geçiş animasyonu — kalite iyileştirmesi
+
+- Eski içerik anlık kaybolmuyor; **sahne kopyası** olarak yana kayarak çıkıyor.
+- Yeni kapsam aynı anda karşıdan kayarak geliyor.
+- Yumuşak `cubic-bezier` eğrisi ve 340 ms süre kullanılıyor.
+- İlk kapsam verisi yüklenirken eski panel görünür kalıyor; boş ekran oluşmuyor.
+- Animasyon kapanması için zaman aşımı koruması eklendi.
+- Masaüstü sürükleme ve mobil kaydırma aynı animasyonu kullanıyor.
+- Canlı sürüm: `app.js?v=107`.
