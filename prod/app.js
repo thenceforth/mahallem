@@ -1308,16 +1308,8 @@ function toast(text) {
       state.feed.hoodIl = h && h[0] ? h[0].il : '';
       state.feed.hoodIlce = h && h[0] ? h[0].ilce : '';
       }
-      var rows = await api('/rest/v1/rpc/hood_scope_feed', {
-        method: 'POST',
-        body: JSON.stringify({ p_hood_id: p.active_hood_id, p_scope: state.feed.scope || 'mahalle', p_limit: 30 })
-      });
-      state.feed.posts = (rows || []).map(function (r) {
-        if (r.institution_id) {
-          r.institution = { id: r.institution_id, name: r.institution_name, kind: r.institution_kind, avatar_url: r.institution_avatar_url, verified: r.institution_verified };
-        }
-        return r;
-      });
+      var rows = await api('/rest/v1/posts?select=id,body,category,author_id,author_display,author_no,author_verified,event_at,event_place,created_at,institution_id,institution:institutions(id,name,kind,avatar_url,verified)&hood_id=eq.' + encodeURIComponent(p.active_hood_id) + '&status=eq.published&order=created_at.desc&limit=30');
+      state.feed.posts = rows || [];
     try {
       var st = await api('/rest/v1/rpc/hood_stats', { method: 'POST', body: JSON.stringify({ p_hood_id: p.active_hood_id }) });
       state.feed.stats = st && st[0] ? st[0] : null;
@@ -1332,12 +1324,13 @@ function toast(text) {
   }
 
   function setFeedScope(scope) {
-    if (scope !== 'mahalle' && scope !== 'ilce' && scope !== 'il') return;
     state.view = 'feed';
     state.feed.scope = scope;
-    state.feed.error = '';
-    state.feed.posts = [];
-    loadFeed().then(renderApp);
+    if (scope === 'mahalle') {
+      loadFeed().then(renderApp);
+      return;
+    }
+    loadWideScope(scope);
   }
 
   async function loadWideScope(scope) {
@@ -1409,21 +1402,21 @@ function toast(text) {
     var f = state.feed;
     var scope = f.scope || 'mahalle';
     var scopeNames = { mahalle: 'Mahallem', ilce: 'İlçe', il: 'İl' };
-    var scopeTitles = { mahalle: 'Mahalle akışı', ilce: 'İlçe akışı', il: 'İl akışı' };
     var scopeSub = scope === 'mahalle'
-      ? 'Mahallendeki sakinlerin paylaşımları. Sağa/sola kaydırarak kapsamı değiştir.'
+      ? 'Komşuluk, dayanışma ve mahalle yaşamı. Yalnızca kendi mahallenin akışını görürsün.'
       : scope === 'ilce'
-          ? 'İlçendeki sakinlerin paylaşımları. Sağa/sola kaydırarak kapsamı değiştir.'
-          : 'İlindeki sakinlerin paylaşımları. Sağa/sola kaydırarak kapsamı değiştir.';
+          ? 'İlçendeki aktif belediye ve muhtarlık hesapları.'
+          : 'İlindeki aktif resmî kurum hesapları.';
     var scopeTabs = '<div class="prod-scope-tabs">' +
       ['mahalle', 'ilce', 'il'].map(function (key) {
         return '<button type="button" class="prod-scope-tab' + (scope === key ? ' on' : '') + '" data-feed-scope="' + key + '">' + scopeNames[key] + '</button>';
       }).join('') + '</div>';
     var header = '<div class="prod-page-h"><div>' +
       '<p class="prod-eyebrow">' + esc(scope === 'mahalle' ? (f.hoodName || 'Mahallen') : (scope === 'il' ? (f.hoodIl || 'İl') : (f.hoodIlce || 'İlçe'))) + ' · kapsam</p>' +
-      '<h1 class="prod-title">' + scopeTitles[scope] + '</h1>' +
+      '<h1 class="prod-title">' + (scope === 'mahalle' ? 'Mahalle akışı' : scope === 'ilce' ? 'İlçe kurumları' : 'İl kurumları') + '</h1>' +
       '<p class="prod-sub">' + scopeSub + '</p></div></div>';
-    var instComposer = scope === 'mahalle' ? renderInstitutionComposer(myAnnouncementInstitution()) : '';
+    if (scope !== 'mahalle') return header + scopeTabs + renderWideScope(scope);
+    var instComposer = renderInstitutionComposer(myAnnouncementInstitution());
     return header + scopeTabs + instComposer +
       (canWriteFeed()
         ? '<section class="prod-card prod-compose-card"><form id="post-form" class="prod-composer">' +
@@ -1431,9 +1424,7 @@ function toast(text) {
               [['sohbet','Sohbet'],['duyuru','Duyuru'],['etkinlik','Etkinlik'],['yardim','Yardım'],['kayip','Kayıp']].map(function (c, i) {
                 return '<button type="button" class="prod-cat-pill' + (i === 0 ? ' on' : '') + '" data-post-cat="' + c[0] + '">' + c[1] + '</button>';
               }).join('') +
-            '</div><label class="prod-muted" style="font-size:11.5px;display:flex;align-items:center;gap:6px">Duvar: <select id="post-scope" class="prod-input" style="padding:5px 7px;font-size:11px;width:auto">' +
-              [['mahalle','Mahalle'],['ilce','İlçe'],['il','İl']].map(function (x) { return '<option value="' + x[0] + '"' + (state.feed.scope === x[0] ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') +
-            '</select></label></div>' +
+            '</div><span class="prod-muted" style="font-size:11.5px">Mahallene paylaş</span></div>' +
             '<input type="hidden" id="post-cat" value="sohbet">' +
             '<textarea class="prod-textarea" id="post-body" maxlength="5000" rows="3" placeholder="Mahallenle ne paylaşmak istersin?"></textarea>' +
             '<div class="prod-event-fields" id="event-fields" style="display:none">' +
@@ -1445,8 +1436,7 @@ function toast(text) {
           '</form></section>'
         : (instComposer ? '' : '<section class="prod-card"><div class="prod-empty"><b>Onaylı sakin olmadan akışa yazamazsın</b>Mahalle gündemini okuyabilirsin; gönderi ve yorum için onaylı sakin olmalısın.<br><button class="prod-btn sm" style="margin-top:10px" data-open-verification="1">Onaylı sakin ol</button></div></section>')) +
       (f.error ? '<p class="prod-error">' + esc(f.error) + '</p>' : '') +
-      '<div class="prod-muted" style="text-align:center;font-size:11px;margin:8px 0 6px">← sağa/sola kaydır →</div>' +
-      '<div class="prod-feed-list" id="feed-swipe-area">' +
+      '<div class="prod-feed-list">' +
         (f.loading ? '<section class="prod-card"><div class="prod-empty">Yükleniyor…</div></section>' :
           f.posts.length ? f.posts.map(function (p) {
             return '<section class="prod-card prod-feed-card">' + renderPost(p) + '</section>';
@@ -1583,30 +1573,6 @@ function toast(text) {
     document.querySelectorAll('[data-feed-scope]').forEach(function (b) {
       b.onclick = function () { setFeedScope(b.dataset.feedScope); };
     });
-    var swipeArea = document.getElementById('feed-swipe-area');
-    if (swipeArea) {
-      var swipeX = 0, swipeY = 0;
-      swipeArea.addEventListener('touchstart', function (e) {
-        if (!e.touches || e.touches.length !== 1) return;
-        if (e.target.closest('button, a, input, textarea, select, form')) return;
-        swipeX = e.touches[0].clientX;
-        swipeY = e.touches[0].clientY;
-      }, { passive: true });
-      swipeArea.addEventListener('touchend', function (e) {
-        if (!swipeX) return;
-        if (e.target.closest('button, a, input, textarea, select, form')) { swipeX = 0; return; }
-        var t = e.changedTouches && e.changedTouches[0];
-        if (!t) { swipeX = 0; return; }
-        var dx = t.clientX - swipeX;
-        var dy = t.clientY - swipeY;
-        swipeX = 0;
-        if (Math.abs(dx) < 55 || Math.abs(dx) < Math.abs(dy) * 1.35) return;
-        var order = ['mahalle', 'ilce', 'il'];
-        var idx = order.indexOf(state.feed.scope || 'mahalle');
-        var next = dx < 0 ? order[idx + 1] : order[idx - 1];
-        if (next && next !== state.feed.scope) setFeedScope(next);
-      }, { passive: true });
-    }
     var catPills = document.querySelectorAll('[data-post-cat]');
     catPills.forEach(function (pill) {
       pill.onclick = function () {
@@ -1646,8 +1612,6 @@ function toast(text) {
       var body = document.getElementById('post-body').value.trim();
       if (!body) return;
       var category = document.getElementById('post-cat').value;
-      var postScope = (document.getElementById('post-scope') || {}).value || 'mahalle';
-      if (['mahalle','ilce','il'].indexOf(postScope) < 0) postScope = 'mahalle';
       var eventAt = null;
       var eventPlace = null;
       if (category === 'etkinlik') {
@@ -1667,13 +1631,12 @@ function toast(text) {
         await api('/rest/v1/posts', {
           method: 'POST',
           headers: { Prefer: 'return=minimal' },
-          body: JSON.stringify({ hood_id: state.profile.active_hood_id, author_id: state.session.user_id, body: body, category: category, scope: postScope, event_at: eventAt, event_place: eventPlace })
+          body: JSON.stringify({ hood_id: state.profile.active_hood_id, author_id: state.session.user_id, body: body, category: category, event_at: eventAt, event_place: eventPlace })
         });
         document.getElementById('post-body').value = '';
-        state.feed.scope = postScope;
         await loadFeed();
         renderApp();
-        toast(postScope === 'mahalle' ? 'Paylaşımın mahalle duvarına eklendi.' : postScope === 'ilce' ? 'Paylaşımın ilçe duvarına eklendi.' : 'Paylaşımın il duvarına eklendi.');
+        toast('Paylaşımın mahallene eklendi.');
       } catch (err) { toast(err.message || 'Paylaşım gönderilemedi.'); btn.disabled = false; }
     };
     document.querySelectorAll('[data-edit-post]').forEach(function (b) {
