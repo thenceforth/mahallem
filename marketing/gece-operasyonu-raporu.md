@@ -49,6 +49,14 @@
 - Duyurular anında yayınlanıyor; 2 dakikalık spam koruması var.
 - Test: Adana/Aladağ’da 31 mahalle duvarına tek duyuru yayınlandı.
 
+## Duvara duyuru UI testi
+
+- Belediye hesabıyla giriş yapıldı.
+- Akışta “Resmî duyuru” alanı göründü.
+- Duyuru tek tıkla gönderildi; **31 mahalle duvarına** otomatik yayınlandı.
+- Gönderi, kurum adı ve “Resmî” rozetiyle akışta göründü.
+- Test verileri temizlendi.
+
 ## Tanıtım
 
 - `/belediyeler` sayfası yayında ve sitemap’e eklendi.
