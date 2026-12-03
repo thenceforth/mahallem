@@ -90,3 +90,16 @@
 - Sabah 08:00 kontrolü planlandı.
 - Muhtarlara doğrudan e-posta için merkezi adres listesi yok; TBB ve Muhtarlar Federasyonu dağıtım kanalı kullanıldı.
 - Instagram bio bağlantısı mobil uygulamadan düzenlenebilir.
+
+
+## 08:00 kontrolü — 3 Aralık 2026
+
+- Gmail’de yeni basın/belediye yanıtı yok.
+- Yeni bounce bildirimi yok.
+- 428 belediye gönderimi kayıtta; 18 basın kuruluşuna bülten iletildi.
+- Instagram’da 5 gönderi, X’te tanıtım gönderileri yayında.
+- Site sürümü `app.js?v=98`.
+- `/`, `/bulten`, `/belediyeler`, `/basin` sayfaları 200 yanıt veriyor.
+- Belediye e-postalarındaki `/#hesap` bağlantısı için çapa ve otomatik kaydırma düzeltmesi yapıldı.
+- Bilgisayar uyku/hibernate kapalı; tarayıcı açık.
+
