@@ -46,8 +46,16 @@ Gövde:
 
 `{{unsubscribe_url}}` her alıcı için kişiselleştirilir.
 
+## Aktif plan
+
+- **Transactional Pro**: $20/ay
+- **50.000 e-posta/ay**
+- Günlük limit yok
+- Yenileme: 3 Ocak
+- Ödeme yöntemi tanımlı.
+
 ## Sınırlar
 
-- Resend mevcut planı günlük yaklaşık 100 e-posta.
+- Aylık 50.000 e-posta kotası var. Kotanın üstünde 1.000 e-posta başına $0,90 aşım ücreti uygulanır.
 - Kampanya endpoint’i yalnızca `confirmed` abonelere gönderir.
 - Rastgele/izinsiz adreslere gönderim yapılmaz.
