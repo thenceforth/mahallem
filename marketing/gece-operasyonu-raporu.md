@@ -144,3 +144,13 @@
 - Yorum yoksa yalnızca “Yorumlar” görünüyor.
 - Yeni yorumdan sonra sayı anında artıyor.
 - Test: 2 yorumlu gönderide buton **Yorumlar (2)** göründü.
+
+
+## Masaüstü kaydırma animasyonu
+
+- Masaüstünde akış paneli **mouse ile sürüklenebiliyor**.
+- Sağa/sola 70 px üzeri sürüklemede kapsam değişiyor.
+- Kapsam geçişleri **animasyonlu** (çıkış/giriş kayması).
+- Sekmeye tıklama da animasyonlu geçiş yapıyor.
+- Mobil dokunmatik kaydırma korunuyor.
+- Canlı sürüm: `app.js?v=103`.

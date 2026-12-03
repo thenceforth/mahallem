@@ -1271,3 +1271,7 @@ body.prod-body {
 .bulten-card .prod-btn { margin-top: 12px; }
 .bulten-error { color: #A33A2A; }
 @media (max-width: 800px) { .prod-newsletter { grid-template-columns: 1fr; gap: 16px; padding: 19px; } }
+
+#feed-anim-panel { cursor: grab; touch-action: pan-y; will-change: transform, opacity; }
+#feed-anim-panel:active { cursor: grabbing; }
+#feed-anim-panel button, #feed-anim-panel a, #feed-anim-panel input, #feed-anim-panel textarea, #feed-anim-panel select { cursor: pointer; }

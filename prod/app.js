@@ -1331,13 +1331,33 @@ function toast(text) {
     }
   }
 
-  function setFeedScope(scope) {
+  async function setFeedScope(scope, direction) {
     if (scope !== 'mahalle' && scope !== 'ilce' && scope !== 'il') return;
+    if (scope === state.feed.scope) return;
+    var order = ['mahalle', 'ilce', 'il'];
+    if (typeof direction !== 'number') direction = order.indexOf(scope) > order.indexOf(state.feed.scope) ? 1 : -1;
+    var panel = document.getElementById('feed-anim-panel');
+    if (panel && panel.animate) {
+      try {
+        await panel.animate([
+          { transform: 'translateX(0)', opacity: 1 },
+          { transform: 'translateX(' + (-26 * direction) + 'px)', opacity: 0 }
+        ], { duration: 140, easing: 'ease-in' }).finished;
+      } catch (e) {}
+    }
     state.view = 'feed';
     state.feed.scope = scope;
     state.feed.error = '';
     state.feed.posts = [];
-    loadFeed().then(renderApp);
+    await loadFeed();
+    renderApp();
+    var nextPanel = document.getElementById('feed-anim-panel');
+    if (nextPanel && nextPanel.animate) {
+      nextPanel.animate([
+        { transform: 'translateX(' + (26 * direction) + 'px)', opacity: 0 },
+        { transform: 'translateX(0)', opacity: 1 }
+      ], { duration: 190, easing: 'ease-out' });
+    }
   }
 
   async function loadWideScope(scope) {
@@ -1424,7 +1444,7 @@ function toast(text) {
       '<h1 class="prod-title">' + scopeTitles[scope] + '</h1>' +
       '<p class="prod-sub">' + scopeSub + '</p></div></div>';
     var instComposer = scope === 'mahalle' ? renderInstitutionComposer(myAnnouncementInstitution()) : '';
-    return header + scopeTabs + instComposer +
+    return header + '<div id="feed-anim-panel">' + scopeTabs + instComposer +
       (canWriteFeed()
         ? '<section class="prod-card prod-compose-card"><form id="post-form" class="prod-composer">' +
             '<div class="prod-composer-top"><div class="prod-cat-pills" id="post-cat-pills">' +
@@ -1443,14 +1463,14 @@ function toast(text) {
           '</form></section>'
         : (instComposer ? '' : '<section class="prod-card"><div class="prod-empty"><b>Onaylı sakin olmadan akışa yazamazsın</b>Mahalle gündemini okuyabilirsin; gönderi ve yorum için onaylı sakin olmalısın.<br><button class="prod-btn sm" style="margin-top:10px" data-open-verification="1">Onaylı sakin ol</button></div></section>')) +
       (f.error ? '<p class="prod-error">' + esc(f.error) + '</p>' : '') +
-      '<div class="prod-muted" style="text-align:center;font-size:11px;margin:8px 0 6px">← sağa/sola kaydır →</div>' +
+      '<div class="prod-muted" style="text-align:center;font-size:11px;margin:8px 0 6px">← kaydır / sürükle →</div>' +
       '<div class="prod-feed-list" id="feed-swipe-area">' +
         (f.loading ? '<section class="prod-card"><div class="prod-empty">Yükleniyor…</div></section>' :
           f.posts.length ? f.posts.map(function (p) {
             return '<section class="prod-card prod-feed-card">' + renderPost(p) + '</section>';
           }).join('') :
           '<section class="prod-card"><div class="prod-empty"><b>Henüz paylaşım yok</b>İlk komşu sen ol; mahallene bir merhaba yaz.</div></section>') +
-      '</div>';
+      '</div></div>';
   }
 
   function two(n) { return String(n).padStart(2, '0'); }
@@ -1605,6 +1625,44 @@ function toast(text) {
         var next = dx < 0 ? order[idx + 1] : order[idx - 1];
         if (next && next !== state.feed.scope) setFeedScope(next);
       }, { passive: true });
+    }
+    var animPanel = document.getElementById('feed-anim-panel');
+    if (animPanel) {
+      var dragStartX = 0, dragStartY = 0, dragOn = false, dragPointer = null;
+      animPanel.addEventListener('pointerdown', function (e) {
+        if (e.pointerType !== 'mouse' || e.button !== 0) return;
+        if (e.target.closest('button, a, input, textarea, select, form')) return;
+        dragStartX = e.clientX; dragStartY = e.clientY; dragOn = true; dragPointer = e.pointerId;
+        if (animPanel.setPointerCapture) { try { animPanel.setPointerCapture(e.pointerId); } catch (err) {} }
+        animPanel.style.userSelect = 'none';
+      });
+      animPanel.addEventListener('pointermove', function (e) {
+        if (!dragOn || e.pointerId !== dragPointer) return;
+        var dx = e.clientX - dragStartX;
+        var dy = e.clientY - dragStartY;
+        if (Math.abs(dx) > 5 && Math.abs(dx) > Math.abs(dy)) {
+          e.preventDefault();
+          animPanel.style.transform = 'translateX(' + (dx * 0.22) + 'px)';
+          animPanel.style.opacity = String(1 - Math.min(0.18, Math.abs(dx) / 1400));
+        }
+      });
+      function finishFeedDrag(e) {
+        if (!dragOn || e.pointerId !== dragPointer) return;
+        dragOn = false;
+        var dx = e.clientX - dragStartX;
+        var dy = e.clientY - dragStartY;
+        dragPointer = null;
+        animPanel.style.userSelect = '';
+        animPanel.style.transform = '';
+        animPanel.style.opacity = '';
+        if (Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 1.2) return;
+        var order = ['mahalle', 'ilce', 'il'];
+        var idx = order.indexOf(state.feed.scope || 'mahalle');
+        var next = dx < 0 ? order[idx + 1] : order[idx - 1];
+        if (next && next !== state.feed.scope) setFeedScope(next, dx < 0 ? 1 : -1);
+      }
+      animPanel.addEventListener('pointerup', finishFeedDrag);
+      animPanel.addEventListener('pointercancel', finishFeedDrag);
     }
     var catPills = document.querySelectorAll('[data-post-cat]');
     catPills.forEach(function (pill) {
