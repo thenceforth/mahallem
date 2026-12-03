@@ -13,7 +13,7 @@ export async function onRequestPost(context) {
     };
     const rowRes = await fetch(base + '/rest/v1/auth_email_rejections?token=eq.' + encodeURIComponent(token) + '&used_at=is.null&expires_at=gt.' + encodeURIComponent(new Date().toISOString()) + '&select=id,email', { headers: headers });
     const rows = rowRes.ok ? await rowRes.json() : [];
-    if (!rows || !rows[0]) return json({ error: 'Bağlantı geçersiz veya süresi dolmuş.' }, 400);
+    if (!rows || !rows[0]) return json({ error: 'Bu bağlantı daha önce kullanılmış veya eski bir e-postaya ait. Lütfen en son gelen giriş e-postasındaki bağlantıyı kullanın. Yeni bağlantı için giriş ekranından tekrar e-posta isteyebilirsiniz.' }, 400);
     const email = rows[0].email;
     const lookup = await fetch(base + '/rest/v1/rpc/lookup_auth_user_id', {
       method: 'POST', headers: headers, body: JSON.stringify({ p_email: email })
