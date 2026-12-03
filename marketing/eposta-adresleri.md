@@ -35,3 +35,15 @@ Tüm adresler **mahallemiz.net** alan adına bağlıdır. Gelen postalar `mehmet
 Resend SMTP bilgileri ve API anahtarı `.secrets/resend.env` dosyasında tutulur. Gmail’de “Başka adresten e-posta gönder” özelliğiyle `basin@mahallemiz.net` adresi eklenebilir.
 
 > Şifreler ve API anahtarları repoya eklenmez.
+
+## Supabase Auth gönderim ayarı
+
+- Supabase Auth için **özel SMTP** aktif:
+  - Sunucu: `smtp.resend.com`
+  - Port: `465`
+  - Kullanıcı: `resend`
+  - Gönderen: `noreply@mahallemiz.net`
+  - Gönderen adı: `Mahallemiz`
+- Supabase e-posta gönderim limiti **200/saat** olarak ayarlandı.
+- `noreply@mahallemiz.net` Cloudflare Email Routing’e eklendi; gelen iletiler Gmail’e yönleniyor.
+- Test giriş bağlantısı gönderildi; Resend logunda **Delivered** göründü.

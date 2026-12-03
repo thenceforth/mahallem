@@ -852,9 +852,17 @@ function toast(text) {
   // ------------------------------------------------------------------
   // auth ekranı
   // ------------------------------------------------------------------
+  function authErrorMessage(message) {
+    var m = String(message || '');
+    if (/email rate limit|rate limit exceeded/i.test(m)) return 'Çok fazla giriş bağlantısı istendi. Lütfen birkaç dakika sonra tekrar dene.';
+    if (/email address not authorized|not authorized/i.test(m)) return 'Bu e-posta adresine giriş bağlantısı gönderilemiyor. Lütfen destek ile iletişime geç.';
+    if (/invalid email/i.test(m)) return 'Geçerli bir e-posta adresi gir.';
+    return m;
+  }
+
   function renderAuth(error) {
     stopLandingPopups();
-    state.authError = error || '';
+    state.authError = authErrorMessage(error);
     var pending = getPendingAccount();
     var pendingLabel = accountTypeLabel(pending);
     APP.innerHTML =
@@ -868,7 +876,7 @@ function toast(text) {
           (state.authError ? '<p class="prod-error" style="margin-top:12px">' + esc(state.authError) + '</p>' : '') +
           (state.authMessage ? '<p class="prod-error" style="margin-top:12px;background:#E7F1EA;border-color:#CFE3D6;color:#16694C">' + esc(state.authMessage) + '</p>' : '') +
           '<div class="prod-oauth" id="google-wrap"><div id="google-btn"></div></div>' +
-          '<p class="prod-auth-help" style="margin-top:-4px">Google düğmesi açılmıyorsa aşağıdaki e-posta bağlantısını kullanabilirsin.</p>' +
+          '<p class="prod-auth-help" style="margin-top:-4px">Google’da yalnızca kendi hesabını seç. Başka bir hesap görünüyorsa “Başka hesap kullan” ile devam et. Google düğmesi açılmıyorsa aşağıdaki e-posta bağlantısını kullanabilirsin.</p>' +
           '<div class="prod-divider"><span>veya e-posta ile</span></div>' +
           '<form id="auth-form" style="margin-top:10px">' +
             '<label class="prod-field"><span>Görünen ad</span><input class="prod-input" id="auth-name" maxlength="40" autocomplete="name" placeholder="Örn. Merve K."></label>' +
