@@ -746,6 +746,13 @@ function toast(text) {
   var newsletterForm = document.getElementById('newsletter-form');
   if (newsletterForm) newsletterForm.onsubmit = submitNewsletter;
   startLandingPopups();
+  if (location.hash && location.hash.length > 1) {
+    setTimeout(function () {
+      var id = decodeURIComponent(location.hash.slice(1));
+      var target = document.getElementById(id);
+      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 80);
+  }
 }
 
   // ------------------------------------------------------------------
