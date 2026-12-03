@@ -875,7 +875,7 @@ function toast(text) {
   (pending ? '<p class="prod-account-pending">' + icon('check', 13) + ' Seçilen hesap türü: <b>' + esc(pendingLabel) + '</b></p>' : '') +
           (state.authError ? '<p class="prod-error" style="margin-top:12px">' + esc(state.authError) + '</p>' : '') +
           (state.authMessage ? '<p class="prod-error" style="margin-top:12px;background:#E7F1EA;border-color:#CFE3D6;color:#16694C">' + esc(state.authMessage) + '</p>' : '') +
-          '<div class="prod-auth-note"><b>Google ekranında “supabase.co” görebilirsin.</b> Bu, Mahallemiz’in güvenli giriş altyapısıdır; bir e-posta adresi değildir. Kendi Google hesabını seç; farklı bir hesap görünüyorsa “Başka hesap kullan” ile devam et.</div>' +
+          '<div class="prod-auth-note"><b>Güvenli giriş bilgisi</b><br>Google ile devam ettiğinizde Google, kullanılacak hesabı seçmenizi isteyebilir. Ekranda görünen <b>supabase.co</b> adresi Mahallemiz’in güvenli kimlik doğrulama altyapısına aittir; Mahallemiz’in e-posta gönderen adresi değildir. Kurumsal e-postalarımız yalnızca <b>@mahallemiz.net</b> uzantılı adreslerden gönderilir. Farklı bir Google hesabıyla devam etmek için “Başka hesap kullan” seçeneğini kullanabilirsiniz. Sorularınız için: <a href="mailto:destek@mahallemiz.net">destek@mahallemiz.net</a>.</div>' +
           '<div class="prod-oauth" id="google-wrap"><div id="google-btn"></div></div>' +
           '<p class="prod-auth-help" style="margin-top:-4px">Google düğmesi açılmıyorsa aşağıdaki e-posta bağlantısını kullanabilirsin.</p>' +
           '<div class="prod-divider"><span>veya e-posta ile</span></div>' +
