@@ -1658,17 +1658,23 @@ function toast(text) {
     var authorBadge = inst ? ' ' + verifyBadge('✓ Resmî') : (p.author_verified ? ' ' + verifyBadge('✓ Onaylı') : '');
     var authorAvatar = inst ? instAvatar(inst) : esc(initials(p.author_display));
     var metaPrefix = inst ? ((inst.kind === 'belediye' ? 'Belediye' : 'Muhtarlık') + ' · ') : '';
-    return '<article class="prod-post" data-post-id="' + p.id + '"><div class="prod-post-h"><span class="prod-avatar">' + authorAvatar + '</span>' +
-      '<div class="prod-post-b"><b>' + esc(authorName) + authorBadge + '</b><small>' + esc(metaPrefix + timeAgo(p.created_at) + ' · ' + (p.category || 'sohbet')) + '</small></div></div>' +
+    var category = p.category || 'sohbet';
+    var categoryLabels = { sohbet: 'Sohbet', duyuru: 'Duyuru', etkinlik: 'Etkinlik', yardim: 'Yardım', kayip: 'Kayıp' };
+    var categoryLabel = categoryLabels[category] || category;
+    var postFullTime = p.created_at ? new Date(p.created_at).toLocaleString('tr-TR') : '';
+    return '<article class="prod-post" data-post-id="' + p.id + '"><div class="prod-post-head"><span class="prod-post-avatar">' + authorAvatar + '</span>' +
+      '<div class="prod-post-ident"><div class="prod-post-author-line"><span class="prod-post-author">' + esc(authorName) + '</span>' + authorBadge + '</div>' +
+      '<div class="prod-post-meta"><span class="prod-post-cat prod-post-cat--' + esc(category) + '">' + esc(categoryLabel) + '</span>' +
+      '<time class="prod-post-time" title="' + esc(postFullTime) + '" datetime="' + esc(p.created_at || '') + '">' + esc(timeAgo(p.created_at)) + '</time></div></div></div>' +
       '<div class="prod-post-body">' + esc(p.body) + '</div>' +
     (p.category === 'etkinlik' && (p.event_at || p.event_place) ? '<div class="prod-event-meta">' +
       (p.event_at ? icon('calendar', 14) + ' ' + esc(new Date(p.event_at).toLocaleDateString('tr-TR', { weekday: 'short', day: 'numeric', month: 'short' })) + ' · ' + esc(new Date(p.event_at).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })) : '') +
       (p.event_place ? (p.event_at ? ' · ' : '') + icon('pin', 14) + ' ' + esc(p.event_place) : '') +
     '</div>' : '') +
-      '<div class="prod-post-actions"><button class="prod-linkbtn" data-comments="' + p.id + '">' + icon('message', 13) + ' Yorumlar' + (commentCount > 0 ? ' (' + commentCount + ')' : '') + '</button>' +
-        '<button class="prod-linkbtn" data-report="' + p.id + '">' + icon('flag', 13) + ' Şikâyet</button>' +
-        (p.author_id === state.session.user_id ? '<button class="prod-linkbtn" data-edit-post="' + p.id + '">' + icon('edit', 13) + ' Düzenle</button>' : '') +
-        (p.author_id === state.session.user_id ? '<button class="prod-linkbtn" data-delete-post="' + p.id + '">' + icon('trash', 13) + ' Sil</button>' : '') + '</div>' +
+      '<div class="prod-post-actions"><button class="prod-post-action prod-post-action--comments" data-comments="' + p.id + '">' + icon('message', 14) + '<span>Yorumlar</span>' + (commentCount > 0 ? '<b class="prod-post-action-count">' + commentCount + '</b>' : '') + '</button>' +
+        '<button class="prod-post-action" data-report="' + p.id + '">' + icon('flag', 13) + '<span>Şikâyet</span></button>' +
+        (p.author_id === state.session.user_id ? '<button class="prod-post-action" data-edit-post="' + p.id + '">' + icon('edit', 13) + '<span>Düzenle</span></button>' : '') +
+        (p.author_id === state.session.user_id ? '<button class="prod-post-action prod-post-action--danger" data-delete-post="' + p.id + '">' + icon('trash', 13) + '<span>Sil</span></button>' : '') + '</div>' +
       (comments !== undefined ? '<div class="prod-comments">' +
         '<div class="prod-comments-head"><span class="prod-comments-title">Yorumlar</span><span class="prod-comments-count">' + commentCount + '</span></div>' +
         (comments.length ? (function () {

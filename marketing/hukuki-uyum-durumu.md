@@ -95,3 +95,12 @@
 - Yorum silme RLS politikası eklendi; yalnızca yorum sahibi silebilir.
 - Yanıtların başka gönderiye bağlanmasını engelleyen veritabanı kontrolü eklendi.
 - Canlı sürüm: `app.js?v=121`.
+
+
+## Gönderi görünümü
+
+- Gönderilerde daha büyük avatar, ad/doğrulama satırı, kategori etiketi ve zaman damgası.
+- Kategoriye göre renkli etiket: Sohbet, Duyuru, Etkinlik, Yardım, Kayıp.
+- Alt aksiyon çubuğu: Yorumlar, Şikâyet, Düzenle, Sil; yorum sayısı rozeti.
+- Mobil ve masaüstü uyumlu.
+- Canlı sürüm: `app.js?v=124`, `styles.css?v=64`.
