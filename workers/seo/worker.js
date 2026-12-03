@@ -108,6 +108,7 @@ async function sitemap(env) {
     { loc: SITE + '/mahalleler', priority: '0.8', changefreq: 'weekly' },
     { loc: SITE + '/legal', priority: '0.3', changefreq: 'yearly' },
     { loc: SITE + '/basin', priority: '0.4', changefreq: 'yearly' },
+    { loc: SITE + '/belediyeler', priority: '0.7', changefreq: 'monthly' },
     { loc: SITE + '/isletme', priority: '0.5', changefreq: 'monthly' }
   ];
   (rows || []).forEach(function (r) {

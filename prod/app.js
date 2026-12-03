@@ -722,7 +722,7 @@ function toast(text) {
     '<button type="button" class="prod-share-btn ghost" data-share="copy">Bağlantıyı kopyala</button></div></section>' +
 
     '<footer class="prod-landing-footer"><a class="prod-brand" href="./">' + icon('home', 18) + ' Mahallemiz</a>' +
-      '<div class="prod-row"><a href="https://x.com/mahallemiznet" target="_blank" rel="me noopener">X</a><a href="https://www.instagram.com/mahallemiznet/" target="_blank" rel="me noopener">Instagram</a><a href="mahalleler">Mahalle rehberi</a><a href="#bulten">Bülten</a><a href="basin">Basın</a><a href="#sss">SSS</a><a href="legal#kvkk">KVKK</a><a href="legal#gizlilik">Gizlilik</a><a href="legal#kullanim">Kullanım koşulları</a></div>' +
+      '<div class="prod-row"><a href="https://x.com/mahallemiznet" target="_blank" rel="me noopener">X</a><a href="https://www.instagram.com/mahallemiznet/" target="_blank" rel="me noopener">Instagram</a><a href="belediyeler">Belediyeler</a><a href="mahalleler">Mahalle rehberi</a><a href="#bulten">Bülten</a><a href="basin">Basın</a><a href="#sss">SSS</a><a href="legal#kvkk">KVKK</a><a href="legal#gizlilik">Gizlilik</a><a href="legal#kullanim">Kullanım koşulları</a></div>' +
       '<span>© 2026 Mahallemiz · Tüm hesaplar ve modüller ücretsiz</span></footer>' +
     '<section class="prod-newsletter" id="bulten"><div class="prod-newsletter-copy"><span class="prod-kicker">Mahallemiz bülteni</span><h2>Mahalledeki yenilikler e-postanda.</h2><p>Yeni özellikler, yerel rehber ve tanıtım haberleri için abone ol. Yalnızca onay verdiğin adrese göndeririz.</p></div>' +
     '<form id="newsletter-form" class="prod-newsletter-form" novalidate><label>E-posta adresin<input id="newsletter-email" type="email" autocomplete="email" placeholder="ornek@eposta.com" required></label><label class="prod-newsletter-consent"><input id="newsletter-consent" type="checkbox" required> <span><a href="legal#kvkk" target="_blank" rel="noopener">KVKK aydınlatma metnini</a> okudum; tanıtım e-postası almak istiyorum.</span></label><button class="prod-btn" type="submit">Bültene abone ol</button><span id="newsletter-status" class="prod-newsletter-status" role="status"></span></form></section>' +
@@ -1301,7 +1301,7 @@ function toast(text) {
       state.feed.hoodIl = h && h[0] ? h[0].il : '';
       state.feed.hoodIlce = h && h[0] ? h[0].ilce : '';
       }
-      var rows = await api('/rest/v1/posts?select=id,body,category,author_id,author_display,author_no,author_verified,event_at,event_place,created_at&hood_id=eq.' + encodeURIComponent(p.active_hood_id) + '&status=eq.published&order=created_at.desc&limit=30');
+      var rows = await api('/rest/v1/posts?select=id,body,category,author_id,author_display,author_no,author_verified,event_at,event_place,created_at,institution_id,institution:institutions(id,name,kind,avatar_url,verified)&hood_id=eq.' + encodeURIComponent(p.active_hood_id) + '&status=eq.published&order=created_at.desc&limit=30');
       state.feed.posts = rows || [];
     try {
       var st = await api('/rest/v1/rpc/hood_stats', { method: 'POST', body: JSON.stringify({ p_hood_id: p.active_hood_id }) });
@@ -1372,6 +1372,25 @@ function toast(text) {
     return '<div class="prod-feed-list">' + html + '</div>';
   }
 
+  function myAnnouncementInstitution() {
+    var list = state.profile && state.profile.institutions ? state.profile.institutions : [];
+    for (var i = 0; i < list.length; i++) {
+      var x = list[i];
+      if (x && x.status === 'active' && x.verified && (x.kind === 'belediye' || x.kind === 'muhtar')) return x;
+    }
+    return null;
+  }
+
+  function renderInstitutionComposer(inst) {
+    if (!inst) return '';
+    return '<section class="prod-card prod-compose-card"><form id="inst-announce-form" class="prod-composer">' +
+      '<div class="prod-composer-top"><div><span class="prod-badge">Resmî duyuru</span> <b>' + esc(inst.name) + '</b></div><span class="prod-muted" style="font-size:11.5px">Otomatik yayın</span></div>' +
+      '<textarea class="prod-textarea" id="inst-announce-body" maxlength="5000" rows="3" placeholder="Mahalle sakinlerine resmî duyurunu yaz…"></textarea>' +
+      '<p class="prod-note">Bu duyuru ' + esc(inst.il) + ' / ' + esc(inst.ilce) + ' sınırındaki tüm mahalle duvarlarına otomatik olarak yayınlanır.</p>' +
+      '<div class="prod-row"><button class="prod-btn" id="inst-announce-send" type="submit">' + icon('send', 14) + ' Duvara gönder</button></div>' +
+      '</form></section>';
+  }
+
   function renderFeed() {
     var f = state.feed;
     var scope = f.scope || 'mahalle';
@@ -1390,7 +1409,8 @@ function toast(text) {
       '<h1 class="prod-title">' + (scope === 'mahalle' ? 'Mahalle akışı' : scope === 'ilce' ? 'İlçe kurumları' : 'İl kurumları') + '</h1>' +
       '<p class="prod-sub">' + scopeSub + '</p></div></div>';
     if (scope !== 'mahalle') return header + scopeTabs + renderWideScope(scope);
-    return header + scopeTabs +
+    var instComposer = renderInstitutionComposer(myAnnouncementInstitution());
+    return header + scopeTabs + instComposer +
       (canWriteFeed()
         ? '<section class="prod-card prod-compose-card"><form id="post-form" class="prod-composer">' +
             '<div class="prod-composer-top"><div class="prod-cat-pills" id="post-cat-pills">' +
@@ -1407,7 +1427,7 @@ function toast(text) {
             '</div>' +
             '<div class="prod-row"><button class="prod-btn" id="post-send" type="submit">' + icon('send', 14) + ' Paylaş</button></div>' +
           '</form></section>'
-        : '<section class="prod-card"><div class="prod-empty"><b>Onaylı sakin olmadan akışa yazamazsın</b>Mahalle gündemini okuyabilirsin; gönderi ve yorum için onaylı sakin olmalısın.<br><button class="prod-btn sm" style="margin-top:10px" data-open-verification="1">Onaylı sakin ol</button></div></section>') +
+        : (instComposer ? '' : '<section class="prod-card"><div class="prod-empty"><b>Onaylı sakin olmadan akışa yazamazsın</b>Mahalle gündemini okuyabilirsin; gönderi ve yorum için onaylı sakin olmalısın.<br><button class="prod-btn sm" style="margin-top:10px" data-open-verification="1">Onaylı sakin ol</button></div></section>')) +
       (f.error ? '<p class="prod-error">' + esc(f.error) + '</p>' : '') +
       '<div class="prod-feed-list">' +
         (f.loading ? '<section class="prod-card"><div class="prod-empty">Yükleniyor…</div></section>' :
@@ -1455,8 +1475,13 @@ function toast(text) {
   function renderPost(p) {
     if (state.feed.editId === p.id) return renderEditPost(p);
     var comments = state.feed.comments[p.id];
-    return '<article class="prod-post"><div class="prod-post-h"><span class="prod-avatar">' + esc(initials(p.author_display)) + '</span>' +
-      '<div class="prod-post-b"><b>' + esc(publicName(p.author_display || 'Komşu')) + (p.author_verified ? ' ' + verifyBadge('✓ Onaylı') : '') + '</b><small>' + esc(timeAgo(p.created_at)) + ' · ' + esc(p.category || 'sohbet') + '</small></div></div>' +
+    var inst = p.institution ? (Array.isArray(p.institution) ? p.institution[0] : p.institution) : null;
+    var authorName = inst ? inst.name : publicName(p.author_display || 'Komşu');
+    var authorBadge = inst ? ' ' + verifyBadge('✓ Resmî') : (p.author_verified ? ' ' + verifyBadge('✓ Onaylı') : '');
+    var authorAvatar = inst ? instAvatar(inst) : esc(initials(p.author_display));
+    var metaPrefix = inst ? ((inst.kind === 'belediye' ? 'Belediye' : 'Muhtarlık') + ' · ') : '';
+    return '<article class="prod-post"><div class="prod-post-h"><span class="prod-avatar">' + authorAvatar + '</span>' +
+      '<div class="prod-post-b"><b>' + esc(authorName) + authorBadge + '</b><small>' + esc(metaPrefix + timeAgo(p.created_at) + ' · ' + (p.category || 'sohbet')) + '</small></div></div>' +
       '<div class="prod-post-body">' + esc(p.body) + '</div>' +
     (p.category === 'etkinlik' && (p.event_at || p.event_place) ? '<div class="prod-event-meta">' +
       (p.event_at ? icon('calendar', 14) + ' ' + esc(new Date(p.event_at).toLocaleDateString('tr-TR', { weekday: 'short', day: 'numeric', month: 'short' })) + ' · ' + esc(new Date(p.event_at).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })) : '') +
@@ -1550,6 +1575,30 @@ function toast(text) {
       };
     });
     if (cat) { cat.onchange = syncEventFields; syncEventFields(); }
+    var instForm = document.getElementById('inst-announce-form');
+    if (instForm) instForm.onsubmit = async function (e) {
+      e.preventDefault();
+      var inst = myAnnouncementInstitution();
+      var bodyEl = document.getElementById('inst-announce-body');
+      var body = bodyEl ? bodyEl.value.trim() : '';
+      if (!inst) return;
+      if (body.length < 2) { toast('Duyuru metni çok kısa.'); return; }
+      var sendBtn = document.getElementById('inst-announce-send');
+      if (sendBtn) { sendBtn.disabled = true; sendBtn.textContent = 'Gönderiliyor…'; }
+      try {
+        var count = await api('/rest/v1/rpc/publish_institution_announcement', {
+          method: 'POST',
+          body: JSON.stringify({ p_institution_id: inst.id, p_body: body, p_category: 'duyuru' })
+        });
+        if (bodyEl) bodyEl.value = '';
+        await loadFeed();
+        renderApp();
+        toast('Duyuru ' + (Number(count) || 0) + ' mahalle duvarına otomatik gönderildi.');
+      } catch (err) {
+        toast(err.message || 'Duyuru gönderilemedi.');
+        if (sendBtn) { sendBtn.disabled = false; sendBtn.innerHTML = icon('send', 14) + ' Duvara gönder'; }
+      }
+    };
     var form = document.getElementById('post-form');
     if (form) form.onsubmit = async function (e) {
       e.preventDefault();

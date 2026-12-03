@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Belediyeler için ücretsiz mahalle ağı · Mahallemiz</title>
+  <meta name="description" content="Belediyeniz için ücretsiz mahalle komşuluk ağı. Resmî belediye e-posta alan adınızla üye olun; yetki belgesi gerekmeden otomatik onaylanın.">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <link rel="canonical" href="https://mahallemiz.net/belediyeler">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Mahallemiz">
+  <meta property="og:title" content="Belediyeler için ücretsiz mahalle ağı · Mahallemiz">
+  <meta property="og:description" content="Mahalle sakinlerinizle doğrudan iletişim, yerel işletme vitrini ve ücretsiz kurumsal altyapı. Resmî e-posta alan adınızla otomatik onay.">
+  <meta property="og:url" content="https://mahallemiz.net/belediyeler">
+  <meta property="og:image" content="https://mahallemiz.net/og-image.png">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css?v=61">
+  <style>
+    .mun-page { max-width: 1040px; margin: 0 auto; padding: 26px 20px 60px; }
+    .mun-top { display:flex; align-items:center; justify-content:space-between; gap:12px; padding-bottom:18px; border-bottom:1px solid var(--prod-line); }
+    .mun-hero { padding: 44px 0 30px; border-bottom:1px solid var(--prod-line); }
+    .mun-hero h1 { margin: 9px 0 14px; font-size: clamp(34px, 6vw, 62px); line-height: 1.02; letter-spacing: -.055em; max-width: 900px; }
+    .mun-hero h1 em { color: var(--prod-brand); font-style: normal; }
+    .mun-hero p { max-width: 720px; color: var(--prod-muted); font-size: 15px; line-height: 1.7; }
+    .mun-stats { display:flex; flex-wrap:wrap; gap:26px; margin-top:22px; }
+    .mun-stats b { display:block; color:var(--prod-brand); font-size:24px; letter-spacing:-.04em; }
+    .mun-stats span { display:block; color:var(--prod-muted); font-size:11px; }
+    .mun-actions { display:flex; flex-wrap:wrap; gap:10px; margin-top:24px; }
+    .mun-grid { display:grid; grid-template-columns:1.1fr .9fr; gap:18px; margin-top:28px; }
+    .mun-card { background:#fff; border:1px solid var(--prod-line); border-radius:16px; padding:22px; box-shadow:var(--prod-shadow); }
+    .mun-card h2 { margin:0 0 10px; font-size:21px; letter-spacing:-.035em; }
+    .mun-card h3 { margin:18px 0 6px; font-size:14px; }
+    .mun-card p, .mun-card li { color:var(--prod-muted); font-size:13px; line-height:1.7; }
+    .mun-card ul { padding-left:18px; margin:8px 0 0; }
+    .mun-steps { counter-reset: step; list-style:none; padding:0; margin:14px 0 0; display:flex; flex-direction:column; gap:12px; }
+    .mun-steps li { counter-increment: step; display:grid; grid-template-columns:30px 1fr; gap:11px; color:var(--prod-muted); font-size:13px; line-height:1.6; }
+    .mun-steps li::before { content: counter(step); width:27px; height:27px; border-radius:9px; background:var(--prod-brand-soft); color:var(--prod-brand); display:grid; place-items:center; font-weight:800; font-size:12px; }
+    .mun-steps b { display:block; color:var(--prod-ink); font-size:13px; }
+    .mun-badge { display:inline-flex; align-items:center; gap:6px; padding:5px 9px; border-radius:999px; background:var(--prod-brand-soft); color:var(--prod-brand); font-size:11px; font-weight:800; letter-spacing:.02em; }
+    .mun-domain { display:inline-block; padding:3px 7px; margin:3px 3px 0 0; border:1px solid var(--prod-line); border-radius:6px; background:#FCFAF5; color:var(--prod-ink); font-size:11.5px; font-weight:700; }
+    .mun-quote { border-left:3px solid var(--prod-brand); padding:8px 0 8px 14px; margin:16px 0; color:var(--prod-ink); font-size:15px; line-height:1.65; }
+    .mun-faq { margin-top:28px; }
+    .mun-faq details { border-top:1px solid var(--prod-line); padding:14px 0; }
+    .mun-faq summary { cursor:pointer; color:var(--prod-ink); font-size:14px; font-weight:700; }
+    .mun-faq p { margin:8px 0 0; max-width:800px; }
+    .mun-contact { margin-top:24px; padding:18px 20px; border-radius:14px; background:var(--prod-brand-soft); color:var(--prod-ink); font-size:13px; line-height:1.7; }
+    .mun-footer { margin-top:34px; padding-top:18px; border-top:1px solid var(--prod-line); display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; color:var(--prod-muted); font-size:11.5px; }
+    @media (max-width:800px) { .mun-grid { grid-template-columns:1fr; } .mun-hero { padding-top:28px; } .mun-page { padding-left:15px; padding-right:15px; } }
+  </style>
+</head>
+<body class="prod-body">
+<main class="mun-page">
+  <header class="mun-top">
+    <a class="prod-brand" href="./">Mahallemiz</a>
+    <a class="prod-btn ghost sm" href="./">Ana sayfa</a>
+  </header>
+
+  <section class="mun-hero">
+    <span class="mun-badge">🏛️ Belediyeler için</span>
+    <h1>Mahallenin dijital altyapısı,<br><em>belediyeniz için ücretsiz.</em></h1>
+    <p>Mahallemiz; belediyenizin sınırlarındaki mahalle sakinlerini, yerel işletmeleri ve kurumları tek platformda buluşturur. Resmî belediye e-posta alan adınızla üye olduğunuzda yetki belgesi istemeden otomatik onaylanırsınız.</p>
+    <div class="mun-stats"><div><b>81</b><span>il</span></div><div><b>1.010</b><span>ilçe</span></div><div><b>32.000</b><span>mahalle</span></div><div><b>%100</b><span>ücretsiz</span></div></div>
+    <div class="mun-actions">
+      <a class="prod-btn" href="https://mahallemiz.net/#hesap">Belediye hesabı aç</a>
+      <a class="prod-btn ghost" href="mailto:basin@mahallemiz.net?subject=Mahallemiz%20belediye%20demolar%C4%B1">Demo talebi</a>
+      <a class="prod-btn ghost" href="basin">Basın kiti</a>
+    </div>
+  </section>
+
+  <div class="mun-grid">
+    <div>
+      <section class="mun-card">
+        <h2>Belediyeniz için ne yapar?</h2>
+        <ul>
+          <li><b>Mahalle sakinleriyle doğrudan iletişim:</b> duyurular, mahalle gündemi ve resmî bilgilendirme.</li>
+          <li><b>Yerel işletme vitrini:</b> mahallenizdeki gerçek işletmeler ücretsiz dijital vitrin oluşturur.</li>
+          <li><b>Site yönetimleri:</b> aidat, arıza talebi, duyuru ve toplantı araçları tek yerde.</li>
+          <li><b>Veli grupları:</b> öğretmen–veli görüşmesi, yoklama ve izin formları.</li>
+          <li><b>Mahalle rehberi:</b> 81 il, 1.010 ilçe ve 32.000 mahalle için yerel keşif.</li>
+        </ul>
+        <div class="mun-quote">“Mahalle, yeniden komşuluk.”</div>
+        <p>Platform reklam, komisyon ve üyelik ücreti almaz. Telefon, açık adres, konum veya profil fotoğrafı istemez; yalnızca e-posta, görünen ad ve mahalle bilgisiyle çalışır.</p>
+      </section>
+
+      <section class="mun-card" style="margin-top:18px">
+        <span class="mun-badge">Otomatik onay</span>
+        <h2 style="margin-top:9px">Resmî e-posta alan adınızla hemen başlayın</h2>
+        <p>Belediyenizin resmî e-posta alan adı şu uzantılardan birindeyse yetki belgesi istemiyoruz:</p>
+        <div><span class="mun-domain">*.bel.tr</span><span class="mun-domain">*.bld.tr</span><span class="mun-domain">*.bel.gov.tr</span></div>
+        <ol class="mun-steps">
+          <li><div><b>Resmî e-postanızla kayıt olun</b>Mahallemiz ana sayfasından e-posta bağlantısıyla giriş yapın.</div></li>
+          <li><div><b>Belediye hesabını seçin</b>Profil → Belediye hesabı. Alan adınız otomatik algılanır.</div></li>
+          <li><div><b>Belge yüklemeden onaylanın</b>Kurum adınızı kontrol edip “Belediyemi otomatik onayla” deyin.</div></li>
+          <li><div><b>Kurum profilinizi kullanın</b>Duyurularınızı paylaşın, mahalle sakinlerini davet edin, yerel işletmeleri ekleyin.</div></li>
+        </ol>
+        <p style="margin-top:13px"><b>Farklı bir e-posta kullanıyorsanız</b> yetki belgesi yükleyerek manuel incelemeye başvurabilirsiniz. Süreç yine ücretsizdir.</p>
+      </section>
+
+      <section class="mun-card mun-faq">
+        <h2>Sık sorulan sorular</h2>
+        <details><summary>Belediye hesabı ücretli mi?</summary><p>Hayır. Mahallemiz’de belediye hesapları, mahalle sakinleri ve yerel işletmeler için üyelik ücreti, reklam veya komisyon yoktur.</p></details>
+        <details><summary>Resmî e-posta alan adımızla hemen onaylanır mıyız?</summary><p>Evet. <b>*.bel.tr</b>, <b>*.bld.tr</b> veya <b>*.bel.gov.tr</b> alan adlı doğrulanmış bir e-posta ile başvurduğunuzda yetki belgesi istenmez ve kurum hesabı otomatik onaylanır.</p></details>
+        <details><summary>Hangi bilgiler isteniyor?</summary><p>Yalnızca e-posta, kurum adı ve mahalle/ilçe bilgisi. Telefon, açık adres, konum veya fotoğraf zorunlu değildir.</p></details>
+        <details><summary>Belediyemizdeki tüm mahalleleri ekleyebilir miyiz?</summary><p>Evet. Belediye hesabınızla mahalle duyurularını paylaşabilir, mahalle sakinlerini davet edebilir ve yerel işletmeleri platforma ekleyebilirsiniz.</p></details>
+        <details><summary>Demo alabilir miyiz?</summary><p>Evet. <a href="mailto:basin@mahallemiz.net?subject=Mahallemiz%20belediye%20demolar%C4%B1">basin@mahallemiz.net</a> adresine yazın; kısa bir online demo planlayalım.</p></details>
+      </section>
+    </div>
+
+    <aside>
+      <section class="mun-card">
+        <h2>Hızlı başvuru</h2>
+        <p>Belediye hesabı açmak için önce siteye giriş yapın; ardından profilinizden “Belediye hesabı”nı seçin.</p>
+        <a class="prod-btn" style="display:flex;justify-content:center;margin-top:10px" href="https://mahallemiz.net/#hesap">Başvuruya git</a>
+        <p class="prod-note">Giriş e-posta bağlantısıyla yapılır; şifre gerekmez.</p>
+      </section>
+      <section class="mun-card" style="margin-top:18px">
+        <h2>İletişim</h2>
+        <p><b>Kurumsal ve demo</b><br><a href="mailto:basin@mahallemiz.net">basin@mahallemiz.net</a></p>
+        <p><b>Basın</b><br><a href="basin">Basın ve medya kiti</a></p>
+        <p><b>Web</b><br><a href="https://mahallemiz.net/">mahallemiz.net</a></p>
+      </section>
+      <section class="mun-card" style="margin-top:18px">
+        <h2>Neden güvenli?</h2>
+        <p>KVKK odaklı tasarım; telefon, adres ve konum istemez. Reklam ve takip yoktur. Kurum hesabı yalnızca yetkili e-posta ile açılır.</p>
+      </section>
+    </aside>
+  </div>
+
+  <div class="mun-contact">Belediyeniz adına demo, iş birliği veya tanıtım talebi için <a href="mailto:basin@mahallemiz.net">basin@mahallemiz.net</a> adresine yazabilirsiniz.</div>
+
+  <footer class="mun-footer">
+    <span>© 2026 Mahallemiz · Tüm hesaplar ücretsiz</span>
+    <span><a href="./">Ana sayfa</a> · <a href="basin">Basın</a> · <a href="legal">KVKK</a> · <a href="mahalleler">Mahalle rehberi</a></span>
+  </footer>
+</main>
+</body>
+</html>
