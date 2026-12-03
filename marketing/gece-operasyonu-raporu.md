@@ -111,3 +111,17 @@
 - Atakum Belediyesi otomatik başvuru kaydı oluşturdu (no: 127810).
 - Basın kuruluşlarından yeni yanıt yok.
 - Site `app.js?v=98`; `/#hesap` çapa kaydırması düzeltildi.
+
+
+## Mahalle / İlçe / İl duvarı — canlı
+
+- Paylaşımlara `mahalle`, `ilce`, `il` kapsamı eklendi.
+- Üyeler yalnızca bulundukları kapsamın paylaşımlarını görüyor.
+- Akış sekmeleri ve mobil sağa/sola kaydırma çalışıyor.
+- İlçe/il gönderileri için okuma ve yorum erişimi RPC/RLS ile sınırlandırıldı.
+- Test:
+  - Aynı mahallede mahalle gönderisi görünür.
+  - Aynı ilçedeki farklı mahalle, ilçe gönderisini görür; mahalle gönderisini görmez.
+  - Aynı ildeki farklı ilçe, yalnızca il gönderisini görür.
+  - UI’da ilçe gönderisi oluşturuldu ve kaydedildi.
+  - Dokunmatik kaydırma ile İlçe → İl geçişi doğrulandı.
