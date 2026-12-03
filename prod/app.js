@@ -24,6 +24,7 @@
     admin: { rows: [], institutions: [], loading: false, error: '' },
     pendingAccount: '',
   pendingInviteToken: null,
+  pendingRef: null,
   inviteInfo: null,
   inviteError: '',
   inviteJoining: false,
@@ -329,6 +330,12 @@ function toast(text) {
       state.profile.age_confirmed_at = null;
     }
     try {
+      var rc = await api('/rest/v1/rpc/my_referral_count', { method: 'POST', body: '{}' });
+      state.profile.referral_count = Number(rc) || 0;
+    } catch (e) {
+      state.profile.referral_count = 0;
+    }
+    try {
       var dg = await api('/rest/v1/digest_preferences?select=enabled&profile_id=eq.' + encodeURIComponent(state.session.user_id));
       state.profile.digest_enabled = !!(dg && dg[0] && dg[0].enabled);
     } catch (e) {
@@ -401,6 +408,35 @@ function toast(text) {
     }
   }
 
+  function captureReferral() {
+    try {
+      var key = 'mh.prod.referral.v1';
+      var ref = new URLSearchParams(location.search).get('ref');
+      if (ref) {
+        localStorage.setItem(key, ref);
+        state.pendingRef = ref;
+        var u = new URL(location.href);
+        u.searchParams.delete('ref');
+        history.replaceState(null, '', u.pathname + (u.search || ''));
+      } else {
+        state.pendingRef = localStorage.getItem(key) || null;
+      }
+    } catch (e) {
+      state.pendingRef = null;
+    }
+  }
+
+  async function claimPendingReferral() {
+    if (!state.pendingRef || !state.session) return;
+    var ref = state.pendingRef;
+    try {
+      var name = await api('/rest/v1/rpc/claim_referral', { method: 'POST', body: JSON.stringify({ p_inviter_no: ref }) });
+      try { localStorage.removeItem('mh.prod.referral.v1'); } catch (e) {}
+      state.pendingRef = null;
+      if (name) toast(name + ' seni Mahallemiz’e davet etti.');
+    } catch (e) {}
+  }
+
   async function prepareInviteInfo() {
     if (!state.pendingInviteToken) return;
     try {
@@ -458,6 +494,7 @@ function toast(text) {
   async function boot() {
     try {
       captureInviteToken();
+      captureReferral();
       state.session = consumeHashSession() || loadStoredSession();
       if (state.session && sessionExpired(state.session)) {
         var ok = await refreshSession();
@@ -477,6 +514,7 @@ function toast(text) {
       if (needsConsent()) { renderConsent(); return; }
       if (!state.profile.display_name_set) { renderDisplayName(); return; }
       if (!state.profile.active_hood_id) { await openOnboarding(); return; }
+      await claimPendingReferral();
       var joinedInvite = await processPendingGroupInvite();
       if (joinedInvite) {
         await loadGroups();
@@ -1090,6 +1128,7 @@ function toast(text) {
     try {
       await api('/rest/v1/rpc/join_hood', { method: 'POST', body: JSON.stringify({ p_hood_id: id }) });
       await loadProfile();
+      await claimPendingReferral();
       await routeAfterProfile();
       toast('Mahallene katıldın. Hoş geldin!');
     } catch (e) { toast(e.message || 'Mahalleye katılınamadı.'); }
@@ -5132,6 +5171,10 @@ function toast(text) {
         '<button class="prod-btn ghost sm" data-profile-account="business">İşletme hesabı</button>' +
         '<button class="prod-btn ghost sm" data-profile-account="belediye">Belediye hesabı</button>' +
         '<button class="prod-btn ghost sm" data-profile-account="muhtar">Muhtar hesabı</button></div></section>' +
+      '<section class="prod-card"><h2>Komşunu davet et</h2><p class="prod-sub" style="margin:0 0 10px">Mahallene komşu getir; birlikte daha güçlü bir komşuluk ağı kuralım.</p>' +
+        '<div class="prod-row" style="gap:6px"><input class="prod-input" id="invite-link" readonly value="' + esc(location.origin + '/?ref=' + encodeURIComponent(p.user_no || '')) + '" style="min-width:0"><button class="prod-btn sm" id="copy-invite" type="button">Kopyala</button></div>' +
+        '<a class="prod-btn ghost sm" style="margin-top:9px;display:inline-flex" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent('Mahallemiz’e katıl, mahallendeki komşularla buluş: ' + location.origin + '/?ref=' + encodeURIComponent(p.user_no || '')) + '">WhatsApp’tan gönder</a>' +
+        '<p class="prod-note" style="margin-top:9px">Davet ettiğin kişi: <b>' + Number(p.referral_count || 0) + '</b></p></section>' +
       '<section class="prod-card"><h2>Haftalık özet</h2><p class="prod-sub" style="margin:0 0 10px">Her hafta mahallendeki, ilçendeki ve ilindeki yeni paylaşımlardan kısa bir özet e-postası al. Yeni paylaşım yoksa e-posta gönderilmez.</p>' +
         '<div class="prod-row" style="align-items:center;justify-content:space-between"><span class="prod-note" style="margin:0">' + (p.digest_enabled ? 'Açık' : 'Kapalı') + '</span><button class="prod-btn ' + (p.digest_enabled ? 'ghost' : '') + ' sm" id="digest-toggle" type="button">' + (p.digest_enabled ? 'Özeti kapat' : 'Haftalık özeti aç') + '</button></div></section>' +
       '<section class="prod-card"><h2>Hesap</h2><div class="prod-row">' +
@@ -5224,6 +5267,19 @@ function toast(text) {
     if (el.id === 'signout') { signOut(); return; }
     if (el.id === 'delete-account') { openDeleteAccount(); return; }
     if (el.id === 'digest-toggle') { toggleDigest(); return; }
+    if (el.id === 'copy-invite') {
+      var inviteInput = document.getElementById('invite-link');
+      if (inviteInput) {
+        var inviteText = inviteInput.value;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(inviteText).then(function () { toast('Davet bağlantısı kopyalandı.'); }).catch(function () { toast('Bağlantıyı seçip kopyalayabilirsin.'); });
+        } else {
+          inviteInput.select();
+          try { document.execCommand('copy'); toast('Davet bağlantısı kopyalandı.'); } catch (e) { toast('Bağlantıyı seçip kopyalayabilirsin.'); }
+        }
+      }
+      return;
+    }
     if (el.id === 'open-admin') { go('admin'); return; }
     if (el.dataset && el.dataset.profileAccount) { startAccount(el.dataset.profileAccount); return; }
     if (el.dataset && el.dataset.openVerification !== undefined) { openVerificationApply(); return; }
