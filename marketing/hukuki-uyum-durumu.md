@@ -1,0 +1,50 @@
+# Mahallemiz — Hukuki Uyum Durumu (3 Aralık 2026)
+
+> Bu bir hukuki görüş değildir; teknik uyum kontrol listesidir. Kesin sınıflandırma için avukat görüşü gerekir.
+
+## Tamamlananlar
+
+- 18+ yaş kapısı ve yaş onayı altyapısı.
+- KVKK aydınlatma metni, gizlilik politikası, kullanım koşulları, çerez politikası.
+- Hesap silme ve veri hakları iletişim kanalı (`kvkk@mahallemiz.net`).
+- İçerik şikâyet/moderation akışı.
+- E-posta gönderenlerinin tamamının `mahallemiz.net` alan adından olması.
+- Supabase Auth özel SMTP ve `noreply@mahallemiz.net`.
+- e-Devlet yaş doğrulama entegrasyonu için Siber Güvenlik Başkanlığı’na başvuru.
+- Üçüncü taraf reklam/izleme çerezi kullanılmaması.
+
+## Devam eden / bağımlı işler
+
+- **e-Devlet yaş belirteci:** Başvuru iletildi; kurumdan teknik doküman ve erişim bilgileri bekleniyor.
+- **5651 yer sağlayıcı sınıflandırması:** Platformun “yer sağlayıcı” sayılıp sayılmadığı hukuken netleştirilmeli.
+- **Trafik kaydı:** Yer sağlayıcı ise trafik bilgilerinin yönetmelikteki süre boyunca saklanması gerekir. Cloudflare/Supabase varsayılan logları bize ait, sorgulanabilir ve saklama süresi kontrollü kayıt değildir.
+- **VERBİS:** 50’den az çalışan ve 100 milyon TL altı bilanço istisnası kapsamında olma ihtimali yüksek; teyit edilmeli.
+- **KVKK yurt dışı aktarım:** Supabase, Cloudflare, Resend ve Google yurt dışı altyapı sağlayıcıları; aktarım mekanizması belgelenmeli.
+- **Veri ihlali bildirimi:** 72 saatlik KVKK bildirim süreci için olay müdahale prosedürü yazılmalı.
+- **5651 içerik kaldırma:** Resmî talep ve mahkeme kararlarına yanıt süreci yazılı hale getirilmeli.
+- **Sosyal ağ temsilcisi:** Türkiye’den günlük erişim 1 milyonu aşarsa temsilci yükümlülüğü doğar.
+
+## IP ve cihaz kaydı
+
+### Cihaz kaydı
+
+- Cihaz parmak izi, reklam kimliği veya donanım kimliği **gerekli değildir**.
+- Bu tür veriler gereksiz ve orantısız olur; eklenmemeli.
+- Oturum güvenliği için yalnızca tarayıcı oturum belirteci kullanılıyor.
+
+### IP kaydı
+
+- IP adresi KVKK kapsamında kişisel veridir.
+- 5651 kapsamında **yer sağlayıcı** isek trafik bilgisi saklama yükümlülüğü doğabilir.
+- Gerekliyse kayıt **sunucu tarafında** tutulmalı; istemciden gelen IP’ye güvenilmez.
+- Amaç: güvenlik ve yasal yükümlülük. Saklama: yönetmelikteki süre (1–2 yıl) ve sonra silme.
+- Aydınlatma metnine IP/trafik kaydı eklenmeli; erişim yalnızca yetkili kişilerde olmalı.
+- Mevcut Cloudflare/Supabase logları tek başına 5651 uyumu için yeterli kabul edilmemeli.
+
+## Önerilen sıra
+
+1. 5651 kapsamında sağlayıcı türünün avukatla netleştirilmesi.
+2. Gerekliyse kontrollü trafik loglama altyapısının kurulması.
+3. e-Devlet entegrasyon cevabının beklenmesi.
+4. KVKK VERBİS ve yurt dışı aktarım kontrolleri.
+5. Veri ihlali ve içerik kaldırma prosedürlerinin yazılması.
