@@ -1621,6 +1621,25 @@ function toast(text) {
       '</form></article>';
   }
 
+  function renderCommentRow(c, postId, replies, isReply) {
+    var own = c.author_id === state.session.user_id;
+    var commentTime = timeAgo(c.created_at);
+    var fullTime = c.created_at ? new Date(c.created_at).toLocaleString('tr-TR') : '';
+    var actions = '';
+    if (own) actions += '<button class="prod-linkbtn" type="button" data-edit-comment="' + c.id + '">Düzenle</button><button class="prod-linkbtn" type="button" data-delete-comment="' + c.id + '">Sil</button>';
+    if (!isReply && canWriteFeed()) actions += '<button class="prod-linkbtn" type="button" data-reply-comment="' + c.id + '">Yanıtla</button>';
+    var html = '<div class="prod-comment' + (isReply ? ' prod-comment-reply' : '') + '" data-comment-row="' + c.id + '"><b>' + esc(publicName(c.author_display || 'Komşu')) + (c.author_verified ? ' ' + verifyBadge('✓') : '') + ':</b><span class="prod-comment-body">' + esc(c.body) + '</span>' +
+      '<small class="prod-comment-time" title="' + esc(fullTime) + '">' + esc(commentTime) + '</small>' +
+      (actions ? '<span class="prod-comment-actions">' + actions + '</span>' : '') + '</div>';
+    if (replies && replies.length) {
+      html += '<div class="prod-comment-replies">' + replies.map(function (r) { return renderCommentRow(r, postId, [], true); }).join('') + '</div>';
+    }
+    if (!isReply && canWriteFeed()) {
+      html += '<form class="prod-row prod-comment-reply-form" data-rform="' + c.id + '" style="display:none;margin:4px 0 8px 18px"><input class="prod-input" data-rinput="' + c.id + '" maxlength="2000" placeholder="Yanıt yaz…"><button class="prod-btn sm" type="submit">Gönder</button></form>';
+    }
+    return html;
+  }
+
   function renderPost(p) {
     if (state.feed.editId === p.id) return renderEditPost(p);
     var comments = state.feed.comments[p.id];
@@ -1630,7 +1649,7 @@ function toast(text) {
     var authorBadge = inst ? ' ' + verifyBadge('✓ Resmî') : (p.author_verified ? ' ' + verifyBadge('✓ Onaylı') : '');
     var authorAvatar = inst ? instAvatar(inst) : esc(initials(p.author_display));
     var metaPrefix = inst ? ((inst.kind === 'belediye' ? 'Belediye' : 'Muhtarlık') + ' · ') : '';
-    return '<article class="prod-post"><div class="prod-post-h"><span class="prod-avatar">' + authorAvatar + '</span>' +
+    return '<article class="prod-post" data-post-id="' + p.id + '"><div class="prod-post-h"><span class="prod-avatar">' + authorAvatar + '</span>' +
       '<div class="prod-post-b"><b>' + esc(authorName) + authorBadge + '</b><small>' + esc(metaPrefix + timeAgo(p.created_at) + ' · ' + (p.category || 'sohbet')) + '</small></div></div>' +
       '<div class="prod-post-body">' + esc(p.body) + '</div>' +
     (p.category === 'etkinlik' && (p.event_at || p.event_place) ? '<div class="prod-event-meta">' +
@@ -1642,9 +1661,17 @@ function toast(text) {
         (p.author_id === state.session.user_id ? '<button class="prod-linkbtn" data-edit-post="' + p.id + '">' + icon('edit', 13) + ' Düzenle</button>' : '') +
         (p.author_id === state.session.user_id ? '<button class="prod-linkbtn" data-delete-post="' + p.id + '">' + icon('trash', 13) + ' Sil</button>' : '') + '</div>' +
       (comments !== undefined ? '<div class="prod-comments">' +
-        (comments.length ? comments.map(function (c) {
-          return '<div class="prod-comment"><b>' + esc(publicName(c.author_display || 'Komşu')) + (c.author_verified ? ' ' + verifyBadge('✓') : '') + ':</b><span>' + esc(c.body) + '</span></div>';
-        }).join('') : '<div class="prod-muted" style="font-size:12px;margin:6px 0">Henüz yorum yok.</div>') +
+        (comments.length ? (function () {
+          var roots = comments.filter(function (c) { return !c.parent_comment_id; });
+          var byParent = {};
+          comments.forEach(function (c) {
+            if (c.parent_comment_id) {
+              if (!byParent[c.parent_comment_id]) byParent[c.parent_comment_id] = [];
+              byParent[c.parent_comment_id].push(c);
+            }
+          });
+          return roots.map(function (c) { return renderCommentRow(c, p.id, byParent[c.id] || []); }).join('');
+        })() : '<div class="prod-muted" style="font-size:12px;margin:6px 0">Henüz yorum yok.</div>') +
         (canWriteFeed()
           ? '<form class="prod-row" data-cform="' + p.id + '" style="margin-top:8px"><input class="prod-input" data-cinput="' + p.id + '" maxlength="2000" placeholder="Yorum yaz…"><button class="prod-btn sm" type="submit">Gönder</button></form>'
           : '<div class="prod-muted" style="font-size:12px;margin:8px 0">Yorum yapmak için onaylı sakin olmalısın. <button class="prod-linkbtn" data-open-verification="1">Başvur</button></div>') +
@@ -1653,7 +1680,7 @@ function toast(text) {
 
   async function loadComments(postId) {
     try {
-      var rows = await api('/rest/v1/comments?select=id,body,author_display,author_verified,created_at&post_id=eq.' + encodeURIComponent(postId) + '&status=eq.published&order=created_at.asc&limit=50');
+      var rows = await api('/rest/v1/comments?select=id,body,author_id,author_display,author_verified,created_at,parent_comment_id&post_id=eq.' + encodeURIComponent(postId) + '&status=eq.published&order=created_at.asc&limit=50');
       state.feed.comments[postId] = rows || [];
     } catch (e) { state.feed.comments[postId] = []; }
     renderApp();
@@ -1892,6 +1919,65 @@ function toast(text) {
     });
     document.querySelectorAll('[data-comments]').forEach(function (b) {
       b.onclick = function () { loadComments(b.dataset.comments); };
+    });
+    document.querySelectorAll('[data-reply-comment]').forEach(function (b) {
+      b.onclick = function () {
+        var form = document.querySelector('[data-rform="' + b.dataset.replyComment + '"]');
+        if (!form) return;
+        form.style.display = form.style.display === 'none' ? 'flex' : 'none';
+        if (form.style.display === 'flex') { var inp = form.querySelector('[data-rinput]'); if (inp) inp.focus(); }
+      };
+    });
+    document.querySelectorAll('[data-rform]').forEach(function (f) {
+      f.onsubmit = async function (e) {
+        e.preventDefault();
+        var parentId = f.dataset.rform;
+        var input = f.querySelector('[data-rinput]');
+        var body = input.value.trim();
+        if (!body) return;
+        var post = f.closest('[data-post-id]');
+        var postId = post ? post.dataset.postId : null;
+        if (!postId) return;
+        try {
+          await api('/rest/v1/comments', { method: 'POST', body: JSON.stringify({ post_id: postId, author_id: state.session.user_id, parent_comment_id: parentId, body: body }) });
+          input.value = '';
+          var source = (state.feed.posts || []).filter(function (x) { return x.id === postId; })[0];
+          if (source) source.comment_count = (Number(source.comment_count) || 0) + 1;
+          await loadComments(postId);
+        } catch (err) { toast(err.message || 'Yanıt gönderilemedi.'); }
+      };
+    });
+    document.querySelectorAll('[data-edit-comment]').forEach(function (b) {
+      b.onclick = async function () {
+        var post = b.closest('[data-post-id]');
+        var postId = post ? post.dataset.postId : null;
+        var list = postId && state.feed.comments[postId] ? state.feed.comments[postId] : [];
+        var current = list.filter(function (c) { return c.id === b.dataset.editComment; })[0];
+        if (!current) return;
+        var next = prompt('Yorumunu düzenle:', current.body);
+        if (next === null) return;
+        next = next.trim();
+        if (!next) { toast('Yorum boş olamaz.'); return; }
+        try {
+          await api('/rest/v1/comments?id=eq.' + encodeURIComponent(current.id), { method: 'PATCH', body: JSON.stringify({ body: next }) });
+          await loadComments(postId);
+          toast('Yorumun güncellendi.');
+        } catch (e) { toast(e.message || 'Yorum güncellenemedi.'); }
+      };
+    });
+    document.querySelectorAll('[data-delete-comment]').forEach(function (b) {
+      b.onclick = async function () {
+        var post = b.closest('[data-post-id]');
+        var postId = post ? post.dataset.postId : null;
+        if (!confirm('Bu yorumu silmek istediğine emin misin?')) return;
+        try {
+          await api('/rest/v1/comments?id=eq.' + encodeURIComponent(b.dataset.deleteComment), { method: 'DELETE' });
+          await loadComments(postId);
+          var source = (state.feed.posts || []).filter(function (x) { return x.id === postId; })[0];
+          if (source && state.feed.comments[postId]) source.comment_count = state.feed.comments[postId].length;
+          toast('Yorumun silindi.');
+        } catch (e) { toast(e.message || 'Yorum silinemedi.'); }
+      };
     });
     document.querySelectorAll('[data-report]').forEach(function (b) {
       b.onclick = async function () {

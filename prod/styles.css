@@ -1300,3 +1300,16 @@ body.prod-body {
 .prod-btn.danger, .prod-btn.ghost.danger { border-color:#E3B4B4; color:#A33131; }
 .prod-btn.danger { background:#A33131; border-color:#A33131; color:#fff; }
 .prod-btn.danger:hover { background:#8C2727; border-color:#8C2727; }
+
+.prod-comment { align-items: flex-start; flex-wrap: wrap; }
+.prod-comment-actions { margin-left: 6px; display: inline-flex; gap: 6px; }
+.prod-comment-actions .prod-linkbtn { font-size: 11px; opacity: .75; }
+.prod-comment-actions .prod-linkbtn:hover { opacity: 1; }
+
+.prod-comment-body { min-width: 0; }
+.prod-comment-time { color: var(--prod-muted); font-size: 10.5px; white-space: nowrap; margin-left: 2px; }
+
+.prod-comment-replies { margin: 2px 0 6px 18px; padding-left: 9px; border-left: 2px solid #E4DDCF; }
+.prod-comment-reply { font-size: 12.3px; }
+.prod-comment-reply .prod-comment-time { font-size: 10px; }
+.prod-comment-reply-form .prod-input { min-width: 0; }

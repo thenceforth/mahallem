@@ -86,3 +86,12 @@
 - Yönetici hesapları bu ekrandan silinemez.
 - Trafik kayıtları yasal saklama süresi boyunca (2 yıl) tutulur.
 - Test kullanıcısıyla doğrulandı; API 204 döndü ve profil kaydı silindi.
+
+## Yorum özellikleri
+
+- Yorumlarda zaman damgası gösteriliyor.
+- Kullanıcı kendi yorumunu düzenleyebiliyor ve silebiliyor.
+- Yorumlara bir seviye yanıt yazılabiliyor.
+- Yorum silme RLS politikası eklendi; yalnızca yorum sahibi silebilir.
+- Yanıtların başka gönderiye bağlanmasını engelleyen veritabanı kontrolü eklendi.
+- Canlı sürüm: `app.js?v=121`.
