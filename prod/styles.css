@@ -1288,3 +1288,7 @@ body.prod-body {
 .prod-region-table tbody tr.on td { background:#F7FCF9; }
 
 .prod-shell-main.feed-anim-clipping { overflow: hidden; }
+
+/* giriş güven notu */
+.prod-auth-note { margin: 10px 0 12px; padding: 10px 12px; border: 1px solid #D9E8DF; border-radius: 10px; background: #F7FCF9; color: var(--prod-muted); font-size: 10.8px; line-height: 1.55; }
+.prod-auth-note b { color: var(--prod-ink); }

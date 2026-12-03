@@ -875,8 +875,9 @@ function toast(text) {
   (pending ? '<p class="prod-account-pending">' + icon('check', 13) + ' Seçilen hesap türü: <b>' + esc(pendingLabel) + '</b></p>' : '') +
           (state.authError ? '<p class="prod-error" style="margin-top:12px">' + esc(state.authError) + '</p>' : '') +
           (state.authMessage ? '<p class="prod-error" style="margin-top:12px;background:#E7F1EA;border-color:#CFE3D6;color:#16694C">' + esc(state.authMessage) + '</p>' : '') +
+          '<div class="prod-auth-note"><b>Google ekranında “supabase.co” görebilirsin.</b> Bu, Mahallemiz’in güvenli giriş altyapısıdır; bir e-posta adresi değildir. Kendi Google hesabını seç; farklı bir hesap görünüyorsa “Başka hesap kullan” ile devam et.</div>' +
           '<div class="prod-oauth" id="google-wrap"><div id="google-btn"></div></div>' +
-          '<p class="prod-auth-help" style="margin-top:-4px">Google’da yalnızca kendi hesabını seç. Başka bir hesap görünüyorsa “Başka hesap kullan” ile devam et. Google düğmesi açılmıyorsa aşağıdaki e-posta bağlantısını kullanabilirsin.</p>' +
+          '<p class="prod-auth-help" style="margin-top:-4px">Google düğmesi açılmıyorsa aşağıdaki e-posta bağlantısını kullanabilirsin.</p>' +
           '<div class="prod-divider"><span>veya e-posta ile</span></div>' +
           '<form id="auth-form" style="margin-top:10px">' +
             '<label class="prod-field"><span>Görünen ad</span><input class="prod-input" id="auth-name" maxlength="40" autocomplete="name" placeholder="Örn. Merve K."></label>' +
