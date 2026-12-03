@@ -303,10 +303,150 @@ async function newsletter(request, env, url) {
   }
 }
 
+async function digestCandidates(env, profileId) {
+  const res = await fetch(env.SUPABASE_URL.replace(/\/$/, '') + '/rest/v1/rpc/weekly_digest_candidates', {
+    method: 'POST',
+    headers: {
+      apikey: env.SUPABASE_SERVICE_ROLE_KEY,
+      Authorization: 'Bearer ' + env.SUPABASE_SERVICE_ROLE_KEY,
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({ p_profile_id: profileId, p_days: 7, p_limit: 5 })
+  });
+  if (!res.ok) throw new Error('Digest DB ' + res.status);
+  return await res.json();
+}
+
+function digestExcerpt(value) {
+  const text = String(value || '').replace(/\s+/g, ' ').trim();
+  return text.length > 180 ? text.slice(0, 177).trimEnd() + '…' : text;
+}
+
+function digestSections(candidates) {
+  const order = ['mahalle', 'ilce', 'il'];
+  const labels = { mahalle: 'Mahallen', ilce: 'İlçen', il: 'İlin' };
+  const seen = {};
+  const sections = { mahalle: [], ilce: [], il: [] };
+  (candidates || []).forEach(function (row) {
+    if (!row || !row.id || seen[row.id]) return;
+    if (!sections[row.scope] || sections[row.scope].length >= 3) return;
+    seen[row.id] = true;
+    sections[row.scope].push(row);
+  });
+  return order.filter(function (scope) { return sections[scope].length; }).map(function (scope) {
+    return { scope: scope, label: labels[scope], place: sections[scope][0].label, posts: sections[scope] };
+  });
+}
+
+function digestHtml(displayName, sections, unsubscribeUrl) {
+  var count = sections.reduce(function (sum, section) { return sum + section.posts.length; }, 0);
+  var body = sections.map(function (section) {
+    var posts = section.posts.map(function (row) {
+      return '<div style="border:1px solid #E7E0D3;border-radius:10px;padding:12px 14px;margin:8px 0;background:#FBFAF6;">' +
+        '<div style="font-size:11px;color:#5F665E;">' + esc(row.author_display || 'Komşu') + ' · ' + Number(row.comment_count || 0) + ' yorum</div>' +
+        '<div style="margin-top:5px;color:#1B2A22;font-size:14px;line-height:1.55;">' + esc(digestExcerpt(row.body)) + '</div></div>';
+    }).join('');
+    return '<h2 style="font-size:14px;color:#16694C;margin:22px 0 4px;">' + esc(section.label) + ': ' + esc(section.place) + '</h2>' + posts;
+  }).join('');
+  return '<div style="background:#F6F1E7;padding:20px 10px;font-family:Arial,Helvetica,sans-serif;color:#1B2A22;">' +
+    '<div style="max-width:580px;margin:0 auto;background:#fff;border:1px solid #E7E0D3;border-radius:14px;padding:26px;box-sizing:border-box;">' +
+    '<div style="color:#16694C;font-size:20px;font-weight:800;letter-spacing:-.03em;margin-bottom:18px;">Mahallemiz</div>' +
+    '<h1 style="margin:0 0 10px;font-size:22px;line-height:1.3;">Haftalık mahalle özetin</h1>' +
+    '<p style="margin:0 0 8px;font-size:14px;line-height:1.6;">Merhaba ' + esc(displayName || 'komşu') + ',</p>' +
+    '<p style="margin:0;font-size:14px;line-height:1.6;color:#3C4A43;">Bu hafta çevrendeki ' + count + ' paylaşım öne çıktı. Yorum sayısına göre seçtik.</p>' +
+    body +
+    '<p style="margin:24px 0 0;"><a href="' + SITE + '" style="display:inline-block;background:#16694C;color:#fff;text-decoration:none;border-radius:8px;padding:11px 16px;font-size:13px;font-weight:700;">Mahallemize git</a></p>' +
+    '<div style="border-top:1px solid #E7E0D3;margin-top:24px;padding-top:14px;font-size:11px;line-height:1.6;color:#5F665E;">' +
+    'Mahallemiz · mahallemiz.net<br>Bu özet yalnızca sen açtığın için gönderildi. <a href="' + unsubscribeUrl + '" style="color:#A33131;">Haftalık özetten çık</a></div>' +
+    '</div></div>';
+}
+
+function digestText(displayName, sections, unsubscribeUrl) {
+  var lines = ['Mahallemiz — Haftalık mahalle özetin', '', 'Merhaba ' + (displayName || 'komşu') + ',', ''];
+  sections.forEach(function (section) {
+    lines.push(section.label + ': ' + section.place);
+    section.posts.forEach(function (row) {
+      lines.push('- ' + (row.author_display || 'Komşu') + ' · ' + Number(row.comment_count || 0) + ' yorum');
+      lines.push('  ' + digestExcerpt(row.body));
+    });
+    lines.push('');
+  });
+  lines.push('Mahallemize git: ' + SITE);
+  lines.push('Haftalık özetten çık: ' + unsubscribeUrl);
+  return lines.join('\n');
+}
+
+async function digestOne(env, pref) {
+  const profiles = await newsletterDb(env, 'profiles?id=eq.' + encodeURIComponent(pref.profile_id) + '&select=id,display_name,active_hood_id,deleted_at');
+  const profile = profiles && profiles[0];
+  if (!profile || !profile.active_hood_id || profile.deleted_at) return { sent: false, reason: 'inactive' };
+  const ages = await newsletterDb(env, 'age_confirmations?profile_id=eq.' + encodeURIComponent(pref.profile_id) + '&select=profile_id');
+  if (!ages || !ages.length) return { sent: false, reason: 'age' };
+  const candidates = await digestCandidates(env, pref.profile_id);
+  const sections = digestSections(candidates);
+  if (!sections.length) return { sent: false, reason: 'no-posts' };
+  const unsub = SITE + '/api/digest/unsubscribe?token=' + encodeURIComponent(pref.token);
+  const count = sections.reduce(function (sum, section) { return sum + section.posts.length; }, 0);
+  await newsletterSend(env, {
+    from: 'Mahallemiz <merhaba@mahallemiz.net>',
+    to: [pref.email],
+    reply_to: 'destek@mahallemiz.net',
+    subject: 'Mahallemiz haftalık özetin · ' + count + ' paylaşım',
+    html: digestHtml(profile.display_name, sections, unsub),
+    text: digestText(profile.display_name, sections, unsub),
+    headers: { 'List-Unsubscribe': '<' + unsub + '>', 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' }
+  });
+  return { sent: true };
+}
+
+async function runWeeklyDigest(env, emailFilter) {
+  var query = 'digest_preferences?enabled=eq.true&select=profile_id,email,token&limit=1000';
+  if (emailFilter) query += '&email=eq.' + encodeURIComponent(emailFilter);
+  const prefs = await newsletterDb(env, query);
+  var sent = 0, skipped = 0, errors = [];
+  for (const pref of (prefs || [])) {
+    try {
+      const result = await digestOne(env, pref);
+      if (result.sent) sent++; else skipped++;
+    } catch (e) {
+      errors.push({ email: pref.email, error: String(e.message || e) });
+    }
+  }
+  return { ok: errors.length === 0, sent: sent, skipped: skipped, errors: errors };
+}
+
+async function digest(request, env, url) {
+  const path = url.pathname;
+  if (path === '/api/digest/unsubscribe') {
+    const token = String(url.searchParams.get('token') || '');
+    if (/^[0-9a-f-]{36}$/i.test(token)) {
+      try {
+        await newsletterDb(env, 'digest_preferences?token=eq.' + encodeURIComponent(token), {
+          method: 'PATCH', prefer: 'return=minimal',
+          body: { enabled: false, unsubscribed_at: new Date().toISOString(), updated_at: new Date().toISOString() }
+        });
+      } catch (e) {}
+    }
+    return new Response('<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="robots" content="noindex"><title>Haftalık özet kapatıldı · Mahallemiz</title><body style="font-family:Arial,sans-serif;background:#F6F1E7;color:#1B2A22;padding:40px 20px;"><main style="max-width:520px;margin:0 auto;background:#fff;border:1px solid #E7E0D3;border-radius:14px;padding:26px;"><h1 style="color:#16694C;">Haftalık özet kapatıldı</h1><p>Artık haftalık özet e-postası almayacaksın. İstediğin zaman profilden yeniden açabilirsin.</p><p><a href="https://mahallemiz.net" style="color:#16694C;">Mahallemiz’e dön</a></p></main></body></html>', { status: 200, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } });
+  }
+  if (path === '/api/digest/run' && request.method === 'POST') {
+    const auth = request.headers.get('authorization') || '';
+    if (!env.NEWSLETTER_ADMIN_TOKEN || auth !== 'Bearer ' + env.NEWSLETTER_ADMIN_TOKEN) return newsletterJson({ ok: false, error: 'Yetkisiz.' }, 401);
+    const body = await request.json().catch(function () { return {}; });
+    const result = await runWeeklyDigest(env, String(body.email || '').trim().toLowerCase() || null);
+    return newsletterJson(result, 200);
+  }
+  return newsletterJson({ ok: false, error: 'Bulunamadı.' }, 404);
+}
+
 export default {
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(runWeeklyDigest(env));
+  },
   async fetch(request, env) {
     const url = new URL(request.url);
     if (url.pathname.startsWith('/api/newsletter/')) return newsletter(request, env, url);
+    if (url.pathname.startsWith('/api/digest/')) return digest(request, env, url);
     if (url.pathname === '/sitemap.xml') return sitemap(env);
     if (url.pathname === '/mahalleler' || url.pathname === '/mahalleler/') {
       return htmlResponse(await directoryPage(env));

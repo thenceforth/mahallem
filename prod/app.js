@@ -329,6 +329,12 @@ function toast(text) {
       state.profile.age_confirmed_at = null;
     }
     try {
+      var dg = await api('/rest/v1/digest_preferences?select=enabled&profile_id=eq.' + encodeURIComponent(state.session.user_id));
+      state.profile.digest_enabled = !!(dg && dg[0] && dg[0].enabled);
+    } catch (e) {
+      state.profile.digest_enabled = false;
+    }
+    try {
       var im = await api('/rest/v1/institution_members?select=role,status,institution:institutions(id,kind,name,il,ilce,status,verified,avatar_url)&profile_id=eq.' + encodeURIComponent(state.session.user_id) + '&status=eq.active');
       state.profile.institutions = (im || []).map(function (x) { return x.institution; }).filter(Boolean);
     } catch (e) {
@@ -5126,6 +5132,8 @@ function toast(text) {
         '<button class="prod-btn ghost sm" data-profile-account="business">İşletme hesabı</button>' +
         '<button class="prod-btn ghost sm" data-profile-account="belediye">Belediye hesabı</button>' +
         '<button class="prod-btn ghost sm" data-profile-account="muhtar">Muhtar hesabı</button></div></section>' +
+      '<section class="prod-card"><h2>Haftalık özet</h2><p class="prod-sub" style="margin:0 0 10px">Her hafta mahallendeki, ilçendeki ve ilindeki yeni paylaşımlardan kısa bir özet e-postası al. Yeni paylaşım yoksa e-posta gönderilmez.</p>' +
+        '<div class="prod-row" style="align-items:center;justify-content:space-between"><span class="prod-note" style="margin:0">' + (p.digest_enabled ? 'Açık' : 'Kapalı') + '</span><button class="prod-btn ' + (p.digest_enabled ? 'ghost' : '') + ' sm" id="digest-toggle" type="button">' + (p.digest_enabled ? 'Özeti kapat' : 'Haftalık özeti aç') + '</button></div></section>' +
       '<section class="prod-card"><h2>Hesap</h2><div class="prod-row">' +
         (p.role === 'admin' ? '<a class="prod-btn ghost" href="/admin" target="_blank" rel="noopener">Yönetim sayfası</a>' : '') +
         '<button class="prod-btn ghost" id="signout">' + icon('out', 14) + ' Çıkış yap</button>' +
@@ -5182,6 +5190,16 @@ function toast(text) {
     setTimeout(function () { input.focus(); }, 30);
   }
 
+  async function toggleDigest() {
+    var next = !(state.profile && state.profile.digest_enabled);
+    try {
+      await api('/rest/v1/rpc/set_digest_opt_in', { method: 'POST', body: JSON.stringify({ p_enabled: next }) });
+      await loadProfile();
+      renderApp();
+      toast(next ? 'Haftalık özet açıldı.' : 'Haftalık özet kapatıldı.');
+    } catch (e) { toast(e.message || 'Tercih kaydedilemedi.'); }
+  }
+
   function signOut() {
     clearSession();
     state.consentChecked = false;
@@ -5205,6 +5223,7 @@ function toast(text) {
     if (!el) return;
     if (el.id === 'signout') { signOut(); return; }
     if (el.id === 'delete-account') { openDeleteAccount(); return; }
+    if (el.id === 'digest-toggle') { toggleDigest(); return; }
     if (el.id === 'open-admin') { go('admin'); return; }
     if (el.dataset && el.dataset.profileAccount) { startAccount(el.dataset.profileAccount); return; }
     if (el.dataset && el.dataset.openVerification !== undefined) { openVerificationApply(); return; }

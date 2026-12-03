@@ -6,9 +6,14 @@ routes = [
   { pattern = "mahallemiz.net/sitemap.xml", zone_name = "mahallemiz.net" },
   { pattern = "mahallemiz.net/mahalleler", zone_name = "mahallemiz.net" },
   { pattern = "mahallemiz.net/mahalleler/*", zone_name = "mahallemiz.net" },
-  { pattern = "mahallemiz.net/api/newsletter/*", zone_name = "mahallemiz.net" }
+  { pattern = "mahallemiz.net/api/newsletter/*", zone_name = "mahallemiz.net" },
+  { pattern = "mahallemiz.net/api/digest/*", zone_name = "mahallemiz.net" }
 ]
 
 [vars]
 SUPABASE_URL = "https://mxywhidfpwyuqwvpdaxf.supabase.co"
 SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im14eXdoaWRmcHd5dXF3dnBkYXhmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYxOTAxNjEsImV4cCI6MjExMTc2NjE2MX0.wc3X-oILTarWmFEWn4o8k1e8e0OKS6YQC8JF3mp2X-s"
+
+[triggers]
+crons = ["0 7 * * SUN"]
+
