@@ -1,3 +1,4 @@
+import { securityGuard, withinRateLimit, clientIp, rateLimitedResponse } from '../_lib/security.js';
 function esc(v) {
   return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
@@ -40,6 +41,10 @@ function supportHtml(row) {
 export async function onRequestPost(context) {
   const { request, env } = context;
   try {
+    const blocked = securityGuard(request);
+    if (blocked) return blocked;
+    const ip = clientIp(request);
+    if (!(await withinRateLimit(env, 'account-recovery:' + ip, 20, 900))) return rateLimitedResponse();
     if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY || !env.RESEND_API_KEY) return json({ error: 'Sunucu yapılandırması eksik.' }, 500);
     let body = {};
     try { body = await request.json(); } catch (e) {}
@@ -55,7 +60,6 @@ export async function onRequestPost(context) {
 
     const base = env.SUPABASE_URL.replace(/\/$/, '');
     const serviceHeaders = { apikey: env.SUPABASE_SERVICE_ROLE_KEY, Authorization: 'Bearer ' + env.SUPABASE_SERVICE_ROLE_KEY, 'Content-Type': 'application/json' };
-    const ip = request.headers.get('CF-Connecting-IP') || '';
     const cutoff = new Date(Date.now() - 60 * 60 * 1000).toISOString();
     if (ip) {
       const rl = await fetch(base + '/rest/v1/account_recovery_requests?select=id&ip=eq.' + encodeURIComponent(ip) + '&created_at=gte.' + encodeURIComponent(cutoff) + '&limit=1', { headers: serviceHeaders });

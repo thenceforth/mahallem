@@ -1,13 +1,17 @@
+import { securityGuard, withinRateLimit, clientIp, rateLimitedResponse } from '../../_lib/security.js';
 export async function onRequestPost(context) {
   const { request, env } = context;
   try {
+    const blocked = securityGuard(request);
+    if (blocked) return blocked;
+    const ip = clientIp(request);
+    if (!(await withinRateLimit(env, 'password-recovery:' + ip, 20, 900))) return rateLimitedResponse();
     if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY || !env.RESEND_API_KEY) return json({ error: 'Sunucu yapılandırması eksik.' }, 500);
     const body = await request.json().catch(function () { return {}; });
     const email = String(body.email || '').trim().toLowerCase();
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || email.length > 160) return json({ error: 'Geçerli bir e-posta adresi gir.' }, 400);
     const base = env.SUPABASE_URL.replace(/\/$/, '');
     const serviceHeaders = { apikey: env.SUPABASE_SERVICE_ROLE_KEY, Authorization: 'Bearer ' + env.SUPABASE_SERVICE_ROLE_KEY, 'Content-Type': 'application/json' };
-    const ip = request.headers.get('CF-Connecting-IP') || null;
     const cutoff = new Date(Date.now() - 3600 * 1000).toISOString();
     let filter = 'email.eq.' + encodeURIComponent(email);
     if (ip) filter = 'or=(ip.eq.' + encodeURIComponent(ip) + ',email.eq.' + encodeURIComponent(email) + ')';

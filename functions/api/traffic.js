@@ -1,11 +1,18 @@
+import { securityGuard, withinRateLimit, clientIp, rateLimitedResponse } from '../_lib/security.js';
 export async function onRequestPost(context) {
   const { request, env } = context;
   try {
+    const blocked = securityGuard(request);
+    if (blocked) return blocked;
+    const ip = clientIp(request);
+    if (!(await withinRateLimit(env, 'traffic:' + ip, 120, 60))) return rateLimitedResponse();
     const body = await request.json().catch(function () { return {}; });
-    const ip = request.headers.get('CF-Connecting-IP') || null;
     const ua = (request.headers.get('User-Agent') || '').slice(0, 500);
-    const event = String(body.event || 'app_open').slice(0, 40);
-    const path = String(body.path || '/').slice(0, 500);
+    const allowedEvents = new Set(['page_view','landing_view','auth_view','app_open']);
+    const requestedEvent = String(body.event || 'page_view');
+    const event = allowedEvents.has(requestedEvent) ? requestedEvent : 'page_view';
+    const rawPath = String(body.path || '/');
+    const path = (rawPath.startsWith('/') && !rawPath.startsWith('//') ? rawPath : '/').slice(0, 500);
     const userId = typeof body.user_id === 'string' && /^[0-9a-f-]{36}$/i.test(body.user_id) ? body.user_id : null;
     const sessionId = typeof body.session_id === 'string' && /^[a-z0-9-]{8,64}$/i.test(body.session_id) ? body.session_id : null;
     const referrer = typeof body.referrer === 'string' ? body.referrer.slice(0, 500) : '';

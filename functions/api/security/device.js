@@ -1,3 +1,4 @@
+import { securityGuard, withinRateLimit, clientIp, rateLimitedResponse } from '../../_lib/security.js';
 function esc(v) {
   return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
@@ -46,6 +47,10 @@ function securityEmailHtml(userName, when, device, ip) {
 export async function onRequestPost(context) {
   const { request, env } = context;
   try {
+    const blocked = securityGuard(request);
+    if (blocked) return blocked;
+    const ip = clientIp(request);
+    if (!(await withinRateLimit(env, 'device:' + ip, 60, 60))) return rateLimitedResponse();
     const auth = request.headers.get('Authorization') || '';
     const token = auth.replace(/^Bearer\s+/i, '').trim();
     if (!token) return json({ error: 'Giriş gerekli.' }, 401);
@@ -67,7 +72,6 @@ export async function onRequestPost(context) {
       'Content-Type': 'application/json'
     };
     const ua = (request.headers.get('User-Agent') || '').slice(0, 400);
-    const ip = request.headers.get('CF-Connecting-IP') || '';
     const action = body.action === 'revoke' ? 'revoke' : (body.action === 'trust' ? 'trust' : 'check');
     const sessionId = jwtPayload(token).session_id || null;
 

@@ -1,6 +1,11 @@
+import { securityGuard, withinRateLimit, clientIp, rateLimitedResponse } from '../../_lib/security.js';
 export async function onRequestPost(context) {
   const { request, env } = context;
   try {
+    const blocked = securityGuard(request);
+    if (blocked) return blocked;
+    const ip = clientIp(request);
+    if (!(await withinRateLimit(env, 'send-link:' + ip, 20, 900))) return rateLimitedResponse();
     if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY || !env.RESEND_API_KEY) {
       return json({ error: 'Sunucu yapılandırması eksik.' }, 500);
     }
@@ -16,7 +21,6 @@ export async function onRequestPost(context) {
       Authorization: 'Bearer ' + env.SUPABASE_SERVICE_ROLE_KEY,
       'Content-Type': 'application/json'
     };
-    const ip = request.headers.get('CF-Connecting-IP') || null;
     const cutoff = new Date(Date.now() - 3600 * 1000).toISOString();
     let filter = 'email.eq.' + encodeURIComponent(email);
     if (ip) filter = 'or=(ip.eq.' + encodeURIComponent(ip) + ',email.eq.' + encodeURIComponent(email) + ')';

@@ -1,8 +1,12 @@
 User-agent: *
 Allow: /
 
+Disallow: /admin
 Disallow: /admin.html
-Disallow: /*?giris=1
 Disallow: /api/
+Disallow: /hesap-kurtarma
+Disallow: /sifre-sifirla
+Disallow: /giris-iptal
+Disallow: /*?giris=1
 
 Sitemap: https://mahallemiz.net/sitemap.xml

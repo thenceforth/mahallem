@@ -1,6 +1,11 @@
+import { securityGuard, withinRateLimit, clientIp, rateLimitedResponse } from '../_lib/security.js';
 export async function onRequestPost(context) {
   const { request, env } = context;
   try {
+    const blocked = securityGuard(request);
+    if (blocked) return blocked;
+    const ip = clientIp(request);
+    if (!(await withinRateLimit(env, 'delete-account:' + ip, 20, 900))) return rateLimitedResponse();
     const auth = request.headers.get('Authorization') || '';
     const token = auth.replace(/^Bearer\s+/i, '').trim();
     if (!token) {

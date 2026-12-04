@@ -191,7 +191,14 @@ async function districtPage(env, ilSlug, ilceSlug) {
 }
 
 function newsletterJson(data, status) {
-  return new Response(JSON.stringify(data), { status: status || 200, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
+  return new Response(JSON.stringify(data), { status: status || 200, headers: {
+    'content-type': 'application/json; charset=utf-8',
+    'cache-control': 'no-store',
+    'x-content-type-options': 'nosniff',
+    'x-frame-options': 'DENY',
+    'referrer-policy': 'no-referrer',
+    'content-security-policy': "default-src 'none'; frame-ancestors 'none'; base-uri 'none'"
+  } });
 }
 
 async function newsletterDb(env, path, options) {
@@ -228,10 +235,29 @@ async function newsletterSend(env, payload) {
   return data;
 }
 
+
+async function securityRateLimit(env, key, limit, windowSeconds) {
+  try {
+    const res = await fetch(env.SUPABASE_URL.replace(/\/$/, '') + '/rest/v1/rpc/security_bump_rate_limit', {
+      method: 'POST',
+      headers: { apikey: env.SUPABASE_SERVICE_ROLE_KEY, Authorization: 'Bearer ' + env.SUPABASE_SERVICE_ROLE_KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ p_key: String(key).slice(0, 180), p_limit: limit, p_window_seconds: windowSeconds })
+    });
+    if (!res.ok) return true;
+    const v = await res.json().catch(function () { return true; });
+    return v !== false;
+  } catch (e) { return true; }
+}
+
 async function newsletter(request, env, url) {
   const path = url.pathname;
   try {
     if (path === '/api/newsletter/subscribe' && request.method === 'POST') {
+      const origin = request.headers.get('Origin') || '';
+      if (origin && origin !== 'https://mahallemiz.net' && origin !== 'https://www.mahallemiz.net') return newsletterJson({ ok: false, error: 'Geçersiz kaynak.' }, 403);
+      if (!(request.headers.get('Content-Type') || '').toLowerCase().startsWith('application/json')) return newsletterJson({ ok: false, error: 'Geçersiz içerik türü.' }, 415);
+      const ip = String(request.headers.get('CF-Connecting-IP') || 'unknown').slice(0, 80);
+      if (!(await securityRateLimit(env, 'newsletter:' + ip, 5, 3600))) return newsletterJson({ ok: false, error: 'Çok fazla abonelik isteği. Lütfen daha sonra tekrar dene.' }, 429);
       const body = await request.json().catch(function () { return {}; });
       const email = String(body.email || '').trim().toLowerCase();
       const name = String(body.name || '').trim().slice(0, 120);
@@ -518,8 +544,20 @@ async function digest(request, env, url) {
   return newsletterJson({ ok: false, error: 'Bulunamadı.' }, 404);
 }
 
+
+async function cleanupSecurityRateLimits(env) {
+  try {
+    await fetch(env.SUPABASE_URL.replace(/\/$/, '') + '/rest/v1/rpc/cleanup_security_rate_limits', {
+      method: 'POST',
+      headers: { apikey: env.SUPABASE_SERVICE_ROLE_KEY, Authorization: 'Bearer ' + env.SUPABASE_SERVICE_ROLE_KEY, 'Content-Type': 'application/json' },
+      body: '{}'
+    });
+  } catch (e) {}
+}
+
 export default {
   async scheduled(event, env, ctx) {
+    ctx.waitUntil(cleanupSecurityRateLimits(env));
     if (event.cron === '0 7 * * SUN') ctx.waitUntil(runWeeklyDigest(env));
     else ctx.waitUntil(sendPendingPushes(env));
   },
@@ -558,7 +596,9 @@ function htmlResponse(html) {
       'content-type': 'text/html; charset=utf-8',
       'cache-control': 'public, max-age=1800, s-maxage=86400',
       'x-content-type-options': 'nosniff',
-      'referrer-policy': 'strict-origin-when-cross-origin'
+      'x-frame-options': 'DENY',
+      'referrer-policy': 'strict-origin-when-cross-origin',
+      'content-security-policy': "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; script-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none';"
     }
   });
 }

@@ -1,6 +1,11 @@
+import { securityGuard, withinRateLimit, clientIp, rateLimitedResponse } from '../_lib/security.js';
 export async function onRequestPost(context) {
   const { request, env } = context;
   try {
+    const blocked = securityGuard(request);
+    if (blocked) return blocked;
+    const ip = clientIp(request);
+    if (!(await withinRateLimit(env, 'institution-lead:' + ip, 20, 900))) return rateLimitedResponse();
     if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) return json({ error: 'Sunucu yapılandırması eksik.' }, 500);
     const body = await request.json().catch(function () { return {}; });
     if (String(body.website || '').trim()) return json({ ok: true }, 200);
@@ -21,7 +26,6 @@ export async function onRequestPost(context) {
       Authorization: 'Bearer ' + env.SUPABASE_SERVICE_ROLE_KEY,
       'Content-Type': 'application/json'
     };
-    const ip = request.headers.get('CF-Connecting-IP') || null;
     if (ip) {
       const cutoff = new Date(Date.now() - 3600 * 1000).toISOString();
       const c = await fetch(base + '/rest/v1/institution_leads?select=id&ip=eq.' + encodeURIComponent(ip) + '&created_at=gte.' + encodeURIComponent(cutoff), { headers: headers });

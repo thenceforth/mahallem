@@ -1,6 +1,11 @@
+import { securityGuard, withinRateLimit, clientIp, rateLimitedResponse } from '../../_lib/security.js';
 export async function onRequestPost(context) {
   const { request, env } = context;
   try {
+    const blocked = securityGuard(request);
+    if (blocked) return blocked;
+    const ip = clientIp(request);
+    if (!(await withinRateLimit(env, 'auth-reject:' + ip, 20, 900))) return rateLimitedResponse();
     if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) return json({ error: 'Sunucu yapılandırması eksik.' }, 500);
     const body = await request.json().catch(function () { return {}; });
     const token = String(body.token || '').trim();
