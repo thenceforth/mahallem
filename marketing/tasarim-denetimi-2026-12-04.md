@@ -201,3 +201,11 @@ Tarih: 4 Aralık 2026
 - 30 günlük ziyaretçi grafiği, tekil ziyaretçi, giriş yapmış oranı, sayfa türleri, en çok açılan sayfalar, cihaz dağılımı ve saatlik yoğunluk.
 - Tüm veriler toplu; IP ve ham kullanıcı aracısı gösterilmez.
 - `admin_traffic_stats` RPC, migration `097_admin_traffic_stats.sql`, `admin.js?v=13`.
+
+## Passkey WebAuthn ön hazırlığı
+- Giriş ekranında passkey kütüphanesi ve authentication seçenekleri önceden hazırlanıyor.
+- Kayıt yönetiminde registration seçenekleri pencere açılırken önceden alınıyor.
+- Butona basınca `navigator.credentials.create/get` doğrudan çağrılıyor; ağ beklemesi kullanıcı etkileşimini tüketmiyor.
+- Mobilde uygulama içi tarayıcı uyarısı eklendi.
+- Test amaçlı oluşturulmuş eski passkey kaydı silindi.
+- `app.js?v=172`.

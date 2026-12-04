@@ -822,6 +822,7 @@ function toast(text) {
       listEl.innerHTML = '<div class="passkey-empty"><b>Passkey yüklenemedi</b><p>' + esc(passkeyErrorMessage(e)) + '</p></div>';
       return;
     }
+    preparePasskeyRegistrationOptions(client);
     async function refresh() {
       listEl.innerHTML = '<div class="passkey-loading">Kayıtlı passkey’ler yükleniyor…</div>';
       try {
@@ -862,11 +863,21 @@ function toast(text) {
       btn.disabled = true;
       btn.textContent = 'Cihaz doğrulanıyor…';
       try {
-        var res = await client.auth.registerPasskey();
+        if (!passkeyRegOptions) await preparePasskeyRegistrationOptions(client);
+        if (!passkeyRegOptions) throw new Error('Passkey kayıt seçenekleri alınamadı.');
+        var reg = passkeyRegOptions;
+        var credential = await navigator.credentials.create({ publicKey: passkeyCreationOptions(reg.options) });
+        if (!credential) throw new Error('Parmak izi kaydı tamamlanmadı.');
+        var res = await client.auth.passkey.verifyRegistration({ challengeId: reg.challenge_id, credential: passkeyCredentialJson(credential) });
         if (res.error) throw res.error;
+        passkeyRegOptions = null;
         toast('Parmak izi girişi eklendi.');
         await refresh();
-      } catch (e) { toast(passkeyErrorMessage(e)); }
+      } catch (e) {
+        passkeyRegOptions = null;
+        preparePasskeyRegistrationOptions(client);
+        toast(passkeyErrorMessage(e));
+      }
       btn.disabled = false;
       btn.innerHTML = icon('fingerprint', 16) + ' Bu cihazda parmak izi ekle';
     };
@@ -1358,6 +1369,12 @@ function toast(text) {
   var passkeyLibPromise = null;
   var passkeyLoginClient = null;
   var passkeyLoginReady = false;
+  var passkeyAuthOptions = null;
+  var passkeyAuthLoading = false;
+  var passkeyRegOptions = null;
+  var passkeyRegLoading = false;
+  var passkeyRegPromise = null;
+  var passkeyAuthPromise = null;
   function passkeySupported() {
     return !!(window.PublicKeyCredential && navigator.credentials);
   }
@@ -1375,6 +1392,80 @@ function toast(text) {
     return passkeyLibPromise;
   }
 
+  function passkeyB64urlToBytes(value) {
+    var str = String(value || '').replace(/-/g, '+').replace(/_/g, '/');
+    while (str.length % 4) str += '=';
+    var bin = atob(str);
+    var bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return bytes;
+  }
+  function passkeyBytesToB64url(buffer) {
+    var bytes = new Uint8Array(buffer || new ArrayBuffer(0));
+    var bin = '';
+    for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+  function passkeyCreationOptions(options) {
+    if (window.PublicKeyCredential && typeof PublicKeyCredential.parseCreationOptionsFromJSON === 'function') {
+      return PublicKeyCredential.parseCreationOptionsFromJSON(options);
+    }
+    var out = Object.assign({}, options);
+    out.challenge = passkeyB64urlToBytes(options.challenge);
+    out.user = Object.assign({}, options.user, { id: passkeyB64urlToBytes(options.user.id) });
+    out.excludeCredentials = (options.excludeCredentials || []).map(function (c) {
+      return Object.assign({}, c, { id: passkeyB64urlToBytes(c.id), type: c.type || 'public-key' });
+    });
+    return out;
+  }
+  function passkeyRequestOptions(options) {
+    if (window.PublicKeyCredential && typeof PublicKeyCredential.parseRequestOptionsFromJSON === 'function') {
+      return PublicKeyCredential.parseRequestOptionsFromJSON(options);
+    }
+    var out = Object.assign({}, options);
+    out.challenge = passkeyB64urlToBytes(options.challenge);
+    if (options.allowCredentials && options.allowCredentials.length) {
+      out.allowCredentials = options.allowCredentials.map(function (c) {
+        return Object.assign({}, c, { id: passkeyB64urlToBytes(c.id), type: c.type || 'public-key' });
+      });
+    }
+    return out;
+  }
+  function passkeyCredentialJson(credential) {
+    if (credential && typeof credential.toJSON === 'function') return credential.toJSON();
+    if (!credential) return null;
+    var r = credential.response || {};
+    var json = { id: credential.id, rawId: passkeyBytesToB64url(credential.rawId), type: credential.type || 'public-key', clientExtensionResults: credential.getClientExtensionResults ? credential.getClientExtensionResults() : {}, response: {} };
+    ['clientDataJSON','attestationObject','authenticatorData','signature','userHandle'].forEach(function (k) {
+      if (r[k]) json.response[k] = passkeyBytesToB64url(r[k]);
+    });
+    if (credential.authenticatorAttachment) json.authenticatorAttachment = credential.authenticatorAttachment;
+    return json;
+  }
+  async function preparePasskeyAuthOptions() {
+    if (!passkeyLoginClient || passkeyAuthOptions) return;
+    if (passkeyAuthPromise) return passkeyAuthPromise;
+    passkeyAuthPromise = (async function () {
+      passkeyAuthLoading = true;
+      try {
+        var res = await passkeyLoginClient.auth.passkey.startAuthentication();
+        if (res && !res.error && res.data) passkeyAuthOptions = res.data;
+      } catch (e) {} finally { passkeyAuthLoading = false; }
+    })();
+    try { await passkeyAuthPromise; } finally { passkeyAuthPromise = null; }
+  }
+  async function preparePasskeyRegistrationOptions(client) {
+    if (!client || passkeyRegOptions) return;
+    if (passkeyRegPromise) return passkeyRegPromise;
+    passkeyRegPromise = (async function () {
+      passkeyRegLoading = true;
+      try {
+        var res = await client.auth.passkey.startRegistration();
+        if (res && !res.error && res.data) passkeyRegOptions = res.data;
+      } catch (e) {} finally { passkeyRegLoading = false; }
+    })();
+    try { await passkeyRegPromise; } finally { passkeyRegPromise = null; }
+  }
   function newPasskeyClient() {
     return window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseKey, {
       auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false, experimental: { passkey: true } }
@@ -1418,19 +1509,28 @@ function toast(text) {
 
   async function loginWithPasskey() {
     if (!passkeySupported()) { state.authError = 'Bu tarayıcı passkey girişini desteklemiyor.'; renderAuth(); return; }
-    if (!passkeyLoginReady || !passkeyLoginClient) {
-      state.authError = 'Parmak izi hazırlanıyor. Bir saniye sonra tekrar dene.';
-      renderAuth();
-      return;
-    }
+    if (!passkeyLoginReady || !passkeyLoginClient) { state.authError = 'Parmak izi hazırlanıyor. Bir saniye sonra tekrar dene.'; renderAuth(); return; }
     var btn = document.getElementById('passkey-login');
     if (btn) { btn.disabled = true; btn.textContent = 'Parmak izi bekleniyor…'; }
     try {
-      var result = await passkeyLoginClient.auth.signInWithPasskey();
-      if (result.error) throw result.error;
-      if (!result.data || !result.data.session) throw new Error('Passkey oturumu alınamadı.');
-      await completePasskeySession(result.data.session);
+      var session = null;
+      if (passkeyAuthOptions) {
+        var credential = await navigator.credentials.get({ publicKey: passkeyRequestOptions(passkeyAuthOptions.options) });
+        if (!credential) throw new Error('Passkey seçilmedi.');
+        var verified = await passkeyLoginClient.auth.passkey.verifyAuthentication({ challengeId: passkeyAuthOptions.challenge_id, credential: passkeyCredentialJson(credential) });
+        if (verified.error) throw verified.error;
+        session = verified.data && verified.data.session;
+        passkeyAuthOptions = null;
+      } else {
+        var result = await passkeyLoginClient.auth.signInWithPasskey();
+        if (result.error) throw result.error;
+        session = result.data && result.data.session;
+      }
+      if (!session) throw new Error('Passkey oturumu alınamadı.');
+      await completePasskeySession(session);
     } catch (e) {
+      passkeyAuthOptions = null;
+      preparePasskeyAuthOptions();
       state.authError = passkeyErrorMessage(e);
       renderAuth();
     }
@@ -1442,23 +1542,31 @@ function toast(text) {
     wrap.hidden = false;
     var btn = document.getElementById('passkey-login');
     if (!btn) return;
-    if (passkeyLoginReady && passkeyLoginClient) { btn.disabled = false; return; }
+    if (passkeyLoginReady && passkeyLoginClient) {
+      btn.disabled = true; btn.textContent = 'Parmak izi hazırlanıyor…';
+      preparePasskeyAuthOptions().then(function () {
+        var again = document.getElementById('passkey-login');
+        if (again) { again.disabled = false; again.innerHTML = icon('fingerprint', 18) + ' Parmak izi / passkey ile giriş yap'; again.onclick = loginWithPasskey; }
+      });
+      return;
+    }
     btn.disabled = true;
     btn.textContent = 'Parmak izi hazırlanıyor…';
     loadPasskeyLibrary().then(function () {
       passkeyLoginClient = newPasskeyClient();
       passkeyLoginReady = true;
-      var again = document.getElementById('passkey-login');
-      if (again) {
-        again.disabled = false;
-        again.innerHTML = icon('fingerprint', 18) + ' Parmak izi / passkey ile giriş yap';
-        again.onclick = loginWithPasskey;
-      }
+      preparePasskeyAuthOptions().then(function () {
+        var again = document.getElementById('passkey-login');
+        if (again) {
+          again.disabled = false;
+          again.innerHTML = icon('fingerprint', 18) + ' Parmak izi / passkey ile giriş yap';
+          again.onclick = loginWithPasskey;
+        }
+      });
     }).catch(function () {
       var again = document.getElementById('passkey-login');
       if (again) { again.disabled = true; again.textContent = 'Parmak izi kullanılamıyor'; }
     });
-    btn.onclick = loginWithPasskey;
   }
 
   async function completeGoogleSession(data) {
@@ -1631,7 +1739,7 @@ function toast(text) {
           (state.authMessage ? '<p class="prod-error" style="margin-top:12px;background:#E7F1EA;border-color:#CFE3D6;color:#16694C">' + esc(state.authMessage) + '</p>' : '') +
           '<div class="prod-auth-note"><b>Güvenli giriş bilgisi</b><br>Google ile devam ettiğinizde hesabınızı Google’ın güvenli ekranında seçersiniz. Mahallemiz yalnızca e-posta adresinizi ve doğrulanmış kimliğinizi kullanır; şifrenizi görmez. Kurumsal e-postalarımız yalnızca <b>@mahallemiz.net</b> uzantılı adreslerden gönderilir. Sorularınız için: <a href="mailto:destek@mahallemiz.net">destek@mahallemiz.net</a>.</div>' +
           '<div class="prod-oauth" id="google-wrap"><div id="google-btn"></div></div>' +
-          '<div class="prod-passkey-login" id="passkey-login-wrap" hidden><button class="prod-btn ghost passkey-login-btn" id="passkey-login" type="button">' + icon('fingerprint', 18) + ' Parmak izi / passkey ile giriş yap</button><p class="prod-auth-help" style="margin:6px 0 0">Passkey yalnızca daha önce bu hesap için eklediysen çalışır. Eklemediysen normal giriş yapıp <b>Profil → Güvenlik → Parmak izi</b> bölümünden ekleyebilirsin.</p></div>' +
+          '<div class="prod-passkey-login" id="passkey-login-wrap" hidden><button class="prod-btn ghost passkey-login-btn" id="passkey-login" type="button">' + icon('fingerprint', 18) + ' Parmak izi / passkey ile giriş yap</button><p class="prod-auth-help" style="margin:6px 0 0">Passkey yalnızca daha önce bu hesap için eklediysen çalışır. Eklemediysen normal giriş yapıp <b>Profil → Güvenlik → Parmak izi</b> bölümünden ekleyebilirsin. WhatsApp/Instagram gibi uygulama içi tarayıcılarda çalışmaz; <b>Safari</b> veya <b>Chrome</b> ile aç.</p></div>' +
           '<p class="prod-auth-help" style="margin-top:-4px">Google düğmesi açılmıyorsa aşağıdaki e-posta bağlantısıyla da giriş yapabilirsin.</p>' +
           '<div class="prod-divider"><span>veya e-posta ile</span></div>' +
           '<form id="auth-form" style="margin-top:10px">' +
@@ -6975,6 +7083,7 @@ function toast(text) {
 
   boot();
 })();
+
 
 
 
