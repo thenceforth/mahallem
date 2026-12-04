@@ -1239,10 +1239,26 @@ function toast(text) {
     else if (platform === 'linkedin') target = 'https://www.linkedin.com/sharing/share-offsite/?url=' + encodeURIComponent(url);
     if (target) { window.open(target, '_blank', 'noopener,noreferrer'); return; }
     var status = document.getElementById('share-status');
-    function done() { if (status) { status.textContent = 'Bağlantı kopyalandı. Komşunla paylaşabilirsin.'; setTimeout(function () { status.textContent = ''; }, 4000); } }
+    var copyTimer = null;
+    if (status) status.textContent = 'Bağlantı kopyalanıyor…';
+    function done() { if (copyTimer) clearTimeout(copyTimer); if (status) { status.textContent = 'Bağlantı kopyalandı. Komşunla paylaşabilirsin.'; setTimeout(function () { status.textContent = ''; }, 4000); } }
+    function fallbackCopy() { if (copyTimer) clearTimeout(copyTimer);
+      var input = document.createElement('textarea');
+      input.value = url;
+      input.setAttribute('readonly', '');
+      input.style.position = 'fixed'; input.style.opacity = '0';
+      document.body.appendChild(input);
+      input.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      input.remove();
+      if (ok) done();
+      else if (status) { status.textContent = 'Bağlantı: ' + url; }
+    }
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(url).then(done).catch(function () { window.prompt('Bağlantıyı kopyala:', url); });
-    } else { window.prompt('Bağlantıyı kopyala:', url); }
+      copyTimer = setTimeout(fallbackCopy, 1200);
+      navigator.clipboard.writeText(url).then(done).catch(fallbackCopy);
+    } else { fallbackCopy(); }
   }
 
   function renderLanding() {
@@ -2110,14 +2126,19 @@ function toast(text) {
       var prompt = pwaDeferredPrompt;
       pwaDeferredPrompt = null;
       try {
-        prompt.prompt();
+        await prompt.prompt();
         var choice = await prompt.userChoice;
         if (choice && choice.outcome === 'accepted') toast('Mahallemiz ana ekrana ekleniyor…');
-      } catch (e) {}
-      updatePwaUi();
-      return;
+        updatePwaUi();
+        return;
+      } catch (e) {
+        pwaDeferredPrompt = null;
+        updatePwaUi();
+        pwaInstallHelp().catch(function () {});
+        return;
+      }
     }
-    pwaInstallHelp();
+    pwaInstallHelp().catch(function () {});
   }
 
   window.addEventListener('beforeinstallprompt', function (e) {
@@ -2227,7 +2248,7 @@ function toast(text) {
       };
     }
     var mobileSignout = document.getElementById('mobile-signout');
-    if (mobileSignout) mobileSignout.onclick = signOut;
+    if (mobileSignout) mobileSignout.onclick = async function () { var ok = await siteConfirm({ title: 'Oturumu kapat?', text: 'Bu cihazdaki oturumun kapatılacak. Yeniden giriş yapman gerekecek.', confirmLabel: 'Çıkış yap', cancelLabel: 'Vazgeç', danger: true }); if (ok) signOut(); };
     bindView();
     bindFeedInteractions();
   }
@@ -6684,7 +6705,7 @@ function toast(text) {
         '</div></div>' +
       '<div class="prod-profile-hero-actions">' +
         (p.role === 'admin' ? '<a class="prod-btn ghost sm" href="/admin" target="_blank" rel="noopener">Yönetim</a>' : '') +
-        '<button class="prod-btn ghost sm" id="signout" type="button">' + icon('out', 14) + ' Çıkış yap</button>' +
+        '<button class="prod-btn ghost sm" id="signout-hero" type="button">' + icon('out', 14) + ' Çıkış yap</button>' +
       '</div></section>';
 
     var security = '<section class="prod-profile-section">' + sectionHead('Güvenlik', 'Parola, iki adımlı doğrulama ve aktif cihazlar', 'shield') +
@@ -6754,7 +6775,7 @@ function toast(text) {
     var account = '<section class="prod-profile-section">' + sectionHead('Hesap', 'Başvurular ve hesap işlemleri', 'user') +
       '<section class="prod-card prod-profile-account-card"><div class="prod-profile-card-head"><div><h2>Hesap aç</h2><p>Sakin hesabınla işletme, belediye veya muhtar başvurusu açabilirsin.</p></div></div><div class="prod-row"><button class="prod-btn ghost sm" data-profile-account="business">İşletme hesabı</button><button class="prod-btn ghost sm" data-profile-account="belediye">Belediye hesabı</button><button class="prod-btn ghost sm" data-profile-account="muhtar">Muhtar hesabı</button></div></section>' +
       '<section class="prod-card prod-profile-account-card"><div class="prod-profile-card-head"><div><h2>Hesap işlemleri</h2><p>Oturumunu kapat, hesabını dondur veya kalıcı olarak sil.</p></div></div>' +
-        '<div class="prod-account-actions"><button class="prod-btn ghost" id="signout" type="button">' + icon('logout', 15) + ' Oturumu kapat</button>' +
+        '<div class="prod-account-actions"><button class="prod-btn ghost" id="signout-account" type="button">' + icon('logout', 15) + ' Oturumu kapat</button>' +
         '<button class="prod-btn ghost" id="freeze-account" type="button">' + icon('pause', 15) + ' Hesabımı dondur</button>' +
         (p.role === 'admin' ? '' : '<button class="prod-btn ghost danger" id="delete-account" type="button">' + icon('trash', 15) + ' Hesabımı sil</button>') + '</div>' +
         '<p class="prod-note prod-account-note">Dondurma 30 gün sürer; istediğin zaman yeniden açabilirsin.' + (p.role === 'admin' ? ' Yönetici hesapları güvenlik nedeniyle uygulama içinden silinemez.' : ' Hesap silme işlemi geri alınamaz.') + '</p>' +
@@ -7042,7 +7063,11 @@ function toast(text) {
       renderApp();
       return;
     }
-    if (el.id === 'signout') { signOut(); return; }
+    if (el.id === 'signout' || el.id === 'signout-hero' || el.id === 'signout-account') {
+      var sureSignOut = await siteConfirm({ title: 'Oturumu kapat?', text: 'Bu cihazdaki oturumun kapatılacak. Yeniden giriş yapman gerekecek.', confirmLabel: 'Çıkış yap', cancelLabel: 'Vazgeç', danger: true });
+      if (sureSignOut) signOut();
+      return;
+    }
     if (el.id === 'delete-account') { openDeleteAccount(); return; }
     if (el.id === 'digest-toggle') { toggleDigest(); return; }
     if (el.id === 'push-toggle') { if (state.profile && state.profile.push_enabled) disablePush(); else enablePush(); return; }
