@@ -606,8 +606,8 @@ function inactivityEmail(row, stage, loginUrl) {
     : 'Mahallemiz hesabın 30 gün içinde silinecek';
   var title = final ? 'Hesabın silinmek üzere' : 'Hesabın hareketsiz görünüyor';
   var intro = final
-    ? 'Hesabına uzun süredir giriş yapılmadı. Son uyarı süresi dolduğunda hesabın ve ilişkili verilerin silinecek.'
-    : 'Hesabına 24 aydır giriş yapılmadı. Önümüzdeki 30 gün içinde giriş yapmazsan hesabın ve ilişkili verilerin silinecek.';
+    ? 'Hesabın uzun süredir kullanılmıyor. Son uyarı süresi dolduğunda hesabın ve ilişkili verilerin silinecek.'
+    : 'Hesabın 24 aydır kullanılmıyor. Önümüzdeki 30 gün içinde giriş yapmazsan hesabın ve ilişkili verilerin silinecek.';
   var deadline = when ? 'Planlanan silme tarihi: ' + when + '.' : '';
   var button = '<p style="margin:20px 0;"><a href="' + loginUrl + '" style="display:inline-block;background:#1B5E4A;color:#ffffff;text-decoration:none;padding:12px 20px;border-radius:8px;font-weight:700;font-size:15px;">Hesabıma giriş yap</a></p>';
   var html = '<div style="background:#F6F1E7;padding:24px 12px;font-family:Arial,Helvetica,sans-serif;color:#24352D;">' +
@@ -661,8 +661,10 @@ async function runInactivityRetention(env) {
           continue;
         }
         const user = await userRes.json();
-        const lastSeen = user.last_sign_in_at ? new Date(user.last_sign_in_at).getTime() : 0;
-        if (lastSeen > new Date(row.last_seen_at).getTime()) {
+        let activityValue = await inactivityDb(env, 'internal_profile_last_activity', { body: { p_profile_id: row.user_id } });
+        if (activityValue && typeof activityValue === 'object') activityValue = activityValue.last_activity || activityValue.value || null;
+        if (!activityValue) throw new Error('Son aktivite alınamadı.');
+        if (new Date(activityValue).getTime() > new Date(row.last_seen_at).getTime()) {
           await inactivityDb(env, 'internal_inactivity_finish', { body: { p_user_id: row.user_id, p_status: 'cancelled' } }).catch(function () {});
           result.skipped++;
           continue;

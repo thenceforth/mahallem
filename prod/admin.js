@@ -724,7 +724,8 @@
       '<div class="adm-profile-info">' +
         '<div><span>E-posta</span><b>' + esc(d.email || '—') + '</b></div>' +
         '<div><span>Kayıt tarihi</span><b>' + fmtDateTime(d.registered_at) + '</b></div>' +
-        '<div><span>Son giriş</span><b>' + fmtDateTime(d.last_sign_in_at) + '</b></div>' +
+        '<div><span>Son oturum açma</span><b>' + fmtDateTime(d.last_sign_in_at) + '</b></div>' +
+        '<div><span>Son aktivite</span><b>' + fmtDateTime(d.last_activity_at) + '</b></div>' +
         '<div><span>Mahalle</span><b>' + esc(d.hood_name || '—') + (d.il ? '<small>' + esc(d.il) + (d.ilce ? ' / ' + esc(d.ilce) : '') + '</small>' : '') + '</div>' +
         '<div><span>KVKK onayı</span><b>' + fmtDateTime(d.kvkk_accepted_at) + '</b></div>' +
         '<div><span>Kullanım koşulları</span><b>' + fmtDateTime(d.terms_accepted_at) + '</b></div>' +

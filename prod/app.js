@@ -6798,7 +6798,7 @@ function toast(text) {
         '<div class="prod-account-actions"><button class="prod-btn ghost" id="signout-account" type="button">' + icon('logout', 15) + ' Oturumu kapat</button>' +
         '<button class="prod-btn ghost" id="freeze-account" type="button">' + icon('pause', 15) + ' Hesabımı dondur</button>' +
         (isAdmin ? '' : '<button class="prod-btn ghost danger" id="delete-account" type="button">' + icon('trash', 15) + ' Hesabımı sil</button>') + '</div>' +
-        '<p class="prod-note prod-account-note">Dondurma 30 gün sürer; istediğin zaman yeniden açabilirsin.' + (p.role === 'admin' ? ' Yönetici hesapları güvenlik nedeniyle uygulama içinden silinemez; önce başka bir yöneticiye devredin. 24 ay boyunca giriş yapılmayan hesaplar, önceden e-posta uyarısı gönderilerek otomatik silinir.' : ' Hesap silme işlemi geri alınamaz. 24 ay boyunca giriş yapılmayan hesaplar, önceden e-posta uyarısı gönderilerek otomatik silinir.') + '</p>' +
+        '<p class="prod-note prod-account-note">Dondurma 30 gün sürer; istediğin zaman yeniden açabilirsin.' + (p.role === 'admin' ? ' Yönetici hesapları güvenlik nedeniyle uygulama içinden silinemez; önce başka bir yöneticiye devredin. 24 ay boyunca kullanılmayan hesaplar, önceden e-posta uyarısı gönderilerek otomatik silinir.' : ' Hesap silme işlemi geri alınamaz. 24 ay boyunca kullanılmayan hesaplar, önceden e-posta uyarısı gönderilerek otomatik silinir.') + '</p>' +
       '</section></section>';
 
     var aside = '<div class="prod-profile-side-title">Mahalle</div>' +

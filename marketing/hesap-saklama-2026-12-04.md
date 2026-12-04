@@ -51,3 +51,19 @@ Türkiye'de sosyal ağ hesapları için doğrudan sabit bir hareketsizlik süres
 ## Hukuki not
 
 Bu bir ürün saklama politikasıdır; hukuki danışmanlık değildir. Süre ve metinler KVKK aydınlatma metni ile birlikte değerlendirilmelidir.
+
+## Son giriş ve son aktivite ayrımı
+
+- Supabase `auth.users.last_sign_in_at` yalnızca yeni oturum açmayı gösterir; mevcut oturumla yapılan yorum/paylaşım bu tarihi güncellemez.
+- Örnek: Hayrettin D. son giriş 02 Ara 10:02 UTC; ancak 03 Ara 13:40 UTC gönderi ve 13:42 UTC yorum yapmış. Arada yeniden giriş yapmamış.
+- Admin profil detayına **Son oturum açma** ve **Son aktivite** alanları ayrı ayrı eklendi.
+- Son aktivite hesabı:
+  - oturum açma
+  - oturum yenileme
+  - gönderi
+  - yorum
+  - grup mesajı
+- Uyarı/silme işi artık `last_sign_in_at` yerine son aktiviteyi kullanır.
+- Test: 25 ay önce giriş yapmış ama yeni yorum yazmış geçici kullanıcı taranmadı; manuel süresi geçmiş bildirim kaydı da iptal edildi, hesap silinmedi.
+- Migration: `107_profile_activity_and_inactivity_fix.sql`
+- Admin sürümü: `admin.js?v=25`
