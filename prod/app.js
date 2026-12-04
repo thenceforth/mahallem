@@ -615,13 +615,16 @@ function toast(text) {
     APP.innerHTML =
       '<div class="prod-top"><div class="prod-top-in"><a class="prod-brand" href="./">' + icon('home', 22) + ' Mahallemiz</a>' +
         '<div class="prod-top-actions"><button class="prod-btn ghost sm" id="mfa-signout" type="button">Çıkış</button></div></div></div>' +
-      '<main class="prod-main"><div class="prod-auth-wrap">' +
-        '<p class="prod-eyebrow">Güvenlik</p><h1 class="prod-title">İki adımlı doğrulama</h1>' +
-        '<p class="prod-sub">Authenticator uygulamandaki 6 haneli kodu girerek girişi tamamla.</p>' +
-        '<section class="prod-card" style="margin-top:16px"><form id="mfa-gate-form">' +
-          '<label class="prod-field"><span>Doğrulama kodu</span><input class="prod-input mfa-code-input" id="mfa-gate-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000" required></label>' +
+      '<main class="prod-main"><div class="prod-auth-wrap mfa-gate-wrap">' +
+        '<span class="mfa-gate-icon">' + icon('shield', 28) + '</span>' +
+        '<p class="prod-eyebrow">Güvenlik doğrulaması</p><h1 class="prod-title">İki adımlı doğrulama</h1>' +
+        '<p class="prod-sub">Hesabın korunuyor. Devam etmek için authenticator uygulamandaki 6 haneli kodu gir.</p>' +
+        '<section class="prod-card mfa-gate-card"><form id="mfa-gate-form">' +
+          '<div class="mfa-gate-app-row"><span class="mfa-gate-app-ic">' + icon('lock', 17) + '</span><div><b>Authenticator kodu</b><small>Google Authenticator · Microsoft Authenticator · Authy</small></div><span class="prod-badge">2/2</span></div>' +
+          '<label class="mfa-gate-label" for="mfa-gate-code">Doğrulama kodu</label>' +
+          '<input class="prod-input mfa-code-input" id="mfa-gate-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000" required>' +
           (errorText ? '<p class="prod-error" id="mfa-gate-error">' + esc(errorText) + '</p>' : '<p class="prod-error" id="mfa-gate-error" hidden></p>') +
-          '<div class="prod-row"><button class="prod-btn" id="mfa-gate-submit" type="submit">Girişi tamamla</button></div>' +
+          '<button class="prod-btn mfa-gate-submit" id="mfa-gate-submit" type="submit">Doğrula ve devam et</button>' +
         '</form></section>' +
         '<p class="prod-note">Koduna ulaşamıyorsan destek@mahallemiz.net adresine yaz.</p>' +
       '</div></main>';
@@ -679,21 +682,32 @@ function toast(text) {
     var qr = String(factor.totp && factor.totp.qr_code || '').replace(/<\?xml[^>]*\?>/, '');
     var secret = factor.totp && factor.totp.secret || '';
     wrap.innerHTML = '<div class="prod-confirm mfa-modal" role="dialog" aria-modal="true" aria-labelledby="mfa-modal-title">' +
-      '<h3 id="mfa-modal-title">2FA’yı aç</h3>' +
-      '<p>Authenticator uygulamana QR kodu okut veya gizli anahtarı gir.</p>' +
-      '<div class="mfa-qr">' + qr + '</div>' +
-      '<p class="mfa-secret">Gizli anahtar: <code>' + esc(secret) + '</code></p>' +
-      '<label class="prod-field"><span>Uygulamadaki 6 haneli kod</span><input class="prod-input mfa-code-input" id="mfa-enroll-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000"></label>' +
-      '<p class="prod-error" id="mfa-enroll-error" hidden></p>' +
+      '<div class="mfa-modal-head"><span class="mfa-modal-icon">' + icon('shield', 24) + '</span><div class="mfa-modal-heading"><p class="mfa-modal-eyebrow">Hesap güvenliği</p><h3 id="mfa-modal-title">İki adımlı doğrulamayı aç</h3><p>Her girişte authenticator uygulamasından tek kullanımlık kod istenir.</p></div><button class="mfa-modal-close" id="mfa-enroll-close" type="button" aria-label="Kapat">' + icon('x', 16) + '</button></div>' +
+      '<div class="mfa-steps"><span class="on"><i>1</i> QR kodu okut</span><span><i>2</i> Kodu doğrula</span></div>' +
+      '<div class="mfa-setup-grid">' +
+        '<div class="mfa-qr-panel"><div class="mfa-qr">' + qr + '</div><b>QR kodu okut</b><small>Uygulamanın “tara” özelliğini kullan.</small></div>' +
+        '<div class="mfa-setup-side">' +
+          '<div class="mfa-secret-box"><span>QR okutamıyor musun?</span><div class="mfa-secret-line"><code>' + esc(secret) + '</code><button type="button" id="mfa-copy-secret">Kopyala</button></div></div>' +
+          '<label class="mfa-gate-label" for="mfa-enroll-code">Uygulamadaki 6 haneli kod</label>' +
+          '<input class="prod-input mfa-code-input" id="mfa-enroll-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000">' +
+          '<p class="prod-error" id="mfa-enroll-error" hidden></p>' +
+        '</div>' +
+      '</div>' +
+      '<div class="mfa-modal-note">' + icon('lock', 14) + '<span>Doğrulama kodu 30 saniyede bir yenilenir. Bu yöntemi kaldırmadığın sürece hesabın iki katmanlı korunur.</span></div>' +
       '<div class="prod-confirm-actions"><button class="prod-btn ghost sm" id="mfa-enroll-cancel" type="button">Vazgeç</button><button class="prod-btn sm" id="mfa-enroll-submit" type="button">Doğrula ve aç</button></div>' +
       '</div>';
     document.body.appendChild(wrap);
     var btn = document.getElementById('mfa-enroll-submit');
     var err = document.getElementById('mfa-enroll-error');
     function close() { wrap.remove(); }
-    document.getElementById('mfa-enroll-cancel').onclick = async function () {
-      close();
-      api('/auth/v1/factors/' + encodeURIComponent(factor.id), { method: 'DELETE' }).catch(function () {});
+    function cancelEnrollment() { close(); api('/auth/v1/factors/' + encodeURIComponent(factor.id), { method: 'DELETE' }).catch(function () {}); }
+    document.getElementById('mfa-enroll-close').onclick = cancelEnrollment;
+    document.getElementById('mfa-enroll-cancel').onclick = cancelEnrollment;
+    var copyBtn = document.getElementById('mfa-copy-secret');
+    copyBtn.onclick = function () {
+      var done = function () { copyBtn.textContent = 'Kopyalandı'; setTimeout(function () { copyBtn.textContent = 'Kopyala'; }, 1800); };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(secret).then(done).catch(done);
+      else done();
     };
     wrap.addEventListener('click', function (e) { if (e.target === wrap) { close(); api('/auth/v1/factors/' + encodeURIComponent(factor.id), { method: 'DELETE' }).catch(function () {}); } });
     btn.onclick = async function () {
@@ -5693,10 +5707,20 @@ function toast(text) {
         '<p class="prod-note" style="margin-top:9px">Davet ettiğin kişi: <b>' + Number(p.referral_count || 0) + '</b></p></section>' +
       '<section class="prod-card"><h2>Anlık bildirimler</h2><p class="prod-sub" style="margin:0 0 10px">Yorum, yanıt ve mesaj geldiğinde telefonuna anlık bildirim al.</p>' +
         '<div class="prod-row" style="align-items:center;justify-content:space-between"><span class="prod-note" style="margin:0">' + (p.push_enabled ? 'Açık' : 'Kapalı') + '</span><button class="prod-btn ' + (p.push_enabled ? 'ghost' : '') + ' sm" id="push-toggle" type="button">' + (p.push_enabled ? 'Bildirimleri kapat' : 'Bildirimleri aç') + '</button></div></section>' +
-      '<section class="prod-card"><h2>Giriş parolası</h2><p class="prod-sub" style="margin:0 0 8px">Yeni cihazlarda giriş sırasında istenecek Mahallemiz parolanı belirle.</p>' +
-        '<div class="prod-row" style="align-items:center;justify-content:space-between"><span class="prod-badge">' + (p.password_set ? 'Belirli' : 'Belirsiz') + '</span><button class="prod-btn ' + (p.password_set ? 'ghost' : '') + ' sm" id="password-toggle" type="button">' + (p.password_set ? 'Parolayı değiştir' : 'Parola belirle') + '</button></div></section>' +
-      '<section class="prod-card"><h2>İki adımlı doğrulama</h2><p class="prod-sub" style="margin:0 0 8px">Hesabına authenticator uygulamasıyla ikinci bir güvenlik katmanı ekle.</p>' +
-        '<div class="prod-row" style="align-items:center;justify-content:space-between"><span class="prod-badge">' + (p.mfa_enabled ? 'Açık' : 'Kapalı') + '</span><button class="prod-btn ' + (p.mfa_enabled ? 'ghost' : '') + ' sm" id="mfa-toggle" type="button">' + (p.mfa_enabled ? '2FA’yı kapat' : '2FA’yı aç') + '</button></div></section>' +
+      '<section class="prod-card prod-security-card">' +
+        '<div class="prod-security-main"><span class="prod-security-icon">' + icon('lock', 18) + '</span><div class="prod-security-text">' +
+          '<div class="prod-security-title"><h2>Giriş parolası</h2><span class="prod-security-status ' + (p.password_set ? 'on' : 'off') + '">' + (p.password_set ? 'Belirli' : 'Belirsiz') + '</span></div>' +
+          '<p>Mahallemiz’e özel parolan. Yeni cihazlarda giriş sırasında istenir.</p>' +
+        '</div></div>' +
+        '<div class="prod-security-foot"><span class="prod-security-hint">En az 8 karakter</span><button class="prod-btn ' + (p.password_set ? 'ghost' : '') + ' sm" id="password-toggle" type="button">' + (p.password_set ? 'Parolayı değiştir' : 'Parola belirle') + '</button></div>' +
+      '</section>' +
+      '<section class="prod-card prod-security-card">' +
+        '<div class="prod-security-main"><span class="prod-security-icon">' + icon('shield', 18) + '</span><div class="prod-security-text">' +
+          '<div class="prod-security-title"><h2>İki adımlı doğrulama</h2><span class="prod-security-status ' + (p.mfa_enabled ? 'on' : 'off') + '">' + (p.mfa_enabled ? 'Aktif' : 'Kapalı') + '</span></div>' +
+          '<p>Girişlerde authenticator uygulamasından 6 haneli kod istenir.</p>' +
+        '</div></div>' +
+        '<div class="prod-security-foot"><span class="prod-security-hint">Google Authenticator · Microsoft Authenticator · Authy</span><button class="prod-btn ' + (p.mfa_enabled ? 'ghost' : '') + ' sm" id="mfa-toggle" type="button">' + (p.mfa_enabled ? '2FA’yı kapat' : '2FA’yı aç') + '</button></div>' +
+      '</section>' +
       '<section class="prod-card"><h2>Haftalık özet</h2><p class="prod-sub" style="margin:0 0 10px">Her hafta mahallendeki, ilçendeki ve ilindeki yeni paylaşımlardan kısa bir özet e-postası al. Yeni paylaşım yoksa e-posta gönderilmez.</p>' +
         '<div class="prod-row" style="align-items:center;justify-content:space-between"><span class="prod-note" style="margin:0">' + (p.digest_enabled ? 'Açık' : 'Kapalı') + '</span><button class="prod-btn ' + (p.digest_enabled ? 'ghost' : '') + ' sm" id="digest-toggle" type="button">' + (p.digest_enabled ? 'Özeti kapat' : 'Haftalık özeti aç') + '</button></div></section>' +
       '<section class="prod-card"><h2>Engellenenler</h2>' +

@@ -1515,3 +1515,76 @@ a.prod-btn {
 }
 .prod-rail-card .prod-btn,
 .prod-rail-invite .prod-btn { width: 100%; }
+
+/* Profesyonel güvenlik kartları */
+.prod-security-card { padding: 0 !important; overflow: hidden; }
+.prod-security-main { display: flex; align-items: flex-start; gap: 12px; padding: 15px 16px 13px; }
+.prod-security-icon { width: 38px; height: 38px; flex: none; display: inline-flex; align-items: center; justify-content: center; border-radius: 11px; background: #EAF4EE; color: var(--prod-brand); }
+.prod-security-text { min-width: 0; flex: 1; }
+.prod-security-title { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.prod-security-title h2 { margin: 0 !important; font-size: 14.5px !important; }
+.prod-security-text p { margin: 4px 0 0 !important; color: var(--prod-muted); font-size: 11.5px; line-height: 1.5; }
+.prod-security-status { display: inline-flex; align-items: center; border-radius: 999px; padding: 2px 8px; font-size: 9.5px; font-weight: 800; letter-spacing: .015em; }
+.prod-security-status.on { background: #E7F1EA; color: #16694C; }
+.prod-security-status.off { background: #F1EEE7; color: #7C877F; }
+.prod-security-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 16px; border-top: 1px solid #F0ECE3; background: #FCFBF7; }
+.prod-security-hint { color: #8A948E; font-size: 9.5px; line-height: 1.35; }
+
+/* 2FA giriş ekranı */
+.mfa-gate-wrap { max-width: 460px; }
+.mfa-gate-icon { width: 54px; height: 54px; margin: 0 auto 13px; border-radius: 16px; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #E4F2E9, #F3FAF5); color: var(--prod-brand); border: 1px solid #D8EADF; box-shadow: 0 12px 30px -22px rgba(22,105,76,.4); }
+.mfa-gate-wrap .prod-title { margin-top: 2px; }
+.mfa-gate-card { margin-top: 18px !important; text-align: left; }
+.mfa-gate-app-row { display: flex; align-items: center; gap: 10px; padding-bottom: 13px; margin-bottom: 14px; border-bottom: 1px solid #F0ECE3; }
+.mfa-gate-app-ic { width: 34px; height: 34px; flex: none; border-radius: 10px; background: #F1F7F3; color: var(--prod-brand); display: flex; align-items: center; justify-content: center; }
+.mfa-gate-app-row b { display: block; font-size: 12.5px; }
+.mfa-gate-app-row small { display: block; color: var(--prod-muted); font-size: 10px; margin-top: 2px; }
+.mfa-gate-app-row .prod-badge { margin-left: auto; }
+.mfa-gate-label { display: block; margin: 0 0 6px; color: var(--prod-muted); font-size: 10.5px; font-weight: 700; }
+.mfa-gate-card .mfa-code-input { height: 58px; font-size: 26px; letter-spacing: 11px; padding-left: 20px; background: #F8FAF8; border-color: #DCE8E0; }
+.mfa-gate-submit { width: 100%; min-height: 44px; margin-top: 13px; display: inline-flex; align-items: center; justify-content: center; }
+
+/* 2FA kurulum modalı */
+.mfa-modal { width: min(620px, calc(100vw - 28px)); max-width: 620px !important; padding: 0 !important; overflow: hidden; border-radius: 18px; text-align: left; }
+.mfa-modal-head { display: flex; align-items: flex-start; gap: 12px; padding: 20px 22px 16px; border-bottom: 1px solid #EFEBE1; background: linear-gradient(180deg, #FBFDFB, #FFFFFF); }
+.mfa-modal-icon { width: 44px; height: 44px; flex: none; border-radius: 13px; display: flex; align-items: center; justify-content: center; background: #E7F3EB; color: var(--prod-brand); }
+.mfa-modal-heading { flex: 1; min-width: 0; }
+.mfa-modal-eyebrow { margin: 1px 0 3px !important; color: var(--prod-brand) !important; font-size: 9.5px !important; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.mfa-modal-heading h3 { margin: 0 !important; font-size: 19px !important; letter-spacing: -.03em; }
+.mfa-modal-heading p { margin: 5px 0 0 !important; color: var(--prod-muted); font-size: 11.5px; line-height: 1.5; text-align: left !important; }
+.mfa-modal-close { width: 30px; height: 30px; flex: none; border: 1px solid #E8E3D9; border-radius: 9px; background: #fff; color: var(--prod-muted); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+.mfa-modal-close:hover { background: #F7F5EF; color: var(--prod-ink); }
+.mfa-steps { display: flex; align-items: center; gap: 7px; padding: 11px 22px; background: #FCFBF7; border-bottom: 1px solid #F3EFE6; }
+.mfa-steps span { display: inline-flex; align-items: center; gap: 6px; color: #8A948E; font-size: 10px; font-weight: 650; }
+.mfa-steps i { width: 18px; height: 18px; border-radius: 50%; background: #EEE9DE; color: #8A948E; display: inline-flex; align-items: center; justify-content: center; font-style: normal; font-size: 9px; font-weight: 800; }
+.mfa-steps span.on { color: var(--prod-brand); }
+.mfa-steps span.on i { background: var(--prod-brand); color: #fff; }
+.mfa-steps span + span::before { content: '›'; margin-right: 3px; color: #C9C2B3; }
+.mfa-setup-grid { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 18px; padding: 18px 22px 0; }
+.mfa-qr-panel { background: #F8FAF8; border: 1px solid #E4EDE6; border-radius: 13px; padding: 11px; text-align: center; }
+.mfa-qr-panel .mfa-qr { width: 100%; height: 172px; margin: 0; padding: 7px; border: 1px solid #E8E3D9; border-radius: 10px; background: #fff; }
+.mfa-qr-panel b { display: block; margin-top: 8px; font-size: 11.5px; }
+.mfa-qr-panel small { display: block; margin-top: 2px; color: var(--prod-muted); font-size: 9.5px; line-height: 1.4; }
+.mfa-setup-side { min-width: 0; }
+.mfa-secret-box { margin-bottom: 14px; padding: 10px 11px; border: 1px solid #EFEBE1; border-radius: 10px; background: #FCFBF7; }
+.mfa-secret-box > span { display: block; color: var(--prod-muted); font-size: 9.5px; font-weight: 650; margin-bottom: 6px; }
+.mfa-secret-line { display: flex; align-items: center; gap: 6px; }
+.mfa-secret-line code { flex: 1; min-width: 0; background: #fff; border: 1px solid #ECE7DD; border-radius: 6px; padding: 6px 7px; color: var(--prod-ink); font-size: 10px; letter-spacing: .03em; overflow: hidden; text-overflow: ellipsis; }
+.mfa-secret-line button { border: 1px solid #DDE7E0; border-radius: 6px; background: #fff; color: var(--prod-brand); padding: 6px 8px; font: inherit; font-size: 9.5px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+.mfa-secret-line button:hover { background: #F1F8F3; }
+.mfa-setup-side .mfa-code-input { height: 52px; font-size: 22px; letter-spacing: 8px; background: #fff; }
+.mfa-modal-note { display: flex; align-items: flex-start; gap: 7px; margin: 15px 22px 0; padding: 9px 11px; border-radius: 9px; background: #F8FAF8; color: #6E7B73; font-size: 9.8px; line-height: 1.45; }
+.mfa-modal-note svg { flex: none; color: var(--prod-brand); margin-top: 1px; }
+.mfa-modal .prod-confirm-actions { padding: 16px 22px 20px; margin: 0; }
+.mfa-modal .prod-confirm-actions .prod-btn { min-width: 92px; }
+@media (max-width: 620px) {
+  .mfa-setup-grid { grid-template-columns: 1fr; gap: 14px; padding: 15px 16px 0; }
+  .mfa-qr-panel { max-width: 230px; margin: 0 auto; width: 100%; }
+  .mfa-modal-head { padding: 17px 16px 14px; }
+  .mfa-steps { padding: 10px 16px; }
+  .mfa-modal-note { margin: 14px 16px 0; }
+  .mfa-modal .prod-confirm-actions { padding: 15px 16px 17px; }
+  .prod-security-hint { max-width: 150px; }
+}
+.mfa-modal .mfa-modal-heading h3 { text-align: left !important; }
+.mfa-modal .mfa-modal-heading p { text-align: left !important; }
