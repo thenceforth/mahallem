@@ -1423,3 +1423,14 @@ body.prod-body {
   .prod-install-side { margin: 0 0 0 auto !important; align-self: center; }
   .prod-mobile-menu { margin: 0 !important; align-self: center; }
 }
+
+.prod-feed-tools { display: flex; align-items: center; gap: 7px; margin: 4px 0 10px; }
+.prod-feed-tools form { display: flex; align-items: center; gap: 6px; flex: 1; min-width: 0; }
+.prod-feed-tools .prod-input { min-width: 0; flex: 1; }
+.prod-feed-tools .prod-select { width: auto; max-width: 180px; }
+.prod-feed-tools .prod-linkbtn { white-space: nowrap; font-size: 11px; }
+@media (max-width: 560px) {
+  .prod-feed-tools { flex-wrap: wrap; }
+  .prod-feed-tools form { flex-basis: 100%; }
+  .prod-feed-tools .prod-select { flex: 1; max-width: none; }
+}

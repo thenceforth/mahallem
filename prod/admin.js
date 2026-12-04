@@ -17,6 +17,7 @@
     institutions: [],
     residents: [],
     verifications: [],
+    metrics: null,
     tab: 'business',
     loading: false,
     error: ''
@@ -177,7 +178,8 @@
       api('/rest/v1/rpc/admin_resident_verifications', { method: 'POST', body: '{}' }),
       api('/rest/v1/rpc/admin_profiles', { method: 'POST', body: '{}' }),
       api('/rest/v1/rpc/admin_posts', { method: 'POST', body: '{}' }),
-      api('/rest/v1/rpc/admin_business_sites', { method: 'POST', body: '{}' })
+      api('/rest/v1/rpc/admin_business_sites', { method: 'POST', body: '{}' }),
+      api('/rest/v1/rpc/admin_product_metrics', { method: 'POST', body: '{}' })
     ]);
     state.businesses = res[0] || [];
     state.institutions = res[1] || [];
@@ -186,6 +188,7 @@
     state.profiles = res[4] || [];
     state.posts = res[5] || [];
     state.businessSites = res[6] || [];
+    state.metrics = res[7] || null;
   }
 
   function gate(title, text, kind) {
@@ -254,6 +257,12 @@
           '<div class="adm-stat"><b>' + pendingVer + '</b><span>Bekleyen doğrulama</span></div>' +
           '<div class="adm-stat"><b>' + state.posts.length + '</b><span>Toplam gönderi</span></div>' +
           '<div class="adm-stat"><b>' + state.businessSites.length + '</b><span>İşletme sitesi</span></div>' +
+          '<div class="adm-stat"><b>' + Number((state.metrics && state.metrics.active_members_7d) || 0) + '</b><span>7 günlük aktif üye</span></div>' +
+          '<div class="adm-stat"><b>' + Number((state.metrics && state.metrics.posts_7d) || 0) + '</b><span>Son 7 gün gönderi</span></div>' +
+          '<div class="adm-stat"><b>' + Number((state.metrics && state.metrics.comments_7d) || 0) + '</b><span>Son 7 gün yorum</span></div>' +
+          '<div class="adm-stat"><b>' + Number((state.metrics && state.metrics.referrals_7d) || 0) + '</b><span>Davetle gelen (7g)</span></div>' +
+          '<div class="adm-stat"><b>' + Number((state.metrics && state.metrics.digest_optins) || 0) + '</b><span>Haftalık özet abonesi</span></div>' +
+          '<div class="adm-stat"><b>' + Number((state.metrics && state.metrics.institution_leads_new) || 0) + '</b><span>Yeni kurum başvurusu</span></div>' +
         '</div>' +
         '<div class="adm-tabs">' + tabs.map(function (t) {
           return '<button class="adm-tab' + (state.tab === t.id ? ' on' : '') + '" data-tab="' + t.id + '">' + t.label +

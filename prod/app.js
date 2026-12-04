@@ -12,13 +12,15 @@
     session: null,
     user: null,
     profile: null,
+    blockedIds: {},
+    blockedUsers: [],
     view: 'feed',
     authBusy: false,
     consentChecked: false,
     authMessage: '',
     authError: '',
     onboard: { il: '', ilce: '', q: '', results: [], ils: [], ilceler: [] },
-    feed: { posts: [], loading: false, error: '', comments: {}, editId: null, stats: null, regionStats: [], scope: 'mahalle', switching: false, scopeLoading: false, scopeError: '', wide: null },
+    feed: { posts: [], loading: false, error: '', comments: {}, editId: null, stats: null, regionStats: [], scope: 'mahalle', switching: false, search: '', sort: 'recent', scopeLoading: false, scopeError: '', wide: null },
     instProfile: { loading: false, row: null, error: '' },
     businesses: { rows: [], owned: [], loading: false, error: '', panel: null, panelLoading: false, panelError: '', site: null, siteLoading: false, siteError: '' },
     admin: { rows: [], institutions: [], loading: false, error: '' },
@@ -509,6 +511,7 @@ function toast(text) {
       history.replaceState(null, '', location.pathname);
       await loadUser();
       await loadProfile();
+      await loadBlockedUsers();
       logTrafficEvent('app_open');
       if (!state.profile.age_confirmed_at) { renderAgeGate(); return; }
       if (needsConsent()) { renderConsent(); return; }
@@ -1435,6 +1438,25 @@ function toast(text) {
   // ------------------------------------------------------------------
   // akış
   // ------------------------------------------------------------------
+  async function loadBlockedUsers() {
+    if (!state.session || !state.profile) return;
+    try {
+      var rows = await api('/rest/v1/user_blocks?select=blocked_id&blocker_id=eq.' + encodeURIComponent(state.session.user_id) + '&order=created_at.desc');
+      var ids = (rows || []).map(function (x) { return x.blocked_id; });
+      var users = [];
+      if (ids.length) {
+        var ps = await api('/rest/v1/profiles?id=in.(' + ids.join(',') + ')&select=id,display_name,user_no');
+        users = (ps || []).map(function (p) { return { blocked_id: p.id, display_name: p.display_name, user_no: p.user_no }; });
+      }
+      state.blockedUsers = users;
+      state.blockedIds = {};
+      ids.forEach(function (id) { state.blockedIds[id] = true; });
+    } catch (e) {
+      state.blockedUsers = [];
+      state.blockedIds = {};
+    }
+  }
+
   async function loadFeed(opts) {
     var withStats = !opts || opts.withStats !== false;
     state.feed.loading = true;
@@ -1623,6 +1645,16 @@ function toast(text) {
       '<h1 class="prod-title">' + scopeTitles[scope] + '</h1>' +
       '<p class="prod-sub">' + scopeSub + '</p></div></div>';
     var instComposer = scope === 'mahalle' ? renderInstitutionComposer(myAnnouncementInstitution()) : '';
+    var q = String(f.search || '').toLocaleLowerCase('tr-TR').trim();
+    var visiblePosts = (f.posts || []).filter(function (p) {
+      if (!q) return true;
+      var inst = p.institution ? (Array.isArray(p.institution) ? p.institution[0] : p.institution) : null;
+      var hay = [p.body, p.author_display, inst && inst.name, p.event_place].filter(Boolean).join(' ').toLocaleLowerCase('tr-TR');
+      return hay.indexOf(q) >= 0;
+    });
+    visiblePosts = visiblePosts.filter(function (p) { return !state.blockedIds || !state.blockedIds[p.author_id]; });
+    if (f.sort === 'trending') visiblePosts = visiblePosts.slice().sort(function (a, b) { return (Number(b.comment_count) || 0) - (Number(a.comment_count) || 0); });
+    var feedTools = (f.posts && f.posts.length) ? '<div class="prod-feed-tools"><form id="feed-search-form"><input class="prod-input" id="feed-search" maxlength="80" placeholder="Mahallende veya ilçende ara…" value="' + esc(f.search || '') + '"><button class="prod-btn ghost sm" type="submit">Ara</button></form><select class="prod-select" id="feed-sort" aria-label="Sıralama"><option value="recent"' + (f.sort !== 'trending' ? ' selected' : '') + '>Yeni paylaşımlar</option><option value="trending"' + (f.sort === 'trending' ? ' selected' : '') + '>En çok yorumlanan</option></select>' + (f.search || f.sort === 'trending' ? '<button class="prod-linkbtn" id="feed-clear" type="button">Temizle</button>' : '') + '</div>' : '';
     return header + '<div id="feed-anim-panel">' + scopeTabs + instComposer +
       (canWriteFeed()
         ? '<section class="prod-card prod-compose-card"><form id="post-form" class="prod-composer">' +
@@ -1644,12 +1676,13 @@ function toast(text) {
         : (instComposer ? '' : '<section class="prod-card"><div class="prod-empty"><b>Onaylı sakin olmadan akışa yazamazsın</b>Mahalle gündemini okuyabilirsin; gönderi ve yorum için onaylı sakin olmalısın.<br><button class="prod-btn sm" style="margin-top:10px" data-open-verification="1">Onaylı sakin ol</button></div></section>')) +
       (f.error ? '<p class="prod-error">' + esc(f.error) + '</p>' : '') +
       '<div class="prod-muted" style="text-align:center;font-size:11px;margin:8px 0 6px">← kaydır / sürükle →</div>' +
+      feedTools +
       '<div class="prod-feed-list" id="feed-swipe-area">' +
         (f.loading ? '<section class="prod-card"><div class="prod-empty">Yükleniyor…</div></section>' :
-          f.posts.length ? f.posts.map(function (p) {
+          visiblePosts.length ? visiblePosts.map(function (p) {
             return '<section class="prod-card prod-feed-card">' + renderPost(p) + '</section>';
           }).join('') :
-          '<section class="prod-card"><div class="prod-empty"><b>Henüz paylaşım yok</b>İlk paylaşımı sen yap; bir merhaba yeter.</div></section>') +
+          '<section class="prod-card"><div class="prod-empty"><b>' + (q ? 'Eşleşen paylaşım yok' : 'Henüz paylaşım yok') + '</b>' + (q ? 'Arama kelimeni değiştirip tekrar dene.' : 'İlk paylaşımı sen yap; bir merhaba yeter.') + '</div></section>') +
       '</div></div>';
   }
 
@@ -1718,6 +1751,7 @@ function toast(text) {
   function renderPost(p) {
     if (state.feed.editId === p.id) return renderEditPost(p);
     var comments = state.feed.comments[p.id];
+    if (comments && state.blockedIds) comments = comments.filter(function (c) { return !state.blockedIds[c.author_id]; });
     var commentCount = Number(p.comment_count) || (comments ? comments.length : 0);
     var inst = p.institution ? (Array.isArray(p.institution) ? p.institution[0] : p.institution) : null;
     var authorName = inst ? inst.name : publicName(p.author_display || 'Komşu');
@@ -1739,6 +1773,7 @@ function toast(text) {
     '</div>' : '') +
       '<div class="prod-post-actions"><button class="prod-post-action prod-post-action--comments" data-comments="' + p.id + '">' + icon('message', 14) + '<span>Yorumlar</span>' + (commentCount > 0 ? '<b class="prod-post-action-count">' + commentCount + '</b>' : '') + '</button>' +
         '<button class="prod-post-action" data-report="' + p.id + '">' + icon('flag', 13) + '<span>Şikâyet</span></button>' +
+        (p.author_id !== state.session.user_id ? '<button class="prod-post-action" data-block-user="' + p.author_id + '">' + icon('x', 13) + '<span>Engelle</span></button>' : '') +
         (p.author_id === state.session.user_id ? '<button class="prod-post-action" data-edit-post="' + p.id + '">' + icon('edit', 13) + '<span>Düzenle</span></button>' : '') +
         (p.author_id === state.session.user_id ? '<button class="prod-post-action prod-post-action--danger" data-delete-post="' + p.id + '">' + icon('trash', 13) + '<span>Sil</span></button>' : '') + '</div>' +
       (comments !== undefined ? '<div class="prod-comments">' +
@@ -2004,6 +2039,26 @@ function toast(text) {
     document.querySelectorAll('[data-comments]').forEach(function (b) {
       b.onclick = function () { loadComments(b.dataset.comments); };
     });
+    var feedSearchForm = document.getElementById('feed-search-form');
+    if (feedSearchForm) {
+      feedSearchForm.onsubmit = function (e) {
+        e.preventDefault();
+        var inp = document.getElementById('feed-search');
+        state.feed.search = inp ? inp.value.trim() : '';
+        renderApp();
+      };
+    }
+    var feedSort = document.getElementById('feed-sort');
+    if (feedSort) {
+      feedSort.onchange = function () {
+        state.feed.sort = feedSort.value;
+        renderApp();
+      };
+    }
+    var feedClear = document.getElementById('feed-clear');
+    if (feedClear) {
+      feedClear.onclick = function () { state.feed.search = ''; state.feed.sort = 'recent'; renderApp(); };
+    }
     document.querySelectorAll('[data-reply-comment]').forEach(function (b) {
       b.onclick = function () {
         var form = document.querySelector('[data-rform="' + b.dataset.replyComment + '"]');
@@ -5177,6 +5232,9 @@ function toast(text) {
         '<p class="prod-note" style="margin-top:9px">Davet ettiğin kişi: <b>' + Number(p.referral_count || 0) + '</b></p></section>' +
       '<section class="prod-card"><h2>Haftalık özet</h2><p class="prod-sub" style="margin:0 0 10px">Her hafta mahallendeki, ilçendeki ve ilindeki yeni paylaşımlardan kısa bir özet e-postası al. Yeni paylaşım yoksa e-posta gönderilmez.</p>' +
         '<div class="prod-row" style="align-items:center;justify-content:space-between"><span class="prod-note" style="margin:0">' + (p.digest_enabled ? 'Açık' : 'Kapalı') + '</span><button class="prod-btn ' + (p.digest_enabled ? 'ghost' : '') + ' sm" id="digest-toggle" type="button">' + (p.digest_enabled ? 'Özeti kapat' : 'Haftalık özeti aç') + '</button></div></section>' +
+      ((state.blockedUsers && state.blockedUsers.length) ? '<section class="prod-card"><h2>Engellenenler</h2>' + state.blockedUsers.map(function (u) {
+        return '<div class="prod-row" style="justify-content:space-between;border-top:1px solid #F2EEE5;padding:8px 0"><span><b>' + esc(publicName(u.display_name)) + '</b> <small class="prod-muted">' + esc(u.user_no || '') + '</small></span><button class="prod-linkbtn" type="button" data-unblock-user="' + u.blocked_id + '">Engeli kaldır</button></div>';
+      }).join('') + '</section>' : '') +
       '<section class="prod-card"><h2>Hesap</h2><div class="prod-row">' +
         (p.role === 'admin' ? '<a class="prod-btn ghost" href="/admin" target="_blank" rel="noopener">Yönetim sayfası</a>' : '') +
         '<button class="prod-btn ghost" id="signout">' + icon('out', 14) + ' Çıkış yap</button>' +
@@ -5267,6 +5325,20 @@ function toast(text) {
     if (el.id === 'signout') { signOut(); return; }
     if (el.id === 'delete-account') { openDeleteAccount(); return; }
     if (el.id === 'digest-toggle') { toggleDigest(); return; }
+    if (el.dataset && el.dataset.blockUser) {
+      var blockId = el.dataset.blockUser;
+      if (!confirm('Bu komşunun paylaşımlarını ve yorumlarını görmek istemiyor musun?')) return;
+      api('/rest/v1/user_blocks', { method: 'POST', body: JSON.stringify({ blocker_id: state.session.user_id, blocked_id: blockId }) }).then(async function () {
+        await loadBlockedUsers(); renderApp(); toast('Komşu engellendi.');
+      }).catch(function (e) { toast(e.message || 'Engelleme kaydedilemedi.'); });
+      return;
+    }
+    if (el.dataset && el.dataset.unblockUser) {
+      api('/rest/v1/user_blocks?blocker_id=eq.' + encodeURIComponent(state.session.user_id) + '&blocked_id=eq.' + encodeURIComponent(el.dataset.unblockUser), { method: 'DELETE' }).then(async function () {
+        await loadBlockedUsers(); renderApp(); toast('Engel kaldırıldı.');
+      }).catch(function (e) { toast(e.message || 'Engel kaldırılamadı.'); });
+      return;
+    }
     if (el.id === 'copy-invite') {
       var inviteInput = document.getElementById('invite-link');
       if (inviteInput) {
