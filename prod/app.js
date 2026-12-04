@@ -2343,14 +2343,45 @@ function toast(text) {
 
   function renderInstitutionComposer(inst) {
     if (!inst) return '';
+    var isMuni = inst.kind === 'belediye';
+    var scopeBlock = isMuni
+      ? '<div class="prod-inst-scope"><label class="prod-field"><span>Yayın kapsamı</span><select class="prod-select" id="inst-announce-scope"><option value="mahalle">Seçili mahalle</option><option value="ilce" selected>İlçedeki tüm mahalleler</option><option value="il">İldeki tüm mahalleler</option></select></label><label class="prod-field prod-inst-hood-wrap" id="inst-hood-wrap" hidden><span>Mahalle</span><select class="prod-select" id="inst-target-hood"><option value="">Yükleniyor…</option></select></label></div>'
+      : '<div class="prod-inst-scope-note">' + icon('pin', 14) + ' Muhtarlık duyuruları yalnızca kendi mahallesine gönderilir.</div>';
     return '<section class="prod-card prod-compose-card"><form id="inst-announce-form" class="prod-composer">' +
       '<div class="prod-composer-top"><div><span class="prod-badge">Resmî duyuru</span> <b>' + esc(inst.name) + '</b></div><span class="prod-muted" style="font-size:11.5px">Otomatik yayın</span></div>' +
       '<textarea class="prod-textarea" id="inst-announce-body" maxlength="5000" rows="3" placeholder="Mahalle sakinlerine resmî duyurunu yaz…"></textarea>' +
-      '<p class="prod-note">Bu duyuru ' + esc(inst.il) + ' / ' + esc(inst.ilce) + ' sınırındaki tüm mahalle duvarlarına otomatik olarak yayınlanır.</p>' +
+      scopeBlock +
+      '<p class="prod-note" id="inst-announce-target-note">Bu duyuru ' + esc(inst.il) + ' / ' + esc(inst.ilce) + ' ilçesindeki tüm mahalle duvarlarına otomatik olarak yayınlanır.</p>' +
       '<label class="prod-alert-check"><input type="checkbox" id="inst-official-alert"> <span>Resmî uyarı bandında göster</span></label>' +
       '<div class="prod-alert-fields" id="inst-alert-fields" hidden><label class="prod-field"><span>Uyarı seviyesi</span><select class="prod-select" id="inst-alert-level"><option value="info">Bilgilendirme</option><option value="warning">Dikkat</option><option value="critical">Acil</option></select></label><label class="prod-field"><span>Geçerlilik bitişi <small>(isteğe bağlı)</small></span><input class="prod-input" type="datetime-local" id="inst-alert-until"></label></div>' +
       '<div class="prod-row"><button class="prod-btn" id="inst-announce-send" type="submit">' + icon('send', 14) + ' Duvara gönder</button></div>' +
       '</form></section>';
+  }
+
+  async function loadInstHoodOptions(inst) {
+    var sel = document.getElementById('inst-target-hood');
+    if (!sel || !inst || inst.kind !== 'belediye') return;
+    try {
+      var qs = '/rest/v1/hoods?select=id,name&status=eq.active&il=eq.' + encodeURIComponent(inst.il) + '&order=name.asc&limit=500';
+      if (inst.ilce) qs += '&ilce=eq.' + encodeURIComponent(inst.ilce);
+      var rows = await api(qs);
+      sel.innerHTML = '<option value="">Mahalle seç…</option>' + (rows || []).map(function (h) { return '<option value="' + h.id + '">' + esc(h.name) + '</option>'; }).join('');
+      if (!rows || !rows.length) sel.innerHTML = '<option value="">Uygun mahalle bulunamadı</option>';
+    } catch (e) { sel.innerHTML = '<option value="">Mahalleler yüklenemedi</option>'; }
+  }
+
+  function syncInstAnnounceScope() {
+    var scopeEl = document.getElementById('inst-announce-scope');
+    if (!scopeEl) return;
+    var wrap = document.getElementById('inst-hood-wrap');
+    var note = document.getElementById('inst-announce-target-note');
+    var scope = scopeEl.value;
+    if (wrap) wrap.hidden = scope !== 'mahalle';
+    if (note) {
+      var inst = myAnnouncementInstitution();
+      var area = inst ? (scope === 'il' ? inst.il : scope === 'ilce' ? (inst.il + ' / ' + inst.ilce) : 'seçili mahalle') : '';
+      note.textContent = scope === 'mahalle' ? 'Bu duyuru seçilen mahalledeki duvar(lar)a otomatik olarak yayınlanır.' : 'Bu duyuru ' + area + ' kapsamındaki tüm mahalle duvarlarına otomatik olarak yayınlanır.';
+    }
   }
 
   function whatsappInviteUrl() {
@@ -2779,6 +2810,9 @@ function toast(text) {
       var fields = document.getElementById('inst-alert-fields');
       if (fields) fields.hidden = !instAlert.checked;
     };
+    var instScope = document.getElementById('inst-announce-scope');
+    if (instScope) { instScope.onchange = syncInstAnnounceScope; syncInstAnnounceScope(); }
+    if (instForm && myAnnouncementInstitution() && myAnnouncementInstitution().kind === 'belediye') loadInstHoodOptions(myAnnouncementInstitution());
     if (instForm) instForm.onsubmit = async function (e) {
       e.preventDefault();
       var inst = myAnnouncementInstitution();
@@ -2789,6 +2823,11 @@ function toast(text) {
       var sendBtn = document.getElementById('inst-announce-send');
       if (sendBtn) { sendBtn.disabled = true; sendBtn.textContent = 'Gönderiliyor…'; }
       try {
+        var scopeEl = document.getElementById('inst-announce-scope');
+        var scope = inst.kind === 'muhtar' ? 'mahalle' : (scopeEl ? scopeEl.value : 'ilce');
+        var hoodEl = document.getElementById('inst-target-hood');
+        var targetHood = scope === 'mahalle' && hoodEl ? Number(hoodEl.value) : null;
+        if (scope === 'mahalle' && !targetHood) { toast('Lütfen bir mahalle seç.'); return; }
         var official = !!(document.getElementById('inst-official-alert') && document.getElementById('inst-official-alert').checked);
         var alertLevel = document.getElementById('inst-alert-level') ? document.getElementById('inst-alert-level').value : 'info';
         var alertUntilEl = document.getElementById('inst-alert-until');
@@ -2796,7 +2835,7 @@ function toast(text) {
         if (alertUntilEl && alertUntilEl.value) { var ad = new Date(alertUntilEl.value); if (!isNaN(ad.getTime())) alertUntil = ad.toISOString(); }
         var count = await api('/rest/v1/rpc/publish_institution_announcement', {
           method: 'POST',
-          body: JSON.stringify({ p_institution_id: inst.id, p_body: body, p_category: 'duyuru', p_official_alert: official, p_alert_level: alertLevel, p_alert_until: alertUntil })
+          body: JSON.stringify({ p_institution_id: inst.id, p_body: body, p_category: 'duyuru', p_official_alert: official, p_alert_level: alertLevel, p_alert_until: alertUntil, p_scope: scope, p_hood_id: targetHood })
         });
         if (bodyEl) bodyEl.value = '';
         await loadFeed();

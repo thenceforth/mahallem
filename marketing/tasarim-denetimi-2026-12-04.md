@@ -113,3 +113,10 @@ Tarih: 4 Aralık 2026
 - 30 günlük hesap dondurma; dondurulmuş hesap ekranından tek tıkla yeniden açma.
 - Yönetici hesapları güvenlik nedeniyle uygulama içinden silinemiyor; kartta bu açıklama gösteriliyor.
 - `app.js?v=161`, `styles.css?v=97`.
+
+
+## Kurum duyuru kapsamı
+- Belediye resmî duyuruları **seçili mahalle**, **ilçedeki tüm mahalleler** veya **ildeki tüm mahalleler** kapsamında gönderilebilir.
+- Muhtar duyuruları yalnızca kendi mahallesine gönderilir; kapsam sunucu tarafında zorunlu olarak mahalle yapılır.
+- Mahalle seçimi belediyenin il/ilçe yetki alanıyla doğrulanır.
+- `app.js?v=162`, `styles.css?v=98`.
