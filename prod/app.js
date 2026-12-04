@@ -37,6 +37,7 @@
     mahalle: { hood: null, loading: false, error: '' },
     messages: { loading: false, error: '', conversations: [], chat: null, chatLoading: false, chatError: '' },
     notifications: { items: [], loading: false, error: '', unread: 0, filter: 'all', marking: false },
+    events: { items: [], loading: false, error: '' },
     widget: { items: [], loading: false, error: '' },
     sitePanel: { groupId: null, group: null, tab: 'kasa', loading: false, error: '', canManage: false, isOwner: false, isTeacher: false, ledger: [], editLedger: null, polls: [], votes: [], feedback: [], events: [], meetings: [], announcements: [], tasks: [], rsvps: [], buildings: [], units: [], unitNotices: [], dues: [], requests: [], students: [], attendanceDate: new Date().toISOString().slice(0, 10), attendance: [], forms: [], formResponses: [] },
     groups: { mine: [], all: [], discover: [], deleted: [], invites: [], requests: [], loading: false, error: '', formOpen: false, detail: null, detailLoading: false, detailError: '', members: [], candidateQuery: '', inviteLink: null, inviteLoading: false },
@@ -1924,6 +1925,7 @@ function toast(text) {
             '<button type="button" class="prod-mobile-menu-item" data-view="profile">' + icon('user', 16) + '<span>Profilim</span></button>' +
             '<button type="button" class="prod-mobile-menu-item" data-view="notifications">' + icon('bell', 16) + '<span>Bildirimler</span></button>' +
             '<div class="prod-mobile-menu-label">Keşfet</div>' +
+            '<button type="button" class="prod-mobile-menu-item" data-view="events">' + icon('calendar', 16) + '<span>Etkinlikler</span></button>' +
             '<button type="button" class="prod-mobile-menu-item" data-view="mahalle">' + icon('pin', 16) + '<span>Mahallem</span></button>' +
             '<button type="button" class="prod-mobile-menu-item" data-view="groups">' + icon('users', 16) + '<span>Gruplarım</span></button>' +
             '<button type="button" class="prod-mobile-menu-item" data-view="messages">' + icon('message', 16) + '<span>Mesajlar</span></button>' +
@@ -1960,6 +1962,7 @@ function toast(text) {
     var mobileSignout = document.getElementById('mobile-signout');
     if (mobileSignout) mobileSignout.onclick = signOut;
     bindView();
+    bindFeedInteractions();
   }
 
   function renderRail() {
@@ -1995,6 +1998,7 @@ function toast(text) {
       '<section class="prod-rail-card"><h3>Mahalle işletmeleri</h3>' +
       '<p>Gerçek esnafı bul; işletme sahibiysen sakin hesabınla vergi levhanı yükleyerek başvur.</p>' +
       '<button class="prod-btn ghost sm" data-view="businesses">İşletmelere git</button></section>' +
+      '<section class="prod-rail-card"><h3>Etkinlik takvimi</h3><p>Mahallendeki yaklaşan etkinlikleri ve katılım durumlarını gör.</p><button class="prod-btn ghost sm" data-view="events">Etkinlikleri gör</button></section>' +
       '<section class="prod-rail-card prod-rail-invite"><h3>Komşularını davet et</h3>' +
       '<p>Mahallene yeni komşular getir; birlikte daha güçlü bir komşuluk ağı kuralım.</p>' +
       '<a class="prod-btn sm" href="' + whatsappInviteUrl() + '" target="_blank" rel="noopener">WhatsApp’tan davet et</a></section>';
@@ -2018,6 +2022,7 @@ function toast(text) {
     if (state.view === 'messages') return renderMessages();
     if (state.view === 'groupChat') return renderGroupChat();
     if (state.view === 'notifications') return renderNotifications();
+    if (state.view === 'events') return renderEvents();
     if (state.view === 'admin') return renderAdmin();
     if (state.view === 'profile') return renderProfile();
     return renderFeed();
@@ -2034,6 +2039,7 @@ function toast(text) {
     if (view === 'widget') { loadWidget().then(renderApp); return; }
     if (view === 'groups') { loadGroups().then(renderApp); return; }
     if (view === 'notifications') { loadNotifications().then(renderApp); return; }
+    if (view === 'events') { loadEvents().then(renderApp); return; }
     if (view === 'messages') { loadMessages().then(renderApp); return; }
     if (view === 'admin') { loadAdmin().then(renderApp); return; }
     renderApp();
@@ -2335,6 +2341,8 @@ function toast(text) {
       '<div class="prod-composer-top"><div><span class="prod-badge">Resmî duyuru</span> <b>' + esc(inst.name) + '</b></div><span class="prod-muted" style="font-size:11.5px">Otomatik yayın</span></div>' +
       '<textarea class="prod-textarea" id="inst-announce-body" maxlength="5000" rows="3" placeholder="Mahalle sakinlerine resmî duyurunu yaz…"></textarea>' +
       '<p class="prod-note">Bu duyuru ' + esc(inst.il) + ' / ' + esc(inst.ilce) + ' sınırındaki tüm mahalle duvarlarına otomatik olarak yayınlanır.</p>' +
+      '<label class="prod-alert-check"><input type="checkbox" id="inst-official-alert"> <span>Resmî uyarı bandında göster</span></label>' +
+      '<div class="prod-alert-fields" id="inst-alert-fields" hidden><label class="prod-field"><span>Uyarı seviyesi</span><select class="prod-select" id="inst-alert-level"><option value="info">Bilgilendirme</option><option value="warning">Dikkat</option><option value="critical">Acil</option></select></label><label class="prod-field"><span>Geçerlilik bitişi <small>(isteğe bağlı)</small></span><input class="prod-input" type="datetime-local" id="inst-alert-until"></label></div>' +
       '<div class="prod-row"><button class="prod-btn" id="inst-announce-send" type="submit">' + icon('send', 14) + ' Duvara gönder</button></div>' +
       '</form></section>';
   }
@@ -2381,6 +2389,14 @@ function toast(text) {
       '<p class="prod-eyebrow">' + esc(scope === 'mahalle' ? (f.hoodName || 'Mahallen') : (scope === 'il' ? (f.hoodIl || 'İl') : (f.hoodIlce || 'İlçe'))) + ' · kapsam</p>' +
       '<h1 class="prod-title">' + scopeTitles[scope] + '</h1>' +
       '<p class="prod-sub">' + scopeSub + '</p></div>' + guestControl + '</div>';
+    var activeAlerts = (f.posts || []).filter(function (p) {
+      return p.official_alert && (!p.alert_until || new Date(p.alert_until).getTime() > Date.now());
+    }).slice(0, 2);
+    var alertBanner = activeAlerts.length ? '<div class="prod-alert-stack">' + activeAlerts.map(function (a) {
+      var inst = a.institution ? (Array.isArray(a.institution) ? a.institution[0] : a.institution) : null;
+      var level = a.alert_level === 'critical' ? 'critical' : a.alert_level === 'warning' ? 'warning' : 'info';
+      return '<article class="prod-alert prod-alert--' + level + '"><span class="prod-alert-ic">' + icon('shield', 18) + '</span><div class="prod-alert-body"><div class="prod-alert-top"><b>Resmî uyarı</b><span>' + esc(inst ? inst.name : 'Yetkili kurum') + '</span><time>' + esc(timeAgo(a.created_at)) + '</time></div><p>' + esc(String(a.body || '').slice(0, 180)) + '</p></div></article>';
+    }).join('') + '</div>' : '';
     var instComposer = !guestMode && scope === 'mahalle' ? renderInstitutionComposer(myAnnouncementInstitution()) : '';
     var q = String(f.search || '').toLocaleLowerCase('tr-TR').trim();
     var visiblePosts = (f.posts || []).filter(function (p) {
@@ -2398,13 +2414,13 @@ function toast(text) {
         (f.search ? '<button class="prod-feed-search-clear" id="feed-clear" type="button" aria-label="Aramayı temizle">' + icon('x', 14) + '</button>' : '') +
       '</form>' +
       '</div>' : '';
-    return header + '<div id="feed-anim-panel">' + scopeTabs + instComposer +
+    return header + alertBanner + '<div id="feed-anim-panel">' + scopeTabs + instComposer +
       (guestMode
         ? '<section class="prod-card"><div class="prod-empty"><b>Misafir mahalledesin</b>Bu mahallede yalnızca okuyabilirsin; paylaşım ve yorum yapılamaz. Ana mahallene dönerek paylaşım yapabilirsin.</div></section>'
         : canWriteFeed()
         ? '<section class="prod-card prod-compose-card"><form id="post-form" class="prod-composer">' +
             '<div class="prod-composer-top"><div class="prod-cat-pills" id="post-cat-pills">' +
-              [['sohbet','Sohbet'],['duyuru','Duyuru'],['etkinlik','Etkinlik'],['yardim','Yardım'],['kayip','Kayıp']].map(function (c, i) {
+              [['sohbet','Sohbet'],['duyuru','Duyuru'],['etkinlik','Etkinlik'],['yardim','Yardım'],['kayip','Kayıp'],['anket','Anket']].map(function (c, i) {
                 return '<button type="button" class="prod-cat-pill' + (i === 0 ? ' on' : '') + '" data-post-cat="' + c[0] + '">' + c[1] + '</button>';
               }).join('') +
             '</div></div>' +
@@ -2415,6 +2431,10 @@ function toast(text) {
               '<label class="prod-field"><span>Tarih</span><input class="prod-input" type="date" id="post-event-date"></label>' +
               '<label class="prod-field"><span>Saat</span><input class="prod-input" type="time" id="post-event-time"></label>' +
               '<label class="prod-field" style="grid-column:1/-1"><span>Yer</span><input class="prod-input" id="post-event-place" maxlength="120" placeholder="Örn. Mahalle parkı, kahve önü"></label>' +
+            '</div>' +
+            '<div class="prod-poll-fields" id="poll-fields" style="display:none">' +
+              '<label class="prod-field" style="grid-column:1/-1"><span>Anket seçenekleri</span><div class="prod-poll-inputs"><input class="prod-input" id="poll-opt-1" maxlength="80" placeholder="1. seçenek"><input class="prod-input" id="poll-opt-2" maxlength="80" placeholder="2. seçenek"><input class="prod-input" id="poll-opt-3" maxlength="80" placeholder="3. seçenek (isteğe bağlı)"><input class="prod-input" id="poll-opt-4" maxlength="80" placeholder="4. seçenek (isteğe bağlı)"></div></label>' +
+              '<label class="prod-field" style="grid-column:1/-1"><span>Anket bitişi <small>(isteğe bağlı)</small></span><input class="prod-input" type="datetime-local" id="poll-ends-at"></label>' +
             '</div>' +
             '<div class="prod-row"><button class="prod-btn" id="post-send" type="submit">' + icon('send', 14) + ' Paylaş</button></div>' +
           '</form></section>'
@@ -2446,7 +2466,7 @@ function toast(text) {
     return two(d.getHours()) + ':' + two(d.getMinutes());
   }
   function renderEditPost(p) {
-    var cats = [['sohbet','Sohbet'],['duyuru','Duyuru'],['etkinlik','Etkinlik'],['yardim','Yardım'],['kayip','Kayıp']];
+    var cats = [['sohbet','Sohbet'],['duyuru','Duyuru'],['etkinlik','Etkinlik'],['yardim','Yardım'],['kayip','Kayıp'],['anket','Anket']];
     var category = p.category || 'sohbet';
     return '<article class="prod-post"><div class="prod-post-h"><span class="prod-avatar">' + esc(initials(p.author_display)) + '</span>' +
       '<div class="prod-post-b"><b>' + esc(publicName(p.author_display || 'Komşu')) + ' <span class="prod-badge">Düzenleniyor</span></b>' +
@@ -2494,6 +2514,33 @@ function toast(text) {
     return html;
   }
 
+  function renderPollBlock(p) {
+    if (!p.poll_options) return '';
+    var options = Array.isArray(p.poll_options) ? p.poll_options : [];
+    if (!options.length) return '';
+    var counts = Array.isArray(p.poll_counts) ? p.poll_counts.map(function (x) { return Number(x) || 0; }) : options.map(function () { return 0; });
+    var total = counts.reduce(function (a, b) { return a + b; }, 0);
+    var myVote = p.poll_my_vote == null ? -1 : Number(p.poll_my_vote);
+    var ended = p.poll_ends_at && new Date(p.poll_ends_at).getTime() <= Date.now();
+    var endLabel = ended ? 'Anket sona erdi' : p.poll_ends_at ? 'Bitiş: ' + new Date(p.poll_ends_at).toLocaleString('tr-TR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : 'Anket açık';
+    return '<div class="prod-poll" data-poll-post="' + esc(p.id) + '"><div class="prod-poll-head"><span>' + icon('layers', 14) + ' Mahalle anketi</span><small>' + total + ' oy · ' + esc(endLabel) + '</small></div><div class="prod-poll-options">' +
+      options.map(function (label, i) {
+        var pct = total ? Math.round((counts[i] || 0) / total * 100) : 0;
+        return '<button type="button" class="prod-poll-option' + (myVote === i ? ' mine' : '') + (ended ? ' ended' : '') + '" data-poll-vote="' + esc(p.id) + '" data-poll-option="' + i + '"' + (ended ? ' disabled' : '') + '><span class="prod-poll-bar" style="width:' + pct + '%"></span><span class="prod-poll-label">' + esc(label) + '</span><span class="prod-poll-pct">' + (myVote === i ? icon('check', 12) + ' ' : '') + pct + '%</span></button>';
+      }).join('') + '</div><div class="prod-poll-foot">' + (ended ? 'Oylama kapandı.' : myVote >= 0 ? 'Oyun kaydedildi. Değiştirmek için başka seçeneğe dokun.' : 'Bir seçenek seçerek oy ver.') + '</div></div>';
+  }
+
+  function renderRsvpBlock(p) {
+    if (p.category !== 'etkinlik' || !p.event_at) return '';
+    var going = Number(p.rsvp_going) || 0;
+    var interested = Number(p.rsvp_interested) || 0;
+    var mine = p.rsvp_my_status || '';
+    return '<div class="prod-rsvp" data-rsvp-post="' + esc(p.id) + '"><span class="prod-rsvp-title">' + icon('users', 14) + ' Etkinliğe katılım</span><div class="prod-rsvp-actions">' +
+      '<button type="button" class="prod-rsvp-btn' + (mine === 'going' ? ' on' : '') + '" data-rsvp-status="going">Katılıyorum <b>' + going + '</b></button>' +
+      '<button type="button" class="prod-rsvp-btn' + (mine === 'interested' ? ' on' : '') + '" data-rsvp-status="interested">İlgileniyorum <b>' + interested + '</b></button>' +
+      '</div></div>';
+  }
+
   function renderPost(p) {
     if (state.feed.editId === p.id) return renderEditPost(p);
     var comments = state.feed.comments[p.id];
@@ -2505,7 +2552,7 @@ function toast(text) {
     var authorAvatar = inst ? instAvatar(inst) : esc(initials(p.author_display));
     var metaPrefix = inst ? ((inst.kind === 'belediye' ? 'Belediye' : 'Muhtarlık') + ' · ') : '';
     var category = p.category || 'sohbet';
-    var categoryLabels = { sohbet: 'Sohbet', duyuru: 'Duyuru', etkinlik: 'Etkinlik', yardim: 'Yardım', kayip: 'Kayıp' };
+    var categoryLabels = { sohbet: 'Sohbet', duyuru: 'Duyuru', etkinlik: 'Etkinlik', yardim: 'Yardım', kayip: 'Kayıp', anket: 'Anket', soru: 'Soru' };
     var categoryLabel = categoryLabels[category] || category;
     var postFullTime = p.created_at ? new Date(p.created_at).toLocaleString('tr-TR') : '';
     return '<article class="prod-post" data-post-id="' + p.id + '"><div class="prod-post-head"><span class="prod-post-avatar">' + authorAvatar + '</span>' +
@@ -2517,10 +2564,12 @@ function toast(text) {
       (p.event_at ? icon('calendar', 14) + ' ' + esc(new Date(p.event_at).toLocaleDateString('tr-TR', { weekday: 'short', day: 'numeric', month: 'short' })) + ' · ' + esc(new Date(p.event_at).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })) : '') +
       (p.event_place ? (p.event_at ? ' · ' : '') + icon('pin', 14) + ' ' + esc(p.event_place) : '') +
     '</div>' : '') +
+      (p.poll_options ? renderPollBlock(p) : '') +
+      (p.category === 'etkinlik' && p.event_at ? renderRsvpBlock(p) : '') +
       '<div class="prod-post-actions"><button class="prod-post-action prod-post-action--comments" data-comments="' + p.id + '">' + icon('message', 14) + '<span>Yorumlar</span>' + (commentCount > 0 ? '<b class="prod-post-action-count">' + commentCount + '</b>' : '') + '</button>' +
         '<button class="prod-post-action" data-report="' + p.id + '">' + icon('flag', 13) + '<span>Şikâyet</span></button>' +
         (p.author_id !== state.session.user_id ? '<button class="prod-post-action" data-block-user="' + p.author_id + '">' + icon('x', 13) + '<span>Engelle</span></button>' : '') +
-        (!state.feed.guestMode && p.author_id === state.session.user_id ? '<button class="prod-post-action" data-edit-post="' + p.id + '">' + icon('edit', 13) + '<span>Düzenle</span></button>' : '') +
+        (!p.poll_options && !state.feed.guestMode && p.author_id === state.session.user_id ? '<button class="prod-post-action" data-edit-post="' + p.id + '">' + icon('edit', 13) + '<span>Düzenle</span></button>' : '') +
         (!state.feed.guestMode && p.author_id === state.session.user_id ? '<button class="prod-post-action prod-post-action--danger" data-delete-post="' + p.id + '">' + icon('trash', 13) + '<span>Sil</span></button>' : '') + '</div>' +
       (comments !== undefined ? '<div class="prod-comments">' +
         '<div class="prod-comments-head"><span class="prod-comments-title">Yorumlar</span><span class="prod-comments-count">' + commentCount + '</span></div>' +
@@ -2583,6 +2632,41 @@ function toast(text) {
     }
   }
 
+  function bindFeedInteractions() {
+    document.querySelectorAll('[data-poll-vote]').forEach(function (b) {
+      if (b.__mhBound) return;
+      b.__mhBound = true;
+      b.addEventListener('click', async function (e) {
+        e.preventDefault(); e.stopPropagation();
+        if (state.feed.guestMode) { toast('Misafir mahallede oy veremezsin.'); return; }
+        try {
+          var res = await api('/rest/v1/rpc/vote_post_poll', { method: 'POST', body: JSON.stringify({ p_post_id: b.dataset.pollVote, p_option_index: Number(b.dataset.pollOption) }) });
+          updatePostState(b.dataset.pollVote, { poll_counts: res.counts, poll_my_vote: res.my_vote });
+          renderApp();
+        } catch (ex) { toast(ex.message || 'Oy kaydedilemedi.'); }
+      });
+    });
+    document.querySelectorAll('[data-rsvp-status]').forEach(function (b) {
+      if (b.__mhBound) return;
+      b.__mhBound = true;
+      b.addEventListener('click', async function (e) {
+        e.preventDefault(); e.stopPropagation();
+        if (state.feed.guestMode) { toast('Misafir mahallede katılım bildiremezsin.'); return; }
+        var box = b.closest('[data-rsvp-post]');
+        var rsvpId = box ? box.dataset.rsvpPost : '';
+        if (!rsvpId) return;
+        var status = b.dataset.rsvpStatus;
+        var current = [state.feed.posts || [], state.events.items || []].reduce(function (found, list) { return found || list.filter(function (p) { return p.id === rsvpId; })[0]; }, null);
+        if (current && current.rsvp_my_status === status) status = 'none';
+        try {
+          var r = await api('/rest/v1/rpc/set_post_rsvp', { method: 'POST', body: JSON.stringify({ p_post_id: rsvpId, p_status: status }) });
+          updatePostState(rsvpId, { rsvp_going: r.going, rsvp_interested: r.interested, rsvp_my_status: r.my_status });
+          renderApp();
+        } catch (ex) { toast(ex.message || 'Katılım kaydedilemedi.'); }
+      });
+    });
+  }
+
   function bindView() {
     if (state.view === 'businesses') { bindBusinessList(); return; }
     if (state.view === 'businessApply') { bindBusinessApply(); return; }
@@ -2605,6 +2689,8 @@ function toast(text) {
     function syncEventFields() {
       if (!cat || !eventFields) return;
       eventFields.style.display = cat.value === 'etkinlik' ? 'grid' : 'none';
+      var pollFields = document.getElementById('poll-fields');
+      if (pollFields) pollFields.style.display = cat.value === 'anket' ? 'grid' : 'none';
     }
     document.querySelectorAll('[data-feed-scope]').forEach(function (b) {
       b.onclick = function () { setFeedScope(b.dataset.feedScope); };
@@ -2681,6 +2767,11 @@ function toast(text) {
     });
     if (cat) { cat.onchange = syncEventFields; syncEventFields(); }
     var instForm = document.getElementById('inst-announce-form');
+    var instAlert = document.getElementById('inst-official-alert');
+    if (instAlert) instAlert.onchange = function () {
+      var fields = document.getElementById('inst-alert-fields');
+      if (fields) fields.hidden = !instAlert.checked;
+    };
     if (instForm) instForm.onsubmit = async function (e) {
       e.preventDefault();
       var inst = myAnnouncementInstitution();
@@ -2691,9 +2782,14 @@ function toast(text) {
       var sendBtn = document.getElementById('inst-announce-send');
       if (sendBtn) { sendBtn.disabled = true; sendBtn.textContent = 'Gönderiliyor…'; }
       try {
+        var official = !!(document.getElementById('inst-official-alert') && document.getElementById('inst-official-alert').checked);
+        var alertLevel = document.getElementById('inst-alert-level') ? document.getElementById('inst-alert-level').value : 'info';
+        var alertUntilEl = document.getElementById('inst-alert-until');
+        var alertUntil = null;
+        if (alertUntilEl && alertUntilEl.value) { var ad = new Date(alertUntilEl.value); if (!isNaN(ad.getTime())) alertUntil = ad.toISOString(); }
         var count = await api('/rest/v1/rpc/publish_institution_announcement', {
           method: 'POST',
-          body: JSON.stringify({ p_institution_id: inst.id, p_body: body, p_category: 'duyuru' })
+          body: JSON.stringify({ p_institution_id: inst.id, p_body: body, p_category: 'duyuru', p_official_alert: official, p_alert_level: alertLevel, p_alert_until: alertUntil })
         });
         if (bodyEl) bodyEl.value = '';
         await loadFeed();
@@ -2712,6 +2808,8 @@ function toast(text) {
       var category = document.getElementById('post-cat').value;
       var eventAt = null;
       var eventPlace = null;
+      var pollOptions = null;
+      var pollEndsAt = null;
       if (category === 'etkinlik') {
         var d = document.getElementById('post-event-date').value;
         var t = document.getElementById('post-event-time').value;
@@ -2723,13 +2821,19 @@ function toast(text) {
         eventAt = parsed.toISOString();
         eventPlace = place;
       }
+      if (category === 'anket') {
+        pollOptions = [1,2,3,4].map(function (i) { var el = document.getElementById('poll-opt-' + i); return el ? el.value.trim() : ''; }).filter(Boolean);
+        if (pollOptions.length < 2) { toast('Anket için en az 2 seçenek gir.'); return; }
+        var pe = document.getElementById('poll-ends-at');
+        if (pe && pe.value) { var pd = new Date(pe.value); if (!isNaN(pd.getTime())) pollEndsAt = pd.toISOString(); }
+      }
       var btn = document.getElementById('post-send');
       btn.disabled = true;
       try {
         await api('/rest/v1/posts', {
           method: 'POST',
           headers: { Prefer: 'return=minimal' },
-          body: JSON.stringify({ hood_id: state.profile.active_hood_id, author_id: state.session.user_id, body: body, category: category, event_at: eventAt, event_place: eventPlace })
+          body: JSON.stringify({ hood_id: state.profile.active_hood_id, author_id: state.session.user_id, body: body, category: category, event_at: eventAt, event_place: eventPlace, poll_options: pollOptions, poll_ends_at: pollEndsAt })
         });
         document.getElementById('post-body').value = '';
         await loadFeed();
@@ -3987,6 +4091,47 @@ function toast(text) {
         if (view) go(view); else renderApp();
       };
     });
+  }
+
+  async function loadEvents() {
+    state.events.loading = true;
+    state.events.error = '';
+    try {
+      var p = state.profile;
+      var viewHoodId = state.feed.guestMode && p.guest_hood_id ? p.guest_hood_id : p.active_hood_id;
+      var rows = await api('/rest/v1/rpc/hood_scope_feed', {
+        method: 'POST',
+        body: JSON.stringify({ p_hood_id: viewHoodId, p_scope: state.feed.guestMode ? 'mahalle' : 'il', p_limit: 50 })
+      });
+      state.events.items = (rows || []).filter(function (r) {
+        return r.category === 'etkinlik' && r.event_at && new Date(r.event_at).getTime() >= Date.now() - 60 * 60 * 1000;
+      }).map(function (r) {
+        if (r.institution_id) r.institution = { id: r.institution_id, name: r.institution_name, kind: r.institution_kind, avatar_url: r.institution_avatar_url, verified: r.institution_verified };
+        return r;
+      }).sort(function (a, b) { return new Date(a.event_at) - new Date(b.event_at); });
+    } catch (e) { state.events.error = e.message || 'Etkinlikler yüklenemedi.'; }
+    state.events.loading = false;
+  }
+
+  function renderEvents() {
+    var e = state.events;
+    var header = '<div class="prod-page-h"><div><p class="prod-eyebrow">Mahalle</p><h1 class="prod-title">Etkinlik takvimi</h1><p class="prod-sub">Mahallendeki yaklaşan etkinlikleri gör ve katılımını bildir.</p></div><button class="prod-btn ghost sm" type="button" data-view="feed">Akışa dön</button></div>';
+    if (e.loading) return header + '<div class="prod-notif-skeleton-list">' + [0,1,2].map(function (i) { return '<div class="prod-notif-skeleton" style="--i:' + i + '"><span></span><div><i></i><i></i><i></i></div></div>'; }).join('') + '</div>';
+    if (e.error) return header + '<div class="prod-card"><div class="prod-error">' + esc(e.error) + '</div></div>';
+    if (!e.items.length) return header + '<div class="prod-notif-empty"><span class="prod-notif-empty-ic">' + icon('calendar', 22) + '</span><b>Yaklaşan etkinlik yok</b><p>Mahallende yeni bir etkinlik paylaşıldığında burada görünecek.</p><button class="prod-btn sm" type="button" data-view="feed" style="margin-top:12px">Akışa dön</button></div>';
+    var groups = {};
+    e.items.forEach(function (ev) {
+      var d = new Date(ev.event_at);
+      var key = d.toLocaleDateString('tr-TR', { weekday: 'long', day: 'numeric', month: 'long' });
+      (groups[key] = groups[key] || []).push(ev);
+    });
+    return header + Object.keys(groups).map(function (label) {
+      return '<section class="prod-event-group"><h2 class="prod-event-group-title">' + esc(label) + '<span>' + groups[label].length + '</span></h2><div class="prod-event-list">' + groups[label].map(function (ev) {
+        var d = new Date(ev.event_at);
+        var inst = ev.institution;
+        return '<article class="prod-event-card" data-post-id="' + ev.id + '"><div class="prod-event-date"><b>' + d.getDate() + '</b><span>' + d.toLocaleDateString('tr-TR', { month: 'short' }) + '</span></div><div class="prod-event-main"><div class="prod-event-top"><span class="prod-post-cat">Etkinlik</span><time>' + d.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }) + '</time></div><h3>' + esc(ev.body) + '</h3><p>' + icon('pin', 13) + ' ' + esc(ev.event_place || 'Yer belirtilmedi') + (inst ? ' · ' + esc(inst.name) : ' · ' + esc(publicName(ev.author_display || 'Komşu'))) + '</p>' + renderRsvpBlock(ev) + '</div></article>';
+      }).join('') + '</div></section>';
+    }).join('');
   }
 
   async function loadMessages() {
@@ -6351,6 +6496,12 @@ function toast(text) {
     if (el.id === 'quiet-end') { state.profile.quiet_end = el.value || '08:00'; saveNotificationPrefs(); return; }
   });
 
+  function updatePostState(postId, patch) {
+    [state.feed.posts || [], state.events.items || []].forEach(function (list) {
+      list.forEach(function (p) { if (p.id === postId) Object.assign(p, patch); });
+    });
+  }
+
   document.addEventListener('click', async function (e) {
     var mobilePop = document.getElementById('mobile-menu-pop');
     if (mobilePop && !mobilePop.hidden && !e.target.closest('#mobile-menu-btn') && !e.target.closest('#mobile-menu-pop')) {
@@ -6451,6 +6602,7 @@ function toast(text) {
 
   boot();
 })();
+
 
 
 

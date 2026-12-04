@@ -81,3 +81,11 @@ Tarih: 4 Aralık 2026
 - Windows Hello, Touch ID, Face ID, Android ekran kilidi ve güvenlik anahtarları desteklenir.
 - Supabase passkey yapılandırması etkinleştirildi (`mahallemiz.net` relying party).
 - `app.js?v=155`, `styles.css?v=92`.
+
+
+## Bildirim tercihleri, anket, etkinlik ve resmî uyarı
+- Push bildirim türleri ve sessiz saatler.
+- Mahalle anketleri: 2–4 seçenek, oy sayacı, sonuç çubukları, bitiş zamanı.
+- Etkinlik takvimi: tarih grupları ve katılım (Katılıyorum / İlgileniyorum).
+- Resmî uyarı bandı: doğrulanmış belediye/muhtar duyuruları için seviye ve süre.
+- `app.js?v=159`, `styles.css?v=94`.

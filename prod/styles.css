@@ -1947,3 +1947,61 @@ a.prod-btn.ghost, a.prod-btn.ghost:hover { color: var(--prod-ink); }
 .prod-quiet-times .prod-input { height: 32px; margin-top: 4px; padding: 4px 7px; font-size: 11px; }
 .prod-quiet-times > span { color: #A7AEA8; padding-bottom: 9px; }
 .prod-quiet-times[hidden] { display: none !important; }
+
+/* Anket, RSVP, resmî uyarı ve etkinlik takvimi */
+.prod-poll-fields { display: grid; gap: 9px; margin: 8px 0; }
+.prod-poll-inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-top: 5px; }
+.prod-poll { margin: 10px 0 8px; padding: 11px 12px; border: 1px solid #E5EAE5; border-radius: 11px; background: #FBFCFA; }
+.prod-poll-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; color: var(--prod-brand); font-size: 9px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; }
+.prod-poll-head > span { display: inline-flex; align-items: center; gap: 5px; }
+.prod-poll-head small { color: #98A099; font-size: 8.5px; font-weight: 600; text-transform: none; letter-spacing: 0; }
+.prod-poll-options { display: flex; flex-direction: column; gap: 5px; }
+.prod-poll-option { position: relative; overflow: hidden; display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; min-height: 34px; padding: 7px 9px; border: 1px solid #E4E0D6; border-radius: 8px; background: #fff; color: var(--prod-ink); font: inherit; font-size: 11px; text-align: left; cursor: pointer; transition: border-color .18s, background .18s; }
+.prod-poll-option:hover { border-color: #BBD9C7; background: #F6FBF8; }
+.prod-poll-option.mine { border-color: #A9D1B9; }
+.prod-poll-option.ended { cursor: default; }
+.prod-poll-bar { position: absolute; left: 0; top: 0; bottom: 0; background: #E9F4ED; transition: width .55s cubic-bezier(.2,.75,.3,1); }
+.prod-poll-option.mine .prod-poll-bar { background: #D8ECDF; }
+.prod-poll-label { position: relative; z-index: 1; font-weight: 650; overflow-wrap: anywhere; }
+.prod-poll-pct { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 3px; color: var(--prod-brand); font-size: 9.5px; font-weight: 800; white-space: nowrap; }
+.prod-poll-foot { margin-top: 7px; color: #87918A; font-size: 9px; line-height: 1.45; }
+.prod-rsvp { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin: 9px 0 8px; padding: 8px 10px; border-radius: 9px; background: #F7FAF8; border: 1px solid #E4ECE6; }
+.prod-rsvp-title { display: inline-flex; align-items: center; gap: 5px; color: #6E7B73; font-size: 9.5px; font-weight: 700; }
+.prod-rsvp-actions { display: flex; gap: 5px; flex-wrap: wrap; }
+.prod-rsvp-btn { display: inline-flex; align-items: center; gap: 5px; border: 1px solid #DCE7DF; background: #fff; color: #6E7B73; border-radius: 999px; padding: 5px 9px; font: inherit; font-size: 9.5px; font-weight: 700; cursor: pointer; transition: background .15s, border-color .15s, color .15s; }
+.prod-rsvp-btn b { font-size: 9px; opacity: .8; }
+.prod-rsvp-btn:hover { border-color: #BBD9C7; color: var(--prod-brand); }
+.prod-rsvp-btn.on { background: #E7F3EA; border-color: #BFDECA; color: var(--prod-brand); }
+.prod-alert-stack { display: flex; flex-direction: column; gap: 7px; margin: 0 0 11px; }
+.prod-alert { display: flex; align-items: flex-start; gap: 9px; padding: 11px 12px; border: 1px solid #DCE8E1; border-radius: 11px; background: #F2F9F4; }
+.prod-alert--warning { background: #FCF7EA; border-color: #EADFC4; }
+.prod-alert--critical { background: #FCEFEC; border-color: #F1D6CE; }
+.prod-alert-ic { width: 30px; height: 30px; flex: none; display: flex; align-items: center; justify-content: center; border-radius: 9px; background: #E2F0E7; color: #16694C; }
+.prod-alert--warning .prod-alert-ic { background: #F5E8C9; color: #8A5A2B; }
+.prod-alert--critical .prod-alert-ic { background: #F7DDD7; color: #A33A2A; }
+.prod-alert-body { min-width: 0; }
+.prod-alert-top { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; font-size: 8.5px; color: #7A857E; }
+.prod-alert-top b { color: var(--prod-brand); font-size: 9px; letter-spacing: .06em; text-transform: uppercase; }
+.prod-alert-top span { font-weight: 650; }
+.prod-alert-top time { margin-left: auto; font-size: 8.5px; }
+.prod-alert p { margin: 3px 0 0; color: #3C4A43; font-size: 11px; line-height: 1.45; white-space: pre-wrap; }
+.prod-alert-check { display: flex; align-items: center; gap: 7px; margin: 8px 0 7px; color: #6E7B73; font-size: 10.5px; font-weight: 650; cursor: pointer; }
+.prod-alert-check input { accent-color: var(--prod-brand); }
+.prod-alert-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 5px 0 9px; }
+.prod-alert-fields[hidden] { display: none !important; }
+.prod-alert-fields .prod-field { margin: 0; }
+.prod-event-group { margin-bottom: 16px; }
+.prod-event-group-title { display: flex; align-items: center; gap: 7px; margin: 0 0 7px 2px; color: #8A948E; font-size: 9px; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; }
+.prod-event-group-title span { min-width: 16px; height: 16px; padding: 0 4px; border-radius: 999px; background: #F0ECE3; display: inline-flex; align-items: center; justify-content: center; font-size: 8px; }
+.prod-event-list { display: flex; flex-direction: column; gap: 8px; }
+.prod-event-card { display: flex; align-items: flex-start; gap: 12px; padding: 14px 15px; background: #fff; border: 1px solid var(--prod-line); border-radius: 13px; box-shadow: 0 3px 12px -10px rgba(21,32,25,.3); animation: notifCardIn .45s both; }
+.prod-event-date { width: 48px; flex: none; text-align: center; border-radius: 10px; background: #EAF4EE; padding: 7px 4px; }
+.prod-event-date b { display: block; color: var(--prod-brand); font-size: 20px; line-height: 1; }
+.prod-event-date span { display: block; margin-top: 2px; color: #6E8878; font-size: 8.5px; font-weight: 800; text-transform: uppercase; }
+.prod-event-main { min-width: 0; flex: 1; }
+.prod-event-top { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+.prod-event-top time { color: #98A099; font-size: 9px; margin-left: auto; }
+.prod-event-main h3 { margin: 5px 0 4px; color: var(--prod-ink); font-size: 13px; line-height: 1.4; }
+.prod-event-main > p { display: flex; align-items: center; gap: 4px; margin: 0; color: #6E7B73; font-size: 10px; line-height: 1.45; }
+.prod-event-main .prod-rsvp { margin-bottom: 0; }
+@media (max-width: 560px) { .prod-poll-inputs { grid-template-columns: 1fr; } .prod-alert-fields { grid-template-columns: 1fr; } .prod-event-card { padding: 12px; gap: 9px; } }
