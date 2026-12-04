@@ -38,8 +38,15 @@ Türkiye'de sosyal ağ hesapları için doğrudan sabit bir hareketsizlik süres
 - `delete_after` 6 gün ileri alındı: `final_warning` üretti.
 - Süre geçmişe alındı: `delete` üretti.
 - Test kullanıcısı ve kayıtları temizlendi.
-- Canlı worker endpoint: `{"ok":true,"warned":0,"finalWarned":0,"deleted":0,"skipped":0,"errors":[]}`
+- Canlı worker endpoint ilk testi: `{"ok":true,"warned":0,"finalWarned":0,"deleted":0,"skipped":0,"errors":[]}`
 - Mevcut 24 ayı aşan aday hesap: 0.
+
+### Worker silme testi
+
+- Geçici kullanıcı için süresi geçmiş `final` kayıt oluşturuldu.
+- Canlı worker endpoint çalıştırıldı: `deleted: 1`
+- Supabase Auth kullanıcısı silindi, uyarı kaydı `deleted` durumuna geçti.
+- Test kayıtları temizlendi.
 
 ## Hukuki not
 
