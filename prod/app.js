@@ -6707,6 +6707,7 @@ function toast(text) {
 
   function renderProfile() {
     var p = state.profile;
+    var isAdmin = p.role === 'admin';
     var email = state.user && state.user.email ? state.user.email : '';
     var masked = email ? email.replace(/^(.)(.*)(@.*)$/, function (_, a, b, c) { return a + '***' + c; }) : '—';
     var memberSince = '—';
@@ -6793,11 +6794,11 @@ function toast(text) {
 
     var account = '<section class="prod-profile-section">' + sectionHead('Hesap', 'Başvurular ve hesap işlemleri', 'user') +
       '<section class="prod-card prod-profile-account-card"><div class="prod-profile-card-head"><div><h2>Hesap aç</h2><p>Sakin hesabınla işletme, belediye veya muhtar başvurusu açabilirsin.</p></div></div><div class="prod-row"><button class="prod-btn ghost sm" data-profile-account="business">İşletme hesabı</button><button class="prod-btn ghost sm" data-profile-account="belediye">Belediye hesabı</button><button class="prod-btn ghost sm" data-profile-account="muhtar">Muhtar hesabı</button></div></section>' +
-      '<section class="prod-card prod-profile-account-card"><div class="prod-profile-card-head"><div><h2>Hesap işlemleri</h2><p>Oturumunu kapat, hesabını dondur veya kalıcı olarak sil.</p></div></div>' +
+      '<section class="prod-card prod-profile-account-card"><div class="prod-profile-card-head"><div><h2>Hesap işlemleri</h2><p>Oturumunu kapat, hesabını dondur' + (isAdmin ? '.' : ' veya kalıcı olarak sil.') + '</p></div></div>' +
         '<div class="prod-account-actions"><button class="prod-btn ghost" id="signout-account" type="button">' + icon('logout', 15) + ' Oturumu kapat</button>' +
         '<button class="prod-btn ghost" id="freeze-account" type="button">' + icon('pause', 15) + ' Hesabımı dondur</button>' +
-        (p.role === 'admin' ? '' : '<button class="prod-btn ghost danger" id="delete-account" type="button">' + icon('trash', 15) + ' Hesabımı sil</button>') + '</div>' +
-        '<p class="prod-note prod-account-note">Dondurma 30 gün sürer; istediğin zaman yeniden açabilirsin.' + (p.role === 'admin' ? ' Yönetici hesapları güvenlik nedeniyle uygulama içinden silinemez.' : ' Hesap silme işlemi geri alınamaz.') + '</p>' +
+        (isAdmin ? '' : '<button class="prod-btn ghost danger" id="delete-account" type="button">' + icon('trash', 15) + ' Hesabımı sil</button>') + '</div>' +
+        '<p class="prod-note prod-account-note">Dondurma 30 gün sürer; istediğin zaman yeniden açabilirsin.' + (p.role === 'admin' ? ' Yönetici hesapları güvenlik nedeniyle uygulama içinden silinemez; önce başka bir yöneticiye devredin.' : ' Hesap silme işlemi geri alınamaz.') + '</p>' +
       '</section></section>';
 
     var aside = '<div class="prod-profile-side-title">Mahalle</div>' +
