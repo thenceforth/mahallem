@@ -2379,7 +2379,8 @@ function toast(text) {
     if (!inst) return '';
     var isMuni = inst.kind === 'belediye';
     var scopeBlock = isMuni
-      ? '<div class="prod-inst-scope"><label class="prod-field"><span>Yayın kapsamı</span><select class="prod-select" id="inst-announce-scope"><option value="mahalle">Seçili mahalle</option><option value="ilce" selected>İlçedeki tüm mahalleler</option><option value="il">İldeki tüm mahalleler</option></select></label><label class="prod-field prod-inst-hood-wrap" id="inst-hood-wrap" hidden><span>Mahalle</span><select class="prod-select" id="inst-target-hood"><option value="">Yükleniyor…</option></select></label></div>'
+      ? '<div class="prod-inst-scope"><label class="prod-field"><span>Yayın kapsamı</span><select class="prod-select" id="inst-announce-scope"><option value="ilce_tum" selected>İlçemdeki tüm mahalleler</option><option value="mahalle">Birden fazla mahalle seç</option><option value="ilce">Birden fazla ilçe seç</option><option value="il">Tüm il geneli</option></select></label></div>' +
+        '<div class="prod-inst-targets" id="inst-target-panel" hidden><div class="prod-target-head"><span id="inst-target-title">Mahalleler</span><button class="prod-linkbtn" type="button" id="inst-target-all">Tümünü seç</button></div><div class="prod-target-list" id="inst-hood-list"><span class="prod-muted">Mahalleler yükleniyor…</span></div><div class="prod-target-list" id="inst-district-list" hidden><span class="prod-muted">İlçeler yükleniyor…</span></div></div>'
       : '<div class="prod-inst-scope-note">' + icon('pin', 14) + ' Muhtarlık duyuruları yalnızca kendi mahallesine gönderilir.</div>';
     return '<section class="prod-card prod-compose-card"><form id="inst-announce-form" class="prod-composer">' +
       '<div class="prod-composer-top"><div><span class="prod-badge">Resmî duyuru</span> <b>' + esc(inst.name) + '</b></div><span class="prod-muted" style="font-size:11.5px">Otomatik yayın</span></div>' +
@@ -2392,29 +2393,46 @@ function toast(text) {
       '</form></section>';
   }
 
-  async function loadInstHoodOptions(inst) {
-    var sel = document.getElementById('inst-target-hood');
-    if (!sel || !inst || inst.kind !== 'belediye') return;
+  async function loadInstTargetOptions(inst) {
+    if (!inst || inst.kind !== 'belediye') return;
+    var hoodList = document.getElementById('inst-hood-list');
+    var distList = document.getElementById('inst-district-list');
+    if (!hoodList || !distList) return;
     try {
-      var qs = '/rest/v1/hoods?select=id,name&status=eq.active&il=eq.' + encodeURIComponent(inst.il) + '&order=name.asc&limit=500';
-      if (inst.ilce) qs += '&ilce=eq.' + encodeURIComponent(inst.ilce);
-      var rows = await api(qs);
-      sel.innerHTML = '<option value="">Mahalle seç…</option>' + (rows || []).map(function (h) { return '<option value="' + h.id + '">' + esc(h.name) + '</option>'; }).join('');
-      if (!rows || !rows.length) sel.innerHTML = '<option value="">Uygun mahalle bulunamadı</option>';
-    } catch (e) { sel.innerHTML = '<option value="">Mahalleler yüklenemedi</option>'; }
+      var rows = await api('/rest/v1/hoods?select=id,name,ilce&status=eq.active&il=eq.' + encodeURIComponent(inst.il) + '&order=name.asc&limit=500');
+      if (!rows || !rows.length) { hoodList.innerHTML = '<span class="prod-muted">Uygun mahalle bulunamadı.</span>'; distList.innerHTML = hoodList.innerHTML; return; }
+      hoodList.innerHTML = rows.map(function (h) {
+        return '<label class="prod-target-chip"><input type="checkbox" data-inst-hood value="' + h.id + '"><span><b>' + esc(h.name) + '</b><small>' + esc(h.ilce || inst.ilce || '') + '</small></span></label>';
+      }).join('');
+      var districts = [];
+      rows.forEach(function (h) { if (h.ilce && districts.indexOf(h.ilce) < 0) districts.push(h.ilce); });
+      districts.sort(function (a, b) { return a.localeCompare(b, 'tr'); });
+      distList.innerHTML = districts.map(function (d) {
+        return '<label class="prod-target-chip"><input type="checkbox" data-inst-district value="' + esc(d) + '"><span><b>' + esc(d) + '</b><small>İlçedeki tüm mahalleler</small></span></label>';
+      }).join('');
+    } catch (e) { hoodList.innerHTML = '<span class="prod-muted">Mahalleler yüklenemedi.</span>'; }
   }
 
   function syncInstAnnounceScope() {
     var scopeEl = document.getElementById('inst-announce-scope');
     if (!scopeEl) return;
-    var wrap = document.getElementById('inst-hood-wrap');
+    var inst = myAnnouncementInstitution();
+    var panel = document.getElementById('inst-target-panel');
+    var hoodList = document.getElementById('inst-hood-list');
+    var distList = document.getElementById('inst-district-list');
+    var title = document.getElementById('inst-target-title');
     var note = document.getElementById('inst-announce-target-note');
     var scope = scopeEl.value;
-    if (wrap) wrap.hidden = scope !== 'mahalle';
-    if (note) {
-      var inst = myAnnouncementInstitution();
-      var area = inst ? (scope === 'il' ? inst.il : scope === 'ilce' ? (inst.il + ' / ' + inst.ilce) : 'seçili mahalle') : '';
-      note.textContent = scope === 'mahalle' ? 'Bu duyuru seçilen mahalledeki duvar(lar)a otomatik olarak yayınlanır.' : 'Bu duyuru ' + area + ' kapsamındaki tüm mahalle duvarlarına otomatik olarak yayınlanır.';
+    var needsList = scope === 'mahalle' || scope === 'ilce';
+    if (panel) panel.hidden = !needsList;
+    if (hoodList) hoodList.hidden = scope !== 'mahalle';
+    if (distList) distList.hidden = scope !== 'ilce';
+    if (title) title.textContent = scope === 'ilce' ? 'İlçeler' : 'Mahalleler';
+    if (note && inst) {
+      var area = scope === 'il' ? inst.il : scope === 'ilce_tum' ? (inst.il + ' / ' + (inst.ilce || 'ilçe')) : '';
+      note.textContent = scope === 'mahalle' ? 'Seçtiğin mahallelerdeki duvarlara otomatik olarak yayınlanır.'
+        : scope === 'ilce' ? 'Seçtiğin ilçelerdeki tüm mahalle duvarlarına otomatik olarak yayınlanır.'
+        : 'Bu duyuru ' + area + ' kapsamındaki tüm mahalle duvarlarına otomatik olarak yayınlanır.';
     }
   }
 
@@ -2847,7 +2865,18 @@ function toast(text) {
     };
     var instScope = document.getElementById('inst-announce-scope');
     if (instScope) { instScope.onchange = syncInstAnnounceScope; syncInstAnnounceScope(); }
-    if (instForm && myAnnouncementInstitution() && myAnnouncementInstitution().kind === 'belediye') loadInstHoodOptions(myAnnouncementInstitution());
+    if (instForm && myAnnouncementInstitution() && myAnnouncementInstitution().kind === 'belediye') loadInstTargetOptions(myAnnouncementInstitution());
+    var instTargetAll = document.getElementById('inst-target-all');
+    if (instTargetAll) instTargetAll.onclick = function () {
+      var scope = document.getElementById('inst-announce-scope');
+      var listId = scope && scope.value === 'ilce' ? 'inst-district-list' : 'inst-hood-list';
+      var list = document.getElementById(listId);
+      if (!list) return;
+      var checks = list.querySelectorAll('input[type="checkbox"]');
+      var allOn = Array.prototype.every.call(checks, function (c) { return c.checked; });
+      checks.forEach(function (c) { c.checked = !allOn; });
+      instTargetAll.textContent = allOn ? 'Tümünü seç' : 'Temizle';
+    };
     if (instForm) instForm.onsubmit = async function (e) {
       e.preventDefault();
       var inst = myAnnouncementInstitution();
@@ -2859,10 +2888,11 @@ function toast(text) {
       if (sendBtn) { sendBtn.disabled = true; sendBtn.textContent = 'Gönderiliyor…'; }
       try {
         var scopeEl = document.getElementById('inst-announce-scope');
-        var scope = inst.kind === 'muhtar' ? 'mahalle' : (scopeEl ? scopeEl.value : 'ilce');
-        var hoodEl = document.getElementById('inst-target-hood');
-        var targetHood = scope === 'mahalle' && hoodEl ? Number(hoodEl.value) : null;
-        if (scope === 'mahalle' && !targetHood) { toast('Lütfen bir mahalle seç.'); return; }
+        var scope = inst.kind === 'muhtar' ? 'mahalle' : (scopeEl ? scopeEl.value : 'ilce_tum');
+        var hoodIds = Array.prototype.map.call(document.querySelectorAll('[data-inst-hood]:checked'), function (c) { return Number(c.value); }).filter(Boolean);
+        var ilceler = Array.prototype.map.call(document.querySelectorAll('[data-inst-district]:checked'), function (c) { return c.value; }).filter(Boolean);
+        if (scope === 'mahalle' && !hoodIds.length) { toast('En az bir mahalle seç.'); return; }
+        if (scope === 'ilce' && !ilceler.length) { toast('En az bir ilçe seç.'); return; }
         var official = !!(document.getElementById('inst-official-alert') && document.getElementById('inst-official-alert').checked);
         var alertLevel = document.getElementById('inst-alert-level') ? document.getElementById('inst-alert-level').value : 'info';
         var alertUntilEl = document.getElementById('inst-alert-until');
@@ -2870,7 +2900,7 @@ function toast(text) {
         if (alertUntilEl && alertUntilEl.value) { var ad = new Date(alertUntilEl.value); if (!isNaN(ad.getTime())) alertUntil = ad.toISOString(); }
         var count = await api('/rest/v1/rpc/publish_institution_announcement', {
           method: 'POST',
-          body: JSON.stringify({ p_institution_id: inst.id, p_body: body, p_category: 'duyuru', p_official_alert: official, p_alert_level: alertLevel, p_alert_until: alertUntil, p_scope: scope, p_hood_id: targetHood })
+          body: JSON.stringify({ p_institution_id: inst.id, p_body: body, p_category: 'duyuru', p_official_alert: official, p_alert_level: alertLevel, p_alert_until: alertUntil, p_scope: scope, p_hood_id: null, p_hood_ids: hoodIds, p_ilceler: ilceler })
         });
         if (bodyEl) bodyEl.value = '';
         await loadFeed();

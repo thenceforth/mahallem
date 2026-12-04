@@ -127,3 +127,11 @@ Tarih: 4 Aralık 2026
 - Profil güvenlik bölümünde passkey durumu (**Kurulmadı / Ekli**) ve öneri kartı.
 - Passkey ekleme ekranına doğrudan yönlendirme.
 - `app.js?v=163`, `styles.css?v=99`.
+
+
+## Çoklu mahalle / ilçe hedefleme
+- Belediye duyurularında **birden fazla mahalle** veya **birden fazla ilçe** seçimi.
+- İlçe seçiminde seçilen ilçelerdeki tüm mahalleler hedeflenir.
+- İlçe içi tüm mahalleler ve il geneli seçenekleri korunur.
+- Seçimler belediyenin iliyle doğrulanır; muhtar yalnızca kendi mahallesine gönderir.
+- `app.js?v=164`, `styles.css?v=100`, migration `094_institution_multi_target.sql`.

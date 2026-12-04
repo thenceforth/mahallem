@@ -2118,3 +2118,18 @@ a.prod-btn.ghost, a.prod-btn.ghost:hover { color: var(--prod-ink); }
 .prod-passkey-promo-txt p { margin: 3px 0 0; color: var(--prod-muted); font-size: 10px; line-height: 1.5; }
 .prod-passkey-promo > .prod-btn { flex: none; }
 @media (max-width: 640px) { .prod-passkey-nudge { flex-wrap: wrap; } .prod-passkey-nudge-actions { flex-direction: row; width: 100%; justify-content: flex-end; } .prod-passkey-promo { flex-wrap: wrap; } .prod-passkey-promo > .prod-btn { width: 100%; } }
+
+/* Kurum çoklu hedef seçimi */
+.prod-inst-targets { margin: 8px 0 2px; padding: 10px 11px; border: 1px solid #E2ECE5; border-radius: 11px; background: #FBFCFA; }
+.prod-target-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 7px; color: var(--prod-ink); font-size: 9.5px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; }
+.prod-target-head .prod-linkbtn { text-transform: none; letter-spacing: 0; font-size: 9px; }
+.prod-target-list { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; max-height: 168px; overflow: auto; padding-right: 2px; }
+.prod-target-list[hidden] { display: none !important; }
+.prod-target-chip { display: flex; align-items: center; gap: 7px; padding: 7px 8px; border: 1px solid #E8E3D8; border-radius: 8px; background: #fff; cursor: pointer; transition: border-color .15s, background .15s; }
+.prod-target-chip:hover { border-color: #BBD9C7; background: #F7FBF8; }
+.prod-target-chip input { accent-color: var(--prod-brand); flex: none; }
+.prod-target-chip span { min-width: 0; }
+.prod-target-chip b { display: block; color: var(--prod-ink); font-size: 10.5px; line-height: 1.25; overflow-wrap: anywhere; }
+.prod-target-chip small { display: block; margin-top: 1px; color: #94A099; font-size: 8.5px; }
+.prod-target-list .prod-muted { grid-column: 1/-1; padding: 10px 3px; font-size: 10px; }
+@media (max-width: 560px) { .prod-target-list { grid-template-columns: 1fr; } }
