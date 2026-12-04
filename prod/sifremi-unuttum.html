@@ -6,7 +6,7 @@
   <meta name="robots" content="noindex, nofollow">
   <title>Parola sıfırla · Mahallemiz</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="styles.css?v=105">
+  <link rel="stylesheet" href="styles.css?v=108">
   <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 </head>
 <body class="prod-body">
@@ -24,7 +24,7 @@
         <form id="sifre-form">
           <label class="mfa-gate-label" for="sifre-email">Kayıtlı e-posta adresin</label>
           <input class="prod-input" id="sifre-email" type="email" autocomplete="email" maxlength="120" placeholder="ornek@eposta.com" required>
-          <p class="prod-error" id="sifre-error" hidden></p>          <div class="cf-turnstile" data-sitekey="0x4AAAAAAGfFpsyiPxhdIW_1" data-theme="light" data-size="flexible" style="margin:12px 0"></div>
+          <p class="prod-error" id="sifre-error" hidden></p>          <p class="turnstile-label">Güvenlik doğrulaması</p>          <div class="cf-turnstile" data-sitekey="0x4AAAAAAGfFpsyiPxhdIW_1" data-theme="light" data-size="flexible" style="margin:12px 0"></div>
 
           <button class="prod-btn sifre-submit" id="sifre-submit" type="submit">Sıfırlama bağlantısı gönder</button>
         </form>
@@ -44,3 +44,4 @@
   <script src="traffic.js?v=1" defer></script>
 </body>
 </html>
+

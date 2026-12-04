@@ -6,7 +6,7 @@
   <meta name="robots" content="noindex, nofollow">
   <title>Yönetim · Mahallemiz</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="styles.css?v=104">
+  <link rel="stylesheet" href="styles.css?v=108">
   <style>
     .adm-wrap { max-width: 1180px; margin: 0 auto; padding: 22px 24px 60px; }
     .adm-top { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding-bottom: 16px; border-bottom: 1px solid var(--prod-line); }
@@ -301,6 +301,24 @@
     @media (max-width: 1000px) { .adm-kpi-grid--traffic { grid-template-columns: repeat(2, minmax(0,1fr)); } .adm-split-breakdown { grid-template-columns: 1fr; } }
     @media (max-width: 600px) { .adm-traffic-top { align-items: flex-start; } .adm-traffic-controls { width: 100%; justify-content: space-between; } .adm-traffic-table { overflow-x: hidden; } .adm-heatmap-row { grid-template-columns: 24px repeat(24, 1fr); gap: 1px; } .adm-heatmap i.hm { height: 7px; } .adm-heatmap-hours { grid-template-columns: 24px repeat(8,1fr); } .adm-traffic-tr { grid-template-columns: minmax(0,1fr) 48px 48px; } }
     .adm-panel-subhead { margin: 2px 0 7px; color: #9AA59D; font-size: 7px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+
+    /* görsel tutarlılık düzeltmeleri */
+    .adm-chart-col > span { font-size: 7.5px; }
+    @media (max-width: 900px) {
+      .adm-side-nav { scrollbar-width: none; -ms-overflow-style: none; -webkit-overflow-scrolling: touch; }
+      .adm-side-nav::-webkit-scrollbar { display: none; }
+    }
+    @media (max-width: 600px) {
+      .adm-sidebar { padding-bottom: 11px; }
+      .adm-side-nav { flex-wrap: wrap; overflow: visible; padding-bottom: 0; row-gap: 4px; }
+      .adm-nav-item { flex: 1 1 auto; justify-content: center; padding: 6px 8px; }
+      .adm-nav-item span { flex: none; }
+    }
+    @media (max-width: 600px) {
+      .adm-chart-col > span { font-size: 8px; }
+      .adm-chart-col:nth-child(2n) > span { display: none; }
+      .adm-chart-col:last-child > span { display: block; }
+    }
   </style>
 </head>
 <body class="prod-body">
@@ -309,5 +327,6 @@
   <script src="admin.js?v=16"></script>
 </body>
 </html>
+
 
 

@@ -1368,11 +1368,11 @@ function toast(text) {
     '<button type="button" class="prod-share-btn" data-share="linkedin">LinkedIn’de paylaş</button>' +
     '<button type="button" class="prod-share-btn ghost" data-share="copy">Bağlantıyı kopyala</button></div></section>' +
 
+    '<section class="prod-newsletter" id="bulten"><div class="prod-newsletter-copy"><span class="prod-kicker">Mahallemiz bülteni</span><h2>Mahalledeki yenilikler e-postanda.</h2><p>Yeni özellikler, yerel rehber ve tanıtım haberleri için abone ol. Yalnızca onay verdiğin adrese göndeririz.</p></div>' +
+    '<form id="newsletter-form" class="prod-newsletter-form" novalidate><label>E-posta adresin<input id="newsletter-email" type="email" autocomplete="email" placeholder="ornek@eposta.com" required></label><label class="prod-newsletter-consent"><input id="newsletter-consent" type="checkbox" required> <span><a href="legal#kvkk" target="_blank" rel="noopener">KVKK aydınlatma metnini</a> okudum; tanıtım e-postası almak istiyorum.</span></label><button class="prod-btn" type="submit">Bültene abone ol</button><span id="newsletter-status" class="prod-newsletter-status" role="status"></span></form></section>' +
     '<footer class="prod-landing-footer"><a class="prod-brand" href="./">' + icon('home', 18) + ' Mahallemiz</a>' +
       '<div class="prod-row"><a href="https://x.com/mahallemiznet" target="_blank" rel="me noopener">X</a><a href="https://www.instagram.com/mahallemiznet/" target="_blank" rel="me noopener">Instagram</a><a href="belediyeler">Belediyeler</a><a href="mahalleler">Mahalle rehberi</a><a href="#bulten">Bülten</a><a href="basin">Basın</a><a href="#sss">SSS</a><a href="legal#kvkk">KVKK</a><a href="legal#gizlilik">Gizlilik</a><a href="legal#kullanim">Kullanım koşulları</a></div>' +
       '<span>© 2026 Mahallemiz · Tüm hesaplar ve modüller ücretsiz</span></footer>' +
-    '<section class="prod-newsletter" id="bulten"><div class="prod-newsletter-copy"><span class="prod-kicker">Mahallemiz bülteni</span><h2>Mahalledeki yenilikler e-postanda.</h2><p>Yeni özellikler, yerel rehber ve tanıtım haberleri için abone ol. Yalnızca onay verdiğin adrese göndeririz.</p></div>' +
-    '<form id="newsletter-form" class="prod-newsletter-form" novalidate><label>E-posta adresin<input id="newsletter-email" type="email" autocomplete="email" placeholder="ornek@eposta.com" required></label><label class="prod-newsletter-consent"><input id="newsletter-consent" type="checkbox" required> <span><a href="legal#kvkk" target="_blank" rel="noopener">KVKK aydınlatma metnini</a> okudum; tanıtım e-postası almak istiyorum.</span></label><button class="prod-btn" type="submit">Bültene abone ol</button><span id="newsletter-status" class="prod-newsletter-status" role="status"></span></form></section>' +
     '<div id="landing-live-popups" class="landing-bubble-layer" aria-hidden="true"></div>' +
     '</div>';
 
@@ -1807,7 +1807,7 @@ function toast(text) {
           '<form id="auth-form" style="margin-top:10px">' +
             '<label class="prod-field"><span>Görünen ad</span><input class="prod-input" id="auth-name" maxlength="40" autocomplete="name" placeholder="Örn. Merve K."></label>' +
             '<label class="prod-field"><span>E-posta</span><input class="prod-input" id="auth-email" type="email" maxlength="120" autocomplete="email" placeholder="ornek@eposta.com" required></label>' +
-            '<div id="auth-turnstile" class="auth-turnstile"></div>' +
+            '<div class="turnstile-group"><span class="turnstile-label">Güvenlik doğrulaması</span><div id="auth-turnstile" class="auth-turnstile"></div></div>' +
             '<button class="prod-btn" id="auth-send" type="submit" style="width:100%">Giriş bağlantısı gönder</button>' +
           '</form>' +
           '<p class="prod-auth-help">Telefon, adres, konum veya fotoğraf istemiyoruz. Yalnızca e-posta ve mahalle.</p>' +
@@ -2225,9 +2225,9 @@ function toast(text) {
       '</div>' +
       '<nav class="prod-tabbar" aria-label="Mobil menü">' +
         '<button data-view="feed" class="' + (state.view === 'feed' ? 'on' : '') + '">' + icon('home', 19) + '<span>Akış</span></button>' +
-        '<button data-view="businesses" class="' + (state.view.indexOf('business') === 0 ? 'on' : '') + '">' + icon('store', 19) + '<span>İşletmeler</span></button>' +
         '<button data-view="kurumlar" class="' + (state.view === 'kurumlar' ? 'on' : '') + '">' + icon('bank', 19) + '<span>Kurumlar</span></button>' +
         '<button data-view="widget" class="' + (state.view === 'widget' ? 'on' : '') + '">' + icon('layers', 19) + '<span>Widget</span></button>' +
+        '<button data-view="businesses" class="' + (state.view.indexOf('business') === 0 ? 'on' : '') + '">' + icon('store', 19) + '<span>İşletmeler</span></button>' +
         '<button data-view="groups" class="' + (state.view === 'groups' ? 'on' : '') + '">' + icon('users', 19) + '<span>Gruplarım</span></button>' +
         '<button data-view="messages" class="' + (state.view === 'messages' ? 'on' : '') + '">' + icon('message', 19) + '<span>Mesajlar</span></button>' +
         '<button data-view="notifications" class="' + (state.view === 'notifications' ? 'on' : '') + '">' + icon('bell', 19) + '<span>Bildirimler</span><span class="prod-nav-badge" data-nav-notif-badge style="display:none"></span></button>' +
