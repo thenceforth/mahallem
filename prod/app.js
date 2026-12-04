@@ -5361,7 +5361,7 @@ function toast(text) {
   // ------------------------------------------------------------------
   // global event delegation (view değişimlerinden sonra)
   // ------------------------------------------------------------------
-  document.addEventListener('click', function (e) {
+  document.addEventListener('click', async function (e) {
     var mobilePop = document.getElementById('mobile-menu-pop');
     if (mobilePop && !mobilePop.hidden && !e.target.closest('#mobile-menu-btn') && !e.target.closest('#mobile-menu-pop')) {
       mobilePop.hidden = true;
@@ -5376,13 +5376,27 @@ function toast(text) {
     if (el.id === 'push-toggle') { if (state.profile && state.profile.push_enabled) disablePush(); else enablePush(); return; }
     if (el.dataset && el.dataset.blockUser) {
       var blockId = el.dataset.blockUser;
-      if (!confirm('Bu komşunun paylaşımlarını ve yorumlarını görmek istemiyor musun?')) return;
+      var sureBlock = await siteConfirm({
+        title: 'Komşuyu engelle?',
+        text: 'Bu komşunun gönderileri ve yorumları sana görünmez. Engeli istediğin zaman Profil > Engellenenler bölümünden kaldırabilirsin.',
+        confirmLabel: 'Engelle',
+        cancelLabel: 'Vazgeç',
+        danger: true
+      });
+      if (!sureBlock) return;
       api('/rest/v1/user_blocks', { method: 'POST', body: JSON.stringify({ blocker_id: state.session.user_id, blocked_id: blockId }) }).then(async function () {
         await loadBlockedUsers(); renderApp(); toast('Komşu engellendi.');
       }).catch(function (e) { toast(e.message || 'Engelleme kaydedilemedi.'); });
       return;
     }
     if (el.dataset && el.dataset.unblockUser) {
+      var sureUnblock = await siteConfirm({
+        title: 'Engeli kaldır?',
+        text: 'Bu komşunun gönderileri ve yorumları yeniden görünür olacak.',
+        confirmLabel: 'Engeli kaldır',
+        cancelLabel: 'Vazgeç'
+      });
+      if (!sureUnblock) return;
       api('/rest/v1/user_blocks?blocker_id=eq.' + encodeURIComponent(state.session.user_id) + '&blocked_id=eq.' + encodeURIComponent(el.dataset.unblockUser), { method: 'DELETE' }).then(async function () {
         await loadBlockedUsers(); renderApp(); toast('Engel kaldırıldı.');
       }).catch(function (e) { toast(e.message || 'Engel kaldırılamadı.'); });
