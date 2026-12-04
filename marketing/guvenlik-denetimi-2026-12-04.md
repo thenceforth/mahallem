@@ -106,8 +106,10 @@ Site; tarayıcı güvenlik başlıkları, API köken/hız kontrolleri, veritaban
 
 - `p=quarantine` → `p=reject` alındı. Raporlar `dmarc@` aliasına gidiyor.
 
-### DNSSEC
+### DNSSEC — TAMAMLANDI
 
-- Cloudflare zone DNSSEC etkin; DS kaydı:
+- Cloudflare zone DNSSEC durumu: **active**.
+- Cloudflare Registrar, DS kaydını otomatik ekledi.
+- DS kaydı:
   `mahallemiz.net. 3600 IN DS 2371 13 2 629352F9A3FDE3340CDEB530A2FD522CC731C51D5B00502F722B2AD1874CC1A1`
-- Registrar API tokenı DS alanını yazma yetkisine sahip değil; DS kaydının Cloudflare Registrar panelinden eklenmesi gerekiyor. Zone tarafındaki anahtar hazır.
+- Google DNS ve Cloudflare DoH yanıtları DS kaydını döndürüyor; `AD=true` ile DNSSEC doğrulaması başarılı.
