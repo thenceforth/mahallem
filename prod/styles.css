@@ -1809,3 +1809,11 @@ a.prod-btn.ghost, a.prod-btn.ghost:hover { color: var(--prod-ink); }
   .prod-auth-help { font-size: 10.5px; }
   .prod-directory-link { font-size: 10.5px; }
 }
+/* Bülten durum sayfası */
+.bulten-wrap { max-width: 520px; margin: 54px auto 60px; text-align: center; }
+.bulten-wrap .mfa-gate-icon { margin-bottom: 14px; }
+.bulten-wrap .prod-sub { max-width: 430px; margin-left: auto; margin-right: auto; }
+.bulten-card { margin-top: 20px !important; text-align: left; padding: 19px !important; }
+.bulten-note { margin: 0 0 15px !important; color: var(--prod-muted); font-size: 11.5px !important; line-height: 1.65 !important; }
+.bulten-card .prod-btn { width: 100%; }
+@media (max-width: 520px) { .bulten-wrap { margin: 24px auto 40px; } }

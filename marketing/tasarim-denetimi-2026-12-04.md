@@ -41,6 +41,9 @@ Tarih: 4 Aralık 2026
 - Klavye erişimi için görünür `:focus-visible` durumu eklendi.
 - Profil sayfası hero + güvenlik + bildirimler + sosyal + hesap bölümlerine ayrıldı.
 - Mobil hesap menüsü Hesap / Keşfet gruplarına ayrıldı.
+- Bülten durum sayfası ortak güvenlik/bülten kartı tasarımına alındı.
+- Landing’deki not ve mahalle rehberi bağlantısının üst üste binmesi giderildi.
+- Statik sayfalardaki başlık ve alt bağlantı renkleri ortak marka diline bağlandı.
 
 ## Doğrulama
 - Masaüstü ve mobil ekran görüntüleri alındı.
@@ -53,3 +56,8 @@ Tarih: 4 Aralık 2026
 - Bildirimlerde toplu okundu işaretleme.
 - Mesajlar ve grup detaylarında daha güçlü durum/boş ekran görselleri.
 - Admin panelinde aynı tasarım diliyle ikinci bir ince ayar.
+
+
+## Son durum
+- Tüm statik sayfalar `styles.css?v=88` kullanıyor.
+- Uygulama sürümü `app.js?v=152`.
