@@ -733,7 +733,11 @@
       '<div class="adm-profile-section"><h3>Doğrulama</h3><p>' + esc(ver) + (d.verification_note ? ' · ' + esc(d.verification_note) : '') + '</p></div>' +
       (businesses.length ? '<div class="adm-profile-section"><h3>İşletmeler</h3>' + businesses.map(function (b) { return '<div class="adm-mini-row"><span>' + esc(b.name) + '</span><span class="adm-badge ' + statusClass(b.status) + '">' + statusLabel(b.status) + '</span></div>'; }).join('') + '</div>' : '') +
       (institutions.length ? '<div class="adm-profile-section"><h3>Kurumlar</h3>' + institutions.map(function (i) { return '<div class="adm-mini-row"><span>' + esc(i.name) + '</span><span class="adm-badge ' + statusClass(i.status) + '">' + statusLabel(i.status) + '</span></div>'; }).join('') + '</div>' : '') +
-      '<div class="adm-profile-foot"><button class="prod-btn ghost sm" type="button" data-copy-email="' + esc(d.email || '') + '">E-postayı kopyala</button><button class="prod-btn sm" type="button" data-profile-close="1">Kapat</button></div></section></div>';
+      '<div class="adm-profile-foot">' +
+        (d.role !== 'admin' && d.profile_id !== (state.profile && state.profile.id)
+          ? '<button class="prod-btn danger sm" type="button" data-admin-delete-profile="' + esc(d.profile_id) + '" data-admin-delete-no="' + esc(d.user_no) + '">Hesabı sil</button>'
+          : '') +
+        '<button class="prod-btn ghost sm" type="button" data-copy-email="' + esc(d.email || '') + '">E-postayı kopyala</button><button class="prod-btn sm" type="button" data-profile-close="1">Kapat</button></div></section></div>';
   }
 
   function listProfiles() {
@@ -1012,6 +1016,29 @@
       b.onclick = function (e) {
         if (e.target !== b) return;
         state.detail = null; render();
+      };
+    });
+    document.querySelectorAll('[data-admin-delete-profile]').forEach(function (b) {
+      b.onclick = async function () {
+        var no = b.dataset.adminDeleteNo || '';
+        if (!confirm('Bu hesap kalıcı olarak silinsin mi? Profil, içerikler ve ilişkili bağlantılar silinecek.')) return;
+        var typed = prompt('Onaylamak için kullanıcı numarasını yazın: ' + no);
+        if (typed !== no) { alert('Kullanıcı numarası eşleşmedi. Silme iptal edildi.'); return; }
+        b.disabled = true;
+        try {
+          var res = await fetch('/api/admin/delete-account', {
+            method: 'POST',
+            headers: { Authorization: 'Bearer ' + state.session.access_token, 'Content-Type': 'application/json' },
+            body: JSON.stringify({ profile_id: b.dataset.adminDeleteProfile })
+          });
+          if (res.status !== 204) {
+            var data = {}; try { data = await res.json(); } catch (e) {}
+            throw new Error(data.error || 'Hesap silinemedi.');
+          }
+          state.detail = null;
+          await loadAll(); render();
+          alert('Hesap kalıcı olarak silindi.');
+        } catch (e) { alert(e.message || 'Hesap silinemedi.'); b.disabled = false; }
       };
     });
     document.querySelectorAll('[data-copy-email]').forEach(function (b) {

@@ -109,3 +109,22 @@ Admin sürümü: `admin.js?v=21`
 - Test: geçici kullanıcıda onay ekleme → `verified=true`; onay kaldırma → `verified=false` ve kayıt `rejected`. Test hesabı silindi.
 - Admin panelde 5 onaysız hesap için “Onay ekle”, 16 onaylı hesap için “Onayı kaldır” butonu görünüyor.
 - Admin sürümü: `admin.js?v=23`
+
+## Admin panelden hesap silme
+
+- Admin profil detayına **Hesabı sil** butonu eklendi.
+- Buton yalnızca yönetici olmayan ve adminin kendi hesabı olmayan profillerde görünür.
+- Silme öncesi:
+  - Kalıcı silme onayı alınır.
+  - Kullanıcı numarasının yazılması istenir.
+- `/api/admin/delete-account` endpoint’i:
+  - Admin oturumunu ve `admin` rolünü doğrular.
+  - Kendi hesabını ve diğer admin hesaplarını silmeyi reddeder.
+  - Newsletter kaydını ve Auth kullanıcısını siler.
+  - İşlemi `moderation_actions` tablosuna `admin_delete_account` olarak yazar.
+- Başarılı silmede profil, içerikler ve ilişkili bağlantılar cascade kurallarıyla kaldırılır.
+- Test:
+  - Geçici kullanıcı endpoint ile silindi: HTTP 204.
+  - Kendi hesabını silme denemesi: HTTP 400.
+  - Denetim kaydı oluştu.
+- Admin sürümü: `admin.js?v=24`
