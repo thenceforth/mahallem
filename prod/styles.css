@@ -1455,3 +1455,16 @@ body.prod-body {
   .prod-feed-sort-wrap { width: 100%; height: 32px; border-left: 0; border-top: 1px solid #F0ECE3; padding-top: 5px; justify-content: space-between; }
   .prod-feed-sort-wrap select { flex: 1; max-width: none; text-align: right; }
 }
+
+/* WhatsApp davet modülü */
+.prod-invite-banner { display: flex; align-items: center; gap: 11px; margin: 4px 0 12px; padding: 13px 15px; background: linear-gradient(105deg, #F3FAF5 0%, #FBFDFB 100%); border: 1px solid #D7E8DC; border-radius: 14px; box-shadow: 0 3px 14px -12px rgba(21,32,25,.25); }
+.prod-invite-banner-ic { width: 38px; height: 38px; flex: none; display: flex; align-items: center; justify-content: center; border-radius: 11px; background: #E1F1E7; color: var(--prod-brand); }
+.prod-invite-banner-txt { min-width: 0; flex: 1; }
+.prod-invite-banner-txt b { display: block; color: var(--prod-ink); font-size: 12.8px; font-weight: 800; }
+.prod-invite-banner-txt span { display: block; margin-top: 2px; color: var(--prod-muted); font-size: 11px; line-height: 1.4; }
+.prod-invite-banner .prod-btn { flex: none; }
+.prod-rail-invite .prod-btn { margin-top: 8px; justify-content: center; width: 100%; }
+@media (max-width: 560px) {
+  .prod-invite-banner { align-items: flex-start; flex-wrap: wrap; padding: 12px; }
+  .prod-invite-banner .prod-btn { width: 100%; justify-content: center; margin-top: 2px; }
+}

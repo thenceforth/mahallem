@@ -1528,7 +1528,10 @@ function toast(text) {
       '<p>Komşuna saygı, gerçek bilgi; reklam ve siyaset yok. Şikâyet edebilirsin, moderasyon inceler.</p></section>' +
       '<section class="prod-rail-card"><h3>Mahalle işletmeleri</h3>' +
       '<p>Gerçek esnafı bul; işletme sahibiysen sakin hesabınla vergi levhanı yükleyerek başvur.</p>' +
-      '<button class="prod-btn ghost sm" data-view="businesses">İşletmelere git</button></section>';
+      '<button class="prod-btn ghost sm" data-view="businesses">İşletmelere git</button></section>' +
+      '<section class="prod-rail-card prod-rail-invite"><h3>Komşularını davet et</h3>' +
+      '<p>Mahallene yeni komşular getir; birlikte daha güçlü bir komşuluk ağı kuralım.</p>' +
+      '<a class="prod-btn sm" href="' + whatsappInviteUrl() + '" target="_blank" rel="noopener">WhatsApp’tan davet et</a></section>';
   }
 
   function renderView() {
@@ -1761,6 +1764,21 @@ function toast(text) {
       '</form></section>';
   }
 
+  function whatsappInviteUrl() {
+    var code = state.profile && state.profile.user_no ? state.profile.user_no : '';
+    var url = location.origin + '/?ref=' + encodeURIComponent(code);
+    var text = 'Mahallemiz’e katıl, mahallendeki komşularla buluş: ' + url;
+    return 'https://wa.me/?text=' + encodeURIComponent(text);
+  }
+
+  function whatsappInviteCard() {
+    return '<section class="prod-invite-banner">' +
+      '<span class="prod-invite-banner-ic">' + icon('users', 20) + '</span>' +
+      '<div class="prod-invite-banner-txt"><b>Mahallene komşu davet et</b><span>WhatsApp’tan tek dokunuşla paylaş; mahallen büyüsün.</span></div>' +
+      '<a class="prod-btn" href="' + whatsappInviteUrl() + '" target="_blank" rel="noopener">WhatsApp’tan davet et</a>' +
+      '</section>';
+  }
+
   function renderFeed() {
     var f = state.feed;
     var scope = f.scope || 'mahalle';
@@ -1829,6 +1847,7 @@ function toast(text) {
         : (instComposer ? '' : '<section class="prod-card"><div class="prod-empty"><b>Onaylı sakin olmadan akışa yazamazsın</b>Mahalle gündemini okuyabilirsin; gönderi ve yorum için onaylı sakin olmalısın.<br><button class="prod-btn sm" style="margin-top:10px" data-open-verification="1">Onaylı sakin ol</button></div></section>')) +
       (f.error ? '<p class="prod-error">' + esc(f.error) + '</p>' : '') +
       '<div class="prod-muted" style="text-align:center;font-size:11px;margin:8px 0 6px">← kaydır / sürükle →</div>' +
+      (!guestMode ? whatsappInviteCard() : '') +
       feedTools +
       '<div class="prod-feed-list" id="feed-swipe-area">' +
         (f.loading ? '<section class="prod-card"><div class="prod-empty">Yükleniyor…</div></section>' :
