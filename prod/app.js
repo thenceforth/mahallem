@@ -737,17 +737,20 @@ function toast(text) {
     var wrap = document.createElement('div');
     wrap.className = 'prod-confirm-overlay';
     wrap.setAttribute('role', 'presentation');
-    wrap.innerHTML = '<div class="prod-confirm password-modal" role="dialog" aria-modal="true" aria-labelledby="password-modal-title">' +
-      '<h3 id="password-modal-title">' + (state.profile.password_set ? 'Parolayı değiştir' : 'Giriş parolası belirle') + '</h3>' +
-      '<p>En az 8 karakterli bir parola seç. Yeni cihazlarda bu parola istenecek.</p>' +
-      '<label class="prod-field"><span>Yeni parola</span><input class="prod-input" id="new-password" type="password" autocomplete="new-password" minlength="8"></label>' +
-      '<label class="prod-field"><span>Yeni parola (tekrar)</span><input class="prod-input" id="new-password-2" type="password" autocomplete="new-password" minlength="8"></label>' +
-      '<p class="prod-error" id="password-modal-error" hidden></p>' +
+    wrap.innerHTML = '<div class="prod-confirm mfa-modal password-modal" role="dialog" aria-modal="true" aria-labelledby="password-modal-title">' +
+      '<div class="mfa-modal-head"><span class="mfa-modal-icon">' + icon('lock', 23) + '</span><div class="mfa-modal-heading"><p class="mfa-modal-eyebrow">Hesap güvenliği</p><h3 id="password-modal-title">' + (state.profile.password_set ? 'Parolayı değiştir' : 'Giriş parolası belirle') + '</h3><p>Yeni cihazlarda giriş sırasında istenecek Mahallemiz parolanı belirle.</p></div><button class="mfa-modal-close" id="password-modal-close" type="button" aria-label="Kapat">' + icon('x', 16) + '</button></div>' +
+      '<div class="password-modal-body">' +
+        '<label class="prod-field"><span>Yeni parola</span><input class="prod-input" id="new-password" type="password" autocomplete="new-password" minlength="8"></label>' +
+        '<label class="prod-field"><span>Yeni parola (tekrar)</span><input class="prod-input" id="new-password-2" type="password" autocomplete="new-password" minlength="8"></label>' +
+        '<p class="prod-error" id="password-modal-error" hidden></p>' +
+      '</div>' +
+      '<div class="mfa-modal-note">' + icon('shield', 14) + '<span>En az 8 karakter kullan. Parolanı kimseyle paylaşma; destek ekibi hiçbir zaman parolanı istemez.</span></div>' +
       '<div class="prod-confirm-actions"><button class="prod-btn ghost sm" id="password-modal-cancel" type="button">Vazgeç</button><button class="prod-btn sm" id="password-modal-save" type="button">Kaydet</button></div>' +
       '</div>';
     document.body.appendChild(wrap);
     function close() { wrap.remove(); }
     document.getElementById('password-modal-cancel').onclick = close;
+    document.getElementById('password-modal-close').onclick = close;
     wrap.addEventListener('click', function (e) { if (e.target === wrap) close(); });
     var save = document.getElementById('password-modal-save');
     var err = document.getElementById('password-modal-error');
@@ -1810,13 +1813,16 @@ function toast(text) {
     APP.innerHTML =
       '<div class="prod-top"><div class="prod-top-in"><a class="prod-brand" href="./">' + icon('home', 22) + ' Mahallemiz</a>' +
         '<div class="prod-top-actions"><button class="prod-btn ghost sm" id="device-signout" type="button">Çıkış</button></div></div></div>' +
-      '<main class="prod-main"><div class="prod-auth-wrap">' +
-        '<p class="prod-eyebrow">Yeni cihaz</p><h1 class="prod-title">Cihazı doğrula</h1>' +
+      '<main class="prod-main"><div class="prod-auth-wrap mfa-gate-wrap password-gate-wrap">' +
+        '<span class="mfa-gate-icon">' + icon('lock', 27) + '</span>' +
+        '<p class="prod-eyebrow">Yeni cihaz doğrulaması</p><h1 class="prod-title">Cihazı doğrula</h1>' +
         '<p class="prod-sub">Bu cihazı daha önce görmedik. Güvenliğin için Mahallemiz parolanı gir.</p>' +
-        '<section class="prod-card" style="margin-top:16px"><form id="device-password-form">' +
-          '<label class="prod-field"><span>Mahallemiz parolası</span><input class="prod-input" id="device-password" type="password" autocomplete="current-password" required></label>' +
+        '<section class="prod-card mfa-gate-card"><form id="device-password-form">' +
+          '<div class="mfa-gate-app-row"><span class="mfa-gate-app-ic">' + icon('shield', 17) + '</span><div><b>Mahallemiz parolası</b><small>Yalnızca senin bildiğin giriş parolası</small></div><span class="prod-badge">Yeni cihaz</span></div>' +
+          '<label class="mfa-gate-label" for="device-password">Parola</label>' +
+          '<input class="prod-input" id="device-password" type="password" autocomplete="current-password" required>' +
           (errorText ? '<p class="prod-error" id="device-password-error">' + esc(errorText) + '</p>' : '<p class="prod-error" id="device-password-error" hidden></p>') +
-          '<div class="prod-row"><button class="prod-btn" id="device-password-submit" type="submit">Cihazı doğrula</button></div>' +
+          '<button class="prod-btn mfa-gate-submit" id="device-password-submit" type="submit">Cihazı doğrula</button>' +
         '</form></section>' +
         '<p class="prod-note">Parolanı hatırlamıyorsan <a href="mailto:destek@mahallemiz.net?subject=Mahallemiz%20parola%20deste%C4%9Fi">destek@mahallemiz.net</a> adresine yaz.</p>' +
       '</div></main>';

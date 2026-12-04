@@ -1588,3 +1588,11 @@ a.prod-btn {
 }
 .mfa-modal .mfa-modal-heading h3 { text-align: left !important; }
 .mfa-modal .mfa-modal-heading p { text-align: left !important; }
+
+.password-gate-wrap { max-width: 460px; }
+.password-modal { max-width: 470px !important; }
+.password-modal-body { padding: 17px 22px 1px; }
+.password-modal-body .prod-field { margin-bottom: 11px; }
+.password-modal .mfa-modal-note { margin-top: 13px; }
+.password-modal .prod-confirm-actions { padding-top: 15px; }
+@media (max-width: 520px) { .password-modal-body { padding: 15px 16px 0; } }
