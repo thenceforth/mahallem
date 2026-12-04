@@ -8,7 +8,8 @@ routes = [
   { pattern = "mahallemiz.net/mahalleler/*", zone_name = "mahallemiz.net" },
   { pattern = "mahallemiz.net/api/newsletter/*", zone_name = "mahallemiz.net" },
   { pattern = "mahallemiz.net/api/digest/*", zone_name = "mahallemiz.net" },
-  { pattern = "mahallemiz.net/api/push/*", zone_name = "mahallemiz.net" }
+  { pattern = "mahallemiz.net/api/push/*", zone_name = "mahallemiz.net" },
+  { pattern = "mahallemiz.net/api/retention/*", zone_name = "mahallemiz.net" }
 ]
 
 [vars]
@@ -17,7 +18,11 @@ SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS
 
 VAPID_PUBLIC_KEY = "BNww7VDwIPxKocjiGzEfIvKg7wtjCKip_lUv-GILQiKLgukwyTjEEwzTolJP7To6Ik4XQzsTl-kTphX5uCCCYC8"
 VAPID_SUBJECT = "mailto:destek@mahallemiz.net"
+ACCOUNT_INACTIVITY_DAYS = "730"
+ACCOUNT_INACTIVITY_WARNING_DAYS = "30"
+ACCOUNT_INACTIVITY_FINAL_DAYS = "7"
+ACCOUNT_INACTIVITY_DELETE_ENABLED = "true"
 
 [triggers]
-crons = ["0 7 * * SUN", "*/5 * * * *"]
+crons = ["0 7 * * SUN", "0 6 * * *", "*/5 * * * *"]
 

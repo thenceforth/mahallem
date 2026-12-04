@@ -555,15 +555,165 @@ async function cleanupSecurityRateLimits(env) {
   } catch (e) {}
 }
 
+
+async function inactivityDb(env, path, options) {
+  const res = await fetch(env.SUPABASE_URL.replace(/\/$/, '') + '/rest/v1/rpc/' + path, {
+    method: (options && options.method) || 'POST',
+    headers: {
+      apikey: env.SUPABASE_SERVICE_ROLE_KEY,
+      Authorization: 'Bearer ' + env.SUPABASE_SERVICE_ROLE_KEY,
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify((options && options.body) || {})
+  });
+  const text = await res.text();
+  let data = null;
+  try { data = text ? JSON.parse(text) : null; } catch (e) { data = text; }
+  if (!res.ok) throw new Error('Retention DB ' + res.status + ' ' + (typeof data === 'string' ? data : JSON.stringify(data)));
+  return data;
+}
+
+async function inactivityLoginUrl(env, email) {
+  const base = env.SUPABASE_URL.replace(/\/$/, '');
+  const serviceHeaders = {
+    apikey: env.SUPABASE_SERVICE_ROLE_KEY,
+    Authorization: 'Bearer ' + env.SUPABASE_SERVICE_ROLE_KEY,
+    'Content-Type': 'application/json'
+  };
+  try {
+    const res = await fetch(base + '/auth/v1/admin/generate_link', {
+      method: 'POST',
+      headers: serviceHeaders,
+      body: JSON.stringify({ type: 'magiclink', email: email, options: { redirect_to: 'https://mahallemiz.net/' } })
+    });
+    if (res.ok) {
+      const data = await res.json();
+      if (data && data.hashed_token) {
+        return 'https://mahallemiz.net/api/auth/verify?token_hash=' + encodeURIComponent(data.hashed_token) + '&type=magiclink&redirect_to=' + encodeURIComponent('https://mahallemiz.net/');
+      }
+    }
+  } catch (e) {}
+  return 'https://mahallemiz.net/?giris=1';
+}
+
+function inactivityEmail(row, stage, loginUrl) {
+  var final = stage === 'final_warning';
+  var name = String(row.display_name || 'Merhaba').replace(/[<>&"]/g, '');
+  var when = '';
+  try { when = new Date(row.delete_after).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Istanbul' }); } catch (e) {}
+  var subject = final
+    ? 'Son uyarı: Mahallemiz hesabın silinecek'
+    : 'Mahallemiz hesabın 30 gün içinde silinecek';
+  var title = final ? 'Hesabın silinmek üzere' : 'Hesabın hareketsiz görünüyor';
+  var intro = final
+    ? 'Hesabına uzun süredir giriş yapılmadı. Son uyarı süresi dolduğunda hesabın ve ilişkili verilerin silinecek.'
+    : 'Hesabına 24 aydır giriş yapılmadı. Önümüzdeki 30 gün içinde giriş yapmazsan hesabın ve ilişkili verilerin silinecek.';
+  var deadline = when ? 'Planlanan silme tarihi: ' + when + '.' : '';
+  var button = '<p style="margin:20px 0;"><a href="' + loginUrl + '" style="display:inline-block;background:#1B5E4A;color:#ffffff;text-decoration:none;padding:12px 20px;border-radius:8px;font-weight:700;font-size:15px;">Hesabıma giriş yap</a></p>';
+  var html = '<div style="background:#F6F1E7;padding:24px 12px;font-family:Arial,Helvetica,sans-serif;color:#24352D;">' +
+    '<div style="max-width:560px;margin:0 auto;background:#ffffff;border:1px solid #E4DDCF;border-radius:14px;overflow:hidden;">' +
+    '<div style="background:#1B5E4A;padding:20px 28px;color:#ffffff;font-size:20px;font-weight:800;">Mahallemiz</div>' +
+    '<div style="padding:28px 28px 20px;font-size:15px;line-height:1.65;">' +
+    '<h1 style="margin:0 0 14px;font-size:22px;line-height:1.3;color:#173F32;">' + title + '</h1>' +
+    '<p style="margin:0 0 12px;">Merhaba ' + name + ',</p>' +
+    '<p style="margin:0 0 12px;">' + intro + '</p>' +
+    button +
+    '<p style="margin:0 0 12px;">' + deadline + ' Giriş yaptığın anda silme işlemi otomatik olarak iptal edilir.</p>' +
+    '<p style="margin:0 0 10px;">Hesabında işletme, kurum veya grup yöneticiliği varsa bu bağlantıların da etkilenebileceğini hatırlatırız.</p>' +
+    '<p style="margin:0 0 10px;">Hesabını silmek istemiyorsan yukarıdaki butonla giriş yapman yeterli.</p>' +
+    '<div style="border-top:1px solid #E4DDCF;margin:24px 0 20px;"></div>' +
+    '<p style="margin:0;color:#5F6B63;font-size:12px;line-height:1.6;">Bu e-posta Mahallemiz hesap saklama politikası kapsamında gönderildi. Soruların için <a href="mailto:kvkk@mahallemiz.net" style="color:#1B5E4A;">kvkk@mahallemiz.net</a> adresine yazabilirsin.</p>' +
+    '</div></div></div>';
+  var text = 'Merhaba ' + name + ',\n\n' + intro + '\n\n' + (when ? 'Planlanan silme tarihi: ' + when + '.\n' : '') +
+    'Giriş yapmak için: ' + loginUrl + '\n\n' +
+    'Giriş yaptığın anda silme işlemi iptal edilir. Soruların için kvkk@mahallemiz.net adresine yazabilirsin.';
+  return { subject: subject, html: html, text: text };
+}
+
+async function runInactivityRetention(env) {
+  if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY || !env.RESEND_API_KEY) {
+    return { ok: false, error: 'Hareketsizlik işi için yapılandırma eksik.' };
+  }
+  var inactivityDays = Math.max(30, Number(env.ACCOUNT_INACTIVITY_DAYS || 730) || 730);
+  var warningDays = Math.max(1, Number(env.ACCOUNT_INACTIVITY_WARNING_DAYS || 30) || 30);
+  var finalDays = Math.max(1, Number(env.ACCOUNT_INACTIVITY_FINAL_DAYS || 7) || 7);
+  var rows = await inactivityDb(env, 'internal_inactivity_scan', { body: {
+    p_inactivity_days: inactivityDays,
+    p_warning_days: warningDays,
+    p_final_days: finalDays,
+    p_limit: 100
+  } });
+  var result = { ok: true, warned: 0, finalWarned: 0, deleted: 0, skipped: 0, errors: [] };
+  var base = env.SUPABASE_URL.replace(/\/$/, '');
+  var serviceHeaders = {
+    apikey: env.SUPABASE_SERVICE_ROLE_KEY,
+    Authorization: 'Bearer ' + env.SUPABASE_SERVICE_ROLE_KEY,
+    'Content-Type': 'application/json'
+  };
+  for (const row of (rows || [])) {
+    try {
+      if (row.action === 'delete') {
+        if (String(env.ACCOUNT_INACTIVITY_DELETE_ENABLED || 'true') === 'false') { result.skipped++; continue; }
+        const userRes = await fetch(base + '/auth/v1/admin/users/' + encodeURIComponent(row.user_id), { headers: serviceHeaders });
+        if (!userRes.ok) {
+          await inactivityDb(env, 'internal_inactivity_finish', { body: { p_user_id: row.user_id, p_status: 'cancelled' } }).catch(function () {});
+          result.skipped++;
+          continue;
+        }
+        const user = await userRes.json();
+        const lastSeen = user.last_sign_in_at ? new Date(user.last_sign_in_at).getTime() : 0;
+        if (lastSeen > new Date(row.last_seen_at).getTime()) {
+          await inactivityDb(env, 'internal_inactivity_finish', { body: { p_user_id: row.user_id, p_status: 'cancelled' } }).catch(function () {});
+          result.skipped++;
+          continue;
+        }
+        if (row.email) {
+          await fetch(base + '/rest/v1/newsletter_subscribers?email=eq.' + encodeURIComponent(row.email), { method: 'DELETE', headers: serviceHeaders }).catch(function () {});
+        }
+        const delRes = await fetch(base + '/auth/v1/admin/users/' + encodeURIComponent(row.user_id), { method: 'DELETE', headers: serviceHeaders });
+        if (!delRes.ok) throw new Error('Hesap silinemedi: ' + delRes.status);
+        await inactivityDb(env, 'internal_inactivity_finish', { body: { p_user_id: row.user_id, p_status: 'deleted' } });
+        result.deleted++;
+        continue;
+      }
+
+      const stage = row.action === 'final_warning' ? 'final_warning' : 'first_warning';
+      const loginUrl = await inactivityLoginUrl(env, row.email);
+      const mail = inactivityEmail(row, stage, loginUrl);
+      await newsletterSend(env, {
+        from: 'Mahallemiz <merhaba@mahallemiz.net>',
+        to: [row.email],
+        reply_to: 'kvkk@mahallemiz.net',
+        subject: mail.subject,
+        html: mail.html,
+        text: mail.text
+      });
+      if (stage === 'final_warning') result.finalWarned++;
+      else result.warned++;
+    } catch (e) {
+      result.errors.push({ user_id: row.user_id, error: String(e.message || e) });
+      const stage = row.action === 'final_warning' ? 'final' : 'first';
+      await inactivityDb(env, 'internal_inactivity_email_failed', { body: { p_user_id: row.user_id, p_stage: stage } }).catch(function () {});
+    }
+  }
+  return result;
+}
+
 export default {
   async scheduled(event, env, ctx) {
     ctx.waitUntil(cleanupSecurityRateLimits(env));
     if (event.cron === '0 7 * * SUN') ctx.waitUntil(runWeeklyDigest(env));
+    else if (event.cron === '0 6 * * *') ctx.waitUntil(runInactivityRetention(env));
     else ctx.waitUntil(sendPendingPushes(env));
   },
   async fetch(request, env) {
     const url = new URL(request.url);
     if (url.pathname.startsWith('/api/newsletter/')) return newsletter(request, env, url);
+    if (url.pathname === '/api/retention/run' && request.method === 'POST') {
+      const auth = request.headers.get('authorization') || '';
+      if (!env.NEWSLETTER_ADMIN_TOKEN || auth !== 'Bearer ' + env.NEWSLETTER_ADMIN_TOKEN) return newsletterJson({ ok: false, error: 'Yetkisiz.' }, 401);
+      return newsletterJson(await runInactivityRetention(env), 200);
+    }
     if (url.pathname === '/api/push/run' && request.method === 'POST') {
       const auth = request.headers.get('authorization') || '';
       if (!env.NEWSLETTER_ADMIN_TOKEN || auth !== 'Bearer ' + env.NEWSLETTER_ADMIN_TOKEN) return new Response(JSON.stringify({ ok: false, error: 'Yetkisiz.' }), { status: 401, headers: { 'content-type': 'application/json' } });
