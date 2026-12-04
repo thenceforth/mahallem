@@ -19,6 +19,8 @@
     verifications: [],
     metrics: null,
     recovery: [],
+    reports: [],
+    moderationTerms: [],
     tab: 'business',
     loading: false,
     error: ''
@@ -181,7 +183,9 @@
       api('/rest/v1/rpc/admin_posts', { method: 'POST', body: '{}' }),
       api('/rest/v1/rpc/admin_business_sites', { method: 'POST', body: '{}' }),
       api('/rest/v1/rpc/admin_product_metrics', { method: 'POST', body: '{}' }),
-      api('/rest/v1/rpc/admin_recovery_requests', { method: 'POST', body: '{}' })
+      api('/rest/v1/rpc/admin_recovery_requests', { method: 'POST', body: '{}' }),
+      api('/rest/v1/rpc/admin_reports', { method: 'POST', body: '{}' }),
+      api('/rest/v1/rpc/admin_moderation_terms', { method: 'POST', body: '{}' })
     ]);
     state.businesses = res[0] || [];
     state.institutions = res[1] || [];
@@ -192,6 +196,8 @@
     state.businessSites = res[6] || [];
     state.metrics = res[7] || null;
     state.recovery = res[8] || [];
+    state.reports = res[9] || [];
+    state.moderationTerms = res[10] || [];
   }
 
   function gate(title, text, kind) {
@@ -218,6 +224,7 @@
     var muhtarlar = state.institutions.filter(function (x) { return x.kind === 'muhtar'; });
     var pendingVer = state.verifications.filter(function (x) { return x.status === 'pending'; }).length;
     var pendingRecovery = state.recovery.filter(function (x) { return x.status === 'new' || x.status === 'reviewing'; }).length;
+    var pendingReports = state.reports.filter(function (x) { return x.status === 'open' || x.status === 'reviewing'; }).length;
     var verifiedResidents = state.profiles.filter(function (x) { return x.verified; }).length;
     var businessOwners = state.profiles.filter(function (x) { return Number(x.business_count || 0) > 0; }).length;
     var tabs = [
@@ -229,7 +236,8 @@
       { id: 'belediye', label: 'Belediye', count: belediyeler.length, pending: pendInstFor(belediyeler) },
       { id: 'muhtar', label: 'Muhtar', count: muhtarlar.length, pending: pendInstFor(muhtarlar) },
       { id: 'verification', label: 'Doğrulama', count: state.verifications.length, pending: pendingVer },
-      { id: 'recovery', label: 'Hesap kurtarma', count: state.recovery.length, pending: pendingRecovery }
+      { id: 'recovery', label: 'Hesap kurtarma', count: state.recovery.length, pending: pendingRecovery },
+      { id: 'reports', label: 'Moderasyon', count: state.reports.length, pending: pendingReports }
     ];
     var body = '';
     if (state.loading) body = '<div class="adm-empty">Yönetim verileri yükleniyor…</div>';
@@ -242,6 +250,7 @@
     else if (state.tab === 'muhtar') body = listInstitutions(muhtarlar, 'Muhtar');
     else if (state.tab === 'verification') body = listVerifications();
     else if (state.tab === 'recovery') body = listRecovery();
+    else if (state.tab === 'reports') body = listModeration();
     else body = listResidents();
     ROOT.innerHTML =
       '<div class="adm-wrap">' +
@@ -333,7 +342,65 @@
         catch (e) { alert(e.message || 'Talep güncellenemedi.'); b.disabled = false; }
       };
     });
+    document.querySelectorAll('[data-mod-action]').forEach(function (b) {
+      b.onclick = async function () {
+        var action = b.dataset.modAction;
+        var reason = action === 'remove' ? (prompt('Kaldırma gerekçesi:', 'Topluluk kuralları') || 'Topluluk kuralları') : null;
+        b.disabled = true;
+        try { await api('/rest/v1/rpc/admin_moderate_content', { method: 'POST', body: JSON.stringify({ p_target_type: b.dataset.modType, p_target_id: b.dataset.modTarget, p_action: action, p_reason: reason }) }); await loadAll(); render(); }
+        catch (e) { alert(e.message || 'İçerik güncellenemedi.'); b.disabled = false; }
+      };
+    });
+    document.querySelectorAll('[data-report-status]').forEach(function (b) {
+      b.onclick = async function () {
+        var note = prompt('Moderatör notu (opsiyonel):', '') || null;
+        b.disabled = true;
+        try { await api('/rest/v1/rpc/admin_update_report', { method: 'POST', body: JSON.stringify({ p_id: b.dataset.reportId, p_status: b.dataset.reportStatus, p_note: note }) }); await loadAll(); render(); }
+        catch (e) { alert(e.message || 'Şikâyet güncellenemedi.'); b.disabled = false; }
+      };
+    });
+    var termAdd = document.getElementById('adm-term-add');
+    if (termAdd) termAdd.onclick = async function () {
+      var input = document.getElementById('adm-term-input');
+      var word = input ? input.value.trim() : '';
+      if (!word) return;
+      try { await api('/rest/v1/rpc/admin_add_moderation_term', { method: 'POST', body: JSON.stringify({ p_term: word, p_action: document.getElementById('adm-term-action').value }) }); await loadAll(); render(); }
+      catch (e) { alert(e.message || 'Kelime eklenemedi.'); }
+    };
+    document.querySelectorAll('[data-term-delete]').forEach(function (b) {
+      b.onclick = async function () {
+        try { await api('/rest/v1/rpc/admin_delete_moderation_term', { method: 'POST', body: JSON.stringify({ p_term: b.dataset.termDelete }) }); await loadAll(); render(); }
+        catch (e) { alert(e.message || 'Kelime kaldırılamadı.'); }
+      };
+    });
 
+  }
+
+  function reportStatusLabel(v) {
+    return v === 'resolved' ? 'Çözüldü' : v === 'rejected' ? 'Reddedildi' : v === 'reviewing' ? 'İnceleniyor' : 'Açık';
+  }
+  function listModeration() {
+    var q = (state.search || '').trim().toLocaleLowerCase('tr');
+    var rows = state.reports.filter(function (r) {
+      if (!q) return true;
+      return [r.reason, r.note, r.preview, r.reporter_name, r.reporter_no, r.author_name, r.author_no].join(' ').toLocaleLowerCase('tr').indexOf(q) >= 0;
+    });
+    var terms = state.moderationTerms || [];
+    var keywordCard = '<div class="adm-card adm-term-card"><div class="adm-card-top"><div><h3>Anahtar kelime filtresi</h3><div class="adm-meta">Eşleşen yeni gönderi ve yorumlar otomatik gizlenir.</div></div></div>' +
+      '<div class="adm-term-add"><input class="prod-input" id="adm-term-input" maxlength="60" placeholder="Kelime veya ifade"><select class="prod-select" id="adm-term-action"><option value="block">Gizle</option><option value="flag">İncelemeye al</option></select><button class="prod-btn sm" type="button" id="adm-term-add">Ekle</button></div>' +
+      '<div class="adm-term-list">' + (terms.length ? terms.map(function (t) { return '<span class="adm-term-chip">' + esc(t.term) + '<button type="button" data-term-delete="' + esc(t.term) + '" aria-label="Kaldır">×</button></span>'; }).join('') : '<span class="adm-meta">Henüz filtre kelimesi yok.</span>') + '</div></div>';
+    var cards = rows.length ? rows.map(function (r) {
+      var statusClass = r.status === 'resolved' ? 'active' : r.status === 'rejected' ? 'closed' : r.status === 'reviewing' ? 'suspended' : 'pending';
+      return '<div class="adm-card adm-report-card"><div class="adm-card-top"><div><div class="adm-report-type">' + esc(r.target_type === 'post' ? 'Gönderi' : r.target_type === 'comment' ? 'Yorum' : r.target_type) + ' · ' + Number(r.report_count || 0) + ' şikâyet</div><h3>' + esc(r.reason) + '</h3><div class="adm-meta">Şikâyet eden: ' + esc(r.reporter_name || '—') + ' (' + esc(r.reporter_no || '—') + ') · ' + fmtDateTime(r.created_at) + '</div></div><span class="adm-badge ' + statusClass + '">' + reportStatusLabel(r.status) + '</span></div>' +
+        (r.preview ? '<div class="adm-report-preview">' + esc(r.preview) + '</div>' : '') +
+        (r.note ? '<div class="adm-recovery-note"><b>Not:</b> ' + esc(r.note) + '</div>' : '') +
+        '<div class="adm-actions"><button class="prod-btn sm" type="button" data-mod-action="hide" data-mod-type="' + esc(r.target_type) + '" data-mod-target="' + esc(r.target_id) + '">Gizle</button>' +
+          '<button class="prod-btn ghost sm" type="button" data-mod-action="remove" data-mod-type="' + esc(r.target_type) + '" data-mod-target="' + esc(r.target_id) + '">Kaldır</button>' +
+          '<button class="prod-btn ghost sm" type="button" data-mod-action="restore" data-mod-type="' + esc(r.target_type) + '" data-mod-target="' + esc(r.target_id) + '">Geri yükle</button>' +
+          '<button class="prod-btn ghost sm" type="button" data-report-status="resolved" data-report-id="' + r.id + '">Çözüldü</button>' +
+          '<button class="prod-btn ghost sm" type="button" data-report-status="rejected" data-report-id="' + r.id + '">Reddet</button></div></div>';
+    }).join('') : '<div class="adm-empty"><b>Şikâyet yok</b>Yeni şikâyetler burada listelenir.</div>';
+    return keywordCard + '<div class="adm-list">' + cards + '</div>';
   }
 
   function recoveryStatusLabel(v) {

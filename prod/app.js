@@ -402,7 +402,7 @@ function toast(text) {
   }
 
   async function loadProfile() {
-    var rows = await api('/rest/v1/profiles?select=id,display_name,user_no,role,active_hood_id,guest_hood_id,verified,created_at,display_name_set,terms_accepted_at,terms_version&id=eq.' + encodeURIComponent(state.session.user_id));
+    var rows = await api('/rest/v1/profiles?select=id,display_name,user_no,role,active_hood_id,guest_hood_id,verified,trust_level,created_at,display_name_set,terms_accepted_at,terms_version&id=eq.' + encodeURIComponent(state.session.user_id));
     if (!rows || !rows.length) throw new Error('Profil kaydı bulunamadı. Lütfen tekrar giriş yap.');
     state.profile = rows[0];
     state.profile.password_set = false;
@@ -2497,6 +2497,7 @@ function toast(text) {
       actions += '<button class="prod-comment-action prod-comment-action--danger" type="button" data-delete-comment="' + c.id + '">Sil</button>';
     }
     if (!isReply && canWriteHere()) actions += '<button class="prod-comment-action" type="button" data-reply-comment="' + c.id + '">Yanıtla</button>';
+    if (!isReply && c.author_id !== state.session.user_id) actions += '<button class="prod-comment-action" type="button" data-report-comment="' + c.id + '">Şikâyet</button>';
     var html = '<div class="prod-comment' + (isReply ? ' prod-comment--reply' : '') + '" data-comment-row="' + c.id + '">' +
       '<span class="prod-comment-avatar" aria-hidden="true">' + esc(initials(name)) + '</span>' +
       '<div class="prod-comment-main">' +
@@ -2992,6 +2993,18 @@ function toast(text) {
         if (!reason) { toast('Şikâyet nedeni yazmalısın.'); return; }
         try {
           await api('/rest/v1/reports', { method: 'POST', body: JSON.stringify({ reporter_id: state.session.user_id, target_type: 'post', target_id: b.dataset.report, reason: reason }) });
+          toast('Şikâyetin moderasyona iletildi.');
+        } catch (err) { toast(err.message || 'Şikâyet gönderilemedi.'); }
+      };
+    });
+
+    document.querySelectorAll('[data-report-comment]').forEach(function (b) {
+      b.onclick = async function () {
+        var reason = await sitePrompt({ title: 'Yorumu şikâyet et', text: 'Bu yorumu neden şikâyet ediyorsun?', inputType: 'textarea', rows: 3, maxLength: 500, required: true, placeholder: 'Örn. hakaret, spam, yanıltıcı içerik…', confirmLabel: 'Şikâyeti gönder' });
+        if (reason === null) return;
+        if (!reason) { toast('Şikâyet nedeni yazmalısın.'); return; }
+        try {
+          await api('/rest/v1/reports', { method: 'POST', body: JSON.stringify({ reporter_id: state.session.user_id, target_type: 'comment', target_id: b.dataset.reportComment, reason: reason }) });
           toast('Şikâyetin moderasyona iletildi.');
         } catch (err) { toast(err.message || 'Şikâyet gönderilemedi.'); }
       };
@@ -6226,7 +6239,7 @@ function toast(text) {
     var hero = '<section class="prod-profile-hero">' +
       '<div class="prod-profile-hero-main"><span class="prod-profile-hero-avatar">' + esc(initials(p.display_name)) + '</span>' +
         '<div class="prod-profile-hero-info"><p class="prod-eyebrow">Hesap</p><h1>' + esc(publicName(p.display_name)) + '</h1>' +
-          '<div class="prod-profile-badges"><span class="prod-badge">Doğrulanmış e-posta</span>' + (p.role === 'admin' ? '<span class="prod-badge">Yönetici</span>' : '') + (isVerifiedResident() ? verifyBadge('✓ Onaylı sakin') : '') + '</div>' +
+          '<div class="prod-profile-badges"><span class="prod-badge">Doğrulanmış e-posta</span>' + (p.role === 'admin' ? '<span class="prod-badge">Yönetici</span>' : '') + (isVerifiedResident() ? verifyBadge('✓ Onaylı sakin') : '') + (Number(p.trust_level || 1) >= 3 ? '<span class="prod-badge">Güvenilir komşu</span>' : Number(p.trust_level || 1) >= 2 ? '<span class="prod-badge">Aktif komşu</span>' : '') + '</div>' +
           '<div class="prod-profile-meta"><span>' + icon('pin', 13) + esc(p.active_hood_name || 'Mahalle seçilmedi') + '</span><span>' + icon('user', 13) + esc(p.user_no || '—') + '</span><span>' + icon('lock', 13) + esc(masked) + '</span></div>' +
         '</div></div>' +
       '<div class="prod-profile-hero-actions">' +

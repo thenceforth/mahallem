@@ -89,3 +89,14 @@ Tarih: 4 Aralık 2026
 - Etkinlik takvimi: tarih grupları ve katılım (Katılıyorum / İlgileniyorum).
 - Resmî uyarı bandı: doğrulanmış belediye/muhtar duyuruları için seviye ve süre.
 - `app.js?v=159`, `styles.css?v=94`.
+
+
+## Moderasyon 2.0
+- Yönetim panelinde **Moderasyon** sekmesi.
+- Şikâyet kuyruğu: gönderi/yorum önizleme, şikâyet sayısı, gizle/kaldır/geri yükle, çözüldü/reddet.
+- Anahtar kelime filtresi: eşleşen yeni içerik otomatik gizlenir.
+- 3 farklı kullanıcı şikâyeti sonrası otomatik gizleme.
+- Gönderi/yorum/şikâyet için rate limit ve tekrar içerik koruması.
+- Doğrulanmış sakinler için aktiviteye göre **Aktif komşu / Güvenilir komşu** rozetleri.
+- Yorumlarda şikâyet butonu.
+- `app.js?v=160`, `styles.css?v=95`, `admin.js?v=10`.
