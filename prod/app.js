@@ -127,6 +127,7 @@
       out: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',
       download: '<path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/>',
       search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',
+      fingerprint: '<path d="M12 10.5a2 2 0 0 0-2 2v3.5"/><path d="M8.5 8.7a5 5 0 0 1 7.5 4.3v2"/><path d="M5.2 7.5a9 9 0 0 1 13.6 6.6v1.5"/><path d="M9 19.5c.7-1.4 1-3.2 1-5"/>',
       arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>'
     };
     return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (paths[name] || '') + '</svg>';
@@ -743,6 +744,80 @@ function toast(text) {
     setTimeout(function () { var i = document.getElementById('mfa-enroll-code'); if (i) i.focus(); }, 40);
   }
 
+  async function openPasskeyManager() {
+    if (!passkeySupported()) { toast('Bu tarayıcı passkey özelliğini desteklemiyor.'); return; }
+    var wrap = document.createElement('div');
+    wrap.className = 'prod-confirm-overlay';
+    wrap.setAttribute('role', 'presentation');
+    wrap.innerHTML = '<div class="prod-confirm mfa-modal passkey-modal" role="dialog" aria-modal="true" aria-labelledby="passkey-title">' +
+      '<div class="mfa-modal-head"><span class="mfa-modal-icon">' + icon('fingerprint', 23) + '</span><div class="mfa-modal-heading"><p class="mfa-modal-eyebrow">Hesap güvenliği</p><h3 id="passkey-title">Parmak iziyle giriş</h3><p>Bu hesaba bağlı passkey’leri yönet. Özel anahtar cihazından ayrılmaz.</p></div><button class="mfa-modal-close" id="passkey-close" type="button" aria-label="Kapat">' + icon('x', 16) + '</button></div>' +
+      '<div class="passkey-body"><div class="passkey-intro"><span class="passkey-intro-ic">' + icon('fingerprint', 22) + '</span><div><b>Parolasız ve hızlı giriş</b><p>Parmak izi, yüz tanıma veya cihaz PIN’iyle doğrulanırsın. Passkey bu cihazda veya güvenli parola yöneticinde saklanır.</p></div></div>' +
+        '<div id="passkey-list" class="passkey-list"><div class="passkey-loading">Kayıtlı passkey’ler yükleniyor…</div></div>' +
+        '<button class="prod-btn passkey-register" id="passkey-register" type="button">' + icon('fingerprint', 16) + ' Bu cihazda parmak izi ekle</button>' +
+        '<p class="passkey-note">Desteklenen cihazlar: Windows Hello, Touch ID, Face ID, Android ekran kilidi ve güvenlik anahtarları.</p>' +
+      '</div>' +
+      '<div class="prod-confirm-actions"><button class="prod-btn ghost sm" id="passkey-done" type="button">Kapat</button></div>' +
+      '</div>';
+    document.body.appendChild(wrap);
+    function close() { wrap.remove(); }
+    document.getElementById('passkey-close').onclick = close;
+    document.getElementById('passkey-done').onclick = close;
+    wrap.addEventListener('click', function (e) { if (e.target === wrap) close(); });
+    var client = null;
+    var listEl = document.getElementById('passkey-list');
+    try { client = await createPasskeyClient(true); } catch (e) {
+      listEl.innerHTML = '<div class="passkey-empty"><b>Passkey yüklenemedi</b><p>' + esc(passkeyErrorMessage(e)) + '</p></div>';
+      return;
+    }
+    async function refresh() {
+      listEl.innerHTML = '<div class="passkey-loading">Kayıtlı passkey’ler yükleniyor…</div>';
+      try {
+        var res = await client.auth.passkey.list();
+        if (res.error) throw res.error;
+        var items = Array.isArray(res.data) ? res.data : (res.data && res.data.passkeys) || [];
+        if (!items.length) {
+          listEl.innerHTML = '<div class="passkey-empty"><span>' + icon('fingerprint', 22) + '</span><b>Henüz passkey yok</b><p>Bu cihazda parmak izi ekleyerek başla.</p></div>';
+          return;
+        }
+        listEl.innerHTML = items.map(function (pk) {
+          var name = pk.friendly_name || 'Passkey';
+          var created = pk.created_at ? new Date(pk.created_at).toLocaleDateString('tr-TR') : '';
+          var used = pk.last_used_at ? ' · Son kullanım ' + timeAgo(pk.last_used_at) : '';
+          return '<div class="passkey-row"><span class="passkey-row-ic">' + icon('fingerprint', 18) + '</span><div><b>' + esc(name) + '</b><small>Eklendi: ' + esc(created) + used + '</small></div><button class="prod-linkbtn passkey-delete" type="button" data-passkey-delete="' + esc(pk.id || '') + '" data-passkey-name="' + esc(name) + '">Kaldır</button></div>';
+        }).join('');
+        listEl.querySelectorAll('[data-passkey-delete]').forEach(function (b) {
+          b.onclick = async function () {
+            var sure = await siteConfirm({ title: 'Passkey’i kaldır?', text: 'Bu cihazdaki parmak izi girişi kaldırılacak. Diğer giriş yöntemlerin etkilenmez.', confirmLabel: 'Kaldır', cancelLabel: 'Vazgeç', danger: true });
+            if (!sure) return;
+            b.disabled = true;
+            try {
+              var del = await client.auth.passkey.delete({ passkeyId: b.dataset.passkeyDelete });
+              if (del && del.error) throw del.error;
+              toast('Passkey kaldırıldı.');
+              await refresh();
+            } catch (e) { toast(passkeyErrorMessage(e)); b.disabled = false; }
+          };
+        });
+      } catch (e) {
+        listEl.innerHTML = '<div class="passkey-empty"><b>Passkey listesi alınamadı</b><p>' + esc(passkeyErrorMessage(e)) + '</p></div>';
+      }
+    }
+    document.getElementById('passkey-register').onclick = async function () {
+      var btn = this;
+      btn.disabled = true;
+      btn.textContent = 'Cihaz doğrulanıyor…';
+      try {
+        var res = await client.auth.registerPasskey();
+        if (res.error) throw res.error;
+        toast('Parmak izi girişi eklendi.');
+        await refresh();
+      } catch (e) { toast(passkeyErrorMessage(e)); }
+      btn.disabled = false;
+      btn.innerHTML = icon('fingerprint', 16) + ' Bu cihazda parmak izi ekle';
+    };
+    await refresh();
+  }
+
   function openPasswordModal() {
     var wrap = document.createElement('div');
     wrap.className = 'prod-confirm-overlay';
@@ -1224,6 +1299,83 @@ function toast(text) {
     await loadProfile();
   }
 
+  var passkeyLibPromise = null;
+  function passkeySupported() {
+    return !!(window.PublicKeyCredential && navigator.credentials);
+  }
+  function loadPasskeyLibrary() {
+    if (window.supabase && window.supabase.createClient) return Promise.resolve();
+    if (passkeyLibPromise) return passkeyLibPromise;
+    passkeyLibPromise = new Promise(function (resolve, reject) {
+      var script = document.createElement('script');
+      script.src = '/vendor/supabase-passkeys.js?v=1';
+      script.async = true;
+      script.onload = function () { resolve(); };
+      script.onerror = function () { passkeyLibPromise = null; reject(new Error('Passkey modülü yüklenemedi.')); };
+      document.head.appendChild(script);
+    });
+    return passkeyLibPromise;
+  }
+
+  async function createPasskeyClient(withSession) {
+    await loadPasskeyLibrary();
+    var client = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseKey, {
+      auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false, experimental: { passkey: true } }
+    });
+    if (withSession) {
+      if (!state.session || !state.session.refresh_token) throw new Error('Giriş oturumu bulunamadı.');
+      var set = await client.auth.setSession({ access_token: state.session.access_token, refresh_token: state.session.refresh_token });
+      if (set.error) throw set.error;
+    }
+    return client;
+  }
+
+  function passkeyErrorMessage(error) {
+    var msg = String((error && (error.message || error.error_description || error.code)) || error || '');
+    if (/not allowed|NotAllowed|abort/i.test(msg)) return 'Passkey işlemi iptal edildi.';
+    if (/passkey_disabled/i.test(msg)) return 'Passkey girişi henüz etkin değil.';
+    if (/webauthn_credential_not_found/i.test(msg)) return 'Bu cihazda kayıtlı bir passkey bulunamadı.';
+    if (/challenge.*expired/i.test(msg)) return 'Doğrulama süresi doldu; tekrar dene.';
+    if (/aal2|assurance/i.test(msg)) return 'Passkey yönetmek için önce iki adımlı doğrulamayı tamamlamalısın.';
+    return msg || 'Passkey işlemi tamamlanamadı.';
+  }
+
+  async function completePasskeySession(data) {
+    saveSession(normalizeSession(data));
+    history.replaceState(null, '', location.pathname);
+    await loadUser();
+    if (!(await ensureDeviceGate())) return;
+    if (!(await ensureMfaGate())) return;
+    await loadProfile();
+    if (!state.profile.age_confirmed_at) { renderAgeGate(); return; }
+    if (needsConsent()) { renderConsent(); return; }
+    if (!state.profile.display_name_set) { renderDisplayName(); return; }
+    await routeAfterProfile();
+  }
+
+  async function loginWithPasskey() {
+    if (!passkeySupported()) { state.authError = 'Bu tarayıcı passkey girişini desteklemiyor.'; renderAuth(); return; }
+    var btn = document.getElementById('passkey-login');
+    if (btn) { btn.disabled = true; btn.textContent = 'Parmak izi bekleniyor…'; }
+    try {
+      var client = await createPasskeyClient(false);
+      var result = await client.auth.signInWithPasskey();
+      if (result.error) throw result.error;
+      if (!result.data || !result.data.session) throw new Error('Passkey oturumu alınamadı.');
+      await completePasskeySession(result.data.session);
+    } catch (e) {
+      state.authError = passkeyErrorMessage(e);
+      renderAuth();
+    }
+  }
+
+  function initPasskeyLogin() {
+    var wrap = document.getElementById('passkey-login-wrap');
+    if (!wrap || !passkeySupported()) return;
+    wrap.hidden = false;
+    document.getElementById('passkey-login').onclick = loginWithPasskey;
+  }
+
   async function completeGoogleSession(data) {
     saveSession(normalizeSession(data));
     history.replaceState(null, '', location.pathname);
@@ -1354,6 +1506,7 @@ function toast(text) {
           (state.authMessage ? '<p class="prod-error" style="margin-top:12px;background:#E7F1EA;border-color:#CFE3D6;color:#16694C">' + esc(state.authMessage) + '</p>' : '') +
           '<div class="prod-auth-note"><b>Güvenli giriş bilgisi</b><br>Google ile devam ettiğinizde Google, kullanılacak hesabı seçmenizi isteyebilir. Ekranda görünen <b>supabase.co</b> adresi Mahallemiz’in güvenli kimlik doğrulama altyapısına aittir; Mahallemiz’in e-posta gönderen adresi değildir. Kurumsal e-postalarımız yalnızca <b>@mahallemiz.net</b> uzantılı adreslerden gönderilir. Farklı bir Google hesabıyla devam etmek için “Başka hesap kullan” seçeneğini kullanabilirsiniz. Sorularınız için: <a href="mailto:destek@mahallemiz.net">destek@mahallemiz.net</a>.</div>' +
           '<div class="prod-oauth" id="google-wrap"><div id="google-btn"></div></div>' +
+          '<div class="prod-passkey-login" id="passkey-login-wrap" hidden><button class="prod-btn ghost passkey-login-btn" id="passkey-login" type="button">' + icon('fingerprint', 18) + ' Parmak izi / passkey ile giriş yap</button><p class="prod-auth-help" style="margin:6px 0 0">Bu cihazda kayıtlı passkey ile parolasız giriş.</p></div>' +
           '<p class="prod-auth-help" style="margin-top:-4px">Google düğmesi açılmıyorsa aşağıdaki e-posta bağlantısını kullanabilirsin.</p>' +
           '<div class="prod-divider"><span>veya e-posta ile</span></div>' +
           '<form id="auth-form" style="margin-top:10px">' +
@@ -1390,6 +1543,7 @@ function toast(text) {
       }
     });
     initGoogleButton();
+    initPasskeyLogin();
   }
 
   // ------------------------------------------------------------------
@@ -5935,6 +6089,13 @@ function toast(text) {
         '</div></div>' +
         '<div class="prod-security-foot"><span class="prod-security-hint">Google Authenticator · Microsoft Authenticator · Authy</span><button class="prod-btn ' + (p.mfa_enabled ? 'ghost' : '') + ' sm" id="mfa-toggle" type="button">' + (p.mfa_enabled ? '2FA’yı kapat' : '2FA’yı aç') + '</button></div>' +
       '</section>' +
+      '<section class="prod-card prod-security-card">' +
+        '<div class="prod-security-main"><span class="prod-security-icon">' + icon('fingerprint', 18) + '</span><div class="prod-security-text">' +
+          '<div class="prod-security-title"><h2>Parmak izi / passkey</h2><span class="prod-security-status ' + (passkeySupported() ? 'on' : 'off') + '">' + (passkeySupported() ? 'Hazır' : 'Desteklenmiyor') + '</span></div>' +
+          '<p>Parmak izi, yüz veya ekran kilidiyle parolasız giriş yap.</p>' +
+        '</div></div>' +
+        '<div class="prod-security-foot"><span class="prod-security-hint">Cihazda saklanır · WebAuthn</span><button class="prod-btn ghost sm" id="passkey-manage" type="button" ' + (passkeySupported() ? '' : 'disabled') + '>Yönet</button></div>' +
+      '</section>' +
       '<section class="prod-card prod-devices-card"><div class="prod-security-main"><span class="prod-security-icon">' + icon('layers', 18) + '</span><div class="prod-security-text"><div class="prod-security-title"><h2>Giriş yapılan cihazlar</h2><span class="prod-security-status on">' + ((p.devices && p.devices.length) || 0) + ' cihaz</span></div><p>Hesabına giriş yapmış cihazları gör; tanımadığın cihazdan çıkış yap.</p></div></div>' +
         '<div class="prod-device-list">' +
           ((p.devices && p.devices.length) ? p.devices.map(function (d) {
@@ -6138,6 +6299,7 @@ function toast(text) {
     if (el.id === 'digest-toggle') { toggleDigest(); return; }
     if (el.id === 'push-toggle') { if (state.profile && state.profile.push_enabled) disablePush(); else enablePush(); return; }
     if (el.id === 'mfa-toggle') { if (state.profile && state.profile.mfa_enabled) disableMfa(); else startMfaEnrollment(); return; }
+    if (el.id === 'passkey-manage') { openPasskeyManager(); return; }
     if (el.id === 'password-toggle') { openPasswordModal(); return; }
     if (el.dataset && el.dataset.deviceLogout) {
       var targetDevice = el.dataset.deviceLogout;

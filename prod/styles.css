@@ -1901,3 +1901,30 @@ a.prod-btn.ghost, a.prod-btn.ghost:hover { color: var(--prod-ink); }
   .prod-notif-card, .prod-notif-dot, .prod-notif-unread-pill i, .prod-notif-empty-ic, .prod-notif-skeleton i { animation: none !important; }
   .prod-notif-card:hover { transform: none; }
 }
+/* Parmak izi / passkey */
+.prod-passkey-login { margin: 10px 0 7px; padding: 11px; border: 1px solid #E2EAE4; border-radius: 11px; background: #F8FBF9; }
+.prod-passkey-login[hidden] { display: none !important; }
+.passkey-login-btn { width: 100%; min-height: 41px; border-color: #D8E8DE; background: #fff; color: var(--prod-brand); font-size: 12px; }
+.passkey-login-btn:hover { background: #F0F8F3; }
+.passkey-body { padding: 17px 22px 1px; }
+.passkey-intro { display: flex; align-items: flex-start; gap: 10px; padding: 11px 12px; border-radius: 11px; background: #F7FBF8; border: 1px solid #E2ECE6; margin-bottom: 13px; }
+.passkey-intro-ic { width: 36px; height: 36px; flex: none; border-radius: 10px; display: flex; align-items: center; justify-content: center; background: #E4F2E9; color: var(--prod-brand); }
+.passkey-intro b { display: block; color: var(--prod-ink); font-size: 11.5px; }
+.passkey-intro p { margin: 3px 0 0; color: var(--prod-muted); font-size: 10px; line-height: 1.5; }
+.passkey-list { display: flex; flex-direction: column; gap: 7px; min-height: 54px; }
+.passkey-row { display: flex; align-items: center; gap: 9px; padding: 9px 10px; border: 1px solid #E9E4D9; border-radius: 9px; background: #fff; }
+.passkey-row-ic { width: 29px; height: 29px; flex: none; display: inline-flex; align-items: center; justify-content: center; border-radius: 8px; background: #F0F7F2; color: var(--prod-brand); }
+.passkey-row > div { min-width: 0; flex: 1; }
+.passkey-row b { display: block; color: var(--prod-ink); font-size: 11px; }
+.passkey-row small { display: block; margin-top: 2px; color: var(--prod-muted); font-size: 9px; line-height: 1.35; }
+.passkey-delete { color: #A33A2A; font-size: 9.5px; flex: none; }
+.passkey-empty { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 19px 10px; border: 1px dashed #DDD7CA; border-radius: 9px; background: #FCFBF7; }
+.passkey-empty > span { width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; border-radius: 10px; background: #EAF4EE; color: var(--prod-brand); margin-bottom: 7px; }
+.passkey-empty b { font-size: 11.5px; color: var(--prod-ink); }
+.passkey-empty p { margin: 3px 0 0; color: var(--prod-muted); font-size: 9.5px; line-height: 1.45; }
+.passkey-loading { padding: 17px 10px; text-align: center; color: var(--prod-muted); font-size: 10px; }
+.passkey-register { width: 100%; min-height: 37px; margin-top: 12px; background: #fff; border: 1px solid #CFE3D6; color: var(--prod-brand); box-shadow: none; font-size: 11px; }
+.passkey-register:hover { background: #F2F9F5; }
+.passkey-note { margin: 9px 0 0; color: #97A19A; font-size: 9px; line-height: 1.45; text-align: center; }
+.passkey-modal .prod-confirm-actions { padding-top: 15px; }
+@media (max-width: 560px) { .passkey-body { padding: 14px 16px 0; } }

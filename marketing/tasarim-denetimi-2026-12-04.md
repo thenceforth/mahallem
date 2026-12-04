@@ -71,3 +71,13 @@ Tarih: 4 Aralık 2026
 - Kademeli kart giriş animasyonu, okunmamış nokta nabzı, hover ve iskelet yükleme animasyonu.
 - Mobilde tam genişlik filtre sekmeleri.
 - `app.js?v=154`, `styles.css?v=91`.
+
+
+## Parmak izi / passkey
+- Giriş ekranında WebAuthn destekleyen cihazlarda “Parmak izi / passkey ile giriş yap” butonu.
+- Profil → Güvenlik bölümünde passkey yönetimi.
+- Passkey ekleme, listeleme ve kaldırma.
+- Özel anahtar cihazda kalır; sunucuda yalnızca açık anahtar ve passkey metadata saklanır.
+- Windows Hello, Touch ID, Face ID, Android ekran kilidi ve güvenlik anahtarları desteklenir.
+- Supabase passkey yapılandırması etkinleştirildi (`mahallemiz.net` relying party).
+- `app.js?v=155`, `styles.css?v=92`.
