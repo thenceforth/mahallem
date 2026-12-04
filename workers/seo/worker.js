@@ -348,18 +348,24 @@ function digestExcerpt(value) {
   return text.length > 180 ? text.slice(0, 177).trimEnd() + '…' : text;
 }
 
-function digestSections(candidates) {
+function digestSections(candidates, pref) {
   const order = ['mahalle', 'ilce', 'il'];
   const labels = { mahalle: 'Mahallen', ilce: 'İlçen', il: 'İlin' };
+  const include = {
+    mahalle: !pref || pref.include_mahalle !== false,
+    ilce: !pref || pref.include_ilce !== false,
+    il: !pref || pref.include_il !== false
+  };
   const seen = {};
   const sections = { mahalle: [], ilce: [], il: [] };
   (candidates || []).forEach(function (row) {
     if (!row || !row.id || seen[row.id]) return;
+    if (!include[row.scope]) return;
     if (!sections[row.scope] || sections[row.scope].length >= 3) return;
     seen[row.id] = true;
     sections[row.scope].push(row);
   });
-  return order.filter(function (scope) { return sections[scope].length; }).map(function (scope) {
+  return order.filter(function (scope) { return include[scope] && sections[scope].length; }).map(function (scope) {
     return { scope: scope, label: labels[scope], place: sections[scope][0].label, posts: sections[scope] };
   });
 }
@@ -409,7 +415,7 @@ async function digestOne(env, pref) {
   const ages = await newsletterDb(env, 'age_confirmations?profile_id=eq.' + encodeURIComponent(pref.profile_id) + '&select=profile_id');
   if (!ages || !ages.length) return { sent: false, reason: 'age' };
   const candidates = await digestCandidates(env, pref.profile_id);
-  const sections = digestSections(candidates);
+  const sections = digestSections(candidates, pref);
   if (!sections.length) return { sent: false, reason: 'no-posts' };
   const unsub = SITE + '/api/digest/unsubscribe?token=' + encodeURIComponent(pref.token);
   const count = sections.reduce(function (sum, section) { return sum + section.posts.length; }, 0);
@@ -426,7 +432,7 @@ async function digestOne(env, pref) {
 }
 
 async function runWeeklyDigest(env, emailFilter) {
-  var query = 'digest_preferences?enabled=eq.true&select=profile_id,email,token&limit=1000';
+  var query = 'digest_preferences?enabled=eq.true&select=profile_id,email,token,include_mahalle,include_ilce,include_il&limit=1000';
   if (emailFilter) query += '&email=eq.' + encodeURIComponent(emailFilter);
   const prefs = await newsletterDb(env, query);
   var sent = 0, skipped = 0, errors = [];

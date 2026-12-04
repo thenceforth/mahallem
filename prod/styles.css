@@ -1596,3 +1596,12 @@ a.prod-btn {
 .password-modal .mfa-modal-note { margin-top: 13px; }
 .password-modal .prod-confirm-actions { padding-top: 15px; }
 @media (max-width: 520px) { .password-modal-body { padding: 15px 16px 0; } }
+
+/* Haftalık e-posta kapsam filtreleri */
+.prod-digest-scopes { margin-top: 13px; padding-top: 12px; border-top: 1px solid #F0ECE3; }
+.prod-digest-scopes-label { display: block; margin-bottom: 7px; color: var(--prod-muted); font-size: 9.5px; font-weight: 800; letter-spacing: .045em; text-transform: uppercase; }
+.prod-digest-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+.prod-digest-pill { border: 1px solid #E5E0D5; border-radius: 999px; background: #fff; color: #7C877F; padding: 6px 12px; font: inherit; font-size: 10.5px; font-weight: 700; cursor: pointer; transition: background .15s, border-color .15s, color .15s; }
+.prod-digest-pill:hover { background: #F8FAF8; border-color: #CFE0D6; }
+.prod-digest-pill.on { background: #EAF4EE; border-color: #CBE3D4; color: #16694C; }
+.prod-digest-pill:focus-visible { outline: 2px solid #CFE0D6; outline-offset: 2px; }

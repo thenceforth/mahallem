@@ -448,8 +448,11 @@ function toast(text) {
       state.profile.push_enabled = false;
     }
     try {
-      var dg = await api('/rest/v1/digest_preferences?select=enabled&profile_id=eq.' + encodeURIComponent(state.session.user_id));
+      var dg = await api('/rest/v1/digest_preferences?select=enabled,include_mahalle,include_ilce,include_il&profile_id=eq.' + encodeURIComponent(state.session.user_id));
       state.profile.digest_enabled = !!(dg && dg[0] && dg[0].enabled);
+      state.profile.digest_mahalle = !dg || !dg[0] || dg[0].include_mahalle !== false;
+      state.profile.digest_ilce = !dg || !dg[0] || dg[0].include_ilce !== false;
+      state.profile.digest_il = !dg || !dg[0] || dg[0].include_il !== false;
     } catch (e) {
       state.profile.digest_enabled = false;
     }
@@ -5727,8 +5730,12 @@ function toast(text) {
         '</div></div>' +
         '<div class="prod-security-foot"><span class="prod-security-hint">Google Authenticator · Microsoft Authenticator · Authy</span><button class="prod-btn ' + (p.mfa_enabled ? 'ghost' : '') + ' sm" id="mfa-toggle" type="button">' + (p.mfa_enabled ? '2FA’yı kapat' : '2FA’yı aç') + '</button></div>' +
       '</section>' +
-      '<section class="prod-card"><h2>Haftalık özet</h2><p class="prod-sub" style="margin:0 0 10px">Her hafta mahallendeki, ilçendeki ve ilindeki yeni paylaşımlardan kısa bir özet e-postası al. Yeni paylaşım yoksa e-posta gönderilmez.</p>' +
-        '<div class="prod-row" style="align-items:center;justify-content:space-between"><span class="prod-note" style="margin:0">' + (p.digest_enabled ? 'Açık' : 'Kapalı') + '</span><button class="prod-btn ' + (p.digest_enabled ? 'ghost' : '') + ' sm" id="digest-toggle" type="button">' + (p.digest_enabled ? 'Özeti kapat' : 'Haftalık özeti aç') + '</button></div></section>' +
+      '<section class="prod-card prod-digest-card"><h2>Haftalık özet</h2><p class="prod-sub" style="margin:0 0 10px">Her hafta seçtiğin kapsamlardaki yeni paylaşımlardan kısa bir e-posta al. Seçtiğin kapsamlarda paylaşım yoksa e-posta gönderilmez.</p>' +
+        '<div class="prod-row" style="align-items:center;justify-content:space-between"><span class="prod-security-status ' + (p.digest_enabled ? 'on' : 'off') + '">' + (p.digest_enabled ? 'Açık' : 'Kapalı') + '</span><button class="prod-btn ' + (p.digest_enabled ? 'ghost' : '') + ' sm" id="digest-toggle" type="button">' + (p.digest_enabled ? 'Özeti kapat' : 'Haftalık özeti aç') + '</button></div>' +
+        '<div class="prod-digest-scopes"><span class="prod-digest-scopes-label">E-posta kapsamı</span><div class="prod-digest-pills">' +
+          [['mahalle','Mahallem',p.digest_mahalle],['ilce','İlçem',p.digest_ilce],['il','İlim',p.digest_il]].map(function (x) {
+            return '<button type="button" class="prod-digest-pill' + (x[2] ? ' on' : '') + '" data-digest-scope="' + x[0] + '" aria-pressed="' + (x[2] ? 'true' : 'false') + '">' + x[1] + '</button>';
+          }).join('') + '</div><p class="prod-note" style="margin:8px 0 0">En az bir kapsam açık kalmalı.</p></div></section>' +
       '<section class="prod-card"><h2>Engellenenler</h2>' +
         ((state.blockedUsers && state.blockedUsers.length) ? state.blockedUsers.map(function (u) {
           return '<div class="prod-row" style="justify-content:space-between;border-top:1px solid #F2EEE5;padding:8px 0"><span><b>' + esc(publicName(u.display_name)) + '</b> <small class="prod-muted">' + esc(u.user_no || '') + '</small></span><button class="prod-linkbtn" type="button" data-unblock-user="' + u.blocked_id + '">Engeli kaldır</button></div>';
@@ -5838,6 +5845,29 @@ function toast(text) {
     } catch (e) { toast(e.message || 'Bildirim kapatılamadı.'); }
   }
 
+  async function toggleDigestScope(scope) {
+    var map = { mahalle: 'digest_mahalle', ilce: 'digest_ilce', il: 'digest_il' };
+    var field = map[scope];
+    if (!field) return;
+    var current = { mahalle: !!state.profile.digest_mahalle, ilce: !!state.profile.digest_ilce, il: !!state.profile.digest_il };
+    if (current[scope] && !(Object.keys(current).filter(function (k) { return current[k]; }).length > 1)) {
+      toast('En az bir e-posta kapsamı açık kalmalı.'); return;
+    }
+    var next = { mahalle: current.mahalle, ilce: current.ilce, il: current.il };
+    next[scope] = !next[scope];
+    try {
+      await api('/rest/v1/rpc/set_digest_scopes', {
+        method: 'POST',
+        body: JSON.stringify({ p_mahalle: next.mahalle, p_ilce: next.ilce, p_il: next.il })
+      });
+      state.profile.digest_mahalle = next.mahalle;
+      state.profile.digest_ilce = next.ilce;
+      state.profile.digest_il = next.il;
+      renderApp();
+      toast('E-posta kapsamı güncellendi.');
+    } catch (e) { toast(e.message || 'Kapsam kaydedilemedi.'); }
+  }
+
   async function toggleDigest() {
     var next = !(state.profile && state.profile.digest_enabled);
     try {
@@ -5875,6 +5905,7 @@ function toast(text) {
     if (el.id === 'push-toggle') { if (state.profile && state.profile.push_enabled) disablePush(); else enablePush(); return; }
     if (el.id === 'mfa-toggle') { if (state.profile && state.profile.mfa_enabled) disableMfa(); else startMfaEnrollment(); return; }
     if (el.id === 'password-toggle') { openPasswordModal(); return; }
+    if (el.dataset && el.dataset.digestScope) { toggleDigestScope(el.dataset.digestScope); return; }
     if (el.dataset && el.dataset.blockUser) {
       var blockId = el.dataset.blockUser;
       var sureBlock = await siteConfirm({
