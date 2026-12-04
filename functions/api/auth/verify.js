@@ -9,9 +9,12 @@ export async function onRequestGet(context) {
     if (!tokenHash || !/^[A-Za-z0-9_-]{20,}$/.test(tokenHash) || allowed.indexOf(type) < 0) {
       return new Response('Geçersiz veya süresi dolmuş bağlantı.', { status: 400, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
     }
-    const target = env.SUPABASE_URL.replace(/\/$/, '') + '/auth/v1/verify?token_hash=' + encodeURIComponent(tokenHash) + '&type=' + encodeURIComponent(type) + '&redirect_to=' + encodeURIComponent('https://mahallemiz.net/');
+    const redirect = type === 'recovery' ? 'https://mahallemiz.net/sifre-sifirla' : 'https://mahallemiz.net/';
+    const target = env.SUPABASE_URL.replace(/\/$/, '') + '/auth/v1/verify?token_hash=' + encodeURIComponent(tokenHash) + '&type=' + encodeURIComponent(type) + '&redirect_to=' + encodeURIComponent(redirect);
     return Response.redirect(target, 302);
   } catch (e) {
     return new Response('Bağlantı işlenemedi.', { status: 500, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
   }
 }
+
+

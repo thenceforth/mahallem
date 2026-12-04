@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Parola sıfırla · Mahallemiz</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css?v=83">
+</head>
+<body class="prod-body">
+  <div class="prod-top"><div class="prod-top-in">
+    <a class="prod-brand" href="./"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V21a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg> Mahallemiz</a>
+    <div class="prod-top-actions"><a class="prod-btn ghost sm" href="/?giris=1">Giriş yap</a><a class="prod-btn ghost sm" href="./">Ana sayfa</a></div>
+  </div></div>
+  <main class="prod-main"><div class="sifre-wrap">
+    <div id="sifre-form-wrap">
+      <span class="mfa-gate-icon"><svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span>
+      <p class="prod-eyebrow">Hesap güvenliği</p>
+      <h1 class="prod-title">Parolanı sıfırla</h1>
+      <p class="prod-sub">Hesabına kayıtlı e-posta adresini gir. Sana tek kullanımlık bir sıfırlama bağlantısı gönderelim.</p>
+      <section class="prod-card sifre-card">
+        <form id="sifre-form">
+          <label class="mfa-gate-label" for="sifre-email">Kayıtlı e-posta adresin</label>
+          <input class="prod-input" id="sifre-email" type="email" autocomplete="email" maxlength="120" placeholder="ornek@eposta.com" required>
+          <p class="prod-error" id="sifre-error" hidden></p>
+          <button class="prod-btn sifre-submit" id="sifre-submit" type="submit">Sıfırlama bağlantısı gönder</button>
+        </form>
+        <p class="prod-note" style="margin:13px 0 0">Bağlantı 30 dakika geçerlidir. Hesabında kayıtlı olmayan bir adres girersen güvenlik nedeniyle yine aynı yanıt gösterilir.</p>
+      </section>
+      <p class="prod-auth-help sifre-back"><a href="/?giris=1">← Giriş ekranına dön</a> · <a href="/hesap-kurtarma">Hesabıma erişemiyorum</a></p>
+    </div>
+    <div id="sifre-success" hidden>
+      <span class="mfa-gate-icon">✓</span>
+      <p class="prod-eyebrow">Güvenlik</p>
+      <h1 class="prod-title">Bağlantı gönderildi</h1>
+      <p class="prod-sub">Bu e-posta Mahallemiz’de kayıtlıysa parola sıfırlama bağlantısı gönderildi. Gelen kutunu ve spam klasörünü kontrol et.</p>
+      <section class="prod-card sifre-card sifre-success-card"><p>Bağlantı tek kullanımlıktır ve kısa süre içinde geçersiz olur.</p><a class="prod-btn" href="/?giris=1">Giriş ekranına dön</a></section>
+    </div>
+  </div></main>
+  <script src="sifremi-unuttum.js?v=1"></script>
+</body>
+</html>

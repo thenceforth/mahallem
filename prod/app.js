@@ -800,6 +800,68 @@ function toast(text) {
     } catch (e) { toast(e.message || '2FA kapatılamadı.'); }
   }
 
+  function clearRecoveryQuery() {
+    try { localStorage.removeItem('mh.reset.pending.v1'); } catch (e) {}
+    try { history.replaceState(null, '', location.pathname); } catch (e) {}
+  }
+
+  function renderPasswordReset(errorText) {
+    APP.innerHTML =
+      '<div class="prod-top"><div class="prod-top-in"><a class="prod-brand" href="./">' + icon('home', 22) + ' Mahallemiz</a>' +
+        '<div class="prod-top-actions"><button class="prod-btn ghost sm" id="reset-cancel" type="button">Giriş ekranı</button></div></div></div>' +
+      '<main class="prod-main"><div class="prod-auth-wrap mfa-gate-wrap reset-password-wrap">' +
+        '<span class="mfa-gate-icon">' + icon('lock', 28) + '</span>' +
+        '<p class="prod-eyebrow">Hesap güvenliği</p><h1 class="prod-title">Yeni parola belirle</h1>' +
+        '<p class="prod-sub">Mahallemiz parolanı güncelle. En az 8 karakter kullan; bu parola yeni cihazlarda istenecek.</p>' +
+        '<section class="prod-card mfa-gate-card"><form id="reset-password-form">' +
+          '<label class="mfa-gate-label" for="reset-new">Yeni parola</label>' +
+          '<input class="prod-input" id="reset-new" type="password" autocomplete="new-password" minlength="8" required>' +
+          '<label class="mfa-gate-label" for="reset-new2" style="margin-top:11px">Yeni parola (tekrar)</label>' +
+          '<input class="prod-input" id="reset-new2" type="password" autocomplete="new-password" minlength="8" required>' +
+          '<p class="prod-error" id="reset-error" ' + (errorText ? '' : 'hidden') + '>' + esc(errorText || '') + '</p>' +
+          '<button class="prod-btn mfa-gate-submit" id="reset-submit" type="submit">Parolamı güncelle</button>' +
+        '</form></section>' +
+        '<p class="prod-note">Parolanı güncelledikten sonra güvenlik için tüm oturumlar kapatılır ve yeniden giriş yapman istenir.</p>' +
+      '</div></main>';
+    document.getElementById('reset-cancel').onclick = async function () {
+      try { await authFetch('/auth/v1/logout?scope=local', { method: 'POST', headers: { Authorization: 'Bearer ' + state.session.access_token } }); } catch (e) {}
+      clearSession(); clearRecoveryQuery(); renderAuth();
+    };
+    var form = document.getElementById('reset-password-form');
+    var btn = document.getElementById('reset-submit');
+    var err = document.getElementById('reset-error');
+    form.onsubmit = async function (e) {
+      e.preventDefault();
+      var pwd = document.getElementById('reset-new').value || '';
+      var pwd2 = document.getElementById('reset-new2').value || '';
+      err.hidden = true;
+      if (pwd.length < 8) { err.hidden = false; err.textContent = 'Parola en az 8 karakter olmalı.'; return; }
+      if (pwd !== pwd2) { err.hidden = false; err.textContent = 'Parolalar aynı değil.'; return; }
+      btn.disabled = true;
+      btn.textContent = 'Güncelleniyor…';
+      try {
+        var token = state.session.access_token;
+        await authFetch('/auth/v1/user', { method: 'PUT', headers: { Authorization: 'Bearer ' + token }, body: JSON.stringify({ password: pwd }) });
+        await api('/rest/v1/user_security?on_conflict=profile_id', {
+          method: 'POST',
+          headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
+          body: JSON.stringify({ profile_id: state.session.user_id, password_set: true, updated_at: new Date().toISOString() })
+        });
+        try { await authFetch('/auth/v1/logout?scope=others', { method: 'POST', headers: { Authorization: 'Bearer ' + token } }); } catch (e2) {}
+        try { await authFetch('/auth/v1/logout?scope=local', { method: 'POST', headers: { Authorization: 'Bearer ' + token } }); } catch (e3) {}
+        clearSession(); clearRecoveryQuery();
+        state.authMessage = 'Parolan güncellendi. Yeni parolanla giriş yapabilirsin.';
+        renderAuth();
+      } catch (ex) {
+        btn.disabled = false;
+        btn.textContent = 'Parolamı güncelle';
+        err.hidden = false;
+        err.textContent = ex.message || 'Parola güncellenemedi.';
+      }
+    };
+    setTimeout(function () { var i = document.getElementById('reset-new'); if (i) i.focus(); }, 40);
+  }
+
   async function boot() {
     try {
       captureInviteToken();
@@ -810,13 +872,18 @@ function toast(text) {
         if (!ok) state.session = null;
       }
       if (!state.session) {
+        try { localStorage.removeItem('mh.reset.pending.v1'); } catch (e) {}
         if (state.pendingInviteToken) await prepareInviteInfo();
         if (authRequested()) renderAuth(); else renderLanding();
         logTrafficEvent(authRequested() ? 'auth_view' : 'landing_view');
         return;
       }
+      var resetRequested = false;
+      try { resetRequested = localStorage.getItem('mh.reset.pending.v1') === '1'; localStorage.removeItem('mh.reset.pending.v1'); } catch (e) {}
+      if (!resetRequested && new URLSearchParams(location.search).get('sifre') === 'sifirla') resetRequested = true;
       history.replaceState(null, '', location.pathname);
       await loadUser();
+      if (resetRequested) { renderPasswordReset(); return; }
       if (!(await ensureDeviceGate())) return;
       if (!(await ensureMfaGate())) return;
       await loadProfile();
@@ -1281,7 +1348,7 @@ function toast(text) {
           '<p class="prod-sub">Mahallenin gerçek komşuluk ağı. E-posta ile giriş yap, mahalleni seç, komşularınla buluş.</p></div>' +
         '<section class="prod-card">' +
           '<h2>' + (pending ? 'Önce sakin girişi' : 'Hızlı giriş') + '</h2>' +
-          '<p class="prod-sub" style="margin-top:-3px">' + (pending ? pendingLabel + ' hesabı açmak için önce sakin hesabınla giriş yapmalısın. Girişten sonra başvuru formu otomatik açılacak.' : 'Google ile devam et veya e-posta bağlantısıyla giriş yap. Şifre yok. Mahallemiz 18 yaş ve üzeri kullanıcılar içindir.') + '</p>' +
+          '<p class="prod-sub" style="margin-top:-3px">' + (pending ? pendingLabel + ' hesabı açmak için önce sakin hesabınla giriş yapmalısın. Girişten sonra başvuru formu otomatik açılacak.' : 'Google ile devam et veya e-posta bağlantısıyla giriş yap. Giriş için parola gerekmez. Mahallemiz 18 yaş ve üzeri kullanıcılar içindir.') + '</p>' +
   (pending ? '<p class="prod-account-pending">' + icon('check', 13) + ' Seçilen hesap türü: <b>' + esc(pendingLabel) + '</b></p>' : '') +
           (state.authError ? '<p class="prod-error" style="margin-top:12px">' + esc(state.authError) + '</p>' : '') +
           (state.authMessage ? '<p class="prod-error" style="margin-top:12px;background:#E7F1EA;border-color:#CFE3D6;color:#16694C">' + esc(state.authMessage) + '</p>' : '') +
@@ -1295,6 +1362,7 @@ function toast(text) {
             '<button class="prod-btn" id="auth-send" type="submit" style="width:100%">Giriş bağlantısı gönder</button>' +
           '</form>' +
           '<p class="prod-auth-help">Telefon, adres, konum veya fotoğraf istemiyoruz. Yalnızca e-posta ve mahalle.</p>' +
+          '<p class="prod-auth-help" style="margin-top:-2px">Parolanı mı unuttun? <a href="/sifremi-unuttum" style="font-weight:800;color:var(--prod-brand)">Parola sıfırla</a></p>' +
         '<p class="prod-auth-help">Girişten sonra yalnızca gerekliyse <a href="legal#kvkk" target="_blank" rel="noopener">KVKK</a> ve <a href="legal#kullanim" target="_blank" rel="noopener">kullanım koşulları</a> onayı istenir.</p>' +
         '<p class="prod-auth-help" style="margin-top:9px">Hesabına erişemiyor musun? <a href="/hesap-kurtarma" style="font-weight:800;color:var(--prod-brand)">Hesap kurtarma talebi oluştur</a></p>' +
         '</section>' +
