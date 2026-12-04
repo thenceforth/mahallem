@@ -143,3 +143,11 @@ Tarih: 4 Aralık 2026
 - Seçili gün temizleme ve tüm etkinliklere dönme.
 - Mobilde kompakt takvim.
 - `app.js?v=165`, `styles.css?v=101`.
+
+
+## Otomatik anahtar kelime filtreleri
+- 40 profesyonel filtre otomatik oluşturuldu: spam, dolandırıcılık, yasa dışı, tehdit ve uygunsuz içerik kategorileri.
+- Türkçe karakter normalizasyonu, noktalama/boşluk gizleme ve leetspeak varyasyonları yakalanıyor (ör. `K.A.Ç.A.K B.A.H.İ.S`).
+- Yönetim panelinde kategori etiketleri ve **Varsayılan filtreleri oluştur** düğmesi.
+- Filtre eşleşmeleri otomatik gizlenir ve moderasyon kaydına yazılır.
+- Migration `095_auto_moderation_filters.sql`, `admin.js?v=11`.

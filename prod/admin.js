@@ -367,6 +367,15 @@
       try { await api('/rest/v1/rpc/admin_add_moderation_term', { method: 'POST', body: JSON.stringify({ p_term: word, p_action: document.getElementById('adm-term-action').value }) }); await loadAll(); render(); }
       catch (e) { alert(e.message || 'Kelime eklenemedi.'); }
     };
+    var termSeed = document.getElementById('adm-term-seed');
+    if (termSeed) termSeed.onclick = async function () {
+      termSeed.disabled = true;
+      try {
+        var count = await api('/rest/v1/rpc/admin_seed_moderation_terms', { method: 'POST', body: '{}' });
+        await loadAll(); render();
+        alert((Number(count) || 0) + ' varsayılan filtre eklendi/güncellendi.');
+      } catch (e) { alert(e.message || 'Varsayılan filtreler oluşturulamadı.'); termSeed.disabled = false; }
+    };
     document.querySelectorAll('[data-term-delete]').forEach(function (b) {
       b.onclick = async function () {
         try { await api('/rest/v1/rpc/admin_delete_moderation_term', { method: 'POST', body: JSON.stringify({ p_term: b.dataset.termDelete }) }); await loadAll(); render(); }
@@ -374,6 +383,10 @@
       };
     });
 
+  }
+
+  function moderationCatLabel(v) {
+    return v === 'spam' ? 'Spam' : v === 'fraud' ? 'Dolandırıcılık' : v === 'illegal' ? 'Yasa dışı' : v === 'threat' ? 'Tehdit' : v === 'adult' ? 'Uygunsuz' : 'Genel';
   }
 
   function reportStatusLabel(v) {
@@ -387,8 +400,8 @@
     });
     var terms = state.moderationTerms || [];
     var keywordCard = '<div class="adm-card adm-term-card"><div class="adm-card-top"><div><h3>Anahtar kelime filtresi</h3><div class="adm-meta">Eşleşen yeni gönderi ve yorumlar otomatik gizlenir.</div></div></div>' +
-      '<div class="adm-term-add"><input class="prod-input" id="adm-term-input" maxlength="60" placeholder="Kelime veya ifade"><select class="prod-select" id="adm-term-action"><option value="block">Gizle</option><option value="flag">İncelemeye al</option></select><button class="prod-btn sm" type="button" id="adm-term-add">Ekle</button></div>' +
-      '<div class="adm-term-list">' + (terms.length ? terms.map(function (t) { return '<span class="adm-term-chip">' + esc(t.term) + '<button type="button" data-term-delete="' + esc(t.term) + '" aria-label="Kaldır">×</button></span>'; }).join('') : '<span class="adm-meta">Henüz filtre kelimesi yok.</span>') + '</div></div>';
+      '<div class="adm-term-add"><input class="prod-input" id="adm-term-input" maxlength="60" placeholder="Kelime veya ifade"><select class="prod-select" id="adm-term-action"><option value="block">Gizle</option><option value="flag">İncelemeye al</option></select><button class="prod-btn sm" type="button" id="adm-term-add">Ekle</button><button class="prod-btn ghost sm" type="button" id="adm-term-seed">Varsayılan filtreleri oluştur</button></div>' +
+      '<div class="adm-term-list">' + (terms.length ? terms.map(function (t) { return '<span class="adm-term-chip"><b>' + esc(t.term) + '</b><i class="adm-term-cat">' + esc(moderationCatLabel(t.category)) + '</i><button type="button" data-term-delete="' + esc(t.term) + '" aria-label="Kaldır">×</button></span>'; }).join('') : '<span class="adm-meta">Henüz filtre kelimesi yok. Varsayılan filtreleri oluşturabilirsin.</span>') + '</div></div>';
     var cards = rows.length ? rows.map(function (r) {
       var statusClass = r.status === 'resolved' ? 'active' : r.status === 'rejected' ? 'closed' : r.status === 'reviewing' ? 'suspended' : 'pending';
       return '<div class="adm-card adm-report-card"><div class="adm-card-top"><div><div class="adm-report-type">' + esc(r.target_type === 'post' ? 'Gönderi' : r.target_type === 'comment' ? 'Yorum' : r.target_type) + ' · ' + Number(r.report_count || 0) + ' şikâyet</div><h3>' + esc(r.reason) + '</h3><div class="adm-meta">Şikâyet eden: ' + esc(r.reporter_name || '—') + ' (' + esc(r.reporter_no || '—') + ') · ' + fmtDateTime(r.created_at) + '</div></div><span class="adm-badge ' + statusClass + '">' + reportStatusLabel(r.status) + '</span></div>' +
