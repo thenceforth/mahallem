@@ -53,7 +53,7 @@ Tarih: 4 Aralık 2026
 
 ## Sonraki iyileştirme adayları
 - Legal metinler için içindekiler tablosu.
-- Bildirimlerde toplu okundu işaretleme.
+- Bildirimlerde toplu okundu işaretleme tamamlandı.
 - Mesajlar ve grup detaylarında daha güçlü durum/boş ekran görselleri.
 - Admin panelinde aynı tasarım diliyle ikinci bir ince ayar.
 
@@ -61,3 +61,13 @@ Tarih: 4 Aralık 2026
 ## Son durum
 - Tüm statik sayfalar `styles.css?v=90` kullanıyor.
 - Uygulama sürümü `app.js?v=153`.
+
+
+## Bildirim merkezi
+- Bugün / Bu hafta / Daha önce grupları.
+- Tümü, Okunmamış ve Güvenlik filtreleri.
+- Okunmamış sayacı, tek tek ve toplu okundu işaretleme.
+- Tür bazlı ikon ve etiketler.
+- Kademeli kart giriş animasyonu, okunmamış nokta nabzı, hover ve iskelet yükleme animasyonu.
+- Mobilde tam genişlik filtre sekmeleri.
+- `app.js?v=154`, `styles.css?v=91`.

@@ -36,7 +36,7 @@
     kurumlar: { rows: [], loading: false, error: '', hood: null },
     mahalle: { hood: null, loading: false, error: '' },
     messages: { loading: false, error: '', conversations: [], chat: null, chatLoading: false, chatError: '' },
-    notifications: { items: [], loading: false, error: '', unread: 0 },
+    notifications: { items: [], loading: false, error: '', unread: 0, filter: 'all', marking: false },
     widget: { items: [], loading: false, error: '' },
     sitePanel: { groupId: null, group: null, tab: 'kasa', loading: false, error: '', canManage: false, isOwner: false, isTeacher: false, ledger: [], editLedger: null, polls: [], votes: [], feedback: [], events: [], meetings: [], announcements: [], tasks: [], rsvps: [], buildings: [], units: [], unitNotices: [], dues: [], requests: [], students: [], attendanceDate: new Date().toISOString().slice(0, 10), attendance: [], forms: [], formResponses: [] },
     groups: { mine: [], all: [], discover: [], deleted: [], invites: [], requests: [], loading: false, error: '', formOpen: false, detail: null, detailLoading: false, detailError: '', members: [], candidateQuery: '', inviteLink: null, inviteLoading: false },
@@ -2427,6 +2427,7 @@ function toast(text) {
     if (state.view === 'groupDetail') { bindGroupDetail(); return; }
     if (state.view === 'groupSite') { bindGroupSite(); return; }
     if (state.view === 'messages') { bindMessages(); return; }
+    if (state.view === 'notifications') { bindNotifications(); return; }
     if (state.view === 'groupChat') { bindGroupChat(); return; }
     if (state.view === 'admin') { bindAdmin(); return; }
     if (state.view !== 'feed') return;
@@ -3650,48 +3651,43 @@ function toast(text) {
   async function loadNotifications() {
     state.notifications.loading = true;
     state.notifications.error = '';
-    var items = [];
+    var accountItems = [];
+    var noteItems = [];
     try {
       var p = state.profile;
       if (p.verification) {
-        if (p.verification.status === 'pending') items.push({ icon: 'check', title: 'Onaylı sakin başvurun inceleniyor', note: 'Başvurun platform yöneticisi tarafından değerlendirilecek.' });
-        else if (p.verification.status === 'approved') items.push({ icon: 'check', title: 'Onaylı sakin oldun', note: 'Artık mahalle akışına gönderi ve yorum yazabilirsin.' });
-        else if (p.verification.status === 'rejected') items.push({ icon: 'x', title: 'Onaylı sakin başvurun reddedildi', note: p.verification.review_note || 'Profilinden yeniden başvurabilirsin.' });
+        if (p.verification.status === 'pending') accountItems.push({ kind: 'account', title: 'Onaylı sakin başvurun inceleniyor', note: 'Başvurun platform yöneticisi tarafından değerlendirilecek.', view: 'profile' });
+        else if (p.verification.status === 'approved') accountItems.push({ kind: 'account', title: 'Onaylı sakin oldun', note: 'Artık mahalle akışına gönderi ve yorum yazabilirsin.', view: 'profile' });
+        else if (p.verification.status === 'rejected') accountItems.push({ kind: 'account', title: 'Onaylı sakin başvurun reddedildi', note: p.verification.review_note || 'Profilinden yeniden başvurabilirsin.', view: 'profile' });
       }
       var bm = await api('/rest/v1/business_members?select=business:businesses(id,name,status,verified)&profile_id=eq.' + encodeURIComponent(state.session.user_id) + '&status=eq.active');
       (bm || []).forEach(function (x) {
         if (!x.business) return;
-        if (x.business.status === 'pending') items.push({ icon: 'store', title: x.business.name + ' başvurusu inceleniyor', note: 'Vergi levhası incelemesi tamamlanınca yayına alınacak.' });
-        else if (x.business.status === 'active') items.push({ icon: 'store', title: x.business.name + ' yayında', note: 'İşletmen mahalle dizininde görünüyor.' });
+        if (x.business.status === 'pending') accountItems.push({ kind: 'account', title: x.business.name + ' başvurusu inceleniyor', note: 'Vergi levhası incelemesi tamamlanınca yayına alınacak.', view: 'profile' });
+        else if (x.business.status === 'active') accountItems.push({ kind: 'account', title: x.business.name + ' yayında', note: 'İşletmen mahalle dizininde görünüyor.', view: 'businesses' });
       });
       (p.institutions || []).forEach(function (x) {
-        if (x.status === 'pending') items.push({ icon: 'bank', title: x.name + ' başvurusu inceleniyor', note: 'Yetki belgesi incelemesi tamamlanınca hesap açılacak.' });
-        else if (x.status === 'active') items.push({ icon: 'bank', title: x.name + ' hesabı aktif', note: 'Kurum hesabın onaylandı.' });
+        if (x.status === 'pending') accountItems.push({ kind: 'account', title: x.name + ' başvurusu inceleniyor', note: 'Yetki belgesi incelemesi tamamlanınca hesap açılacak.', view: 'profile' });
+        else if (x.status === 'active') accountItems.push({ kind: 'account', title: x.name + ' hesabı aktif', note: 'Kurum hesabın onaylandı.', view: 'kurumlar' });
       });
       var ownInst = await api('/rest/v1/institutions?select=id,name,kind,status&owner_id=eq.' + encodeURIComponent(state.session.user_id));
       (ownInst || []).forEach(function (x) {
         if (p.institutions && p.institutions.some(function (y) { return y.id === x.id; })) return;
-        if (x.status === 'pending') items.push({ icon: 'bank', title: x.name + ' başvurusu inceleniyor', note: 'Yetki belgesi incelemesi tamamlanınca hesap açılacak.' });
+        if (x.status === 'pending') accountItems.push({ kind: 'account', title: x.name + ' başvurusu inceleniyor', note: 'Yetki belgesi incelemesi tamamlanınca hesap açılacak.', view: 'profile' });
       });
-      var noteItems = [];
-    try {
-      var notes = await api('/rest/v1/notifications?select=id,kind,title,body,link_view,created_at&profile_id=eq.' + encodeURIComponent(state.session.user_id) + '&read_at=is.null&order=created_at.desc&limit=20');
-      noteItems = (notes || []).map(function (n) {
-        return { icon: n.kind === 'group_invite' || n.kind === 'group_join' ? 'users' : 'bell', title: n.title, note: n.body || '', view: n.link_view || '' };
+      var now = new Date().toISOString();
+      accountItems = accountItems.map(function (x) {
+        return Object.assign({ id: null, read_at: now, created_at: now }, x);
       });
-    } catch (e) { noteItems = []; }
-    state.notifications.items = noteItems.concat(items);
-    if (noteItems.length) {
       try {
-        await api('/rest/v1/notifications?profile_id=eq.' + encodeURIComponent(state.session.user_id) + '&read_at=is.null', {
-          method: 'PATCH',
-          headers: { Prefer: 'return=minimal' },
-          body: JSON.stringify({ read_at: new Date().toISOString() })
+        var notes = await api('/rest/v1/notifications?select=id,kind,title,body,link_view,created_at,read_at&profile_id=eq.' + encodeURIComponent(state.session.user_id) + '&order=created_at.desc&limit=40');
+        noteItems = (notes || []).map(function (n) {
+          return { id: n.id, kind: n.kind || 'info', title: n.title, note: n.body || '', view: n.link_view || '', created_at: n.created_at, read_at: n.read_at };
         });
-      } catch (e) {}
-      state.notifications.unread = 0;
+      } catch (e) { noteItems = []; }
+      state.notifications.items = noteItems.concat(accountItems);
+      state.notifications.unread = noteItems.filter(function (x) { return !x.read_at; }).length;
       updateNavBadges();
-    }
     } catch (e) {
       state.notifications.error = e.message || 'Bildirimler yüklenemedi.';
     } finally {
@@ -3699,18 +3695,129 @@ function toast(text) {
     }
   }
 
+  function notifMeta(kind) {
+    var map = {
+      comment: { icon: 'message', label: 'Yorum' },
+      group_invite: { icon: 'users', label: 'Grup daveti' },
+      group_join: { icon: 'users', label: 'Grup' },
+      security: { icon: 'shield', label: 'Güvenlik' },
+      hood_change: { icon: 'pin', label: 'Mahalle' },
+      account: { icon: 'user', label: 'Hesap' },
+      business: { icon: 'store', label: 'İşletme' },
+      institution: { icon: 'bank', label: 'Kurum' }
+    };
+    return map[kind] || { icon: 'bell', label: 'Bildirim' };
+  }
+
+  function notifGroupLabel(iso) {
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return 'Daha önce';
+    var now = new Date();
+    var start = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    if (d >= start) return 'Bugün';
+    var week = new Date(start.getTime() - 6 * 24 * 60 * 60 * 1000);
+    if (d >= week) return 'Bu hafta';
+    return 'Daha önce';
+  }
+
   function renderNotifications() {
     var n = state.notifications;
-    return '<div class="prod-page-h"><div><p class="prod-eyebrow">Hesap</p><h1 class="prod-title">Bildirimler</h1>' +
-      '<p class="prod-sub">Başvuruların ve hesabınla ilgili güncel durumlar.</p></div></div>' +
-      (n.loading ? '<div class="prod-card"><div class="prod-empty">Bildirimler yükleniyor…</div></div>' :
-        n.error ? '<div class="prod-card"><div class="prod-error">' + esc(n.error) + '</div></div>' :
-        n.items.length ? '<div class="prod-feed-list">' + n.items.map(function (x) {
-          return '<section class="prod-card"><div class="prod-biz"><span class="prod-biz-ic">' + icon(x.icon, 18) + '</span>' +
-            '<div class="prod-biz-b"><b>' + esc(x.title) + '</b><small>' + esc(x.note) + '</small></div>' +
-        (x.view ? '<button class="prod-linkbtn" data-view="' + esc(x.view) + '">Aç</button>' : '') + '</div></section>';
-        }).join('') + '</div>' :
-        '<div class="prod-card"><div class="prod-empty"><b>Henüz bildirim yok</b>Başvurularının durumu burada görünecek.</div></div>');
+    var all = n.items || [];
+    var filter = n.filter || 'all';
+    var unreadCount = all.filter(function (x) { return !x.read_at; }).length;
+    var securityCount = all.filter(function (x) { return x.kind === 'security'; }).length;
+    var visible = all.filter(function (x) {
+      if (filter === 'unread') return !x.read_at;
+      if (filter === 'security') return x.kind === 'security';
+      return true;
+    });
+    var filters = [
+      { id: 'all', label: 'Tümü', count: all.length },
+      { id: 'unread', label: 'Okunmamış', count: unreadCount },
+      { id: 'security', label: 'Güvenlik', count: securityCount }
+    ];
+    var header = '<div class="prod-page-h prod-notif-head"><div><p class="prod-eyebrow">Hesap</p><h1 class="prod-title">Bildirimler</h1>' +
+      '<p class="prod-sub">Yorumlar, grup hareketleri, güvenlik uyarıları ve hesap durumların tek yerde.</p></div>' +
+      '<div class="prod-notif-head-actions"><span class="prod-notif-unread-pill"><i></i>' + unreadCount + ' okunmamış</span>' +
+        (unreadCount ? '<button class="prod-btn ghost sm" id="notif-read-all" type="button">Tümünü okundu işaretle</button>' : '') +
+      '</div></div>';
+    var toolbar = '<div class="prod-notif-toolbar"><div class="prod-notif-tabs">' + filters.map(function (f) {
+      return '<button class="prod-notif-tab' + (filter === f.id ? ' on' : '') + '" type="button" data-notif-filter="' + f.id + '">' + f.label + '<span>' + f.count + '</span></button>';
+    }).join('') + '</div>' +
+      '<span class="prod-notif-toolbar-note">' + (filter === 'unread' ? 'Okunmamış bildirimler' : filter === 'security' ? 'Güvenlik bildirimleri' : 'Son 40 bildirim') + '</span></div>';
+    var body = '';
+    if (n.loading) {
+      body = '<div class="prod-notif-skeleton-list">' + [0, 1, 2].map(function (i) {
+        return '<div class="prod-notif-skeleton" style="--i:' + i + '"><span></span><div><i></i><i></i><i></i></div></div>';
+      }).join('') + '</div>';
+    } else if (n.error) {
+      body = '<div class="prod-notif-empty"><span class="prod-notif-empty-ic">' + icon('bell', 22) + '</span><b>Bildirimler yüklenemedi</b><p>' + esc(n.error) + '</p></div>';
+    } else if (!visible.length) {
+      body = '<div class="prod-notif-empty"><span class="prod-notif-empty-ic">' + icon(filter === 'unread' ? 'check' : 'bell', 22) + '</span><b>' + (filter === 'unread' ? 'Okunmamış bildirim yok' : filter === 'security' ? 'Güvenlik bildirimi yok' : 'Henüz bildirim yok') + '</b><p>' + (filter === 'all' ? 'Yorumlar, grup davetleri ve hesap durumları burada görünecek.' : 'Bu filtrede gösterilecek bir bildirim bulunmuyor.') + '</p></div>';
+    } else {
+      var groups = {};
+      visible.forEach(function (x) {
+        var label = notifGroupLabel(x.created_at);
+        (groups[label] = groups[label] || []).push(x);
+      });
+      var order = ['Bugün', 'Bu hafta', 'Daha önce'];
+      var index = 0;
+      body = order.filter(function (label) { return groups[label]; }).map(function (label) {
+        return '<section class="prod-notif-group"><h2 class="prod-notif-group-title">' + label + '<span>' + groups[label].length + '</span></h2><div class="prod-notif-list">' +
+          groups[label].map(function (x) {
+            var meta = notifMeta(x.kind);
+            var unread = !x.read_at;
+            var full = new Date(x.created_at).toLocaleString('tr-TR');
+            var delay = index++ * 45;
+            return '<article class="prod-notif-card' + (unread ? ' is-unread' : '') + '" style="--notif-delay:' + delay + 'ms">' +
+              '<span class="prod-notif-ic is-' + esc(x.kind) + '">' + icon(meta.icon, 18) + '</span>' +
+              '<div class="prod-notif-body"><div class="prod-notif-meta"><span class="prod-notif-kind">' + esc(meta.label) + '</span><time datetime="' + esc(x.created_at || '') + '" title="' + esc(full) + '">' + esc(timeAgo(x.created_at)) + '</time></div>' +
+                '<b>' + esc(x.title) + '</b>' + (x.note ? '<p>' + esc(x.note) + '</p>' : '') +
+                (x.view ? '<button class="prod-notif-open" type="button" data-notif-open="' + esc(x.id || '') + '" data-notif-view="' + esc(x.view) + '">Aç ' + icon('arrow', 12) + '</button>' : '') +
+              '</div>' + (unread ? '<span class="prod-notif-dot" aria-label="Okunmamış"></span>' : '') + '</article>';
+          }).join('') + '</div></section>';
+      }).join('');
+    }
+    return header + toolbar + body;
+  }
+
+  async function bindNotifications() {
+    document.querySelectorAll('[data-notif-filter]').forEach(function (b) {
+      b.onclick = function () { state.notifications.filter = b.dataset.notifFilter; renderApp(); };
+    });
+    var readAll = document.getElementById('notif-read-all');
+    if (readAll) readAll.onclick = async function () {
+      if (state.notifications.marking) return;
+      state.notifications.marking = true;
+      readAll.disabled = true;
+      try {
+        await api('/rest/v1/notifications?profile_id=eq.' + encodeURIComponent(state.session.user_id) + '&read_at=is.null', {
+          method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ read_at: new Date().toISOString() })
+        });
+        (state.notifications.items || []).forEach(function (x) { if (!x.read_at) x.read_at = new Date().toISOString(); });
+        state.notifications.unread = 0;
+        updateNavBadges();
+        renderApp();
+        toast('Tüm bildirimler okundu.');
+      } catch (e) { toast(e.message || 'Bildirimler güncellenemedi.'); readAll.disabled = false; }
+      state.notifications.marking = false;
+    };
+    document.querySelectorAll('[data-notif-open]').forEach(function (b) {
+      b.onclick = async function () {
+        var id = b.dataset.notifOpen;
+        var view = b.dataset.notifView;
+        if (id) {
+          try {
+            await api('/rest/v1/notifications?id=eq.' + encodeURIComponent(id), {
+              method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ read_at: new Date().toISOString() })
+            });
+            var item = (state.notifications.items || []).filter(function (x) { return x.id === id; })[0];
+            if (item && !item.read_at) { item.read_at = new Date().toISOString(); state.notifications.unread = Math.max(0, (state.notifications.unread || 1) - 1); updateNavBadges(); }
+          } catch (e) {}
+        }
+        if (view) go(view); else renderApp();
+      };
+    });
   }
 
   async function loadMessages() {
@@ -6116,5 +6223,6 @@ function toast(text) {
 
   boot();
 })();
+
 
 
