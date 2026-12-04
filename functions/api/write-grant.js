@@ -56,8 +56,12 @@ export async function onRequestPost(context) {
     const currentClaims = decodeJwt(currentToken);
     const stepupClaims = decodeJwt(stepupToken);
     const currentSessionId = String(currentClaims.session_id || '');
+    const stepupSessionId = String(stepupClaims.session_id || '');
     const stepupIssuedAt = Number(stepupClaims.iat || 0);
     if (!currentSessionId) return json({ error: 'Oturum kimliği bulunamadı.' }, 400);
+    if (!stepupSessionId || stepupSessionId === currentSessionId) {
+      return json({ error: 'Yeniden giriş aynı oturumdan yapılamaz. Lütfen yeniden doğrula.' }, 403);
+    }
     if (!stepupIssuedAt || (Date.now() / 1000 - stepupIssuedAt) > 300) {
       return json({ error: 'Yeniden giriş süresi doldu. Lütfen tekrar doğrula.' }, 401);
     }

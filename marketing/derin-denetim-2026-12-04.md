@@ -1,0 +1,61 @@
+# Derin Denetim ve Düzeltme Raporu
+
+Tarih: 2026-12-04
+
+## Yapılan denetimler
+
+- 13 statik sayfa mobil görünümde açıldı; yatay taşma yok.
+- Konsol, ağ ve JavaScript istisnaları tarandı; kritik istemci hatası bulunmadı.
+- Uygulama görünümleri: akış, mahalle, kurumlar, widget, işletmeler, gruplar, mesajlar, bildirimler, profil.
+- Admin panel mobil görünüm: genel bakış, moderasyon, profiller, sakinler, doğrulamalar, gönderiler.
+- Supabase güvenlik ve performans advisor'ları incelendi.
+- Bağlantılar, favicon, 404 davranışı, servis çalışanı ve önbellekleme kontrol edildi.
+
+## Düzeltilen hatalar
+
+### 1. Bilinmeyen sayfalar 200 dönüyordu (soft 404)
+- `/this-page-does-not-exist` ve `/api/nope` 200 HTML dönüyordu.
+- `404.html` eklendi; artık 404 ve `noindex` dönüyor.
+
+### 2. favicon.ico HTML olarak dönüyordu
+- `/favicon.ico` 200 `text/html` dönüyordu.
+- Gerçek `favicon.ico` eklendi; artık `image/vnd.microsoft.icon`.
+
+### 3. Step-up yazma izni aynı oturumla atlatılabiliyordu
+- `/api/write-grant`, mevcut oturum token'ı "yeniden giriş" olarak verilirse grant üretebiliyordu.
+- Artık step-up oturum kimliği mevcut oturumla aynıysa 403 dönüyor.
+
+### 4. Anonim RPC yüzeyi çok genişti
+- Anonim kullanıcı 169 SECURITY DEFINER fonksiyon çağırabiliyordu.
+- Yalnızca gerçekten herkese açık RPC'ler allowlist'e alındı; anon çağrılabilir fonksiyon sayısı 10'a indi.
+- Authenticated kullanıcıların mevcut yetkileri korundu.
+
+### 5. Function search_path açıkları
+- 5 fonksiyonda role mutable search_path vardı.
+- `current_terms_version`, `moderation_compact`, `iban_checksum_valid`, `contains_iban`, `touch_updated_at` sabitlendi.
+
+### 6. 30 günlük oturum sunucuda zorlanmıyordu
+- `expire_stale_auth_sessions()` ve günlük pg_cron işi eklendi.
+- 30 günden eski auth oturumları siliniyor. Test edildi.
+
+### 7. Eksik foreign key indeksleri
+- Advisor'ın bulduğu 61 eksik FK indeksi eklendi.
+
+### 8. Şifre politikası
+- Supabase minimum şifre uzunluğu 6'dan 8'e çekildi; uygulamadaki 8 karakter kuralıyla uyumlu hale getirildi.
+- HaveIBeenPwned koruması Pro plan gerektirdiği için etkinleştirilemedi.
+- Şifre/e-posta/MFA değişiklik bildirimleri etkinleştirildi.
+
+## Doğrulama
+
+- Anonim `admin_profiles` ve `send_group_message`: 401.
+- Anonim izinli `hood_ils`, `public_hood_provinces`, `public_business_site`: 200.
+- Auth `write_access_status`, `admin_moderation_terms`, `admin_profile_detail`: 200.
+- 404 ve favicon MIME testleri başarılı.
+- Admin panel mobil görünümde yatay taşma/JS hatası yok.
+
+## Kalan bilinen noktalar
+
+- 42 RLS initplan performans uyarısı (satır başına auth fonksiyonu çağrısı) ve 5 multiple permissive policy uyarısı sürüyor.
+- HaveIBeenPwned koruması Supabase Pro gerektiriyor.
+- Admin panelin yüksek riskli RPC'leri ayrıca step-up grant istemiyor; panel Cloudflare Access + admin rolüyle korunuyor.
