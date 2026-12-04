@@ -149,3 +149,14 @@ Test:
 - KVKK bağlantısı ve destek adresi eklendi.
 
 - App: `app.js?v=190`, `styles.css?v=114`
+
+### Doğrulama e-postası testi
+
+- Resend kayıtlarında eski doğrulama e-postası `2026-12-03 23:07 UTC` tarihinde **varsayılan İngilizce Supabase şablonuyla** gönderilmiş.
+- Bu e-posta, özel confirmation şablonu devreye girmeden önceki kayıt.
+- Yeni confirmation şablonu güncellendikten sonra test kaydı oluşturuldu:
+  - Konu: `Mahallemiz e-posta adresini doğrula`
+  - Gönderen: `Mahallemiz <noreply@mahallemiz.net>`
+  - Markalı Türkçe HTML şablon
+  - Resend durumu: delivered
+- Eski e-postanın içeriği geriye dönük değiştirilemez; yeni kayıt/doğrulama e-postaları düzeltilmiş şablonla gönderilir.
