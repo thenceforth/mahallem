@@ -74,3 +74,16 @@ Migration: `102_iban_auto_block.sql`
 
 Migration: `103_moderation_review_queue.sql`  
 Admin sürümü: `admin.js?v=21`
+
+## Onaylı sakin doğrulamasını kaldırma
+
+- Admin panelindeki **Doğrulamalar** ve **Sakinler** listelerinde onaylı hesaplar için **Onayı kaldır** butonu eklendi.
+- Buton, onaylı olmayan ve yönetici hesaplarında gösterilmez.
+- İşlem sonrası:
+  - Profil `verified = false` yapılır.
+  - İlgili son onaylı doğrulama kaydı `rejected` durumuna alınır.
+  - İçeriklerdeki “Onaylı sakin” rozeti geri çekilir.
+  - Kullanıcı yeniden doğrulama başvurusu yapabilir.
+  - İşlem `moderation_actions` tablosuna denetim kaydı olarak yazılır.
+- Test: geçici doğrulanmış kullanıcıda onay kaldırıldı; `verified=false` ve doğrulama durumu `rejected` oldu. Test hesabı silindi.
+- Admin sürümü: `admin.js?v=22`

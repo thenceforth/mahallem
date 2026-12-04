@@ -802,7 +802,9 @@
         (r.status === 'pending'
           ? '<div class="adm-actions"><button class="prod-btn sm" data-approve-ver="' + r.verification_id + '">Onayla</button>' +
             '<button class="prod-btn ghost sm" data-reject-ver="' + r.verification_id + '">Reddet</button></div>'
-          : '') +
+          : r.status === 'approved'
+            ? '<div class="adm-actions"><button class="prod-btn ghost sm" data-revoke-ver="' + r.profile_id + '">Onayı kaldır</button></div>'
+            : '') +
         '</div>';
     }).join('');
   }
@@ -816,7 +818,9 @@
         '<div class="adm-meta">' + esc(r.user_no) + ' · ' + esc(r.hood_name || 'Mahalle seçilmedi') + ' · ' +
           esc(r.role === 'admin' ? 'Platform yöneticisi' : r.role === 'sakin' ? 'Sakin' : r.role) + ' · ' + fmtDate(r.created_at) + '</div>' +
         '</div><span class="adm-badge ' + (r.verified ? 'active' : 'pending') + '">' + (r.verified ? 'Onaylı sakin' : 'Sakin') + '</span></div>' +
-        '<div class="adm-actions"><button class="prod-btn ghost sm" type="button" data-profile="' + r.profile_id + '">Profili gör</button></div></div>';
+        '<div class="adm-actions"><button class="prod-btn ghost sm" type="button" data-profile="' + r.profile_id + '">Profili gör</button>' +
+        (r.verified && r.role !== 'admin' ? '<button class="prod-btn ghost sm" type="button" data-revoke-ver="' + r.profile_id + '">Onayı kaldır</button>' : '') +
+        '</div></div>';
     }).join('');
   }
 
@@ -971,6 +975,17 @@
       b.onclick = async function () {
         try { await reviewVerification(b.dataset.rejectVer, false); }
         catch (e) { alert(e.message || 'Reddedilemedi.'); }
+      };
+    });
+    document.querySelectorAll('[data-revoke-ver]').forEach(function (b) {
+      b.onclick = async function () {
+        if (!confirm('Bu hesabın “Onaylı sakin” statüsü kaldırılsın mı? Hesap yeniden başvuru yapabilir.')) return;
+        b.disabled = true;
+        try {
+          await api('/rest/v1/rpc/admin_revoke_resident_verification', { method: 'POST', body: JSON.stringify({ p_profile_id: b.dataset.revokeVer, p_note: '' }) });
+          await loadAll(); render();
+          alert('Onaylı sakin statüsü kaldırıldı.');
+        } catch (e) { alert(e.message || 'Onay kaldırılamadı.'); b.disabled = false; }
       };
     });
     document.querySelectorAll('[data-profile]').forEach(function (b) {
