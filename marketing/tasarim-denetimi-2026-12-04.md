@@ -173,3 +173,11 @@ Tarih: 4 Aralık 2026
 - Mobilde 390px genişlikte taşma yok; Google düğmesi 324px.
 - Google GIS stil kaynağı CSP'ye eklendi; fallback yalnızca Google düğmesi yüklenemezse gösteriliyor.
 - `app.js?v=168`, `styles.css?v=103`.
+
+## Profesyonel yönetim merkezi
+- Koyu yeşil sol menü, gruplanmış gezinme ve bekleyen iş sayacı.
+- Genel bakış: 6 KPI, 14 günlük gönderi/yorum grafiği, işlem merkezi, son gönderiler ve platform durumu.
+- `admin_daily_metrics` RPC ile gerçek günlük veriler.
+- Yenile düğmesi, canlı veri saati, hızlı işlem bağlantıları.
+- Mobilde yatay kaydırılabilir menü ve 2 sütunlu KPI düzeni.
+- `admin.js?v=12`, admin HTML/CSS yenilendi.

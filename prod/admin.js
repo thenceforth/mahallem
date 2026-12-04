@@ -21,7 +21,8 @@
     recovery: [],
     reports: [],
     moderationTerms: [],
-    tab: 'business',
+    daily: [],
+    tab: 'overview',
     loading: false,
     error: ''
   };
@@ -185,7 +186,8 @@
       api('/rest/v1/rpc/admin_product_metrics', { method: 'POST', body: '{}' }),
       api('/rest/v1/rpc/admin_recovery_requests', { method: 'POST', body: '{}' }),
       api('/rest/v1/rpc/admin_reports', { method: 'POST', body: '{}' }),
-      api('/rest/v1/rpc/admin_moderation_terms', { method: 'POST', body: '{}' })
+      api('/rest/v1/rpc/admin_moderation_terms', { method: 'POST', body: '{}' }),
+      api('/rest/v1/rpc/admin_daily_metrics', { method: 'POST', body: JSON.stringify({ p_days: 14 }) })
     ]);
     state.businesses = res[0] || [];
     state.institutions = res[1] || [];
@@ -198,6 +200,7 @@
     state.recovery = res[8] || [];
     state.reports = res[9] || [];
     state.moderationTerms = res[10] || [];
+    state.daily = res[11] || [];
   }
 
   function gate(title, text, kind) {
@@ -208,6 +211,110 @@
         (kind === 'login'
           ? '<a class="prod-btn" href="/?giris=1">Yönetici girişi yap</a><p class="adm-note">Giriş yaptıktan sonra bu sayfaya dön.</p>'
           : '<a class="prod-btn ghost" href="/">Ana sayfaya dön</a>') +
+      '</div>';
+  }
+
+  var ADMIN_TAB_META = {
+    overview: { title: 'Genel bakış', eyebrow: 'Kontrol merkezi', desc: 'Topluluğun günlük nabzı, bekleyen işler ve son hareketler.' },
+    profiles: { title: 'Profiller', eyebrow: 'Topluluk', desc: 'Platformdaki tüm hesapları görüntüle, detayları incele ve yönet.' },
+    residents: { title: 'Sakinler', eyebrow: 'Topluluk', desc: 'Mahalle sakinlerinin üyelik ve doğrulama durumları.' },
+    posts: { title: 'Gönderiler', eyebrow: 'Topluluk', desc: 'Mahalle akışındaki gönderileri ve moderasyon durumlarını incele.' },
+    sites: { title: 'İşletme siteleri', eyebrow: 'Kurumlar', desc: 'İşletme sahiplerinin yayınladığı mahalle siteleri.' },
+    business: { title: 'İşletme başvuruları', eyebrow: 'Kurumlar', desc: 'Yeni işletme başvurularını incele ve onayla.' },
+    belediye: { title: 'Belediyeler', eyebrow: 'Kurumlar', desc: 'Doğrulanmış belediye hesapları ve duyuru yetkileri.' },
+    muhtar: { title: 'Muhtarlıklar', eyebrow: 'Kurumlar', desc: 'Mahalle muhtarlıkları ve resmî hesap durumları.' },
+    verification: { title: 'Doğrulamalar', eyebrow: 'Güven', desc: 'Onaylı sakin başvurularını değerlendir.' },
+    reports: { title: 'Moderasyon', eyebrow: 'Güven', desc: 'Şikâyet kuyruğu, içerik işlemleri ve anahtar kelime filtreleri.' },
+    recovery: { title: 'Hesap kurtarma', eyebrow: 'Destek', desc: 'Erişim sorunu yaşayan kullanıcıların kurtarma talepleri.' }
+  };
+
+  function admTabCount(tabs, id) {
+    var t = tabs.filter(function (x) { return x.id === id; })[0];
+    return t ? t.count : 0;
+  }
+  function admTabPending(tabs, id) {
+    var t = tabs.filter(function (x) { return x.id === id; })[0];
+    return t ? t.pending : 0;
+  }
+
+  function renderSidebar(tabs) {
+    var groups = [
+      { label: 'Genel', items: ['overview'] },
+      { label: 'Topluluk', items: ['profiles', 'residents', 'posts'] },
+      { label: 'Kurumlar', items: ['business', 'sites', 'belediye', 'muhtar'] },
+      { label: 'Güven ve destek', items: ['reports', 'verification', 'recovery'] }
+    ];
+    var nav = groups.map(function (g) {
+      return '<div class="adm-nav-group"><div class="adm-nav-label">' + g.label + '</div>' + g.items.map(function (id) {
+        var meta = ADMIN_TAB_META[id] || { title: id };
+        var pending = admTabPending(tabs, id);
+        return '<button type="button" class="adm-nav-item' + (state.tab === id ? ' on' : '') + '" data-tab="' + id + '"><span>' + meta.title + '</span>' +
+          (id === 'overview' ? '' : '<small>' + admTabCount(tabs, id) + '</small>') +
+          (pending ? '<i class="adm-nav-pending">' + pending + '</i>' : '') + '</button>';
+      }).join('') + '</div>';
+    }).join('');
+    return '<aside class="adm-sidebar"><a class="adm-brand" href="/"><span class="adm-brand-mark">M</span><span><b>Mahallemiz</b><small>Yönetim merkezi</small></span></a>' +
+      '<div class="adm-side-user"><span class="adm-side-avatar">' + esc(avatar(state.profile.display_name)) + '</span><div><b>' + esc(state.profile.display_name) + '</b><small>' + esc(state.profile.user_no) + ' · Yönetici</small></div></div>' +
+      '<nav class="adm-side-nav">' + nav + '</nav>' +
+      '<div class="adm-side-foot"><span class="adm-live-dot"></span> Canlı bağlantı<small>Supabase · otomatik yenileme yok</small><a href="/" class="adm-side-link">Siteye dön →</a></div></aside>';
+  }
+
+  function admTrend(cur, prev) {
+    if (!prev) return cur ? 'Yeni hareket' : 'Değişim yok';
+    var diff = Math.round((cur - prev) / prev * 100);
+    return (diff > 0 ? '+' : '') + diff + '% önceki 7 güne göre';
+  }
+
+  function renderActivityChart(daily) {
+    if (!daily || !daily.length) return '<div class="adm-chart-empty">Grafik verisi hazırlanıyor…</div>';
+    var max = 1;
+    daily.forEach(function (d) { max = Math.max(max, (Number(d.posts) || 0) + (Number(d.comments) || 0)); });
+    var bars = daily.map(function (d, i) {
+      var p = Number(d.posts) || 0, c = Number(d.comments) || 0;
+      var ph = Math.round(p / max * 100), ch = Math.round(c / max * 100);
+      var label = new Date(d.day + 'T12:00:00').toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' });
+      return '<div class="adm-chart-col" title="' + esc(label) + ': ' + p + ' gönderi, ' + c + ' yorum"><div class="adm-chart-bars"><i class="post" style="height:' + Math.max(2, ph) + '%"></i><i class="comment" style="height:' + Math.max(2, ch) + '%"></i></div><span>' + (i === daily.length - 1 ? 'Bugün' : esc(label)) + '</span></div>';
+    }).join('');
+    return '<div class="adm-chart"><div class="adm-chart-bars-wrap">' + bars + '</div><div class="adm-chart-legend"><span><i class="post"></i> Gönderi</span><span><i class="comment"></i> Yorum</span></div></div>';
+  }
+
+  function renderOverview(tabs, pending) {
+    var m = state.metrics || {};
+    var daily = state.daily || [];
+    var last7 = daily.slice(-7), prev7 = daily.slice(-14, -7);
+    function sum(arr, key) { return arr.reduce(function (n, x) { return n + (Number(x[key]) || 0); }, 0); }
+    var posts7 = Number(m.posts_7d || sum(last7, 'posts'));
+    var comments7 = Number(m.comments_7d || sum(last7, 'comments'));
+    var signups7 = sum(last7, 'signups');
+    var pendingTotal = pending.biz + pending.inst + pending.ver + pending.recovery + pending.reports;
+    var kpis = [
+      { label: 'Toplam profil', value: state.profiles.length, sub: state.profiles.filter(function (x) { return x.verified; }).length + ' onaylı sakin', tone: 'brand' },
+      { label: '7 günlük aktif üye', value: Number(m.active_members_7d || 0), sub: 'Son 7 günde etkileşim', tone: 'blue' },
+      { label: 'Son 7 gün gönderi', value: posts7, sub: admTrend(posts7, sum(prev7, 'posts')), tone: 'green' },
+      { label: 'Son 7 gün yorum', value: comments7, sub: admTrend(comments7, sum(prev7, 'comments')), tone: 'green' },
+      { label: 'Bekleyen işlem', value: pendingTotal, sub: pendingTotal ? 'İşlem gerektiriyor' : 'Kuyruk temiz', tone: pendingTotal ? 'amber' : 'muted' },
+      { label: 'Açık şikâyet', value: pending.reports, sub: pending.reports ? 'Moderasyon bekliyor' : 'Şikâyet yok', tone: pending.reports ? 'red' : 'muted' }
+    ];
+    var queues = [
+      { id: 'business', label: 'İşletme başvuruları', count: pending.biz },
+      { id: 'belediye', label: 'Belediye başvuruları', count: pending.inst },
+      { id: 'verification', label: 'Sakin doğrulamaları', count: pending.ver },
+      { id: 'reports', label: 'Şikâyetler', count: pending.reports },
+      { id: 'recovery', label: 'Hesap kurtarma', count: pending.recovery }
+    ];
+    var recentPosts = (state.posts || []).slice(0, 4).map(function (p) {
+      return '<button type="button" class="adm-activity-row" data-tab="posts"><span class="adm-activity-dot"></span><span class="adm-activity-txt"><b>' + esc(publicName(p.author_display || 'Komşu')) + '</b><small>' + esc(String(p.body || '').slice(0, 95)) + '</small></span><time>' + esc(fmtDateTime(p.created_at)) + '</time></button>';
+    }).join('');
+    var queueRows = queues.map(function (q) {
+      return '<button type="button" class="adm-queue-row" data-tab="' + q.id + '"><span class="adm-queue-ic adm-queue-ic--' + (q.count ? 'pending' : 'ok') + '">' + (q.count || '✓') + '</span><span><b>' + q.label + '</b><small>' + (q.count ? 'İnceleme bekliyor' : 'Bekleyen yok') + '</small></span><span class="adm-queue-arrow">→</span></button>';
+    }).join('');
+    return '<div class="adm-overview">' +
+      '<section class="adm-welcome"><div><p class="adm-eyebrow">' + new Date().toLocaleDateString('tr-TR', { weekday: 'long', day: 'numeric', month: 'long' }) + '</p><h2>Hoş geldin, ' + esc(publicName(state.profile.display_name)) + '.</h2><p>Topluluğun nabzı aşağıda. Önce bekleyen işleri, sonra son hareketleri kontrol edebilirsin.</p></div><div class="adm-welcome-actions"><button class="prod-btn sm" data-tab="reports">Moderasyonu aç</button><button class="prod-btn ghost sm" data-tab="verification">Doğrulamalar</button></div></section>' +
+      '<div class="adm-kpi-grid">' + kpis.map(function (k) { return '<div class="adm-kpi adm-kpi--' + k.tone + '"><span>' + k.label + '</span><b>' + k.value + '</b><small>' + esc(k.sub) + '</small></div>'; }).join('') + '</div>' +
+      '<div class="adm-overview-grid"><section class="adm-panel adm-chart-panel"><div class="adm-panel-head"><div><span class="adm-eyebrow">Son 14 gün</span><h3>Topluluk hareketi</h3></div><span class="adm-panel-note">Gönderi + yorum</span></div>' + renderActivityChart(daily) + '</section>' +
+        '<section class="adm-panel"><div class="adm-panel-head"><div><span class="adm-eyebrow">İşlem merkezi</span><h3>Bekleyen işler</h3></div><span class="adm-badge ' + (pendingTotal ? 'pending' : 'active') + '">' + (pendingTotal ? pendingTotal + ' açık' : 'Temiz') + '</span></div><div class="adm-queue-list">' + queueRows + '</div></section></div>' +
+      '<div class="adm-overview-grid"><section class="adm-panel"><div class="adm-panel-head"><div><span class="adm-eyebrow">Akış</span><h3>Son gönderiler</h3></div><button class="prod-linkbtn" data-tab="posts">Tümünü gör</button></div><div class="adm-activity-list">' + (recentPosts || '<div class="adm-meta">Henüz gönderi yok.</div>') + '</div></section>' +
+        '<section class="adm-panel adm-system-panel"><div class="adm-panel-head"><div><span class="adm-eyebrow">Sistem</span><h3>Platform durumu</h3></div><span class="adm-badge active">Çevrimiçi</span></div><div class="adm-system-row"><span>Veritabanı</span><b>Supabase bağlı</b></div><div class="adm-system-row"><span>Haftalık özet abonesi</span><b>' + Number(m.digest_optins || 0) + '</b></div><div class="adm-system-row"><span>Davetle gelen (7g)</span><b>' + Number(m.referrals_7d || 0) + '</b></div><div class="adm-system-row"><span>Yeni kurum başvurusu</span><b>' + Number(m.institution_leads_new || 0) + '</b></div><div class="adm-system-row"><span>Son yenileme</span><b>az önce</b></div></section></div>' +
       '</div>';
   }
 
@@ -241,6 +348,7 @@
     ];
     var body = '';
     if (state.loading) body = '<div class="adm-empty">Yönetim verileri yükleniyor…</div>';
+    else if (state.tab === 'overview') body = renderOverview(tabs, { biz: pendingBiz, inst: pendingInst, ver: pendingVer, recovery: pendingRecovery, reports: pendingReports });
     else if (state.error) body = '<div class="adm-empty" style="color:#A33A2A">' + esc(state.error) + '</div>';
     else if (state.tab === 'profiles') body = listProfiles();
     else if (state.tab === 'posts') body = listPosts();
@@ -252,48 +360,23 @@
     else if (state.tab === 'recovery') body = listRecovery();
     else if (state.tab === 'reports') body = listModeration();
     else body = listResidents();
+    var meta = ADMIN_TAB_META[state.tab] || { title: 'Yönetim', eyebrow: 'Yönetim', desc: '' };
+    var showSearch = state.tab !== 'overview';
+    var toolbar = showSearch ? '<div class="adm-toolbar"><div class="adm-search-wrap"><span>⌕</span><input class="prod-input adm-search" id="adm-search" placeholder="Ad, MH no, e-posta veya mahalle ara…" value="' + esc(state.search) + '"></div>' +
+      (state.tab === 'profiles' ? '<button class="prod-btn ghost sm" type="button" data-export-profiles="1">CSV indir</button>' : '') +
+      '<span class="adm-result">' + (/^\s*$/.test(state.search) ? 'Tüm kayıtlar' : 'Arama sonuçları') + '</span></div>' : '';
     ROOT.innerHTML =
-      '<div class="adm-wrap">' +
-        '<header class="adm-top"><a class="prod-brand" href="/">Mahallemiz</a><span class="prod-badge">Yönetim</span>' +
-          '<div class="adm-top-right"><span class="adm-user"><span class="prod-avatar">' + esc(avatar(state.profile.display_name)) + '</span>' +
-            esc(state.profile.display_name) + ' · ' + esc(state.profile.user_no) + '</span>' +
-            '<a class="prod-btn ghost sm" href="/">Siteye dön</a>' +
-            '<button class="prod-btn ghost sm" id="adm-logout">Çıkış</button></div></header>' +
-        '<div class="adm-head"><div><h1>Yönetim paneli</h1>' +
-          '<p>Profilleri, sakin gönderilerini, işletme sitelerini ve başvuruları tek yerden yönet.</p>' +
-          '<p class="adm-mail-note">Onay istekleri e-posta adresine otomatik bildirim olarak gönderilir.</p></div>' +
-          '<span class="adm-live">● Canlı veri · ' + new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }) + '</span></div>' +
-        '<div class="adm-stats">' +
-          '<div class="adm-stat"><b>' + state.profiles.length + '</b><span>Toplam profil</span></div>' +
-          '<div class="adm-stat"><b>' + verifiedResidents + '</b><span>Onaylı sakin</span></div>' +
-          '<div class="adm-stat"><b>' + businessOwners + '</b><span>İşletme sahibi</span></div>' +
-          '<div class="adm-stat"><b>' + (activeBiz + activeInst) + '</b><span>Aktif işletme + kurum</span></div>' +
-          '<div class="adm-stat"><b>' + (pendingBiz + pendingInst) + '</b><span>Bekleyen başvuru</span></div>' +
-          '<div class="adm-stat"><b>' + pendingVer + '</b><span>Bekleyen doğrulama</span></div>' +
-          '<div class="adm-stat"><b>' + pendingRecovery + '</b><span>Hesap kurtarma</span></div>' +
-          '<div class="adm-stat"><b>' + state.posts.length + '</b><span>Toplam gönderi</span></div>' +
-          '<div class="adm-stat"><b>' + state.businessSites.length + '</b><span>İşletme sitesi</span></div>' +
-          '<div class="adm-stat"><b>' + Number((state.metrics && state.metrics.active_members_7d) || 0) + '</b><span>7 günlük aktif üye</span></div>' +
-          '<div class="adm-stat"><b>' + Number((state.metrics && state.metrics.posts_7d) || 0) + '</b><span>Son 7 gün gönderi</span></div>' +
-          '<div class="adm-stat"><b>' + Number((state.metrics && state.metrics.comments_7d) || 0) + '</b><span>Son 7 gün yorum</span></div>' +
-          '<div class="adm-stat"><b>' + Number((state.metrics && state.metrics.referrals_7d) || 0) + '</b><span>Davetle gelen (7g)</span></div>' +
-          '<div class="adm-stat"><b>' + Number((state.metrics && state.metrics.digest_optins) || 0) + '</b><span>Haftalık özet abonesi</span></div>' +
-          '<div class="adm-stat"><b>' + Number((state.metrics && state.metrics.institution_leads_new) || 0) + '</b><span>Yeni kurum başvurusu</span></div>' +
-        '</div>' +
-        '<div class="adm-tabs">' + tabs.map(function (t) {
-          return '<button class="adm-tab' + (state.tab === t.id ? ' on' : '') + '" data-tab="' + t.id + '">' + t.label +
-            ' <span style="opacity:.7">' + t.count + (t.pending ? ' · ' + t.pending + ' bekliyor' : '') + '</span></button>';
-        }).join('') + '</div>' +
-        '<div class="adm-toolbar"><input class="prod-input adm-search" id="adm-search" placeholder="Ad, MH no, e-posta veya mahalle ara…" value="' + esc(state.search) + '">' +
-          (state.tab === 'profiles' ? '<button class="prod-btn ghost sm" type="button" data-export-profiles="1">CSV indir</button>' : '') +
-          '<span class="adm-result">' + (/^\s*$/.test(state.search) ? 'Tüm kayıtlar' : 'Arama sonuçları') + '</span></div>' +
-        '<div class="adm-list">' + body + '</div>' +
-      '</div>' + renderProfileModal();
+      '<div class="adm-shell">' + renderSidebar(tabs) +
+        '<main class="adm-main"><header class="adm-topbar"><div><div class="adm-crumb">Yönetim <span>/</span> ' + esc(meta.eyebrow) + '</div><h1>' + esc(meta.title) + '</h1><p>' + esc(meta.desc) + '</p></div><div class="adm-top-actions"><span class="adm-live"><i></i> Canlı veri · ' + new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }) + '</span><button class="prod-btn ghost sm" type="button" id="adm-refresh">Yenile</button><a class="prod-btn ghost sm" href="/">Siteye dön</a><button class="prod-btn ghost sm" id="adm-logout">Çıkış</button></div></header>' +
+        toolbar + '<div class="adm-content' + (state.tab === 'overview' ? ' adm-content--overview' : '') + '">' + body + '</div>' +
+      '</main></div>' + renderProfileModal();
 
     document.getElementById('adm-logout').onclick = function () {
       clearSession();
       gate('Çıkış yapıldı', 'Yönetim sayfasından çıkış yaptın.', 'login');
     };
+    var refresh = document.getElementById('adm-refresh');
+    if (refresh) refresh.onclick = async function () { refresh.disabled = true; await loadAll(); render(); };
     document.querySelectorAll('[data-tab]').forEach(function (b) {
       b.onclick = function () { state.tab = b.dataset.tab; render(); };
     });
