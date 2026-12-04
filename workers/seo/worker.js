@@ -76,7 +76,7 @@ function pageHtml(opts) {
     '<style>' + style() + '</style><script type="application/ld+json">' + JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replace(/</g, '\\u003c') + '</script></head><body>' +
     '<header class="top"><div class="topin"><a class="brand" href="/"><span>⌂</span> Mahallemiz</a><nav class="nav"><a class="hide" href="/mahalleler">Türkiye’nin mahalleleri</a><a class="hide" href="/legal.html">Gizlilik</a><a class="btn ghost" href="/?giris=1">Giriş yap</a><a class="btn" href="/?giris=1">Ücretsiz katıl</a></nav></div></header>' +
     opts.body +
-    '<footer class="footer"><span>© 2026 Mahallemiz · Türkiye’nin komşuluk ağı</span><span><a href="/">Ana sayfa</a> · <a href="/mahalleler">Mahalle rehberi</a> · <a href="/basin">Basın</a> · <a href="/legal">KVKK ve gizlilik</a></span></footer>' +
+    '<footer class="footer"><span>© 2026 Mahallemiz · Türkiye’nin komşuluk ağı</span><span><a href="/">Ana sayfa</a> · <a href="/kurumsal">Kurumsal</a> · <a href="/destek">Destek</a> · <a href="/guvenlik">Güvenlik</a> · <a href="/mahalleler">Mahalle rehberi</a> · <a href="/basin">Basın</a> · <a href="/legal">KVKK ve gizlilik</a></span></footer>' +
     '</body></html>';
 }
 
@@ -111,7 +111,12 @@ async function sitemap(env) {
     { loc: SITE + '/legal', priority: '0.3', changefreq: 'yearly' },
     { loc: SITE + '/basin', priority: '0.4', changefreq: 'yearly' },
     { loc: SITE + '/belediyeler', priority: '0.7', changefreq: 'monthly' },
-    { loc: SITE + '/isletme', priority: '0.5', changefreq: 'monthly' }
+    { loc: SITE + '/isletme', priority: '0.5', changefreq: 'monthly' },
+    { loc: SITE + '/kurumsal', priority: '0.4', changefreq: 'yearly' },
+    { loc: SITE + '/hakkinda', priority: '0.4', changefreq: 'yearly' },
+    { loc: SITE + '/destek', priority: '0.4', changefreq: 'monthly' },
+    { loc: SITE + '/iletisim', priority: '0.3', changefreq: 'yearly' },
+    { loc: SITE + '/guvenlik', priority: '0.3', changefreq: 'yearly' }
   ];
   (rows || []).forEach(function (r) {
     if (!r.il || !r.ilce) return;

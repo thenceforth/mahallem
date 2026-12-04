@@ -160,3 +160,20 @@ Test:
   - Markalı Türkçe HTML şablon
   - Resend durumu: delivered
 - Eski e-postanın içeriği geriye dönük değiştirilemez; yeni kayıt/doğrulama e-postaları düzeltilmiş şablonla gönderilir.
+
+## Kurumsal güven katmanı
+
+- `/kurumsal`: kurumsal güven merkezi; hakkında, iletişim, destek, güvenlik, KVKK ve basın bağlantıları.
+- `/hakkinda`: misyon, çalışma modeli ve ilkeler.
+- `/iletisim`: destek, KVKK, güvenlik ve basın kanalları.
+- `/destek`: sık sorulan sorular ve destek rehberi.
+- `/durum`: `/api/health` üzerinden uygulama API durumu.
+- `/.well-known/security.txt` ve `/security.txt` eklendi.
+- Landing ve statik sayfalara kurumsal footer/bağlantılar eklendi.
+- `/api/health` herkese açık, sır içermeyen sağlık uç noktası.
+- Supabase güvenlik bildirim e-postaları (şifre/e-posta/MFA değişikliği) Türkçe markalı şablonlara çevrildi.
+- Sitemap’e kurumsal sayfalar eklendi.
+- Operasyon el kitabı: `marketing/kurumsal-operasyon-el-kitabi.md`.
+
+Test: kurumsal sayfalar mobilde 390px taşmasız; `/durum` API durumunu “Çalışıyor” gösteriyor; `/api/health`, `security.txt` ve yeni sitemap URL’leri 200; landing footer bağlantıları mevcut.
+- App: `app.js?v=192`, `styles.css?v=115`
