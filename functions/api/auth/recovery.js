@@ -1,4 +1,4 @@
-import { securityGuard, withinRateLimit, clientIp, rateLimitedResponse } from '../../_lib/security.js';
+import { securityGuard, withinRateLimit, clientIp, rateLimitedResponse, verifyTurnstile } from '../../_lib/security.js';
 export async function onRequestPost(context) {
   const { request, env } = context;
   try {
@@ -8,6 +8,10 @@ export async function onRequestPost(context) {
     if (!(await withinRateLimit(env, 'password-recovery:' + ip, 20, 900))) return rateLimitedResponse();
     if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY || !env.RESEND_API_KEY) return json({ error: 'Sunucu yapılandırması eksik.' }, 500);
     const body = await request.json().catch(function () { return {}; });
+    if (!(await verifyTurnstile(env, body.turnstile_token, ip))) {
+      return json({ error: 'Güvenlik doğrulaması gerekli. Lütfen formu yeniden doldur.' }, 400);
+    }
+
     const email = String(body.email || '').trim().toLowerCase();
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || email.length > 160) return json({ error: 'Geçerli bir e-posta adresi gir.' }, 400);
     const base = env.SUPABASE_URL.replace(/\/$/, '');

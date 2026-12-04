@@ -10,7 +10,9 @@
     if (!email || email.indexOf('@') < 1) { err.hidden = false; err.textContent = 'Geçerli bir e-posta adresi gir.'; return; }
     btn.disabled = true; btn.textContent = 'Gönderiliyor…';
     try {
-      var res = await fetch('/api/auth/recovery', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: email }) });
+      var ts = (window.turnstile && window.turnstile.getResponse && window.turnstile.getResponse()) || document.querySelector('[name="cf-turnstile-response"]');
+    if (!ts || !ts.value) { err.hidden = false; err.textContent = 'Güvenlik doğrulaması tamamlanıyor; birkaç saniye sonra tekrar dene.'; btn.disabled = false; btn.textContent = 'Sıfırlama bağlantısı gönder'; return; }
+    var res = await fetch('/api/auth/recovery', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: email, turnstile_token: ts.value }) });
       var data = await res.json().catch(function () { return {}; });
       if (!res.ok) throw new Error(data.error || 'Bağlantı gönderilemedi.');
       document.getElementById('sifre-form-wrap').hidden = true;

@@ -47,6 +47,7 @@
     .mun-footer { margin-top:34px; padding-top:18px; border-top:1px solid var(--prod-line); display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; color:var(--prod-muted); font-size:11.5px; }
     @media (max-width:800px) { .mun-grid { grid-template-columns:1fr; } .mun-hero { padding-top:28px; } .mun-page { padding-left:15px; padding-right:15px; } }
   </style>
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 </head>
 <body class="prod-body">
 <main class="mun-page">
@@ -124,6 +125,7 @@
           <label class="prod-field"><span>Kısa not</span><textarea class="prod-textarea" id="lead-note" maxlength="1000" rows="2" placeholder="Kaç mahalle, hangi hizmetler?"></textarea></label>
           <label class="prod-consent" style="display:flex;gap:8px;align-items:flex-start;margin:8px 0 10px;font-size:11.5px;line-height:1.5"><input type="checkbox" id="lead-consent" required><span>İletişim bilgilerimin bu başvuru için işlenmesini kabul ediyorum. <a href="legal#kvkk" target="_blank" rel="noopener">KVKK</a></span></label>
           <input type="text" id="lead-website" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
+          <div class="cf-turnstile" data-sitekey="0x4AAAAAAGfFpsyiPxhdIW_1" data-theme="light" data-size="flexible" style="margin:10px 0"></div>
           <button class="prod-btn" id="lead-submit" type="submit" style="width:100%">Başvuruyu gönder</button>
           <p class="prod-error" id="lead-status" style="display:none;margin-top:10px"></p>
         </form>
@@ -148,7 +150,8 @@
     <span><a href="./">Ana sayfa</a> · <a href="basin">Basın</a> · <a href="legal">KVKK</a> · <a href="mahalleler">Mahalle rehberi</a></span>
   </footer>
 </main>
-  <script src="belediyeler.js?v=1"></script>
+  <script src="belediyeler.js?v=2"></script>
   <script src="traffic.js?v=1" defer></script>
 </body>
 </html>
+

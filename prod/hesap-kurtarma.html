@@ -7,6 +7,7 @@
   <title>Hesap kurtarma · Mahallemiz</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css?v=105">
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 </head>
 <body class="prod-body">
   <div class="prod-top"><div class="prod-top-in">
@@ -40,7 +41,8 @@
                 <option value="other">Diğer erişim sorunu</option>
               </select></label>
               <label class="prod-field"><span>Durumu anlat</span><textarea class="prod-textarea" id="rc-details" rows="5" maxlength="2000" placeholder="Ne olduğunu, en son ne zaman giriş yaptığını ve varsa tanımadığın hareketleri kısaca yaz." required></textarea></label>
-              <label class="recovery-honeypot" aria-hidden="true">Website<input id="rc-website" tabindex="-1" autocomplete="off"></label>
+              <label class="recovery-honeypot" aria-hidden="true">Website<input id="rc-website" tabindex="-1" autocomplete="off"></label>          <div class="cf-turnstile" data-sitekey="0x4AAAAAAGfFpsyiPxhdIW_1" data-theme="light" data-size="flexible" style="margin:12px 0"></div>
+
               <label class="recovery-consent"><input type="checkbox" id="rc-consent"> <span>Hesap güvenliği için bilgilerimin incelenmesini ve benimle iletişime geçilmesini kabul ediyorum. <a href="legal#kvkk" target="_blank" rel="noopener">KVKK</a></span></label>
               <p class="prod-error" id="rc-error" hidden></p>
               <button class="prod-btn recovery-submit" id="rc-submit" type="submit">Kurtarma talebi gönder</button>
@@ -73,7 +75,7 @@
       </div>
     </div>
   </main>
-  <script src="hesap-kurtarma.js?v=1"></script>
+  <script src="hesap-kurtarma.js?v=2"></script>
   <script src="traffic.js?v=1" defer></script>
 </body>
 </html>

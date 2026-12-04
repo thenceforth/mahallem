@@ -15,6 +15,8 @@
     if (!document.getElementById('rc-consent').checked) return showError('Devam etmek için bilgilendirme onayını işaretle.');
     btn.disabled = true; btn.textContent = 'Gönderiliyor…';
     try {
+      var ts = (window.turnstile && window.turnstile.getResponse && window.turnstile.getResponse()) || document.querySelector('[name="cf-turnstile-response"]');
+      if (!ts || !ts.value) { showError('Güvenlik doğrulaması tamamlanıyor; birkaç saniye sonra tekrar dene.'); btn.disabled = false; btn.textContent = 'Kurtarma talebi gönder'; return; }
       var res = await fetch('/api/account-recovery', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -27,6 +29,7 @@
           issue: document.getElementById('rc-issue').value,
           details: details,
           consent: true,
+          turnstile_token: ts.value,
           website: document.getElementById('rc-website').value
         })
       });

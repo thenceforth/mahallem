@@ -1,4 +1,4 @@
-import { securityGuard, withinRateLimit, clientIp, rateLimitedResponse } from '../_lib/security.js';
+import { securityGuard, withinRateLimit, clientIp, rateLimitedResponse, verifyTurnstile } from '../_lib/security.js';
 export async function onRequestPost(context) {
   const { request, env } = context;
   try {
@@ -8,6 +8,10 @@ export async function onRequestPost(context) {
     if (!(await withinRateLimit(env, 'institution-lead:' + ip, 20, 900))) return rateLimitedResponse();
     if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) return json({ error: 'Sunucu yapılandırması eksik.' }, 500);
     const body = await request.json().catch(function () { return {}; });
+    if (!(await verifyTurnstile(env, body.turnstile_token, ip))) {
+      return json({ error: 'Güvenlik doğrulaması gerekli. Lütfen formu yeniden doldur.' }, 400);
+    }
+
     if (String(body.website || '').trim()) return json({ ok: true }, 200);
     const kind = body.kind === 'muhtar' ? 'muhtar' : 'belediye';
     const name = String(body.name || '').trim().slice(0, 160);

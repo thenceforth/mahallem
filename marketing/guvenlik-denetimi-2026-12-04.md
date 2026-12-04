@@ -82,3 +82,32 @@ Site; tarayıcı güvenlik başlıkları, API köken/hız kontrolleri, veritaban
 - Cloudflare e-posta obfuscation açık.
 - Resend domaini `verified`; SPF/DKIM gönderim kimlik doğrulaması mevcut.
 - DNSSEC Cloudflare'de etkinleştirildi; DS kaydının registrar/registry tarafında yayılması bekleniyor.
+
+## Son sertleştirme turu
+
+### Cloudflare Turnstile
+
+- Turnstile widget: `Mahallemiz Formları` (managed).
+- Site key `config.js` içinde public olarak tanımlı; secret yalnızca Pages production environment değişkeni `TURNSTILE_SECRET_KEY` olarak duruyor.
+- Sunucu tarafı doğrulama `verifyTurnstile()` ile yapılıyor.
+- Formlar: e-posta giriş bağlantısı, parola sıfırlama, hesap kurtarma, kurum başvurusu.
+- Token yoksa API 400, geçersiz token ile doğrulama yapılmıyor.
+- CSP; `script-src`, `frame-src`, `connect-src`, `style-src` içinde `https://challenges.cloudflare.com` ile güncellendi.
+
+### Cloudflare Access
+
+- Zero Trust organizasyonu oluşturuldu: `mahallemiz.cloudflareaccess.com`.
+- E-posta OTP identity provider eklendi.
+- `mahallemiz.net/admin*` için self-hosted Access uygulaması oluşturuldu.
+- Yalnızca `mehmetalper77@gmail.com` e-postasına izin veren policy tanımlı.
+- Oturum süresi 24 saat; `/admin` ve `/admin.html` artık Access login ekranına yönleniyor.
+
+### DMARC
+
+- `p=quarantine` → `p=reject` alındı. Raporlar `dmarc@` aliasına gidiyor.
+
+### DNSSEC
+
+- Cloudflare zone DNSSEC etkin; DS kaydı:
+  `mahallemiz.net. 3600 IN DS 2371 13 2 629352F9A3FDE3340CDEB530A2FD522CC731C51D5B00502F722B2AD1874CC1A1`
+- Registrar API tokenı DS alanını yazma yetkisine sahip değil; DS kaydının Cloudflare Registrar panelinden eklenmesi gerekiyor. Zone tarafındaki anahtar hazır.

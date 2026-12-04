@@ -1,4 +1,4 @@
-import { securityGuard, withinRateLimit, clientIp, rateLimitedResponse } from '../_lib/security.js';
+import { securityGuard, withinRateLimit, clientIp, rateLimitedResponse, verifyTurnstile } from '../_lib/security.js';
 function esc(v) {
   return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
@@ -48,6 +48,7 @@ export async function onRequestPost(context) {
     if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY || !env.RESEND_API_KEY) return json({ error: 'Sunucu yapılandırması eksik.' }, 500);
     let body = {};
     try { body = await request.json(); } catch (e) {}
+    if (!(await verifyTurnstile(env, body.turnstile_token, ip))) return json({ error: 'Güvenlik doğrulaması gerekli. Lütfen formu yeniden doldur.' }, 400);
     if (String(body.website || '').trim()) return json({ ok: true });
     const email = String(body.email || '').trim().toLowerCase();
     const contactEmail = String(body.contact_email || '').trim().toLowerCase() || email;
@@ -115,3 +116,4 @@ export async function onRequestPost(context) {
 function json(data, status) {
   return new Response(JSON.stringify(data), { status: status || 200, headers: { 'Content-Type': 'application/json' } });
 }
+

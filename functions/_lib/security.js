@@ -74,3 +74,19 @@ export function securityHeaders(response) {
   return new Response(response.body, { status: response.status, statusText: response.statusText, headers: headers });
 }
 
+
+
+export async function verifyTurnstile(env, token, remoteIp) {
+  if (!env || !env.TURNSTILE_SECRET_KEY) return true;
+  if (!token) return false;
+  try {
+    const form = new URLSearchParams();
+    form.set('secret', env.TURNSTILE_SECRET_KEY);
+    form.set('response', String(token).slice(0, 4096));
+    if (remoteIp) form.set('remoteip', remoteIp);
+    const res = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', { method: 'POST', body: form });
+    if (!res.ok) return false;
+    const data = await res.json().catch(function () { return {}; });
+    return data.success === true;
+  } catch (e) { return false; }
+}

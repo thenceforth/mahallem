@@ -7,6 +7,7 @@
   <title>Parola sıfırla · Mahallemiz</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css?v=105">
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 </head>
 <body class="prod-body">
   <div class="prod-top"><div class="prod-top-in">
@@ -23,7 +24,8 @@
         <form id="sifre-form">
           <label class="mfa-gate-label" for="sifre-email">Kayıtlı e-posta adresin</label>
           <input class="prod-input" id="sifre-email" type="email" autocomplete="email" maxlength="120" placeholder="ornek@eposta.com" required>
-          <p class="prod-error" id="sifre-error" hidden></p>
+          <p class="prod-error" id="sifre-error" hidden></p>          <div class="cf-turnstile" data-sitekey="0x4AAAAAAGfFpsyiPxhdIW_1" data-theme="light" data-size="flexible" style="margin:12px 0"></div>
+
           <button class="prod-btn sifre-submit" id="sifre-submit" type="submit">Sıfırlama bağlantısı gönder</button>
         </form>
         <p class="prod-note" style="margin:13px 0 0">Bağlantı 30 dakika geçerlidir. Hesabında kayıtlı olmayan bir adres girersen güvenlik nedeniyle yine aynı yanıt gösterilir.</p>
@@ -38,7 +40,7 @@
       <section class="prod-card sifre-card sifre-success-card"><p>Bağlantı tek kullanımlıktır ve kısa süre içinde geçersiz olur.</p><a class="prod-btn" href="/?giris=1">Giriş ekranına dön</a></section>
     </div>
   </div></main>
-  <script src="sifremi-unuttum.js?v=1"></script>
+  <script src="sifremi-unuttum.js?v=2"></script>
   <script src="traffic.js?v=1" defer></script>
 </body>
 </html>

@@ -28,9 +28,10 @@ Lütfen etkilenen URL'yi, tekrar üretme adımlarını ve mümkünse ekran gör�
 - SPF, DKIM ve DMARC (izleme modu)
 - Sırların repoya alınmaması
 
-## Kapsam dışı
+## Form koruması\n\n- Cloudflare Turnstile; e-posta girişi, parola sıfırlama, hesap kurtarma ve kurum başvurusu formlarında etkin.\n- Yönetim paneli Cloudflare Access + e-posta OTP ile korunuyor.\n\n## Kapsam dışı
 
 - Sosyal mühendislik
 - Hizmet dışı bırakma (DoS) testleri
 - Üçüncü taraf platformların kendi altyapıları
+
 

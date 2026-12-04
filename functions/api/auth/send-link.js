@@ -1,4 +1,4 @@
-import { securityGuard, withinRateLimit, clientIp, rateLimitedResponse } from '../../_lib/security.js';
+import { securityGuard, withinRateLimit, clientIp, rateLimitedResponse, verifyTurnstile } from '../../_lib/security.js';
 export async function onRequestPost(context) {
   const { request, env } = context;
   try {
@@ -10,6 +10,10 @@ export async function onRequestPost(context) {
       return json({ error: 'Sunucu yapılandırması eksik.' }, 500);
     }
     const body = await request.json().catch(function () { return {}; });
+    if (!(await verifyTurnstile(env, body.turnstile_token, ip))) {
+      return json({ error: 'Güvenlik doğrulaması gerekli. Lütfen formu yeniden doldur.' }, 400);
+    }
+
     const email = String(body.email || '').trim().toLowerCase();
     const name = String(body.display_name || '').trim().slice(0, 40);
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || email.length > 160) {

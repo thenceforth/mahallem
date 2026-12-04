@@ -515,11 +515,43 @@ function toast(text) {
   // ------------------------------------------------------------------
   // auth / sihirli bağlantı
   // ------------------------------------------------------------------
-  async function sendMagicLink(email, displayName) {
+  var turnstileScriptPromise = null;
+  var authTurnstileWidgetId = null;
+  function loadTurnstileScript() {
+    if (window.turnstile) return Promise.resolve();
+    if (turnstileScriptPromise) return turnstileScriptPromise;
+    turnstileScriptPromise = new Promise(function (resolve, reject) {
+      var s = document.createElement('script');
+      s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+      s.async = true;
+      s.onload = resolve;
+      s.onerror = reject;
+      document.head.appendChild(s);
+    });
+    return turnstileScriptPromise;
+  }
+  function renderAuthTurnstile() {
+    var el = document.getElementById('auth-turnstile');
+    if (!el || el.getAttribute('data-rendered')) return;
+    el.setAttribute('data-rendered', '1');
+    authTurnstileWidgetId = null;
+    loadTurnstileScript().then(function () {
+      if (window.turnstile) authTurnstileWidgetId = window.turnstile.render(el, { sitekey: CFG.turnstileSiteKey, theme: 'light' });
+    }).catch(function () {});
+  }
+  function authTurnstileToken() {
+    if (window.turnstile && authTurnstileWidgetId !== null) {
+      var token = window.turnstile.getResponse(authTurnstileWidgetId);
+      if (token) return token;
+    }
+    var el = document.querySelector('#auth-turnstile [name="cf-turnstile-response"]');
+    return el ? el.value : '';
+  }
+  async function sendMagicLink(email, displayName, turnstileToken) {
     var res = await fetch('/api/auth/send-link', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email: email, display_name: displayName || '' })
+      body: JSON.stringify({ email: email, display_name: displayName || '', turnstile_token: turnstileToken || '' })
     });
     var data = {};
     try { data = await res.json(); } catch (e) {}
@@ -1759,6 +1791,7 @@ function toast(text) {
           '<form id="auth-form" style="margin-top:10px">' +
             '<label class="prod-field"><span>Görünen ad</span><input class="prod-input" id="auth-name" maxlength="40" autocomplete="name" placeholder="Örn. Merve K."></label>' +
             '<label class="prod-field"><span>E-posta</span><input class="prod-input" id="auth-email" type="email" maxlength="120" autocomplete="email" placeholder="ornek@eposta.com" required></label>' +
+            '<div id="auth-turnstile" class="auth-turnstile"></div>' +
             '<button class="prod-btn" id="auth-send" type="submit" style="width:100%">Giriş bağlantısı gönder</button>' +
           '</form>' +
           '<p class="prod-auth-help">Telefon, adres, konum veya fotoğraf istemiyoruz. Yalnızca e-posta ve mahalle.</p>' +
@@ -1775,11 +1808,13 @@ function toast(text) {
       var email = document.getElementById('auth-email').value.trim();
       var name = document.getElementById('auth-name').value.trim();
       if (!email || email.indexOf('@') < 1) { renderAuth('Geçerli bir e-posta yaz.'); return; }
+      var turnstileToken = authTurnstileToken();
+      if (!turnstileToken) { renderAuth('Güvenlik doğrulaması tamamlanıyor; birkaç saniye sonra tekrar dene.'); return; }
       state.authBusy = true;
       var btn = document.getElementById('auth-send');
       btn.disabled = true; btn.textContent = 'Gönderiliyor…';
       try {
-        await sendMagicLink(email, name);
+        await sendMagicLink(email, name, turnstileToken);
         renderAuth();
         document.querySelector('.prod-card')?.classList.add('sent');
         state.authMessage = 'Giriş bağlantısı gönderildi. E-postanı kontrol et.';
@@ -1791,6 +1826,7 @@ function toast(text) {
     });
     initGoogleButton();
     initPasskeyLogin();
+    renderAuthTurnstile();
   }
 
   // ------------------------------------------------------------------

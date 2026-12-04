@@ -5,6 +5,8 @@
   var btn = document.getElementById('lead-submit');
   form.addEventListener('submit', async function (e) {
     e.preventDefault();
+    var ts = (window.turnstile && window.turnstile.getResponse && window.turnstile.getResponse()) || document.querySelector('[name="cf-turnstile-response"]');
+    if (!ts || !ts.value) { status.textContent = 'Güvenlik doğrulaması tamamlanıyor; birkaç saniye sonra tekrar dene.'; status.style.display = 'block'; return; }
     var data = {
       kind: document.getElementById('lead-kind').value,
       name: document.getElementById('lead-name').value.trim(),
@@ -15,6 +17,7 @@
       phone: document.getElementById('lead-phone').value.trim(),
       note: document.getElementById('lead-note').value.trim(),
       consent: document.getElementById('lead-consent').checked,
+      turnstile_token: ts.value,
       website: document.getElementById('lead-website').value
     };
     btn.disabled = true; btn.textContent = 'Gönderiliyor…';
