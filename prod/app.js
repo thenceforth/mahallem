@@ -1447,16 +1447,10 @@ function toast(text) {
   async function loadBlockedUsers() {
     if (!state.session || !state.profile) return;
     try {
-      var rows = await api('/rest/v1/user_blocks?select=blocked_id&blocker_id=eq.' + encodeURIComponent(state.session.user_id) + '&order=created_at.desc');
-      var ids = (rows || []).map(function (x) { return x.blocked_id; });
-      var users = [];
-      if (ids.length) {
-        var ps = await api('/rest/v1/profiles?id=in.(' + ids.join(',') + ')&select=id,display_name,user_no');
-        users = (ps || []).map(function (p) { return { blocked_id: p.id, display_name: p.display_name, user_no: p.user_no }; });
-      }
-      state.blockedUsers = users;
+      var rows = await api('/rest/v1/rpc/my_blocked_users', { method: 'POST', body: '{}' });
+      state.blockedUsers = rows || [];
       state.blockedIds = {};
-      ids.forEach(function (id) { state.blockedIds[id] = true; });
+      state.blockedUsers.forEach(function (u) { state.blockedIds[u.blocked_id] = true; });
     } catch (e) {
       state.blockedUsers = [];
       state.blockedIds = {};
