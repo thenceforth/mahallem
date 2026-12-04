@@ -19,3 +19,12 @@
 ## Not
 
 Gelişmiş anti-bot, otomatik anahtar kelime filtresi ve e-Devlet yaş entegrasyonu ayrı fazlardadır.
+
+## Mahalle değişikliği ve misafir mahalle
+
+- Birincil mahalle değişikliği **365 günde en fazla 2 kez**.
+- Değişiklikte uygulama içi bildirim ve push bildirimi oluşturulur.
+- İkinci bir **misafir mahalle** seçilebilir.
+- Misafir mahalle sınırsız değiştirilebilir.
+- Misafir mahallede paylaşım, yorum ve yanıt formları gizlenir; yalnızca okuma yapılır.
+- `app.js?v=135`.
