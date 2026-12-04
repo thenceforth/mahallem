@@ -75,3 +75,11 @@ Mobil alt menüde “İşletmeler” erken sıradaydı ve etiketler çok küçü
 - `marketing/audit/visual-profile-mobile-v108.png`
 - `marketing/audit/visual-admin-overview-mobile-v107.png`
 - `marketing/audit/visual-admin-traffic-mobile-v107.png`
+
+## Bülten formu düzeltmesi
+
+- Footer’daki “Bülten” bağlantısı artık bülten bölümüne kaydırıyor ve e-posta alanına odaklanıyor.
+- Form gönderiminde doğrulama/hata mesajı butonun üstünde, kırmızı ve canlı bölge olarak gösteriliyor.
+- Hata ve başarı durumları ayrıca toast bildirimiyle gösteriliyor.
+- Başarılı abonelik ve hata akışları canlı API üzerinde test edildi.
+- Sürüm: app.js v181 / styles.css v109.

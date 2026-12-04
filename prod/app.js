@@ -1206,24 +1206,33 @@ function toast(text) {
     var status = document.getElementById('newsletter-status');
     var button = e && e.target ? e.target.querySelector('button[type="submit"]') : null;
     if (!email || !consent) return;
+    function setNewsletterStatus(message, type) {
+      if (!status) return;
+      status.textContent = message;
+      status.className = 'prod-newsletter-status' + (type ? ' is-' + type : '');
+      if (type === 'error' && message) toast(message);
+    }
     if (!email.value.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.value.trim())) {
-      if (status) status.textContent = 'Geçerli bir e-posta adresi gir.';
+      setNewsletterStatus('Geçerli bir e-posta adresi gir.', 'error');
+      email.focus();
       return;
     }
     if (!consent.checked) {
-      if (status) status.textContent = 'Devam etmek için KVKK onayını işaretle.';
+      setNewsletterStatus('Devam etmek için KVKK onayını işaretle.', 'error');
+      consent.focus();
       return;
     }
-    if (status) status.textContent = 'Gönderiliyor…';
+    setNewsletterStatus('Gönderiliyor…', 'pending');
     if (button) button.disabled = true;
     try {
       var res = await fetch('/api/newsletter/subscribe', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: email.value.trim(), consent: true }) });
       var data = await res.json().catch(function () { return {}; });
       if (!res.ok || !data.ok) throw new Error(data.error || 'Abonelik başlatılamadı.');
-      if (status) status.textContent = data.status === 'already' ? 'Bu e-posta zaten onaylı bülten abonesi.' : 'Onay bağlantısı e-posta adresine gönderildi. Gelen kutunu kontrol et.';
+      setNewsletterStatus(data.status === 'already' ? 'Bu e-posta zaten onaylı bülten abonesi.' : 'Onay bağlantısı e-posta adresine gönderildi. Gelen kutunu kontrol et.', 'ok');
+      toast(data.status === 'already' ? 'Bu e-posta zaten bülten abonesi.' : 'Onay bağlantısı gönderildi.');
       if (data.status !== 'already' && e && e.target) e.target.reset();
     } catch (err) {
-      if (status) status.textContent = err.message || 'Bir hata oluştu; lütfen tekrar dene.';
+      setNewsletterStatus(err.message || 'Bir hata oluştu; lütfen tekrar dene.', 'error');
     } finally {
       if (button) button.disabled = false;
     }
@@ -1369,7 +1378,7 @@ function toast(text) {
     '<button type="button" class="prod-share-btn ghost" data-share="copy">Bağlantıyı kopyala</button></div></section>' +
 
     '<section class="prod-newsletter" id="bulten"><div class="prod-newsletter-copy"><span class="prod-kicker">Mahallemiz bülteni</span><h2>Mahalledeki yenilikler e-postanda.</h2><p>Yeni özellikler, yerel rehber ve tanıtım haberleri için abone ol. Yalnızca onay verdiğin adrese göndeririz.</p></div>' +
-    '<form id="newsletter-form" class="prod-newsletter-form" novalidate><label>E-posta adresin<input id="newsletter-email" type="email" autocomplete="email" placeholder="ornek@eposta.com" required></label><label class="prod-newsletter-consent"><input id="newsletter-consent" type="checkbox" required> <span><a href="legal#kvkk" target="_blank" rel="noopener">KVKK aydınlatma metnini</a> okudum; tanıtım e-postası almak istiyorum.</span></label><button class="prod-btn" type="submit">Bültene abone ol</button><span id="newsletter-status" class="prod-newsletter-status" role="status"></span></form></section>' +
+    '<form id="newsletter-form" class="prod-newsletter-form" novalidate><label>E-posta adresin<input id="newsletter-email" type="email" autocomplete="email" placeholder="ornek@eposta.com" required></label><label class="prod-newsletter-consent"><input id="newsletter-consent" type="checkbox" required> <span><a href="legal#kvkk" target="_blank" rel="noopener">KVKK aydınlatma metnini</a> okudum; tanıtım e-postası almak istiyorum.</span></label><span id="newsletter-status" class="prod-newsletter-status" role="status" aria-live="polite"></span><button class="prod-btn" type="submit">Bültene abone ol</button></form></section>' +
     '<footer class="prod-landing-footer"><a class="prod-brand" href="./">' + icon('home', 18) + ' Mahallemiz</a>' +
       '<div class="prod-row"><a href="https://x.com/mahallemiznet" target="_blank" rel="me noopener">X</a><a href="https://www.instagram.com/mahallemiznet/" target="_blank" rel="me noopener">Instagram</a><a href="belediyeler">Belediyeler</a><a href="mahalleler">Mahalle rehberi</a><a href="#bulten">Bülten</a><a href="basin">Basın</a><a href="#sss">SSS</a><a href="legal#kvkk">KVKK</a><a href="legal#gizlilik">Gizlilik</a><a href="legal#kullanim">Kullanım koşulları</a></div>' +
       '<span>© 2026 Mahallemiz · Tüm hesaplar ve modüller ücretsiz</span></footer>' +
@@ -1392,6 +1401,16 @@ function toast(text) {
   });
   var newsletterForm = document.getElementById('newsletter-form');
   if (newsletterForm) newsletterForm.onsubmit = submitNewsletter;
+  document.querySelectorAll('a[href="#bulten"]').forEach(function (link) {
+    link.onclick = function (e) {
+      e.preventDefault();
+      var section = document.getElementById('bulten');
+      if (!section) return;
+      section.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      history.replaceState(null, '', '#bulten');
+      setTimeout(function () { var input = document.getElementById('newsletter-email'); if (input) input.focus({ preventScroll: true }); }, 420);
+    };
+  });
   startLandingPopups();
   if (location.hash && location.hash.length > 1) {
     setTimeout(function () {
