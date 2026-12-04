@@ -186,6 +186,78 @@ function siteConfirm(options) {
   });
 }
 
+function sitePrompt(options) {
+  var opts = options || {};
+  return new Promise(function (resolve) {
+    var previous = document.activeElement;
+    var overlay = document.createElement('div');
+    overlay.className = 'prod-confirm-overlay';
+    overlay.setAttribute('role', 'presentation');
+    var box = document.createElement('div');
+    box.className = 'prod-confirm';
+    box.setAttribute('role', 'dialog');
+    box.setAttribute('aria-modal', 'true');
+    box.setAttribute('aria-labelledby', 'mh-prompt-title');
+    var title = document.createElement('h3');
+    title.id = 'mh-prompt-title';
+    title.textContent = opts.title || 'Bilgi gir';
+    box.appendChild(title);
+    if (opts.text) {
+      var text = document.createElement('p');
+      text.textContent = opts.text;
+      box.appendChild(text);
+    }
+    var input = document.createElement(opts.inputType === 'text' ? 'input' : 'textarea');
+    input.className = opts.inputType === 'text' ? 'prod-input' : 'prod-textarea';
+    input.value = opts.value || '';
+    input.maxLength = opts.maxLength || 500;
+    input.placeholder = opts.placeholder || '';
+    input.rows = opts.rows || 3;
+    input.style.margin = '11px 0 2px';
+    box.appendChild(input);
+    var actions = document.createElement('div');
+    actions.className = 'prod-confirm-actions';
+    var cancel = document.createElement('button');
+    cancel.type = 'button';
+    cancel.className = 'prod-btn ghost sm';
+    cancel.textContent = opts.cancelLabel || 'Vazgeç';
+    var ok = document.createElement('button');
+    ok.type = 'button';
+    ok.className = 'prod-btn sm' + (opts.danger ? ' prod-confirm-danger' : '');
+    ok.textContent = opts.confirmLabel || 'Gönder';
+    actions.appendChild(cancel);
+    actions.appendChild(ok);
+    box.appendChild(actions);
+    overlay.appendChild(box);
+    function close(value) {
+      document.removeEventListener('keydown', onKey);
+      overlay.remove();
+      if (previous && previous.focus) previous.focus();
+      resolve(value);
+    }
+    function onKey(e) {
+      if (e.key === 'Escape') close(null);
+      if (e.key === 'Tab') {
+        var focusables = [input, cancel, ok];
+        var i = focusables.indexOf(document.activeElement);
+        e.preventDefault();
+        var next = e.shiftKey ? (i <= 0 ? focusables[focusables.length - 1] : focusables[i - 1]) : (i >= focusables.length - 1 ? focusables[0] : focusables[i + 1]);
+        next.focus();
+      }
+    }
+    cancel.onclick = function () { close(null); };
+    ok.onclick = function () {
+      var value = input.value.trim();
+      if (opts.required && !value) { input.focus(); return; }
+      close(value);
+    };
+    overlay.addEventListener('click', function (e) { if (e.target === overlay) close(null); });
+    document.addEventListener('keydown', onKey);
+    document.body.appendChild(overlay);
+    setTimeout(function () { input.focus(); }, 30);
+  });
+}
+
 function toast(text) {
     TOAST.textContent = text;
     TOAST.classList.add('show');
@@ -2093,7 +2165,7 @@ function toast(text) {
         var list = postId && state.feed.comments[postId] ? state.feed.comments[postId] : [];
         var current = list.filter(function (c) { return c.id === b.dataset.editComment; })[0];
         if (!current) return;
-        var next = prompt('Yorumunu düzenle:', current.body);
+        var next = await sitePrompt({ title: 'Yorumu düzenle', text: 'Yorumunu düzenleyebilirsin.', value: current.body, inputType: 'textarea', rows: 3, required: true, confirmLabel: 'Kaydet' });
         if (next === null) return;
         next = next.trim();
         if (!next) { toast('Yorum boş olamaz.'); return; }
@@ -2108,7 +2180,14 @@ function toast(text) {
       b.onclick = async function () {
         var post = b.closest('[data-post-id]');
         var postId = post ? post.dataset.postId : null;
-        if (!confirm('Bu yorumu silmek istediğine emin misin?')) return;
+        var sureComment = await siteConfirm({
+          title: 'Yorumu sil?',
+          text: 'Bu yorum ve altındaki yanıtlar kalıcı olarak silinecek.',
+          confirmLabel: 'Yorumu sil',
+          cancelLabel: 'Vazgeç',
+          danger: true
+        });
+        if (!sureComment) return;
         try {
           await api('/rest/v1/comments?id=eq.' + encodeURIComponent(b.dataset.deleteComment), { method: 'DELETE' });
           await loadComments(postId);
@@ -2120,8 +2199,18 @@ function toast(text) {
     });
     document.querySelectorAll('[data-report]').forEach(function (b) {
       b.onclick = async function () {
-        var reason = prompt('Şikâyet nedeni (kısa yaz):');
-        if (!reason) return;
+        var reason = await sitePrompt({
+          title: 'Gönderiyi şikâyet et',
+          text: 'Bu gönderiyi neden şikâyet ediyorsun?',
+          inputType: 'textarea',
+          rows: 3,
+          maxLength: 500,
+          required: true,
+          placeholder: 'Örn. hakaret, spam, yanıltıcı içerik…',
+          confirmLabel: 'Şikâyeti gönder'
+        });
+        if (reason === null) return;
+        if (!reason) { toast('Şikâyet nedeni yazmalısın.'); return; }
         try {
           await api('/rest/v1/reports', { method: 'POST', body: JSON.stringify({ reporter_id: state.session.user_id, target_type: 'post', target_id: b.dataset.report, reason: reason }) });
           toast('Şikâyetin moderasyona iletildi.');
