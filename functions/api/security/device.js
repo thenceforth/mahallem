@@ -59,21 +59,38 @@ export async function onRequestPost(context) {
     };
     const ua = (request.headers.get('User-Agent') || '').slice(0, 400);
     const ip = request.headers.get('CF-Connecting-IP') || '';
-    const existingRes = await fetch(base + '/rest/v1/user_devices?profile_id=eq.' + encodeURIComponent(user.id) + '&device_id=eq.' + encodeURIComponent(deviceId) + '&select=id', { headers: serviceHeaders });
+    const action = body.action === 'trust' ? 'trust' : 'check';
+    const secRes = await fetch(base + '/rest/v1/user_security?profile_id=eq.' + encodeURIComponent(user.id) + '&select=password_set', { headers: serviceHeaders });
+    const secRows = secRes.ok ? await secRes.json() : [];
+    const passwordSet = !!(secRows && secRows[0] && secRows[0].password_set);
+
+    const existingRes = await fetch(base + '/rest/v1/user_devices?profile_id=eq.' + encodeURIComponent(user.id) + '&device_id=eq.' + encodeURIComponent(deviceId) + '&select=id,trusted', { headers: serviceHeaders });
     const existing = existingRes.ok ? await existingRes.json() : [];
     if (existing && existing.length) {
+      const trusted = !!existing[0].trusted || action === 'trust';
       await fetch(base + '/rest/v1/user_devices?profile_id=eq.' + encodeURIComponent(user.id) + '&device_id=eq.' + encodeURIComponent(deviceId), {
         method: 'PATCH',
         headers: serviceHeaders,
-        body: JSON.stringify({ last_seen: new Date().toISOString(), user_agent: ua, last_ip: ip || null })
+        body: JSON.stringify({ last_seen: new Date().toISOString(), user_agent: ua, last_ip: ip || null, trusted: trusted })
       });
-      return json({ new_device: false });
+      if (trusted) return json({ new_device: false, trusted: true });
+      return json({ new_device: true, trusted: false, password_set: passwordSet });
+    }
+
+    if (action === 'trust') {
+      const trustRes = await fetch(base + '/rest/v1/user_devices', {
+        method: 'POST',
+        headers: serviceHeaders,
+        body: JSON.stringify({ profile_id: user.id, device_id: deviceId, user_agent: ua, last_ip: ip || null, trusted: true })
+      });
+      if (!trustRes.ok) return json({ error: 'Cihaz kaydedilemedi.' }, 502);
+      return json({ new_device: false, trusted: true });
     }
 
     const insertRes = await fetch(base + '/rest/v1/user_devices', {
       method: 'POST',
       headers: serviceHeaders,
-      body: JSON.stringify({ profile_id: user.id, device_id: deviceId, user_agent: ua, last_ip: ip || null })
+      body: JSON.stringify({ profile_id: user.id, device_id: deviceId, user_agent: ua, last_ip: ip || null, trusted: false })
     });
     if (!insertRes.ok) return json({ error: 'Cihaz kaydedilemedi.' }, 502);
 
@@ -104,7 +121,7 @@ export async function onRequestPost(context) {
       });
       emailSent = resend.ok;
     }
-    return json({ new_device: true, email_sent: emailSent });
+    return json({ new_device: true, trusted: false, password_set: passwordSet, email_sent: emailSent });
   } catch (e) {
     return json({ error: 'Beklenmeyen hata.' }, 500);
   }

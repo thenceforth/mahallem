@@ -402,6 +402,11 @@ function toast(text) {
     var rows = await api('/rest/v1/profiles?select=id,display_name,user_no,role,active_hood_id,guest_hood_id,verified,created_at,display_name_set,terms_accepted_at,terms_version&id=eq.' + encodeURIComponent(state.session.user_id));
     if (!rows || !rows.length) throw new Error('Profil kaydı bulunamadı. Lütfen tekrar giriş yap.');
     state.profile = rows[0];
+    state.profile.password_set = false;
+    try {
+      var sec = await api('/rest/v1/user_security?select=password_set&profile_id=eq.' + encodeURIComponent(state.session.user_id));
+      if (sec && sec[0]) state.profile.password_set = !!sec[0].password_set;
+    } catch (e) {}
     state.profile.mfa_enabled = false;
     state.profile.mfa_factor_id = null;
     try {
@@ -714,6 +719,47 @@ function toast(text) {
     setTimeout(function () { var i = document.getElementById('mfa-enroll-code'); if (i) i.focus(); }, 40);
   }
 
+  function openPasswordModal() {
+    var wrap = document.createElement('div');
+    wrap.className = 'prod-confirm-overlay';
+    wrap.setAttribute('role', 'presentation');
+    wrap.innerHTML = '<div class="prod-confirm password-modal" role="dialog" aria-modal="true" aria-labelledby="password-modal-title">' +
+      '<h3 id="password-modal-title">' + (state.profile.password_set ? 'Parolayı değiştir' : 'Giriş parolası belirle') + '</h3>' +
+      '<p>En az 8 karakterli bir parola seç. Yeni cihazlarda bu parola istenecek.</p>' +
+      '<label class="prod-field"><span>Yeni parola</span><input class="prod-input" id="new-password" type="password" autocomplete="new-password" minlength="8"></label>' +
+      '<label class="prod-field"><span>Yeni parola (tekrar)</span><input class="prod-input" id="new-password-2" type="password" autocomplete="new-password" minlength="8"></label>' +
+      '<p class="prod-error" id="password-modal-error" hidden></p>' +
+      '<div class="prod-confirm-actions"><button class="prod-btn ghost sm" id="password-modal-cancel" type="button">Vazgeç</button><button class="prod-btn sm" id="password-modal-save" type="button">Kaydet</button></div>' +
+      '</div>';
+    document.body.appendChild(wrap);
+    function close() { wrap.remove(); }
+    document.getElementById('password-modal-cancel').onclick = close;
+    wrap.addEventListener('click', function (e) { if (e.target === wrap) close(); });
+    var save = document.getElementById('password-modal-save');
+    var err = document.getElementById('password-modal-error');
+    save.onclick = async function () {
+      var pwd = document.getElementById('new-password').value || '';
+      var pwd2 = document.getElementById('new-password-2').value || '';
+      err.hidden = true;
+      if (pwd.length < 8) { err.hidden = false; err.textContent = 'Parola en az 8 karakter olmalı.'; return; }
+      if (pwd !== pwd2) { err.hidden = false; err.textContent = 'Parolalar aynı değil.'; return; }
+      save.disabled = true;
+      try {
+        await authFetch('/auth/v1/user', { method: 'PUT', headers: { Authorization: 'Bearer ' + state.session.access_token }, body: JSON.stringify({ password: pwd }) });
+        await api('/rest/v1/user_security?on_conflict=profile_id', {
+          method: 'POST',
+          headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
+          body: JSON.stringify({ profile_id: state.session.user_id, password_set: true, updated_at: new Date().toISOString() })
+        });
+        state.profile.password_set = true;
+        close();
+        renderApp();
+        toast('Giriş parolan kaydedildi.');
+      } catch (e) { save.disabled = false; err.hidden = false; err.textContent = e.message || 'Parola kaydedilemedi.'; }
+    };
+    setTimeout(function () { var i = document.getElementById('new-password'); if (i) i.focus(); }, 40);
+  }
+
   async function disableMfa() {
     var sure = await siteConfirm({ title: '2FA’yı kapat?', text: 'İki adımlı doğrulama kapatılacak. Bir sonraki girişte yalnızca e-posta/Google doğrulaması kullanılacak.', confirmLabel: '2FA’yı kapat', cancelLabel: 'Vazgeç', danger: true });
     if (!sure) return;
@@ -744,10 +790,10 @@ function toast(text) {
       }
       history.replaceState(null, '', location.pathname);
       await loadUser();
+      if (!(await ensureDeviceGate())) return;
       if (!(await ensureMfaGate())) return;
       await loadProfile();
       await loadBlockedUsers();
-      reportDevice();
       logTrafficEvent('app_open');
       if (!state.profile.age_confirmed_at) { renderAgeGate(); return; }
       if (needsConsent()) { renderConsent(); return; }
@@ -1725,21 +1771,82 @@ function toast(text) {
     } catch (e) { return ''; }
   }
 
-  async function reportDevice() {
-    if (!state.session || !state.profile || !state.session.access_token) return;
+  async function deviceCall(action) {
     var deviceId = getDeviceId();
-    if (!deviceId) return;
-    try {
-      var res = await fetch('/api/security/device', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + state.session.access_token },
-        body: JSON.stringify({ device_id: deviceId })
-      });
-      var data = await res.json().catch(function () { return {}; });
-      if (res.ok && data.new_device) {
-        toast(data.email_sent ? 'Yeni cihazdan giriş yapıldı. Güvenlik e-postası gönderildi.' : 'Yeni cihaz kaydedildi.');
+    if (!deviceId || !state.session) return null;
+    var res = await fetch('/api/security/device', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + state.session.access_token },
+      body: JSON.stringify({ device_id: deviceId, action: action || 'check' })
+    });
+    var data = await res.json().catch(function () { return {}; });
+    if (!res.ok) throw new Error(data.error || 'Cihaz doğrulanamadı.');
+    return data;
+  }
+
+  async function trustDevice() {
+    try { return await deviceCall('trust'); } catch (e) { return null; }
+  }
+
+  function resolvePasswordGate(value) {
+    if (state._passwordResolve) { var r = state._passwordResolve; state._passwordResolve = null; r(value); }
+  }
+
+  function renderPasswordGate(errorText) {
+    APP.innerHTML =
+      '<div class="prod-top"><div class="prod-top-in"><a class="prod-brand" href="./">' + icon('home', 22) + ' Mahallemiz</a>' +
+        '<div class="prod-top-actions"><button class="prod-btn ghost sm" id="device-signout" type="button">Çıkış</button></div></div></div>' +
+      '<main class="prod-main"><div class="prod-auth-wrap">' +
+        '<p class="prod-eyebrow">Yeni cihaz</p><h1 class="prod-title">Cihazı doğrula</h1>' +
+        '<p class="prod-sub">Bu cihazı daha önce görmedik. Güvenliğin için Mahallemiz parolanı gir.</p>' +
+        '<section class="prod-card" style="margin-top:16px"><form id="device-password-form">' +
+          '<label class="prod-field"><span>Mahallemiz parolası</span><input class="prod-input" id="device-password" type="password" autocomplete="current-password" required></label>' +
+          (errorText ? '<p class="prod-error" id="device-password-error">' + esc(errorText) + '</p>' : '<p class="prod-error" id="device-password-error" hidden></p>') +
+          '<div class="prod-row"><button class="prod-btn" id="device-password-submit" type="submit">Cihazı doğrula</button></div>' +
+        '</form></section>' +
+        '<p class="prod-note">Parolanı hatırlamıyorsan <a href="mailto:destek@mahallemiz.net?subject=Mahallemiz%20parola%20deste%C4%9Fi">destek@mahallemiz.net</a> adresine yaz.</p>' +
+      '</div></main>';
+    document.getElementById('device-signout').onclick = function () { clearSession(); renderLanding(); };
+    var form = document.getElementById('device-password-form');
+    var btn = document.getElementById('device-password-submit');
+    var err = document.getElementById('device-password-error');
+    var attempts = 0;
+    form.onsubmit = async function (e) {
+      e.preventDefault();
+      var pwd = document.getElementById('device-password').value || '';
+      if (!pwd) { err.hidden = false; err.textContent = 'Parolanı gir.'; return; }
+      btn.disabled = true;
+      err.hidden = true;
+      try {
+        await authFetch('/auth/v1/token?grant_type=password', { method: 'POST', body: JSON.stringify({ email: state.user && state.user.email, password: pwd }) });
+        await trustDevice();
+        resolvePasswordGate(true);
+      } catch (ex) {
+        attempts++;
+        btn.disabled = false;
+        err.hidden = false;
+        err.textContent = 'Parola doğrulanamadı. Tekrar dene.';
+        if (attempts >= 5) { clearSession(); renderLanding(); resolvePasswordGate(false); }
       }
-    } catch (e) {}
+    };
+    setTimeout(function () { var i = document.getElementById('device-password'); if (i) i.focus(); }, 40);
+  }
+
+  async function ensureDeviceGate() {
+    try {
+      var data = await deviceCall('check');
+      if (!data || !data.new_device) return true;
+      if (!data.password_set) {
+        await trustDevice();
+        toast('Yeni cihaz kaydedildi.');
+        return true;
+      }
+      state._passwordResolve = null;
+      return await new Promise(function (resolve) {
+        state._passwordResolve = resolve;
+        renderPasswordGate('');
+      });
+    } catch (e) { return true; }
   }
 
   async function loadBlockedUsers() {
@@ -5586,6 +5693,8 @@ function toast(text) {
         '<p class="prod-note" style="margin-top:9px">Davet ettiğin kişi: <b>' + Number(p.referral_count || 0) + '</b></p></section>' +
       '<section class="prod-card"><h2>Anlık bildirimler</h2><p class="prod-sub" style="margin:0 0 10px">Yorum, yanıt ve mesaj geldiğinde telefonuna anlık bildirim al.</p>' +
         '<div class="prod-row" style="align-items:center;justify-content:space-between"><span class="prod-note" style="margin:0">' + (p.push_enabled ? 'Açık' : 'Kapalı') + '</span><button class="prod-btn ' + (p.push_enabled ? 'ghost' : '') + ' sm" id="push-toggle" type="button">' + (p.push_enabled ? 'Bildirimleri kapat' : 'Bildirimleri aç') + '</button></div></section>' +
+      '<section class="prod-card"><h2>Giriş parolası</h2><p class="prod-sub" style="margin:0 0 8px">Yeni cihazlarda giriş sırasında istenecek Mahallemiz parolanı belirle.</p>' +
+        '<div class="prod-row" style="align-items:center;justify-content:space-between"><span class="prod-badge">' + (p.password_set ? 'Belirli' : 'Belirsiz') + '</span><button class="prod-btn ' + (p.password_set ? 'ghost' : '') + ' sm" id="password-toggle" type="button">' + (p.password_set ? 'Parolayı değiştir' : 'Parola belirle') + '</button></div></section>' +
       '<section class="prod-card"><h2>İki adımlı doğrulama</h2><p class="prod-sub" style="margin:0 0 8px">Hesabına authenticator uygulamasıyla ikinci bir güvenlik katmanı ekle.</p>' +
         '<div class="prod-row" style="align-items:center;justify-content:space-between"><span class="prod-badge">' + (p.mfa_enabled ? 'Açık' : 'Kapalı') + '</span><button class="prod-btn ' + (p.mfa_enabled ? 'ghost' : '') + ' sm" id="mfa-toggle" type="button">' + (p.mfa_enabled ? '2FA’yı kapat' : '2FA’yı aç') + '</button></div></section>' +
       '<section class="prod-card"><h2>Haftalık özet</h2><p class="prod-sub" style="margin:0 0 10px">Her hafta mahallendeki, ilçendeki ve ilindeki yeni paylaşımlardan kısa bir özet e-postası al. Yeni paylaşım yoksa e-posta gönderilmez.</p>' +
@@ -5735,6 +5844,7 @@ function toast(text) {
     if (el.id === 'digest-toggle') { toggleDigest(); return; }
     if (el.id === 'push-toggle') { if (state.profile && state.profile.push_enabled) disablePush(); else enablePush(); return; }
     if (el.id === 'mfa-toggle') { if (state.profile && state.profile.mfa_enabled) disableMfa(); else startMfaEnrollment(); return; }
+    if (el.id === 'password-toggle') { openPasswordModal(); return; }
     if (el.dataset && el.dataset.blockUser) {
       var blockId = el.dataset.blockUser;
       var sureBlock = await siteConfirm({
