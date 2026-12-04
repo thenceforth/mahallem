@@ -159,3 +159,9 @@ Tarih: 4 Aralık 2026
 - Kapsam değişiminde sayfa başa alınır; eski/yeni panel aynı yönde kayar.
 - `prefers-reduced-motion` desteği ve animasyon temizleme güvenliği.
 - `app.js?v=166`.
+
+## Kompakt takvim tasarımı
+- Aylık takvim tam genişlikten çıkarıldı; 368px kompakt kart.
+- Daha küçük gün hücreleri, yuvarlak seçim, etkinlik günü vurgusu.
+- “Bugün” kısayolu, aylık etkinlik sayısı ve etkinlik günü göstergesi.
+- `app.js?v=167`, `styles.css?v=102`.

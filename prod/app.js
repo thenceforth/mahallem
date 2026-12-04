@@ -4322,7 +4322,8 @@ function toast(text) {
     for (var t = 0; t < trailing; t++) cells += '<span class="prod-cal-day prod-cal-day--blank"></span>';
     var monthLabel = month.toLocaleDateString('tr-TR', { month: 'long', year: 'numeric' });
     monthLabel = monthLabel.charAt(0).toLocaleUpperCase('tr-TR') + monthLabel.slice(1);
-    return '<section class="prod-calendar-card"><div class="prod-calendar-head"><div><p class="prod-eyebrow">Takvim</p><h2>' + esc(monthLabel) + '</h2></div><div class="prod-calendar-nav"><button class="prod-cal-nav" type="button" data-cal-nav="-1" aria-label="Önceki ay">' + icon('chevron-left', 16) + '</button><button class="prod-cal-nav" type="button" data-cal-nav="1" aria-label="Sonraki ay">' + icon('chevron-right', 16) + '</button></div></div><div class="prod-calendar-weekdays"><span>Pzt</span><span>Sal</span><span>Çar</span><span>Per</span><span>Cum</span><span>Cmt</span><span>Paz</span></div><div class="prod-calendar-grid">' + cells + '</div>' + (state.events.selectedDate ? '<div class="prod-calendar-selection"><span>' + icon('calendar', 14) + ' ' + new Date(state.events.selectedDate + 'T12:00:00').toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', weekday: 'long' }) + '</span><button class="prod-linkbtn" type="button" data-cal-clear="1">Tümünü göster</button></div>' : '') + '</section>';
+    var monthCount = Object.keys(byDay).reduce(function (n, k) { return n + byDay[k].length; }, 0);
+    return '<section class="prod-calendar-card"><div class="prod-calendar-head"><div><p class="prod-eyebrow">Takvim</p><h2>' + esc(monthLabel) + '</h2></div><div class="prod-calendar-nav"><button class="prod-cal-today" type="button" data-cal-today="1">Bugün</button><button class="prod-cal-nav" type="button" data-cal-nav="-1" aria-label="Önceki ay">' + icon('chevron-left', 14) + '</button><button class="prod-cal-nav" type="button" data-cal-nav="1" aria-label="Sonraki ay">' + icon('chevron-right', 14) + '</button></div></div><div class="prod-calendar-weekdays"><span>Pzt</span><span>Sal</span><span>Çar</span><span>Per</span><span>Cum</span><span>Cmt</span><span>Paz</span></div><div class="prod-calendar-grid">' + cells + '</div>' + (state.events.selectedDate ? '<div class="prod-calendar-selection"><span>' + icon('calendar', 13) + ' ' + new Date(state.events.selectedDate + 'T12:00:00').toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', weekday: 'long' }) + '</span><button class="prod-linkbtn" type="button" data-cal-clear="1">Tümünü göster</button></div>' : '') + '<div class="prod-calendar-foot"><span class="prod-calendar-legend"><i></i> Etkinlik günü</span><span>Bu ay <b>' + monthCount + '</b> etkinlik</span></div></section>';
   }
 
   function renderEvents() {
@@ -6792,6 +6793,14 @@ function toast(text) {
     if (el.dataset && el.dataset.calDay) {
       e.preventDefault();
       state.events.selectedDate = state.events.selectedDate === el.dataset.calDay ? null : el.dataset.calDay;
+      renderApp();
+      return;
+    }
+    if (el.dataset && el.dataset.calToday) {
+      e.preventDefault();
+      var now = new Date();
+      state.events.month = new Date(now.getFullYear(), now.getMonth(), 1);
+      state.events.selectedDate = eventDateKey(now);
       renderApp();
       return;
     }
