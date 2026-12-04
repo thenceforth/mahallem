@@ -112,3 +112,20 @@ Test:
 - Yaş + güncel onay eklendikten sonra: posts SELECT ve feed RPC **200**.
 - Admin hesabı onay kapısından muaf; feed erişimi devam ediyor.
 - Migration: `114_legal_consent_server_gate.sql`
+
+## Akış cursor sayfalaması ve RLS optimizasyonu
+
+### Akış
+- `hood_scope_feed_page` RPC'si eklendi: `p_before_created_at + p_before_id` cursor, `created_at desc, id desc` sabit sıralama.
+- İstemci ilk 20 gönderiyi yüklüyor; “Daha fazla yükle” butonu ve IntersectionObserver ile otomatik yükleme var.
+- Tekrarlanan kayıtlar engelleniyor; yükleme sonrası scroll konumu korunuyor.
+- Akış sonunda “Akışın sonuna geldin” gösteriliyor.
+- Test: 20 gönderi → “Daha fazla yükle” → 28 gönderi; tekrar/çakışma yok.
+
+### RLS
+- 40 policy'de `auth.uid()`/`auth.jwt()` çağrıları `(select ...)` biçimine alındı.
+- 5 multiple permissive policy birleştirildi: business_documents, business_modules, business_sites, businesses, event_rsvps.
+- Supabase performans advisor: initplan uyarısı **42 → 0**, multiple permissive **5 → 0**. Kalan yalnızca bilgilendirici kullanılmayan indeks uyarıları.
+
+- App: `app.js?v=190`, `styles.css?v=113`
+- Migration: `115_rls_initplan_and_policy_cleanup.sql`, `116_feed_cursor_pagination.sql`

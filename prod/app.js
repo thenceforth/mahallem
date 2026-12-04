@@ -21,7 +21,7 @@
     authMessage: '',
     authError: '',
     onboard: { il: '', ilce: '', q: '', results: [], ils: [], ilceler: [], mode: 'home' },
-    feed: { posts: [], loading: false, error: '', comments: {}, editId: null, stats: null, regionStats: [], scope: 'mahalle', switching: false, guestMode: false, viewHoodId: null, search: '', sort: 'recent', scopeLoading: false, scopeError: '', wide: null },
+    feed: { posts: [], loading: false, error: '', comments: {}, editId: null, stats: null, regionStats: [], scope: 'mahalle', switching: false, guestMode: false, viewHoodId: null, search: '', sort: 'recent', scopeLoading: false, scopeError: '', wide: null, nextCursor: null, hasMore: true, loadingMore: false, loadMoreError: '' },
     instProfile: { loading: false, row: null, error: '' },
     businesses: { rows: [], owned: [], loading: false, error: '', panel: null, panelLoading: false, panelError: '', site: null, siteLoading: false, siteError: '' },
     admin: { rows: [], institutions: [], loading: false, error: '' },
@@ -2696,6 +2696,67 @@ function toast(text) {
     }
   }
 
+  var FEED_PAGE_SIZE = 20;
+  var feedMoreObserver = null;
+
+  function mapFeedRows(rows) {
+    return (rows || []).map(function (r) {
+      if (r.institution_id) {
+        r.institution = { id: r.institution_id, name: r.institution_name, kind: r.institution_kind, avatar_url: r.institution_avatar_url, verified: r.institution_verified };
+      }
+      return r;
+    });
+  }
+
+  function feedCursor(row) {
+    return row ? { created_at: row.created_at, id: row.id } : null;
+  }
+
+  async function fetchFeedPage(cursor, limit) {
+    var p = state.profile;
+    var viewHoodId = state.feed.guestMode && p.guest_hood_id ? p.guest_hood_id : p.active_hood_id;
+    if (!viewHoodId) throw new Error('Mahalle seçilmedi.');
+    var body = {
+      p_hood_id: viewHoodId,
+      p_scope: state.feed.scope || 'mahalle',
+      p_limit: limit || FEED_PAGE_SIZE
+    };
+    if (cursor) {
+      body.p_before_created_at = cursor.created_at;
+      body.p_before_id = cursor.id;
+    }
+    var rows = await api('/rest/v1/rpc/hood_scope_feed_page', { method: 'POST', body: JSON.stringify(body) });
+    return mapFeedRows(rows);
+  }
+
+  async function loadMoreFeed() {
+    var f = state.feed;
+    if (f.loadingMore || f.loading || !f.hasMore || !f.nextCursor) return;
+    var scrollY = window.scrollY;
+    f.loadingMore = true;
+    f.loadMoreError = '';
+    var btn = document.getElementById('feed-load-more');
+    if (btn) { btn.disabled = true; btn.textContent = 'Yükleniyor…'; }
+    try {
+      var rows = await fetchFeedPage(f.nextCursor, FEED_PAGE_SIZE);
+      var existing = {};
+      (f.posts || []).forEach(function (p) { existing[p.id] = true; });
+      var added = 0;
+      rows.forEach(function (p) {
+        if (!existing[p.id]) { f.posts.push(p); existing[p.id] = true; added++; }
+      });
+      f.hasMore = rows.length >= FEED_PAGE_SIZE;
+      f.nextCursor = rows.length ? feedCursor(rows[rows.length - 1]) : null;
+      f.loadingMore = false;
+      renderApp();
+      requestAnimationFrame(function () { window.scrollTo(0, scrollY); });
+    } catch (e) {
+      f.loadingMore = false;
+      f.loadMoreError = e.message || 'Daha fazla gönderi yüklenemedi.';
+      renderApp();
+    }
+  }
+
   async function loadFeed(opts) {
     var withStats = !opts || opts.withStats !== false;
     state.feed.loading = true;
@@ -2711,16 +2772,12 @@ function toast(text) {
         state.feed.hoodIlce = h && h[0] ? h[0].ilce : '';
         state.feed.viewHoodId = viewHoodId;
       }
-      var rows = await api('/rest/v1/rpc/hood_scope_feed', {
-        method: 'POST',
-        body: JSON.stringify({ p_hood_id: viewHoodId, p_scope: state.feed.scope || 'mahalle', p_limit: 30 })
-      });
-      state.feed.posts = (rows || []).map(function (r) {
-        if (r.institution_id) {
-          r.institution = { id: r.institution_id, name: r.institution_name, kind: r.institution_kind, avatar_url: r.institution_avatar_url, verified: r.institution_verified };
-        }
-        return r;
-      });
+      var feedRows = await fetchFeedPage(null, FEED_PAGE_SIZE);
+      state.feed.posts = feedRows;
+      state.feed.hasMore = feedRows.length >= FEED_PAGE_SIZE;
+      state.feed.nextCursor = feedRows.length ? feedCursor(feedRows[feedRows.length - 1]) : null;
+      state.feed.loadingMore = false;
+      state.feed.loadMoreError = '';
     if (withStats && !state.feed.guestMode) {
       try {
         var st = await api('/rest/v1/rpc/hood_stats', { method: 'POST', body: JSON.stringify({ p_hood_id: p.active_hood_id }) });
@@ -2740,6 +2797,8 @@ function toast(text) {
     }
     } catch (e) {
       state.feed.error = e.message || 'Akış yüklenemedi.';
+      state.feed.hasMore = false;
+      state.feed.nextCursor = null;
     } finally {
       state.feed.loading = false;
     }
@@ -3056,7 +3115,16 @@ function toast(text) {
             return '<section class="prod-card prod-feed-card">' + renderPost(p) + '</section>';
           }).join('') :
           '<section class="prod-card"><div class="prod-empty"><b>' + (q ? 'Eşleşen paylaşım yok' : 'Henüz paylaşım yok') + '</b>' + (q ? 'Arama kelimeni değiştirip tekrar dene.' : 'İlk paylaşımı sen yap; bir merhaba yeter.') + '</div></section>') +
-      '</div></div></div>';
+      '</div>' +
+      (!f.loading && f.posts && f.posts.length
+        ? '<div class="prod-feed-more">' +
+          (f.loadMoreError ? '<p class="prod-feed-more-error">' + esc(f.loadMoreError) + '</p>' : '') +
+          (f.hasMore
+            ? '<button class="prod-btn ghost sm" id="feed-load-more" type="button">' + (f.loadingMore ? 'Yükleniyor…' : 'Daha fazla yükle') + '</button><p class="prod-feed-more-note">Aşağı kaydırdıkça daha eski gönderiler yüklenir.</p>'
+            : '<p class="prod-feed-end">Akışın sonuna geldin.</p>') +
+          '</div>'
+        : '') +
+      '</div></div>';
   }
 
   function two(n) { return String(n).padStart(2, '0'); }
@@ -3563,6 +3631,15 @@ function toast(text) {
     var feedClear = document.getElementById('feed-clear');
     if (feedClear) {
       feedClear.onclick = function () { state.feed.search = ''; state.feed.sort = 'recent'; renderApp(); };
+    }
+    var feedMore = document.getElementById('feed-load-more');
+    if (feedMore) feedMore.onclick = loadMoreFeed;
+    if (feedMoreObserver) { feedMoreObserver.disconnect(); feedMoreObserver = null; }
+    if (feedMore && 'IntersectionObserver' in window) {
+      feedMoreObserver = new IntersectionObserver(function (entries) {
+        if (entries.some(function (e) { return e.isIntersecting; })) loadMoreFeed();
+      }, { rootMargin: '500px 0px' });
+      feedMoreObserver.observe(feedMore);
     }
     document.querySelectorAll('[data-reply-comment]').forEach(function (b) {
       b.onclick = function () {
