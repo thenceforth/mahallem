@@ -305,13 +305,60 @@ async function newsletter(request, env, url) {
   }
 }
 
+function pushPrefCategory(kind) {
+  var k = String(kind || '');
+  if (k === 'comment_reply') return 'replies';
+  if (k === 'comment') return 'comments';
+  if (k.indexOf('group') === 0) return 'groups';
+  if (k === 'security') return 'security';
+  if (k === 'official_alert') return 'official';
+  return 'other';
+}
+
+function pushQuietNow() {
+  try {
+    return new Date().toLocaleTimeString('en-GB', { timeZone: 'Europe/Istanbul', hour: '2-digit', minute: '2-digit', hour12: false }).slice(0, 5);
+  } catch (e) { return ''; }
+}
+
+function pushInQuietHours(pref) {
+  if (!pref || !pref.quiet_hours_enabled) return false;
+  var now = pushQuietNow();
+  if (!now) return false;
+  var start = String(pref.quiet_start || '22:00').slice(0, 5);
+  var end = String(pref.quiet_end || '08:00').slice(0, 5);
+  return start <= end ? (now >= start && now < end) : (now >= start || now < end);
+}
+
+async function pushPrefsFor(env, profileId, cache) {
+  if (cache.has(profileId)) return cache.get(profileId);
+  var rows = await newsletterDb(env, 'notification_preferences?profile_id=eq.' + encodeURIComponent(profileId) + '&select=push_comments,push_replies,push_groups,push_security,push_official,quiet_hours_enabled,quiet_start,quiet_end');
+  var pref = rows && rows[0] ? rows[0] : { push_comments: true, push_replies: true, push_groups: true, push_security: true, push_official: true, quiet_hours_enabled: false };
+  cache.set(profileId, pref);
+  return pref;
+}
+
 async function sendPendingPushes(env) {
   if (!env.VAPID_PRIVATE_KEY || !env.VAPID_PUBLIC_KEY) return { ok: false, error: 'VAPID eksik.' };
-  var rows = await newsletterDb(env, 'notifications?push_sent_at=is.null&select=id,profile_id,title,body,link_view&order=created_at.asc&limit=50');
+  var rows = await newsletterDb(env, 'notifications?push_sent_at=is.null&select=id,profile_id,kind,title,body,link_view&order=created_at.asc&limit=50');
   if (!rows || !rows.length) return { ok: true, sent: 0, notifications: 0 };
   var vkeys = await deserializeVapidKeys({ publicKey: env.VAPID_PUBLIC_KEY, privateKey: env.VAPID_PRIVATE_KEY });
-  var sent = 0, failed = 0;
+  var sent = 0, failed = 0, skipped = 0;
+  var prefCache = new Map();
   for (const row of rows) {
+    var pref = await pushPrefsFor(env, row.profile_id, prefCache);
+    var category = pushPrefCategory(row.kind);
+    var allowed = category === 'comments' ? pref.push_comments !== false
+      : category === 'replies' ? pref.push_replies !== false
+        : category === 'groups' ? pref.push_groups !== false
+          : category === 'security' ? pref.push_security !== false
+            : category === 'official' ? pref.push_official !== false
+              : true;
+    if (!allowed || pushInQuietHours(pref)) {
+      skipped++;
+      await newsletterDb(env, 'notifications?id=eq.' + encodeURIComponent(row.id), { method: 'PATCH', prefer: 'return=minimal', body: { push_sent_at: new Date().toISOString() } });
+      continue;
+    }
     var subs = await newsletterDb(env, 'push_subscriptions?profile_id=eq.' + encodeURIComponent(row.profile_id) + '&select=endpoint,p256dh,auth');
     for (const sub of (subs || [])) {
       try {
@@ -326,7 +373,7 @@ async function sendPendingPushes(env) {
     }
     await newsletterDb(env, 'notifications?id=eq.' + encodeURIComponent(row.id), { method: 'PATCH', prefer: 'return=minimal', body: { push_sent_at: new Date().toISOString() } });
   }
-  return { ok: true, sent: sent, failed: failed, notifications: rows.length };
+  return { ok: true, sent: sent, failed: failed, skipped: skipped, notifications: rows.length };
 }
 
 async function digestCandidates(env, profileId) {

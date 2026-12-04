@@ -450,6 +450,21 @@ function toast(text) {
       state.profile.push_enabled = false;
     }
     try {
+      var np = await api('/rest/v1/notification_preferences?select=push_comments,push_replies,push_groups,push_security,push_official,quiet_hours_enabled,quiet_start,quiet_end&profile_id=eq.' + encodeURIComponent(state.session.user_id));
+      var pref = np && np[0] ? np[0] : null;
+      state.profile.push_comments = !pref || pref.push_comments !== false;
+      state.profile.push_replies = !pref || pref.push_replies !== false;
+      state.profile.push_groups = !pref || pref.push_groups !== false;
+      state.profile.push_security = !pref || pref.push_security !== false;
+      state.profile.push_official = !pref || pref.push_official !== false;
+      state.profile.quiet_hours_enabled = !!(pref && pref.quiet_hours_enabled);
+      state.profile.quiet_start = (pref && pref.quiet_start ? String(pref.quiet_start).slice(0, 5) : '22:00');
+      state.profile.quiet_end = (pref && pref.quiet_end ? String(pref.quiet_end).slice(0, 5) : '08:00');
+    } catch (e) {
+      state.profile.push_comments = true; state.profile.push_replies = true; state.profile.push_groups = true; state.profile.push_security = true; state.profile.push_official = true;
+      state.profile.quiet_hours_enabled = false; state.profile.quiet_start = '22:00'; state.profile.quiet_end = '08:00';
+    }
+    try {
       var dg = await api('/rest/v1/digest_preferences?select=enabled,include_mahalle,include_ilce,include_il&profile_id=eq.' + encodeURIComponent(state.session.user_id));
       state.profile.digest_enabled = !!(dg && dg[0] && dg[0].enabled);
       state.profile.digest_mahalle = !dg || !dg[0] || dg[0].include_mahalle !== false;
@@ -6107,6 +6122,14 @@ function toast(text) {
 
     var notifications = '<section class="prod-profile-section">' + sectionHead('Bildirimler', 'Anlık bildirim ve haftalık e-posta tercihleri', 'bell') +
       '<section class="prod-card prod-security-card"><div class="prod-security-main"><span class="prod-security-icon">' + icon('bell', 18) + '</span><div class="prod-security-text"><div class="prod-security-title"><h2>Anlık bildirimler</h2><span class="prod-security-status ' + (p.push_enabled ? 'on' : 'off') + '">' + (p.push_enabled ? 'Açık' : 'Kapalı') + '</span></div><p>Yorum, yanıt ve mesaj geldiğinde telefonuna anlık bildirim al.</p></div></div><div class="prod-security-foot"><span class="prod-security-hint">Tarayıcı bildirimi</span><button class="prod-btn ' + (p.push_enabled ? 'ghost' : '') + ' sm" id="push-toggle" type="button">' + (p.push_enabled ? 'Bildirimleri kapat' : 'Bildirimleri aç') + '</button></div></section>' +
+      '<section class="prod-card prod-notif-prefs"><div class="prod-profile-card-head"><div><h2>Bildirim tercihleri</h2><p>Hangi push bildirimlerini almak istediğini seç.</p></div><span class="prod-security-status on">Push</span></div>' +
+        '<div class="prod-notif-pref-list">' +
+          [['comments','Yorumlar',p.push_comments],['replies','Yanıtlar',p.push_replies],['groups','Gruplar',p.push_groups],['security','Güvenlik',p.push_security],['official','Resmî uyarılar',p.push_official]].map(function (x) {
+            return '<label class="prod-notif-pref"><span><b>' + x[1] + '</b><small>' + (x[0] === 'official' ? 'Yalnızca resmî kurum uyarıları' : 'Push bildirimi') + '</small></span><span class="prod-switch"><input type="checkbox" data-push-pref="' + x[0] + '" ' + (x[2] ? 'checked' : '') + '><i></i></span></label>';
+          }).join('') + '</div>' +
+        '<div class="prod-quiet"><label class="prod-notif-pref"><span><b>Sessiz saatler</b><small>Bu aralıkta push gönderilmez</small></span><span class="prod-switch"><input type="checkbox" data-push-pref="quiet" ' + (p.quiet_hours_enabled ? 'checked' : '') + '><i></i></span></label>' +
+          '<div class="prod-quiet-times" id="quiet-times" ' + (p.quiet_hours_enabled ? '' : 'hidden') + '><label>Başlangıç<input class="prod-input" type="time" id="quiet-start" value="' + esc(p.quiet_start || '22:00') + '"></label><span>—</span><label>Bitiş<input class="prod-input" type="time" id="quiet-end" value="' + esc(p.quiet_end || '08:00') + '"></label></div></div>' +
+      '</section>' +
       '<section class="prod-card prod-digest-card"><h2>Haftalık özet</h2><p class="prod-sub" style="margin:0 0 10px">Her hafta seçtiğin kapsamlardaki yeni paylaşımlardan kısa bir e-posta al. Seçtiğin kapsamlarda paylaşım yoksa e-posta gönderilmez.</p>' +
         '<div class="prod-row" style="align-items:center;justify-content:space-between"><span class="prod-security-status ' + (p.digest_enabled ? 'on' : 'off') + '">' + (p.digest_enabled ? 'Açık' : 'Kapalı') + '</span><button class="prod-btn ' + (p.digest_enabled ? 'ghost' : '') + ' sm" id="digest-toggle" type="button">' + (p.digest_enabled ? 'Özeti kapat' : 'Haftalık özeti aç') + '</button></div>' +
         '<div class="prod-digest-scopes"><span class="prod-digest-scopes-label">E-posta kapsamı</span><div class="prod-digest-pills">' +
@@ -6240,6 +6263,30 @@ function toast(text) {
     } catch (e) { toast(e.message || 'Bildirim kapatılamadı.'); }
   }
 
+  async function saveNotificationPrefs() {
+    if (!state.profile) return;
+    var body = {
+      profile_id: state.session.user_id,
+      push_comments: !!state.profile.push_comments,
+      push_replies: !!state.profile.push_replies,
+      push_groups: !!state.profile.push_groups,
+      push_security: !!state.profile.push_security,
+      push_official: !!state.profile.push_official,
+      quiet_hours_enabled: !!state.profile.quiet_hours_enabled,
+      quiet_start: state.profile.quiet_start || '22:00',
+      quiet_end: state.profile.quiet_end || '08:00',
+      updated_at: new Date().toISOString()
+    };
+    try {
+      await api('/rest/v1/notification_preferences?on_conflict=profile_id', {
+        method: 'POST',
+        headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
+        body: JSON.stringify(body)
+      });
+      toast('Bildirim tercihleri kaydedildi.');
+    } catch (e) { toast(e.message || 'Bildirim tercihleri kaydedilemedi.'); }
+  }
+
   async function toggleDigestScope(scope) {
     var map = { mahalle: 'digest_mahalle', ilce: 'digest_ilce', il: 'digest_il' };
     var field = map[scope];
@@ -6285,6 +6332,25 @@ function toast(text) {
   // ------------------------------------------------------------------
   // global event delegation (view değişimlerinden sonra)
   // ------------------------------------------------------------------
+  document.addEventListener('change', function (e) {
+    var el = e.target;
+    if (!el || !el.dataset) return;
+    if (el.dataset.pushPref) {
+      if (el.dataset.pushPref === 'quiet') {
+        state.profile.quiet_hours_enabled = el.checked;
+        var times = document.getElementById('quiet-times');
+        if (times) times.hidden = !el.checked;
+      } else {
+        var key = 'push_' + el.dataset.pushPref;
+        state.profile[key] = el.checked;
+      }
+      saveNotificationPrefs();
+      return;
+    }
+    if (el.id === 'quiet-start') { state.profile.quiet_start = el.value || '22:00'; saveNotificationPrefs(); return; }
+    if (el.id === 'quiet-end') { state.profile.quiet_end = el.value || '08:00'; saveNotificationPrefs(); return; }
+  });
+
   document.addEventListener('click', async function (e) {
     var mobilePop = document.getElementById('mobile-menu-pop');
     if (mobilePop && !mobilePop.hidden && !e.target.closest('#mobile-menu-btn') && !e.target.closest('#mobile-menu-pop')) {
@@ -6385,6 +6451,7 @@ function toast(text) {
 
   boot();
 })();
+
 
 
 
