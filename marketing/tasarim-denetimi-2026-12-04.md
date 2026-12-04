@@ -165,3 +165,11 @@ Tarih: 4 Aralık 2026
 - Daha küçük gün hücreleri, yuvarlak seçim, etkinlik günü vurgusu.
 - “Bugün” kısayolu, aylık etkinlik sayısı ve etkinlik günü göstergesi.
 - `app.js?v=167`, `styles.css?v=102`.
+
+## Google ile hızlı giriş
+- Supabase authorize yönlendirmesi yerine **Google Identity Services** düğmesi kullanılıyor.
+- Hesap seçimi `accounts.google.com` üzerinde yapılıyor; adres çubuğunda Supabase alan adı görünmüyor.
+- ID token doğrudan Mahallemiz oturumuna çevriliyor; dönüş sayfasına bağımlı değil.
+- Mobilde 390px genişlikte taşma yok; Google düğmesi 324px.
+- Google GIS stil kaynağı CSP'ye eklendi; fallback yalnızca Google düğmesi yüklenemezse gösteriliyor.
+- `app.js?v=168`, `styles.css?v=103`.

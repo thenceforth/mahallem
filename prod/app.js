@@ -1494,13 +1494,52 @@ function toast(text) {
     window.location.href = base + '/auth/v1/authorize?provider=google&redirect_to=' + encodeURIComponent(redirect);
   }
 
-  function initGoogleButton() {
+  function showGoogleFallback() {
     var slot = document.getElementById('google-btn');
     if (!slot) return;
-    slot.innerHTML = '<button type="button" class="prod-btn prod-google-fallback" id="google-fallback-btn" style="width:100%">' +
-      '<span style="font-weight:800;color:#fff">G</span> Google ile devam et</button>';
-    var fb = document.getElementById('google-fallback-btn');
-    if (fb) fb.onclick = startGoogleRedirectAuth;
+    var native = document.getElementById('google-native');
+    if (native) native.hidden = true;
+    var fallback = document.getElementById('google-fallback-btn');
+    if (!fallback) {
+      slot.insertAdjacentHTML('beforeend', '<button type="button" class="prod-btn prod-google-fallback" id="google-fallback-btn" style="width:100%"><span style="font-weight:800;color:#fff">G</span> Google ile devam et</button>');
+      fallback = document.getElementById('google-fallback-btn');
+    }
+    fallback.hidden = false;
+    fallback.onclick = startGoogleRedirectAuth;
+  }
+
+  async function initGoogleButton() {
+    var slot = document.getElementById('google-btn');
+    if (!slot) return;
+    slot.innerHTML = '<div class="prod-google-native" id="google-native"><div class="prod-google-loading">Google hazırlanıyor…</div></div>';
+    try {
+      await loadGoogleScript();
+      if (!(window.google && google.accounts && google.accounts.id)) throw new Error('Google istemcisi yüklenemedi.');
+      google.accounts.id.initialize({
+        client_id: CFG.googleClientId,
+        callback: window.mhGoogleCredential,
+        auto_select: false,
+        cancel_on_tap_outside: true,
+        ux_mode: 'popup'
+      });
+      var native = document.getElementById('google-native');
+      if (!native) return;
+      native.innerHTML = '';
+      google.accounts.id.renderButton(native, {
+        type: 'standard',
+        theme: 'outline',
+        size: 'large',
+        text: 'continue_with',
+        shape: 'pill',
+        width: Math.min(340, Math.max(260, native.clientWidth || 320)),
+        locale: 'tr'
+      });
+      setTimeout(function () {
+        if (!native.querySelector('iframe') && !native.querySelector('[role="button"]')) showGoogleFallback();
+      }, 1200);
+    } catch (e) {
+      showGoogleFallback();
+    }
   }
 
   // ------------------------------------------------------------------
@@ -1562,10 +1601,10 @@ function toast(text) {
   (pending ? '<p class="prod-account-pending">' + icon('check', 13) + ' Seçilen hesap türü: <b>' + esc(pendingLabel) + '</b></p>' : '') +
           (state.authError ? '<p class="prod-error" style="margin-top:12px">' + esc(state.authError) + '</p>' : '') +
           (state.authMessage ? '<p class="prod-error" style="margin-top:12px;background:#E7F1EA;border-color:#CFE3D6;color:#16694C">' + esc(state.authMessage) + '</p>' : '') +
-          '<div class="prod-auth-note"><b>Güvenli giriş bilgisi</b><br>Google ile devam ettiğinizde Google, kullanılacak hesabı seçmenizi isteyebilir. Ekranda görünen <b>supabase.co</b> adresi Mahallemiz’in güvenli kimlik doğrulama altyapısına aittir; Mahallemiz’in e-posta gönderen adresi değildir. Kurumsal e-postalarımız yalnızca <b>@mahallemiz.net</b> uzantılı adreslerden gönderilir. Farklı bir Google hesabıyla devam etmek için “Başka hesap kullan” seçeneğini kullanabilirsiniz. Sorularınız için: <a href="mailto:destek@mahallemiz.net">destek@mahallemiz.net</a>.</div>' +
+          '<div class="prod-auth-note"><b>Güvenli giriş bilgisi</b><br>Google ile devam ettiğinizde hesabınızı Google’ın güvenli ekranında seçersiniz. Mahallemiz yalnızca e-posta adresinizi ve doğrulanmış kimliğinizi kullanır; şifrenizi görmez. Kurumsal e-postalarımız yalnızca <b>@mahallemiz.net</b> uzantılı adreslerden gönderilir. Sorularınız için: <a href="mailto:destek@mahallemiz.net">destek@mahallemiz.net</a>.</div>' +
           '<div class="prod-oauth" id="google-wrap"><div id="google-btn"></div></div>' +
           '<div class="prod-passkey-login" id="passkey-login-wrap" hidden><button class="prod-btn ghost passkey-login-btn" id="passkey-login" type="button">' + icon('fingerprint', 18) + ' Parmak izi / passkey ile giriş yap</button><p class="prod-auth-help" style="margin:6px 0 0">Bu cihazda kayıtlı passkey ile parolasız giriş.</p></div>' +
-          '<p class="prod-auth-help" style="margin-top:-4px">Google düğmesi açılmıyorsa aşağıdaki e-posta bağlantısını kullanabilirsin.</p>' +
+          '<p class="prod-auth-help" style="margin-top:-4px">Google düğmesi açılmıyorsa aşağıdaki e-posta bağlantısıyla da giriş yapabilirsin.</p>' +
           '<div class="prod-divider"><span>veya e-posta ile</span></div>' +
           '<form id="auth-form" style="margin-top:10px">' +
             '<label class="prod-field"><span>Görünen ad</span><input class="prod-input" id="auth-name" maxlength="40" autocomplete="name" placeholder="Örn. Merve K."></label>' +

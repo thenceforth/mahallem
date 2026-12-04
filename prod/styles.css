@@ -2188,3 +2188,9 @@ a.prod-btn.ghost, a.prod-btn.ghost:hover { color: var(--prod-ink); }
 .prod-calendar-legend i { width: 4px; height: 4px; border-radius: 50%; background: #4E9A70; }
 .prod-calendar-foot b { color: var(--prod-brand); font-weight: 800; }
 @media (max-width: 560px) { .prod-calendar-card { width: 100%; padding: 11px 10px 9px; } .prod-cal-day { width: 32px; height: 31px; max-width: 32px; font-size: 10px; } .prod-cal-nav { width: 27px; height: 27px; } }
+
+/* Google Identity Services düğmesi */
+.prod-google-native { min-height: 44px; display: flex; align-items: center; justify-content: center; width: 100%; overflow: hidden; }
+.prod-google-native iframe { max-width: 100% !important; }
+.prod-google-loading { color: var(--prod-muted); font-size: 10px; }
+.prod-google-fallback[hidden] { display: none !important; }
