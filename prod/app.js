@@ -2328,6 +2328,7 @@ function toast(text) {
     var oldPanel = document.getElementById('feed-anim-panel');
     var oldRect = oldPanel ? oldPanel.getBoundingClientRect() : null;
     var ghost = oldPanel && !reduced ? oldPanel.cloneNode(true) : null;
+    var ghostStage = null;
     if (ghost) {
       ghost.removeAttribute('id');
       Array.prototype.forEach.call(ghost.querySelectorAll('[id]'), function (el) { el.removeAttribute('id'); });
@@ -2352,8 +2353,12 @@ function toast(text) {
         var newRect = newPanel.getBoundingClientRect();
         var dist = Math.max(newRect.width || oldRect.width || window.innerWidth, 280);
         var startOffset = Number(initialOffset) || 0;
-        ghost.style.cssText = 'position:fixed;left:' + oldRect.left + 'px;top:' + oldRect.top + 'px;width:' + oldRect.width + 'px;height:' + oldRect.height + 'px;margin:0;z-index:5;pointer-events:none;overflow:hidden;background:var(--prod-bg,#F5F0E7);will-change:transform;';
-        document.body.appendChild(ghost);
+        ghostStage = document.createElement('div');
+        ghostStage.setAttribute('aria-hidden', 'true');
+        ghostStage.style.cssText = 'position:fixed;left:' + oldRect.left + 'px;top:' + oldRect.top + 'px;width:' + oldRect.width + 'px;height:' + oldRect.height + 'px;margin:0;padding:0;overflow:hidden;z-index:5;pointer-events:none;background:var(--prod-bg,#F5F0E7);';
+        ghost.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:auto;min-height:100%;margin:0;padding:0;will-change:transform;';
+        ghostStage.appendChild(ghost);
+        document.body.appendChild(ghostStage);
         ghost.style.transform = 'translateX(' + startOffset + 'px)';
         newPanel.style.transform = 'translateX(' + (direction * dist) + 'px)';
         var outAnim = ghost.animate([
@@ -2368,7 +2373,8 @@ function toast(text) {
           Promise.all([outAnim.finished.catch(function () {}), inAnim.finished.catch(function () {})]),
           new Promise(function (resolve) { setTimeout(resolve, 560); })
         ]);
-        ghost.remove();
+        ghostStage.remove();
+        ghostStage = null;
         ghost = null;
         if (newPanel.getAnimations) { newPanel.getAnimations().forEach(function (a) { try { a.cancel(); } catch (e) {} }); }
         newPanel.style.transform = '';
@@ -2379,7 +2385,8 @@ function toast(text) {
       state.feed.error = e.message || 'Akış yüklenemedi.';
       renderApp();
     } finally {
-      if (ghost && ghost.parentNode) ghost.remove();
+      if (ghostStage && ghostStage.parentNode) ghostStage.remove();
+      else if (ghost && ghost.parentNode) ghost.remove();
       document.querySelectorAll('.prod-shell-main.feed-anim-clipping').forEach(function (el) { el.classList.remove('feed-anim-clipping'); });
       state.feed.switching = false;
     }
@@ -2569,7 +2576,7 @@ function toast(text) {
       '</form>' +
       '</div>' : '';
     var passkeyNudge = state.view === 'feed' && shouldShowPasskeyNudge() ? renderPasskeyNudge() : '';
-    return header + alertBanner + passkeyNudge + '<div id="feed-anim-panel">' + scopeTabs + instComposer +
+    return header + alertBanner + passkeyNudge + '<div class="prod-feed-swipe-clip" id="feed-swipe-clip"><div id="feed-anim-panel">' + scopeTabs + instComposer +
       (guestMode
         ? '<section class="prod-card"><div class="prod-empty"><b>Misafir mahalledesin</b>Bu mahallede yalnızca okuyabilirsin; paylaşım ve yorum yapılamaz. Ana mahallene dönerek paylaşım yapabilirsin.</div></section>'
         : canWriteFeed()
@@ -2604,7 +2611,7 @@ function toast(text) {
             return '<section class="prod-card prod-feed-card">' + renderPost(p) + '</section>';
           }).join('') :
           '<section class="prod-card"><div class="prod-empty"><b>' + (q ? 'Eşleşen paylaşım yok' : 'Henüz paylaşım yok') + '</b>' + (q ? 'Arama kelimeni değiştirip tekrar dene.' : 'İlk paylaşımı sen yap; bir merhaba yeter.') + '</div></section>') +
-      '</div></div>';
+      '</div></div></div>';
   }
 
   function two(n) { return String(n).padStart(2, '0'); }

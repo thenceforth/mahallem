@@ -181,3 +181,9 @@ Tarih: 4 Aralık 2026
 - Yenile düğmesi, canlı veri saati, hızlı işlem bağlantıları.
 - Mobilde yatay kaydırılabilir menü ve 2 sütunlu KPI düzeni.
 - `admin.js?v=12`, admin HTML/CSS yenilendi.
+
+## Akış kaydırma sahnesi
+- Akış animasyonu yalnızca orta sütunun içinde çalışan özel bir clip sahnesine alındı.
+- Eski içerik ghost’u sabit sahne içinde kırpılıyor; yan menülerin üzerine taşmıyor.
+- Yeni panel de aynı clip içinde kayıyor; sağ/sol menüler animasyon sırasında sabit kalıyor.
+- `app.js?v=169`, `styles.css?v=105`.

@@ -2194,3 +2194,6 @@ a.prod-btn.ghost, a.prod-btn.ghost:hover { color: var(--prod-ink); }
 .prod-google-native iframe { max-width: 100% !important; }
 .prod-google-loading { color: var(--prod-muted); font-size: 10px; }
 .prod-google-fallback[hidden] { display: none !important; }
+
+/* Akış kaydırma sahnesi: yalnızca orta sütunda kalır, yan menülere taşmaz */
+.prod-feed-swipe-clip { position: relative; overflow: hidden; }
