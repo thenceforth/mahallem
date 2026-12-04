@@ -240,7 +240,7 @@
     .adm-breakdown-row { display: flex; flex-direction: column; gap: 4px; }
     .adm-breakdown-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; color: #4C5E52; font-size: 9px; }
     .adm-breakdown-top span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .adm-breakdown-top b { color: #34463A; font-size: 9px; font-weight: 750; font-variant-numeric: tabular-nums; }
+    .adm-breakdown-top b { color: #34463A; font-size: 9px; font-weight: 750; font-variant-numeric: tabular-nums; white-space: nowrap; }\n    .adm-breakdown-top b small { margin-left: 4px; color: #9AA59D; font-size: 7px; font-weight: 500; }
     .adm-breakdown-bar { height: 5px; border-radius: 999px; background: #F0EEE7; overflow: hidden; }
     .adm-breakdown-bar i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #2D7A58, #87B99A); }
     .adm-hour-chart { display: flex; align-items: flex-end; gap: 3px; height: 115px; padding: 0 1px; border-bottom: 1px solid #F0ECE3; }
@@ -250,11 +250,64 @@
     .adm-traffic-note-panel p { margin: 0 0 8px; color: #7E8A81; font-size: 9px; line-height: 1.55; }
     .adm-system-panel .adm-system-row:last-child { border-bottom: 0; }
     @media (max-width: 600px) { .adm-traffic-chart .adm-chart-bars-wrap { height: 120px; } }
+
+    /* Ultra trafik analizi */
+    .adm-traffic-top { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+    .adm-traffic-top h2 { margin: 3px 0 0; color: #21372A; font-size: 17px; letter-spacing: -.03em; }
+    .adm-traffic-controls { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .adm-range { display: flex; align-items: center; gap: 2px; padding: 3px; border: 1px solid #E3DDD1; border-radius: 8px; background: #FBF9F4; }
+    .adm-range button { border: 0; background: transparent; color: #7D8A80; border-radius: 6px; font: inherit; font-size: 8.5px; font-weight: 700; padding: 5px 8px; cursor: pointer; }
+    .adm-range button.on { background: #1F5A3E; color: #fff; box-shadow: 0 2px 5px -4px rgba(0,0,0,.5); }
+    .adm-kpi-grid--traffic { grid-template-columns: repeat(4, minmax(0,1fr)); }
+    .adm-kpi--live::before { background: #3FA66E; }
+    .adm-kpi--neutral::before { background: #B9C4BB; }
+    .adm-chart-bars i.traffic-sessions { background: #7FB294; }
+    .adm-chart-bars i.traffic-unique { background: #C8DDD0; }
+    .adm-chart-legend i.traffic-sessions { background: #7FB294; }
+    .adm-chart-legend i.traffic-unique { background: #C8DDD0; }
+    .adm-traffic-chart .adm-chart-bars-wrap { height: 154px; gap: 4px; }
+    .adm-traffic-chart .adm-chart-bars { gap: 1px; }
+    .adm-traffic-chart .adm-chart-bars i { width: 28%; max-width: 7px; }
+    .adm-funnel { display: flex; flex-direction: column; gap: 13px; padding-top: 3px; }
+    .adm-funnel-meta { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; color: #53655A; font-size: 9px; }
+    .adm-funnel-meta b { color: #2B4636; font-size: 12px; font-variant-numeric: tabular-nums; }
+    .adm-funnel-meta small { color: #98A39B; font-size: 7.5px; font-weight: 500; }
+    .adm-funnel-track { height: 7px; margin-top: 5px; border-radius: 999px; background: #F0EEE7; overflow: hidden; }
+    .adm-funnel-track i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #236444, #8EC3A2); transition: width .45s; }
+    .adm-funnel-stage:nth-child(2) .adm-funnel-track i { background: linear-gradient(90deg, #4C8C69, #ACD0B9); }
+    .adm-funnel-stage:nth-child(3) .adm-funnel-track i { background: linear-gradient(90deg, #7EAE91, #C9E0D2); }
+    .adm-funnel-pct { margin-top: 3px; color: #9AA59D; font-size: 7.5px; }
+    .adm-traffic-table { display: flex; flex-direction: column; }
+    .adm-traffic-tr { display: grid; grid-template-columns: minmax(0,1fr) 65px 65px; align-items: center; gap: 8px; padding: 7px 0; border-top: 1px solid #F2EEE5; }
+    .adm-traffic-tr:first-child { border-top: 0; }
+    .adm-traffic-tr > span:first-child { min-width: 0; }
+    .adm-traffic-tr b { display: block; color: #354A3D; font-size: 9.5px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .adm-traffic-tr small { display: block; color: #A0AAA2; font-size: 7.2px; margin-top: 1px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .adm-traffic-tr > span:nth-child(2), .adm-traffic-tr > span:nth-child(3) { text-align: right; }
+    .adm-traffic-tr > span:nth-child(2) b, .adm-traffic-tr > span:nth-child(3) b { font-size: 10px; font-variant-numeric: tabular-nums; }
+    .adm-panel-divider { height: 1px; margin: 12px 0; background: #F0ECE3; }
+    .adm-split-breakdown { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .adm-heatmap { display: flex; flex-direction: column; gap: 3px; padding-top: 2px; }
+    .adm-heatmap-hours { display: grid; grid-template-columns: 27px repeat(8, 1fr); gap: 2px; color: #A3ACA5; font-size: 6px; text-align: right; }
+    .adm-heatmap-row { display: grid; grid-template-columns: 27px repeat(24, 1fr); gap: 2px; align-items: center; }
+    .adm-heatmap-row b { color: #8F9B93; font-size: 7px; font-weight: 700; }
+    .adm-heatmap i.hm { display: block; height: 9px; border-radius: 2px; background: #F0F2ED; }
+    .adm-heatmap i.hm.l1 { background: #E0EFE4; } .adm-heatmap i.hm.l2 { background: #BFDCC8; } .adm-heatmap i.hm.l3 { background: #8FBE9F; } .adm-heatmap i.hm.l4 { background: #5D9673; } .adm-heatmap i.hm.l5 { background: #2D6E4D; }
+    .adm-heatmap-legend { display: flex; align-items: center; justify-content: flex-end; gap: 3px; margin-top: 4px; color: #9AA59D; font-size: 6.5px; }
+    .adm-heatmap-legend i.hm { width: 8px; height: 8px; }
+    .adm-traffic-note-panel { margin-top: 0; }
+    .adm-traffic-note-panel .adm-traffic-note { max-width: 760px; }
+    @media (max-width: 1120px) { .adm-kpi-grid--traffic { grid-template-columns: repeat(3, minmax(0,1fr)); } }
+    @media (max-width: 1000px) { .adm-kpi-grid--traffic { grid-template-columns: repeat(2, minmax(0,1fr)); } .adm-split-breakdown { grid-template-columns: 1fr; } }
+    @media (max-width: 600px) { .adm-traffic-top { align-items: flex-start; } .adm-traffic-controls { width: 100%; justify-content: space-between; } .adm-traffic-table { overflow-x: hidden; } .adm-heatmap-row { grid-template-columns: 24px repeat(24, 1fr); gap: 1px; } .adm-heatmap i.hm { height: 7px; } .adm-heatmap-hours { grid-template-columns: 24px repeat(8,1fr); } .adm-traffic-tr { grid-template-columns: minmax(0,1fr) 48px 48px; } }
+    .adm-panel-subhead { margin: 2px 0 7px; color: #9AA59D; font-size: 7px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
   </style>
 </head>
 <body class="prod-body">
   <div id="admin-root"><div class="prod-loading">Yönetim yükleniyor…</div></div>
   <script src="config.js"></script>
-  <script src="admin.js?v=13"></script>
+  <script src="admin.js?v=16"></script>
 </body>
 </html>
+
+

@@ -23,6 +23,7 @@
     moderationTerms: [],
     daily: [],
     traffic: null,
+    trafficRange: 30,
     tab: 'overview',
     loading: false,
     error: ''
@@ -189,7 +190,7 @@
       api('/rest/v1/rpc/admin_reports', { method: 'POST', body: '{}' }),
       api('/rest/v1/rpc/admin_moderation_terms', { method: 'POST', body: '{}' }),
       api('/rest/v1/rpc/admin_daily_metrics', { method: 'POST', body: JSON.stringify({ p_days: 14 }) }),
-      api('/rest/v1/rpc/admin_traffic_stats', { method: 'POST', body: JSON.stringify({ p_days: 30 }) })
+      api('/rest/v1/rpc/admin_traffic_stats', { method: 'POST', body: JSON.stringify({ p_days: state.trafficRange }) })
     ]);
     state.businesses = res[0] || [];
     state.institutions = res[1] || [];
@@ -323,30 +324,60 @@
   }
 
   function trafficEventLabel(v) {
-    return v === 'app_open' ? 'Uygulama açılışı' : v === 'landing_view' ? 'Açılış sayfası' : v === 'auth_view' ? 'Giriş ekranı' : (v || 'Diğer');
+    return v === 'app_open' ? 'Uygulama açılışı' : v === 'landing_view' ? 'Açılış sayfası' : v === 'auth_view' ? 'Giriş ekranı' : v === 'page_view' ? 'Sayfa görüntüleme' : (v || 'Diğer');
   }
   function trafficPathLabel(v) {
     if (!v || v === '/') return 'Ana sayfa';
-    return String(v).replace(/^\//, '');
+    return String(v).replace(/^\//, '').replace(/-/g, ' ');
   }
+  function trafficRangeLabel() { return state.trafficRange + ' gün'; }
   function renderTrafficChart(daily) {
     if (!daily || !daily.length) return '<div class="adm-chart-empty">Trafik verisi hazırlanıyor…</div>';
     var max = 1;
-    daily.forEach(function (d) { max = Math.max(max, Number(d.opens) || 0, Number(d.unique) || 0); });
+    daily.forEach(function (d) { max = Math.max(max, Number(d.opens) || 0, Number(d.sessions) || 0); });
     var bars = daily.map(function (d, i) {
-      var opens = Number(d.opens) || 0, unique = Number(d.unique) || 0;
+      var opens = Number(d.opens) || 0, sessions = Number(d.sessions) || 0, unique = Number(d.unique) || 0;
       var label = new Date(d.day + 'T12:00:00').toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' });
-      return '<div class="adm-chart-col" title="' + esc(label) + ': ' + opens + ' açılış, ' + unique + ' tekil ziyaretçi"><div class="adm-chart-bars"><i class="traffic-opens" style="height:' + Math.max(2, Math.round(opens / max * 100)) + '%"></i><i class="traffic-unique" style="height:' + Math.max(2, Math.round(unique / max * 100)) + '%"></i></div><span>' + (i === daily.length - 1 ? 'Bugün' : (i % 4 === 0 ? esc(label) : '')) + '</span></div>';
+      var showLabel = i === daily.length - 1 ? 'Bugün' : (i % Math.ceil(daily.length / 7) === 0 ? label : '');
+      return '<div class="adm-chart-col" title="' + esc(label) + ': ' + opens + ' açılış, ' + sessions + ' oturum, ' + unique + ' tekil"><div class="adm-chart-bars"><i class="traffic-opens" style="height:' + Math.max(2, Math.round(opens / max * 100)) + '%"></i><i class="traffic-sessions" style="height:' + Math.max(2, Math.round(sessions / max * 100)) + '%"></i><i class="traffic-unique" style="height:' + Math.max(2, Math.round(unique / max * 100)) + '%"></i></div><span>' + showLabel + '</span></div>';
     }).join('');
-    return '<div class="adm-chart adm-traffic-chart"><div class="adm-chart-bars-wrap">' + bars + '</div><div class="adm-chart-legend"><span><i class="traffic-opens"></i> Açılış</span><span><i class="traffic-unique"></i> Tekil ziyaretçi</span></div></div>';
+    return '<div class="adm-chart adm-traffic-chart"><div class="adm-chart-bars-wrap">' + bars + '</div><div class="adm-chart-legend"><span><i class="traffic-opens"></i> Açılış</span><span><i class="traffic-sessions"></i> Oturum</span><span><i class="traffic-unique"></i> Tekil</span></div></div>';
   }
-  function trafficBreakdown(items, key, labelFn) {
+  function trafficBreakdown(items, key, labelFn, showPct) {
     if (!items || !items.length) return '<div class="adm-meta">Veri yok.</div>';
     var total = items.reduce(function (n, x) { return n + (Number(x.count) || 0); }, 0) || 1;
     return '<div class="adm-breakdown">' + items.map(function (x) {
       var pct = Math.round((Number(x.count) || 0) / total * 100);
-      return '<div class="adm-breakdown-row"><div class="adm-breakdown-top"><span>' + esc(labelFn(x[key])) + '</span><b>' + Number(x.count) + '</b></div><div class="adm-breakdown-bar"><i style="width:' + pct + '%"></i></div></div>';
+      return '<div class="adm-breakdown-row"><div class="adm-breakdown-top"><span>' + esc(labelFn(x[key])) + '</span><b>' + Number(x.count) + (showPct ? ' <small>' + pct + '%</small>' : '') + '</b></div><div class="adm-breakdown-bar"><i style="width:' + Math.max(1,pct) + '%"></i></div></div>';
     }).join('') + '</div>';
+  }
+  function renderTrafficFunnel(t) {
+    var f = (t && t.funnel) || {};
+    var landing = Number(f.landing) || 0, auth = Number(f.auth) || 0, app = Number(f.app) || 0;
+    var stages = [
+      { key: 'landing', label: 'Açılış sayfası', value: landing, pct: 100 },
+      { key: 'auth', label: 'Giriş ekranı', value: auth, pct: landing ? Math.round(auth / landing * 100) : 0 },
+      { key: 'app', label: 'Uygulama açılışı', value: app, pct: landing ? Math.round(app / landing * 100) : 0 }
+    ];
+    return '<div class="adm-funnel">' + stages.map(function (s, i) {
+      return '<div class="adm-funnel-stage"><div class="adm-funnel-meta"><span>' + s.label + '</span><b>' + s.value + ' <small>oturum</small></b></div><div class="adm-funnel-track"><i style="width:' + Math.max(s.value ? 4 : 0, s.pct) + '%"></i></div><div class="adm-funnel-pct">' + (i === 0 ? 'Başlangıç' : s.pct + '% dönüşüm') + '</div></div>';
+    }).join('') + '</div>';
+  }
+  function renderTrafficHeatmap(t) {
+    var cells = (t && t.heatmap) || [];
+    var map = {};
+    cells.forEach(function (c) { map[c.day + '-' + c.hour] = Number(c.count) || 0; });
+    var max = 1; cells.forEach(function (c) { max = Math.max(max, Number(c.count) || 0); });
+    var days = ['Pzt','Sal','Çar','Per','Cum','Cmt','Paz'];
+    var out = '<div class="adm-heatmap"><div class="adm-heatmap-hours"><span></span>' + [0,3,6,9,12,15,18,21].map(function (h) { return '<span>' + String(h).padStart(2,'0') + '</span>'; }).join('') + '</div>';
+    for (var d = 1; d <= 7; d++) {
+      out += '<div class="adm-heatmap-row"><b>' + days[d-1] + '</b>' + [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23].map(function (h) {
+        var v = map[d + '-' + h] || 0;
+        var level = v ? Math.min(5, Math.max(1, Math.ceil(v / max * 5))) : 0;
+        return '<i class="hm l' + level + '" title="' + days[d-1] + ' ' + String(h).padStart(2,'0') + ':00 · ' + v + ' açılış"></i>';
+      }).join('') + '</div>';
+    }
+    return out + '<div class="adm-heatmap-legend"><span>Az</span>' + [0,1,2,3,4,5].map(function (l) { return '<i class="hm l' + l + '"></i>'; }).join('') + '<span>Çok</span></div></div>';
   }
   function renderTraffic() {
     var t = state.traffic || {};
@@ -355,29 +386,56 @@
     var events = t.events || [];
     var paths = t.paths || [];
     var devices = t.devices || [];
+    var browsers = t.browsers || [];
+    var countries = t.countries || [];
+    var referrers = t.referrers || [];
     var hours = t.hours || [];
-    var opens7 = Number(totals.opens_7d) || 0;
-    var unique7 = Number(totals.unique_7d) || 0;
-    var logged7 = Number(totals.logged_7d) || 0;
-    var ratio = opens7 ? Math.round(logged7 / opens7 * 100) : 0;
+    var opensRange = Number(totals.opens_range) || 0;
+    var sessionsRange = Number(totals.sessions_range) || 0;
+    var loggedRange = Number(totals.logged_range) || 0;
+    var ratio = opensRange ? Math.round(loggedRange / opensRange * 100) : 0;
+    var sessionOpens = Number(totals.session_opens_range) || 0;
+    var pagesPerSession = sessionsRange ? (sessionOpens / sessionsRange).toFixed(1) : '0';
     var maxHour = 1; hours.forEach(function (h) { maxHour = Math.max(maxHour, Number(h.count) || 0); });
     var kpis = [
-      ['Bugün', Number(totals.today) || 0, 'sayfa açılışı'],
-      ['Son 7 gün', opens7, 'toplam açılış'],
-      ['Son 30 gün', Number(totals.opens_30d) || 0, 'toplam açılış'],
-      ['Tekil ziyaretçi', unique7, 'son 7 gün'],
-      ['30 gün tekil', Number(totals.unique_30d) || 0, 'ziyaretçi'],
-      ['Giriş yapmış', ratio + '%', 'son 7 gün açılışlarda']
+      ['Bugün', Number(totals.today) || 0, 'sayfa açılışı', 'green'],
+      ['Canlı', Number(totals.live_now) || 0, 'son 5 dakika', 'live'],
+      [trafficRangeLabel(), opensRange, 'toplam açılış', 'brand'],
+      ['Oturum', sessionsRange, 'tekil ziyaretçi', 'blue'],
+      ['Sayfa / oturum', pagesPerSession, 'etkileşim derinliği', 'neutral'],
+      ['Giriş yapmış', ratio + '%', 'açılışlarda', 'amber'],
+      ['7 gün', Number(totals.opens_7d) || 0, 'toplam açılış', 'neutral'],
+      ['30 gün', Number(totals.opens_30d) || 0, 'toplam açılış', 'neutral']
     ];
     return '<div class="adm-traffic">' +
-      '<div class="adm-kpi-grid adm-kpi-grid--traffic">' + kpis.map(function (k) { return '<div class="adm-kpi adm-kpi--brand"><span>' + k[0] + '</span><b>' + k[1] + '</b><small>' + k[2] + '</small></div>'; }).join('') + '</div>' +
-      '<div class="adm-overview-grid"><section class="adm-panel"><div class="adm-panel-head"><div><span class="adm-eyebrow">Son 30 gün</span><h3>Ziyaretçi hareketi</h3></div><span class="adm-panel-note">Açılış + tekil ziyaretçi</span></div>' + renderTrafficChart(daily) + '</section>' +
-        '<section class="adm-panel"><div class="adm-panel-head"><div><span class="adm-eyebrow">Dağılım</span><h3>Sayfa türleri</h3></div></div>' + trafficBreakdown(events, 'event', trafficEventLabel) + '</section></div>' +
-      '<div class="adm-overview-grid"><section class="adm-panel"><div class="adm-panel-head"><div><span class="adm-eyebrow">Son 30 gün</span><h3>En çok açılan sayfalar</h3></div></div>' + trafficBreakdown(paths, 'path', trafficPathLabel) + '</section>' +
-        '<section class="adm-panel"><div class="adm-panel-head"><div><span class="adm-eyebrow">Son 30 gün</span><h3>Cihaz dağılımı</h3></div></div>' + trafficBreakdown(devices, 'device', function (v) { return v; }) + '</section></div>' +
+      '<div class="adm-traffic-top"><div><span class="adm-eyebrow">Trafik analizi</span><h2>Site performansı</h2></div><div class="adm-traffic-controls"><div class="adm-range">' + [7,30,90].map(function (d) { return '<button type="button" class="' + (state.trafficRange === d ? 'on' : '') + '" data-traffic-range="' + d + '">' + d + ' gün</button>'; }).join('') + '</div><button class="prod-btn ghost sm" type="button" id="adm-traffic-export">CSV</button></div></div>' +
+      '<div class="adm-kpi-grid adm-kpi-grid--traffic">' + kpis.map(function (k) { return '<div class="adm-kpi adm-kpi--' + k[3] + '"><span>' + k[0] + '</span><b>' + k[1] + '</b><small>' + k[2] + '</small></div>'; }).join('') + '</div>' +
+      '<div class="adm-overview-grid"><section class="adm-panel"><div class="adm-panel-head"><div><span class="adm-eyebrow">' + trafficRangeLabel() + '</span><h3>Ziyaretçi hareketi</h3></div><span class="adm-panel-note">Açılış · oturum · tekil</span></div>' + renderTrafficChart(daily) + '</section>' +
+        '<section class="adm-panel"><div class="adm-panel-head"><div><span class="adm-eyebrow">Dönüşüm</span><h3>Ziyaretçi yolculuğu</h3></div></div>' + renderTrafficFunnel(t) + '</section></div>' +
+      '<div class="adm-overview-grid"><section class="adm-panel"><div class="adm-panel-head"><div><span class="adm-eyebrow">' + trafficRangeLabel() + '</span><h3>En çok açılan sayfalar</h3></div></div>' + (paths.length ? '<div class="adm-traffic-table">' + paths.map(function (p) { return '<div class="adm-traffic-tr"><span><b>' + esc(trafficPathLabel(p.path)) + '</b><small>' + esc(p.path || '/') + '</small></span><span><b>' + Number(p.count) + '</b><small>açılış</small></span><span><b>' + Number(p.unique) + '</b><small>tekil</small></span></div>'; }).join('') + '</div>' : '<div class="adm-meta">Veri yok.</div>') + '</section>' +
+        '<section class="adm-panel"><div class="adm-panel-head"><div><span class="adm-eyebrow">' + trafficRangeLabel() + '</span><h3>Trafik kaynakları</h3></div></div>' + trafficBreakdown(referrers, 'source', function (v) { return v; }, true) + '<div class="adm-panel-divider"></div>' + trafficBreakdown(countries, 'country', function (v) { return v; }, false) + '</section></div>' +
+      '<div class="adm-overview-grid"><section class="adm-panel"><div class="adm-panel-head"><div><span class="adm-eyebrow">' + trafficRangeLabel() + '</span><h3>Sayfa türleri</h3></div></div>' + trafficBreakdown(events, 'event', trafficEventLabel, true) + '</section>' +
+        '<section class="adm-panel"><div class="adm-panel-head"><div><span class="adm-eyebrow">' + trafficRangeLabel() + '</span><h3>Cihaz ve tarayıcı</h3></div></div><div class="adm-split-breakdown"><div>' + trafficBreakdown(devices, 'device', function (v) { return v; }, false) + '</div><div>' + trafficBreakdown(browsers, 'browser', function (v) { return v; }, false) + '</div></div></section></div>' +
       '<div class="adm-overview-grid"><section class="adm-panel"><div class="adm-panel-head"><div><span class="adm-eyebrow">Son 7 gün</span><h3>Saatlik yoğunluk</h3></div><span class="adm-panel-note">Europe/Istanbul</span></div><div class="adm-hour-chart">' + hours.map(function (h) { return '<div class="adm-hour-col" title="' + String(h.hour).padStart(2,'0') + ':00 · ' + Number(h.count) + ' açılış"><i style="height:' + Math.max(2, Math.round((Number(h.count)||0) / maxHour * 100)) + '%"></i><span>' + (h.hour % 3 === 0 ? String(h.hour).padStart(2,'0') : '') + '</span></div>'; }).join('') + '</div></section>' +
-        '<section class="adm-panel adm-traffic-note-panel"><div class="adm-panel-head"><div><span class="adm-eyebrow">Gizlilik</span><h3>Toplu trafik verisi</h3></div></div><p class="adm-traffic-note">Bu ekranda IP adresi, tam kullanıcı aracısı veya kişisel ziyaret geçmişi gösterilmez. Yalnızca toplu sayfa açılışları, tekil ziyaretçi sayıları ve cihaz kategorileri raporlanır. Ham trafik kayıtları 2 yıl sonra otomatik temizlenir.</p><div class="adm-system-row"><span>Toplam açılış (7g)</span><b>' + opens7 + '</b></div><div class="adm-system-row"><span>Anonim açılış (7g)</span><b>' + (Number(totals.anonymous_7d) || 0) + '</b></div><div class="adm-system-row"><span>Giriş yapmış oranı</span><b>' + ratio + '%</b></div></section></div>' +
+        '<section class="adm-panel"><div class="adm-panel-head"><div><span class="adm-eyebrow">' + trafficRangeLabel() + '</span><h3>Haftalık yoğunluk haritası</h3></div></div>' + renderTrafficHeatmap(t) + '</section></div>' +
+      '<section class="adm-panel adm-traffic-note-panel"><div class="adm-panel-head"><div><span class="adm-eyebrow">Gizlilik</span><h3>Toplu trafik verisi</h3></div><span class="adm-badge active">Anonim</span></div><p class="adm-traffic-note">IP adresi, tam kullanıcı aracısı veya kişisel ziyaret geçmişi gösterilmez. Yalnızca toplu oturum, sayfa ve cihaz kategorileri raporlanır. Bot trafiği hariç tutulur; ham kayıtlar 2 yıl sonra otomatik temizlenir.</p><div class="adm-system-row"><span>Giriş yapmış / anonim</span><b>' + loggedRange + ' / ' + (Number(totals.anonymous_range) || 0) + '</b></div><div class="adm-system-row"><span>Sayfa / oturum</span><b>' + pagesPerSession + '</b></div><div class="adm-system-row"><span>Veri aralığı</span><b>' + trafficRangeLabel() + '</b></div></section>' +
       '</div>';
+  }
+
+  async function loadTraffic() {
+    try {
+      state.traffic = await api('/rest/v1/rpc/admin_traffic_stats', { method: 'POST', body: JSON.stringify({ p_days: state.trafficRange }) });
+    } catch (e) { state.traffic = null; }
+  }
+
+  function exportTrafficCsv() {
+    var t = state.traffic || {};
+    var rows = [['Gün', 'Açılış', 'Oturum', 'Tekil', 'Giriş yapmış']];
+    (t.daily || []).forEach(function (d) { rows.push([d.day, d.opens, d.sessions, d.unique, d.logged]); });
+    var csv = rows.map(function (r) { return r.map(function (v) { return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; }).join(';'); }).join('\n');
+    var blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8' });
+    var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'mahallemiz-trafik-' + state.trafficRange + 'g.csv';
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
   }
 
   function render() {
@@ -441,6 +499,11 @@
     };
     var refresh = document.getElementById('adm-refresh');
     if (refresh) refresh.onclick = async function () { refresh.disabled = true; await loadAll(); render(); };
+    document.querySelectorAll('[data-traffic-range]').forEach(function (b) {
+      b.onclick = async function () { state.trafficRange = Number(b.dataset.trafficRange); b.disabled = true; await loadTraffic(); render(); };
+    });
+    var exportTraffic = document.getElementById('adm-traffic-export');
+    if (exportTraffic) exportTraffic.onclick = exportTrafficCsv;
     document.querySelectorAll('[data-tab]').forEach(function (b) {
       b.onclick = function () { state.tab = b.dataset.tab; render(); };
     });
@@ -911,3 +974,5 @@
 
   boot();
 })();
+
+

@@ -635,14 +635,28 @@ function toast(text) {
       '<span class="prod-badge">Davet</span></div>';
   }
 
+  function trafficSessionId() {
+    try {
+      var key = 'mh.traffic.sid.v1';
+      var sid = localStorage.getItem(key);
+      if (!sid) {
+        sid = window.crypto && window.crypto.randomUUID ? window.crypto.randomUUID() : 's-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 12);
+        localStorage.setItem(key, sid);
+      }
+      return sid;
+    } catch (e) { return null; }
+  }
+
   function logTrafficEvent(event) {
     try {
+      if (navigator.doNotTrack === '1' || navigator.globalPrivacyControl) return;
+      if (location.pathname.indexOf('/admin') === 0) return;
       var uid = state.profile && state.profile.id ? state.profile.id : null;
       fetch('/api/traffic', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         keepalive: true,
-        body: JSON.stringify({ event: event, path: location.pathname, user_id: uid })
+        body: JSON.stringify({ event: event, path: location.pathname, user_id: uid, session_id: trafficSessionId(), referrer: document.referrer || '' })
       }).catch(function () {});
     } catch (e) {}
   }

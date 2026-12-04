@@ -209,3 +209,12 @@ Tarih: 4 Aralık 2026
 - Mobilde uygulama içi tarayıcı uyarısı eklendi.
 - Test amaçlı oluşturulmuş eski passkey kaydı silindi.
 - `app.js?v=172`.
+
+## Ultra site trafiği analizi
+- 7 / 30 / 90 gün aralık seçimi ve CSV dışa aktarma.
+- Açılış, oturum, tekil ziyaretçi, canlı ziyaretçi (son 5 dk), sayfa/oturum ve giriş yapmış oranı.
+- Ziyaretçi yolculuğu hunisi, 3 serili trafik grafiği, haftalık saatlik yoğunluk haritası.
+- En çok açılan sayfalar, trafik kaynakları, ülkeler, cihaz/tarayıcı dağılımı, sayfa türleri.
+- Oturum kimliği, yönlendiren kaynak ve ülke toplama; bot trafiği hariç.
+- Statik sayfalarda `traffic.js` page_view kaydı.
+- Migration `098_admin_traffic_detail.sql`, `admin.js?v=16`, `traffic.js?v=1`, `app.js?v=173`.
