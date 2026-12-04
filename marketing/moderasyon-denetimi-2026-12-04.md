@@ -47,3 +47,15 @@ Tarih: 2026-12-04
 ## Not
 
 Filtreler alt alta substring eşleşmesi kullanır; çok kısa veya günlük hayatta sık geçen kelimeler yanlış pozitif üretebilir. Admin panelden istenmeyen terim pasife alınabilir veya silinebilir.
+
+## IBAN otomatik engelleme
+
+- `posts` ve `comments` içinde IBAN algılanırsa içerik otomatik olarak `hidden` yapılıyor.
+- `group_messages` içinde IBAN algılanırsa mesaj, “IBAN numarası paylaşımı otomatik olarak engellendi.” hatasıyla reddediliyor.
+- Türkiye IBAN’ı `TR` + 24 rakam olarak; boşluk, tire ve küçük/büyük harf farklarından bağımsız yakalanıyor.
+- Yabancı IBAN’lar checksum (mod 97) doğrulamasıyla yakalanıyor.
+- Normal metinler etkilenmiyor; testlerde “Mahallede bugün hava çok güzel, herkese selam.” eşleşme üretmedi.
+- Mevcut gönderi/yorum/mesajlarda IBAN taraması: 0 kayıt.
+- Admin moderasyon kartına IBAN otomatik engelleme notu eklendi.
+
+Migration: `102_iban_auto_block.sql`
