@@ -1822,7 +1822,6 @@ function toast(text) {
         '<input id="feed-search" maxlength="80" placeholder="Paylaşım, kişi veya yer ara" aria-label="Akışta ara" value="' + esc(f.search || '') + '">' +
         (f.search ? '<button class="prod-feed-search-clear" id="feed-clear" type="button" aria-label="Aramayı temizle">' + icon('x', 14) + '</button>' : '') +
       '</form>' +
-      '<div class="prod-feed-sort-wrap"><span class="prod-feed-sort-label">Sırala</span><select id="feed-sort" aria-label="Sıralama"><option value="recent"' + (f.sort !== 'trending' ? ' selected' : '') + '>En yeniler</option><option value="trending"' + (f.sort === 'trending' ? ' selected' : '') + '>En çok yorumlanan</option></select><span class="prod-feed-sort-chevron" aria-hidden="true">⌄</span></div>' +
       '</div>' : '';
     return header + '<div id="feed-anim-panel">' + scopeTabs + instComposer +
       (guestMode
