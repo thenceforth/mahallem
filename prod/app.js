@@ -26,6 +26,7 @@
     businesses: { rows: [], owned: [], loading: false, error: '', panel: null, panelLoading: false, panelError: '', site: null, siteLoading: false, siteError: '' },
     admin: { rows: [], institutions: [], loading: false, error: '' },
     pendingAccount: '',
+    writeAccess: null,
   pendingInviteToken: null,
   pendingRef: null,
   inviteInfo: null,
@@ -382,6 +383,218 @@ function toast(text) {
       throw new Error(msg);
     }
     return data;
+  }
+
+  // ------------------------------------------------------------------
+  // içerik yazma doğrulaması (7 gün / 30 dk kayan izin)
+  // ------------------------------------------------------------------
+  async function loadWriteAccess() {
+    if (!state.session || !state.session.access_token) return null;
+    try {
+      var rows = await api('/rest/v1/rpc/write_access_status', { method: 'POST', body: '{}' });
+      state.writeAccess = rows && rows[0] ? rows[0] : null;
+      return state.writeAccess;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  async function passkeyStepUpToken() {
+    if (!passkeySupported()) throw new Error('Bu cihaz passkey doğrulamasını desteklemiyor.');
+    await loadPasskeyLibrary();
+    var client = newPasskeyClient();
+    var started = await client.auth.passkey.startAuthentication();
+    if (!started || started.error || !started.data) throw new Error('Passkey doğrulaması başlatılamadı.');
+    var credential = await navigator.credentials.get({ publicKey: passkeyRequestOptions(started.data.options) });
+    if (!credential) throw new Error('Passkey seçilmedi.');
+    var verified = await client.auth.passkey.verifyAuthentication({ challengeId: started.data.challenge_id, credential: passkeyCredentialJson(credential) });
+    if (verified && verified.error) throw verified.error;
+    var session = verified && verified.data && verified.data.session;
+    if (!session || !session.access_token) throw new Error('Passkey oturumu alınamadı.');
+    var sub = decodeJwt(session.access_token).sub;
+    if (sub && state.session && sub !== state.session.user_id) throw new Error('Doğrulama farklı bir hesaba ait.');
+    return session.access_token;
+  }
+
+  async function passwordStepUpToken(password) {
+    var email = (state.user && state.user.email) || '';
+    if (!email) throw new Error('Hesap e-postası bulunamadı.');
+    var data = await authFetch('/auth/v1/token?grant_type=password', {
+      method: 'POST',
+      body: JSON.stringify({ email: email, password: password })
+    });
+    if (!data || !data.access_token) throw new Error('Şifre doğrulanamadı.');
+    return data.access_token;
+  }
+
+  async function exchangeWriteGrant(stepupToken) {
+    var res = await fetch('/api/write-grant', {
+      method: 'POST',
+      headers: { Authorization: 'Bearer ' + state.session.access_token, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ stepup_access_token: stepupToken })
+    });
+    var data = null;
+    try { data = await res.json(); } catch (e) {}
+    if (!res.ok) throw new Error((data && data.error) || 'Yazma izni alınamadı.');
+    state.writeAccess = {
+      write_allowed: true,
+      reason: 'write_grant',
+      write_until: data.write_until,
+      grant_seconds: data.grant_seconds,
+      threshold_seconds: data.threshold_seconds
+    };
+    return state.writeAccess;
+  }
+
+  function writeGateBackdrop() {
+    var wrap = document.createElement('div');
+    wrap.className = 'prod-modal-backdrop write-gate-backdrop';
+    wrap.id = 'write-gate-modal';
+    wrap.innerHTML = '<section class="prod-modal write-gate-modal" role="dialog" aria-modal="true" aria-labelledby="write-gate-title">' +
+      '<div class="write-gate-icon">' + icon('fingerprint', 24) + '</div>' +
+      '<p class="write-gate-kicker">Kimlik doğrulama</p>' +
+      '<h2 id="write-gate-title">Yazmak için kimliğini doğrula</h2>' +
+      '<p class="write-gate-copy">Okumaya devam edebilirsin. Paylaşım, yorum veya mesaj göndermek için kısa bir doğrulama yeterli.</p>' +
+      '<div class="write-gate-security"><b>Neden?</b> Oturumun uzun süredir açık. Hesabının hâlâ senin kontrolünde olduğunu doğruluyoruz.</div>' +
+      '<p class="write-gate-error" id="write-gate-error" style="display:none"></p>' +
+      '<div class="write-gate-actions">' +
+        '<button class="prod-btn" type="button" id="write-gate-passkey">' + icon('fingerprint', 17) + ' Parmak izi / yüz ile doğrula</button>' +
+        '<button class="prod-btn ghost" type="button" id="write-gate-password-toggle">Şifreyle doğrula</button>' +
+      '</div>' +
+      '<form class="write-gate-password" id="write-gate-password-form" style="display:none">' +
+        '<label class="prod-field"><span>Hesap şifren</span><input class="prod-input" id="write-gate-password" type="password" autocomplete="current-password" placeholder="Şifreni gir"></label>' +
+        '<button class="prod-btn sm" type="submit" id="write-gate-password-submit">Şifreyle doğrula</button>' +
+      '</form>' +
+      '<div class="write-gate-foot"><button class="prod-linkbtn" type="button" id="write-gate-cancel">Şimdi değil, sadece okuyorum</button></div>' +
+      '<div class="write-gate-foot"><button class="prod-linkbtn" type="button" id="write-gate-relogin">Farklı yöntemle giriş yap</button></div>' +
+      '<p class="write-gate-note">Bu kontrol yalnızca yazma işlemlerinde uygulanır.</p>' +
+    '</section>';
+    return wrap;
+  }
+
+  function openWriteGate(actionLabel) {
+    return new Promise(function (resolve) {
+      var existing = document.getElementById('write-gate-modal');
+      if (existing) existing.remove();
+      var wrap = writeGateBackdrop();
+      document.body.appendChild(wrap);
+      var passkeyBtn = document.getElementById('write-gate-passkey');
+      var passToggle = document.getElementById('write-gate-password-toggle');
+      var passForm = document.getElementById('write-gate-password-form');
+      var passBtn = document.getElementById('write-gate-password-submit');
+      var err = document.getElementById('write-gate-error');
+      var cancel = document.getElementById('write-gate-cancel');
+      var busy = false;
+      function close(ok) {
+        if (document.getElementById('write-gate-modal')) wrap.remove();
+        document.removeEventListener('keydown', onKey);
+        resolve(!!ok);
+      }
+      function error(msg) {
+        err.style.display = 'block';
+        err.textContent = msg;
+      }
+      function setBusy(value) {
+        busy = value;
+        if (passkeyBtn) passkeyBtn.disabled = value;
+        if (passBtn) passBtn.disabled = value;
+      }
+      async function complete(token) {
+        setBusy(true);
+        err.style.display = 'none';
+        try {
+          await exchangeWriteGrant(token);
+          close(true);
+          var grantSecs = (state.writeAccess && state.writeAccess.grant_seconds) || 1800;
+          var grantMins = Math.max(1, Math.round(grantSecs / 60));
+          toast('Kimliğin doğrulandı. ' + grantMins + ' dakika yazabilirsin.');
+        } catch (e) {
+          setBusy(false);
+          error(e.message || 'Doğrulama tamamlanamadı.');
+          if (passForm) passForm.style.display = 'block';
+        }
+      }
+      if (passkeyBtn) {
+        if (!passkeySupported()) passkeyBtn.style.display = 'none';
+        passkeyBtn.onclick = async function () {
+          if (busy) return;
+          setBusy(true);
+          err.style.display = 'none';
+          try {
+            var token = await passkeyStepUpToken();
+            await complete(token);
+          } catch (e) {
+            setBusy(false);
+            error((e && e.message) || 'Parmak izi doğrulanamadı.');
+            if (passForm) passForm.style.display = 'block';
+          }
+        };
+      }
+      if (passToggle) passToggle.onclick = function () {
+        if (busy) return;
+        passForm.style.display = 'block';
+        var input = document.getElementById('write-gate-password');
+        if (input) input.focus();
+      };
+      if (passForm) passForm.onsubmit = async function (e) {
+        e.preventDefault();
+        if (busy) return;
+        var input = document.getElementById('write-gate-password');
+        var password = input ? input.value : '';
+        if (!password) { error('Şifreni gir.'); return; }
+        err.style.display = 'none';
+        try {
+          var token = await passwordStepUpToken(password);
+          await complete(token);
+        } catch (ex) {
+          setBusy(false);
+          error(ex.message || 'Şifre doğrulanamadı.');
+        }
+      };
+      if (cancel) cancel.onclick = function () { close(false); toast('Okumaya devam edebilirsin. Yazmak istediğinde tekrar sorulur.'); };
+      var relogin = document.getElementById('write-gate-relogin');
+      if (relogin) relogin.onclick = function () {
+        if (!confirm('Yazmak için sayfadan ayrılıp yeniden giriş yapacaksın. Devam edilsin mi?')) return;
+        clearSession();
+        location.href = '/?giris=1';
+      };
+      wrap.addEventListener('click', function (e) { if (e.target === wrap) close(false); });
+      function onKey(e) { if (e.key === 'Escape') close(false); }
+      document.addEventListener('keydown', onKey);
+      if (passkeyBtn && passkeyBtn.style.display !== 'none') passkeyBtn.focus();
+      else if (passForm) { passForm.style.display = 'block'; var pin = document.getElementById('write-gate-password'); if (pin) pin.focus(); }
+      var copy = wrap.querySelector('.write-gate-copy');
+      if (copy && actionLabel) copy.textContent = actionLabel + ' için kısa bir doğrulama gerekiyor. Okumaya devam edebilirsin.';
+    });
+  }
+
+  function openExpiredSessionGate() {
+    var wrap = document.createElement('div');
+    wrap.className = 'prod-modal-backdrop write-gate-backdrop';
+    wrap.id = 'write-expired-modal';
+    wrap.innerHTML = '<section class="prod-modal write-gate-modal" role="dialog" aria-modal="true" aria-labelledby="write-expired-title">' +
+      '<div class="write-gate-icon">' + icon('lock', 24) + '</div>' +
+      '<p class="write-gate-kicker">Oturum süresi</p>' +
+      '<h2 id="write-expired-title">Oturumun sona erdi</h2>' +
+      '<p class="write-gate-copy">30 günlük güvenli oturum süresi doldu. Devam etmek için yeniden giriş yapmalısın.</p>' +
+      '<div class="write-gate-actions"><button class="prod-btn" type="button" id="write-expired-login">Giriş ekranına git</button></div>' +
+    '</section>';
+    document.body.appendChild(wrap);
+    document.getElementById('write-expired-login').onclick = function () {
+      clearSession();
+      location.href = '/?giris=1';
+    };
+  }
+
+  async function ensureWriteAccess(actionLabel) {
+    if (!state.session) { renderAuth(); return false; }
+    var status = await loadWriteAccess();
+    if (status && status.write_allowed) return true;
+    if (status && status.reason === 'session_expired') {
+      openExpiredSessionGate();
+      return false;
+    }
+    return await openWriteGate(actionLabel || 'Yazmak');
   }
 
   function normalizeSession(data) {
@@ -1074,6 +1287,12 @@ function toast(text) {
       if (!(await ensureDeviceGate())) return;
       if (!(await ensureMfaGate())) return;
       await loadProfile();
+      var initialWriteAccess = await loadWriteAccess();
+      if (initialWriteAccess && initialWriteAccess.reason === 'session_expired') {
+        clearSession();
+        renderAuth('30 günlük güvenli oturum süren doldu. Lütfen yeniden giriş yap.');
+        return;
+      }
       if (isAccountFrozen()) { renderFrozenAccount(); return; }
       await loadBlockedUsers();
       logTrafficEvent('app_open');
@@ -3261,6 +3480,7 @@ function toast(text) {
         var pe = document.getElementById('poll-ends-at');
         if (pe && pe.value) { var pd = new Date(pe.value); if (!isNaN(pd.getTime())) pollEndsAt = pd.toISOString(); }
       }
+      if (!(await ensureWriteAccess('Paylaşım yapmak için'))) return;
       var btn = document.getElementById('post-send');
       btn.disabled = true;
       try {
@@ -3362,6 +3582,7 @@ function toast(text) {
         var post = f.closest('[data-post-id]');
         var postId = post ? post.dataset.postId : null;
         if (!postId) return;
+        if (!(await ensureWriteAccess('Yorum yapmak için'))) return;
         try {
           await api('/rest/v1/comments', { method: 'POST', body: JSON.stringify({ post_id: postId, author_id: state.session.user_id, parent_comment_id: parentId, body: body }) });
           input.value = '';
@@ -3449,6 +3670,7 @@ function toast(text) {
         var input = f.querySelector('[data-cinput]');
         var body = input.value.trim();
         if (!body) return;
+        if (!(await ensureWriteAccess('Yorum yapmak için'))) return;
         try {
           await api('/rest/v1/comments', { method: 'POST', body: JSON.stringify({ post_id: id, author_id: state.session.user_id, body: body }) });
           input.value = '';
@@ -4766,6 +4988,7 @@ function toast(text) {
     if (!c || !input) return;
     var body = input.value.trim();
     if (!body) return;
+    if (!(await ensureWriteAccess('Mesaj göndermek için'))) return;
     var btn = document.querySelector('#chat-form button[type="submit"]');
     if (btn) btn.disabled = true;
     try {

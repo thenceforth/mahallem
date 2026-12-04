@@ -2236,3 +2236,27 @@ a.prod-btn.ghost, a.prod-btn.ghost:hover { color: var(--prod-ink); }
 @media (max-width: 1040px) {
   .prod-shell-side { top: 0; }
 }
+
+/* İçerik yazma için kısa süreli kimlik doğrulama */
+.write-gate-backdrop { z-index: 10020; }
+.write-gate-modal { width: min(410px, 100%); padding: 23px 23px 18px; border-radius: 18px; }
+.write-gate-icon { width: 48px; height: 48px; display: inline-flex; align-items: center; justify-content: center; border-radius: 14px; background: #E7F3EA; color: var(--prod-brand); margin-bottom: 13px; }
+.write-gate-kicker { margin: 0 0 6px; color: #8A5A2B; font-size: 9px; font-weight: 900; letter-spacing: .13em; text-transform: uppercase; }
+.write-gate-modal h2 { margin: 0; color: var(--prod-ink); font-size: 21px; line-height: 1.22; letter-spacing: -.45px; }
+.write-gate-copy { margin: 9px 0 0 !important; color: var(--prod-muted); font-size: 11.5px !important; line-height: 1.6 !important; }
+.write-gate-security { margin: 13px 0 0; padding: 9px 10px; border: 1px solid #DFEDE2; border-radius: 9px; background: #F5FAF6; color: #547561; font-size: 9.5px; line-height: 1.5; }
+.write-gate-security b { color: #2F6E51; }
+.write-gate-error { margin: 10px 0 0 !important; padding: 8px 9px; border: 1px solid #E8C9C2; border-radius: 8px; background: #FCF3F1; color: #9E3E2D; font-size: 10px !important; line-height: 1.45; }
+.write-gate-actions { display: flex; flex-direction: column; gap: 7px; margin-top: 15px; }
+.write-gate-actions .prod-btn { width: 100%; min-height: 40px; font-size: 11px; }
+.write-gate-password { margin-top: 8px; }
+.write-gate-password .prod-field { margin-top: 0; }
+.write-gate-password .prod-input { margin-bottom: 7px; }
+.write-gate-password .prod-btn { width: 100%; }
+.write-gate-foot { display: flex; justify-content: center; margin-top: 10px; }
+.write-gate-note { margin: 12px 0 0 !important; color: #9AA59D; font-size: 8px !important; text-align: center; line-height: 1.45 !important; }
+@media (max-width: 600px) {
+  .write-gate-backdrop { padding: 14px; }
+  .write-gate-modal { padding: 20px 18px 16px; }
+  .write-gate-modal h2 { font-size: 19px; }
+}
