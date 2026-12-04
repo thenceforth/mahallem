@@ -1468,3 +1468,28 @@ body.prod-body {
   .prod-invite-banner { align-items: flex-start; flex-wrap: wrap; padding: 12px; }
   .prod-invite-banner .prod-btn { width: 100%; justify-content: center; margin-top: 2px; }
 }
+/* Masaüstünde yan paneller akıştan bağımsız sabit kalır */
+@media (min-width: 1041px) {
+  .prod-shell-side,
+  .prod-shell-rail {
+    position: sticky;
+    top: 22px;
+    align-self: start;
+    max-height: calc(100vh - 44px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: #D7D2C5 transparent;
+    padding-right: 3px;
+  }
+  .prod-shell-side::-webkit-scrollbar,
+  .prod-shell-rail::-webkit-scrollbar { width: 5px; }
+  .prod-shell-side::-webkit-scrollbar-thumb,
+  .prod-shell-rail::-webkit-scrollbar-thumb { background: #D7D2C5; border-radius: 99px; }
+  .prod-shell-side::-webkit-scrollbar-track,
+  .prod-shell-rail::-webkit-scrollbar-track { background: transparent; }
+  .prod-shell-main { align-self: start; }
+}
+@media (max-width: 1040px) {
+  .prod-shell-side, .prod-shell-rail { max-height: none; overflow: visible; padding-right: 0; }
+}
