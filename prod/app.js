@@ -2261,16 +2261,34 @@ function toast(text) {
     }
   }
 
-  async function setFeedScope(scope, direction) {
+  function resetFeedDragAnimation(offset) {
+    var panel = document.getElementById('feed-anim-panel');
+    if (!panel) return;
+    var start = Number(offset) || 0;
+    if (panel.animate && window.matchMedia && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      var anim = panel.animate([
+        { transform: 'translateX(' + start + 'px)', opacity: String(1 - Math.min(0.16, Math.abs(start) / 1600)) },
+        { transform: 'translateX(0)', opacity: '1' }
+      ], { duration: 180, easing: 'cubic-bezier(.22,.7,.2,1)', fill: 'both' });
+      anim.finished.catch(function () {}).then(function () {
+        panel.style.transform = '';
+        panel.style.opacity = '';
+      });
+    } else {
+      panel.style.transform = '';
+      panel.style.opacity = '';
+    }
+  }
+
+  async function setFeedScope(scope, direction, initialOffset) {
     if (scope !== 'mahalle' && scope !== 'ilce' && scope !== 'il') return;
     if (scope === state.feed.scope || state.feed.switching) return;
     var order = ['mahalle', 'ilce', 'il'];
     if (typeof direction !== 'number') direction = order.indexOf(scope) > order.indexOf(state.feed.scope) ? 1 : -1;
+    var reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
     var oldPanel = document.getElementById('feed-anim-panel');
-    var oldMain = oldPanel ? oldPanel.closest('.prod-shell-main') : null;
-    if (oldMain) oldMain.classList.add('feed-anim-clipping');
     var oldRect = oldPanel ? oldPanel.getBoundingClientRect() : null;
-    var ghost = oldPanel ? oldPanel.cloneNode(true) : null;
+    var ghost = oldPanel && !reduced ? oldPanel.cloneNode(true) : null;
     if (ghost) {
       ghost.removeAttribute('id');
       Array.prototype.forEach.call(ghost.querySelectorAll('[id]'), function (el) { el.removeAttribute('id'); });
@@ -2281,40 +2299,46 @@ function toast(text) {
     state.feed.scope = scope;
     state.feed.error = '';
     state.feed.posts = [];
+    state.feed.loading = true;
+    var loadPromise = null;
     try {
-      await loadFeed({ withStats: false });
+      // Yeni kapsam iskeleti hemen görünür; eski kapsam animasyonla çıkar.
       renderApp();
+      window.scrollTo(0, 0);
       var newPanel = document.getElementById('feed-anim-panel');
       var newMain = newPanel ? newPanel.closest('.prod-shell-main') : null;
       if (newMain) newMain.classList.add('feed-anim-clipping');
-      if (ghost && oldRect && newPanel) {
+      loadPromise = loadFeed({ withStats: false });
+      if (ghost && oldRect && newPanel && !reduced) {
         var newRect = newPanel.getBoundingClientRect();
-        var dist = Math.max(newRect.width || oldRect.width, 280);
-        ghost.style.cssText = 'position:fixed;left:' + oldRect.left + 'px;top:' + oldRect.top + 'px;width:' + oldRect.width + 'px;height:' + oldRect.height + 'px;margin:0;z-index:5;pointer-events:none;overflow:hidden;background:#F5F0E7;';
+        var dist = Math.max(newRect.width || oldRect.width || window.innerWidth, 280);
+        var startOffset = Number(initialOffset) || 0;
+        ghost.style.cssText = 'position:fixed;left:' + oldRect.left + 'px;top:' + oldRect.top + 'px;width:' + oldRect.width + 'px;height:' + oldRect.height + 'px;margin:0;z-index:5;pointer-events:none;overflow:hidden;background:var(--prod-bg,#F5F0E7);will-change:transform;';
         document.body.appendChild(ghost);
+        ghost.style.transform = 'translateX(' + startOffset + 'px)';
         newPanel.style.transform = 'translateX(' + (direction * dist) + 'px)';
         var outAnim = ghost.animate([
-          { transform: 'translateX(0)' },
+          { transform: 'translateX(' + startOffset + 'px)' },
           { transform: 'translateX(' + (-direction * dist) + 'px)' }
-        ], { duration: 340, easing: 'cubic-bezier(.22,.7,.2,1)', fill: 'both' });
+        ], { duration: 300, easing: 'cubic-bezier(.22,.7,.2,1)', fill: 'both' });
         var inAnim = newPanel.animate([
           { transform: 'translateX(' + (direction * dist) + 'px)' },
           { transform: 'translateX(0)' }
-        ], { duration: 340, easing: 'cubic-bezier(.22,.7,.2,1)', fill: 'both' });
+        ], { duration: 300, easing: 'cubic-bezier(.22,.7,.2,1)', fill: 'both' });
         await Promise.race([
           Promise.all([outAnim.finished.catch(function () {}), inAnim.finished.catch(function () {})]),
-          new Promise(function (resolve) { setTimeout(resolve, 650); })
+          new Promise(function (resolve) { setTimeout(resolve, 560); })
         ]);
         ghost.remove();
         ghost = null;
-        if (newPanel.getAnimations) {
-          newPanel.getAnimations().forEach(function (a) { try { a.cancel(); } catch (e) {} });
-        }
+        if (newPanel.getAnimations) { newPanel.getAnimations().forEach(function (a) { try { a.cancel(); } catch (e) {} }); }
         newPanel.style.transform = '';
-      } else if (ghost) {
-        ghost.remove();
-        ghost = null;
       }
+      await loadPromise;
+      renderApp();
+    } catch (e) {
+      state.feed.error = e.message || 'Akış yüklenemedi.';
+      renderApp();
     } finally {
       if (ghost && ghost.parentNode) ghost.remove();
       document.querySelectorAll('.prod-shell-main.feed-anim-clipping').forEach(function (el) { el.classList.remove('feed-anim-clipping'); });
@@ -2788,37 +2812,56 @@ function toast(text) {
     document.querySelectorAll('[data-feed-scope]').forEach(function (b) {
       b.onclick = function () { setFeedScope(b.dataset.feedScope); };
     });
+    var animPanel = document.getElementById('feed-anim-panel');
     var swipeArea = document.getElementById('feed-swipe-area');
-    if (swipeArea) {
-      var swipeX = 0, swipeY = 0;
+    if (swipeArea && animPanel) {
+      var swipeX = 0, swipeY = 0, swipeOffset = 0, swipeActive = false;
       swipeArea.addEventListener('touchstart', function (e) {
         if (!e.touches || e.touches.length !== 1) return;
         if (e.target.closest('button, a, input, textarea, select, form')) return;
         swipeX = e.touches[0].clientX;
         swipeY = e.touches[0].clientY;
+        swipeOffset = 0;
+        swipeActive = true;
       }, { passive: true });
+      swipeArea.addEventListener('touchmove', function (e) {
+        if (!swipeActive || !e.touches || e.touches.length !== 1) return;
+        var dx = e.touches[0].clientX - swipeX;
+        var dy = e.touches[0].clientY - swipeY;
+        if (Math.abs(dx) > 9 && Math.abs(dx) > Math.abs(dy) * 1.15) {
+          e.preventDefault();
+          swipeOffset = dx * 0.24;
+          animPanel.style.transform = 'translateX(' + swipeOffset + 'px)';
+          animPanel.style.opacity = String(1 - Math.min(0.16, Math.abs(dx) / 1600));
+        }
+      }, { passive: false });
       swipeArea.addEventListener('touchend', function (e) {
-        if (!swipeX) return;
-        if (e.target.closest('button, a, input, textarea, select, form')) { swipeX = 0; return; }
+        if (!swipeActive) return;
+        swipeActive = false;
         var t = e.changedTouches && e.changedTouches[0];
-        if (!t) { swipeX = 0; return; }
+        if (!t) { resetFeedDragAnimation(swipeOffset); return; }
         var dx = t.clientX - swipeX;
         var dy = t.clientY - swipeY;
-        swipeX = 0;
-        if (Math.abs(dx) < 55 || Math.abs(dx) < Math.abs(dy) * 1.35) return;
+        if (Math.abs(dx) < 55 || Math.abs(dx) < Math.abs(dy) * 1.35) {
+          if (swipeOffset) resetFeedDragAnimation(swipeOffset);
+          return;
+        }
         var order = ['mahalle', 'ilce', 'il'];
         var idx = order.indexOf(state.feed.scope || 'mahalle');
         var next = dx < 0 ? order[idx + 1] : order[idx - 1];
-        if (next && next !== state.feed.scope) setFeedScope(next);
+        if (next && next !== state.feed.scope) {
+          setFeedScope(next, dx < 0 ? 1 : -1, swipeOffset);
+        } else {
+          resetFeedDragAnimation(swipeOffset);
+        }
       }, { passive: true });
     }
-    var animPanel = document.getElementById('feed-anim-panel');
     if (animPanel) {
-      var dragStartX = 0, dragStartY = 0, dragOn = false, dragPointer = null;
+      var dragStartX = 0, dragStartY = 0, dragOn = false, dragPointer = null, dragOffset = 0;
       animPanel.addEventListener('pointerdown', function (e) {
         if (e.pointerType !== 'mouse' || e.button !== 0) return;
         if (e.target.closest('button, a, input, textarea, select, form')) return;
-        dragStartX = e.clientX; dragStartY = e.clientY; dragOn = true; dragPointer = e.pointerId;
+        dragStartX = e.clientX; dragStartY = e.clientY; dragOn = true; dragPointer = e.pointerId; dragOffset = 0;
         if (animPanel.setPointerCapture) { try { animPanel.setPointerCapture(e.pointerId); } catch (err) {} }
         animPanel.style.userSelect = 'none';
       });
@@ -2826,10 +2869,11 @@ function toast(text) {
         if (!dragOn || e.pointerId !== dragPointer) return;
         var dx = e.clientX - dragStartX;
         var dy = e.clientY - dragStartY;
-        if (Math.abs(dx) > 5 && Math.abs(dx) > Math.abs(dy)) {
+        if (Math.abs(dx) > 6 && Math.abs(dx) > Math.abs(dy)) {
           e.preventDefault();
-          animPanel.style.transform = 'translateX(' + (dx * 0.22) + 'px)';
-          animPanel.style.opacity = String(1 - Math.min(0.18, Math.abs(dx) / 1400));
+          dragOffset = dx * 0.24;
+          animPanel.style.transform = 'translateX(' + dragOffset + 'px)';
+          animPanel.style.opacity = String(1 - Math.min(0.16, Math.abs(dx) / 1600));
         }
       });
       function finishFeedDrag(e) {
@@ -2839,13 +2883,18 @@ function toast(text) {
         var dy = e.clientY - dragStartY;
         dragPointer = null;
         animPanel.style.userSelect = '';
-        animPanel.style.transform = '';
-        animPanel.style.opacity = '';
-        if (Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 1.2) return;
+        if (Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 1.2) {
+          if (dragOffset) resetFeedDragAnimation(dragOffset);
+          dragOffset = 0;
+          return;
+        }
         var order = ['mahalle', 'ilce', 'il'];
         var idx = order.indexOf(state.feed.scope || 'mahalle');
         var next = dx < 0 ? order[idx + 1] : order[idx - 1];
-        if (next && next !== state.feed.scope) setFeedScope(next, dx < 0 ? 1 : -1);
+        var offset = dragOffset;
+        dragOffset = 0;
+        if (next && next !== state.feed.scope) setFeedScope(next, dx < 0 ? 1 : -1, offset);
+        else resetFeedDragAnimation(offset);
       }
       animPanel.addEventListener('pointerup', finishFeedDrag);
       animPanel.addEventListener('pointercancel', finishFeedDrag);
@@ -6843,6 +6892,8 @@ function toast(text) {
 
   boot();
 })();
+
+
 
 
 

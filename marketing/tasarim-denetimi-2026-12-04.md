@@ -151,3 +151,11 @@ Tarih: 4 Aralık 2026
 - Yönetim panelinde kategori etiketleri ve **Varsayılan filtreleri oluştur** düğmesi.
 - Filtre eşleşmeleri otomatik gizlenir ve moderasyon kaydına yazılır.
 - Migration `095_auto_moderation_filters.sql`, `admin.js?v=11`.
+
+
+## Akış kapsam geçiş animasyonu
+- Mahalle / İlçe / İl geçişlerinde yeni kapsam iskeleti hemen gösterilir; veri beklerken animasyon gecikmez.
+- Dokunmatik ve fare sürüklemede akış parmak/imleçle birlikte hareket eder, eşik altında yumuşak geri döner.
+- Kapsam değişiminde sayfa başa alınır; eski/yeni panel aynı yönde kayar.
+- `prefers-reduced-motion` desteği ve animasyon temizleme güvenliği.
+- `app.js?v=166`.
