@@ -94,3 +94,21 @@ Tarih: 2026-12-04
   - İlk GET isteği token'ı tüketmeden onay sayfası gösteriyor; kullanıcı butona basınca POST ile doğrulama yapılıyor. Böylece e-posta güvenlik tarayıcıları tek kullanımlık bağlantıyı erken tüketemiyor.
 - Test: taze magic link iki kez GET edildi (token tüketilmedi), ardından POST ile Supabase doğrulaması **303** ve uygulamaya access token ile dönüş yaptı.
 - Eski/expire olmamış `token_hash` linkleri de artık çalışıyor.
+
+## Yaş/KVKK onayı sunucu kapısı
+
+Sorun: E-posta doğrulamasıyla Supabase hesabı oluştuğu için kullanıcı “giriş yapmış” oluyordu. İstemci yaş/KVKK ekranını gösteriyordu; ancak sunucu taraflı RLS, onayı olmayan authenticated kullanıcıya bazı içerikleri API üzerinden okuyabiliyordu.
+
+Düzeltme:
+- `has_current_age_and_consent()` eklendi: 18 yaş onayı + güncel KVKK/kullanım koşulları şartı; admin muaf.
+- `hood_scope_feed` bu kontrolü yapıyor.
+- `posts_read`, `comments_read`, `group_messages_read` politikaları bu kontrolü istiyor.
+- `posts_insert`, `comments_insert` bu kontrolü de istiyor.
+- `join_hood` ve `send_group_message` aynı kapıyı kullanıyor.
+- Böylece onaysız kullanıcı authenticate olabilse bile site içeriğine erişemiyor; onay ekranını tamamlaması gerekiyor.
+
+Test:
+- Onaysız geçici kullanıcı: posts SELECT boş, feed RPC **400** ve “18 yaş + güncel KVKK onayı gerekli” hatası.
+- Yaş + güncel onay eklendikten sonra: posts SELECT ve feed RPC **200**.
+- Admin hesabı onay kapısından muaf; feed erişimi devam ediyor.
+- Migration: `114_legal_consent_server_gate.sql`
