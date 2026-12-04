@@ -187,3 +187,11 @@ Tarih: 4 Aralık 2026
 - Eski içerik ghost’u sabit sahne içinde kırpılıyor; yan menülerin üzerine taşmıyor.
 - Yeni panel de aynı clip içinde kayıyor; sağ/sol menüler animasyon sırasında sabit kalıyor.
 - `app.js?v=169`, `styles.css?v=105`.
+
+## Parmak izi girişi düzeltmesi
+- Passkey kütüphanesi giriş ekranı açılırken önceden yükleniyor; tıklama anında biyometrik istek gecikmiyor.
+- Kütüphane hazır olana kadar buton “Parmak izi hazırlanıyor…” durumunda.
+- Hazır client ile `signInWithPasskey()` doğrudan çağrılıyor; kullanıcı etkileşimi kaybolmuyor.
+- Passkey yoksa kullanıcıya Profil → Güvenlik yönlendirmesi gösteriliyor.
+- Supabase passkey ayarları doğrulandı: RP ID `mahallemiz.net`, origin `https://mahallemiz.net`.
+- `app.js?v=171`.

@@ -1356,6 +1356,8 @@ function toast(text) {
   }
 
   var passkeyLibPromise = null;
+  var passkeyLoginClient = null;
+  var passkeyLoginReady = false;
   function passkeySupported() {
     return !!(window.PublicKeyCredential && navigator.credentials);
   }
@@ -1373,11 +1375,15 @@ function toast(text) {
     return passkeyLibPromise;
   }
 
-  async function createPasskeyClient(withSession) {
-    await loadPasskeyLibrary();
-    var client = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseKey, {
+  function newPasskeyClient() {
+    return window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseKey, {
       auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false, experimental: { passkey: true } }
     });
+  }
+
+  async function createPasskeyClient(withSession) {
+    await loadPasskeyLibrary();
+    var client = newPasskeyClient();
     if (withSession) {
       if (!state.session || !state.session.refresh_token) throw new Error('Giriş oturumu bulunamadı.');
       var set = await client.auth.setSession({ access_token: state.session.access_token, refresh_token: state.session.refresh_token });
@@ -1388,7 +1394,7 @@ function toast(text) {
 
   function passkeyErrorMessage(error) {
     var msg = String((error && (error.message || error.error_description || error.code)) || error || '');
-    if (/not allowed|NotAllowed|abort/i.test(msg)) return 'Passkey işlemi iptal edildi.';
+    if (/not allowed|NotAllowed|abort/i.test(msg)) return 'Passkey bulunamadı veya işlem iptal edildi. Bu cihazda kayıtlı passkey yoksa önce giriş yapıp Profil → Güvenlik → Parmak izi bölümünden eklemelisin.';
     if (/passkey_disabled/i.test(msg)) return 'Passkey girişi henüz etkin değil.';
     if (/webauthn_credential_not_found/i.test(msg)) return 'Bu cihazda kayıtlı bir passkey bulunamadı.';
     if (/challenge.*expired/i.test(msg)) return 'Doğrulama süresi doldu; tekrar dene.';
@@ -1412,11 +1418,15 @@ function toast(text) {
 
   async function loginWithPasskey() {
     if (!passkeySupported()) { state.authError = 'Bu tarayıcı passkey girişini desteklemiyor.'; renderAuth(); return; }
+    if (!passkeyLoginReady || !passkeyLoginClient) {
+      state.authError = 'Parmak izi hazırlanıyor. Bir saniye sonra tekrar dene.';
+      renderAuth();
+      return;
+    }
     var btn = document.getElementById('passkey-login');
     if (btn) { btn.disabled = true; btn.textContent = 'Parmak izi bekleniyor…'; }
     try {
-      var client = await createPasskeyClient(false);
-      var result = await client.auth.signInWithPasskey();
+      var result = await passkeyLoginClient.auth.signInWithPasskey();
       if (result.error) throw result.error;
       if (!result.data || !result.data.session) throw new Error('Passkey oturumu alınamadı.');
       await completePasskeySession(result.data.session);
@@ -1430,7 +1440,25 @@ function toast(text) {
     var wrap = document.getElementById('passkey-login-wrap');
     if (!wrap || !passkeySupported()) return;
     wrap.hidden = false;
-    document.getElementById('passkey-login').onclick = loginWithPasskey;
+    var btn = document.getElementById('passkey-login');
+    if (!btn) return;
+    if (passkeyLoginReady && passkeyLoginClient) { btn.disabled = false; return; }
+    btn.disabled = true;
+    btn.textContent = 'Parmak izi hazırlanıyor…';
+    loadPasskeyLibrary().then(function () {
+      passkeyLoginClient = newPasskeyClient();
+      passkeyLoginReady = true;
+      var again = document.getElementById('passkey-login');
+      if (again) {
+        again.disabled = false;
+        again.innerHTML = icon('fingerprint', 18) + ' Parmak izi / passkey ile giriş yap';
+        again.onclick = loginWithPasskey;
+      }
+    }).catch(function () {
+      var again = document.getElementById('passkey-login');
+      if (again) { again.disabled = true; again.textContent = 'Parmak izi kullanılamıyor'; }
+    });
+    btn.onclick = loginWithPasskey;
   }
 
   async function completeGoogleSession(data) {
@@ -1603,7 +1631,7 @@ function toast(text) {
           (state.authMessage ? '<p class="prod-error" style="margin-top:12px;background:#E7F1EA;border-color:#CFE3D6;color:#16694C">' + esc(state.authMessage) + '</p>' : '') +
           '<div class="prod-auth-note"><b>Güvenli giriş bilgisi</b><br>Google ile devam ettiğinizde hesabınızı Google’ın güvenli ekranında seçersiniz. Mahallemiz yalnızca e-posta adresinizi ve doğrulanmış kimliğinizi kullanır; şifrenizi görmez. Kurumsal e-postalarımız yalnızca <b>@mahallemiz.net</b> uzantılı adreslerden gönderilir. Sorularınız için: <a href="mailto:destek@mahallemiz.net">destek@mahallemiz.net</a>.</div>' +
           '<div class="prod-oauth" id="google-wrap"><div id="google-btn"></div></div>' +
-          '<div class="prod-passkey-login" id="passkey-login-wrap" hidden><button class="prod-btn ghost passkey-login-btn" id="passkey-login" type="button">' + icon('fingerprint', 18) + ' Parmak izi / passkey ile giriş yap</button><p class="prod-auth-help" style="margin:6px 0 0">Bu cihazda kayıtlı passkey ile parolasız giriş.</p></div>' +
+          '<div class="prod-passkey-login" id="passkey-login-wrap" hidden><button class="prod-btn ghost passkey-login-btn" id="passkey-login" type="button">' + icon('fingerprint', 18) + ' Parmak izi / passkey ile giriş yap</button><p class="prod-auth-help" style="margin:6px 0 0">Passkey yalnızca daha önce bu hesap için eklediysen çalışır. Eklemediysen normal giriş yapıp <b>Profil → Güvenlik → Parmak izi</b> bölümünden ekleyebilirsin.</p></div>' +
           '<p class="prod-auth-help" style="margin-top:-4px">Google düğmesi açılmıyorsa aşağıdaki e-posta bağlantısıyla da giriş yapabilirsin.</p>' +
           '<div class="prod-divider"><span>veya e-posta ile</span></div>' +
           '<form id="auth-form" style="margin-top:10px">' +
