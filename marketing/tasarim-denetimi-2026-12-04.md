@@ -135,3 +135,11 @@ Tarih: 4 Aralık 2026
 - İlçe içi tüm mahalleler ve il geneli seçenekleri korunur.
 - Seçimler belediyenin iliyle doğrulanır; muhtar yalnızca kendi mahallesine gönderir.
 - `app.js?v=164`, `styles.css?v=100`, migration `094_institution_multi_target.sql`.
+
+
+## Etkinlik takvimi görünümü
+- Etkinlikler ekranında aylık takvim: Pzt–Paz, ay ileri/geri gezinme.
+- Etkinlik olan günlerde işaret; güne tıklayınca o günün etkinlikleri listeleniyor.
+- Seçili gün temizleme ve tüm etkinliklere dönme.
+- Mobilde kompakt takvim.
+- `app.js?v=165`, `styles.css?v=101`.

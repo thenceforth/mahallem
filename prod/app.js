@@ -37,7 +37,7 @@
     mahalle: { hood: null, loading: false, error: '' },
     messages: { loading: false, error: '', conversations: [], chat: null, chatLoading: false, chatError: '' },
     notifications: { items: [], loading: false, error: '', unread: 0, filter: 'all', marking: false },
-    events: { items: [], loading: false, error: '' },
+    events: { items: [], loading: false, error: '', month: null, selectedDate: null },
     widget: { items: [], loading: false, error: '' },
     sitePanel: { groupId: null, group: null, tab: 'kasa', loading: false, error: '', canManage: false, isOwner: false, isTeacher: false, ledger: [], editLedger: null, polls: [], votes: [], feedback: [], events: [], meetings: [], announcements: [], tasks: [], rsvps: [], buildings: [], units: [], unitNotices: [], dues: [], requests: [], students: [], attendanceDate: new Date().toISOString().slice(0, 10), attendance: [], forms: [], formResponses: [] },
     groups: { mine: [], all: [], discover: [], deleted: [], invites: [], requests: [], loading: false, error: '', formOpen: false, detail: null, detailLoading: false, detailError: '', members: [], candidateQuery: '', inviteLink: null, inviteLoading: false },
@@ -132,6 +132,8 @@
       logout: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/>',
       pause: '<rect x="7" y="4" width="3.5" height="16" rx="1"/><rect x="13.5" y="4" width="3.5" height="16" rx="1"/>',
       refresh: '<path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/>',
+      'chevron-left': '<path d="m15 18-6-6 6-6"/>',
+      'chevron-right': '<path d="m9 18 6-6-6-6"/>',
       arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>'
     };
     return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (paths[name] || '') + '</svg>';
@@ -4236,19 +4238,65 @@ function toast(text) {
     state.events.loading = false;
   }
 
+  function eventDateKey(d) {
+    var x = new Date(d);
+    return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0');
+  }
+
+  function renderEventCalendar() {
+    var month = state.events.month || new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+    if (!state.events.month) state.events.month = month;
+    var year = month.getFullYear();
+    var m = month.getMonth();
+    var first = new Date(year, m, 1);
+    var startOffset = (first.getDay() + 6) % 7;
+    var daysInMonth = new Date(year, m + 1, 0).getDate();
+    var todayKey = eventDateKey(new Date());
+    var byDay = {};
+    (state.events.items || []).forEach(function (ev) {
+      var d = new Date(ev.event_at);
+      if (d.getFullYear() === year && d.getMonth() === m) {
+        var k = eventDateKey(d);
+        (byDay[k] = byDay[k] || []).push(ev);
+      }
+    });
+    var cells = '';
+    for (var i = 0; i < startOffset; i++) cells += '<span class="prod-cal-day prod-cal-day--blank"></span>';
+    for (var day = 1; day <= daysInMonth; day++) {
+      var key = year + '-' + String(m + 1).padStart(2, '0') + '-' + String(day).padStart(2, '0');
+      var count = (byDay[key] || []).length;
+      var cls = 'prod-cal-day' + (key === todayKey ? ' today' : '') + (key === state.events.selectedDate ? ' selected' : '') + (count ? ' has-event' : '');
+      cells += '<button type="button" class="' + cls + '" data-cal-day="' + key + '" aria-label="' + day + ' ' + esc(month.toLocaleDateString('tr-TR', { month: 'long' })) + (count ? ', ' + count + ' etkinlik' : '') + '"><span>' + day + '</span>' + (count ? '<i class="prod-cal-dot"></i>' : '') + '</button>';
+    }
+    var total = daysInMonth + startOffset;
+    var trailing = (7 - (total % 7)) % 7;
+    for (var t = 0; t < trailing; t++) cells += '<span class="prod-cal-day prod-cal-day--blank"></span>';
+    var monthLabel = month.toLocaleDateString('tr-TR', { month: 'long', year: 'numeric' });
+    monthLabel = monthLabel.charAt(0).toLocaleUpperCase('tr-TR') + monthLabel.slice(1);
+    return '<section class="prod-calendar-card"><div class="prod-calendar-head"><div><p class="prod-eyebrow">Takvim</p><h2>' + esc(monthLabel) + '</h2></div><div class="prod-calendar-nav"><button class="prod-cal-nav" type="button" data-cal-nav="-1" aria-label="Önceki ay">' + icon('chevron-left', 16) + '</button><button class="prod-cal-nav" type="button" data-cal-nav="1" aria-label="Sonraki ay">' + icon('chevron-right', 16) + '</button></div></div><div class="prod-calendar-weekdays"><span>Pzt</span><span>Sal</span><span>Çar</span><span>Per</span><span>Cum</span><span>Cmt</span><span>Paz</span></div><div class="prod-calendar-grid">' + cells + '</div>' + (state.events.selectedDate ? '<div class="prod-calendar-selection"><span>' + icon('calendar', 14) + ' ' + new Date(state.events.selectedDate + 'T12:00:00').toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', weekday: 'long' }) + '</span><button class="prod-linkbtn" type="button" data-cal-clear="1">Tümünü göster</button></div>' : '') + '</section>';
+  }
+
   function renderEvents() {
     var e = state.events;
-    var header = '<div class="prod-page-h"><div><p class="prod-eyebrow">Mahalle</p><h1 class="prod-title">Etkinlik takvimi</h1><p class="prod-sub">Mahallendeki yaklaşan etkinlikleri gör ve katılımını bildir.</p></div><button class="prod-btn ghost sm" type="button" data-view="feed">Akışa dön</button></div>';
+    var header = '<div class="prod-page-h"><div><p class="prod-eyebrow">Mahalle</p><h1 class="prod-title">Etkinlik takvimi</h1><p class="prod-sub">Mahallendeki yaklaşan etkinlikleri takvimde gör ve katılımını bildir.</p></div><button class="prod-btn ghost sm" type="button" data-view="feed">Akışa dön</button></div>';
     if (e.loading) return header + '<div class="prod-notif-skeleton-list">' + [0,1,2].map(function (i) { return '<div class="prod-notif-skeleton" style="--i:' + i + '"><span></span><div><i></i><i></i><i></i></div></div>'; }).join('') + '</div>';
     if (e.error) return header + '<div class="prod-card"><div class="prod-error">' + esc(e.error) + '</div></div>';
-    if (!e.items.length) return header + '<div class="prod-notif-empty"><span class="prod-notif-empty-ic">' + icon('calendar', 22) + '</span><b>Yaklaşan etkinlik yok</b><p>Mahallende yeni bir etkinlik paylaşıldığında burada görünecek.</p><button class="prod-btn sm" type="button" data-view="feed" style="margin-top:12px">Akışa dön</button></div>';
+    var calendar = renderEventCalendar();
+    var items = e.items;
+    if (e.selectedDate) items = items.filter(function (ev) { return eventDateKey(ev.event_at) === e.selectedDate; });
+    if (!e.items.length) {
+      return header + calendar + '<div class="prod-notif-empty"><span class="prod-notif-empty-ic">' + icon('calendar', 22) + '</span><b>Yaklaşan etkinlik yok</b><p>Mahallende yeni bir etkinlik paylaşıldığında burada görünecek.</p><button class="prod-btn sm" type="button" data-view="feed" style="margin-top:12px">Akışa dön</button></div>';
+    }
+    if (e.selectedDate && !items.length) {
+      return header + calendar + '<div class="prod-calendar-empty"><b>Bu gün etkinlik yok</b><p>Başka bir güne dokun veya tüm etkinlikleri gör.</p><button class="prod-btn ghost sm" type="button" data-cal-clear="1">Tüm etkinlikleri göster</button></div>';
+    }
     var groups = {};
-    e.items.forEach(function (ev) {
+    items.forEach(function (ev) {
       var d = new Date(ev.event_at);
       var key = d.toLocaleDateString('tr-TR', { weekday: 'long', day: 'numeric', month: 'long' });
       (groups[key] = groups[key] || []).push(ev);
     });
-    return header + Object.keys(groups).map(function (label) {
+    return header + calendar + (e.selectedDate ? '<div class="prod-calendar-empty" style="display:none"></div>' : '') + Object.keys(groups).map(function (label) {
       return '<section class="prod-event-group"><h2 class="prod-event-group-title">' + esc(label) + '<span>' + groups[label].length + '</span></h2><div class="prod-event-list">' + groups[label].map(function (ev) {
         var d = new Date(ev.event_at);
         var inst = ev.institution;
@@ -6684,6 +6732,26 @@ function toast(text) {
     if (el.id === 'passkey-nudge-dismiss') { dismissPasskeyNudge(); return; }
     if (el.id === 'freeze-account') { freezeAccount(); return; }
     if (el.id === 'unfreeze-account') { unfreezeAccount(); return; }
+    if (el.dataset && el.dataset.calNav) {
+      e.preventDefault();
+      var cur = state.events.month || new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+      state.events.month = new Date(cur.getFullYear(), cur.getMonth() + Number(el.dataset.calNav), 1);
+      state.events.selectedDate = null;
+      renderApp();
+      return;
+    }
+    if (el.dataset && el.dataset.calDay) {
+      e.preventDefault();
+      state.events.selectedDate = state.events.selectedDate === el.dataset.calDay ? null : el.dataset.calDay;
+      renderApp();
+      return;
+    }
+    if (el.dataset && el.dataset.calClear) {
+      e.preventDefault();
+      state.events.selectedDate = null;
+      renderApp();
+      return;
+    }
     if (el.id === 'signout') { signOut(); return; }
     if (el.id === 'delete-account') { openDeleteAccount(); return; }
     if (el.id === 'digest-toggle') { toggleDigest(); return; }
@@ -6775,6 +6843,7 @@ function toast(text) {
 
   boot();
 })();
+
 
 
 

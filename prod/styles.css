@@ -2133,3 +2133,32 @@ a.prod-btn.ghost, a.prod-btn.ghost:hover { color: var(--prod-ink); }
 .prod-target-chip small { display: block; margin-top: 1px; color: #94A099; font-size: 8.5px; }
 .prod-target-list .prod-muted { grid-column: 1/-1; padding: 10px 3px; font-size: 10px; }
 @media (max-width: 560px) { .prod-target-list { grid-template-columns: 1fr; } }
+
+/* Etkinlik takvimi */
+.prod-calendar-card { background: #fff; border: 1px solid var(--prod-line); border-radius: 15px; padding: 15px 16px 13px; margin-bottom: 17px; box-shadow: 0 5px 20px -18px rgba(21,32,25,.35); }
+.prod-calendar-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 11px; }
+.prod-calendar-head .prod-eyebrow { margin: 0 0 2px; }
+.prod-calendar-head h2 { margin: 0; color: var(--prod-ink); font-size: 14px; letter-spacing: -.02em; }
+.prod-calendar-nav { display: flex; gap: 4px; }
+.prod-cal-nav { width: 29px; height: 29px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid #E4E0D6; border-radius: 8px; background: #FBFCFA; color: #58675D; cursor: pointer; transition: background .15s, border-color .15s; }
+.prod-cal-nav:hover { background: #F1F7F3; border-color: #C9DFD1; }
+.prod-calendar-weekdays { display: grid; grid-template-columns: repeat(7,1fr); gap: 3px; margin-bottom: 3px; }
+.prod-calendar-weekdays span { text-align: center; color: #99A59C; font-size: 8px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; padding: 3px 0; }
+.prod-calendar-grid { display: grid; grid-template-columns: repeat(7,1fr); gap: 3px; }
+.prod-cal-day { position: relative; height: 39px; border: 1px solid transparent; border-radius: 8px; background: transparent; color: #4E5D53; font: inherit; font-size: 11px; font-weight: 650; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: background .15s, border-color .15s, color .15s; }
+.prod-cal-day:hover { background: #F2F8F4; border-color: #D7E8DD; }
+.prod-cal-day--blank { cursor: default; background: transparent; }
+.prod-cal-day--blank:hover { background: transparent; border-color: transparent; }
+.prod-cal-day.today { border-color: #C3DECE; color: var(--prod-brand); }
+.prod-cal-day.selected { background: var(--prod-brand); border-color: var(--prod-brand); color: #fff; }
+.prod-cal-day.has-event { color: var(--prod-brand); font-weight: 800; }
+.prod-cal-day.selected.has-event { color: #fff; }
+.prod-cal-dot { position: absolute; bottom: 5px; left: 50%; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: #4E9A70; }
+.prod-cal-day.selected .prod-cal-dot { background: #BDE3CC; }
+.prod-calendar-selection { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; padding-top: 9px; border-top: 1px solid #F1EDE4; color: #58675D; font-size: 10px; font-weight: 700; }
+.prod-calendar-selection > span { display: inline-flex; align-items: center; gap: 5px; }
+.prod-calendar-selection .prod-linkbtn { font-size: 9px; }
+.prod-calendar-empty { text-align: center; padding: 23px 14px; border: 1px dashed #DDD7CA; border-radius: 12px; background: #FCFBF7; margin-bottom: 16px; }
+.prod-calendar-empty b { display: block; color: var(--prod-ink); font-size: 12px; }
+.prod-calendar-empty p { margin: 4px 0 10px; color: var(--prod-muted); font-size: 10px; }
+@media (max-width: 560px) { .prod-calendar-card { padding: 12px 10px 10px; } .prod-cal-day { height: 35px; font-size: 10px; } .prod-calendar-weekdays span { font-size: 7.5px; } }
