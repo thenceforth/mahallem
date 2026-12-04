@@ -125,6 +125,7 @@
       shield: '<path d="M12 3 20 6v5c0 5-3.4 8.5-8 10-4.6-1.5-8-5-8-10V6z"/><path d="m9 12 2 2 4-4"/>',
       out: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',
       download: '<path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/>',
+      search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',
       arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>'
     };
     return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (paths[name] || '') + '</svg>';
@@ -1797,7 +1798,14 @@ function toast(text) {
     });
     visiblePosts = visiblePosts.filter(function (p) { return !state.blockedIds || !state.blockedIds[p.author_id]; });
     if (f.sort === 'trending') visiblePosts = visiblePosts.slice().sort(function (a, b) { return (Number(b.comment_count) || 0) - (Number(a.comment_count) || 0); });
-    var feedTools = (f.posts && f.posts.length) ? '<div class="prod-feed-tools"><form id="feed-search-form"><input class="prod-input" id="feed-search" maxlength="80" placeholder="Mahallende veya ilçende ara…" value="' + esc(f.search || '') + '"><button class="prod-btn ghost sm" type="submit">Ara</button></form><select class="prod-select" id="feed-sort" aria-label="Sıralama"><option value="recent"' + (f.sort !== 'trending' ? ' selected' : '') + '>Yeni paylaşımlar</option><option value="trending"' + (f.sort === 'trending' ? ' selected' : '') + '>En çok yorumlanan</option></select>' + (f.search || f.sort === 'trending' ? '<button class="prod-linkbtn" id="feed-clear" type="button">Temizle</button>' : '') + '</div>' : '';
+    var feedTools = (f.posts && f.posts.length) ? '<div class="prod-feed-tools" role="search">' +
+      '<form class="prod-feed-search" id="feed-search-form">' +
+        '<span class="prod-feed-search-icon" aria-hidden="true">' + icon('search', 16) + '</span>' +
+        '<input id="feed-search" maxlength="80" placeholder="Paylaşım, kişi veya yer ara" aria-label="Akışta ara" value="' + esc(f.search || '') + '">' +
+        (f.search ? '<button class="prod-feed-search-clear" id="feed-clear" type="button" aria-label="Aramayı temizle">' + icon('x', 14) + '</button>' : '') +
+      '</form>' +
+      '<div class="prod-feed-sort-wrap"><span class="prod-feed-sort-label">Sırala</span><select id="feed-sort" aria-label="Sıralama"><option value="recent"' + (f.sort !== 'trending' ? ' selected' : '') + '>En yeniler</option><option value="trending"' + (f.sort === 'trending' ? ' selected' : '') + '>En çok yorumlanan</option></select><span class="prod-feed-sort-chevron" aria-hidden="true">⌄</span></div>' +
+      '</div>' : '';
     return header + '<div id="feed-anim-panel">' + scopeTabs + instComposer +
       (guestMode
         ? '<section class="prod-card"><div class="prod-empty"><b>Misafir mahalledesin</b>Bu mahallede yalnızca okuyabilirsin; paylaşım ve yorum yapılamaz. Ana mahallene dönerek paylaşım yapabilirsin.</div></section>'

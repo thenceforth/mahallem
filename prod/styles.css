@@ -1434,3 +1434,24 @@ body.prod-body {
   .prod-feed-tools form { flex-basis: 100%; }
   .prod-feed-tools .prod-select { flex: 1; max-width: none; }
 }
+
+/* Profesyonel akış arama ve sıralama çubuğu */
+.prod-feed-tools { display: flex; align-items: center; gap: 9px; margin: 8px 0 12px; padding: 7px; background: #fff; border: 1px solid var(--prod-line); border-radius: 13px; box-shadow: 0 2px 10px -8px rgba(21,32,25,.25); }
+.prod-feed-search { position: relative; display: flex; align-items: center; flex: 1; min-width: 0; }
+.prod-feed-search-icon { position: absolute; left: 12px; display: inline-flex; color: var(--prod-muted); pointer-events: none; }
+.prod-feed-search input { width: 100%; height: 37px; border: 1px solid transparent; border-radius: 9px; background: #F8F6F0; color: var(--prod-ink); font: inherit; font-size: 12.5px; padding: 0 36px 0 36px; outline: none; transition: background .15s, border-color .15s, box-shadow .15s; }
+.prod-feed-search input::placeholder { color: #8A948E; }
+.prod-feed-search input:focus { background: #fff; border-color: #CFE0D6; box-shadow: 0 0 0 3px rgba(22,105,76,.08); }
+.prod-feed-search-clear { position: absolute; right: 6px; width: 26px; height: 26px; display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: 7px; background: transparent; color: var(--prod-muted); cursor: pointer; }
+.prod-feed-search-clear:hover { background: #EEF5F0; color: var(--prod-brand); }
+.prod-feed-sort-wrap { position: relative; display: flex; align-items: center; gap: 6px; height: 37px; padding: 0 8px 0 10px; border-left: 1px solid #F0ECE3; flex: none; }
+.prod-feed-sort-label { color: var(--prod-muted); font-size: 10.5px; font-weight: 700; letter-spacing: .02em; white-space: nowrap; }
+.prod-feed-sort-wrap select { appearance: none; -webkit-appearance: none; border: 0; background: transparent; color: var(--prod-ink); font: inherit; font-size: 11.5px; font-weight: 700; padding: 0 19px 0 0; cursor: pointer; outline: none; max-width: 150px; }
+.prod-feed-sort-wrap select:focus-visible { outline: 2px solid #CFE0D6; outline-offset: 2px; border-radius: 4px; }
+.prod-feed-sort-chevron { position: absolute; right: 8px; top: 50%; transform: translateY(-55%); color: var(--prod-muted); font-size: 13px; pointer-events: none; }
+@media (max-width: 560px) {
+  .prod-feed-tools { flex-wrap: wrap; gap: 6px; }
+  .prod-feed-search { flex-basis: 100%; }
+  .prod-feed-sort-wrap { width: 100%; height: 32px; border-left: 0; border-top: 1px solid #F0ECE3; padding-top: 5px; justify-content: space-between; }
+  .prod-feed-sort-wrap select { flex: 1; max-width: none; text-align: right; }
+}
