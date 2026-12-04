@@ -73,3 +73,13 @@ Tarih: 2026-12-04
 - Performans: eksik FK indeksi **61 → 0**.
 - Kalan: 42 RLS initplan, 5 multiple permissive policy, HIBP Pro planı.
 - Bu düzeltmelerden sonra uygulama ve admin panelde JS/konsol hatası görülmedi.
+
+## Admin panelde KVKK onay durumu
+
+- Admin → Profiller ekranına KVKK onay durumu çubuğu eklendi.
+- Özet: **3 güncel · 18 eksik**.
+- Filtreler: Tümü (21), KVKK güncel (3), KVKK eksik (18).
+- Her profil kartında **KVKK güncel** veya **KVKK eksik** rozeti ve onay tarihi gösteriliyor.
+- `admin_profiles()` RPC'si artık `kvkk_accepted_at`, `terms_accepted_at`, `terms_version` ve `kvkk_current` alanlarını döndürüyor.
+- Migration: `113_admin_kvkk_status.sql`
+- Admin sürümü: `admin.js?v=26`

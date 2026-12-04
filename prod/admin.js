@@ -22,6 +22,7 @@
     reports: [],
     moderationTerms: [],
     moderationReviews: [],
+    consentFilter: 'all',
     daily: [],
     traffic: null,
     trafficRange: 30,
@@ -742,12 +743,29 @@
   }
 
   function listProfiles() {
-    var rows = state.profiles.filter(profileMatches);
-    if (!rows.length) return '<div class="adm-empty"><b>Sonuç bulunamadı</b>Arama kriterlerini değiştirerek tekrar dene.</div>';
-    return rows.map(function (r) {
+    var total = state.profiles.length;
+    var current = state.profiles.filter(function (p) { return !!p.kvkk_current; }).length;
+    var missing = total - current;
+    var filter = state.consentFilter || 'all';
+    var source = state.profiles.filter(function (p) {
+      if (filter === 'current') return !!p.kvkk_current;
+      if (filter === 'missing') return !p.kvkk_current;
+      return true;
+    });
+    var rows = source.filter(profileMatches);
+    var bar = '<div class="adm-consent-bar"><div><b>KVKK onay durumu</b><span class="adm-consent-sum">' + current + ' güncel · ' + missing + ' eksik</span></div><div class="adm-consent-filters">' +
+      '<button class="adm-consent-btn' + (filter === 'all' ? ' on' : '') + '" type="button" data-consent-filter="all">Tümü <b>' + total + '</b></button>' +
+      '<button class="adm-consent-btn' + (filter === 'current' ? ' on' : '') + '" type="button" data-consent-filter="current">KVKK güncel <b>' + current + '</b></button>' +
+      '<button class="adm-consent-btn' + (filter === 'missing' ? ' on' : '') + '" type="button" data-consent-filter="missing">KVKK eksik <b>' + missing + '</b></button>' +
+      '</div></div>';
+    if (!rows.length) return bar + '<div class="adm-empty"><b>Sonuç bulunamadı</b>Arama veya KVKK filtresini değiştirerek tekrar dene.</div>';
+    return bar + rows.map(function (r) {
+      var consentBadge = r.kvkk_current
+        ? '<span class="adm-badge active">KVKK güncel</span>'
+        : '<span class="adm-badge pending">KVKK eksik</span>';
       return '<div class="adm-card adm-profile-card"><div class="adm-card-top"><div class="adm-profile-line"><span class="adm-profile-avatar sm">' + esc(avatar(r.display_name)) + '</span><div>' +
-        '<h3>' + esc(publicName(r.display_name)) + ' <span class="adm-badge ' + (r.role === 'admin' ? 'suspended' : r.verified ? 'active' : 'pending') + '">' + esc(profileTypeLabel(r)) + '</span></h3>' +
-        '<div class="adm-meta">' + esc(r.user_no) + ' · ' + esc(r.email || 'E-posta yok') + '<br>' + esc(r.hood_name || 'Mahalle seçilmedi') + ' · Kayıt: ' + fmtDate(r.registered_at) + '</div></div></div>' +
+        '<h3>' + esc(publicName(r.display_name)) + ' <span class="adm-badge ' + (r.role === 'admin' ? 'suspended' : r.verified ? 'active' : 'pending') + '">' + esc(profileTypeLabel(r)) + '</span> ' + consentBadge + '</h3>' +
+        '<div class="adm-meta">' + esc(r.user_no) + ' · ' + esc(r.email || 'E-posta yok') + '<br>' + esc(r.hood_name || 'Mahalle seçilmedi') + ' · Kayıt: ' + fmtDate(r.registered_at) + ' · KVKK: ' + esc(r.kvkk_current ? fmtDate(r.kvkk_accepted_at) : 'Onay yok') + '</div></div></div>' +
         '<div class="adm-meta" style="text-align:right">' + Number(r.business_count || 0) + ' işletme · ' + Number(r.posts_count || 0) + ' gönderi</div></div>' +
         '<div class="adm-actions"><button class="prod-btn sm" type="button" data-profile="' + r.profile_id + '">Profili gör</button></div></div>';
     }).join('');
@@ -998,6 +1016,9 @@
           alert('Onaylı sakin statüsü kaldırıldı.');
         } catch (e) { alert(e.message || 'Onay kaldırılamadı.'); b.disabled = false; }
       };
+    });
+    document.querySelectorAll('[data-consent-filter]').forEach(function (b) {
+      b.onclick = function () { state.consentFilter = b.dataset.consentFilter; render(); };
     });
     document.querySelectorAll('[data-grant-ver]').forEach(function (b) {
       b.onclick = async function () {
