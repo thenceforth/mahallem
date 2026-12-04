@@ -611,6 +611,7 @@ function toast(text) {
       await loadUser();
       await loadProfile();
       await loadBlockedUsers();
+      reportDevice();
       logTrafficEvent('app_open');
       if (!state.profile.age_confirmed_at) { renderAgeGate(); return; }
       if (needsConsent()) { renderConsent(); return; }
@@ -1576,6 +1577,35 @@ function toast(text) {
   // ------------------------------------------------------------------
   // akış
   // ------------------------------------------------------------------
+  function getDeviceId() {
+    try {
+      var key = 'mh.device.id.v1';
+      var id = localStorage.getItem(key);
+      if (!id) {
+        id = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : (Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 14));
+        localStorage.setItem(key, id);
+      }
+      return id;
+    } catch (e) { return ''; }
+  }
+
+  async function reportDevice() {
+    if (!state.session || !state.profile || !state.session.access_token) return;
+    var deviceId = getDeviceId();
+    if (!deviceId) return;
+    try {
+      var res = await fetch('/api/security/device', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + state.session.access_token },
+        body: JSON.stringify({ device_id: deviceId })
+      });
+      var data = await res.json().catch(function () { return {}; });
+      if (res.ok && data.new_device) {
+        toast(data.email_sent ? 'Yeni cihazdan giriş yapıldı. Güvenlik e-postası gönderildi.' : 'Yeni cihaz kaydedildi.');
+      }
+    } catch (e) {}
+  }
+
   async function loadBlockedUsers() {
     if (!state.session || !state.profile) return;
     try {
