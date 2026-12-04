@@ -1682,10 +1682,15 @@ function toast(text) {
             '<span class="prod-mobile-menu-initials">' + esc(initials(p.display_name)) + '</span>' +
           '</button>' +
           '<div class="prod-mobile-menu-pop" id="mobile-menu-pop" hidden>' +
-            '<div class="prod-mobile-menu-user"><span class="prod-avatar">' + esc(initials(p.display_name)) + '</span><div><b>' + esc(publicName(p.display_name)) + '</b><small>' + esc(hood) + ' · ' + esc(p.user_no || 'sakin') + '</small></div></div>' +
-            '<button type="button" class="prod-mobile-menu-item" data-view="profile">' + icon('user', 16) + ' Profil</button>' +
-            '<button type="button" class="prod-mobile-menu-item" data-view="notifications">' + icon('bell', 16) + ' Bildirimler</button>' +
-            '<button type="button" class="prod-mobile-menu-item prod-mobile-menu-signout" id="mobile-signout">' + icon('out', 16) + ' Çıkış yap</button>' +
+            '<div class="prod-mobile-menu-user"><span class="prod-avatar">' + esc(initials(p.display_name)) + '</span><div><b>' + esc(publicName(p.display_name)) + '</b><small>' + esc(hood) + ' · ' + esc(p.user_no || 'sakin') + '</small></div><span class="prod-mobile-menu-verified">' + (isVerifiedResident() ? verifyBadge('✓') : '') + '</span></div>' +
+            '<div class="prod-mobile-menu-label">Hesap</div>' +
+            '<button type="button" class="prod-mobile-menu-item" data-view="profile">' + icon('user', 16) + '<span>Profilim</span></button>' +
+            '<button type="button" class="prod-mobile-menu-item" data-view="notifications">' + icon('bell', 16) + '<span>Bildirimler</span></button>' +
+            '<div class="prod-mobile-menu-label">Keşfet</div>' +
+            '<button type="button" class="prod-mobile-menu-item" data-view="mahalle">' + icon('pin', 16) + '<span>Mahallem</span></button>' +
+            '<button type="button" class="prod-mobile-menu-item" data-view="groups">' + icon('users', 16) + '<span>Gruplarım</span></button>' +
+            '<button type="button" class="prod-mobile-menu-item" data-view="messages">' + icon('message', 16) + '<span>Mesajlar</span></button>' +
+            '<button type="button" class="prod-mobile-menu-item prod-mobile-menu-signout" id="mobile-signout">' + icon('out', 16) + '<span>Çıkış yap</span></button>' +
           '</div>' +
         '</aside>' +
         '<main class="prod-shell-main">' + renderView() + '</main>' +
@@ -5722,37 +5727,25 @@ function toast(text) {
     var p = state.profile;
     var email = state.user && state.user.email ? state.user.email : '';
     var masked = email ? email.replace(/^(.)(.*)(@.*)$/, function (_, a, b, c) { return a + '***' + c; }) : '—';
-    return '<div class="prod-grid"><div class="prod-stack"><div><p class="prod-eyebrow">Hesap</p><h1 class="prod-title">Profil</h1></div>' +
-      '<section class="prod-card"><div class="prod-profile-h"><span class="prod-avatar">' + esc(initials(p.display_name)) + '</span>' +
-        '<div><b>' + esc(publicName(p.display_name)) + '</b><div style="margin-top:4px"><span class="prod-badge">Doğrulanmış e-posta</span>' +
-        (p.role === 'admin' ? ' <span class="prod-badge">Yönetici</span>' : '') +
-        (isVerifiedResident() ? ' ' + verifyBadge('✓ Onaylı sakin') : '') + '</div></div></div>' +
-        '<div class="prod-kv" style="margin-top:16px"><span>Kullanıcı no</span><b>' + esc(p.user_no) + '</b>' +
-          '<span>E-posta</span><b>' + esc(masked) + '</b>' +
-          '<span>Mahalle</span><b>' + esc(p.active_hood_name || '—') + '</b>' +
-          '<span>Toplanan veri</span><b>E-posta · mahalle · kullanıcı no</b></div>' +
-        '<p class="prod-note">Telefon, adres, konum ve gerçek isim istenmez. Sakin profil fotoğrafı bilinçli olarak yoktur; işletme ve kurum hesapları logo ekleyebilir.</p></section>' +
-      ((p.institutions && p.institutions.length) ? '<section class="prod-card"><h2>Kurum hesaplarım</h2>' + p.institutions.map(function (x) {
-        return '<div class="prod-biz"><span class="prod-biz-ic">' + instAvatar(x) + '</span><div class="prod-biz-b"><b>' + esc(x.name) + '</b><small>' + (x.kind === 'belediye' ? 'Belediye' : 'Muhtar') + ' · ' + esc(x.status === 'active' ? 'Onaylı' : 'İnceleniyor') + '</small></div>' +
-    (x.status === 'active' ? '<button class="prod-btn ghost sm" data-inst-photo="' + x.id + '">Fotoğraf</button>' : '') + '</div>';
-      }).join('') + '</section>' : '') +
-      '<section class="prod-card"><h2>Onaylı sakin</h2>' +
-        (isVerifiedResident()
-          ? '<p class="prod-sub" style="margin:0 0 8px">Hesabın onaylı. Mahalle akışına gönderi ve yorum yazabilirsin.</p><span class="prod-badge">' + (p.role === 'admin' ? 'Platform yöneticisi' : 'Onaylı sakin') + '</span>'
-          : (p.verification && p.verification.status === 'pending'
-            ? '<p class="prod-sub" style="margin:0 0 8px">Onaylı sakin başvurun inceleniyor. Sonuç profile yansıyacak.</p><span class="prod-badge">Başvuru inceleniyor</span>'
-            : '<p class="prod-sub" style="margin:0 0 10px">' + (p.verification && p.verification.status === 'rejected' ? 'Önceki başvurun reddedildi. Yeniden başvurabilirsin.' : 'Onaylı sakin olmadan mahalle akışına gönderi ve yorum yazamazsın.') + '</p><button class="prod-btn sm" data-open-verification="1">Onaylı sakin ol</button>')) +
-      '</section>' +
-      '<section class="prod-card"><h2>Hesap aç</h2><p class="prod-sub" style="margin-top:-3px">Sakin hesabınla işletme, belediye veya muhtar hesabı başvurusu açabilirsin.</p><div class="prod-row">' +
-        '<button class="prod-btn ghost sm" data-profile-account="business">İşletme hesabı</button>' +
-        '<button class="prod-btn ghost sm" data-profile-account="belediye">Belediye hesabı</button>' +
-        '<button class="prod-btn ghost sm" data-profile-account="muhtar">Muhtar hesabı</button></div></section>' +
-      '<section class="prod-card"><h2>Komşunu davet et</h2><p class="prod-sub" style="margin:0 0 10px">Mahallene komşu getir; birlikte daha güçlü bir komşuluk ağı kuralım.</p>' +
-        '<div class="prod-row" style="gap:6px"><input class="prod-input" id="invite-link" readonly value="' + esc(location.origin + '/?ref=' + encodeURIComponent(p.user_no || '')) + '" style="min-width:0"><button class="prod-btn sm" id="copy-invite" type="button">Kopyala</button></div>' +
-        '<a class="prod-btn ghost sm" style="margin-top:9px;display:inline-flex" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent('Mahallemiz’e katıl, mahallendeki komşularla buluş: ' + location.origin + '/?ref=' + encodeURIComponent(p.user_no || '')) + '">WhatsApp’tan gönder</a>' +
-        '<p class="prod-note" style="margin-top:9px">Davet ettiğin kişi: <b>' + Number(p.referral_count || 0) + '</b></p></section>' +
-      '<section class="prod-card"><h2>Anlık bildirimler</h2><p class="prod-sub" style="margin:0 0 10px">Yorum, yanıt ve mesaj geldiğinde telefonuna anlık bildirim al.</p>' +
-        '<div class="prod-row" style="align-items:center;justify-content:space-between"><span class="prod-note" style="margin:0">' + (p.push_enabled ? 'Açık' : 'Kapalı') + '</span><button class="prod-btn ' + (p.push_enabled ? 'ghost' : '') + ' sm" id="push-toggle" type="button">' + (p.push_enabled ? 'Bildirimleri kapat' : 'Bildirimleri aç') + '</button></div></section>' +
+    var memberSince = '—';
+    try { if (p.created_at) memberSince = new Date(p.created_at).toLocaleDateString('tr-TR', { month: 'long', year: 'numeric' }); } catch (e) {}
+
+    function sectionHead(title, sub, ic) {
+      return '<div class="prod-profile-section-head"><span class="prod-profile-section-icon">' + icon(ic, 16) + '</span><div><h2>' + title + '</h2><p>' + sub + '</p></div></div>';
+    }
+
+    var hero = '<section class="prod-profile-hero">' +
+      '<div class="prod-profile-hero-main"><span class="prod-profile-hero-avatar">' + esc(initials(p.display_name)) + '</span>' +
+        '<div class="prod-profile-hero-info"><p class="prod-eyebrow">Hesap</p><h1>' + esc(publicName(p.display_name)) + '</h1>' +
+          '<div class="prod-profile-badges"><span class="prod-badge">Doğrulanmış e-posta</span>' + (p.role === 'admin' ? '<span class="prod-badge">Yönetici</span>' : '') + (isVerifiedResident() ? verifyBadge('✓ Onaylı sakin') : '') + '</div>' +
+          '<div class="prod-profile-meta"><span>' + icon('pin', 13) + esc(p.active_hood_name || 'Mahalle seçilmedi') + '</span><span>' + icon('user', 13) + esc(p.user_no || '—') + '</span><span>' + icon('lock', 13) + esc(masked) + '</span></div>' +
+        '</div></div>' +
+      '<div class="prod-profile-hero-actions">' +
+        (p.role === 'admin' ? '<a class="prod-btn ghost sm" href="/admin" target="_blank" rel="noopener">Yönetim</a>' : '') +
+        '<button class="prod-btn ghost sm" id="signout" type="button">' + icon('out', 14) + ' Çıkış yap</button>' +
+      '</div></section>';
+
+    var security = '<section class="prod-profile-section">' + sectionHead('Güvenlik', 'Parola, iki adımlı doğrulama ve aktif cihazlar', 'shield') +
       '<section class="prod-card prod-security-card">' +
         '<div class="prod-security-main"><span class="prod-security-icon">' + icon('lock', 18) + '</span><div class="prod-security-text">' +
           '<div class="prod-security-title"><h2>Giriş parolası</h2><span class="prod-security-status ' + (p.password_set ? 'on' : 'off') + '">' + (p.password_set ? 'Belirli' : 'Belirsiz') + '</span></div>' +
@@ -5774,26 +5767,47 @@ function toast(text) {
             return '<div class="prod-device-row"><span class="prod-device-ic">' + icon(current ? 'lock' : 'layers', 16) + '</span><div class="prod-device-info"><b>' + esc(deviceLabel(d.user_agent)) + '</b><small>Son aktif: ' + esc(timeAgo(d.last_seen || d.first_seen)) + '</small></div>' +
               (current ? '<span class="prod-security-status on">Bu cihaz</span>' : '<button class="prod-btn ghost sm" type="button" data-device-logout="' + esc(d.device_id) + '">Çıkış yap</button>') + '</div>';
           }).join('') : '<p class="prod-sub" style="margin:0">Henüz kayıtlı cihaz yok.</p>') +
-        '</div></section>' +
+        '</div></section></section>';
+
+    var notifications = '<section class="prod-profile-section">' + sectionHead('Bildirimler', 'Anlık bildirim ve haftalık e-posta tercihleri', 'bell') +
+      '<section class="prod-card prod-security-card"><div class="prod-security-main"><span class="prod-security-icon">' + icon('bell', 18) + '</span><div class="prod-security-text"><div class="prod-security-title"><h2>Anlık bildirimler</h2><span class="prod-security-status ' + (p.push_enabled ? 'on' : 'off') + '">' + (p.push_enabled ? 'Açık' : 'Kapalı') + '</span></div><p>Yorum, yanıt ve mesaj geldiğinde telefonuna anlık bildirim al.</p></div></div><div class="prod-security-foot"><span class="prod-security-hint">Tarayıcı bildirimi</span><button class="prod-btn ' + (p.push_enabled ? 'ghost' : '') + ' sm" id="push-toggle" type="button">' + (p.push_enabled ? 'Bildirimleri kapat' : 'Bildirimleri aç') + '</button></div></section>' +
       '<section class="prod-card prod-digest-card"><h2>Haftalık özet</h2><p class="prod-sub" style="margin:0 0 10px">Her hafta seçtiğin kapsamlardaki yeni paylaşımlardan kısa bir e-posta al. Seçtiğin kapsamlarda paylaşım yoksa e-posta gönderilmez.</p>' +
         '<div class="prod-row" style="align-items:center;justify-content:space-between"><span class="prod-security-status ' + (p.digest_enabled ? 'on' : 'off') + '">' + (p.digest_enabled ? 'Açık' : 'Kapalı') + '</span><button class="prod-btn ' + (p.digest_enabled ? 'ghost' : '') + ' sm" id="digest-toggle" type="button">' + (p.digest_enabled ? 'Özeti kapat' : 'Haftalık özeti aç') + '</button></div>' +
         '<div class="prod-digest-scopes"><span class="prod-digest-scopes-label">E-posta kapsamı</span><div class="prod-digest-pills">' +
           [['mahalle','Mahallem',p.digest_mahalle],['ilce','İlçem',p.digest_ilce],['il','İlim',p.digest_il]].map(function (x) {
             return '<button type="button" class="prod-digest-pill' + (x[2] ? ' on' : '') + '" data-digest-scope="' + x[0] + '" aria-pressed="' + (x[2] ? 'true' : 'false') + '">' + x[1] + '</button>';
-          }).join('') + '</div><p class="prod-note" style="margin:8px 0 0">En az bir kapsam açık kalmalı.</p></div></section>' +
+          }).join('') + '</div><p class="prod-note" style="margin:8px 0 0">En az bir kapsam açık kalmalı.</p></div></section></section>';
+
+    var social = '<section class="prod-profile-section">' + sectionHead('Sosyal', 'Davet bağlantın ve engellenen komşular', 'users') +
+      '<section class="prod-card prod-profile-invite"><div class="prod-profile-card-head"><div><h2>Komşunu davet et</h2><p>Mahallene komşu getir; birlikte daha güçlü bir komşuluk ağı kuralım.</p></div><span class="prod-security-status on">' + Number(p.referral_count || 0) + ' davet</span></div>' +
+        '<div class="prod-row" style="gap:6px"><input class="prod-input" id="invite-link" readonly value="' + esc(location.origin + '/?ref=' + encodeURIComponent(p.user_no || '')) + '"><button class="prod-btn sm" id="copy-invite" type="button">Kopyala</button></div>' +
+        '<a class="prod-btn ghost sm" style="margin-top:9px;display:inline-flex" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent('Mahallemiz’e katıl, mahallendeki komşularla buluş: ' + location.origin + '/?ref=' + encodeURIComponent(p.user_no || '')) + '">WhatsApp’tan gönder</a></section>' +
       '<section class="prod-card"><h2>Engellenenler</h2>' +
         ((state.blockedUsers && state.blockedUsers.length) ? state.blockedUsers.map(function (u) {
           return '<div class="prod-row" style="justify-content:space-between;border-top:1px solid #F2EEE5;padding:8px 0"><span><b>' + esc(publicName(u.display_name)) + '</b> <small class="prod-muted">' + esc(u.user_no || '') + '</small></span><button class="prod-linkbtn" type="button" data-unblock-user="' + u.blocked_id + '">Engeli kaldır</button></div>';
-        }).join('') : '<p class="prod-sub" style="margin:0">Engellediğin kimse yok. Bir gönderide “Engelle” dediğinde kullanıcı burada listelenir.</p>') + '</section>' +
-      '<section class="prod-card"><h2>Hesap</h2><div class="prod-row">' +
-        (p.role === 'admin' ? '<a class="prod-btn ghost" href="/admin" target="_blank" rel="noopener">Yönetim sayfası</a>' : '') +
-        '<button class="prod-btn ghost" id="signout">' + icon('out', 14) + ' Çıkış yap</button>' +
-        (p.role === 'admin' ? '' : '<button class="prod-btn ghost danger" id="delete-account">Hesabımı sil</button>') + '</div></section>' +
-      '</div><aside class="prod-side">' +
-        '<section class="prod-card"><h2>Mahalle değiştir</h2><p class="prod-sub" style="margin:0 0 10px">Mahallen yılda en fazla 2 kez değiştirilebilir. Değişiklikte bildirim alırsın.</p><button class="prod-btn ghost sm" id="change-hood" type="button">Mahalle değiştir</button></section>' +
-        '<section class="prod-card"><h2>Misafir mahalle</h2><p class="prod-sub" style="margin:0 0 10px">İkinci bir mahalleyi yalnızca okumak için seçebilirsin. Misafir mahallede paylaşım ve yorum yapılamaz; sınırsız değiştirilebilir.</p>' +
-          (p.guest_hood_id ? '<p class="prod-note" style="margin:0 0 8px">Misafir: <b>' + esc(p.guest_hood_name || 'Mahalle') + '</b></p><div class="prod-row"><button class="prod-btn ghost sm" id="select-guest-profile" type="button">Değiştir</button><button class="prod-linkbtn" id="clear-guest" type="button">Misafirliği kaldır</button></div>' : '<button class="prod-btn ghost sm" id="select-guest-profile" type="button">Misafir mahalle seç</button>') +
-        '</section></aside></div>';
+        }).join('') : '<p class="prod-sub" style="margin:0">Engellediğin kimse yok. Bir gönderide “Engelle” dediğinde kullanıcı burada listelenir.</p>') + '</section></section>';
+
+    var institutionCards = ((p.institutions && p.institutions.length) ? '<section class="prod-profile-section">' + sectionHead('Kurum hesaplarım', 'Bağlı belediye ve muhtar hesapların', 'bank') +
+      '<section class="prod-card">' + p.institutions.map(function (x) {
+        return '<div class="prod-biz"><span class="prod-biz-ic">' + instAvatar(x) + '</span><div class="prod-biz-b"><b>' + esc(x.name) + '</b><small>' + (x.kind === 'belediye' ? 'Belediye' : 'Muhtar') + ' · ' + esc(x.status === 'active' ? 'Onaylı' : 'İnceleniyor') + '</small></div>' +
+          (x.status === 'active' ? '<button class="prod-btn ghost sm" data-inst-photo="' + x.id + '">Fotoğraf</button>' : '') + '</div>';
+      }).join('') + '</section></section>' : '');
+
+    var account = '<section class="prod-profile-section">' + sectionHead('Hesap', 'Başvurular ve hesap işlemleri', 'user') +
+      '<section class="prod-card prod-profile-account-card"><div class="prod-profile-card-head"><div><h2>Hesap aç</h2><p>Sakin hesabınla işletme, belediye veya muhtar başvurusu açabilirsin.</p></div></div><div class="prod-row"><button class="prod-btn ghost sm" data-profile-account="business">İşletme hesabı</button><button class="prod-btn ghost sm" data-profile-account="belediye">Belediye hesabı</button><button class="prod-btn ghost sm" data-profile-account="muhtar">Muhtar hesabı</button></div></section>' +
+      '<section class="prod-card prod-profile-account-card"><div class="prod-profile-card-head"><div><h2>Hesap işlemleri</h2><p>Oturumunu kapat veya hesabını kalıcı olarak sil.</p></div></div><div class="prod-row">' + (p.role === 'admin' ? '' : '<button class="prod-btn ghost danger" id="delete-account">Hesabımı sil</button>') + '</div></section></section>';
+
+    var aside = '<div class="prod-profile-side-title">Mahalle</div>' +
+      '<section class="prod-card prod-profile-mini"><h3>Mahalle değiştir</h3><p>Mahallen yılda en fazla 2 kez değiştirilebilir. Değişiklikte bildirim alırsın.</p><button class="prod-btn ghost sm" id="change-hood" type="button">Mahalle değiştir</button></section>' +
+      '<section class="prod-card prod-profile-mini"><h3>Misafir mahalle</h3><p>İkinci bir mahalleyi yalnızca okumak için seçebilirsin. Misafir mahallede paylaşım ve yorum yapılamaz; sınırsız değiştirilebilir.</p>' +
+        (p.guest_hood_id ? '<p class="prod-note" style="margin:0 0 8px">Misafir: <b>' + esc(p.guest_hood_name || 'Mahalle') + '</b></p><div class="prod-row"><button class="prod-btn ghost sm" id="select-guest-profile" type="button">Değiştir</button><button class="prod-linkbtn" id="clear-guest" type="button">Misafirliği kaldır</button></div>' : '<button class="prod-btn ghost sm" id="select-guest-profile" type="button">Misafir mahalle seç</button>') + '</section>' +
+      '<section class="prod-card prod-profile-mini"><h3>Hesap özeti</h3><div class="prod-kv prod-profile-summary-kv"><span>Kullanıcı no</span><b>' + esc(p.user_no || '—') + '</b><span>E-posta</span><b>' + esc(masked) + '</b><span>Mahalle</span><b>' + esc(p.active_hood_name || '—') + '</b><span>Üyelik</span><b>' + esc(memberSince) + '</b></div></section>' +
+      (isVerifiedResident()
+        ? '<section class="prod-card prod-profile-verified"><span class="prod-profile-verified-ic">' + icon('check', 16) + '</span><div><b>Onaylı sakin</b><p>Mahalle akışına gönderi ve yorum yazabilirsin.</p></div></section>'
+        : '<section class="prod-card prod-profile-verified pending"><span class="prod-profile-verified-ic">' + icon('shield', 16) + '</span><div><b>' + (p.verification && p.verification.status === 'pending' ? 'Onay inceleniyor' : 'Onaylı sakin değilsin') + '</b><p>' + (p.verification && p.verification.status === 'pending' ? 'Başvurun değerlendiriliyor.' : 'Gönderi ve yorum yazmak için onaylı sakin ol.') + '</p>' + (p.verification && p.verification.status === 'pending' ? '' : '<button class="prod-btn sm" data-open-verification="1" style="margin-top:8px">Onaylı sakin ol</button>') + '</div></section>') +
+      '<section class="prod-card prod-profile-mini prod-profile-privacy"><h3>Veri ve gizlilik</h3><p>Telefon, adres, konum ve gerçek isim istenmez. Sakin profil fotoğrafı bilinçli olarak yoktur; işletme ve kurum hesapları logo ekleyebilir.</p></section>';
+
+    return '<div class="prod-profile-page">' + hero + '<div class="prod-profile-layout"><div class="prod-profile-main">' + security + notifications + social + institutionCards + account + '</div><aside class="prod-profile-side">' + aside + '</aside></div></div>';
   }
 
   function bindProfile() {}
@@ -6034,4 +6048,5 @@ function toast(text) {
 
   boot();
 })();
+
 

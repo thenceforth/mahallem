@@ -1654,3 +1654,72 @@ a.prod-btn {
   .recovery-side { grid-template-columns: 1fr; }
   .recovery-form-card { padding: 17px !important; }
 }
+/* Profil sayfası — kurumsal düzen */
+.prod-profile-page { max-width: 1020px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+.prod-profile-hero { position: relative; overflow: hidden; display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 22px 24px; border: 1px solid #DFE8E1; border-radius: 18px; background: linear-gradient(120deg, #F7FBF8 0%, #FFFFFF 48%, #FBF8EF 100%); box-shadow: 0 8px 28px -22px rgba(21,32,25,.35); }
+.prod-profile-hero::after { content: ''; position: absolute; right: -55px; top: -70px; width: 230px; height: 230px; border-radius: 50%; background: radial-gradient(circle, rgba(22,105,76,.09), rgba(22,105,76,0) 68%); pointer-events: none; }
+.prod-profile-hero-main { position: relative; z-index: 1; display: flex; align-items: center; gap: 16px; min-width: 0; }
+.prod-profile-hero-avatar { width: 66px; height: 66px; flex: none; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: linear-gradient(135deg, #1D7657, #145C45); color: #fff; font-size: 21px; font-weight: 800; letter-spacing: -.02em; box-shadow: 0 8px 20px -12px rgba(22,105,76,.65); }
+.prod-profile-hero-info { min-width: 0; }
+.prod-profile-hero-info .prod-eyebrow { margin: 0 0 1px; color: var(--prod-brand); font-size: 9.5px; letter-spacing: .1em; }
+.prod-profile-hero-info h1 { margin: 0; font-size: clamp(24px, 3vw, 31px); line-height: 1.1; letter-spacing: -.04em; color: var(--prod-ink); }
+.prod-profile-badges { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; margin-top: 7px; }
+.prod-profile-meta { display: flex; align-items: center; gap: 13px; flex-wrap: wrap; margin-top: 8px; color: var(--prod-muted); font-size: 10.5px; }
+.prod-profile-meta span { display: inline-flex; align-items: center; gap: 4px; min-width: 0; }
+.prod-profile-meta svg { color: #8BA095; flex: none; }
+.prod-profile-hero-actions { position: relative; z-index: 1; display: flex; align-items: center; gap: 7px; flex: none; }
+.prod-profile-layout { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 18px; align-items: start; }
+.prod-profile-main, .prod-profile-side { display: flex; flex-direction: column; gap: 17px; min-width: 0; }
+.prod-profile-section { display: flex; flex-direction: column; gap: 9px; }
+.prod-profile-section-head { display: flex; align-items: flex-start; gap: 9px; padding: 0 2px 1px; }
+.prod-profile-section-icon { width: 29px; height: 29px; flex: none; display: inline-flex; align-items: center; justify-content: center; border-radius: 9px; background: #EAF4EE; color: var(--prod-brand); }
+.prod-profile-section-head h2 { margin: 1px 0 0; font-size: 13.5px; line-height: 1.2; letter-spacing: -.02em; color: var(--prod-ink); }
+.prod-profile-section-head p { margin: 2px 0 0; color: var(--prod-muted); font-size: 10px; line-height: 1.35; }
+.prod-profile-section .prod-card { margin: 0 !important; }
+.prod-profile-side-title { padding: 0 2px; color: var(--prod-muted); font-size: 9.5px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+.prod-profile-card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 11px; }
+.prod-profile-card-head h2 { margin: 0 !important; font-size: 14.5px !important; }
+.prod-profile-card-head p { margin: 4px 0 0 !important; color: var(--prod-muted); font-size: 10.5px; line-height: 1.5; }
+.prod-profile-invite .prod-input { min-width: 0; font-size: 11px; }
+.prod-profile-account-card .prod-row { gap: 7px; }
+.prod-profile-mini { padding: 14px 15px !important; }
+.prod-profile-mini h3 { margin: 0 0 5px; font-size: 12.5px; letter-spacing: -.01em; }
+.prod-profile-mini p { margin: 0 0 9px; color: var(--prod-muted); font-size: 10.5px; line-height: 1.55; }
+.prod-profile-mini .prod-btn { font-size: 10.5px; }
+.prod-profile-summary-kv { grid-template-columns: 82px 1fr; gap: 7px 9px; font-size: 10.5px; }
+.prod-profile-summary-kv b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.prod-profile-verified { display: flex; align-items: flex-start; gap: 9px; padding: 13px 14px !important; background: #F7FBF8; border-color: #DFE9E2; }
+.prod-profile-verified-ic { width: 28px; height: 28px; flex: none; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; background: #E3F1E8; color: var(--prod-brand); }
+.prod-profile-verified b { display: block; font-size: 11.5px; color: var(--prod-ink); }
+.prod-profile-verified p { margin: 2px 0 0; color: var(--prod-muted); font-size: 10px; line-height: 1.45; }
+.prod-profile-verified.pending { background: #FDFBF5; border-color: #EFE7D5; }
+.prod-profile-privacy { background: #FCFBF7; }
+.prod-profile-privacy p { margin-bottom: 0; }
+@media (max-width: 900px) {
+  .prod-profile-layout { grid-template-columns: 1fr; }
+  .prod-profile-side { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .prod-profile-side-title { grid-column: 1 / -1; }
+  .prod-profile-privacy { grid-column: 1 / -1; }
+}
+@media (max-width: 590px) {
+  .prod-profile-hero { align-items: flex-start; flex-direction: column; padding: 17px; gap: 13px; }
+  .prod-profile-hero-main { align-items: flex-start; gap: 12px; }
+  .prod-profile-hero-avatar { width: 54px; height: 54px; font-size: 17px; }
+  .prod-profile-hero-actions { width: 100%; }
+  .prod-profile-hero-actions .prod-btn { flex: 1; justify-content: center; }
+  .prod-profile-side { display: flex; }
+  .prod-profile-meta { gap: 8px; font-size: 10px; }
+  .prod-profile-meta span:last-child { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+}
+
+/* Mobil hesap menüsü */
+.prod-mobile-menu-pop { width: 254px; padding: 7px; border-radius: 15px; box-shadow: 0 20px 48px -22px rgba(20,45,35,.5); }
+.prod-mobile-menu-user { position: relative; padding: 9px 9px 11px; margin-bottom: 2px; }
+.prod-mobile-menu-user .prod-avatar { width: 34px; height: 34px; }
+.prod-mobile-menu-user b { font-size: 12.5px !important; }
+.prod-mobile-menu-verified { margin-left: auto; display: inline-flex; }
+.prod-mobile-menu-label { padding: 7px 9px 3px; color: #97A19A; font-size: 8.5px; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; }
+.prod-mobile-menu-item { padding: 8px 9px; font-size: 11.5px; font-weight: 650; }
+.prod-mobile-menu-item svg { width: 16px; height: 16px; opacity: .85; }
+.prod-mobile-menu-item span { flex: 1; }
+.prod-mobile-menu-signout { margin-top: 5px; padding-top: 10px; padding-bottom: 9px; }
