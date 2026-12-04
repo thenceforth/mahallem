@@ -83,3 +83,14 @@ Tarih: 2026-12-04
 - `admin_profiles()` RPC'si artık `kvkk_accepted_at`, `terms_accepted_at`, `terms_version` ve `kvkk_current` alanlarını döndürüyor.
 - Migration: `113_admin_kvkk_status.sql`
 - Admin sürümü: `admin.js?v=26`
+
+## Üyelik giriş bağlantısı düzeltmesi
+
+- E-posta ile gelen magic link, `/api/auth/verify` üzerinden Supabase'e yönlendiriliyordu.
+- Hata: bağlantıdaki `token_hash` parametresi Supabase `/auth/v1/verify` endpoint'ine **`token_hash`** olarak aktarılıyordu; bu endpoint **`token`** bekliyor.
+- Düzeltme:
+  - `/api/auth/verify` artık hem `token` hem `token_hash` kabul ediyor.
+  - Supabase'e her zaman `token=` parametresiyle yönlendiriyor.
+  - İlk GET isteği token'ı tüketmeden onay sayfası gösteriyor; kullanıcı butona basınca POST ile doğrulama yapılıyor. Böylece e-posta güvenlik tarayıcıları tek kullanımlık bağlantıyı erken tüketemiyor.
+- Test: taze magic link iki kez GET edildi (token tüketilmedi), ardından POST ile Supabase doğrulaması **303** ve uygulamaya access token ile dönüş yaptı.
+- Eski/expire olmamış `token_hash` linkleri de artık çalışıyor.
