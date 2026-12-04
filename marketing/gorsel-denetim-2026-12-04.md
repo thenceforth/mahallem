@@ -83,3 +83,12 @@ Mobil alt menüde “İşletmeler” erken sıradaydı ve etiketler çok küçü
 - Hata ve başarı durumları ayrıca toast bildirimiyle gösteriliyor.
 - Başarılı abonelik ve hata akışları canlı API üzerinde test edildi.
 - Sürüm: app.js v181 / styles.css v109.
+
+## Mobil profil üst çakışması
+
+Profil ekranındaki “Hesap” hero kartı, mobilde Mahallemiz logosu ve üst menü düğmesinin 10px kadar üzerine biniyordu.
+
+- Neden: `.prod-shell-side` masaüstü için `top: 22px` alıyor; mobilde `position: relative` olmasına rağmen bu `top` değeri sıfırlanmıyordu.
+- Düzeltme: 1040px altında `.prod-shell-side { top: 0; }`.
+- Sonuç: üst çubuk 18–54px aralığında, profil kartı 66px’te başlıyor; çakışma yok.
+- Sürüm: styles.css v110.

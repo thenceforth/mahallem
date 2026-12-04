@@ -2231,3 +2231,8 @@ a.prod-btn.ghost, a.prod-btn.ghost:hover { color: var(--prod-ink); }
 .prod-newsletter-status.is-error { color: #A33131; }
 .prod-newsletter-status.is-ok { color: #16694C; }
 .prod-newsletter-status.is-pending { color: #6F7B72; }
+
+/* Mobilde üst çubuk normal akışta kalmalı; aksi halde profil kartı logoyu kapatır */
+@media (max-width: 1040px) {
+  .prod-shell-side { top: 0; }
+}
