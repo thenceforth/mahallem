@@ -1296,6 +1296,7 @@ function toast(text) {
           '</form>' +
           '<p class="prod-auth-help">Telefon, adres, konum veya fotoğraf istemiyoruz. Yalnızca e-posta ve mahalle.</p>' +
         '<p class="prod-auth-help">Girişten sonra yalnızca gerekliyse <a href="legal#kvkk" target="_blank" rel="noopener">KVKK</a> ve <a href="legal#kullanim" target="_blank" rel="noopener">kullanım koşulları</a> onayı istenir.</p>' +
+        '<p class="prod-auth-help" style="margin-top:9px">Hesabına erişemiyor musun? <a href="/hesap-kurtarma" style="font-weight:800;color:var(--prod-brand)">Hesap kurtarma talebi oluştur</a></p>' +
         '</section>' +
       '</div>';
     var back = document.getElementById('auth-back');

@@ -18,6 +18,7 @@
     residents: [],
     verifications: [],
     metrics: null,
+    recovery: [],
     tab: 'business',
     loading: false,
     error: ''
@@ -179,7 +180,8 @@
       api('/rest/v1/rpc/admin_profiles', { method: 'POST', body: '{}' }),
       api('/rest/v1/rpc/admin_posts', { method: 'POST', body: '{}' }),
       api('/rest/v1/rpc/admin_business_sites', { method: 'POST', body: '{}' }),
-      api('/rest/v1/rpc/admin_product_metrics', { method: 'POST', body: '{}' })
+      api('/rest/v1/rpc/admin_product_metrics', { method: 'POST', body: '{}' }),
+      api('/rest/v1/rpc/admin_recovery_requests', { method: 'POST', body: '{}' })
     ]);
     state.businesses = res[0] || [];
     state.institutions = res[1] || [];
@@ -189,6 +191,7 @@
     state.posts = res[5] || [];
     state.businessSites = res[6] || [];
     state.metrics = res[7] || null;
+    state.recovery = res[8] || [];
   }
 
   function gate(title, text, kind) {
@@ -214,6 +217,7 @@
     var belediyeler = state.institutions.filter(function (x) { return x.kind === 'belediye'; });
     var muhtarlar = state.institutions.filter(function (x) { return x.kind === 'muhtar'; });
     var pendingVer = state.verifications.filter(function (x) { return x.status === 'pending'; }).length;
+    var pendingRecovery = state.recovery.filter(function (x) { return x.status === 'new' || x.status === 'reviewing'; }).length;
     var verifiedResidents = state.profiles.filter(function (x) { return x.verified; }).length;
     var businessOwners = state.profiles.filter(function (x) { return Number(x.business_count || 0) > 0; }).length;
     var tabs = [
@@ -224,7 +228,8 @@
       { id: 'business', label: 'İşletme başvuruları', count: state.businesses.length, pending: pendingBiz },
       { id: 'belediye', label: 'Belediye', count: belediyeler.length, pending: pendInstFor(belediyeler) },
       { id: 'muhtar', label: 'Muhtar', count: muhtarlar.length, pending: pendInstFor(muhtarlar) },
-      { id: 'verification', label: 'Doğrulama', count: state.verifications.length, pending: pendingVer }
+      { id: 'verification', label: 'Doğrulama', count: state.verifications.length, pending: pendingVer },
+      { id: 'recovery', label: 'Hesap kurtarma', count: state.recovery.length, pending: pendingRecovery }
     ];
     var body = '';
     if (state.loading) body = '<div class="adm-empty">Yönetim verileri yükleniyor…</div>';
@@ -236,6 +241,7 @@
     else if (state.tab === 'belediye') body = listInstitutions(belediyeler, 'Belediye');
     else if (state.tab === 'muhtar') body = listInstitutions(muhtarlar, 'Muhtar');
     else if (state.tab === 'verification') body = listVerifications();
+    else if (state.tab === 'recovery') body = listRecovery();
     else body = listResidents();
     ROOT.innerHTML =
       '<div class="adm-wrap">' +
@@ -255,6 +261,7 @@
           '<div class="adm-stat"><b>' + (activeBiz + activeInst) + '</b><span>Aktif işletme + kurum</span></div>' +
           '<div class="adm-stat"><b>' + (pendingBiz + pendingInst) + '</b><span>Bekleyen başvuru</span></div>' +
           '<div class="adm-stat"><b>' + pendingVer + '</b><span>Bekleyen doğrulama</span></div>' +
+          '<div class="adm-stat"><b>' + pendingRecovery + '</b><span>Hesap kurtarma</span></div>' +
           '<div class="adm-stat"><b>' + state.posts.length + '</b><span>Toplam gönderi</span></div>' +
           '<div class="adm-stat"><b>' + state.businessSites.length + '</b><span>İşletme sitesi</span></div>' +
           '<div class="adm-stat"><b>' + Number((state.metrics && state.metrics.active_members_7d) || 0) + '</b><span>7 günlük aktif üye</span></div>' +
@@ -292,6 +299,76 @@
       };
     }
     bindActions();
+    document.querySelectorAll('[data-recovery-revoke]').forEach(function (b) {
+      b.onclick = async function () {
+        if (!confirm('Bu hesabın tüm oturumları kapatılsın mı?')) return;
+        b.disabled = true;
+        try { await api('/rest/v1/rpc/admin_revoke_user_sessions', { method: 'POST', body: JSON.stringify({ p_profile_id: b.dataset.recoveryProfile }) }); await loadAll(); render(); }
+        catch (e) { alert(e.message || 'Oturumlar kapatılamadı.'); b.disabled = false; }
+      };
+    });
+    document.querySelectorAll('[data-recovery-mfa]').forEach(function (b) {
+      b.onclick = async function () {
+        if (!confirm('Bu hesabın 2FA ayarları sıfırlansın mı?')) return;
+        b.disabled = true;
+        try { await api('/rest/v1/rpc/admin_reset_user_mfa', { method: 'POST', body: JSON.stringify({ p_profile_id: b.dataset.recoveryProfile }) }); await loadAll(); render(); }
+        catch (e) { alert(e.message || '2FA sıfırlanamadı.'); b.disabled = false; }
+      };
+    });
+    document.querySelectorAll('[data-recovery-ban]').forEach(function (b) {
+      b.onclick = async function () {
+        var banned = b.dataset.recoveryBanned === '1';
+        if (!confirm(banned ? 'Hesabın dondurulması kaldırılsın mı?' : 'Hesap 30 gün süreyle dondurulsun mu?')) return;
+        b.disabled = true;
+        try { await api('/rest/v1/rpc/admin_set_user_ban', { method: 'POST', body: JSON.stringify({ p_profile_id: b.dataset.recoveryProfile, p_banned: !banned }) }); await loadAll(); render(); }
+        catch (e) { alert(e.message || 'Hesap durumu değiştirilemedi.'); b.disabled = false; }
+      };
+    });
+    document.querySelectorAll('[data-recovery-status]').forEach(function (b) {
+      b.onclick = async function () {
+        var note = null;
+        if (b.dataset.recoveryStatus === 'resolved' || b.dataset.recoveryStatus === 'rejected') note = prompt('Yönetici notu (opsiyonel):', '') || null;
+        b.disabled = true;
+        try { await api('/rest/v1/rpc/admin_update_recovery_request', { method: 'POST', body: JSON.stringify({ p_id: b.dataset.recoveryId, p_status: b.dataset.recoveryStatus, p_note: note }) }); await loadAll(); render(); }
+        catch (e) { alert(e.message || 'Talep güncellenemedi.'); b.disabled = false; }
+      };
+    });
+
+  }
+
+  function recoveryStatusLabel(v) {
+    return v === 'resolved' ? 'Çözüldü' : v === 'rejected' ? 'Reddedildi' : v === 'reviewing' ? 'İnceleniyor' : 'Yeni';
+  }
+  function recoveryStatusClass(v) {
+    return v === 'resolved' ? 'active' : v === 'rejected' ? 'closed' : v === 'reviewing' ? 'suspended' : 'pending';
+  }
+  function recoveryIssueLabel(v) {
+    return v === 'email_lost' ? 'E-posta erişimi yok' : v === 'mfa_lost' ? '2FA cihazı kayıp' : v === 'other' ? 'Diğer erişim sorunu' : 'Hesap çalındı';
+  }
+  function listRecovery() {
+    var q = (state.search || '').trim().toLocaleLowerCase('tr');
+    var rows = state.recovery.filter(function (r) {
+      if (!q) return true;
+      return [r.reference, r.email, r.contact_email, r.user_no, r.display_name, r.hood, r.details].join(' ').toLocaleLowerCase('tr').indexOf(q) >= 0;
+    });
+    if (!rows.length) return '<div class="adm-empty"><b>Kurtarma talebi yok</b>Yeni talepler burada listelenir.</div>';
+    return rows.map(function (r) {
+      var banned = r.banned_until && new Date(r.banned_until) > new Date();
+      return '<div class="adm-card adm-recovery-card"><div class="adm-card-top"><div><div class="adm-recovery-ref">' + esc(r.reference) + ' <span class="adm-badge ' + recoveryStatusClass(r.status) + '">' + recoveryStatusLabel(r.status) + '</span>' + (banned ? ' <span class="adm-badge closed">Donduruldu</span>' : '') + '</div>' +
+        '<h3>' + esc(recoveryIssueLabel(r.issue)) + ' · ' + esc(r.email) + '</h3>' +
+        '<div class="adm-meta">' + (r.display_name ? esc(r.display_name) + ' · ' : '') + (r.user_no ? esc(r.user_no) + ' · ' : '') + (r.hood ? esc(r.hood) + ' · ' : '') + 'Talep: ' + fmtDateTime(r.created_at) + '</div></div>' +
+        '<div class="adm-meta" style="text-align:right">' + (r.profile_id ? 'Profil eşleşti' : 'Profil eşleşmedi') + '</div></div>' +
+        '<div class="adm-recovery-detail">' + esc(r.details || '—') + '</div>' +
+        (r.admin_note ? '<div class="adm-recovery-note"><b>Not:</b> ' + esc(r.admin_note) + '</div>' : '') +
+        '<div class="adm-actions">' +
+          (r.profile_id ? '<button class="prod-btn sm" type="button" data-recovery-revoke="' + r.id + '" data-recovery-profile="' + r.profile_id + '">Oturumları kapat</button>' +
+            '<button class="prod-btn ghost sm" type="button" data-recovery-mfa="' + r.id + '" data-recovery-profile="' + r.profile_id + '">2FA sıfırla</button>' +
+            '<button class="prod-btn ghost sm" type="button" data-recovery-ban="' + r.id + '" data-recovery-profile="' + r.profile_id + '" data-recovery-banned="' + (banned ? '1' : '0') + '">' + (banned ? 'Dondurmayı kaldır' : 'Hesabı dondur') + '</button>' : '') +
+          '<button class="prod-btn ghost sm" type="button" data-recovery-status="reviewing" data-recovery-id="' + r.id + '">İnceleniyor</button>' +
+          '<button class="prod-btn ghost sm" type="button" data-recovery-status="resolved" data-recovery-id="' + r.id + '">Çözüldü</button>' +
+          '<button class="prod-btn ghost sm" type="button" data-recovery-status="rejected" data-recovery-id="' + r.id + '">Reddet</button>' +
+        '</div></div>';
+    }).join('');
   }
 
   function renderProfileModal() {

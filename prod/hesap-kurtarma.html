@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Hesap kurtarma · Mahallemiz</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css?v=79">
+</head>
+<body class="prod-body">
+  <div class="prod-top"><div class="prod-top-in">
+    <a class="prod-brand" href="./"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V21a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg> Mahallemiz</a>
+    <div class="prod-top-actions"><a class="prod-btn ghost sm" href="/?giris=1">Giriş yap</a><a class="prod-btn ghost sm" href="./">Ana sayfa</a></div>
+  </div></div>
+  <main class="prod-main">
+    <div class="recovery-wrap">
+      <div class="recovery-head">
+        <p class="prod-eyebrow">Hesap güvenliği</p>
+        <h1 class="prod-title">Hesabını geri al</h1>
+        <p class="prod-sub">Hesabına erişemiyor, e-postana ulaşamıyor veya 2FA cihazını kaybettiysen güvenlik ekibimize talep gönder. Talebin incelenmeden hesabında değişiklik yapılmaz.</p>
+      </div>
+      <div class="recovery-grid">
+        <section class="prod-card recovery-form-card">
+          <div id="recovery-form-wrap">
+            <h2>Kurtarma talebi oluştur</h2>
+            <p class="prod-sub" style="margin-top:-3px">Bilgileri eksiksiz ver; güvenlik ekibimiz kimlik doğrulaması için seninle iletişime geçecek.</p>
+            <form id="recovery-form" novalidate>
+              <label class="prod-field"><span>Kayıtlı e-posta adresin</span><input class="prod-input" id="rc-email" type="email" autocomplete="email" maxlength="120" placeholder="Hesabında kayıtlı e-posta" required></label>
+              <label class="prod-field"><span>İletişim e-postan <small>(farklıysa)</small></span><input class="prod-input" id="rc-contact" type="email" autocomplete="email" maxlength="120" placeholder="Sana ulaşabileceğimiz e-posta"></label>
+              <div class="recovery-row">
+                <label class="prod-field"><span>MH numaran <small>(varsa)</small></span><input class="prod-input" id="rc-userno" maxlength="30" placeholder="MH-000000"></label>
+                <label class="prod-field"><span>Görünen adın</span><input class="prod-input" id="rc-name" maxlength="80" placeholder="Örn. Merve K."></label>
+              </div>
+              <label class="prod-field"><span>Mahallen</span><input class="prod-input" id="rc-hood" maxlength="100" placeholder="Örn. Sahil / Çiftlikköy / Yalova"></label>
+              <label class="prod-field"><span>Sorun türü</span><select class="prod-select" id="rc-issue">
+                <option value="account_stolen">Hesabım çalındı / izinsiz erişim var</option>
+                <option value="email_lost">Kayıtlı e-postama erişemiyorum</option>
+                <option value="mfa_lost">2FA cihazımı / uygulamamı kaybettim</option>
+                <option value="other">Diğer erişim sorunu</option>
+              </select></label>
+              <label class="prod-field"><span>Durumu anlat</span><textarea class="prod-textarea" id="rc-details" rows="5" maxlength="2000" placeholder="Ne olduğunu, en son ne zaman giriş yaptığını ve varsa tanımadığın hareketleri kısaca yaz." required></textarea></label>
+              <label class="recovery-honeypot" aria-hidden="true">Website<input id="rc-website" tabindex="-1" autocomplete="off"></label>
+              <label class="recovery-consent"><input type="checkbox" id="rc-consent"> <span>Hesap güvenliği için bilgilerimin incelenmesini ve benimle iletişime geçilmesini kabul ediyorum. <a href="legal#kvkk" target="_blank" rel="noopener">KVKK</a></span></label>
+              <p class="prod-error" id="rc-error" hidden></p>
+              <button class="prod-btn recovery-submit" id="rc-submit" type="submit">Kurtarma talebi gönder</button>
+              <p class="prod-note">Talebin otomatik olarak hesabı kilitlemez. Kimlik doğrulaması yapılmadan oturum, 2FA veya parola bilgisi değiştirilmez.</p>
+            </form>
+          </div>
+          <div id="recovery-success" hidden>
+            <span class="recovery-success-icon">✓</span>
+            <h2>Talebin alındı</h2>
+            <p class="prod-sub">Güvenlik ekibimiz talebini inceleyecek. Referans numaran:</p>
+            <div class="recovery-reference" id="rc-reference"></div>
+            <p class="prod-sub">Kayıtlı ve iletişim e-postana bilgilendirme gönderdik. 24–48 saat içinde seninle iletişime geçeceğiz.</p>
+            <a class="prod-btn ghost" href="./">Ana sayfaya dön</a>
+          </div>
+        </section>
+        <aside class="recovery-side">
+          <section class="prod-card"><h3>Süreç nasıl işler?</h3>
+            <ol class="recovery-steps">
+              <li><b>Talep alınır</b><span>Referans numarası verilir.</span></li>
+              <li><b>Kimlik doğrulanır</b><span>E-posta erişimi, hesap bilgileri ve cihaz hareketleri incelenir.</span></li>
+              <li><b>Oturumlar kapatılır</b><span>Gerekirse tüm cihazlar ve 2FA sıfırlanır.</span></li>
+              <li><b>Hesap güvenle açılır</b><span>Yeni giriş bağlantısı ve güvenlik adımları iletilir.</span></li>
+            </ol>
+          </section>
+          <section class="prod-card recovery-note"><h3>Güvenlik notu</h3>
+            <p>Mahallemiz destek ekibi senden asla parola, 6 haneli doğrulama kodu veya kimlik belgesi fotoğrafı istemez. Yalnızca hesabına kayıtlı e-posta ve hesap geçmişin üzerinden doğrulama yapılır.</p>
+            <p style="margin:10px 0 0"><a href="mailto:destek@mahallemiz.net">destek@mahallemiz.net</a></p>
+          </section>
+        </aside>
+      </div>
+    </div>
+  </main>
+  <script src="hesap-kurtarma.js?v=1"></script>
+</body>
+</html>
