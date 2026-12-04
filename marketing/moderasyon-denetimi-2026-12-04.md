@@ -59,3 +59,18 @@ Filtreler alt alta substring eşleşmesi kullanır; çok kısa veya günlük hay
 - Admin moderasyon kartına IBAN otomatik engelleme notu eklendi.
 
 Migration: `102_iban_auto_block.sql`
+
+## Otomatik engel inceleme kuyruğu
+
+- Anahtar kelime veya IBAN filtresine takılan gönderi/yorumlar artık `moderation_reviews` kuyruğuna düşüyor.
+- Admin panelindeki Moderasyon sekmesinde “Otomatik engellenenler” kartı eklendi.
+- Admin işlemleri:
+  - **Yayınla:** içerik yeniden yayınlanır.
+  - **Gizli tut:** içerik gizli kalır.
+  - **Hesabı dondur:** içerik gizli kalır; yazar hesabı 30 gün süreyle dondurulur ve oturumları kapatılır.
+- Bekleyen otomatik inceleme sayısı, moderasyon menüsündeki bekleyen uyarısına ve genel bakış “Bekleyen işlem” toplamına dahil edildi.
+- Test: IBAN’lı test gönderisi inceleme kuyruğuna düştü, admin tarafından yayınlandı; test verisi temizlendi.
+- Test: geçici kullanıcı hesabında “Hesabı dondur” çalıştırıldı; hesap `banned_until` 30 gün ileri alındı, içerik gizli kaldı, oturumlar kapatıldı. Test hesabı silindi.
+
+Migration: `103_moderation_review_queue.sql`  
+Admin sürümü: `admin.js?v=21`

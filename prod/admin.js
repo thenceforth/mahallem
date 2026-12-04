@@ -21,6 +21,7 @@
     recovery: [],
     reports: [],
     moderationTerms: [],
+    moderationReviews: [],
     daily: [],
     traffic: null,
     trafficRange: 30,
@@ -190,7 +191,8 @@
       api('/rest/v1/rpc/admin_reports', { method: 'POST', body: '{}' }),
       api('/rest/v1/rpc/admin_moderation_terms', { method: 'POST', body: '{}' }),
       api('/rest/v1/rpc/admin_daily_metrics', { method: 'POST', body: JSON.stringify({ p_days: 14 }) }),
-      api('/rest/v1/rpc/admin_traffic_stats', { method: 'POST', body: JSON.stringify({ p_days: state.trafficRange }) })
+      api('/rest/v1/rpc/admin_traffic_stats', { method: 'POST', body: JSON.stringify({ p_days: state.trafficRange }) }),
+      api('/rest/v1/rpc/admin_moderation_reviews', { method: 'POST', body: '{}' })
     ]);
     state.businesses = res[0] || [];
     state.institutions = res[1] || [];
@@ -205,6 +207,7 @@
     state.moderationTerms = res[10] || [];
     state.daily = res[11] || [];
     state.traffic = res[12] || null;
+    state.moderationReviews = res[13] || [];
   }
 
   function gate(title, text, kind) {
@@ -291,7 +294,7 @@
     var posts7 = Number(m.posts_7d || sum(last7, 'posts'));
     var comments7 = Number(m.comments_7d || sum(last7, 'comments'));
     var signups7 = sum(last7, 'signups');
-    var pendingTotal = pending.biz + pending.inst + pending.ver + pending.recovery + pending.reports;
+    var pendingTotal = pending.biz + pending.inst + pending.ver + pending.recovery + pending.reports + (pending.reviews || 0);
     var kpis = [
       { label: 'Toplam profil', value: state.profiles.length, sub: state.profiles.filter(function (x) { return x.verified; }).length + ' onaylı sakin', tone: 'brand' },
       { label: '7 günlük aktif üye', value: Number(m.active_members_7d || 0), sub: 'Son 7 günde etkileşim', tone: 'blue' },
@@ -305,6 +308,7 @@
       { id: 'belediye', label: 'Belediye başvuruları', count: pending.inst },
       { id: 'verification', label: 'Sakin doğrulamaları', count: pending.ver },
       { id: 'reports', label: 'Şikâyetler', count: pending.reports },
+      { id: 'reports', label: 'Otomatik engellenenler', count: pending.reviews || 0 },
       { id: 'recovery', label: 'Hesap kurtarma', count: pending.recovery }
     ];
     var recentPosts = (state.posts || []).slice(0, 4).map(function (p) {
@@ -452,6 +456,7 @@
     var pendingVer = state.verifications.filter(function (x) { return x.status === 'pending'; }).length;
     var pendingRecovery = state.recovery.filter(function (x) { return x.status === 'new' || x.status === 'reviewing'; }).length;
     var pendingReports = state.reports.filter(function (x) { return x.status === 'open' || x.status === 'reviewing'; }).length;
+    var pendingReviews = (state.moderationReviews || []).length;
     var verifiedResidents = state.profiles.filter(function (x) { return x.verified; }).length;
     var businessOwners = state.profiles.filter(function (x) { return Number(x.business_count || 0) > 0; }).length;
     var tabs = [
@@ -464,12 +469,12 @@
       { id: 'muhtar', label: 'Muhtar', count: muhtarlar.length, pending: pendInstFor(muhtarlar) },
       { id: 'verification', label: 'Doğrulama', count: state.verifications.length, pending: pendingVer },
       { id: 'recovery', label: 'Hesap kurtarma', count: state.recovery.length, pending: pendingRecovery },
-      { id: 'reports', label: 'Moderasyon', count: state.reports.length, pending: pendingReports },
+      { id: 'reports', label: 'Moderasyon', count: state.reports.length + pendingReviews, pending: pendingReports + pendingReviews },
       { id: 'traffic', label: 'Site trafiği', count: Number((state.traffic && state.traffic.totals && state.traffic.totals.opens_7d) || 0), pending: 0 }
     ];
     var body = '';
     if (state.loading) body = '<div class="adm-empty">Yönetim verileri yükleniyor…</div>';
-    else if (state.tab === 'overview') body = renderOverview(tabs, { biz: pendingBiz, inst: pendingInst, ver: pendingVer, recovery: pendingRecovery, reports: pendingReports });
+    else if (state.tab === 'overview') body = renderOverview(tabs, { biz: pendingBiz, inst: pendingInst, ver: pendingVer, recovery: pendingRecovery, reports: pendingReports, reviews: pendingReviews });
     else if (state.tab === 'traffic') body = renderTraffic();
     else if (state.error) body = '<div class="adm-empty" style="color:#A33A2A">' + esc(state.error) + '</div>';
     else if (state.tab === 'profiles') body = listProfiles();
@@ -569,6 +574,22 @@
         catch (e) { alert(e.message || 'Şikâyet güncellenemedi.'); b.disabled = false; }
       };
     });
+    document.querySelectorAll('[data-review-action]').forEach(function (b) {
+      b.onclick = async function () {
+        var decision = b.dataset.reviewAction;
+        if (decision === 'ban' && !confirm('Hesap 30 gün süreyle dondurulsun mu? İçerik gizli kalacak.')) return;
+        if (decision === 'reject' && !confirm('İçerik gizli tutulsun mu?')) return;
+        b.disabled = true;
+        try {
+          await api('/rest/v1/rpc/admin_review_moderation', { method: 'POST', body: JSON.stringify({ p_review_id: b.dataset.reviewId, p_decision: decision }) });
+          await loadAll(); render();
+          alert(decision === 'approve' ? 'İçerik yayınlandı.' : decision === 'ban' ? 'Hesap 30 gün donduruldu.' : 'İçerik gizli tutuldu.');
+        } catch (e) { alert(e.message || 'İnceleme kaydedilemedi.'); b.disabled = false; }
+      };
+    });
+    document.querySelectorAll('[data-review-profile]').forEach(function (b) {
+      b.onclick = function () { openProfile(b.dataset.reviewProfile); };
+    });
     var termAdd = document.getElementById('adm-term-add');
     if (termAdd) termAdd.onclick = async function () {
       var input = document.getElementById('adm-term-input');
@@ -622,6 +643,17 @@
       return [r.reason, r.note, r.preview, r.reporter_name, r.reporter_no, r.author_name, r.author_no].join(' ').toLocaleLowerCase('tr').indexOf(q) >= 0;
     });
     var terms = state.moderationTerms || [];
+    var reviews = state.moderationReviews || [];
+    var reviewCard = '<div class="adm-card adm-review-card"><div class="adm-card-top"><div><h3>Otomatik engellenenler <span class="adm-term-count">' + reviews.length + ' bekliyor</span></h3><div class="adm-meta">Anahtar kelime veya IBAN filtresine takılan içerikler. Yayınlayabilir, gizli tutabilir veya yazarın hesabını 30 gün dondurabilirsin.</div></div></div>' +
+      (reviews.length ? '<div class="adm-auto-list">' + reviews.map(function (r) {
+        return '<div class="adm-auto-review"><div class="adm-auto-review-head"><span class="adm-badge pending">' + esc(r.target_type === 'post' ? 'Gönderi' : 'Yorum') + '</span><b>' + esc(r.author_name || 'Bilinmeyen kullanıcı') + '</b><small>' + esc(r.author_no || '') + ' · ' + esc(fmtDateTime(r.created_at)) + '</small></div>' +
+          '<p class="adm-auto-preview">' + esc(r.preview || 'İçerik önizlemesi yok.') + '</p>' +
+          '<div class="adm-auto-reason"><b>Sebep:</b> ' + esc(r.reason || '—') + '</div>' +
+          '<div class="adm-actions"><button class="prod-btn sm" type="button" data-review-action="approve" data-review-id="' + esc(r.id) + '">Yayınla</button>' +
+          '<button class="prod-btn ghost sm" type="button" data-review-action="reject" data-review-id="' + esc(r.id) + '">Gizli tut</button>' +
+          '<button class="prod-btn ghost sm" type="button" data-review-action="ban" data-review-id="' + esc(r.id) + '">Hesabı dondur</button>' +
+          (r.author_id ? '<button class="prod-btn ghost sm" type="button" data-review-profile="' + esc(r.author_id) + '">Profili gör</button>' : '') + '</div></div>';
+      }).join('') + '</div>' : '<div class="adm-empty"><b>Bekleyen otomatik engel yok</b>Filtreye takılan içerikler burada incelenir.</div>') + '</div>';
     var keywordCard = '<div class="adm-card adm-term-card"><div class="adm-card-top"><div><h3>Anahtar kelime filtresi <span class="adm-term-count">' + terms.length + ' terim</span></h3><div class="adm-meta">Eşleşen yeni gönderi ve yorumlar otomatik gizlenir. IBAN numaraları ayrıca otomatik engellenir.</div></div></div>' +
       '<div class="adm-term-add"><input class="prod-input" id="adm-term-input" maxlength="60" placeholder="Kelime veya ifade"><select class="prod-select" id="adm-term-action"><option value="block">Gizle</option><option value="flag">İncelemeye al</option></select><button class="prod-btn sm" type="button" id="adm-term-add">Ekle</button><button class="prod-btn ghost sm" type="button" id="adm-term-seed">Varsayılan filtreleri oluştur</button></div>' +
       '<div class="adm-term-filter"><input class="prod-input" id="adm-term-search" maxlength="80" placeholder="Filtrelerde ara…"><span class="adm-term-visible" id="adm-term-visible-count">' + terms.length + ' / ' + terms.length + '</span></div>' +
@@ -637,7 +669,7 @@
           '<button class="prod-btn ghost sm" type="button" data-report-status="resolved" data-report-id="' + r.id + '">Çözüldü</button>' +
           '<button class="prod-btn ghost sm" type="button" data-report-status="rejected" data-report-id="' + r.id + '">Reddet</button></div></div>';
     }).join('') : '<div class="adm-empty"><b>Şikâyet yok</b>Yeni şikâyetler burada listelenir.</div>';
-    return keywordCard + '<div class="adm-list">' + cards + '</div>';
+    return reviewCard + keywordCard + '<div class="adm-list">' + cards + '</div>';
   }
 
   function recoveryStatusLabel(v) {
