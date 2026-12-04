@@ -319,12 +319,18 @@
       .adm-chart-col:nth-child(2n) > span { display: none; }
       .adm-chart-col:last-child > span { display: block; }
     }
+
+    .adm-term-count { display: inline-flex; align-items: center; margin-left: 6px; padding: 2px 7px; border-radius: 999px; background: #E7F1E9; color: #397058; font-size: 8px; font-weight: 800; letter-spacing: .02em; vertical-align: 2px; }
+    .adm-term-filter { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+    .adm-term-filter .prod-input { flex: 1; max-width: 360px; }
+    .adm-term-visible { color: #7F8B82; font-size: 9px; font-weight: 700; white-space: nowrap; }
+    @media (max-width: 600px) { .adm-term-filter { align-items: stretch; flex-direction: column; } .adm-term-filter .prod-input { max-width: none; } }
   </style>
 </head>
 <body class="prod-body">
   <div id="admin-root"><div class="prod-loading">Yönetim yükleniyor…</div></div>
   <script src="config.js"></script>
-  <script src="admin.js?v=16"></script>
+  <script src="admin.js?v=18"></script>
 </body>
 </html>
 

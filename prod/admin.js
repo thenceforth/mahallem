@@ -577,6 +577,19 @@
       try { await api('/rest/v1/rpc/admin_add_moderation_term', { method: 'POST', body: JSON.stringify({ p_term: word, p_action: document.getElementById('adm-term-action').value }) }); await loadAll(); render(); }
       catch (e) { alert(e.message || 'Kelime eklenemedi.'); }
     };
+    var termSearch = document.getElementById('adm-term-search');
+    if (termSearch) termSearch.oninput = function () {
+      var termTotal = (state.moderationTerms || []).length;
+      var q = termSearch.value.trim().toLocaleLowerCase('tr');
+      var visible = 0;
+      document.querySelectorAll('.adm-term-chip').forEach(function (chip) {
+        var show = !q || (chip.getAttribute('data-term-search') || '').indexOf(q) >= 0;
+        chip.style.display = show ? '' : 'none';
+        if (show) visible++;
+      });
+      var count = document.getElementById('adm-term-visible-count');
+      if (count) count.textContent = visible + ' / ' + termTotal;
+    };
     var termSeed = document.getElementById('adm-term-seed');
     if (termSeed) termSeed.onclick = async function () {
       termSeed.disabled = true;
@@ -609,9 +622,10 @@
       return [r.reason, r.note, r.preview, r.reporter_name, r.reporter_no, r.author_name, r.author_no].join(' ').toLocaleLowerCase('tr').indexOf(q) >= 0;
     });
     var terms = state.moderationTerms || [];
-    var keywordCard = '<div class="adm-card adm-term-card"><div class="adm-card-top"><div><h3>Anahtar kelime filtresi</h3><div class="adm-meta">Eşleşen yeni gönderi ve yorumlar otomatik gizlenir.</div></div></div>' +
+    var keywordCard = '<div class="adm-card adm-term-card"><div class="adm-card-top"><div><h3>Anahtar kelime filtresi <span class="adm-term-count">' + terms.length + ' terim</span></h3><div class="adm-meta">Eşleşen yeni gönderi ve yorumlar otomatik gizlenir.</div></div></div>' +
       '<div class="adm-term-add"><input class="prod-input" id="adm-term-input" maxlength="60" placeholder="Kelime veya ifade"><select class="prod-select" id="adm-term-action"><option value="block">Gizle</option><option value="flag">İncelemeye al</option></select><button class="prod-btn sm" type="button" id="adm-term-add">Ekle</button><button class="prod-btn ghost sm" type="button" id="adm-term-seed">Varsayılan filtreleri oluştur</button></div>' +
-      '<div class="adm-term-list">' + (terms.length ? terms.map(function (t) { return '<span class="adm-term-chip"><b>' + esc(t.term) + '</b><i class="adm-term-cat">' + esc(moderationCatLabel(t.category)) + '</i><button type="button" data-term-delete="' + esc(t.term) + '" aria-label="Kaldır">×</button></span>'; }).join('') : '<span class="adm-meta">Henüz filtre kelimesi yok. Varsayılan filtreleri oluşturabilirsin.</span>') + '</div></div>';
+      '<div class="adm-term-filter"><input class="prod-input" id="adm-term-search" maxlength="80" placeholder="Filtrelerde ara…"><span class="adm-term-visible" id="adm-term-visible-count">' + terms.length + ' / ' + terms.length + '</span></div>' +
+      '<div class="adm-term-list">' + (terms.length ? terms.map(function (t) { return '<span class="adm-term-chip" data-term-search="' + esc((t.term + ' ' + moderationCatLabel(t.category) + ' ' + (t.severity || '')).toLocaleLowerCase('tr')) + '"><b>' + esc(t.term) + '</b><i class="adm-term-cat">' + esc(moderationCatLabel(t.category)) + '</i><button type="button" data-term-delete="' + esc(t.term) + '" aria-label="Kaldır">×</button></span>'; }).join('') : '<span class="adm-meta">Henüz filtre kelimesi yok. Varsayılan filtreleri oluşturabilirsin.</span>') + '</div></div>';
     var cards = rows.length ? rows.map(function (r) {
       var statusClass = r.status === 'resolved' ? 'active' : r.status === 'rejected' ? 'closed' : r.status === 'reviewing' ? 'suspended' : 'pending';
       return '<div class="adm-card adm-report-card"><div class="adm-card-top"><div><div class="adm-report-type">' + esc(r.target_type === 'post' ? 'Gönderi' : r.target_type === 'comment' ? 'Yorum' : r.target_type) + ' · ' + Number(r.report_count || 0) + ' şikâyet</div><h3>' + esc(r.reason) + '</h3><div class="adm-meta">Şikâyet eden: ' + esc(r.reporter_name || '—') + ' (' + esc(r.reporter_no || '—') + ') · ' + fmtDateTime(r.created_at) + '</div></div><span class="adm-badge ' + statusClass + '">' + reportStatusLabel(r.status) + '</span></div>' +
