@@ -590,7 +590,7 @@ function toast(text) {
     if (!state.session) { renderAuth(); return false; }
     var status = await loadWriteAccess();
     if (status && status.write_allowed) return true;
-    if (status && status.reason === 'session_expired') {
+    if (status && (status.reason === 'session_expired' || status.reason === 'no_session')) {
       openExpiredSessionGate();
       return false;
     }
@@ -1288,9 +1288,9 @@ function toast(text) {
       if (!(await ensureMfaGate())) return;
       await loadProfile();
       var initialWriteAccess = await loadWriteAccess();
-      if (initialWriteAccess && initialWriteAccess.reason === 'session_expired') {
+      if (initialWriteAccess && (initialWriteAccess.reason === 'session_expired' || initialWriteAccess.reason === 'no_session')) {
         clearSession();
-        renderAuth('30 günlük güvenli oturum süren doldu. Lütfen yeniden giriş yap.');
+        renderAuth(initialWriteAccess.reason === 'session_expired' ? '30 günlük güvenli oturum süren doldu. Lütfen yeniden giriş yap.' : 'Oturumun sona erdi. Lütfen yeniden giriş yap.');
         return;
       }
       if (isAccountFrozen()) { renderFrozenAccount(); return; }

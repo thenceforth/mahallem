@@ -59,3 +59,17 @@ Tarih: 2026-12-04
 - 42 RLS initplan performans uyarısı (satır başına auth fonksiyonu çağrısı) ve 5 multiple permissive policy uyarısı sürüyor.
 - HaveIBeenPwned koruması Supabase Pro gerektiriyor.
 - Admin panelin yüksek riskli RPC'leri ayrıca step-up grant istemiyor; panel Cloudflare Access + admin rolüyle korunuyor.
+
+### 9. Silinmiş oturumla açık kalan uygulama
+- 30 günlük oturum temizliği sonrası auth.sessions kaydı silinse bile tarayıcıdaki access token kısa süre geçerli kalabiliyordu.
+- Uygulama artık `no_session` durumunda oturumu kapatıp giriş ekranına yönlendiriyor.
+
+### 10. Şifre değişikliği bildirimleri
+- Supabase Auth'ta şifre/e-posta/MFA değişiklik bildirimleri kapalıydı; etkinleştirildi.
+
+## Son advisor durumu
+
+- Güvenlik: anon SECURITY DEFINER çağrılabilir fonksiyon **169 → 10**; function search_path uyarısı **5 → 0**.
+- Performans: eksik FK indeksi **61 → 0**.
+- Kalan: 42 RLS initplan, 5 multiple permissive policy, HIBP Pro planı.
+- Bu düzeltmelerden sonra uygulama ve admin panelde JS/konsol hatası görülmedi.
