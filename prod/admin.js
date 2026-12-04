@@ -22,6 +22,7 @@
     reports: [],
     moderationTerms: [],
     daily: [],
+    traffic: null,
     tab: 'overview',
     loading: false,
     error: ''
@@ -187,7 +188,8 @@
       api('/rest/v1/rpc/admin_recovery_requests', { method: 'POST', body: '{}' }),
       api('/rest/v1/rpc/admin_reports', { method: 'POST', body: '{}' }),
       api('/rest/v1/rpc/admin_moderation_terms', { method: 'POST', body: '{}' }),
-      api('/rest/v1/rpc/admin_daily_metrics', { method: 'POST', body: JSON.stringify({ p_days: 14 }) })
+      api('/rest/v1/rpc/admin_daily_metrics', { method: 'POST', body: JSON.stringify({ p_days: 14 }) }),
+      api('/rest/v1/rpc/admin_traffic_stats', { method: 'POST', body: JSON.stringify({ p_days: 30 }) })
     ]);
     state.businesses = res[0] || [];
     state.institutions = res[1] || [];
@@ -201,6 +203,7 @@
     state.reports = res[9] || [];
     state.moderationTerms = res[10] || [];
     state.daily = res[11] || [];
+    state.traffic = res[12] || null;
   }
 
   function gate(title, text, kind) {
@@ -216,6 +219,7 @@
 
   var ADMIN_TAB_META = {
     overview: { title: 'Genel bakış', eyebrow: 'Kontrol merkezi', desc: 'Topluluğun günlük nabzı, bekleyen işler ve son hareketler.' },
+    traffic: { title: 'Site trafiği', eyebrow: 'Analitik', desc: 'Ziyaretçi hareketleri, sayfa açılışları ve cihaz dağılımı.' },
     profiles: { title: 'Profiller', eyebrow: 'Topluluk', desc: 'Platformdaki tüm hesapları görüntüle, detayları incele ve yönet.' },
     residents: { title: 'Sakinler', eyebrow: 'Topluluk', desc: 'Mahalle sakinlerinin üyelik ve doğrulama durumları.' },
     posts: { title: 'Gönderiler', eyebrow: 'Topluluk', desc: 'Mahalle akışındaki gönderileri ve moderasyon durumlarını incele.' },
@@ -239,7 +243,7 @@
 
   function renderSidebar(tabs) {
     var groups = [
-      { label: 'Genel', items: ['overview'] },
+      { label: 'Genel', items: ['overview', 'traffic'] },
       { label: 'Topluluk', items: ['profiles', 'residents', 'posts'] },
       { label: 'Kurumlar', items: ['business', 'sites', 'belediye', 'muhtar'] },
       { label: 'Güven ve destek', items: ['reports', 'verification', 'recovery'] }
@@ -318,6 +322,64 @@
       '</div>';
   }
 
+  function trafficEventLabel(v) {
+    return v === 'app_open' ? 'Uygulama açılışı' : v === 'landing_view' ? 'Açılış sayfası' : v === 'auth_view' ? 'Giriş ekranı' : (v || 'Diğer');
+  }
+  function trafficPathLabel(v) {
+    if (!v || v === '/') return 'Ana sayfa';
+    return String(v).replace(/^\//, '');
+  }
+  function renderTrafficChart(daily) {
+    if (!daily || !daily.length) return '<div class="adm-chart-empty">Trafik verisi hazırlanıyor…</div>';
+    var max = 1;
+    daily.forEach(function (d) { max = Math.max(max, Number(d.opens) || 0, Number(d.unique) || 0); });
+    var bars = daily.map(function (d, i) {
+      var opens = Number(d.opens) || 0, unique = Number(d.unique) || 0;
+      var label = new Date(d.day + 'T12:00:00').toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' });
+      return '<div class="adm-chart-col" title="' + esc(label) + ': ' + opens + ' açılış, ' + unique + ' tekil ziyaretçi"><div class="adm-chart-bars"><i class="traffic-opens" style="height:' + Math.max(2, Math.round(opens / max * 100)) + '%"></i><i class="traffic-unique" style="height:' + Math.max(2, Math.round(unique / max * 100)) + '%"></i></div><span>' + (i === daily.length - 1 ? 'Bugün' : (i % 4 === 0 ? esc(label) : '')) + '</span></div>';
+    }).join('');
+    return '<div class="adm-chart adm-traffic-chart"><div class="adm-chart-bars-wrap">' + bars + '</div><div class="adm-chart-legend"><span><i class="traffic-opens"></i> Açılış</span><span><i class="traffic-unique"></i> Tekil ziyaretçi</span></div></div>';
+  }
+  function trafficBreakdown(items, key, labelFn) {
+    if (!items || !items.length) return '<div class="adm-meta">Veri yok.</div>';
+    var total = items.reduce(function (n, x) { return n + (Number(x.count) || 0); }, 0) || 1;
+    return '<div class="adm-breakdown">' + items.map(function (x) {
+      var pct = Math.round((Number(x.count) || 0) / total * 100);
+      return '<div class="adm-breakdown-row"><div class="adm-breakdown-top"><span>' + esc(labelFn(x[key])) + '</span><b>' + Number(x.count) + '</b></div><div class="adm-breakdown-bar"><i style="width:' + pct + '%"></i></div></div>';
+    }).join('') + '</div>';
+  }
+  function renderTraffic() {
+    var t = state.traffic || {};
+    var totals = t.totals || {};
+    var daily = t.daily || [];
+    var events = t.events || [];
+    var paths = t.paths || [];
+    var devices = t.devices || [];
+    var hours = t.hours || [];
+    var opens7 = Number(totals.opens_7d) || 0;
+    var unique7 = Number(totals.unique_7d) || 0;
+    var logged7 = Number(totals.logged_7d) || 0;
+    var ratio = opens7 ? Math.round(logged7 / opens7 * 100) : 0;
+    var maxHour = 1; hours.forEach(function (h) { maxHour = Math.max(maxHour, Number(h.count) || 0); });
+    var kpis = [
+      ['Bugün', Number(totals.today) || 0, 'sayfa açılışı'],
+      ['Son 7 gün', opens7, 'toplam açılış'],
+      ['Son 30 gün', Number(totals.opens_30d) || 0, 'toplam açılış'],
+      ['Tekil ziyaretçi', unique7, 'son 7 gün'],
+      ['30 gün tekil', Number(totals.unique_30d) || 0, 'ziyaretçi'],
+      ['Giriş yapmış', ratio + '%', 'son 7 gün açılışlarda']
+    ];
+    return '<div class="adm-traffic">' +
+      '<div class="adm-kpi-grid adm-kpi-grid--traffic">' + kpis.map(function (k) { return '<div class="adm-kpi adm-kpi--brand"><span>' + k[0] + '</span><b>' + k[1] + '</b><small>' + k[2] + '</small></div>'; }).join('') + '</div>' +
+      '<div class="adm-overview-grid"><section class="adm-panel"><div class="adm-panel-head"><div><span class="adm-eyebrow">Son 30 gün</span><h3>Ziyaretçi hareketi</h3></div><span class="adm-panel-note">Açılış + tekil ziyaretçi</span></div>' + renderTrafficChart(daily) + '</section>' +
+        '<section class="adm-panel"><div class="adm-panel-head"><div><span class="adm-eyebrow">Dağılım</span><h3>Sayfa türleri</h3></div></div>' + trafficBreakdown(events, 'event', trafficEventLabel) + '</section></div>' +
+      '<div class="adm-overview-grid"><section class="adm-panel"><div class="adm-panel-head"><div><span class="adm-eyebrow">Son 30 gün</span><h3>En çok açılan sayfalar</h3></div></div>' + trafficBreakdown(paths, 'path', trafficPathLabel) + '</section>' +
+        '<section class="adm-panel"><div class="adm-panel-head"><div><span class="adm-eyebrow">Son 30 gün</span><h3>Cihaz dağılımı</h3></div></div>' + trafficBreakdown(devices, 'device', function (v) { return v; }) + '</section></div>' +
+      '<div class="adm-overview-grid"><section class="adm-panel"><div class="adm-panel-head"><div><span class="adm-eyebrow">Son 7 gün</span><h3>Saatlik yoğunluk</h3></div><span class="adm-panel-note">Europe/Istanbul</span></div><div class="adm-hour-chart">' + hours.map(function (h) { return '<div class="adm-hour-col" title="' + String(h.hour).padStart(2,'0') + ':00 · ' + Number(h.count) + ' açılış"><i style="height:' + Math.max(2, Math.round((Number(h.count)||0) / maxHour * 100)) + '%"></i><span>' + (h.hour % 3 === 0 ? String(h.hour).padStart(2,'0') : '') + '</span></div>'; }).join('') + '</div></section>' +
+        '<section class="adm-panel adm-traffic-note-panel"><div class="adm-panel-head"><div><span class="adm-eyebrow">Gizlilik</span><h3>Toplu trafik verisi</h3></div></div><p class="adm-traffic-note">Bu ekranda IP adresi, tam kullanıcı aracısı veya kişisel ziyaret geçmişi gösterilmez. Yalnızca toplu sayfa açılışları, tekil ziyaretçi sayıları ve cihaz kategorileri raporlanır. Ham trafik kayıtları 2 yıl sonra otomatik temizlenir.</p><div class="adm-system-row"><span>Toplam açılış (7g)</span><b>' + opens7 + '</b></div><div class="adm-system-row"><span>Anonim açılış (7g)</span><b>' + (Number(totals.anonymous_7d) || 0) + '</b></div><div class="adm-system-row"><span>Giriş yapmış oranı</span><b>' + ratio + '%</b></div></section></div>' +
+      '</div>';
+  }
+
   function render() {
     if (!state.profile || state.profile.role !== 'admin') {
       gate('Yönetim erişimi yok', 'Bu sayfa yalnızca platform yöneticileri içindir.', 'denied');
@@ -344,11 +406,13 @@
       { id: 'muhtar', label: 'Muhtar', count: muhtarlar.length, pending: pendInstFor(muhtarlar) },
       { id: 'verification', label: 'Doğrulama', count: state.verifications.length, pending: pendingVer },
       { id: 'recovery', label: 'Hesap kurtarma', count: state.recovery.length, pending: pendingRecovery },
-      { id: 'reports', label: 'Moderasyon', count: state.reports.length, pending: pendingReports }
+      { id: 'reports', label: 'Moderasyon', count: state.reports.length, pending: pendingReports },
+      { id: 'traffic', label: 'Site trafiği', count: Number((state.traffic && state.traffic.totals && state.traffic.totals.opens_7d) || 0), pending: 0 }
     ];
     var body = '';
     if (state.loading) body = '<div class="adm-empty">Yönetim verileri yükleniyor…</div>';
     else if (state.tab === 'overview') body = renderOverview(tabs, { biz: pendingBiz, inst: pendingInst, ver: pendingVer, recovery: pendingRecovery, reports: pendingReports });
+    else if (state.tab === 'traffic') body = renderTraffic();
     else if (state.error) body = '<div class="adm-empty" style="color:#A33A2A">' + esc(state.error) + '</div>';
     else if (state.tab === 'profiles') body = listProfiles();
     else if (state.tab === 'posts') body = listPosts();
@@ -361,7 +425,7 @@
     else if (state.tab === 'reports') body = listModeration();
     else body = listResidents();
     var meta = ADMIN_TAB_META[state.tab] || { title: 'Yönetim', eyebrow: 'Yönetim', desc: '' };
-    var showSearch = state.tab !== 'overview';
+    var showSearch = state.tab !== 'overview' && state.tab !== 'traffic';
     var toolbar = showSearch ? '<div class="adm-toolbar"><div class="adm-search-wrap"><span>⌕</span><input class="prod-input adm-search" id="adm-search" placeholder="Ad, MH no, e-posta veya mahalle ara…" value="' + esc(state.search) + '"></div>' +
       (state.tab === 'profiles' ? '<button class="prod-btn ghost sm" type="button" data-export-profiles="1">CSV indir</button>' : '') +
       '<span class="adm-result">' + (/^\s*$/.test(state.search) ? 'Tüm kayıtlar' : 'Arama sonuçları') + '</span></div>' : '';

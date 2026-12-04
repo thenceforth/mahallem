@@ -195,3 +195,9 @@ Tarih: 4 Aralık 2026
 - Passkey yoksa kullanıcıya Profil → Güvenlik yönlendirmesi gösteriliyor.
 - Supabase passkey ayarları doğrulandı: RP ID `mahallemiz.net`, origin `https://mahallemiz.net`.
 - `app.js?v=171`.
+
+## Site trafiği
+- Yönetim paneline **Site trafiği** sekmesi eklendi.
+- 30 günlük ziyaretçi grafiği, tekil ziyaretçi, giriş yapmış oranı, sayfa türleri, en çok açılan sayfalar, cihaz dağılımı ve saatlik yoğunluk.
+- Tüm veriler toplu; IP ve ham kullanıcı aracısı gösterilmez.
+- `admin_traffic_stats` RPC, migration `097_admin_traffic_stats.sql`, `admin.js?v=13`.

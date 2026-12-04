@@ -229,11 +229,32 @@
       .adm-main { padding: 0 16px 38px; } .adm-topbar { padding-top: 16px; } .adm-overview-grid { grid-template-columns: 1fr; }
     }
     @media (max-width: 600px) { .adm-kpi-grid { grid-template-columns: 1fr 1fr; } .adm-welcome { align-items: flex-start; flex-direction: column; } .adm-top-actions { width: 100%; justify-content: flex-start; } .adm-live { width: 100%; } .adm-topbar h1 { font-size: 22px; } .adm-search-wrap { min-width: 100%; } }
+
+    /* Site trafiği */
+    .adm-traffic-chart .adm-chart-bars-wrap { height: 142px; }
+    .adm-chart-bars i.traffic-opens { background: #2D7A58; }
+    .adm-chart-bars i.traffic-unique { background: #B9D5C3; }
+    .adm-chart-legend i.traffic-opens { background: #2D7A58; }
+    .adm-chart-legend i.traffic-unique { background: #B9D5C3; }
+    .adm-breakdown { display: flex; flex-direction: column; gap: 9px; }
+    .adm-breakdown-row { display: flex; flex-direction: column; gap: 4px; }
+    .adm-breakdown-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; color: #4C5E52; font-size: 9px; }
+    .adm-breakdown-top span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .adm-breakdown-top b { color: #34463A; font-size: 9px; font-weight: 750; font-variant-numeric: tabular-nums; }
+    .adm-breakdown-bar { height: 5px; border-radius: 999px; background: #F0EEE7; overflow: hidden; }
+    .adm-breakdown-bar i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #2D7A58, #87B99A); }
+    .adm-hour-chart { display: flex; align-items: flex-end; gap: 3px; height: 115px; padding: 0 1px; border-bottom: 1px solid #F0ECE3; }
+    .adm-hour-col { flex: 1; min-width: 0; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 3px; }
+    .adm-hour-col i { display: block; width: 100%; max-width: 15px; min-height: 2px; border-radius: 3px 3px 1px 1px; background: #A9CBB6; }
+    .adm-hour-col span { color: #A5AEA7; font-size: 6.3px; white-space: nowrap; height: 9px; }
+    .adm-traffic-note-panel p { margin: 0 0 8px; color: #7E8A81; font-size: 9px; line-height: 1.55; }
+    .adm-system-panel .adm-system-row:last-child { border-bottom: 0; }
+    @media (max-width: 600px) { .adm-traffic-chart .adm-chart-bars-wrap { height: 120px; } }
   </style>
 </head>
 <body class="prod-body">
   <div id="admin-root"><div class="prod-loading">Yönetim yükleniyor…</div></div>
   <script src="config.js"></script>
-  <script src="admin.js?v=12"></script>
+  <script src="admin.js?v=13"></script>
 </body>
 </html>
