@@ -12,6 +12,15 @@ function deviceLabel(ua) {
   return 'Bilinmeyen cihaz';
 }
 
+function jwtPayload(token) {
+  try {
+    var part = String(token || '').split('.')[1] || '';
+    part = part.replace(/-/g, '+').replace(/_/g, '/');
+    while (part.length % 4) part += '=';
+    return JSON.parse(atob(part));
+  } catch (e) { return {}; }
+}
+
 function securityEmailHtml(userName, when, device, ip) {
   return '<!doctype html><html lang="tr"><body style="margin:0;padding:0;background:#F6F4EE;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Arial,sans-serif;color:#152019">' +
     '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F6F4EE;padding:28px 12px"><tr><td align="center">' +
@@ -59,19 +68,42 @@ export async function onRequestPost(context) {
     };
     const ua = (request.headers.get('User-Agent') || '').slice(0, 400);
     const ip = request.headers.get('CF-Connecting-IP') || '';
-    const action = body.action === 'trust' ? 'trust' : 'check';
+    const action = body.action === 'revoke' ? 'revoke' : (body.action === 'trust' ? 'trust' : 'check');
+    const sessionId = jwtPayload(token).session_id || null;
+
+    if (action === 'revoke') {
+      const targetRes = await fetch(base + '/rest/v1/user_devices?profile_id=eq.' + encodeURIComponent(user.id) + '&device_id=eq.' + encodeURIComponent(deviceId) + '&select=id,session_id', { headers: serviceHeaders });
+      const target = targetRes.ok ? await targetRes.json() : [];
+      if (!target || !target.length) return json({ error: 'Cihaz bulunamadı.' }, 404);
+      await fetch(base + '/rest/v1/user_devices?profile_id=eq.' + encodeURIComponent(user.id) + '&device_id=eq.' + encodeURIComponent(deviceId), {
+        method: 'PATCH',
+        headers: serviceHeaders,
+        body: JSON.stringify({ revoked_at: new Date().toISOString(), trusted: false })
+      });
+      if (target[0].session_id) {
+        await fetch(base + '/rest/v1/rpc/revoke_user_session', {
+          method: 'POST',
+          headers: serviceHeaders,
+          body: JSON.stringify({ p_profile_id: user.id, p_session_id: target[0].session_id })
+        });
+      }
+      return json({ revoked: true });
+    }
     const secRes = await fetch(base + '/rest/v1/user_security?profile_id=eq.' + encodeURIComponent(user.id) + '&select=password_set', { headers: serviceHeaders });
     const secRows = secRes.ok ? await secRes.json() : [];
     const passwordSet = !!(secRows && secRows[0] && secRows[0].password_set);
 
-    const existingRes = await fetch(base + '/rest/v1/user_devices?profile_id=eq.' + encodeURIComponent(user.id) + '&device_id=eq.' + encodeURIComponent(deviceId) + '&select=id,trusted', { headers: serviceHeaders });
+    const existingRes = await fetch(base + '/rest/v1/user_devices?profile_id=eq.' + encodeURIComponent(user.id) + '&device_id=eq.' + encodeURIComponent(deviceId) + '&select=id,trusted,revoked_at', { headers: serviceHeaders });
     const existing = existingRes.ok ? await existingRes.json() : [];
     if (existing && existing.length) {
+      if (existing[0].revoked_at) return json({ revoked: true });
       const trusted = !!existing[0].trusted || action === 'trust';
+      const patch = { last_seen: new Date().toISOString(), user_agent: ua, last_ip: ip || null, trusted: trusted };
+      if (sessionId) patch.session_id = sessionId;
       await fetch(base + '/rest/v1/user_devices?profile_id=eq.' + encodeURIComponent(user.id) + '&device_id=eq.' + encodeURIComponent(deviceId), {
         method: 'PATCH',
         headers: serviceHeaders,
-        body: JSON.stringify({ last_seen: new Date().toISOString(), user_agent: ua, last_ip: ip || null, trusted: trusted })
+        body: JSON.stringify(patch)
       });
       if (trusted) return json({ new_device: false, trusted: true });
       return json({ new_device: true, trusted: false, password_set: passwordSet });
@@ -81,7 +113,7 @@ export async function onRequestPost(context) {
       const trustRes = await fetch(base + '/rest/v1/user_devices', {
         method: 'POST',
         headers: serviceHeaders,
-        body: JSON.stringify({ profile_id: user.id, device_id: deviceId, user_agent: ua, last_ip: ip || null, trusted: true })
+        body: JSON.stringify({ profile_id: user.id, device_id: deviceId, user_agent: ua, last_ip: ip || null, trusted: true, session_id: sessionId })
       });
       if (!trustRes.ok) return json({ error: 'Cihaz kaydedilemedi.' }, 502);
       return json({ new_device: false, trusted: true });
@@ -90,7 +122,7 @@ export async function onRequestPost(context) {
     const insertRes = await fetch(base + '/rest/v1/user_devices', {
       method: 'POST',
       headers: serviceHeaders,
-      body: JSON.stringify({ profile_id: user.id, device_id: deviceId, user_agent: ua, last_ip: ip || null, trusted: false })
+      body: JSON.stringify({ profile_id: user.id, device_id: deviceId, user_agent: ua, last_ip: ip || null, trusted: false, session_id: sessionId })
     });
     if (!insertRes.ok) return json({ error: 'Cihaz kaydedilemedi.' }, 502);
 

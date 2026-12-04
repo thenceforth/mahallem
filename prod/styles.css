@@ -1605,3 +1605,14 @@ a.prod-btn {
 .prod-digest-pill:hover { background: #F8FAF8; border-color: #CFE0D6; }
 .prod-digest-pill.on { background: #EAF4EE; border-color: #CBE3D4; color: #16694C; }
 .prod-digest-pill:focus-visible { outline: 2px solid #CFE0D6; outline-offset: 2px; }
+/* Giriş yapılan cihazlar */
+.prod-devices-card { padding: 0 !important; overflow: hidden; }
+.prod-device-list { border-top: 1px solid #F0ECE3; padding: 5px 16px 8px; }
+.prod-device-row { display: flex; align-items: center; gap: 9px; padding: 9px 0; border-bottom: 1px solid #F5F2EB; }
+.prod-device-row:last-child { border-bottom: 0; }
+.prod-device-ic { width: 30px; height: 30px; flex: none; display: inline-flex; align-items: center; justify-content: center; border-radius: 9px; background: #F3F7F3; color: var(--prod-brand); }
+.prod-device-info { min-width: 0; flex: 1; }
+.prod-device-info b { display: block; font-size: 11.5px; color: var(--prod-ink); }
+.prod-device-info small { display: block; margin-top: 2px; color: var(--prod-muted); font-size: 9.5px; }
+.prod-device-row .prod-btn { flex: none; font-size: 10px; padding: 6px 9px; }
+.prod-device-row .prod-security-status { flex: none; }

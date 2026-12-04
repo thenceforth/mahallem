@@ -8,6 +8,7 @@
   var SESSION_KEY = 'mh.prod.session.v1';
 
   var unreadPollTimer = null;
+  var deviceWatchTimer = null;
   var state = {
     session: null,
     user: null,
@@ -467,6 +468,12 @@ function toast(text) {
       state.profile.verification = vr && vr[0] ? vr[0] : null;
     } catch (e) {
       state.profile.verification = null;
+    }
+    try {
+      var dv = await api('/rest/v1/user_devices?select=device_id,user_agent,last_seen,first_seen&profile_id=eq.' + encodeURIComponent(state.session.user_id) + '&revoked_at=is.null&order=last_seen.desc&limit=20');
+      state.profile.devices = dv || [];
+    } catch (e) {
+      state.profile.devices = [];
     }
     return state.profile;
   }
@@ -1537,6 +1544,19 @@ function toast(text) {
   function startUnreadPolling() {
     if (unreadPollTimer) return;
     unreadPollTimer = setInterval(function () { if (state.session) refreshUnreadNotifications(); }, 30000);
+    if (!deviceWatchTimer) {
+      deviceWatchTimer = setInterval(async function () {
+        if (!state.session || !state.profile) return;
+        try {
+          var d = await deviceCall('check');
+          if (d && d.revoked) {
+            clearSession();
+            renderLanding();
+            toast('Bu cihazdaki oturum kapatıldı.');
+          }
+        } catch (e) {}
+      }, 60000);
+    }
   }
 
   var pwaDeferredPrompt = null;
@@ -1791,6 +1811,16 @@ function toast(text) {
     } catch (e) { return ''; }
   }
 
+  function deviceLabel(ua) {
+    var u = String(ua || '');
+    if (/iPhone|iPad|iPod/i.test(u)) return 'iPhone / iPad';
+    if (/Android/i.test(u)) return 'Android cihaz';
+    if (/Windows/i.test(u)) return 'Windows bilgisayar';
+    if (/Macintosh|Mac OS/i.test(u)) return 'Mac bilgisayar';
+    if (/Linux/i.test(u)) return 'Linux bilgisayar';
+    return 'Bilinmeyen cihaz';
+  }
+
   async function deviceCall(action) {
     var deviceId = getDeviceId();
     if (!deviceId || !state.session) return null;
@@ -1858,6 +1888,12 @@ function toast(text) {
   async function ensureDeviceGate() {
     try {
       var data = await deviceCall('check');
+      if (data && data.revoked) {
+        clearSession();
+        renderLanding();
+        toast('Bu cihazdaki oturum kapatıldı.');
+        return false;
+      }
       if (!data || !data.new_device) return true;
       if (!data.password_set) {
         await trustDevice();
@@ -5730,6 +5766,14 @@ function toast(text) {
         '</div></div>' +
         '<div class="prod-security-foot"><span class="prod-security-hint">Google Authenticator · Microsoft Authenticator · Authy</span><button class="prod-btn ' + (p.mfa_enabled ? 'ghost' : '') + ' sm" id="mfa-toggle" type="button">' + (p.mfa_enabled ? '2FA’yı kapat' : '2FA’yı aç') + '</button></div>' +
       '</section>' +
+      '<section class="prod-card prod-devices-card"><div class="prod-security-main"><span class="prod-security-icon">' + icon('layers', 18) + '</span><div class="prod-security-text"><div class="prod-security-title"><h2>Giriş yapılan cihazlar</h2><span class="prod-security-status on">' + ((p.devices && p.devices.length) || 0) + ' cihaz</span></div><p>Hesabına giriş yapmış cihazları gör; tanımadığın cihazdan çıkış yap.</p></div></div>' +
+        '<div class="prod-device-list">' +
+          ((p.devices && p.devices.length) ? p.devices.map(function (d) {
+            var current = d.device_id === getDeviceId();
+            return '<div class="prod-device-row"><span class="prod-device-ic">' + icon(current ? 'lock' : 'layers', 16) + '</span><div class="prod-device-info"><b>' + esc(deviceLabel(d.user_agent)) + '</b><small>Son aktif: ' + esc(timeAgo(d.last_seen || d.first_seen)) + '</small></div>' +
+              (current ? '<span class="prod-security-status on">Bu cihaz</span>' : '<button class="prod-btn ghost sm" type="button" data-device-logout="' + esc(d.device_id) + '">Çıkış yap</button>') + '</div>';
+          }).join('') : '<p class="prod-sub" style="margin:0">Henüz kayıtlı cihaz yok.</p>') +
+        '</div></section>' +
       '<section class="prod-card prod-digest-card"><h2>Haftalık özet</h2><p class="prod-sub" style="margin:0 0 10px">Her hafta seçtiğin kapsamlardaki yeni paylaşımlardan kısa bir e-posta al. Seçtiğin kapsamlarda paylaşım yoksa e-posta gönderilmez.</p>' +
         '<div class="prod-row" style="align-items:center;justify-content:space-between"><span class="prod-security-status ' + (p.digest_enabled ? 'on' : 'off') + '">' + (p.digest_enabled ? 'Açık' : 'Kapalı') + '</span><button class="prod-btn ' + (p.digest_enabled ? 'ghost' : '') + ' sm" id="digest-toggle" type="button">' + (p.digest_enabled ? 'Özeti kapat' : 'Haftalık özeti aç') + '</button></div>' +
         '<div class="prod-digest-scopes"><span class="prod-digest-scopes-label">E-posta kapsamı</span><div class="prod-digest-pills">' +
@@ -5905,6 +5949,20 @@ function toast(text) {
     if (el.id === 'push-toggle') { if (state.profile && state.profile.push_enabled) disablePush(); else enablePush(); return; }
     if (el.id === 'mfa-toggle') { if (state.profile && state.profile.mfa_enabled) disableMfa(); else startMfaEnrollment(); return; }
     if (el.id === 'password-toggle') { openPasswordModal(); return; }
+    if (el.dataset && el.dataset.deviceLogout) {
+      var targetDevice = el.dataset.deviceLogout;
+      var sureDevice = await siteConfirm({ title: 'Cihazdan çıkış yap?', text: 'Bu cihazdaki oturum kapatılacak. Cihaz bir sonraki açılışta yeniden giriş istemek zorunda kalacak.', confirmLabel: 'Çıkış yap', cancelLabel: 'Vazgeç', danger: true });
+      if (!sureDevice) return;
+      try {
+        var rev = await fetch('/api/security/device', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + state.session.access_token }, body: JSON.stringify({ device_id: targetDevice, action: 'revoke' }) });
+        var revData = await rev.json().catch(function () { return {}; });
+        if (!rev.ok) throw new Error(revData.error || 'Cihazdan çıkış yapılamadı.');
+        await loadProfile();
+        renderApp();
+        toast('Cihazdan çıkış yapıldı.');
+      } catch (e) { toast(e.message || 'Cihazdan çıkış yapılamadı.'); }
+      return;
+    }
     if (el.dataset && el.dataset.digestScope) { toggleDigestScope(el.dataset.digestScope); return; }
     if (el.dataset && el.dataset.blockUser) {
       var blockId = el.dataset.blockUser;
@@ -5975,3 +6033,4 @@ function toast(text) {
 
   boot();
 })();
+
