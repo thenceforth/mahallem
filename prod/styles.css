@@ -1503,3 +1503,15 @@ body.prod-body {
 .mfa-secret { margin: 5px 0 11px !important; text-align: center !important; font-size: 10.5px !important; color: var(--prod-muted) !important; word-break: break-all; }
 .mfa-secret code { color: var(--prod-ink); font-size: 10px; }
 .mfa-code-input { text-align: center; font-size: 22px !important; letter-spacing: 7px; font-weight: 700; height: 46px; }
+/* Link biçimindeki butonlar kutu ölçülerini doğru alsın */
+a.prod-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  line-height: 1.2;
+  text-decoration: none;
+  box-sizing: border-box;
+}
+.prod-rail-card .prod-btn,
+.prod-rail-invite .prod-btn { width: 100%; }
