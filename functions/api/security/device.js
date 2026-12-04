@@ -100,7 +100,23 @@ export async function onRequestPost(context) {
     const existingRes = await fetch(base + '/rest/v1/user_devices?profile_id=eq.' + encodeURIComponent(user.id) + '&device_id=eq.' + encodeURIComponent(deviceId) + '&select=id,trusted,revoked_at', { headers: serviceHeaders });
     const existing = existingRes.ok ? await existingRes.json() : [];
     if (existing && existing.length) {
-      if (existing[0].revoked_at) return json({ revoked: true });
+      if (existing[0].revoked_at) {
+        // Uzaktan kapatılan oturum, yeni ve başarılı bir kimlik doğrulamasıyla
+        // cihaz kaydını yeniden açar. Böylece kullanıcı aynı cihazda kilitli kalmaz.
+        const restorePatch = { revoked_at: null, trusted: false, last_seen: new Date().toISOString(), user_agent: ua, last_ip: ip || null };
+        if (sessionId) restorePatch.session_id = sessionId;
+        await fetch(base + '/rest/v1/user_devices?profile_id=eq.' + encodeURIComponent(user.id) + '&device_id=eq.' + encodeURIComponent(deviceId), {
+          method: 'PATCH',
+          headers: serviceHeaders,
+          body: JSON.stringify(restorePatch)
+        });
+        await fetch(base + '/rest/v1/notifications', {
+          method: 'POST',
+          headers: serviceHeaders,
+          body: JSON.stringify({ profile_id: user.id, kind: 'security', title: 'Cihaz oturumu yeniden açıldı', body: 'Daha önce kapatılan cihaz oturumu yeni girişle yeniden doğrulandı.', link_view: 'profile' })
+        }).catch(function () {});
+        return json({ new_device: true, trusted: false, password_set: passwordSet, restored: true });
+      }
       const trusted = !!existing[0].trusted || action === 'trust';
       const patch = { last_seen: new Date().toISOString(), user_agent: ua, last_ip: ip || null, trusted: trusted };
       if (sessionId) patch.session_id = sessionId;

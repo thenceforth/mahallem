@@ -63,3 +63,9 @@ Site; tarayıcı güvenlik başlıkları, API köken/hız kontrolleri, veritaban
 3. Formlarda Turnstile/benzeri görünmez doğrulama için Cloudflare anahtarları tanımlandığında eklemek.
 4. Yönetim paneli için Cloudflare Access / SSO katmanı değerlendirmek.
 5. Free plan WAF limitleri nedeniyle ileri WAF kuralları için plan yükseltmesini değerlendirmek.
+
+## Cihaz oturumu geri açma
+
+- Uzaktan kapatılan bir cihaz kaydı, aynı cihazda yeni ve başarılı bir kimlik doğrulamasından sonra otomatik olarak yeniden açılır.
+- Böylece passkey/Google/e-posta girişi sonrası “Bu cihazdaki oturum kapatıldı” döngüsü oluşmaz.
+- Parola veya 2FA açıksa cihaz doğrulama adımları korunur.
