@@ -2076,3 +2076,17 @@ a.prod-btn.ghost, a.prod-btn.ghost:hover { color: var(--prod-ink); }
 @media (prefers-reduced-motion: reduce) {
   .prod-loader::after { animation: none; border-top-color: var(--prod-brand, #16694C); }
 }
+
+/* Hesap işlemleri ve dondurma */
+.prod-account-actions { display: flex; gap: 7px; flex-wrap: wrap; margin-top: 2px; }
+.prod-account-actions .prod-btn { display: inline-flex; align-items: center; gap: 6px; }
+.prod-account-note { margin: 10px 0 0; }
+.prod-frozen-page { min-height: 80vh; display: flex; align-items: center; justify-content: center; padding: 30px 18px; }
+.prod-frozen-card { width: 100%; max-width: 430px; text-align: center; background: #fff; border: 1px solid var(--prod-line); border-radius: 16px; padding: 30px 26px; box-shadow: 0 18px 50px -36px rgba(20,32,24,.45); }
+.prod-frozen-ic { width: 56px; height: 56px; margin: 0 auto 13px; display: flex; align-items: center; justify-content: center; border-radius: 16px; background: #EAF4EE; color: var(--prod-brand); }
+.prod-frozen-card h1 { margin: 5px 0 9px; font-size: 24px; letter-spacing: -.03em; color: var(--prod-ink); }
+.prod-frozen-card p { margin: 0; color: var(--prod-muted); font-size: 12px; line-height: 1.65; }
+.prod-frozen-card p b { color: var(--prod-ink); }
+.prod-frozen-actions { display: flex; gap: 7px; justify-content: center; flex-wrap: wrap; margin: 20px 0 12px; }
+.prod-frozen-card small { color: #94A099; font-size: 9.5px; }
+@media (max-width: 560px) { .prod-frozen-card { padding: 24px 18px; } .prod-frozen-actions .prod-btn { width: 100%; } .prod-account-actions .prod-btn { flex: 1 1 auto; justify-content: center; } }

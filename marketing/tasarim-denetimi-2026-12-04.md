@@ -106,3 +106,10 @@ Tarih: 4 Aralık 2026
 - İlk açılış ve Ctrl+F5 sırasında marka monogramı, ince halka animasyonu ve yükleme metni.
 - Yalnızca CSS transform animasyonu; JS döngüsü yok, `prefers-reduced-motion` desteği var.
 - `styles.css?v=96`.
+
+
+## Hesap işlemleri
+- Profil → Hesap işlemleri kartında **Oturumu kapat**, **Hesabımı dondur** ve (yönetici olmayan hesaplarda) **Hesabımı sil**.
+- 30 günlük hesap dondurma; dondurulmuş hesap ekranından tek tıkla yeniden açma.
+- Yönetici hesapları güvenlik nedeniyle uygulama içinden silinemiyor; kartta bu açıklama gösteriliyor.
+- `app.js?v=161`, `styles.css?v=97`.

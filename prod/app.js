@@ -129,6 +129,9 @@
       download: '<path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/>',
       search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',
       fingerprint: '<path d="M12 10.5a2 2 0 0 0-2 2v3.5"/><path d="M8.5 8.7a5 5 0 0 1 7.5 4.3v2"/><path d="M5.2 7.5a9 9 0 0 1 13.6 6.6v1.5"/><path d="M9 19.5c.7-1.4 1-3.2 1-5"/>',
+      logout: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/>',
+      pause: '<rect x="7" y="4" width="3.5" height="16" rx="1"/><rect x="13.5" y="4" width="3.5" height="16" rx="1"/>',
+      refresh: '<path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/>',
       arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>'
     };
     return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (paths[name] || '') + '</svg>';
@@ -402,7 +405,7 @@ function toast(text) {
   }
 
   async function loadProfile() {
-    var rows = await api('/rest/v1/profiles?select=id,display_name,user_no,role,active_hood_id,guest_hood_id,verified,trust_level,created_at,display_name_set,terms_accepted_at,terms_version&id=eq.' + encodeURIComponent(state.session.user_id));
+    var rows = await api('/rest/v1/profiles?select=id,display_name,user_no,role,active_hood_id,guest_hood_id,verified,trust_level,account_frozen_until,created_at,display_name_set,terms_accepted_at,terms_version&id=eq.' + encodeURIComponent(state.session.user_id));
     if (!rows || !rows.length) throw new Error('Profil kaydı bulunamadı. Lütfen tekrar giriş yap.');
     state.profile = rows[0];
     state.profile.password_set = false;
@@ -978,6 +981,7 @@ function toast(text) {
       if (!(await ensureDeviceGate())) return;
       if (!(await ensureMfaGate())) return;
       await loadProfile();
+      if (isAccountFrozen()) { renderFrozenAccount(); return; }
       await loadBlockedUsers();
       logTrafficEvent('app_open');
       if (!state.profile.age_confirmed_at) { renderAgeGate(); return; }
@@ -1363,6 +1367,7 @@ function toast(text) {
     if (!(await ensureDeviceGate())) return;
     if (!(await ensureMfaGate())) return;
     await loadProfile();
+    if (isAccountFrozen()) { renderFrozenAccount(); return; }
     if (!state.profile.age_confirmed_at) { renderAgeGate(); return; }
     if (needsConsent()) { renderConsent(); return; }
     if (!state.profile.display_name_set) { renderDisplayName(); return; }
@@ -1397,6 +1402,7 @@ function toast(text) {
     history.replaceState(null, '', location.pathname);
     await loadUser();
     await loadProfile();
+    if (isAccountFrozen()) { renderFrozenAccount(); return; }
     if (!state.profile.age_confirmed_at) { renderAgeGate(); return; }
     if (needsConsent()) { renderConsent(); return; }
     if (!state.profile.display_name_set) { renderDisplayName(); return; }
@@ -6312,7 +6318,12 @@ function toast(text) {
 
     var account = '<section class="prod-profile-section">' + sectionHead('Hesap', 'Başvurular ve hesap işlemleri', 'user') +
       '<section class="prod-card prod-profile-account-card"><div class="prod-profile-card-head"><div><h2>Hesap aç</h2><p>Sakin hesabınla işletme, belediye veya muhtar başvurusu açabilirsin.</p></div></div><div class="prod-row"><button class="prod-btn ghost sm" data-profile-account="business">İşletme hesabı</button><button class="prod-btn ghost sm" data-profile-account="belediye">Belediye hesabı</button><button class="prod-btn ghost sm" data-profile-account="muhtar">Muhtar hesabı</button></div></section>' +
-      '<section class="prod-card prod-profile-account-card"><div class="prod-profile-card-head"><div><h2>Hesap işlemleri</h2><p>Oturumunu kapat veya hesabını kalıcı olarak sil.</p></div></div><div class="prod-row">' + (p.role === 'admin' ? '' : '<button class="prod-btn ghost danger" id="delete-account">Hesabımı sil</button>') + '</div></section></section>';
+      '<section class="prod-card prod-profile-account-card"><div class="prod-profile-card-head"><div><h2>Hesap işlemleri</h2><p>Oturumunu kapat, hesabını dondur veya kalıcı olarak sil.</p></div></div>' +
+        '<div class="prod-account-actions"><button class="prod-btn ghost" id="signout" type="button">' + icon('logout', 15) + ' Oturumu kapat</button>' +
+        '<button class="prod-btn ghost" id="freeze-account" type="button">' + icon('pause', 15) + ' Hesabımı dondur</button>' +
+        (p.role === 'admin' ? '' : '<button class="prod-btn ghost danger" id="delete-account" type="button">' + icon('trash', 15) + ' Hesabımı sil</button>') + '</div>' +
+        '<p class="prod-note prod-account-note">Dondurma 30 gün sürer; istediğin zaman yeniden açabilirsin.' + (p.role === 'admin' ? ' Yönetici hesapları güvenlik nedeniyle uygulama içinden silinemez.' : ' Hesap silme işlemi geri alınamaz.') + '</p>' +
+      '</section></section>';
 
     var aside = '<div class="prod-profile-side-title">Mahalle</div>' +
       '<section class="prod-card prod-profile-mini"><h3>Mahalle değiştir</h3><p>Mahallen yılda en fazla 2 kez değiştirilebilir. Değişiklikte bildirim alırsın.</p><button class="prod-btn ghost sm" id="change-hood" type="button">Mahalle değiştir</button></section>' +
@@ -6328,6 +6339,46 @@ function toast(text) {
   }
 
   function bindProfile() {}
+  function isAccountFrozen() {
+    return !!(state.profile && state.profile.account_frozen_until && new Date(state.profile.account_frozen_until).getTime() > Date.now());
+  }
+
+  function renderFrozenAccount() {
+    stopLandingPopups();
+    var until = state.profile && state.profile.account_frozen_until ? new Date(state.profile.account_frozen_until).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
+    document.getElementById('app').innerHTML = '<div class="prod-frozen-page"><div class="prod-frozen-card"><div class="prod-frozen-ic">' + icon('pause', 26) + '</div><p class="prod-eyebrow">Hesap durumu</p><h1>Hesabın donduruldu</h1><p>Hesabın <b>' + esc(until) + '</b> tarihine kadar donduruldu. İçeriklerin bu süre boyunca görünür kalır; hesabına erişimin kısıtlanır.</p><div class="prod-frozen-actions"><button class="prod-btn" type="button" id="unfreeze-account">' + icon('refresh', 15) + ' Hesabımı yeniden aç</button><button class="prod-btn ghost" type="button" id="signout">Oturumu kapat</button></div><small>Dondurmayı istediğin zaman kaldırabilirsin.</small></div></div>';
+  }
+
+  async function freezeAccount() {
+    var ok = await siteConfirm({
+      title: 'Hesabını dondur?',
+      text: 'Hesabın 30 gün boyunca dondurulur. İçeriklerin görünür kalır; senin hesabına erişimin kısıtlanır. İstediğin zaman yeniden açabilirsin.',
+      confirmLabel: 'Hesabımı dondur',
+      cancelLabel: 'Vazgeç'
+    });
+    if (!ok) return;
+    try {
+      var until = await api('/rest/v1/rpc/freeze_my_account', { method: 'POST', body: JSON.stringify({ p_days: 30 }) });
+      state.profile.account_frozen_until = until;
+      renderFrozenAccount();
+      toast('Hesabın donduruldu.');
+    } catch (e) { toast(e.message || 'Hesap dondurulamadı.'); }
+  }
+
+  async function unfreezeAccount() {
+    var btn = document.getElementById('unfreeze-account');
+    if (btn) { btn.disabled = true; btn.textContent = 'Açılıyor…'; }
+    try {
+      await api('/rest/v1/rpc/unfreeze_my_account', { method: 'POST', body: '{}' });
+      state.profile.account_frozen_until = null;
+      await loadProfile();
+      location.reload();
+    } catch (e) {
+      toast(e.message || 'Hesap yeniden açılamadı.');
+      if (btn) { btn.disabled = false; btn.innerHTML = icon('refresh', 15) + ' Hesabımı yeniden aç'; }
+    }
+  }
+
   function openDeleteAccount() {
     if (!state.session || !state.session.access_token) return;
     var wrap = document.createElement('div');
@@ -6524,6 +6575,8 @@ function toast(text) {
     }
     var el = e.target.closest('button, [data-join]');
     if (!el) return;
+    if (el.id === 'freeze-account') { freezeAccount(); return; }
+    if (el.id === 'unfreeze-account') { unfreezeAccount(); return; }
     if (el.id === 'signout') { signOut(); return; }
     if (el.id === 'delete-account') { openDeleteAccount(); return; }
     if (el.id === 'digest-toggle') { toggleDigest(); return; }
