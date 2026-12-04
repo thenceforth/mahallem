@@ -69,3 +69,16 @@ Site; tarayıcı güvenlik başlıkları, API köken/hız kontrolleri, veritaban
 - Uzaktan kapatılan bir cihaz kaydı, aynı cihazda yeni ve başarılı bir kimlik doğrulamasından sonra otomatik olarak yeniden açılır.
 - Böylece passkey/Google/e-posta girişi sonrası “Bu cihazdaki oturum kapatıldı” döngüsü oluşmaz.
 - Parola veya 2FA açıksa cihaz doğrulama adımları korunur.
+
+## E-posta güvenliği sertleştirmesi
+
+- SPF politikası `~all` → `-all` sıkılaştırıldı.
+- DMARC `p=none` → `p=quarantine`; raporlar `dmarc@mahallemiz.net` adresine yönlendirildi.
+- MTA-STS: `mode: enforce`, Cloudflare MX kayıtları; `/.well-known/mta-sts.txt` yayında.
+- TLS-RPT raporlaması `_smtp._tls` kaydıyla etkinleştirildi.
+- `_mta-sts` ve `_smtp._tls` TXT kayıtları eklendi.
+- `guvenlik@`, `dmarc@`, `abuse@` aliasları oluşturuldu.
+- Catch-all adres yönlendirmesi `drop` yapıldı; böylece rastgele adreslere gelen spam/oltalama postası yönlendirilmiyor.
+- Cloudflare e-posta obfuscation açık.
+- Resend domaini `verified`; SPF/DKIM gönderim kimlik doğrulaması mevcut.
+- DNSSEC Cloudflare'de etkinleştirildi; DS kaydının registrar/registry tarafında yayılması bekleniyor.

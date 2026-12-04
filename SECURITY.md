@@ -2,7 +2,7 @@
 
 ## Bildirim
 
-Güvenlik açığı bildirimleri için: **destek@mahallemiz.net**
+Güvenlik açığı bildirimleri için: **guvenlik@mahallemiz.net**
 
 Lütfen etkilenen URL'yi, tekrar üretme adımlarını ve mümkünse ekran görüntüsünü ekleyin. Kullanıcı verilerine erişmeyin, hizmeti kesintiye uğratmayın ve üçüncü kişilerin gizliliğini ihlal etmeyin.
 
@@ -33,3 +33,4 @@ Lütfen etkilenen URL'yi, tekrar üretme adımlarını ve mümkünse ekran gör�
 - Sosyal mühendislik
 - Hizmet dışı bırakma (DoS) testleri
 - Üçüncü taraf platformların kendi altyapıları
+
