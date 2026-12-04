@@ -87,3 +87,25 @@ Admin sürümü: `admin.js?v=21`
   - İşlem `moderation_actions` tablosuna denetim kaydı olarak yazılır.
 - Test: geçici doğrulanmış kullanıcıda onay kaldırıldı; `verified=false` ve doğrulama durumu `rejected` oldu. Test hesabı silindi.
 - Admin sürümü: `admin.js?v=22`
+
+## Onay ekle / Onayı kaldır
+
+- **Sakinler** listesinde her sakin için durumuna göre tek işlem gösteriliyor:
+  - Onaysız hesap → **Onay ekle**
+  - Onaylı hesap → **Onayı kaldır**
+- **Doğrulamalar** listesinde:
+  - Bekleyen başvuru → **Onay ekle** / **Reddet**
+  - Onaylı kayıt → **Onayı kaldır**
+  - Reddedilmiş kayıt → **Onay ekle**
+- Yönetici hesapları bu işlemlerden hariç tutuluyor.
+- “Onay ekle” işlemi:
+  - Profili `verified = true` yapar.
+  - Varsa bekleyen başvuruyu onaylar; yoksa yeni onaylı doğrulama kaydı oluşturur.
+  - Denetim kaydı yazar.
+- “Onayı kaldır” işlemi:
+  - Profili `verified = false` yapar.
+  - Son onay kaydını `rejected` durumuna alır.
+  - İçeriklerdeki rozeti kaldırır.
+- Test: geçici kullanıcıda onay ekleme → `verified=true`; onay kaldırma → `verified=false` ve kayıt `rejected`. Test hesabı silindi.
+- Admin panelde 5 onaysız hesap için “Onay ekle”, 16 onaylı hesap için “Onayı kaldır” butonu görünüyor.
+- Admin sürümü: `admin.js?v=23`

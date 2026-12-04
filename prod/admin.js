@@ -800,11 +800,13 @@
         '</div><span class="adm-badge ' + statusClass(r.status) + '">' + statusLabel(r.status) + '</span></div>' +
         '<div class="adm-actions"><button class="prod-btn ghost sm" type="button" data-profile="' + r.profile_id + '">Profili gör</button></div>' +
         (r.status === 'pending'
-          ? '<div class="adm-actions"><button class="prod-btn sm" data-approve-ver="' + r.verification_id + '">Onayla</button>' +
+          ? '<div class="adm-actions"><button class="prod-btn sm" data-approve-ver="' + r.verification_id + '">Onay ekle</button>' +
             '<button class="prod-btn ghost sm" data-reject-ver="' + r.verification_id + '">Reddet</button></div>'
           : r.status === 'approved'
             ? '<div class="adm-actions"><button class="prod-btn ghost sm" data-revoke-ver="' + r.profile_id + '">Onayı kaldır</button></div>'
-            : '') +
+            : r.status === 'rejected'
+              ? '<div class="adm-actions"><button class="prod-btn sm" data-grant-ver="' + r.profile_id + '">Onay ekle</button></div>'
+              : '') +
         '</div>';
     }).join('');
   }
@@ -819,7 +821,11 @@
           esc(r.role === 'admin' ? 'Platform yöneticisi' : r.role === 'sakin' ? 'Sakin' : r.role) + ' · ' + fmtDate(r.created_at) + '</div>' +
         '</div><span class="adm-badge ' + (r.verified ? 'active' : 'pending') + '">' + (r.verified ? 'Onaylı sakin' : 'Sakin') + '</span></div>' +
         '<div class="adm-actions"><button class="prod-btn ghost sm" type="button" data-profile="' + r.profile_id + '">Profili gör</button>' +
-        (r.verified && r.role !== 'admin' ? '<button class="prod-btn ghost sm" type="button" data-revoke-ver="' + r.profile_id + '">Onayı kaldır</button>' : '') +
+        (r.role !== 'admin'
+          ? (r.verified
+            ? '<button class="prod-btn ghost sm" type="button" data-revoke-ver="' + r.profile_id + '">Onayı kaldır</button>'
+            : '<button class="prod-btn sm" type="button" data-grant-ver="' + r.profile_id + '">Onay ekle</button>')
+          : '') +
         '</div></div>';
     }).join('');
   }
@@ -986,6 +992,17 @@
           await loadAll(); render();
           alert('Onaylı sakin statüsü kaldırıldı.');
         } catch (e) { alert(e.message || 'Onay kaldırılamadı.'); b.disabled = false; }
+      };
+    });
+    document.querySelectorAll('[data-grant-ver]').forEach(function (b) {
+      b.onclick = async function () {
+        if (!confirm('Bu hesap “Onaylı sakin” yapılsın mı?')) return;
+        b.disabled = true;
+        try {
+          await api('/rest/v1/rpc/admin_grant_resident_verification', { method: 'POST', body: JSON.stringify({ p_profile_id: b.dataset.grantVer, p_note: '' }) });
+          await loadAll(); render();
+          alert('Hesap onaylı sakin yapıldı.');
+        } catch (e) { alert(e.message || 'Onay eklenemedi.'); b.disabled = false; }
       };
     });
     document.querySelectorAll('[data-profile]').forEach(function (b) {
