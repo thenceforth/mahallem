@@ -2099,3 +2099,22 @@ a.prod-btn.ghost, a.prod-btn.ghost:hover { color: var(--prod-ink); }
 .prod-inst-scope-note { display: flex; align-items: center; gap: 6px; margin: 8px 0 2px; color: #6E7B73; font-size: 10px; font-weight: 650; }
 .prod-inst-scope-note svg { color: var(--prod-brand); flex: none; }
 @media (max-width: 560px) { .prod-inst-scope { grid-template-columns: 1fr; } }
+
+/* Parmak izi teşviki */
+.prod-passkey-nudge { display: flex; align-items: center; gap: 12px; margin: 0 0 11px; padding: 13px 15px; border: 1px solid #CFE4D7; border-radius: 13px; background: linear-gradient(110deg,#F2FAF5,#FBFDF9 65%); box-shadow: 0 8px 24px -22px rgba(22,105,76,.45); }
+.prod-passkey-nudge-ic { width: 42px; height: 42px; flex: none; display: flex; align-items: center; justify-content: center; border-radius: 12px; background: #E2F1E8; color: var(--prod-brand); }
+.prod-passkey-nudge-txt { min-width: 0; flex: 1; }
+.prod-passkey-nudge-txt > span { display: block; color: #7A9585; font-size: 8.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.prod-passkey-nudge-txt b { display: block; margin-top: 2px; color: var(--prod-ink); font-size: 12.5px; letter-spacing: -.01em; }
+.prod-passkey-nudge-txt p { margin: 3px 0 0; color: var(--prod-muted); font-size: 10px; line-height: 1.45; }
+.prod-passkey-nudge-actions { display: flex; flex-direction: column; align-items: center; gap: 6px; flex: none; }
+.prod-passkey-nudge-actions .prod-btn { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+.prod-passkey-nudge-actions .prod-linkbtn { font-size: 9px; color: #84938A; }
+.prod-passkey-promo { display: flex; align-items: center; gap: 12px; border-color: #D3E6DA; background: linear-gradient(110deg,#F4FAF6,#FCFDFB 70%); }
+.prod-passkey-promo-ic { width: 46px; height: 46px; flex: none; display: flex; align-items: center; justify-content: center; border-radius: 13px; background: #E2F1E8; color: var(--prod-brand); }
+.prod-passkey-promo-txt { min-width: 0; flex: 1; }
+.prod-passkey-promo-txt > span { display: block; color: #7A9585; font-size: 8.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.prod-passkey-promo-txt h2 { margin: 2px 0 0; color: var(--prod-ink); font-size: 13.5px; letter-spacing: -.015em; }
+.prod-passkey-promo-txt p { margin: 3px 0 0; color: var(--prod-muted); font-size: 10px; line-height: 1.5; }
+.prod-passkey-promo > .prod-btn { flex: none; }
+@media (max-width: 640px) { .prod-passkey-nudge { flex-wrap: wrap; } .prod-passkey-nudge-actions { flex-direction: row; width: 100%; justify-content: flex-end; } .prod-passkey-promo { flex-wrap: wrap; } .prod-passkey-promo > .prod-btn { width: 100%; } }

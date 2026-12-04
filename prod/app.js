@@ -484,6 +484,18 @@ function toast(text) {
       state.profile.institutions = [];
     }
     try {
+      state.profile.passkeys = null;
+      state.profile.passkey_count = null;
+      if (passkeySupported() && state.session && state.session.access_token) {
+        var pk = await authFetch('/auth/v1/passkeys', { headers: { Authorization: 'Bearer ' + state.session.access_token } });
+        state.profile.passkeys = Array.isArray(pk) ? pk : [];
+        state.profile.passkey_count = state.profile.passkeys.length;
+      }
+    } catch (e) {
+      state.profile.passkeys = null;
+      state.profile.passkey_count = null;
+    }
+    try {
       var vr = await api('/rest/v1/resident_verifications?select=id,status,note,applied_at,review_note&profile_id=eq.' + encodeURIComponent(state.session.user_id) + '&order=applied_at.desc&limit=1');
       state.profile.verification = vr && vr[0] ? vr[0] : null;
     } catch (e) {
@@ -763,6 +775,26 @@ function toast(text) {
     setTimeout(function () { var i = document.getElementById('mfa-enroll-code'); if (i) i.focus(); }, 40);
   }
 
+  function passkeyNudgeDismissed() {
+    try {
+      var t = Number(localStorage.getItem('mh.passkey.nudge.v1') || 0);
+      return t && Date.now() - t < 7 * 24 * 60 * 60 * 1000;
+    } catch (e) { return false; }
+  }
+
+  function dismissPasskeyNudge() {
+    try { localStorage.setItem('mh.passkey.nudge.v1', String(Date.now())); } catch (e) {}
+    renderApp();
+  }
+
+  function shouldShowPasskeyNudge() {
+    return !state.feed.guestMode && passkeySupported() && state.profile && state.profile.passkey_count === 0 && !passkeyNudgeDismissed();
+  }
+
+  function renderPasskeyNudge() {
+    return '<section class="prod-passkey-nudge"><span class="prod-passkey-nudge-ic">' + icon('fingerprint', 21) + '</span><div class="prod-passkey-nudge-txt"><span>Önerilen güvenlik adımı</span><b>Parmak iziyle 30 saniyede giriş</b><p>Her girişte e-posta bağlantısı beklemeden, cihazının parmak izi veya yüz tanımasıyla giriş yap. Anahtar cihazında kalır.</p></div><div class="prod-passkey-nudge-actions"><button class="prod-btn sm" type="button" id="passkey-nudge-add">' + icon('fingerprint', 14) + ' Parmak izi ekle</button><button class="prod-linkbtn" type="button" id="passkey-nudge-dismiss">Daha sonra</button></div></section>';
+  }
+
   async function openPasskeyManager() {
     if (!passkeySupported()) { toast('Bu tarayıcı passkey özelliğini desteklemiyor.'); return; }
     var wrap = document.createElement('div');
@@ -794,6 +826,8 @@ function toast(text) {
         var res = await client.auth.passkey.list();
         if (res.error) throw res.error;
         var items = Array.isArray(res.data) ? res.data : (res.data && res.data.passkeys) || [];
+        state.profile.passkeys = items;
+        state.profile.passkey_count = items.length;
         if (!items.length) {
           listEl.innerHTML = '<div class="passkey-empty"><span>' + icon('fingerprint', 22) + '</span><b>Henüz passkey yok</b><p>Bu cihazda parmak izi ekleyerek başla.</p></div>';
           return;
@@ -2451,7 +2485,8 @@ function toast(text) {
         (f.search ? '<button class="prod-feed-search-clear" id="feed-clear" type="button" aria-label="Aramayı temizle">' + icon('x', 14) + '</button>' : '') +
       '</form>' +
       '</div>' : '';
-    return header + alertBanner + '<div id="feed-anim-panel">' + scopeTabs + instComposer +
+    var passkeyNudge = state.view === 'feed' && shouldShowPasskeyNudge() ? renderPasskeyNudge() : '';
+    return header + alertBanner + passkeyNudge + '<div id="feed-anim-panel">' + scopeTabs + instComposer +
       (guestMode
         ? '<section class="prod-card"><div class="prod-empty"><b>Misafir mahalledesin</b>Bu mahallede yalnızca okuyabilirsin; paylaşım ve yorum yapılamaz. Ana mahallene dönerek paylaşım yapabilirsin.</div></section>'
         : canWriteFeed()
@@ -6307,13 +6342,14 @@ function toast(text) {
         '</div></div>' +
         '<div class="prod-security-foot"><span class="prod-security-hint">Google Authenticator · Microsoft Authenticator · Authy</span><button class="prod-btn ' + (p.mfa_enabled ? 'ghost' : '') + ' sm" id="mfa-toggle" type="button">' + (p.mfa_enabled ? '2FA’yı kapat' : '2FA’yı aç') + '</button></div>' +
       '</section>' +
-      '<section class="prod-card prod-security-card">' +
+      '<section class="prod-card prod-security-card prod-passkey-status-card">' +
         '<div class="prod-security-main"><span class="prod-security-icon">' + icon('fingerprint', 18) + '</span><div class="prod-security-text">' +
-          '<div class="prod-security-title"><h2>Parmak izi / passkey</h2><span class="prod-security-status ' + (passkeySupported() ? 'on' : 'off') + '">' + (passkeySupported() ? 'Hazır' : 'Desteklenmiyor') + '</span></div>' +
-          '<p>Parmak izi, yüz veya ekran kilidiyle parolasız giriş yap.</p>' +
+          '<div class="prod-security-title"><h2>Parmak izi / passkey</h2><span class="prod-security-status ' + (!passkeySupported() ? 'off' : Number(p.passkey_count || 0) > 0 ? 'on' : 'off') + '">' + (!passkeySupported() ? 'Desteklenmiyor' : Number(p.passkey_count || 0) > 0 ? 'Ekli' : p.passkey_count === 0 ? 'Kurulmadı' : 'Hazır') + '</span></div>' +
+          '<p>' + (Number(p.passkey_count || 0) > 0 ? 'Bu hesaba ' + Number(p.passkey_count) + ' passkey bağlı. Parmak izi, yüz veya ekran kilidiyle giriş yapabilirsin.' : 'Parmak izi, yüz veya ekran kilidiyle parolasız giriş yap.') + '</p>' +
         '</div></div>' +
-        '<div class="prod-security-foot"><span class="prod-security-hint">Cihazda saklanır · WebAuthn</span><button class="prod-btn ghost sm" id="passkey-manage" type="button" ' + (passkeySupported() ? '' : 'disabled') + '>Yönet</button></div>' +
+        '<div class="prod-security-foot"><span class="prod-security-hint">Cihazda saklanır · WebAuthn</span><button class="prod-btn ghost sm" id="passkey-manage" type="button" ' + (passkeySupported() ? '' : 'disabled') + '>' + (Number(p.passkey_count || 0) > 0 ? 'Yönet' : 'Parmak izi ekle') + '</button></div>' +
       '</section>' +
+      (passkeySupported() && p.passkey_count === 0 ? '<section class="prod-card prod-passkey-promo"><span class="prod-passkey-promo-ic">' + icon('fingerprint', 24) + '</span><div class="prod-passkey-promo-txt"><span>Önerilen</span><h2>Parmak iziyle 30 saniyede giriş</h2><p>Her girişte kod veya bağlantı bekleme. Cihazının parmak izi, yüz tanıması veya PIN’iyle hızlıca giriş yap.</p></div><button class="prod-btn sm" id="passkey-promo-add" type="button">Parmak izi ekle</button></section>' : '') +
       '<section class="prod-card prod-devices-card"><div class="prod-security-main"><span class="prod-security-icon">' + icon('layers', 18) + '</span><div class="prod-security-text"><div class="prod-security-title"><h2>Giriş yapılan cihazlar</h2><span class="prod-security-status on">' + ((p.devices && p.devices.length) || 0) + ' cihaz</span></div><p>Hesabına giriş yapmış cihazları gör; tanımadığın cihazdan çıkış yap.</p></div></div>' +
         '<div class="prod-device-list">' +
           ((p.devices && p.devices.length) ? p.devices.map(function (d) {
@@ -6614,6 +6650,8 @@ function toast(text) {
     }
     var el = e.target.closest('button, [data-join]');
     if (!el) return;
+    if (el.id === 'passkey-promo-add' || el.id === 'passkey-nudge-add') { openPasskeyManager(); return; }
+    if (el.id === 'passkey-nudge-dismiss') { dismissPasskeyNudge(); return; }
     if (el.id === 'freeze-account') { freezeAccount(); return; }
     if (el.id === 'unfreeze-account') { unfreezeAccount(); return; }
     if (el.id === 'signout') { signOut(); return; }

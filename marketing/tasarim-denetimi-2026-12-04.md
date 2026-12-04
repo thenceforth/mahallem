@@ -120,3 +120,10 @@ Tarih: 4 Aralık 2026
 - Muhtar duyuruları yalnızca kendi mahallesine gönderilir; kapsam sunucu tarafında zorunlu olarak mahalle yapılır.
 - Mahalle seçimi belediyenin il/ilçe yetki alanıyla doğrulanır.
 - `app.js?v=162`, `styles.css?v=98`.
+
+
+## Parmak izi teşviki
+- Giriş sonrası akışta “Parmak iziyle 30 saniyede giriş” öneri bandı; 7 gün erteleyebilme.
+- Profil güvenlik bölümünde passkey durumu (**Kurulmadı / Ekli**) ve öneri kartı.
+- Passkey ekleme ekranına doğrudan yönlendirme.
+- `app.js?v=163`, `styles.css?v=99`.
