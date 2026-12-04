@@ -1,0 +1,55 @@
+# Mahallemiz — Arayüz Denetimi ve Profesyonelleştirme
+
+Tarih: 4 Aralık 2026
+
+## Denetlenen yüzeyler
+- Landing
+- Giriş / sihirli bağlantı
+- Akış
+- Profil
+- İşletmeler
+- Kurumlar
+- Widget
+- Gruplar
+- Mesajlar
+- Bildirimler
+- Mahalle
+- Legal / KVKK
+- Basın kiti
+- Belediyeler
+- Hesap kurtarma
+- Şifremi unuttum
+- Mobil hesap menüsü ve mobil alt gezinme
+
+## Tespit edilen sorunlar
+1. Landing sayfasındaki dekoratif sohbet/post-it katmanı istatistiklerin ve ürün önizlemesinin üzerine biniyordu.
+2. Statik sayfalarda eski `styles.css?v=61` sürümü kullanılıyordu; cache ve görünüm farkları oluşuyordu.
+3. Legal, basın ve belediye sayfalarında bağlantılar tarayıcının varsayılan mavi/mor rengindeydi.
+4. İşletmeler, gruplar ve mesajlar sayfalarında başlık aksiyonları dar ekranlarda taşabiliyordu.
+5. Sayfa başlıkları, kart başlıkları, form alanları ve boş durumlar sayfalar arasında farklı ölçeklerdeydi.
+6. Mobil üst bölümde marka, mahalle etiketi ve sayfa başlığı birbirine fazla yakındı.
+7. Giriş ekranındaki yardım metinleri mobilde sıkışıyordu.
+8. Profil ve hesap menüsü eski, düz liste görünümündeydi.
+
+## Yapılan düzeltmeler
+- Landing dekoratif katmanı kaldırıldı; istatistik ve CTA alanı temizlendi.
+- Tüm statik sayfalar güncel stil sürümüne ve ortak marka başlığına bağlandı.
+- Global bağlantı rengi marka yeşiline çekildi; buton bağlantıları korunuyor.
+- Sayfa başlığı, alt metin, kart, buton, form ve boş durum stilleri ortak tasarım katmanına alındı.
+- Sayfa aksiyonları için `flex-wrap`, minimum genişlik ve taşma kontrolleri eklendi.
+- Mobilde üst başlık boşlukları ve gereksiz mahalle etiketi düzenlendi.
+- Klavye erişimi için görünür `:focus-visible` durumu eklendi.
+- Profil sayfası hero + güvenlik + bildirimler + sosyal + hesap bölümlerine ayrıldı.
+- Mobil hesap menüsü Hesap / Keşfet gruplarına ayrıldı.
+
+## Doğrulama
+- Masaüstü ve mobil ekran görüntüleri alındı.
+- Landing, giriş, legal, basın, belediyeler, işletmeler, gruplar, mesajlar ve bildirimler kontrol edildi.
+- Yatay taşma (`scrollWidth > innerWidth`) kontrolü: temiz.
+- Sayfa içi bağlantı ve buton hizalamaları kontrol edildi.
+
+## Sonraki iyileştirme adayları
+- Legal metinler için içindekiler tablosu.
+- Bildirimlerde toplu okundu işaretleme.
+- Mesajlar ve grup detaylarında daha güçlü durum/boş ekran görselleri.
+- Admin panelinde aynı tasarım diliyle ikinci bir ince ayar.

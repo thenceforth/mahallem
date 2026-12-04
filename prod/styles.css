@@ -1741,3 +1741,71 @@ a.prod-btn {
 .sifre-wrap .prod-auth-help a { color: var(--prod-brand); text-decoration: none; font-weight: 700; }
 .sifre-wrap .prod-auth-help a:hover { text-decoration: underline; }
 .sifre-back { color: var(--prod-muted); font-size: 10.5px; }
+/* Kurumsal tasarım sistemi — tüm sayfalarda ortak görünüm */
+.landing-bubble-layer { display: none !important; }
+.prod-page-h { align-items: center; flex-wrap: wrap; gap: 12px 16px; margin-bottom: 18px; }
+.prod-page-h > div:first-child { flex: 1 1 420px; min-width: 0; }
+.prod-page-h > :last-child { flex: none; margin-left: auto; }
+.prod-page-h h1 { font-size: clamp(26px, 2.7vw, 32px); line-height: 1.1; letter-spacing: -.04em; }
+.prod-page-h .prod-sub { max-width: 72ch; }
+.prod-page-h .prod-btn, .prod-page-h .prod-badge { white-space: nowrap; }
+.prod-eyebrow { font-size: 10.5px; letter-spacing: .065em; text-transform: uppercase; font-weight: 800; color: var(--prod-brand); }
+.prod-sub { color: var(--prod-muted); font-size: 12.8px; line-height: 1.62; }
+.prod-card { border: 1px solid var(--prod-line); background: #fff; padding: 16px 17px; }
+.prod-card > h2 { font-size: 15px; letter-spacing: -.015em; line-height: 1.3; }
+.prod-btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 38px; box-sizing: border-box; }
+.prod-btn.sm { min-height: 31px; }
+.prod-input, .prod-select, .prod-textarea { background: #FCFBF7; border: 1px solid #E4DED2; color: var(--prod-ink); font-size: 12.5px; padding: 9px 11px; }
+.prod-input::placeholder, .prod-textarea::placeholder { color: #98A099; }
+.prod-input:focus, .prod-select:focus, .prod-textarea:focus { background: #fff; border-color: #CFE0D6; box-shadow: 0 0 0 3px rgba(22,105,76,.08); }
+.prod-empty { padding: 34px 20px; border: 1px dashed #DDD7CA; border-radius: 12px; background: #FCFBF7; font-size: 12px; line-height: 1.6; }
+.prod-empty b { display: block; margin-bottom: 4px; color: var(--prod-ink); font-size: 14px; }
+.prod-card .prod-row { row-gap: 8px; }
+.prod-profile-account-card .prod-btn, .prod-profile-side .prod-btn { min-height: 32px; }
+@media (max-width: 1040px) {
+  .prod-shell-side > .prod-brand { margin-right: auto; }
+  .prod-shell-hood { display: none !important; }
+  .prod-page-h { align-items: flex-start; }
+  .prod-page-h > :last-child { margin-left: 0; }
+}
+@media (max-width: 560px) {
+  .prod-page-h h1 { font-size: 26px; }
+  .prod-page-h { gap: 8px; margin-bottom: 14px; }
+  .prod-card { padding: 14px; border-radius: 14px; }
+}
+/* Bağlantı ve metin tutarlılığı */
+a { color: var(--prod-brand); text-underline-offset: 2px; }
+a.prod-btn, a.prod-btn:hover, .prod-btn { color: #fff; }
+a.prod-btn.ghost, a.prod-btn.ghost:hover { color: var(--prod-ink); }
+.prod-card a:not(.prod-btn) { color: var(--prod-brand); text-decoration-thickness: 1px; }
+.prod-card a:not(.prod-btn):hover { text-decoration-thickness: 2px; }
+.prod-auth-help { font-size: 11px; line-height: 1.65; margin: 5px 0; }
+.prod-auth-help + .prod-auth-help { margin-top: 3px; }
+.prod-note a { color: var(--prod-brand); font-weight: 700; }
+.prod-hero-note { display: flex; align-items: center; width: 100%; }
+.prod-directory-link { display: flex; width: max-content; max-width: 100%; margin-top: 8px; }
+
+/* Statik sayfa gövde tipografisi */
+.prod-main > .prod-title { font-size: clamp(28px, 3.2vw, 36px); }
+.prod-card p, .prod-card li { line-height: 1.68; }
+.prod-card ul, .prod-card ol { padding-left: 20px; }
+.prod-card li + li { margin-top: 4px; }
+/* Odak ve statik sayfa tutarlılığı */
+:where(button, a, input, select, textarea):focus-visible { outline: 2px solid #9CC9B1; outline-offset: 2px; }
+.site-footer a, .press-footer a, .mun-footer a, .site-top a:not(.prod-btn), .press-top a:not(.prod-btn), .mun-top a:not(.prod-btn) { color: var(--prod-brand); }
+.site-footer a:hover, .press-footer a:hover, .mun-footer a:hover { text-decoration: underline; }
+.site-top .prod-brand, .press-top .prod-brand, .mun-top .prod-brand { display: inline-flex; align-items: center; gap: 8px; }
+/* Mobil başlık ve sayfa nefes alanı */
+@media (max-width: 1040px) {
+  .prod-shell { padding-top: 18px; }
+  .prod-shell-side { margin-bottom: 12px; }
+  .prod-shell-main > .prod-page-h { margin-top: 7px; }
+  .prod-shell-main > .prod-page-h .prod-eyebrow { margin: 0 0 3px; font-size: 9.5px; letter-spacing: .075em; }
+  .prod-shell-main > .prod-page-h h1 { margin-top: 0; }
+  .prod-shell-main > .prod-page-h .prod-sub { max-width: 46ch; }
+}
+@media (max-width: 560px) {
+  .prod-auth-wrap { padding-left: 16px; padding-right: 16px; }
+  .prod-auth-help { font-size: 10.5px; }
+  .prod-directory-link { font-size: 10.5px; }
+}
