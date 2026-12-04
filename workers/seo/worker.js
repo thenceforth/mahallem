@@ -1,3 +1,5 @@
+import { sendPushNotification, deserializeVapidKeys } from "web-push-browser";
+
 const SITE = 'https://mahallemiz.net';
 const BRAND = '#16694C';
 const INK = '#1B2A22';
@@ -303,6 +305,30 @@ async function newsletter(request, env, url) {
   }
 }
 
+async function sendPendingPushes(env) {
+  if (!env.VAPID_PRIVATE_KEY || !env.VAPID_PUBLIC_KEY) return { ok: false, error: 'VAPID eksik.' };
+  var rows = await newsletterDb(env, 'notifications?push_sent_at=is.null&select=id,profile_id,title,body,link_view&order=created_at.asc&limit=50');
+  if (!rows || !rows.length) return { ok: true, sent: 0, notifications: 0 };
+  var vkeys = await deserializeVapidKeys({ publicKey: env.VAPID_PUBLIC_KEY, privateKey: env.VAPID_PRIVATE_KEY });
+  var sent = 0, failed = 0;
+  for (const row of rows) {
+    var subs = await newsletterDb(env, 'push_subscriptions?profile_id=eq.' + encodeURIComponent(row.profile_id) + '&select=endpoint,p256dh,auth');
+    for (const sub of (subs || [])) {
+      try {
+        await sendPushNotification(vkeys, { endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } }, env.VAPID_SUBJECT || 'mailto:destek@mahallemiz.net', JSON.stringify({ title: row.title, body: row.body || '', url: 'https://mahallemiz.net/' }));
+        sent++;
+      } catch (e) {
+        failed++;
+        try {
+          await newsletterDb(env, 'push_subscriptions?endpoint=eq.' + encodeURIComponent(sub.endpoint), { method: 'DELETE', prefer: 'return=minimal' });
+        } catch (x) {}
+      }
+    }
+    await newsletterDb(env, 'notifications?id=eq.' + encodeURIComponent(row.id), { method: 'PATCH', prefer: 'return=minimal', body: { push_sent_at: new Date().toISOString() } });
+  }
+  return { ok: true, sent: sent, failed: failed, notifications: rows.length };
+}
+
 async function digestCandidates(env, profileId) {
   const res = await fetch(env.SUPABASE_URL.replace(/\/$/, '') + '/rest/v1/rpc/weekly_digest_candidates', {
     method: 'POST',
@@ -441,11 +467,17 @@ async function digest(request, env, url) {
 
 export default {
   async scheduled(event, env, ctx) {
-    ctx.waitUntil(runWeeklyDigest(env));
+    if (event.cron === '0 7 * * SUN') ctx.waitUntil(runWeeklyDigest(env));
+    else ctx.waitUntil(sendPendingPushes(env));
   },
   async fetch(request, env) {
     const url = new URL(request.url);
     if (url.pathname.startsWith('/api/newsletter/')) return newsletter(request, env, url);
+    if (url.pathname === '/api/push/run' && request.method === 'POST') {
+      const auth = request.headers.get('authorization') || '';
+      if (!env.NEWSLETTER_ADMIN_TOKEN || auth !== 'Bearer ' + env.NEWSLETTER_ADMIN_TOKEN) return new Response(JSON.stringify({ ok: false, error: 'Yetkisiz.' }), { status: 401, headers: { 'content-type': 'application/json' } });
+      return new Response(JSON.stringify(await sendPendingPushes(env)), { status: 200, headers: { 'content-type': 'application/json' } });
+    }
     if (url.pathname.startsWith('/api/digest/')) return digest(request, env, url);
     if (url.pathname === '/sitemap.xml') return sitemap(env);
     if (url.pathname === '/mahalleler' || url.pathname === '/mahalleler/') {

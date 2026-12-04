@@ -1,0 +1,22 @@
+lockfileVersion: '9.0'
+
+settings:
+  autoInstallPeers: true
+  excludeLinksFromLockfile: false
+
+importers:
+
+  .:
+    dependencies:
+      web-push-browser:
+        specifier: ^1.4.2
+        version: 1.4.2
+
+packages:
+
+  web-push-browser@1.4.2:
+    resolution: {integrity: sha512-U4gs2JdGtjJ9QAezpLLbqTBfjXWttoy0N0c+RU8wCadG074/C7TVocX92B3aYfhda1ZJzU36UOMZZIkJsuBOQg==}
+
+snapshots:
+
+  web-push-browser@1.4.2: {}

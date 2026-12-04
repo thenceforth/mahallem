@@ -338,6 +338,12 @@ function toast(text) {
       state.profile.referral_count = 0;
     }
     try {
+      var ps = await api('/rest/v1/push_subscriptions?select=id&profile_id=eq.' + encodeURIComponent(state.session.user_id) + '&limit=1');
+      state.profile.push_enabled = !!(ps && ps.length);
+    } catch (e) {
+      state.profile.push_enabled = false;
+    }
+    try {
       var dg = await api('/rest/v1/digest_preferences?select=enabled&profile_id=eq.' + encodeURIComponent(state.session.user_id));
       state.profile.digest_enabled = !!(dg && dg[0] && dg[0].enabled);
     } catch (e) {
@@ -5230,6 +5236,8 @@ function toast(text) {
         '<div class="prod-row" style="gap:6px"><input class="prod-input" id="invite-link" readonly value="' + esc(location.origin + '/?ref=' + encodeURIComponent(p.user_no || '')) + '" style="min-width:0"><button class="prod-btn sm" id="copy-invite" type="button">Kopyala</button></div>' +
         '<a class="prod-btn ghost sm" style="margin-top:9px;display:inline-flex" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent('Mahallemiz’e katıl, mahallendeki komşularla buluş: ' + location.origin + '/?ref=' + encodeURIComponent(p.user_no || '')) + '">WhatsApp’tan gönder</a>' +
         '<p class="prod-note" style="margin-top:9px">Davet ettiğin kişi: <b>' + Number(p.referral_count || 0) + '</b></p></section>' +
+      '<section class="prod-card"><h2>Anlık bildirimler</h2><p class="prod-sub" style="margin:0 0 10px">Yorum, yanıt ve mesaj geldiğinde telefonuna anlık bildirim al.</p>' +
+        '<div class="prod-row" style="align-items:center;justify-content:space-between"><span class="prod-note" style="margin:0">' + (p.push_enabled ? 'Açık' : 'Kapalı') + '</span><button class="prod-btn ' + (p.push_enabled ? 'ghost' : '') + ' sm" id="push-toggle" type="button">' + (p.push_enabled ? 'Bildirimleri kapat' : 'Bildirimleri aç') + '</button></div></section>' +
       '<section class="prod-card"><h2>Haftalık özet</h2><p class="prod-sub" style="margin:0 0 10px">Her hafta mahallendeki, ilçendeki ve ilindeki yeni paylaşımlardan kısa bir özet e-postası al. Yeni paylaşım yoksa e-posta gönderilmez.</p>' +
         '<div class="prod-row" style="align-items:center;justify-content:space-between"><span class="prod-note" style="margin:0">' + (p.digest_enabled ? 'Açık' : 'Kapalı') + '</span><button class="prod-btn ' + (p.digest_enabled ? 'ghost' : '') + ' sm" id="digest-toggle" type="button">' + (p.digest_enabled ? 'Özeti kapat' : 'Haftalık özeti aç') + '</button></div></section>' +
       ((state.blockedUsers && state.blockedUsers.length) ? '<section class="prod-card"><h2>Engellenenler</h2>' + state.blockedUsers.map(function (u) {
@@ -5291,6 +5299,51 @@ function toast(text) {
     setTimeout(function () { input.focus(); }, 30);
   }
 
+  function vapidKeyBytes(base64) {
+    var padded = (base64 + '='.repeat((4 - base64.length % 4) % 4)).replace(/-/g, '+').replace(/_/g, '/');
+    var raw = atob(padded);
+    var arr = new Uint8Array(raw.length);
+    for (var i = 0; i < raw.length; i++) arr[i] = raw.charCodeAt(i);
+    return arr;
+  }
+
+  async function enablePush() {
+    if (!('Notification' in window) || !('PushManager' in window) || !('serviceWorker' in navigator) || !CFG.vapidPublicKey) {
+      toast('Bu tarayıcı anlık bildirimi desteklemiyor.'); return;
+    }
+    var perm = await Notification.requestPermission();
+    if (perm !== 'granted') { toast('Bildirim izni verilmedi.'); return; }
+    try {
+      var reg = await navigator.serviceWorker.ready;
+      var sub = await reg.pushManager.getSubscription();
+      if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: vapidKeyBytes(CFG.vapidPublicKey) });
+      var j = sub.toJSON();
+      await api('/rest/v1/push_subscriptions?on_conflict=endpoint', {
+        method: 'POST',
+        headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
+        body: JSON.stringify({ profile_id: state.session.user_id, endpoint: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth, updated_at: new Date().toISOString() })
+      });
+      state.profile.push_enabled = true;
+      renderApp();
+      toast('Anlık bildirimler açıldı.');
+    } catch (e) { toast(e.message || 'Bildirim açılamadı.'); }
+  }
+
+  async function disablePush() {
+    try {
+      var reg = await navigator.serviceWorker.ready;
+      var sub = await reg.pushManager.getSubscription();
+      if (sub) {
+        var endpoint = sub.endpoint;
+        await sub.unsubscribe().catch(function () {});
+        await api('/rest/v1/push_subscriptions?endpoint=eq.' + encodeURIComponent(endpoint), { method: 'DELETE' });
+      }
+      state.profile.push_enabled = false;
+      renderApp();
+      toast('Anlık bildirimler kapatıldı.');
+    } catch (e) { toast(e.message || 'Bildirim kapatılamadı.'); }
+  }
+
   async function toggleDigest() {
     var next = !(state.profile && state.profile.digest_enabled);
     try {
@@ -5325,6 +5378,7 @@ function toast(text) {
     if (el.id === 'signout') { signOut(); return; }
     if (el.id === 'delete-account') { openDeleteAccount(); return; }
     if (el.id === 'digest-toggle') { toggleDigest(); return; }
+    if (el.id === 'push-toggle') { if (state.profile && state.profile.push_enabled) disablePush(); else enablePush(); return; }
     if (el.dataset && el.dataset.blockUser) {
       var blockId = el.dataset.blockUser;
       if (!confirm('Bu komşunun paylaşımlarını ve yorumlarını görmek istemiyor musun?')) return;

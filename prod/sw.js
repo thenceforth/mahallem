@@ -63,3 +63,30 @@ self.addEventListener('fetch', function (event) {
     );
   }
 });
+
+/* Web push */
+self.addEventListener('push', function (event) {
+  var payload = {};
+  try { payload = event.data ? event.data.json() : {}; } catch (e) { payload = { title: 'Mahallemiz', body: event.data ? event.data.text() : '' }; }
+  event.waitUntil(self.registration.showNotification(payload.title || 'Mahallemiz', {
+    body: payload.body || '',
+    icon: '/icons/icon-192.png',
+    badge: '/icons/icon-192.png',
+    data: { url: payload.url || 'https://mahallemiz.net/' },
+    tag: payload.tag || 'mahallemiz'
+  }));
+});
+
+self.addEventListener('notificationclick', function (event) {
+  event.notification.close();
+  var target = (event.notification.data && event.notification.data.url) || 'https://mahallemiz.net/';
+  event.waitUntil(clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (list) {
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].url.indexOf('mahallemiz.net') >= 0) {
+        list[i].navigate(target);
+        return list[i].focus();
+      }
+    }
+    if (clients.openWindow) return clients.openWindow(target);
+  }));
+});
