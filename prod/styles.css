@@ -2005,3 +2005,74 @@ a.prod-btn.ghost, a.prod-btn.ghost:hover { color: var(--prod-ink); }
 .prod-event-main > p { display: flex; align-items: center; gap: 4px; margin: 0; color: #6E7B73; font-size: 10px; line-height: 1.45; }
 .prod-event-main .prod-rsvp { margin-bottom: 0; }
 @media (max-width: 560px) { .prod-poll-inputs { grid-template-columns: 1fr; } .prod-alert-fields { grid-template-columns: 1fr; } .prod-event-card { padding: 12px; gap: 9px; } }
+
+/* İlk açılış yükleme ekranı — yalnızca CSS, transform/opacity tabanlı */
+.prod-loading {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  padding: 40px 24px 80px;
+  text-align: center;
+  background:
+    radial-gradient(ellipse 55% 55% at 50% 38%, rgba(22,105,76,.07), transparent 72%),
+    var(--prod-bg, #F7F4ED);
+  color: var(--prod-ink, #203026);
+}
+.prod-loader {
+  position: relative;
+  width: 58px;
+  height: 58px;
+  display: grid;
+  place-items: center;
+  margin-bottom: 18px;
+}
+.prod-loader::before,
+.prod-loader::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  pointer-events: none;
+}
+.prod-loader::before { border: 2px solid #DFE9E2; }
+.prod-loader::after {
+  border: 2px solid transparent;
+  border-top-color: var(--prod-brand, #16694C);
+  border-right-color: rgba(22,105,76,.22);
+  animation: mhLoaderOrbit 1.55s linear infinite;
+  will-change: transform;
+}
+.prod-loader-mark {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border-radius: 11px;
+  background: var(--prod-brand, #16694C);
+  color: #fff;
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: -.05em;
+  box-shadow: 0 5px 16px -8px rgba(22,105,76,.55);
+}
+.prod-loading-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: -.02em;
+  color: var(--prod-ink, #203026);
+}
+.prod-loading-sub {
+  margin: 5px 0 0;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: .01em;
+  color: var(--prod-muted, #6E7B73);
+}
+@keyframes mhLoaderOrbit { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .prod-loader::after { animation: none; border-top-color: var(--prod-brand, #16694C); }
+}

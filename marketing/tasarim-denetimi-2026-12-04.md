@@ -100,3 +100,9 @@ Tarih: 4 Aralık 2026
 - Doğrulanmış sakinler için aktiviteye göre **Aktif komşu / Güvenilir komşu** rozetleri.
 - Yorumlarda şikâyet butonu.
 - `app.js?v=160`, `styles.css?v=95`, `admin.js?v=10`.
+
+
+## Yükleme ekranı
+- İlk açılış ve Ctrl+F5 sırasında marka monogramı, ince halka animasyonu ve yükleme metni.
+- Yalnızca CSS transform animasyonu; JS döngüsü yok, `prefers-reduced-motion` desteği var.
+- `styles.css?v=96`.
