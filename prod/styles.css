@@ -1493,3 +1493,13 @@ body.prod-body {
 @media (max-width: 1040px) {
   .prod-shell-side, .prod-shell-rail { max-height: none; overflow: visible; padding-right: 0; }
 }
+
+/* İki adımlı doğrulama */
+.mfa-modal { max-width: 430px; text-align: left; }
+.mfa-modal h3 { text-align: center; }
+.mfa-modal > p { text-align: center; }
+.mfa-qr { display: flex; align-items: center; justify-content: center; margin: 12px auto 4px; width: 210px; height: 210px; background: #fff; border: 1px solid var(--prod-line); border-radius: 12px; padding: 8px; overflow: hidden; }
+.mfa-qr svg { width: 100%; height: 100%; display: block; }
+.mfa-secret { margin: 5px 0 11px !important; text-align: center !important; font-size: 10.5px !important; color: var(--prod-muted) !important; word-break: break-all; }
+.mfa-secret code { color: var(--prod-ink); font-size: 10px; }
+.mfa-code-input { text-align: center; font-size: 22px !important; letter-spacing: 7px; font-weight: 700; height: 46px; }

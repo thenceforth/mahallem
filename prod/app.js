@@ -402,6 +402,12 @@ function toast(text) {
     var rows = await api('/rest/v1/profiles?select=id,display_name,user_no,role,active_hood_id,guest_hood_id,verified,created_at,display_name_set,terms_accepted_at,terms_version&id=eq.' + encodeURIComponent(state.session.user_id));
     if (!rows || !rows.length) throw new Error('Profil kaydı bulunamadı. Lütfen tekrar giriş yap.');
     state.profile = rows[0];
+    state.profile.mfa_enabled = false;
+    state.profile.mfa_factor_id = null;
+    try {
+      var mf = await api('/rest/v1/user_mfa?select=factor_id,enabled&profile_id=eq.' + encodeURIComponent(state.session.user_id));
+      if (mf && mf[0] && mf[0].enabled) { state.profile.mfa_enabled = true; state.profile.mfa_factor_id = mf[0].factor_id; }
+    } catch (e) {}
     state.profile.active_hood_name = '';
     if (state.profile.active_hood_id) {
       try {
@@ -592,6 +598,135 @@ function toast(text) {
     } catch (e) {}
   }
 
+  async function getMfaFactor() {
+    try {
+      var rows = await api('/rest/v1/user_mfa?select=factor_id,enabled&profile_id=eq.' + encodeURIComponent(state.session.user_id));
+      if (rows && rows[0] && rows[0].enabled) return rows[0];
+    } catch (e) {}
+    return null;
+  }
+
+  function renderMfaGate(errorText) {
+    APP.innerHTML =
+      '<div class="prod-top"><div class="prod-top-in"><a class="prod-brand" href="./">' + icon('home', 22) + ' Mahallemiz</a>' +
+        '<div class="prod-top-actions"><button class="prod-btn ghost sm" id="mfa-signout" type="button">Çıkış</button></div></div></div>' +
+      '<main class="prod-main"><div class="prod-auth-wrap">' +
+        '<p class="prod-eyebrow">Güvenlik</p><h1 class="prod-title">İki adımlı doğrulama</h1>' +
+        '<p class="prod-sub">Authenticator uygulamandaki 6 haneli kodu girerek girişi tamamla.</p>' +
+        '<section class="prod-card" style="margin-top:16px"><form id="mfa-gate-form">' +
+          '<label class="prod-field"><span>Doğrulama kodu</span><input class="prod-input mfa-code-input" id="mfa-gate-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000" required></label>' +
+          (errorText ? '<p class="prod-error" id="mfa-gate-error">' + esc(errorText) + '</p>' : '<p class="prod-error" id="mfa-gate-error" hidden></p>') +
+          '<div class="prod-row"><button class="prod-btn" id="mfa-gate-submit" type="submit">Girişi tamamla</button></div>' +
+        '</form></section>' +
+        '<p class="prod-note">Koduna ulaşamıyorsan destek@mahallemiz.net adresine yaz.</p>' +
+      '</div></main>';
+    document.getElementById('mfa-signout').onclick = function () { clearSession(); renderLanding(); };
+    var form = document.getElementById('mfa-gate-form');
+    var btn = document.getElementById('mfa-gate-submit');
+    var err = document.getElementById('mfa-gate-error');
+    form.onsubmit = async function (e) {
+      e.preventDefault();
+      var code = String(document.getElementById('mfa-gate-code').value || '').replace(/\D/g, '');
+      if (code.length !== 6) { err.hidden = false; err.textContent = '6 haneli kodu gir.'; return; }
+      btn.disabled = true;
+      err.hidden = true;
+      try {
+        var ch = await api('/auth/v1/factors/' + encodeURIComponent(state.mfaFactorId) + '/challenge', { method: 'POST', body: '{}' });
+        var data = await api('/auth/v1/factors/' + encodeURIComponent(state.mfaFactorId) + '/verify', { method: 'POST', body: JSON.stringify({ challenge_id: ch.id, code: code }) });
+        saveSession(normalizeSession(data));
+        resolveMfaGate(true);
+      } catch (ex) {
+        btn.disabled = false;
+        err.hidden = false;
+        err.textContent = 'Kod doğrulanamadı. Yeni kodu dene.';
+      }
+    };
+    setTimeout(function () { var i = document.getElementById('mfa-gate-code'); if (i) i.focus(); }, 40);
+  }
+
+  function resolveMfaGate(value) {
+    if (state._mfaResolve) { var r = state._mfaResolve; state._mfaResolve = null; r(value); }
+  }
+
+  async function ensureMfaGate() {
+    var claims = decodeJwt(state.session.access_token || '');
+    if (claims.aal === 'aal2') return true;
+    var factor = await getMfaFactor();
+    if (!factor) return true;
+    state.mfaFactorId = factor.factor_id;
+    return await new Promise(function (resolve) {
+      state._mfaResolve = resolve;
+      renderMfaGate('');
+    });
+  }
+
+  async function startMfaEnrollment() {
+    try {
+      var factor = await api('/auth/v1/factors', { method: 'POST', body: JSON.stringify({ factor_type: 'totp', friendly_name: 'Mahallemiz' }) });
+      openMfaEnrollModal(factor);
+    } catch (e) { toast(e.message || '2FA başlatılamadı.'); }
+  }
+
+  function openMfaEnrollModal(factor) {
+    var wrap = document.createElement('div');
+    wrap.className = 'prod-confirm-overlay';
+    wrap.setAttribute('role', 'presentation');
+    var qr = String(factor.totp && factor.totp.qr_code || '').replace(/<\?xml[^>]*\?>/, '');
+    var secret = factor.totp && factor.totp.secret || '';
+    wrap.innerHTML = '<div class="prod-confirm mfa-modal" role="dialog" aria-modal="true" aria-labelledby="mfa-modal-title">' +
+      '<h3 id="mfa-modal-title">2FA’yı aç</h3>' +
+      '<p>Authenticator uygulamana QR kodu okut veya gizli anahtarı gir.</p>' +
+      '<div class="mfa-qr">' + qr + '</div>' +
+      '<p class="mfa-secret">Gizli anahtar: <code>' + esc(secret) + '</code></p>' +
+      '<label class="prod-field"><span>Uygulamadaki 6 haneli kod</span><input class="prod-input mfa-code-input" id="mfa-enroll-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000"></label>' +
+      '<p class="prod-error" id="mfa-enroll-error" hidden></p>' +
+      '<div class="prod-confirm-actions"><button class="prod-btn ghost sm" id="mfa-enroll-cancel" type="button">Vazgeç</button><button class="prod-btn sm" id="mfa-enroll-submit" type="button">Doğrula ve aç</button></div>' +
+      '</div>';
+    document.body.appendChild(wrap);
+    var btn = document.getElementById('mfa-enroll-submit');
+    var err = document.getElementById('mfa-enroll-error');
+    function close() { wrap.remove(); }
+    document.getElementById('mfa-enroll-cancel').onclick = async function () {
+      close();
+      api('/auth/v1/factors/' + encodeURIComponent(factor.id), { method: 'DELETE' }).catch(function () {});
+    };
+    wrap.addEventListener('click', function (e) { if (e.target === wrap) { close(); api('/auth/v1/factors/' + encodeURIComponent(factor.id), { method: 'DELETE' }).catch(function () {}); } });
+    btn.onclick = async function () {
+      var code = String(document.getElementById('mfa-enroll-code').value || '').replace(/\D/g, '');
+      if (code.length !== 6) { err.hidden = false; err.textContent = '6 haneli kodu gir.'; return; }
+      btn.disabled = true;
+      err.hidden = true;
+      try {
+        var ch = await api('/auth/v1/factors/' + encodeURIComponent(factor.id) + '/challenge', { method: 'POST', body: '{}' });
+        var data = await api('/auth/v1/factors/' + encodeURIComponent(factor.id) + '/verify', { method: 'POST', body: JSON.stringify({ challenge_id: ch.id, code: code }) });
+        saveSession(normalizeSession(data));
+        await api('/rest/v1/user_mfa?on_conflict=profile_id', {
+          method: 'POST',
+          headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
+          body: JSON.stringify({ profile_id: state.session.user_id, factor_id: factor.id, friendly_name: 'Mahallemiz', enabled: true, updated_at: new Date().toISOString() })
+        });
+        close();
+        await loadProfile();
+        renderApp();
+        toast('İki adımlı doğrulama açıldı.');
+      } catch (e) { btn.disabled = false; err.hidden = false; err.textContent = e.message || 'Kod doğrulanamadı.'; }
+    };
+    setTimeout(function () { var i = document.getElementById('mfa-enroll-code'); if (i) i.focus(); }, 40);
+  }
+
+  async function disableMfa() {
+    var sure = await siteConfirm({ title: '2FA’yı kapat?', text: 'İki adımlı doğrulama kapatılacak. Bir sonraki girişte yalnızca e-posta/Google doğrulaması kullanılacak.', confirmLabel: '2FA’yı kapat', cancelLabel: 'Vazgeç', danger: true });
+    if (!sure) return;
+    try {
+      await api('/auth/v1/factors/' + encodeURIComponent(state.profile.mfa_factor_id), { method: 'DELETE' });
+      await api('/rest/v1/user_mfa?profile_id=eq.' + encodeURIComponent(state.session.user_id), { method: 'DELETE' });
+      state.profile.mfa_enabled = false;
+      state.profile.mfa_factor_id = null;
+      renderApp();
+      toast('İki adımlı doğrulama kapatıldı.');
+    } catch (e) { toast(e.message || '2FA kapatılamadı.'); }
+  }
+
   async function boot() {
     try {
       captureInviteToken();
@@ -609,6 +744,7 @@ function toast(text) {
       }
       history.replaceState(null, '', location.pathname);
       await loadUser();
+      if (!(await ensureMfaGate())) return;
       await loadProfile();
       await loadBlockedUsers();
       reportDevice();
@@ -5450,6 +5586,8 @@ function toast(text) {
         '<p class="prod-note" style="margin-top:9px">Davet ettiğin kişi: <b>' + Number(p.referral_count || 0) + '</b></p></section>' +
       '<section class="prod-card"><h2>Anlık bildirimler</h2><p class="prod-sub" style="margin:0 0 10px">Yorum, yanıt ve mesaj geldiğinde telefonuna anlık bildirim al.</p>' +
         '<div class="prod-row" style="align-items:center;justify-content:space-between"><span class="prod-note" style="margin:0">' + (p.push_enabled ? 'Açık' : 'Kapalı') + '</span><button class="prod-btn ' + (p.push_enabled ? 'ghost' : '') + ' sm" id="push-toggle" type="button">' + (p.push_enabled ? 'Bildirimleri kapat' : 'Bildirimleri aç') + '</button></div></section>' +
+      '<section class="prod-card"><h2>İki adımlı doğrulama</h2><p class="prod-sub" style="margin:0 0 8px">Hesabına authenticator uygulamasıyla ikinci bir güvenlik katmanı ekle.</p>' +
+        '<div class="prod-row" style="align-items:center;justify-content:space-between"><span class="prod-badge">' + (p.mfa_enabled ? 'Açık' : 'Kapalı') + '</span><button class="prod-btn ' + (p.mfa_enabled ? 'ghost' : '') + ' sm" id="mfa-toggle" type="button">' + (p.mfa_enabled ? '2FA’yı kapat' : '2FA’yı aç') + '</button></div></section>' +
       '<section class="prod-card"><h2>Haftalık özet</h2><p class="prod-sub" style="margin:0 0 10px">Her hafta mahallendeki, ilçendeki ve ilindeki yeni paylaşımlardan kısa bir özet e-postası al. Yeni paylaşım yoksa e-posta gönderilmez.</p>' +
         '<div class="prod-row" style="align-items:center;justify-content:space-between"><span class="prod-note" style="margin:0">' + (p.digest_enabled ? 'Açık' : 'Kapalı') + '</span><button class="prod-btn ' + (p.digest_enabled ? 'ghost' : '') + ' sm" id="digest-toggle" type="button">' + (p.digest_enabled ? 'Özeti kapat' : 'Haftalık özeti aç') + '</button></div></section>' +
       '<section class="prod-card"><h2>Engellenenler</h2>' +
@@ -5596,6 +5734,7 @@ function toast(text) {
     if (el.id === 'delete-account') { openDeleteAccount(); return; }
     if (el.id === 'digest-toggle') { toggleDigest(); return; }
     if (el.id === 'push-toggle') { if (state.profile && state.profile.push_enabled) disablePush(); else enablePush(); return; }
+    if (el.id === 'mfa-toggle') { if (state.profile && state.profile.mfa_enabled) disableMfa(); else startMfaEnrollment(); return; }
     if (el.dataset && el.dataset.blockUser) {
       var blockId = el.dataset.blockUser;
       var sureBlock = await siteConfirm({
