@@ -1298,6 +1298,8 @@ body.prod-body {
 .prod-modal h2 { margin:0 0 8px; }
 .prod-modal .prod-field { margin-top:14px; }
 .prod-btn.danger, .prod-btn.ghost.danger { border-color:#E3B4B4; color:#A33131; }
+.prod-btn.ghost.danger { background:#fff; }
+.prod-btn.ghost.danger:hover { background:#FDF3F1; border-color:#D89E9E; color:#8C2727; }
 .prod-btn.danger { background:#A33131; border-color:#A33131; color:#fff; }
 .prod-btn.danger:hover { background:#8C2727; border-color:#8C2727; }
 

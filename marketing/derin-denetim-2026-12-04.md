@@ -129,3 +129,23 @@ Test:
 
 - App: `app.js?v=190`, `styles.css?v=113`
 - Migration: `115_rls_initplan_and_policy_cleanup.sql`, `116_feed_cursor_pagination.sql`
+
+## Giriş sayfası, silme butonu ve doğrulama e-postası
+
+### Doğrulama sayfası
+- `/api/auth/verify` HTML sayfası yerine statik `/giris-dogrula` sayfasına 302 yönlendiriyor.
+- Statik sayfa `styles.css` kullanıyor; API’nin `default-src 'none'` CSP’si stilleri engellemiyor.
+- Sayfa tek kullanımlık token'ı göstermeden önce gerçek kullanıcı tıklaması bekliyor.
+- Test: API 302 → statik sayfa 200 → POST 302 → Supabase doğrulaması.
+
+### Hesabımı sil butonu
+- `prod-btn ghost danger` sınıfında kırmızı arka plan metinle aynı renkte kalıyordu; buton görünmez oluyordu.
+- Ghost danger için beyaz zemin ve kırmızı metin ayrı tanımlandı.
+- Hesaplanan stil: metin `rgb(163,49,49)`, zemin `rgb(255,255,255)`.
+
+### Doğrulama e-postası
+- Supabase “Confirm your email address” varsayılan İngilizce şablonu Türkçe, markalı şablonla değiştirildi.
+- Konu: “Mahallemiz e-posta adresini doğrula”.
+- KVKK bağlantısı ve destek adresi eklendi.
+
+- App: `app.js?v=190`, `styles.css?v=114`

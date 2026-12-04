@@ -29,7 +29,9 @@ function confirmationPage(tokenHash, type) {
   return new Response(html, { status: 200, headers: {
     'Content-Type': 'text/html; charset=utf-8',
     'Cache-Control': 'no-store, max-age=0',
-    'X-Robots-Tag': 'noindex, nofollow'
+    'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
+    'X-Robots-Tag': 'noindex, nofollow',
+    'Referrer-Policy': 'no-referrer'
   } });
 }
 
@@ -55,8 +57,11 @@ export async function onRequestGet(context) {
       return new Response('Geçersiz veya süresi dolmuş bağlantı.', { status: 400, headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' } });
     }
     // E-posta tarayıcıları GET isteğini otomatik yapabilir.
-    // Token'ı tüketmeden önce kullanıcıya gerçek bir tıklama göster.
-    return confirmationPage(tokenHash, type);
+    // Token'ı tüketmeden önce statik onay sayfasına yönlendir.
+    return new Response(null, { status: 302, headers: {
+      'Location': '/giris-dogrula?token_hash=' + encodeURIComponent(tokenHash) + '&type=' + encodeURIComponent(type),
+      'Cache-Control': 'no-store, max-age=0'
+    } });
   } catch (e) {
     return new Response('Bağlantı işlenemedi.', { status: 500, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
   }

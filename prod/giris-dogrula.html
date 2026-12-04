@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Girişini tamamla · Mahallemiz</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/styles.css?v=114">
+<style>
+  .verify-wrap { max-width: 430px; }
+  .verify-brand { text-align: center; margin-bottom: 18px; }
+  .verify-mark { width: 50px; height: 50px; border-radius: 14px; background: #1B5E4A; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 23px; font-weight: 850; margin: 0 auto 11px; }
+  .verify-card { text-align: center; }
+  .verify-card h1 { margin: 0 0 9px; font-size: 24px; line-height: 1.25; letter-spacing: -.5px; }
+  .verify-card > p { color: var(--prod-muted); font-size: 12.5px; line-height: 1.65; }
+  .verify-card .prod-btn { width: 100%; margin-top: 15px; }
+  .verify-note { margin: 15px 0 0 !important; color: #8B978F !important; font-size: 10px !important; line-height: 1.55 !important; }
+  .verify-extra { margin: 14px 0 0 !important; color: #9AA59D !important; font-size: 9px !important; line-height: 1.55 !important; }
+  .verify-error { display: none; margin: 12px 0 0 !important; padding: 9px 10px; border: 1px solid #E8C9C2; border-radius: 8px; background: #FCF3F1; color: #9E3E2D !important; font-size: 10px !important; line-height: 1.5 !important; }
+</style>
+</head>
+<body class="prod-body">
+<main class="prod-auth-wrap verify-wrap">
+  <div class="verify-brand"><div class="verify-mark">M</div><div class="prod-brand" style="justify-content:center">Mahallemiz</div></div>
+  <section class="prod-card verify-card">
+    <h1>Girişini tamamla</h1>
+    <p>Mahallemiz hesabına giriş bağlantın hazır. Devam etmek için aşağıdaki butona tıkla.</p>
+    <p class="verify-error" id="verify-error">Bağlantı bilgisi eksik görünüyor. E-postadaki bağlantıyı yeniden açmayı dene.</p>
+    <form id="verify-form" method="post" action="/api/auth/verify">
+      <input type="hidden" name="token" id="verify-token">
+      <input type="hidden" name="type" id="verify-type">
+      <button class="prod-btn" id="verify-submit" type="submit">Giriş yap</button>
+    </form>
+    <p class="verify-note">Bağlantıyı sen istemediysen bu sayfayı kapatabilirsin. Bağlantı tek kullanımlıktır.</p>
+    <p class="verify-extra">Neden ekstra bir buton var? E-posta güvenlik tarayıcılarının tek kullanımlık bağlantıyı senden önce tüketmesini engelliyoruz.</p>
+  </section>
+</main>
+<script src="/giris-dogrula.js?v=1"></script>
+</body>
+</html>
