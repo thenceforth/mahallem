@@ -1742,7 +1742,6 @@ a.prod-btn {
 .sifre-wrap .prod-auth-help a:hover { text-decoration: underline; }
 .sifre-back { color: var(--prod-muted); font-size: 10.5px; }
 /* Kurumsal tasarım sistemi — tüm sayfalarda ortak görünüm */
-.landing-bubble-layer { display: none !important; }
 .prod-page-h { align-items: center; flex-wrap: wrap; gap: 12px 16px; margin-bottom: 18px; }
 .prod-page-h > div:first-child { flex: 1 1 420px; min-width: 0; }
 .prod-page-h > :last-child { flex: none; margin-left: auto; }
@@ -1817,3 +1816,18 @@ a.prod-btn.ghost, a.prod-btn.ghost:hover { color: var(--prod-ink); }
 .bulten-note { margin: 0 0 15px !important; color: var(--prod-muted); font-size: 11.5px !important; line-height: 1.65 !important; }
 .bulten-card .prod-btn { width: 100%; }
 @media (max-width: 520px) { .bulten-wrap { margin: 24px auto 40px; } }
+/* Landing canlı baloncukları — yumuşak süzülme ve canlı giriş */
+.landing-bubble { will-change: transform, opacity; }
+.landing-bubble.show { animation: landingBubbleFloat 4.6s ease-in-out infinite alternate; }
+@keyframes landingBubbleFloat {
+  0%   { transform: translate3d(0, 0, 0) rotate(var(--bubble-rot, 0deg)); }
+  45%  { transform: translate3d(3px, -7px, 0) rotate(calc(var(--bubble-rot, 0deg) + .35deg)); }
+  100% { transform: translate3d(-2px, -3px, 0) rotate(calc(var(--bubble-rot, 0deg) - .25deg)); }
+}
+@keyframes landingBubbleRing {
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--bubble-accent, #16694C) 42%, transparent); }
+  70%, 100% { box-shadow: 0 0 0 10px transparent; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .landing-bubble.show { animation: none !important; }
+}

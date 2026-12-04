@@ -995,7 +995,7 @@ function toast(text) {
       '<span class="landing-bubble-q"><span class="qa-mark">?</span><span class="qa-copy"><span class="qa-label">Soru</span>' + esc(p.q) + '</span></span>' +
       '<span class="landing-bubble-a"><span class="qa-mark">↳</span><span class="qa-copy"><span class="qa-label">Cevap</span>' + esc(p.a) + '</span></span></span></span>';
     host.appendChild(bubble);
-    setTimeout(function () { bubble.classList.add('show'); }, 30);
+    bubble.classList.add('show');
     setTimeout(function () {
       bubble.classList.remove('show');
       setTimeout(function () { bubble.remove(); }, 650);

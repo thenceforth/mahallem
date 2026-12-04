@@ -22,7 +22,7 @@ Tarih: 4 Aralık 2026
 - Mobil hesap menüsü ve mobil alt gezinme
 
 ## Tespit edilen sorunlar
-1. Landing sayfasındaki dekoratif sohbet/post-it katmanı istatistiklerin ve ürün önizlemesinin üzerine biniyordu.
+1. Landing canlı sohbet balonları bilinçli bir tasarım öğesiydi; önceki denetimde yanlışlıkla gizlenmişti.
 2. Statik sayfalarda eski `styles.css?v=61` sürümü kullanılıyordu; cache ve görünüm farkları oluşuyordu.
 3. Legal, basın ve belediye sayfalarında bağlantılar tarayıcının varsayılan mavi/mor rengindeydi.
 4. İşletmeler, gruplar ve mesajlar sayfalarında başlık aksiyonları dar ekranlarda taşabiliyordu.
@@ -32,7 +32,7 @@ Tarih: 4 Aralık 2026
 8. Profil ve hesap menüsü eski, düz liste görünümündeydi.
 
 ## Yapılan düzeltmeler
-- Landing dekoratif katmanı kaldırıldı; istatistik ve CTA alanı temizlendi.
+- Landing canlı sohbet balonları geri getirildi; 4,6 saniyelik yumuşak süzülme, canlı halka ve emoji parıltısı animasyonlarıyla çalışıyor.
 - Tüm statik sayfalar güncel stil sürümüne ve ortak marka başlığına bağlandı.
 - Global bağlantı rengi marka yeşiline çekildi; buton bağlantıları korunuyor.
 - Sayfa başlığı, alt metin, kart, buton, form ve boş durum stilleri ortak tasarım katmanına alındı.
@@ -59,5 +59,5 @@ Tarih: 4 Aralık 2026
 
 
 ## Son durum
-- Tüm statik sayfalar `styles.css?v=88` kullanıyor.
-- Uygulama sürümü `app.js?v=152`.
+- Tüm statik sayfalar `styles.css?v=90` kullanıyor.
+- Uygulama sürümü `app.js?v=153`.
