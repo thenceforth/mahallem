@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Hibrit odak çubuğu · 5 varyasyon · Mahallemiz</title>
+<style>
+:root{--ink:#1D3327;--muted:#728178;--brand:#1B5E4A;--line:#E3DCCE;--gold:#C59B55}
+*{box-sizing:border-box}
+body{margin:0;background:#F1ECE2;color:var(--ink);font-family:"Segoe UI Variable Text","Segoe UI",-apple-system,BlinkMacSystemFont,Inter,Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+button,input,textarea{font:inherit}
+.demo-top{background:linear-gradient(120deg,#F6F1E6,#FBF8EF 60%,#F1F7F1);border-bottom:1px solid #DDD4C4}
+.demo-top-in{max-width:1060px;margin:0 auto;padding:25px 22px 23px;display:flex;justify-content:space-between;align-items:flex-end;gap:20px}
+.brand{display:flex;align-items:center;gap:9px;color:#173F32;text-decoration:none;font-size:19px;font-weight:850;letter-spacing:-.04em}
+.brand-mark{width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;background:#1B5E4A;color:#fff;font-size:14px}
+.kicker{margin:16px 0 5px;color:#8A5A2B;font-size:9px;font-weight:900;letter-spacing:.14em;text-transform:uppercase}
+h1{margin:0;color:#173F32;font-size:clamp(27px,4vw,40px);line-height:1.05;letter-spacing:-1.1px}
+.lead{margin:8px 0 0;max-width:650px;color:#6D7C72;font-size:12.5px;line-height:1.65}
+.note{flex:none;max-width:230px;border:1px solid #E0D5C0;background:#FCF9F0;border-radius:11px;padding:11px 12px;color:#7D897F;font-size:9.5px;line-height:1.5}
+.note b{display:block;color:#415C4C;font-size:10px;margin-bottom:3px}
+.wrap{max-width:1060px;margin:0 auto;padding:16px 22px 52px}
+.tabs{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:12px}
+.tab{border:1px solid #DCD3C3;background:#FFFDF8;border-radius:999px;padding:8px 12px;color:#6E7D73;font-size:10px;font-weight:800;cursor:pointer;transition:.15s}
+.tab:hover{border-color:#BFD5C5;color:#1B5E4A}
+.tab.on{background:#1B5E4A;border-color:#1B5E4A;color:#fff;box-shadow:0 4px 12px -6px rgba(27,94,74,.45)}
+.shell{background:#FFFDF8;border:1px solid #E1D8C8;border-radius:17px;padding:18px;box-shadow:0 4px 18px -16px rgba(25,45,32,.45)}
+.head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;padding-bottom:13px;border-bottom:1px solid #F0EADD}
+.head h2{margin:0;color:#214432;font-size:20px;letter-spacing:-.4px;line-height:1.25}
+.head p{margin:4px 0 0;color:#7B887F;font-size:10.5px;line-height:1.55;max-width:730px}
+.tag{flex:none;border:1px solid #D3E2D7;background:#F1F8F2;color:#2C7253;border-radius:999px;padding:4px 8px;font-size:8px;font-weight:900;white-space:nowrap}
+.stage{background:#F4F1E8;border:1px solid #E6DFD1;border-radius:13px;padding:20px;margin-top:16px;display:flex;align-items:flex-start;justify-content:center;min-height:330px}
+.stage-inner{width:min(760px,100%)}
+.feed-context{display:flex;align-items:center;gap:7px;margin:0 0 10px;color:#8A958D;font-size:8.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase}
+.feed-context i{width:6px;height:6px;border-radius:50%;background:var(--gold);display:block}
+.height-note{display:inline-flex;align-items:center;gap:4px;margin:0 0 7px;color:#9AA59D;font-size:8px}
+.height-note b{color:#6F8175;font-weight:800}
+/* hybrid bar */
+.hybrid{width:100%;background:#fff;border:1px solid #E3DCCE;border-radius:13px;box-shadow:0 10px 28px -26px rgba(25,45,32,.55);overflow:hidden;transition:box-shadow .2s}
+.hybrid:hover{box-shadow:0 12px 28px -24px rgba(25,45,32,.55)}
+.hbar{display:flex;align-items:center;gap:7px;min-height:52px;padding:0 10px;cursor:pointer;outline:none}
+.hbar:focus-visible{box-shadow:inset 0 0 0 2px #BBD7C5}
+.scope-pin{width:29px;height:29px;flex:none;border-radius:9px;display:flex;align-items:center;justify-content:center;background:#EAF3ED;color:#1B6C50}
+.scope-pin svg{width:14px;height:14px}
+.scope-copy{flex:1;min-width:0;display:flex;align-items:center;gap:6px}
+.scope-copy b{display:block;color:#53695B;font-size:10px;line-height:1.2;font-weight:750;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.scope-badge{flex:none;border:1px solid #D5E7DA;background:#EDF7F0;color:#347559;border-radius:999px;padding:3px 6px;font-size:7px;font-weight:900;white-space:nowrap}
+.quick-group{display:flex;align-items:center;gap:2px;flex:none;padding:2px;border-radius:8px;background:#F5F1E7}
+.qbtn{width:25px;height:25px;border:0;border-radius:6px;background:transparent;color:#7C8D81;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;transition:.15s}
+.qbtn:hover{background:#fff;color:#1B6C50;box-shadow:0 1px 3px rgba(24,45,30,.08)}
+.qbtn svg{width:13px;height:13px}
+.send-orb{width:29px;height:29px;flex:none;border-radius:50%;border:0;background:#1B5E4A;color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background .2s,transform .2s;box-shadow:0 4px 10px -6px rgba(27,94,74,.65)}
+.send-orb:hover{background:#154C3C}
+.send-orb svg{width:13px;height:13px;transition:transform .2s}
+.hybrid.open .send-orb{transform:rotate(45deg);background:#2E7B59}
+.hybrid.open .send-orb svg{transform:rotate(-45deg)}
+.hexpand{max-height:0;opacity:0;overflow:hidden;transition:max-height .28s ease,opacity .2s ease}
+.hybrid.open .hexpand{max-height:370px;opacity:1}
+.hbody{padding:0 12px 11px;border-top:1px solid #F2EEE5}
+.hbody .cats{display:flex;gap:4px;flex-wrap:wrap;margin:9px 0 8px}
+.cat{border:1px solid #E8E0D2;background:#FBF8F1;color:#7B887F;border-radius:999px;padding:5px 8px;font-size:8.5px;font-weight:800;cursor:pointer;white-space:nowrap;transition:.15s}
+.cat:hover{border-color:#C3D5C9;color:#2C5A42}
+.cat.on{background:#1B5E4A;border-color:#1B5E4A;color:#fff}
+.text-wrap{background:#FCFAF5;border:1px solid #EEE8DC;border-radius:8px;padding:8px 9px}
+textarea{resize:none;width:100%;border:0;outline:0;background:transparent;color:#263D30;font-size:11.5px;line-height:1.55;padding:0;min-height:62px;display:block}
+textarea::placeholder{color:#97A198}
+.foot{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:8px}
+.scope{display:inline-flex;align-items:center;gap:4px;color:#87938B;font-size:8.5px}
+.scope svg{width:11px;height:11px;flex:none}
+.count{color:#A1ABA4;font-size:8px;font-variant-numeric:tabular-nums}
+.publish{border:0;border-radius:8px;background:#1B5E4A;color:#fff;padding:7px 11px;font-size:9px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;gap:5px;margin-left:auto}
+.publish:hover{background:#154C3C}
+.publish svg{width:12px;height:12px}
+/* H2 segmented */
+.h2 .hbar{gap:0;padding:0}
+.h2 .scope-left{display:flex;align-items:center;gap:7px;padding:0 10px;min-height:52px;background:#F1F8F2;border-right:1px solid #E3EDE6;min-width:0;flex:1}
+.h2 .scope-left .scope-copy{flex:none;max-width:150px}
+.h2 .middle{flex:1;min-width:0;padding:0 9px;display:flex;align-items:center}
+.h2 .middle .placeholder{color:#98A49B;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* H3 labeled */
+.h3 .quick-group{background:transparent;padding:0;gap:3px}
+.h3 .qbtn{width:auto;padding:0 7px;gap:4px;border:1px solid #EDE6D8;background:#FBF8F1;font-size:8px;font-weight:800;color:#77877D;height:27px}
+.h3 .qbtn span{display:inline}
+.h3 .qbtn svg{width:11px;height:11px}
+.h3 .send-orb{margin-left:1px}
+/* H4 floating */
+.h4{background:linear-gradient(100deg,#F5FAF6,#FFFDF8 50%,#FBF7EE);border-color:#D9E7DD}
+.h4 .hbar{padding-left:9px}
+.h4 .scope-pin{background:#fff;border:1px solid #D6E5DA}
+.h4 .scope-copy b{color:#335943}
+.h4 .quick-group{background:#fff;border:1px solid #E8E3D7;box-shadow:0 1px 2px rgba(24,45,30,.04)}
+.h4 .send-orb{box-shadow:0 6px 14px -7px rgba(27,94,74,.7)}
+/* H5 two row */
+.h5 .hbar{min-height:70px;align-items:flex-start;flex-wrap:wrap;padding-top:10px;padding-bottom:8px;gap:0}
+.h5 .topline{display:flex;align-items:center;gap:7px;width:100%;min-width:0}
+.h5 .topline .scope-copy{flex:1}
+.h5 .mini-cats{display:flex;gap:4px;width:100%;padding-left:36px;margin-top:6px;flex-wrap:wrap}
+.h5 .mini-cat{display:inline-flex;align-items:center;gap:4px;border:1px solid #E8E0D2;background:#FBF8F1;color:#7C8D81;border-radius:999px;padding:3px 7px;font-size:7.5px;font-weight:800;cursor:pointer}
+.h5 .mini-cat svg{width:10px;height:10px}
+.h5 .mini-cat:hover{border-color:#C3D5C9;color:#1B6C50}
+/* compare */
+.compare{margin-top:12px;border-top:1px solid #F0EADD;padding-top:11px}
+.compare-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px}
+.compare-head b{color:#6F8175;font-size:8px;font-weight:900;letter-spacing:.1em;text-transform:uppercase}
+.compare-head span{color:#9AA59D;font-size:8px}
+.compare-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+.compare-item{border:1px solid #E9E1D3;background:#FBF8F1;border-radius:8px;padding:7px;color:#8B978F;font-size:7.5px;line-height:1.35;min-height:49px;text-align:left;cursor:pointer;position:relative}
+.compare-item.on{border-color:#AFCBB9;background:#F1F8F2}
+.compare-item b{display:block;color:#4D6657;font-size:7.5px;margin-bottom:2px}
+.compare-item i{display:block;color:#A3ADA5;font-style:normal;font-size:7px}
+.design-note{margin:11px 0 0;color:#829087;font-size:9.5px;line-height:1.55}
+.design-note b{color:#4C6556}
+.toast{position:fixed;left:50%;bottom:25px;transform:translateX(-50%) translateY(12px);background:#1D3327;color:#fff;border-radius:10px;padding:11px 15px;font-size:11px;line-height:1.4;opacity:0;pointer-events:none;transition:.2s;z-index:50;box-shadow:0 12px 30px rgba(0,0,0,.22)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+@media (max-width:680px){.demo-top-in{display:block;padding:19px 15px 17px}.note{margin-top:12px;max-width:none}.wrap{padding:12px 13px 38px}.shell{padding:14px}.head h2{font-size:18px}.stage{padding:12px;min-height:280px}.tabs{gap:4px}.tab{padding:7px 9px;font-size:9px}.head{display:block}.tag{display:inline-flex;margin-top:8px}.compare-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.h3 .qbtn span{display:none}.hbars{gap:5px}.scope-badge{font-size:6.5px}}
+</style>
+</head>
+<body>
+<header class="demo-top"><div class="demo-top-in"><div><a class="brand" href="/"><span class="brand-mark">M</span> Mahallemiz</a><div class="kicker">Ürün demosu · hibrit odak çubuğu</div><h1>2C + 2B + 2D, 5 varyasyon.</h1><p class="lead">2C’nin kapsam hissi, 2B’nin hızlı kategori düğmeleri ve 2D’nin gönder aksiyonu tek çubukta. Beş farklı düzen deneyin; beğendiğinizi üretime alalım.</p></div><div class="note"><b>Etkileşimli demo</b>Çubuğa tıkla, kategori kısayolunu dene, yaz ve gönder. Gerçek paylaşım gönderilmez.</div></div></header>
+<main class="wrap"><div id="hybrid-demo"></div></main>
+<div class="toast" id="demo-toast" role="status" aria-live="polite"></div>
+<script src="/demo-hibrit.js?v=1"></script>
+</body>
+</html>

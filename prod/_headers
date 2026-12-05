@@ -94,3 +94,10 @@
 
 /demo-odak.js
   Cache-Control: public, max-age=300
+
+/demo-hibrit
+  Cache-Control: no-store, max-age=0
+  X-Robots-Tag: noindex, nofollow
+
+/demo-hibrit.js
+  Cache-Control: public, max-age=300
