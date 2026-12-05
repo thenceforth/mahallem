@@ -3589,16 +3589,23 @@ function toast(text) {
       scopeSelect = '<div class="prod-inst-scope"><label class="prod-field"><span>Uyarı bandı kapsamı</span><select class="prod-select" id="inst-announce-scope"><option value="ilce_tum" selected>' + esc(inst.ilce || 'İlçe') + ' ilçesindeki tüm mahalleler</option><option value="mahalle">' + esc(inst.ilce || 'İlçe') + ' içinde mahalle seç</option></select></label></div>' +
         '<div class="prod-inst-targets" id="inst-target-panel" hidden><div class="prod-target-head"><span id="inst-target-title">Mahalleler</span><button class="prod-linkbtn" type="button" id="inst-target-all">Tümünü seç</button></div><div class="prod-target-list" id="inst-hood-list"><span class="prod-muted">Mahalleler yükleniyor…</span></div><div class="prod-target-list" id="inst-district-list" hidden></div></div>';
     }
-    return '<section class="prod-card prod-compose-card"><form id="inst-announce-form" class="prod-composer">' +
-      '<div class="prod-composer-top"><div><span class="prod-badge">Resmî duyuru</span> <b>' + esc(inst.name) + '</b></div><span class="prod-muted" style="font-size:11.5px">İl geneli yayın</span></div>' +
-      '<textarea class="prod-textarea" id="inst-announce-body" maxlength="5000" rows="3" placeholder="Mahalle sakinlerine resmî duyurunu yaz…"></textarea>' +
-      '<p class="prod-note">Duyuru ' + esc(inst.il) + ' il genelindeki tüm mahalle duvarlarında yayınlanır.</p>' +
-      '<label class="prod-alert-check"><input type="checkbox" id="inst-official-alert"> <span>Resmî uyarı bandında göster</span></label>' +
-      '<div class="prod-alert-fields" id="inst-alert-fields" hidden><label class="prod-field"><span>Uyarı seviyesi</span><select class="prod-select" id="inst-alert-level"><option value="info">Bilgilendirme</option><option value="warning">Dikkat</option><option value="critical">Acil</option></select></label><label class="prod-field"><span>Geçerlilik bitişi <small>(isteğe bağlı)</small></span><input class="prod-input" type="datetime-local" id="inst-alert-until"></label>' +
-      scopeSelect +
-      '<p class="prod-note" id="inst-announce-target-note">Uyarı bandı seçilen kapsamda görünür.</p></div>' +
-      '<div class="prod-row"><button class="prod-btn" id="inst-announce-send" type="submit">' + icon('send', 14) + ' Paylaş</button></div>' +
-      '</form></section>';
+    var alertOption = isMuni
+      ? '<label class="prod-alert-check"><input type="checkbox" id="inst-official-alert"> <span>Resmî uyarı bandında göster</span></label>' +
+        '<div class="prod-alert-fields" id="inst-alert-fields" hidden><label class="prod-field"><span>Uyarı seviyesi</span><select class="prod-select" id="inst-alert-level"><option value="info">Bilgilendirme</option><option value="warning">Dikkat</option><option value="critical">Acil</option></select></label><label class="prod-field"><span>Geçerlilik bitişi <small>(isteğe bağlı)</small></span><input class="prod-input" type="datetime-local" id="inst-alert-until"></label>' + scopeSelect + '<p class="prod-note" id="inst-announce-target-note">Uyarı bandı seçilen kapsamda görünür.</p></div>'
+      : '';
+    return '<section class="prod-card prod-compose-card prod-h4-composer" id="inst-composer">' +
+      '<div class="prod-h4-bar" id="inst-composer-bar" role="button" tabindex="0" aria-expanded="false" aria-label="Kurum adına paylaşım alanını aç">' +
+        '<span class="prod-h4-scope-pin">' + icon(isMuni ? 'bank' : 'pin', 14) + '</span>' +
+        '<span class="prod-h4-scope-copy"><b>' + esc(inst.name) + ' adına yaz…</b><span class="prod-h4-scope-badge">İl geneli</span></span>' +
+        '<button type="button" class="prod-h4-send" id="inst-composer-open" aria-label="Kurum adına paylaşım alanını aç">' + icon('send', 13) + '</button>' +
+      '</div>' +
+      '<div class="prod-h4-expand"><form id="inst-announce-form" class="prod-composer">' +
+        '<div class="prod-composer-top"><div><span class="prod-badge">Resmî duyuru</span> <b>' + esc(inst.name) + '</b></div><span class="prod-muted" style="font-size:11.5px">İl geneli yayın</span></div>' +
+        '<textarea class="prod-textarea" id="inst-announce-body" maxlength="5000" rows="3" placeholder="Mahalle sakinlerine resmî duyurunu yaz…"></textarea>' +
+        '<p class="prod-note">Duyuru ' + esc(inst.il) + ' il genelindeki tüm mahalle duvarlarında yayınlanır.</p>' +
+        alertOption +
+        '<div class="prod-row"><button class="prod-btn" id="inst-announce-send" type="submit">' + icon('send', 14) + ' Paylaş</button></div>' +
+      '</form></div></section>';
   }
 
   async function loadInstTargetOptions(inst) {
@@ -4273,6 +4280,29 @@ function toast(text) {
       };
     });
     refreshPollBuilder();
+    var instComposer = document.getElementById('inst-composer');
+    var instComposerBar = document.getElementById('inst-composer-bar');
+    var instComposerOpen = document.getElementById('inst-composer-open');
+    function setInstComposerOpen(open) {
+      if (!instComposer) return;
+      instComposer.classList.toggle('open', open);
+      if (instComposerBar) instComposerBar.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (open) setTimeout(function () { var body = document.getElementById('inst-announce-body'); if (body) body.focus(); }, 180);
+    }
+    if (instComposerBar) {
+      instComposerBar.addEventListener('click', function (e) {
+        if (e.target.closest('#inst-composer-open')) return;
+        setInstComposerOpen(!instComposer.classList.contains('open'));
+      });
+      instComposerBar.addEventListener('keydown', function (e) {
+        if (e.target.closest('button')) return;
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setInstComposerOpen(!instComposer.classList.contains('open')); }
+      });
+    }
+    if (instComposerOpen) instComposerOpen.addEventListener('click', function (e) {
+      e.stopPropagation();
+      setInstComposerOpen(!instComposer.classList.contains('open'));
+    });
     var instForm = document.getElementById('inst-announce-form');
     var instAlert = document.getElementById('inst-official-alert');
     if (instAlert) instAlert.onchange = function () {
