@@ -3346,11 +3346,7 @@ function toast(text) {
     var scopeTitles = { mahalle: 'Mahalle akışı', ilce: 'İlçe akışı', il: 'İl akışı' };
     var scopeSub = guestMode
       ? 'Misafir mahalledesin. Yalnızca okuyabilirsin; paylaşım ve yorum yapılamaz.'
-      : scope === 'mahalle'
-        ? ''
-        : scope === 'ilce'
-            ? 'İlçendeki tüm mahallelerin paylaşımları; kendi mahallen dahil.'
-            : 'İlindeki tüm ilçelerin paylaşımları; kendi ilçen ve mahallen dahil.';
+      : '';
     if (guestMode && scope === 'mahalle') scopeTitles.mahalle = 'Misafir mahalle akışı';
     var filterHood = f.hoodName || 'Mahalle';
     var filterIlce = f.hoodIlce || 'İlçe';
