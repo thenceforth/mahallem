@@ -122,3 +122,10 @@
 
 /tema-galerisi.js
   Cache-Control: public, max-age=300
+
+/panel-galerisi
+  Cache-Control: no-store, max-age=0
+  X-Robots-Tag: noindex, nofollow
+
+/panel-galerisi.js
+  Cache-Control: public, max-age=300
