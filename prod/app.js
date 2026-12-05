@@ -3725,9 +3725,7 @@ function toast(text) {
       return '<article class="prod-alert prod-alert--' + level + '"><span class="prod-alert-ic">' + icon('shield', 18) + '</span><div class="prod-alert-body"><div class="prod-alert-top"><b>Resmî uyarı</b><span>' + esc(inst ? inst.name : 'Yetkili kurum') + '</span><time>' + esc(timeAgo(a.created_at)) + '</time>' + alertActions + '</div><button type="button" class="prod-alert-text" data-alert-expand="' + esc(a.id) + '" aria-expanded="false"><span class="prod-alert-line">' + esc(String(a.body || '')) + '</span><span class="prod-alert-chevron" aria-hidden="true">⌄</span></button></div></article>';
     }).join('') + '</div>' : '';
     var instComposer = !guestMode && scope === 'mahalle' && activeInst && instCanPublish ? renderInstitutionComposer(activeInst) : '';
-    var accountBanner = activeInst
-      ? '<section class="prod-account-mode"><span class="prod-account-mode-avatar">' + instAvatar(activeInst) + '</span><div class="prod-account-mode-txt"><b>' + esc(activeInst.name) + '</b><small>Kurum hesabı modu · ' + esc(activeInst.il) + ' / ' + esc(activeInst.ilce) + (instCanPublish ? '' : ' · Bu kurumda paylaşım yetkin yok') + '</small></div><button class="prod-btn ghost sm" type="button" data-account-switcher="1">Bağlam değiştir</button></section>'
-      : '';
+    var accountBanner = '';
     var noInstPublish = activeInst && !instCanPublish
       ? '<section class="prod-card prod-inst-no-publish"><b>Bu kurumda paylaşım yetkin yok.</b><p>Kurum adına paylaşım yapmak için kurum sahibinden paylaşım yetkisi isteyebilirsin.</p><div class="prod-row"><button class="prod-btn ghost sm" type="button" data-inst-open="' + activeInst.id + '">Kurum bilgileri</button><button class="prod-btn ghost sm" type="button" data-account-switcher="1">Bağlam değiştir</button></div></section>'
       : '';
