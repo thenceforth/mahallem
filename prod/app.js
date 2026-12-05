@@ -1441,6 +1441,16 @@ function toast(text) {
     }, 5200);
   }
 
+  function renderLandingSlogans() {
+    return '<section class="prod-landing-sec prod-landing-slogans" id="mahalle-duvari">' +
+      '<div class="prod-sec-head"><span class="prod-kicker">Mahalle duvarı</span><h2>Mahallemizde neler var?</h2><p>Gündelik mahalle hayatının soruları ve Mahallemiz’deki karşılıkları.</p></div>' +
+      '<div class="prod-slogan-grid">' + LANDING_POPUPS.map(function (p) {
+        return '<article class="prod-slogan-card" style="--slogan-accent:' + esc(p.accent) + '">' +
+          '<div class="prod-slogan-top"><span class="prod-slogan-emoji">' + p.emoji + '</span><span class="prod-slogan-tag">' + esc(p.tag) + '</span></div>' +
+          '<h3 class="prod-slogan-q">' + esc(p.q) + '</h3><p class="prod-slogan-a">' + esc(p.a) + '</p></article>';
+      }).join('') + '</div></section>';
+  }
+
   function startLandingPopups() {
     stopLandingPopups();
     var host = document.getElementById('landing-live-popups');
@@ -1600,6 +1610,7 @@ function toast(text) {
       '</div>' +
     '</section>' +
 
+    renderLandingSlogans() +
     '<section class="prod-landing-sec prod-how">' +
       '<div class="prod-sec-head"><span class="prod-kicker">Üç adım</span><h2>Nasıl katılırım?</h2></div>' +
       '<div class="prod-step-grid">' +
