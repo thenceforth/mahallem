@@ -101,3 +101,10 @@
 
 /demo-hibrit.js
   Cache-Control: public, max-age=300
+
+/demo-baglam
+  Cache-Control: no-store, max-age=0
+  X-Robots-Tag: noindex, nofollow
+
+/demo-baglam.js
+  Cache-Control: public, max-age=300
