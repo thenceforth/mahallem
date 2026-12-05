@@ -4620,7 +4620,8 @@ function toast(text) {
         '<div class="prod-feed-list">' + k.rows.map(function (x) {
           return '<section class="prod-card"><div class="prod-biz"><span class="prod-biz-ic">' + instAvatar(x) + '</span>' +
             '<div class="prod-biz-b"><b>' + esc(x.name) + ' <span class="prod-badge">' + (x.verified ? 'Onaylı kurum' : 'Kurum') + '</span></b>' +
-            '<small>' + (x.kind === 'belediye' ? 'Belediye' : 'Muhtar') + ' · ' + esc(x.il) + ' / ' + esc(x.ilce) + '</small></div></div></section>';
+            '<small>' + (x.kind === 'belediye' ? 'Belediye' : 'Muhtar') + ' · ' + esc(x.il) + ' / ' + esc(x.ilce) + '</small></div>' +
+            '<button class="prod-btn ghost sm" type="button" data-inst-photo="' + x.id + '">Profili gör</button></div></section>';
         }).join('') + '</div>') +
       '<p class="prod-note" style="margin-top:14px">Kurum hesapları ücretsizdir. Resmî hesap açmak için sakin girişi ve yetki belgesi gerekir.</p>';
   }
