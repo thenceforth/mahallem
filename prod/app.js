@@ -4345,6 +4345,13 @@ function toast(text) {
       var alertUntilEl = document.getElementById('inst-alert-until');
       var alertUntil = null;
       if (official && alertUntilEl && alertUntilEl.value) { var ad = new Date(alertUntilEl.value); if (!isNaN(ad.getTime())) alertUntil = ad.toISOString(); }
+      var confirmed = await siteConfirm({
+        title: 'Kurum adına paylaşılsın mı?',
+        text: 'Bu gönderi ' + inst.name + ' adına yayınlanacak.' + (official ? ' Resmî uyarı bandı da yayınlanacak.' : '') + ' Kişisel hesabından paylaşmak istiyorsan önce bağlamı “Ana mahalle” olarak değiştir.',
+        confirmLabel: 'Kurum adına paylaş',
+        cancelLabel: 'Vazgeç'
+      });
+      if (!confirmed) { setInstComposerOpen(true); return; }
       var sendBtn = document.getElementById('inst-announce-send');
       if (sendBtn) { sendBtn.disabled = true; sendBtn.textContent = 'Gönderiliyor…'; }
       try {
