@@ -3597,7 +3597,7 @@ function toast(text) {
       '<div class="prod-alert-fields" id="inst-alert-fields" hidden><label class="prod-field"><span>Uyarı seviyesi</span><select class="prod-select" id="inst-alert-level"><option value="info">Bilgilendirme</option><option value="warning">Dikkat</option><option value="critical">Acil</option></select></label><label class="prod-field"><span>Geçerlilik bitişi <small>(isteğe bağlı)</small></span><input class="prod-input" type="datetime-local" id="inst-alert-until"></label>' +
       scopeSelect +
       '<p class="prod-note" id="inst-announce-target-note">Uyarı bandı seçilen kapsamda görünür.</p></div>' +
-      '<div class="prod-row"><button class="prod-btn" id="inst-announce-send" type="submit">' + icon('send', 14) + ' İl geneline gönder</button></div>' +
+      '<div class="prod-row"><button class="prod-btn" id="inst-announce-send" type="submit">' + icon('send', 14) + ' Paylaş</button></div>' +
       '</form></section>';
   }
 
@@ -4252,7 +4252,7 @@ function toast(text) {
           : 'Duyuru il genelindeki ' + (Number(count) || 0) + ' mahalle duvarına gönderildi.');
       } catch (err) {
         toast(err.message || 'Duyuru gönderilemedi.');
-        if (sendBtn) { sendBtn.disabled = false; sendBtn.innerHTML = icon('send', 14) + ' İl geneline gönder'; }
+        if (sendBtn) { sendBtn.disabled = false; sendBtn.innerHTML = icon('send', 14) + ' Paylaş'; }
       }
     };
     var form = document.getElementById('post-form');
