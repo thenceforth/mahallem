@@ -3715,7 +3715,7 @@ function toast(text) {
       var alertActions = canManageAlert
         ? '<span class="prod-alert-actions"><button type="button" class="prod-alert-action" data-alert-edit="' + esc(a.id) + '">Düzenle</button><button type="button" class="prod-alert-action prod-alert-action--danger" data-alert-remove="' + esc(a.id) + '">Sil</button></span>'
         : '';
-      return '<article class="prod-alert prod-alert--' + level + '"><span class="prod-alert-ic">' + icon('shield', 18) + '</span><div class="prod-alert-body"><div class="prod-alert-top"><b>Resmî uyarı</b><span>' + esc(inst ? inst.name : 'Yetkili kurum') + '</span><time>' + esc(timeAgo(a.created_at)) + '</time>' + alertActions + '</div><p>' + esc(String(a.body || '').slice(0, 180)) + '</p></div></article>';
+      return '<article class="prod-alert prod-alert--' + level + '"><span class="prod-alert-ic">' + icon('shield', 18) + '</span><div class="prod-alert-body"><div class="prod-alert-top"><b>Resmî uyarı</b><span>' + esc(inst ? inst.name : 'Yetkili kurum') + '</span><time>' + esc(timeAgo(a.created_at)) + '</time>' + alertActions + '</div><button type="button" class="prod-alert-text" data-alert-expand="' + esc(a.id) + '" aria-expanded="false"><span class="prod-alert-line">' + esc(String(a.body || '')) + '</span><span class="prod-alert-chevron" aria-hidden="true">⌄</span></button></div></article>';
     }).join('') + '</div>' : '';
     var instComposer = !guestMode && scope === 'mahalle' && activeInst && instCanPublish ? renderInstitutionComposer(activeInst) : '';
     var accountBanner = activeInst
@@ -4079,6 +4079,16 @@ function toast(text) {
     }
   }
   function bindFeedInteractions() {
+    document.querySelectorAll('[data-alert-expand]').forEach(function (b) {
+      b.onclick = function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var alert = b.closest('.prod-alert');
+        if (!alert) return;
+        var open = alert.classList.toggle('is-expanded');
+        b.setAttribute('aria-expanded', open ? 'true' : 'false');
+      };
+    });
     document.querySelectorAll('[data-alert-edit]').forEach(function (b) {
       b.onclick = function (e) { e.preventDefault(); openAlertEditor(b.dataset.alertEdit); };
     });

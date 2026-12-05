@@ -2956,3 +2956,12 @@ body.prod-body {
 .alert-edit-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: end; }
 .alert-edit-actions { justify-content: flex-end; margin-top: 14px; }
 @media (max-width: 560px) { .alert-edit-row { grid-template-columns: 1fr; } }
+
+/* resmî uyarı: tek satır + tıklayınca aç */
+.prod-alert-body { flex: 1; min-width: 0; }
+.prod-alert-text { display: flex; align-items: center; gap: 8px; width: 100%; margin: 3px 0 0; padding: 0; border: 0; background: transparent; color: #3C4A43; font: inherit; font-size: 11px; line-height: 1.45; text-align: left; cursor: pointer; }
+.prod-alert-line { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.prod-alert-chevron { flex: none; color: var(--prod-brand); font-size: 14px; line-height: 1; transform: translateY(-1px); transition: transform .16s ease; }
+.prod-alert.is-expanded .prod-alert-line { white-space: pre-wrap; overflow: visible; text-overflow: clip; }
+.prod-alert.is-expanded .prod-alert-chevron { transform: rotate(180deg) translateY(1px); }
+.prod-alert-text:hover .prod-alert-chevron { color: #0F4A38; }
