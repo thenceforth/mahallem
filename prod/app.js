@@ -8051,13 +8051,17 @@ function toast(text) {
     var permissions = p.data.permissions || {};
     var canManageMembers = permissions.manage_members !== false;
     var canViewAuthors = permissions.view_authors !== false;
-    var roleLabel = function (r) { return r === 'sahip' ? 'Sahip' : r === 'yonetici' ? 'Yetkili' : 'Personel'; };
+    var roleLabel = function (r) { return r === 'sahip' ? 'Kurum sahibi' : r === 'yonetici' ? 'Yetkili' : 'Personel'; };
+    var roleDesc = function (r) {
+      return r === 'sahip' ? 'Tüm yetkiler' : r === 'yonetici' ? 'Kurum bilgilerini düzenleyebilir' : 'Kurum bilgilerini düzenleyemez';
+    };
     var memberHtml = members.map(function (m) {
       var isOwner = m.role === 'sahip';
       return '<div class="inst-member-row"><span class="inst-member-avatar">' + esc(initials(m.display_name || 'Yetkili')) + '</span>' +
-        '<div class="inst-member-main"><b>' + esc(m.display_name || 'Yetkili') + '</b><small>' + esc(m.user_no || '') + ' · ' + esc(roleLabel(m.role)) + (isOwner ? ' · Kurum sahibi' : '') + '</small></div>' +
-        '<label class="inst-publish-toggle" title="Kurum adına paylaşım yapabilir"><input type="checkbox" data-inst-member-publish="' + m.profile_id + '" data-inst-member-role="' + esc(m.role) + '" ' + (m.can_publish ? 'checked' : '') + ' ' + (isOwner ? 'disabled' : '') + '><span>Paylaşım</span></label>' +
-        (isOwner ? '<span class="prod-badge">Sahip</span>' : '<button class="prod-linkbtn" type="button" data-inst-member-remove="' + m.profile_id + '">Çıkar</button>') + '</div>';
+        '<div class="inst-member-main"><b>' + esc(m.display_name || 'Yetkili') + '</b><small>' + esc(m.user_no || '') + ' · ' + esc(roleLabel(m.role)) + '</small><span class="inst-member-role-note">' + esc(roleDesc(m.role)) + '</span></div>' +
+        (isOwner ? '<span class="prod-badge">Sahip</span>' :
+          '<label class="inst-publish-toggle" title="Kurum adına paylaşım yapabilir"><input type="checkbox" data-inst-member-publish="' + m.profile_id + '" data-inst-member-role="' + esc(m.role) + '" ' + (m.can_publish ? 'checked' : '') + '><span>Paylaşım izni</span></label>' +
+          '<button class="prod-linkbtn" type="button" data-inst-member-remove="' + m.profile_id + '">Çıkar</button>') + '</div>';
     }).join('');
     var postHtml = posts.length ? posts.slice(0, 30).map(function (post) {
       return '<div class="inst-post-row"><p>' + esc((post.body || '').slice(0, 240)) + '</p><small>' + esc(new Date(post.created_at).toLocaleString('tr-TR')) + ' · Paylaşan: <b>' + esc(post.author_display || 'Bilinmiyor') + '</b>' + (post.author_no ? ' (' + esc(post.author_no) + ')' : '') + '</small></div>';
@@ -8073,12 +8077,15 @@ function toast(text) {
         '<label class="prod-field"><span>Adres</span><input class="prod-input" id="inst-contact-address" maxlength="240" value="' + esc(x.contact_address || '') + '" placeholder="İlçe / il"></label></div>' +
         '<button class="prod-btn sm" type="submit">İletişim bilgilerini kaydet</button></form></section>' +
 
-      (canManageMembers ? '<section class="prod-card inst-section"><div class="inst-section-head"><div><h2>Yetkili sakinler</h2><p>Kurum adına paylaşım yapabilecek sakinleri yetkilendir. En fazla 20 yetkili eklenebilir.</p></div><span class="prod-badge">' + members.length + ' yetkili</span></div>' +
-        '<div class="inst-member-list">' + (memberHtml || '<div class="inst-empty">Henüz yetkili yok.</div>') + '</div>' +
-        '<form id="inst-member-form" class="inst-member-form"><div class="inst-form-grid"><label class="prod-field"><span>Sakin numarası</span><input class="prod-input" id="inst-member-user-no" maxlength="20" placeholder="MH-000000" autocomplete="off"></label>' +
-        '<label class="prod-field"><span>Rol</span><select class="prod-select" id="inst-member-role"><option value="yonetici">Yetkili</option><option value="personel">Personel</option></select></label></div>' +
-        '<label class="inst-check"><input type="checkbox" id="inst-member-can-publish" checked> <span>Kurum adına paylaşım yetkisi ver</span></label>' +
-        '<button class="prod-btn sm" type="submit">Yetkilendir</button></form></section>' : '') +
+      (canManageMembers ? '<section class="prod-card inst-section"><div class="inst-section-head"><div><h2>Kurum ekibi</h2><p>Kurum hesabına erişebilen kişiler. Sahip tüm yetkilere sahiptir; diğer kişilerin paylaşım iznini buradan açıp kapatabilirsin.</p></div><span class="prod-badge">' + members.length + ' kişi</span></div>' +
+        '<p class="inst-members-help">' + icon('info', 12) + ' <span><b>Yetkili</b> kurum bilgilerini düzenleyebilir, <b>Personel</b> düzenleyemez. Paylaşım izni her iki rol için ayrıca verilir.</span></p>' +
+        '<div class="inst-member-list">' + (memberHtml || '<div class="inst-empty">Henüz ekip üyesi yok. Aşağıdan ilk kişiyi ekleyebilirsin.</div>') + '</div>' +
+        '<form id="inst-member-form" class="inst-member-form"><div class="inst-member-form-title"><b>Ekibe kişi ekle</b><small>Onaylı bir sakinin MH numarasını gir.</small></div>' +
+        '<div class="inst-form-grid"><label class="prod-field"><span>Sakin numarası</span><input class="prod-input" id="inst-member-user-no" maxlength="20" placeholder="Örn. MH-123456" autocomplete="off"></label>' +
+        '<label class="prod-field"><span>Rol</span><select class="prod-select" id="inst-member-role"><option value="yonetici">Yetkili — kurum bilgilerini düzenler</option><option value="personel">Personel — kurum bilgilerini düzenleyemez</option></select></label></div>' +
+        '<label class="inst-check"><input type="checkbox" id="inst-member-can-publish" checked> <span>Kurum adına paylaşım yapabilsin</span></label>' +
+        '<p class="inst-form-note">Paylaşım izni kapalıysa kişi kurum hesabına erişebilir ama paylaşım yapamaz. En fazla 20 kişi eklenebilir.</p>' +
+        '<button class="prod-btn sm" type="submit">Ekibe ekle</button></form></section>' : '') +
 
       (canViewAuthors ? '<section class="prod-card inst-section"><div class="inst-section-head"><div><h2>Kurum adına paylaşımlar</h2><p>Bu listede paylaşımı yapan sakinin kimliğini yalnızca kurum sahipleri görür.</p></div><span class="prod-badge">Sadece sahipler</span></div><div class="inst-post-list">' + postHtml + '</div></section>' : '') +
 
@@ -8149,8 +8156,8 @@ function toast(text) {
           p_can_publish: document.getElementById('inst-member-can-publish').checked
         }) });
         await openInstitutionProfile(row.id);
-        toast('Sakin kurumda yetkilendirildi.');
-      } catch (err) { toast(err.message || 'Sakin yetkilendirilemedi.'); }
+        toast('Kişi kurum ekibine eklendi.');
+      } catch (err) { toast(err.message || 'Kişi ekibe eklenemedi.'); }
     };
     document.querySelectorAll('[data-inst-member-publish]').forEach(function (box) {
       box.onchange = async function () {
@@ -8159,18 +8166,18 @@ function toast(text) {
             p_institution_id: row.id, p_profile_id: box.dataset.instMemberPublish,
             p_can_publish: box.checked, p_role: box.dataset.instMemberRole
           }) });
-          toast(box.checked ? 'Paylaşım yetkisi verildi.' : 'Paylaşım yetkisi kaldırıldı.');
+          toast(box.checked ? 'Paylaşım izni açıldı.' : 'Paylaşım izni kapatıldı.');
         } catch (err) { toast(err.message || 'Yetki güncellenemedi.'); await openInstitutionProfile(row.id); }
       };
     });
     document.querySelectorAll('[data-inst-member-remove]').forEach(function (b) {
       b.onclick = async function () {
-        var sure = await siteConfirm({ title: 'Yetkiliyi çıkar?', text: 'Bu sakin artık kurum adına paylaşım yapamayacak.', confirmLabel: 'Çıkar', cancelLabel: 'Vazgeç', danger: true });
+        var sure = await siteConfirm({ title: 'Kişiyi ekipten çıkar?', text: 'Bu kişi artık kurum hesabına erişemeyecek ve kurum adına paylaşım yapamayacak.', confirmLabel: 'Çıkar', cancelLabel: 'Vazgeç', danger: true });
         if (!sure) return;
         try {
           await api('/rest/v1/rpc/institution_member_remove', { method: 'POST', body: JSON.stringify({ p_institution_id: row.id, p_profile_id: b.dataset.instMemberRemove }) });
           await openInstitutionProfile(row.id);
-          toast('Yetkili çıkarıldı.');
+          toast('Kişi kurum ekibinden çıkarıldı.');
         } catch (err) { toast(err.message || 'Yetkili çıkarılamadı.'); }
       };
     });

@@ -2965,3 +2965,16 @@ body.prod-body {
 .prod-alert.is-expanded .prod-alert-line { white-space: pre-wrap; overflow: visible; text-overflow: clip; }
 .prod-alert.is-expanded .prod-alert-chevron { transform: rotate(180deg) translateY(1px); }
 .prod-alert-text:hover .prod-alert-chevron { color: #0F4A38; }
+
+/* kurum ekibi açıklamaları */
+.inst-members-help { display:flex; align-items:flex-start; gap:6px; margin:9px 0 0; color:#6E7D73; font-size:10px; line-height:1.5; }
+.inst-members-help svg { flex:none; margin-top:1px; color:#4C8162; }
+.inst-members-help b { color:#3D5949; }
+.inst-member-role-note { display:block; margin-top:2px; color:#8A958D; font-size:8.5px; line-height:1.35; }
+.inst-publish-toggle { display:inline-flex; align-items:center; gap:5px; padding:4px 7px; border:1px solid #DDE7DF; border-radius:999px; background:#F8FBF8; color:#3F6652; font-size:9px; white-space:nowrap; cursor:pointer; }
+.inst-publish-toggle input { margin:0; }
+.inst-member-form-title { display:flex; align-items:baseline; flex-wrap:wrap; gap:6px; margin-bottom:2px; }
+.inst-member-form-title b { color:#263D30; font-size:12px; letter-spacing:-.01em; }
+.inst-member-form-title small { color:#8A958D; font-size:9.5px; }
+.inst-form-note { margin:6px 0 0; color:#8A958D; font-size:9px; line-height:1.45; }
+@media (max-width:560px) { .inst-member-role-note { display:none; } .inst-publish-toggle { margin-left:39px; } }
