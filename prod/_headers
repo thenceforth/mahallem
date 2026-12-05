@@ -80,3 +80,10 @@
 
 /demo-anket.js
   Cache-Control: public, max-age=300
+
+/demo-paylasim
+  Cache-Control: no-store, max-age=0
+  X-Robots-Tag: noindex, nofollow
+
+/demo-paylasim.js
+  Cache-Control: public, max-age=300

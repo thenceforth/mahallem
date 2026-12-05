@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Paylaşım alanı · 5 tasarım · Mahallemiz</title>
+<style>
+:root{--ink:#1D3327;--muted:#728178;--brand:#1B5E4A;--brand2:#2E7D5B;--line:#E3DCCE;--cream:#F7F4EC;--card:#FFFDF8;--soft:#EAF3ED;--gold:#C59B55}
+*{box-sizing:border-box}
+body{margin:0;background:#F1ECE2;color:var(--ink);font-family:"Segoe UI Variable Text","Segoe UI",-apple-system,BlinkMacSystemFont,Inter,Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+button,input,textarea{font:inherit}
+.demo-top{background:linear-gradient(120deg,#F6F1E6,#FBF8EF 60%,#F1F7F1);border-bottom:1px solid #DDD4C4}
+.demo-top-in{max-width:1060px;margin:0 auto;padding:25px 22px 23px;display:flex;justify-content:space-between;align-items:flex-end;gap:20px}
+.brand{display:flex;align-items:center;gap:9px;color:#173F32;text-decoration:none;font-size:19px;font-weight:850;letter-spacing:-.04em}
+.brand-mark{width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;background:#1B5E4A;color:#fff;font-size:14px}
+.kicker{margin:16px 0 5px;color:#8A5A2B;font-size:9px;font-weight:900;letter-spacing:.14em;text-transform:uppercase}
+h1{margin:0;color:#173F32;font-size:clamp(27px,4vw,40px);line-height:1.05;letter-spacing:-1.1px}
+.lead{margin:8px 0 0;max-width:620px;color:#6D7C72;font-size:12.5px;line-height:1.65}
+.demo-top .note{flex:none;max-width:220px;border:1px solid #E0D5C0;background:#FCF9F0;border-radius:11px;padding:11px 12px;color:#7D897F;font-size:9.5px;line-height:1.5}
+.demo-top .note b{display:block;color:#415C4C;font-size:10px;margin-bottom:3px}
+.demo-wrap{max-width:1060px;margin:0 auto;padding:16px 22px 52px}
+.demo-tabs{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:12px}
+.demo-tab{border:1px solid #DCD3C3;background:#FFFDF8;border-radius:999px;padding:8px 12px;color:#6E7D73;font-size:10px;font-weight:800;cursor:pointer;transition:.15s}
+.demo-tab:hover{border-color:#BFD5C5;color:#1B5E4A}
+.demo-tab.on{background:#1B5E4A;border-color:#1B5E4A;color:#fff;box-shadow:0 4px 12px -6px rgba(27,94,74,.45)}
+.demo-shell{background:#FFFDF8;border:1px solid #E1D8C8;border-radius:17px;padding:18px;box-shadow:0 4px 18px -16px rgba(25,45,32,.45)}
+.demo-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;padding-bottom:13px;border-bottom:1px solid #F0EADD}
+.demo-head h2{margin:0;color:#214432;font-size:20px;letter-spacing:-.4px;line-height:1.25}
+.demo-head p{margin:4px 0 0;color:#7B887F;font-size:10.5px;line-height:1.55;max-width:720px}
+.demo-tag{flex:none;border:1px solid #D3E2D7;background:#F1F8F2;color:#2C7253;border-radius:999px;padding:4px 8px;font-size:8px;font-weight:900;white-space:nowrap}
+.stage{background:#F4F1E8;border:1px solid #E6DFD1;border-radius:13px;padding:20px;margin-top:16px;min-height:330px;display:flex;align-items:flex-start;justify-content:center}
+.stage-inner{width:min(760px,100%)}
+.feed-context{display:flex;align-items:center;gap:7px;margin:0 0 9px;color:#8A958D;font-size:8.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase}
+.feed-context i{width:6px;height:6px;border-radius:50%;background:#C59B55;display:block}
+.design-note{margin:11px 0 0;color:#829087;font-size:9.5px;line-height:1.55}
+.design-note b{color:#4C6556}
+.toast{position:fixed;left:50%;bottom:25px;transform:translateX(-50%) translateY(12px);background:#1D3327;color:#fff;border-radius:10px;padding:11px 15px;font-size:11px;line-height:1.4;opacity:0;pointer-events:none;transition:.2s;z-index:50;box-shadow:0 12px 30px rgba(0,0,0,.22)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+/* shared composer primitives */
+.composer{width:100%;background:#fff;border:1px solid #E4DDCF;border-radius:14px;box-shadow:0 8px 26px -24px rgba(25,45,32,.5);position:relative}
+.composer textarea{resize:none;width:100%;border:0;outline:0;background:transparent;color:#263D30;font-size:12.5px;line-height:1.55;padding:0;min-height:73px;display:block}
+.composer textarea::placeholder{color:#97A198}
+.composer textarea:focus{outline:0}
+.cats{display:flex;gap:4px;flex-wrap:wrap}
+.cat{border:1px solid #E8E0D2;background:#FBF8F1;color:#7B887F;border-radius:999px;padding:6px 9px;font-size:9px;font-weight:800;cursor:pointer;transition:.15s;white-space:nowrap}
+.cat:hover{border-color:#C3D5C9;color:#2C5A42}
+.cat.on{background:#1B5E4A;border-color:#1B5E4A;color:#fff}
+.scope{display:inline-flex;align-items:center;gap:4px;color:#87938B;font-size:8.5px;line-height:1.4}
+.scope svg{width:11px;height:11px;flex:none}
+.count{color:#A1ABA4;font-size:8.5px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.publish{border:0;border-radius:9px;background:#1B5E4A;color:#fff;padding:8px 13px;font-size:10px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;gap:5px;transition:.15s}
+.publish:hover{background:#154C3C}
+.publish:disabled{opacity:.45;cursor:not-allowed}
+.publish svg{width:13px;height:13px}
+.composer-foot{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+/* 01 */
+.v1{padding:13px 14px}.v1 .cats{margin-bottom:9px}.v1 .textarea-wrap{padding:9px 10px;border:1px solid #EEE8DC;border-radius:9px;background:#FCFAF5;transition:.15s}.v1 .composer:focus-within,.v1:focus-within{border-color:#BDD5C7}.v1 .composer-foot{margin-top:9px}.v1 .publish{margin-left:auto}
+/* 02 focus */
+.v2{padding:0;overflow:hidden;transition:box-shadow .2s}
+.v2 .focus-collapsed{display:flex;align-items:center;gap:9px;padding:12px 13px;cursor:pointer}
+.v2 .focus-avatar{width:31px;height:31px;border-radius:50%;background:#EAF3ED;color:#1B5E4A;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:850;flex:none}
+.v2 .focus-trigger{flex:1;min-width:0;border:0;background:transparent;text-align:left;color:#87938B;font-size:11.5px;padding:0;cursor:pointer}
+.v2 .focus-plus{width:28px;height:28px;border-radius:8px;background:#F3F8F3;color:#317657;display:flex;align-items:center;justify-content:center;flex:none}
+.v2 .focus-open{display:none;padding:13px 14px;border-top:1px solid #F0EADD}
+.v2.expanded .focus-open{display:block}.v2.expanded .focus-collapsed{border-bottom:1px solid #F0EADD}
+.v2 .focus-open .cats{margin-bottom:8px}.v2 .focus-open .textarea-wrap{border:1px solid #EEE8DC;background:#FCFAF5;border-radius:9px;padding:8px 9px}.v2 .focus-open .composer-foot{margin-top:8px}.v2 .focus-open .publish{margin-left:auto}
+/* 03 conversation */
+.v3{padding:13px 14px;background:linear-gradient(180deg,#FFFEFB,#FFFDF8)}
+.v3 .v3-head{display:flex;align-items:center;gap:8px;margin-bottom:10px}.v3 .v3-av{width:30px;height:30px;border-radius:50%;background:#EAF3ED;color:#1B5E4A;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:850}.v3 .v3-head b{color:#294637;font-size:10.5px}.v3 .v3-head small{display:block;color:#96A097;font-size:8px;margin-top:1px}.v3 .cats{margin-bottom:9px}.v3 .textarea-wrap{border:1px solid #EEE8DC;background:#FCFAF5;border-radius:9px;padding:9px 10px}.v3 .composer-foot{margin-top:9px}.v3 .publish{width:100%;justify-content:center;margin-top:2px}
+/* 04 editorial */
+.v4{padding:16px 17px;border-radius:16px}.v4 .editorial-kicker{color:#8A5A2B;font-size:8px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;margin-bottom:5px}.v4 h3{margin:0 0 11px;color:#1D3B2B;font-size:15px;letter-spacing:-.3px}.v4 .editorial-tabs{display:flex;gap:0;border-bottom:1px solid #EEE8DC;margin-bottom:9px;overflow-x:auto}.v4 .etab{border:0;border-bottom:2px solid transparent;background:transparent;color:#8A958D;padding:5px 8px 7px;font-size:9px;font-weight:800;white-space:nowrap;cursor:pointer}.v4 .etab.on{color:#1B5E4A;border-bottom-color:#1B5E4A}.v4 textarea{min-height:78px;font-size:13px;line-height:1.55}.v4 .composer-foot{margin-top:8px;padding-top:8px;border-top:1px solid #F2EDE2}.v4 .publish{margin-left:auto}
+/* 05 compact */
+.v5{padding:10px 11px;border-radius:12px}.v5 .v5-top{display:flex;align-items:center;gap:7px;margin-bottom:7px;min-width:0}.v5 .cats{flex-wrap:nowrap;overflow-x:auto;min-width:0;scrollbar-width:none}.v5 .cats::-webkit-scrollbar{display:none}.v5 .cat{padding:5px 8px;font-size:8px;flex:none}.v5 .v5-count{margin-left:auto;flex:none}.v5 .textarea-wrap{background:#FCFAF5;border:1px solid #EEE8DC;border-radius:8px;padding:8px 9px}.v5 textarea{min-height:48px;font-size:11.5px}.v5 .composer-foot{margin-top:7px;gap:5px}.v5 .v5-active{display:inline-flex;align-items:center;gap:4px;color:#7D8D83;font-size:8px;font-weight:750}.v5 .v5-active i{width:5px;height:5px;border-radius:50%;background:#5F9D78}.v5 .publish{margin-left:auto;padding:7px 10px}
+@media (max-width:620px){.demo-top-in{display:block;padding:19px 15px 17px}.demo-top .note{margin-top:12px;max-width:none}.demo-wrap{padding:12px 13px 38px}.demo-shell{padding:14px}.demo-head h2{font-size:18px}.stage{padding:12px;min-height:280px}.demo-tabs{gap:4px}.demo-tab{padding:7px 9px;font-size:9px}.demo-head{display:block}.demo-tag{display:inline-flex;margin-top:8px}.composer-foot{gap:5px}.v3 .publish{width:100%}}
+</style>
+</head>
+<body>
+<header class="demo-top"><div class="demo-top-in"><div><a class="brand" href="/"><span class="brand-mark">M</span> Mahallemiz</a><div class="kicker">Ürün demosu · paylaşım alanı</div><h1>Paylaşım alanı için 5 tasarım.</h1><p class="lead">Aynı işlevi koruyarak kategori seçimi, yazma alanı, görünürlük bilgisi ve paylaş butonunu farklı biçimlerde deneyin. Beğendiğiniz yönü söyleyin; üretime uygulayayım.</p></div><div class="note"><b>Etkileşimli demo</b>Yazabilir, kategori değiştirebilir ve önizleme yapabilirsiniz. Gerçek paylaşım gönderilmez.</div></div></header>
+<main class="demo-wrap"><div id="composer-demo"></div></main>
+<div class="toast" id="demo-toast" role="status" aria-live="polite"></div>
+<script src="/demo-paylasim.js?v=1"></script>
+</body>
+</html>
