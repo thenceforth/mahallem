@@ -262,7 +262,7 @@
           (pending ? '<i class="adm-nav-pending">' + pending + '</i>' : '') + '</button>';
       }).join('') + '</div>';
     }).join('');
-    return '<aside class="adm-sidebar"><a class="adm-brand" href="/"><span class="adm-brand-mark">M</span><span><b>Mahallemiz</b><small>Yönetim merkezi</small></span></a>' +
+    return '<aside class="adm-sidebar"><a class="adm-brand" href="/"><span class="adm-brand-mark"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V21a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/><path d="M9 21v-7h6v7"/></svg></span><span><b>Mahallemiz</b><small>Yönetim merkezi</small></span></a>' +
       '<div class="adm-side-user"><span class="adm-side-avatar">' + esc(avatar(state.profile.display_name)) + '</span><div><b>' + esc(state.profile.display_name) + '</b><small>' + esc(state.profile.user_no) + ' · Yönetici</small></div></div>' +
       '<nav class="adm-side-nav">' + nav + '</nav>' +
       '<div class="adm-side-foot"><span class="adm-live-dot"></span> Canlı bağlantı<small>Supabase · otomatik yenileme yok</small><a href="/" class="adm-side-link">Siteye dön →</a></div></aside>';
