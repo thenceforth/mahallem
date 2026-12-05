@@ -22,7 +22,7 @@
     authError: '',
     onboard: { il: '', ilce: '', q: '', results: [], ils: [], ilceler: [], mode: 'home' },
     feed: { posts: [], loading: false, error: '', comments: {}, editId: null, stats: null, regionStats: [], scope: 'mahalle', switching: false, guestMode: false, viewHoodId: null, search: '', sort: 'recent', scopeLoading: false, scopeError: '', wide: null, nextCursor: null, hasMore: true, loadingMore: false, loadMoreError: '' },
-    instProfile: { loading: false, row: null, error: '' },
+    instProfile: { loading: false, row: null, error: '', data: null },
     businesses: { rows: [], owned: [], loading: false, error: '', panel: null, panelLoading: false, panelError: '', site: null, siteLoading: false, siteError: '' },
     admin: { rows: [], institutions: [], loading: false, error: '' },
     pendingAccount: '',
@@ -113,6 +113,9 @@
       user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',
       send: '<path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>',
       pin: '<path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/>',
+      phone: '<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.4 2.1L8.1 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.8 2.1Z"/>',
+      mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
+      globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/>',
       check: '<path d="m5 12 4 4L19 6"/>',
       x: '<path d="M18 6 6 18M6 6l12 12"/>',
       message: '<path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4z"/>',
@@ -693,8 +696,14 @@ function toast(text) {
       state.profile.digest_enabled = false;
     }
     try {
-      var im = await api('/rest/v1/institution_members?select=role,status,institution:institutions(id,kind,name,il,ilce,status,verified,avatar_url)&profile_id=eq.' + encodeURIComponent(state.session.user_id) + '&status=eq.active');
-      state.profile.institutions = (im || []).map(function (x) { return x.institution; }).filter(Boolean);
+      var im = await api('/rest/v1/institution_members?select=role,status,can_publish,institution:institutions(id,kind,name,il,ilce,status,verified,avatar_url,contact_phone,contact_email,contact_website)&profile_id=eq.' + encodeURIComponent(state.session.user_id) + '&status=eq.active');
+      state.profile.institutions = (im || []).map(function (x) {
+        var inst = x.institution;
+        if (!inst) return null;
+        inst.member_role = x.role;
+        inst.can_publish = !!x.can_publish;
+        return inst;
+      }).filter(Boolean);
     } catch (e) {
       state.profile.institutions = [];
     }
@@ -2946,7 +2955,7 @@ function toast(text) {
     var list = state.profile && state.profile.institutions ? state.profile.institutions : [];
     for (var i = 0; i < list.length; i++) {
       var x = list[i];
-      if (x && x.status === 'active' && x.verified && (x.kind === 'belediye' || x.kind === 'muhtar')) return x;
+      if (x && x.status === 'active' && x.verified && (x.kind === 'belediye' || x.kind === 'muhtar') && (x.member_role === 'sahip' || x.can_publish)) return x;
     }
     return null;
   }
@@ -3224,6 +3233,7 @@ function toast(text) {
     var commentCount = Number(p.comment_count) || (comments ? comments.length : 0);
     var inst = p.institution ? (Array.isArray(p.institution) ? p.institution[0] : p.institution) : null;
     var authorName = inst ? inst.name : publicName(p.author_display || 'Komşu');
+    var authorNameHtml = inst ? '<button class="prod-post-inst-link" type="button" data-inst-open="' + inst.id + '">' + esc(inst.name) + '</button>' : esc(authorName);
     var authorBadge = inst ? ' ' + verifyBadge('✓ Resmî') : (p.author_verified ? ' ' + verifyBadge('✓ Onaylı') : '');
     var authorAvatar = inst ? instAvatar(inst) : esc(initials(p.author_display));
     var metaPrefix = inst ? ((inst.kind === 'belediye' ? 'Belediye' : 'Muhtarlık') + ' · ') : '';
@@ -3232,7 +3242,7 @@ function toast(text) {
     var categoryLabel = categoryLabels[category] || category;
     var postFullTime = p.created_at ? new Date(p.created_at).toLocaleString('tr-TR') : '';
     return '<article class="prod-post" data-post-id="' + p.id + '"><div class="prod-post-head"><span class="prod-post-avatar">' + authorAvatar + '</span>' +
-      '<div class="prod-post-ident"><div class="prod-post-author-line"><span class="prod-post-author">' + esc(authorName) + '</span>' + authorBadge + '</div>' +
+      '<div class="prod-post-ident"><div class="prod-post-author-line"><span class="prod-post-author">' + authorNameHtml + '</span>' + authorBadge + '</div>' +
       '<div class="prod-post-meta"><span class="prod-post-cat prod-post-cat--' + esc(category) + '">' + esc(categoryLabel) + '</span>' +
       '<time class="prod-post-time" title="' + esc(postFullTime) + '" datetime="' + esc(p.created_at || '') + '">' + esc(timeAgo(p.created_at)) + '</time></div></div></div>' +
       '<div class="prod-post-body">' + esc(p.body) + '</div>' +
@@ -3244,9 +3254,9 @@ function toast(text) {
       (p.category === 'etkinlik' && p.event_at ? renderRsvpBlock(p) : '') +
       '<div class="prod-post-actions"><button class="prod-post-action prod-post-action--comments" data-comments="' + p.id + '">' + icon('message', 14) + '<span>Yorumlar</span>' + (commentCount > 0 ? '<b class="prod-post-action-count">' + commentCount + '</b>' : '') + '</button>' +
         '<button class="prod-post-action" data-report="' + p.id + '">' + icon('flag', 13) + '<span>Şikâyet</span></button>' +
-        (p.author_id !== state.session.user_id ? '<button class="prod-post-action" data-block-user="' + p.author_id + '">' + icon('x', 13) + '<span>Engelle</span></button>' : '') +
-        (!p.poll_options && !state.feed.guestMode && p.author_id === state.session.user_id ? '<button class="prod-post-action" data-edit-post="' + p.id + '">' + icon('edit', 13) + '<span>Düzenle</span></button>' : '') +
-        (!state.feed.guestMode && p.author_id === state.session.user_id ? '<button class="prod-post-action prod-post-action--danger" data-delete-post="' + p.id + '">' + icon('trash', 13) + '<span>Sil</span></button>' : '') + '</div>' +
+        (!inst && p.author_id !== state.session.user_id ? '<button class="prod-post-action" data-block-user="' + p.author_id + '">' + icon('x', 13) + '<span>Engelle</span></button>' : '') +
+        (!inst && !p.poll_options && !state.feed.guestMode && p.author_id === state.session.user_id ? '<button class="prod-post-action" data-edit-post="' + p.id + '">' + icon('edit', 13) + '<span>Düzenle</span></button>' : '') +
+        (!inst && !state.feed.guestMode && p.author_id === state.session.user_id ? '<button class="prod-post-action prod-post-action--danger" data-delete-post="' + p.id + '">' + icon('trash', 13) + '<span>Sil</span></button>' : '') + '</div>' +
       (comments !== undefined ? '<div class="prod-comments">' +
         '<div class="prod-comments-head"><span class="prod-comments-title">Yorumlar</span><span class="prod-comments-count">' + commentCount + '</span></div>' +
         (comments.length ? (function () {
@@ -4594,7 +4604,7 @@ function toast(text) {
       var h = await fetchHoodMeta();
       state.kurumlar.hood = h;
       if (!h) throw new Error('Mahalle bulunamadı.');
-      var base = '/rest/v1/institutions?select=id,kind,name,il,ilce,hood_id,status,verified,avatar_url&status=eq.active';
+      var base = '/rest/v1/institutions?select=id,kind,name,il,ilce,hood_id,status,verified,avatar_url,contact_phone,contact_email,contact_website,contact_address&status=eq.active';
       var muhtar = await api(base + '&kind=eq.muhtar&hood_id=eq.' + encodeURIComponent(h.id));
       var belediye = await api(base + '&kind=eq.belediye&il=eq.' + encodeURIComponent(h.il) + '&ilce=eq.' + encodeURIComponent(h.ilce));
       state.kurumlar.rows = (belediye || []).concat(muhtar || []);
@@ -4618,10 +4628,12 @@ function toast(text) {
           '<div class="prod-row" style="justify-content:center;margin-top:12px"><button class="prod-btn sm" data-kurum-account="belediye">Belediye hesabı aç</button>' +
           '<button class="prod-btn ghost sm" data-kurum-account="muhtar">Muhtar hesabı aç</button></div></div></section>' :
         '<div class="prod-feed-list">' + k.rows.map(function (x) {
-          return '<section class="prod-card"><div class="prod-biz"><span class="prod-biz-ic">' + instAvatar(x) + '</span>' +
+          return '<section class="prod-card prod-inst-card" data-inst-card="' + x.id + '" role="button" tabindex="0">' +
+            '<div class="prod-biz"><span class="prod-biz-ic">' + instAvatar(x) + '</span>' +
             '<div class="prod-biz-b"><b>' + esc(x.name) + ' <span class="prod-badge">' + (x.verified ? 'Onaylı kurum' : 'Kurum') + '</span></b>' +
-            '<small>' + (x.kind === 'belediye' ? 'Belediye' : 'Muhtar') + ' · ' + esc(x.il) + ' / ' + esc(x.ilce) + '</small></div>' +
-            '<button class="prod-btn ghost sm" type="button" data-inst-photo="' + x.id + '">Profili gör</button></div></section>';
+            '<small>' + (x.kind === 'belediye' ? 'Belediye' : 'Muhtar') + ' · ' + esc(x.il) + ' / ' + esc(x.ilce) + '</small>' +
+            (x.contact_phone ? '<small class="prod-inst-contact-hint">' + icon('phone', 11) + ' ' + esc(x.contact_phone) + '</small>' : '') +
+            '</div><button class="prod-btn ghost sm" type="button">Bilgileri gör</button></div></section>';
         }).join('') + '</div>') +
       '<p class="prod-note" style="margin-top:14px">Kurum hesapları ücretsizdir. Resmî hesap açmak için sakin girişi ve yetki belgesi gerekir.</p>';
   }
@@ -4629,6 +4641,13 @@ function toast(text) {
   function bindKurumlar() {
     document.querySelectorAll('[data-kurum-account]').forEach(function (b) {
       b.onclick = function () { startAccount(b.dataset.kurumAccount); };
+    });
+    document.querySelectorAll('[data-inst-card]').forEach(function (card) {
+      var open = function () { openInstitutionInfo(card.dataset.instCard); };
+      card.onclick = open;
+      card.onkeydown = function (e) {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); }
+      };
     });
   }
 
@@ -6939,14 +6958,57 @@ function toast(text) {
   // ------------------------------------------------------------------
   // profil
   // ------------------------------------------------------------------
+  async function openInstitutionInfo(id) {
+    var existing = document.getElementById('inst-info-modal');
+    if (existing) existing.remove();
+    var wrap = document.createElement('div');
+    wrap.className = 'prod-modal-backdrop';
+    wrap.id = 'inst-info-modal';
+    wrap.innerHTML = '<section class="prod-modal inst-info-modal" role="dialog" aria-modal="true" aria-labelledby="inst-info-title"><div class="prod-empty">Kurum bilgileri yükleniyor…</div></section>';
+    document.body.appendChild(wrap);
+    function close() {
+      wrap.remove();
+      document.removeEventListener('keydown', onKey);
+    }
+    function onKey(e) { if (e.key === 'Escape') close(); }
+    document.addEventListener('keydown', onKey);
+    wrap.addEventListener('click', function (e) { if (e.target === wrap) close(); });
+    try {
+      var rows = await api('/rest/v1/rpc/institution_public_profile', { method: 'POST', body: JSON.stringify({ p_institution_id: id }) });
+      var x = rows && rows[0];
+      if (!x) throw new Error('Kurum bulunamadı veya yayında değil.');
+      var isOwner = (state.profile.institutions || []).some(function (i) { return i.id === x.id && i.member_role === 'sahip'; });
+      var contacts = '';
+      if (x.contact_phone) contacts += '<a class="inst-info-row" href="tel:' + esc(String(x.contact_phone).replace(/[^+0-9]/g, '')) + '"><span class="inst-info-ic">' + icon('phone', 16) + '</span><span><small>Telefon</small><b>' + esc(x.contact_phone) + '</b></span></a>';
+      if (x.contact_email) contacts += '<a class="inst-info-row" href="mailto:' + esc(x.contact_email) + '"><span class="inst-info-ic">' + icon('mail', 16) + '</span><span><small>E-posta</small><b>' + esc(x.contact_email) + '</b></span></a>';
+      if (x.contact_website) contacts += '<a class="inst-info-row" href="' + esc(x.contact_website) + '" target="_blank" rel="noopener"><span class="inst-info-ic">' + icon('globe', 16) + '</span><span><small>Web sitesi</small><b>' + esc(x.contact_website.replace(/^https?:\/\//i, '')) + '</b></span></a>';
+      if (x.contact_address) contacts += '<div class="inst-info-row"><span class="inst-info-ic">' + icon('pin', 16) + '</span><span><small>Adres</small><b>' + esc(x.contact_address) + '</b></span></div>';
+      if (!contacts) contacts = '<div class="inst-info-empty">Kurum henüz iletişim bilgisi eklemedi.</div>';
+      wrap.innerHTML = '<section class="prod-modal inst-info-modal" role="dialog" aria-modal="true" aria-labelledby="inst-info-title">' +
+        '<div class="inst-info-head"><span class="inst-info-logo">' + instAvatar(x) + '</span><div class="inst-info-heading"><span class="prod-eyebrow">Kurum hesabı</span><h2 id="inst-info-title">' + esc(x.name) + '</h2><p>' + (x.kind === 'belediye' ? 'Belediye' : 'Muhtarlık') + ' · ' + esc(x.il) + ' / ' + esc(x.ilce) + (x.verified ? ' · ' + verifyBadge('✓ Onaylı kurum') : '') + '</p></div><button class="mfa-modal-close" id="inst-info-close" type="button" aria-label="Kapat">' + icon('x', 16) + '</button></div>' +
+        '<div class="inst-info-section"><span class="inst-info-label">İletişim bilgileri</span>' + contacts + '</div>' +
+        '<p class="inst-info-note">Kurum hesaplarında mahalle değişikliği yapılmaz; kurum bağlı olduğu il/ilçe üzerinden yayın yapar.</p>' +
+        '<div class="inst-info-actions"><button class="prod-btn ghost" id="inst-info-done" type="button">Kapat</button>' +
+          (isOwner ? '<button class="prod-btn" id="inst-info-manage" type="button">Kurumu yönet</button>' : '') + '</div></section>';
+      document.getElementById('inst-info-close').onclick = close;
+      document.getElementById('inst-info-done').onclick = close;
+      var manage = document.getElementById('inst-info-manage');
+      if (manage) manage.onclick = function () { close(); openInstitutionProfile(x.id); };
+    } catch (e) {
+      wrap.innerHTML = '<section class="prod-modal inst-info-modal" role="dialog" aria-modal="true"><h2>Kurum bilgisi açılamadı</h2><p class="prod-error">' + esc(e.message || 'Kurum yüklenemedi.') + '</p><div class="prod-row"><button class="prod-btn ghost" id="inst-info-error-close" type="button">Kapat</button></div></section>';
+      document.getElementById('inst-info-error-close').onclick = close;
+    }
+  }
+
   async function openInstitutionProfile(id) {
     state.view = 'institutionProfile';
-    state.instProfile = { loading: true, row: null, error: '' };
+    state.instProfile = { loading: true, row: null, error: '', data: null };
     renderApp();
     try {
-      var rows = await api('/rest/v1/institutions?select=id,name,kind,il,ilce,avatar_url,status,verified&id=eq.' + encodeURIComponent(id));
-      if (!rows || !rows[0]) throw new Error('Kurum bulunamadı.');
-      state.instProfile.row = rows[0];
+      var data = await api('/rest/v1/rpc/institution_management_data', { method: 'POST', body: JSON.stringify({ p_institution_id: id }) });
+      if (!data || !data.institution) throw new Error('Kurum bulunamadı.');
+      state.instProfile.data = data;
+      state.instProfile.row = data.institution;
     } catch (e) {
       state.instProfile.error = e.message || 'Kurum yüklenemedi.';
     } finally {
@@ -6957,16 +7019,44 @@ function toast(text) {
 
   function renderInstitutionProfile() {
     var p = state.instProfile;
-    if (p.loading) return '<div class="prod-card"><div class="prod-empty">Kurum yükleniyor…</div></div>';
-    if (!p.row) return '<div class="prod-card"><p class="prod-error">' + esc(p.error || 'Kurum bulunamadı.') + '</p><button class="prod-btn ghost" data-inst-back="1">Profile dön</button></div>';
+    if (p.loading) return '<div class="prod-card"><div class="prod-empty">Kurum yönetimi yükleniyor…</div></div>';
+    if (!p.row || !p.data) return '<div class="prod-card"><p class="prod-error">' + esc(p.error || 'Kurum bulunamadı.') + '</p><button class="prod-btn ghost" data-inst-back="1">Profile dön</button></div>';
     var x = p.row;
-    return '<div class="prod-business-apply"><button class="prod-linkbtn" data-inst-back="1">← Profile dön</button>' +
-      '<p class="prod-eyebrow" style="margin-top:16px">Kurum hesabı</p><h1 class="prod-title">' + esc(x.name) + '</h1>' +
-      '<p class="prod-sub">' + (x.kind === 'belediye' ? 'Belediye' : 'Muhtar') + ' · ' + esc(x.il) + ' / ' + esc(x.ilce) + '</p>' +
-      '<section class="prod-card" style="margin-top:16px"><h2>Profil fotoğrafı</h2>' +
-        '<div class="prod-row" style="align-items:center;gap:14px;margin-top:6px"><span class="prod-profile-photo big">' + instAvatar(x) + '</span>' +
-        '<div><p class="prod-sub" style="margin:0 0 8px">Kurum kartlarında görünen resmî logo veya fotoğraf.</p>' +
-        '<input type="file" id="inst-avatar-input" accept="image/jpeg,image/png,image/webp" hidden><button class="prod-btn ghost sm" type="button" data-inst-avatar-pick="1">Fotoğraf seç</button>' +
+    var members = p.data.members || [];
+    var posts = p.data.posts || [];
+    var roleLabel = function (r) { return r === 'sahip' ? 'Sahip' : r === 'yonetici' ? 'Yönetici' : 'Personel'; };
+    var memberHtml = members.map(function (m) {
+      var isOwner = m.role === 'sahip';
+      return '<div class="inst-member-row"><span class="inst-member-avatar">' + esc(initials(m.display_name || 'Yetkili')) + '</span>' +
+        '<div class="inst-member-main"><b>' + esc(m.display_name || 'Yetkili') + '</b><small>' + esc(m.user_no || '') + ' · ' + esc(roleLabel(m.role)) + (isOwner ? ' · Kurum sahibi' : '') + '</small></div>' +
+        '<label class="inst-publish-toggle" title="Kurum adına paylaşım yapabilir"><input type="checkbox" data-inst-member-publish="' + m.profile_id + '" data-inst-member-role="' + esc(m.role) + '" ' + (m.can_publish ? 'checked' : '') + ' ' + (isOwner ? 'disabled' : '') + '><span>Paylaşım</span></label>' +
+        (isOwner ? '<span class="prod-badge">Sahip</span>' : '<button class="prod-linkbtn" type="button" data-inst-member-remove="' + m.profile_id + '">Çıkar</button>') + '</div>';
+    }).join('');
+    var postHtml = posts.length ? posts.slice(0, 30).map(function (post) {
+      return '<div class="inst-post-row"><p>' + esc((post.body || '').slice(0, 240)) + '</p><small>' + esc(new Date(post.created_at).toLocaleString('tr-TR')) + ' · Paylaşan: <b>' + esc(post.author_display || 'Bilinmiyor') + '</b>' + (post.author_no ? ' (' + esc(post.author_no) + ')' : '') + '</small></div>';
+    }).join('') : '<div class="inst-empty">Kurum adına henüz paylaşım yapılmadı.</div>';
+    return '<div class="prod-business-apply inst-manage"><button class="prod-linkbtn" data-inst-back="1">← Profile dön</button>' +
+      '<div class="inst-manage-head"><span class="inst-manage-logo">' + instAvatar(x) + '</span><div><p class="prod-eyebrow">Kurum hesabı · ayrı yönetim</p><h1 class="prod-title">' + esc(x.name) + '</h1><p class="prod-sub">' + (x.kind === 'belediye' ? 'Belediye' : 'Muhtarlık') + ' · ' + esc(x.il) + ' / ' + esc(x.ilce) + ' ' + (x.verified ? verifyBadge('✓ Onaylı') : '') + '</p></div></div>' +
+      '<div class="inst-manage-note"><b>Kurum hesabı sakin hesabından ayrıdır.</b> Kurum adına paylaşım yapmak için yetkilendirilen sakinler kendi hesaplarıyla giriş yapar; paylaşanın kim olduğunu yalnızca kurum sahipleri görebilir. Kurum hesaplarında mahalle değişikliği yapılmaz.</div>' +
+
+      '<section class="prod-card inst-section"><div class="inst-section-head"><div><h2>İletişim bilgileri</h2><p>Bu bilgiler kurum kartındaki “Bilgileri gör” penceresinde herkese açık gösterilir.</p></div><span class="prod-badge">Herkese açık</span></div>' +
+        '<form id="inst-contact-form"><div class="inst-form-grid"><label class="prod-field"><span>Telefon</span><input class="prod-input" id="inst-contact-phone" maxlength="40" value="' + esc(x.contact_phone || '') + '" placeholder="0226 000 00 00"></label>' +
+        '<label class="prod-field"><span>E-posta</span><input class="prod-input" id="inst-contact-email" type="email" maxlength="160" value="' + esc(x.contact_email || '') + '" placeholder="kurum@ornek.com"></label>' +
+        '<label class="prod-field"><span>Web sitesi</span><input class="prod-input" id="inst-contact-website" maxlength="240" value="' + esc(x.contact_website || '') + '" placeholder="https://..."></label>' +
+        '<label class="prod-field"><span>Adres</span><input class="prod-input" id="inst-contact-address" maxlength="240" value="' + esc(x.contact_address || '') + '" placeholder="İlçe / il"></label></div>' +
+        '<button class="prod-btn sm" type="submit">İletişim bilgilerini kaydet</button></form></section>' +
+
+      '<section class="prod-card inst-section"><div class="inst-section-head"><div><h2>Yetkili sakinler</h2><p>Kurum adına paylaşım yapabilecek sakinleri yetkilendir. En fazla 20 yetkili eklenebilir.</p></div><span class="prod-badge">' + members.length + ' yetkili</span></div>' +
+        '<div class="inst-member-list">' + (memberHtml || '<div class="inst-empty">Henüz yetkili yok.</div>') + '</div>' +
+        '<form id="inst-member-form" class="inst-member-form"><div class="inst-form-grid"><label class="prod-field"><span>Sakin numarası</span><input class="prod-input" id="inst-member-user-no" maxlength="20" placeholder="MH-000000" autocomplete="off"></label>' +
+        '<label class="prod-field"><span>Rol</span><select class="prod-select" id="inst-member-role"><option value="yonetici">Yönetici</option><option value="personel">Personel</option></select></label></div>' +
+        '<label class="inst-check"><input type="checkbox" id="inst-member-can-publish" checked> <span>Kurum adına paylaşım yetkisi ver</span></label>' +
+        '<button class="prod-btn sm" type="submit">Yetkilendir</button></form></section>' +
+
+      '<section class="prod-card inst-section"><div class="inst-section-head"><div><h2>Kurum adına paylaşımlar</h2><p>Bu listede paylaşımı yapan sakinin kimliğini yalnızca kurum sahipleri görür.</p></div><span class="prod-badge">Sadece sahipler</span></div><div class="inst-post-list">' + postHtml + '</div></section>' +
+
+      '<section class="prod-card inst-section"><h2>Profil fotoğrafı</h2><div class="prod-row" style="align-items:center;gap:14px;margin-top:6px"><span class="prod-profile-photo big">' + instAvatar(x) + '</span>' +
+        '<div><p class="prod-sub" style="margin:0 0 8px">Kurum kartlarında görünen resmî logo veya fotoğraf.</p><input type="file" id="inst-avatar-input" accept="image/jpeg,image/png,image/webp" hidden><button class="prod-btn ghost sm" type="button" data-inst-avatar-pick="1">Fotoğraf seç</button>' +
         (x.avatar_url ? ' <button class="prod-linkbtn" type="button" data-inst-avatar-remove="1" style="margin-left:8px;color:#A33A2A">Kaldır</button>' : '') +
         '</div></div><p class="prod-note">Fotoğraf herkese açık görünür; belge veya kişisel bilgi yüklemeyin.</p></section></div>';
   }
@@ -6975,12 +7065,12 @@ function toast(text) {
     document.querySelectorAll('[data-inst-back]').forEach(function (b) {
       b.onclick = function () { state.view = 'profile'; renderApp(); };
     });
+    var row = state.instProfile.row;
     var input = document.getElementById('inst-avatar-input');
     document.querySelectorAll('[data-inst-avatar-pick]').forEach(function (b) {
       b.onclick = function () { if (input) input.click(); };
     });
     if (input) input.onchange = async function () {
-      var row = state.instProfile.row;
       var file = input.files && input.files[0];
       if (!row || !file) return;
       try {
@@ -6995,13 +7085,64 @@ function toast(text) {
     };
     document.querySelectorAll('[data-inst-avatar-remove]').forEach(function (b) {
       b.onclick = async function () {
-        var row = state.instProfile.row;
         if (!row) return;
         try {
           await api('/rest/v1/rpc/set_institution_avatar', { method: 'POST', body: JSON.stringify({ p_institution_id: row.id, p_avatar_url: null }) });
           await openInstitutionProfile(row.id);
           toast('Kurum fotoğrafı kaldırıldı.');
         } catch (e) { toast(e.message || 'Fotoğraf kaldırılamadı.'); }
+      };
+    });
+    var contactForm = document.getElementById('inst-contact-form');
+    if (contactForm) contactForm.onsubmit = async function (e) {
+      e.preventDefault();
+      try {
+        await api('/rest/v1/rpc/institution_update_contact', { method: 'POST', body: JSON.stringify({
+          p_institution_id: row.id,
+          p_phone: document.getElementById('inst-contact-phone').value.trim(),
+          p_email: document.getElementById('inst-contact-email').value.trim(),
+          p_website: document.getElementById('inst-contact-website').value.trim(),
+          p_address: document.getElementById('inst-contact-address').value.trim()
+        }) });
+        await openInstitutionProfile(row.id);
+        toast('Kurum iletişim bilgileri kaydedildi.');
+      } catch (err) { toast(err.message || 'İletişim bilgileri kaydedilemedi.'); }
+    };
+    var memberForm = document.getElementById('inst-member-form');
+    if (memberForm) memberForm.onsubmit = async function (e) {
+      e.preventDefault();
+      var userNo = document.getElementById('inst-member-user-no').value.trim();
+      if (!userNo) { toast('Sakin numarası gir.'); return; }
+      try {
+        await api('/rest/v1/rpc/institution_member_add', { method: 'POST', body: JSON.stringify({
+          p_institution_id: row.id, p_user_no: userNo,
+          p_role: document.getElementById('inst-member-role').value,
+          p_can_publish: document.getElementById('inst-member-can-publish').checked
+        }) });
+        await openInstitutionProfile(row.id);
+        toast('Sakin kurumda yetkilendirildi.');
+      } catch (err) { toast(err.message || 'Sakin yetkilendirilemedi.'); }
+    };
+    document.querySelectorAll('[data-inst-member-publish]').forEach(function (box) {
+      box.onchange = async function () {
+        try {
+          await api('/rest/v1/rpc/institution_member_update', { method: 'POST', body: JSON.stringify({
+            p_institution_id: row.id, p_profile_id: box.dataset.instMemberPublish,
+            p_can_publish: box.checked, p_role: box.dataset.instMemberRole
+          }) });
+          toast(box.checked ? 'Paylaşım yetkisi verildi.' : 'Paylaşım yetkisi kaldırıldı.');
+        } catch (err) { toast(err.message || 'Yetki güncellenemedi.'); await openInstitutionProfile(row.id); }
+      };
+    });
+    document.querySelectorAll('[data-inst-member-remove]').forEach(function (b) {
+      b.onclick = async function () {
+        var sure = await siteConfirm({ title: 'Yetkiliyi çıkar?', text: 'Bu sakin artık kurum adına paylaşım yapamayacak.', confirmLabel: 'Çıkar', cancelLabel: 'Vazgeç', danger: true });
+        if (!sure) return;
+        try {
+          await api('/rest/v1/rpc/institution_member_remove', { method: 'POST', body: JSON.stringify({ p_institution_id: row.id, p_profile_id: b.dataset.instMemberRemove }) });
+          await openInstitutionProfile(row.id);
+          toast('Yetkili çıkarıldı.');
+        } catch (err) { toast(err.message || 'Yetkili çıkarılamadı.'); }
       };
     });
   }
@@ -7089,8 +7230,9 @@ function toast(text) {
 
     var institutionCards = ((p.institutions && p.institutions.length) ? '<section class="prod-profile-section">' + sectionHead('Kurum hesaplarım', 'Bağlı belediye ve muhtar hesapların', 'bank') +
       '<section class="prod-card">' + p.institutions.map(function (x) {
-        return '<div class="prod-biz"><span class="prod-biz-ic">' + instAvatar(x) + '</span><div class="prod-biz-b"><b>' + esc(x.name) + '</b><small>' + (x.kind === 'belediye' ? 'Belediye' : 'Muhtar') + ' · ' + esc(x.status === 'active' ? 'Onaylı' : 'İnceleniyor') + '</small></div>' +
-          (x.status === 'active' ? '<button class="prod-btn ghost sm" data-inst-photo="' + x.id + '">Fotoğraf</button>' : '') + '</div>';
+        var isOwner = x.member_role === 'sahip';
+        return '<div class="prod-biz"><span class="prod-biz-ic">' + instAvatar(x) + '</span><div class="prod-biz-b"><b>' + esc(x.name) + ' <span class="prod-badge">' + (isOwner ? 'Sahip' : 'Yetkili') + '</span></b><small>' + (x.kind === 'belediye' ? 'Belediye' : 'Muhtar') + ' · ' + esc(x.status === 'active' ? 'Onaylı' : 'İnceleniyor') + (x.can_publish ? ' · Paylaşım yetkisi var' : '') + '</small></div>' +
+          (x.status === 'active' ? (isOwner ? '<button class="prod-btn ghost sm" data-inst-photo="' + x.id + '">Yönet</button>' : '<button class="prod-btn ghost sm" data-inst-open="' + x.id + '">Bilgileri gör</button>') : '') + '</div>';
       }).join('') + '</section></section>' : '');
 
     var account = '<section class="prod-profile-section">' + sectionHead('Hesap', 'Başvurular ve hesap işlemleri', 'user') +
@@ -7352,6 +7494,7 @@ function toast(text) {
     }
     var el = e.target.closest('button, [data-join]');
     if (!el) return;
+    if (el.dataset && el.dataset.instOpen) { e.preventDefault(); openInstitutionInfo(el.dataset.instOpen); return; }
     if (el.id === 'passkey-promo-add' || el.id === 'passkey-nudge-add') { openPasskeyManager(); return; }
     if (el.id === 'passkey-nudge-dismiss') { dismissPasskeyNudge(); return; }
     if (el.id === 'freeze-account') { freezeAccount(); return; }
