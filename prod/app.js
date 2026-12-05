@@ -109,6 +109,13 @@
     if (view === 'profile' || view === 'admin') return 'profile';
     return '';
   }
+  function hasOnlyResidentAccount() {
+    if (!state.profile) return false;
+    if (state.profile.guest_hood_id) return false;
+    if (businessContexts().length) return false;
+    if (institutionContexts().length) return false;
+    return true;
+  }
   function navItemActive(item) {
     if (item.scope) return state.view === 'feed' && (state.feed.scope || 'mahalle') === item.scope;
     if (item.filter && item.view === 'notifications') return state.view === 'notifications' && (state.notifications.filter || 'all') === item.filter;
@@ -2718,7 +2725,9 @@ function toast(text) {
       mobileNotifPopHtml() +
       tabMenuHtml() +
       '<nav class="prod-tabbar" aria-label="Mobil menü">' +
-        '<button data-tab-account="1">' + icon('refresh', 19) + '<span>Hesap</span></button>' +
+        (hasOnlyResidentAccount()
+          ? '<button data-tab-feed="1" class="' + (state.view === 'feed' ? 'on' : '') + '">' + icon('home', 19) + '<span>Akış</span></button>'
+          : '<button data-tab-account="1">' + icon('refresh', 19) + '<span>Hesap</span></button>') +
         '<button data-tab-menu="kurumlar" class="' + (state.view === 'kurumlar' || state.view === 'kurumlarDiger' ? 'on' : '') + '">' + icon('bank', 19) + '<span>Kurumlar</span></button>' +
         '<button data-tab-menu="widget" class="' + (state.view === 'widget' ? 'on' : '') + '">' + icon('layers', 19) + '<span>Widget</span></button>' +
         '<button data-tab-menu="businesses" class="' + (state.view.indexOf('business') === 0 ? 'on' : '') + '">' + icon('store', 19) + '<span>İşletmeler</span></button>' +
@@ -2753,6 +2762,13 @@ function toast(text) {
     });
     var accountTab = document.querySelector('[data-tab-account]');
     if (accountTab) accountTab.onclick = function () { state.tabMenu = null; openContextSwitcher(accountTab); };
+    var feedTab = document.querySelector('[data-tab-feed]');
+    if (feedTab) feedTab.onclick = function () {
+      state.tabMenu = null;
+      state.mobileNotifOpen = false;
+      if (state.view === 'feed') { window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+      go('feed');
+    };
     document.querySelectorAll('[data-tab-menu]').forEach(function (b) {
       b.onclick = function () { openMobileTab(b.dataset.tabMenu); };
     });
