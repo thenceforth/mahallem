@@ -14,6 +14,7 @@
     calendar: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/></svg>',
     shield: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 5 6v5c0 5 3.5 8 7 10 3.5-2 7-5 7-10V6Z"/><path d="m9 12 2 2 4-4"/></svg>',
     layers: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 12 9 5 9-5"/><path d="m3 16 9 5 9-5"/></svg>',
+    grid: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>',
     download: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg>',
     menu: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>',
     plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>',
@@ -38,7 +39,8 @@
     { name: "Alper Ö.", av: "AÖ", preview: "Yarın kahve içelim mi?", time: "1 sa" },
     { name: "Test Belediyesi", av: "TB", preview: "Duyurunuz yayınlandı.", time: "3 sa" }
   ];
-  var state = { context: "ana", page: "feed", overlay: null, tray: null, scope: "Mahallem", chat: "Merve K.", toast: null };
+  var GROUPS = [{ name: "Sahil Sakinleri", members: "1.248 üye", preview: "Merve K.: Park buluşması için hazırlık", time: "8 dk" }, { name: "Park Etkinliği", members: "42 üye", preview: "Alper Ö.: Top ve ip getiriyorum", time: "22 dk" }, { name: "Veli Grubu", members: "86 üye", preview: "Öğretmen: Cuma toplantısı", time: "1 sa" }];
+  var state = { context: "ana", page: "feed", overlay: null, tray: null, trayTab: "messages", scope: "Mahallem", chat: "Merve K.", group: "Sahil Sakinleri", toast: null, device: "both" };
   var toastTimer = null;
   var app = document.getElementById("demo-app");
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
@@ -86,6 +88,13 @@
   function notificationsPage() {
     return pageHead("Bildirimler") + '<p class="page-sub">' + (unreadCount() ? unreadCount() + " okunmamış bildirim" : "Tüm bildirimler okundu") + '</p>' + NOTIFS.map(function (n) { return '<div class="notice-row"><span class="avatar">' + esc(n.by.slice(0, 2).toUpperCase()) + '</span><div><b>' + esc(n.by) + ' ' + esc(n.title) + '</b><small>' + esc(n.desc) + '</small></div><time>' + esc(n.time) + '</time></div>'; }).join("") + (unreadCount() ? '<button type="button" class="tray-cta" data-mark-all>Tümünü okundu işaretle</button>' : '');
   }
+  function groupPage() {
+    return pageHead(state.group, "feed") + '<div class="group-chat-head"><span class="gicon">' + ic("users") + '</span><div><b>' + esc(state.group) + '</b><small>Grup sohbeti · Sahil Mahallesi</small></div></div><div class="chat"><div class="bubble">Cumartesi park buluşması için saat 14.00 uygun mu?</div><div class="bubble me">Bana uygun, girişte buluşalım.</div><div class="bubble">Ben çocuklar için birkaç oyun hazırlayabilirim.</div><div class="bubble me">Harika, teşekkürler.</div></div>';
+  }
+  function widgetPage() {
+    var cards = [["calendar", "Yaklaşan etkinlikler", "Sahildeki buluşmaları ana ekranında gör."], ["layers", "Mahalle anketi", "Komşularının oylarını takip et."], ["bank", "Resmî duyurular", "Belediye ve muhtar duyuruları."], ["message", "Son mesajlar", "Okunmamış konuşmalara hızlı eriş."], ["pin", "Komşu daveti", "Mahallene yeni komşu davet et."], ["shield", "Mahalle nabzı", "Haftalık katılım özeti."]];
+    return pageHead("Widget’lar") + '<p class="page-sub">Ana ekranına eklemek istediğin widget’ı seç.</p><div class="widget-grid">' + cards.map(function (c) { return '<div class="widget-card"><span class="wic">' + ic(c[0]) + '</span><b>' + c[1] + '</b><p>' + c[2] + '</p><button type="button" class="widget-add" data-widget-add="' + esc(c[1]) + '">Ekle</button></div>'; }).join("") + '</div>';
+  }
   function genericPage() {
     var titles = { profile: "Profilim", groups: "Gruplarım", businesses: "İşletmelerim", institutions: "Kurumlarım", settings: "Hesap ayarları", help: "Yardım", mahalle: "Mahallem", join: "Mahallemiz’e katıl", login: "Giriş yap" };
     var title = titles[state.page] || "Mahallemiz";
@@ -96,12 +105,18 @@
     if (state.page === "messages") return messagesPage();
     if (state.page === "chat") return chatPage();
     if (state.page === "notifications") return notificationsPage();
+    if (state.page === "group") return groupPage();
+    if (state.page === "widget") return widgetPage();
     if (state.page !== "feed") return genericPage();
     return feedPageHtml();
   }
   function trayFor() {
-    if (state.tray === "mahalle") return { title: "Mahalle", html: '<button type="button" class="tray-link" data-page="mahalle">' + ic("home") + 'Mahalle akışı</button><button type="button" class="tray-link" data-page="mahalle">' + ic("calendar") + 'Etkinlikler</button><button type="button" class="tray-link" data-page="institutions">' + ic("bank") + 'Kurumlar</button><button type="button" class="tray-link" data-page="businesses">' + ic("store") + 'İşletmeler</button>' };
-    if (state.tray === "messages") return { title: "Mesajlar", html: CONVS.map(function (c) { return '<button type="button" class="tray-item" data-page="chat" data-name="' + esc(c.name) + '"><span class="avatar">' + esc(c.av) + '</span><div><b>' + esc(c.name) + '</b><small>' + esc(c.preview) + '</small></div><time>' + esc(c.time) + '</time></button>'; }).join("") + '<button type="button" class="tray-cta" data-page="messages">Tüm mesajları gör</button>' };
+    if (state.tray === "mahalle") return { title: "Mahalle", html: '<button type="button" class="tray-link" data-page="mahalle">' + ic("calendar") + 'Etkinlikler</button><button type="button" class="tray-link" data-page="institutions">' + ic("bank") + 'Kurumlar</button><button type="button" class="tray-link" data-page="businesses">' + ic("store") + 'İşletmeler</button><button type="button" class="tray-link" data-page="groups">' + ic("users") + 'Komşular ve gruplar</button>' };
+    if (state.tray === "messages") {
+      var tabs = '<div class="tray-tabs"><button type="button" class="' + (state.trayTab === "messages" ? "on" : "") + '" data-tray-tab="messages">Mesajlar</button><button type="button" class="' + (state.trayTab === "groups" ? "on" : "") + '" data-tray-tab="groups">Gruplar</button></div>';
+      var body = state.trayTab === "groups" ? GROUPS.map(function (g) { return '<button type="button" class="group-item" data-page="group" data-name="' + esc(g.name) + '"><span class="gicon">' + ic("users") + '</span><div><b>' + esc(g.name) + '</b><small>' + esc(g.preview) + '</small></div><time>' + esc(g.time) + '</time></button>'; }).join("") : CONVS.map(function (c) { return '<button type="button" class="tray-item" data-page="chat" data-name="' + esc(c.name) + '"><span class="avatar">' + esc(c.av) + '</span><div><b>' + esc(c.name) + '</b><small>' + esc(c.preview) + '</small></div><time>' + esc(c.time) + '</time></button>'; }).join("") + '<button type="button" class="tray-cta" data-page="messages">Tüm mesajları gör</button>';
+      return { title: "Mesajlar ve Gruplar", html: tabs + body };
+    }
     return { title: "", html: "" };
   }
   function trayHtml() {
@@ -129,14 +144,34 @@
     return "";
   }
   function navActive(tab) {
-    if (tab === "feed") return state.page === "feed" ? " on" : "";
+    if (tab === "feed") return state.page === "feed" && !state.tray ? " on" : "";
     if (tab === "mahalle") return state.page === "mahalle" || state.tray === "mahalle" ? " on" : "";
-    if (tab === "messages") return state.page === "messages" || state.page === "chat" || state.tray === "messages" ? " on" : "";
-    if (tab === "menu") return state.overlay === "menu" || ["profile", "groups", "businesses", "institutions", "settings", "help"].indexOf(state.page) >= 0 ? " on" : "";
+    if (tab === "messages") return state.page === "messages" || state.page === "chat" || state.page === "group" || state.tray === "messages" ? " on" : "";
+    if (tab === "widget") return state.page === "widget" ? " on" : "";
     return "";
   }
   function navHtml() {
-    return '<nav class="bottom-nav"><button type="button" class="nav-btn' + navActive("feed") + '" data-nav="feed">' + ic("home") + 'Akış</button><button type="button" class="nav-btn' + navActive("mahalle") + '" data-nav="mahalle">' + ic("pin") + 'Mahalle</button><button type="button" class="nav-btn has-unread' + navActive("messages") + '" data-nav="messages">' + ic("message") + 'Mesajlar</button><button type="button" class="nav-btn' + navActive("menu") + '" data-nav="menu">' + ic("layers") + 'Menü</button></nav>';
+    return '<nav class="bottom-nav"><button type="button" class="nav-btn' + navActive("feed") + '" data-nav="feed">' + ic("home") + '<span class="nav-label">Akış</span></button><button type="button" class="nav-btn' + navActive("mahalle") + '" data-nav="mahalle">' + ic("pin") + '<span class="nav-label">Mahalle</span></button><button type="button" class="nav-btn has-unread' + navActive("messages") + '" data-nav="messages">' + ic("message") + '<span class="nav-label">Mesajlar</span><small class="nav-sub">Gruplar</small></button><button type="button" class="nav-btn' + navActive("widget") + '" data-nav="widget">' + ic("grid") + '<span class="nav-label">Widget</span></button></nav>';
+  }
+  function dsPostOfficial() { return '<article class="ds-post"><div class="ds-post-head">' + av("TB") + '<div class="ds-post-meta"><b>Test Belediyesi <span class="post-badge">Resmî</span></b><small>Duyuru · 3 saat önce</small></div></div><h2>Park düzenlemesi hakkında bilgilendirme</h2><p>Sahil parkında yürüyüş yolları ve aydınlatma yenileniyor. Çalışma boyunca alternatif giriş kullanılacak.</p></article>'; }
+  function dsPostNeighbor() { return '<article class="ds-post"><div class="ds-post-head">' + av("MK") + '<div class="ds-post-meta"><b>Merve K. <span class="post-badge">Komşu</span></b><small>Sahil · 12 dk önce</small></div></div><h2>Cumartesi çocuklar için park etkinliği</h2><p>Katılmak isteyen komşular yorumda buluşalım. Parkın girişinde saat 14.00’te buluşuyoruz.</p></article>'; }
+  function dsPostBusiness() { return '<article class="ds-post"><div class="ds-post-head">' + av("MZ") + '<div class="ds-post-meta"><b>Mahallemiz.net <span class="post-badge">İşletme</span></b><small>1 saat önce</small></div></div><h2>Yeni sezon kampanyamız başladı</h2><p>Mahalle sakinlerine özel hafta içi indirimi. Profilimizden hizmetlerimizi görebilirsiniz.</p></article>'; }
+  function desktopHtml() {
+    var c = CTX[state.context];
+    var chips = Object.keys(CTX).map(function (k) { return '<button type="button" class="' + (state.context === k ? "on" : "") + '" data-dcontext="' + k + '">' + CTX[k].label + '</button>'; }).join("");
+    var posts = state.context === "isletme" ? dsPostBusiness() + dsPostNeighbor() : state.context === "kurum" ? dsPostOfficial() + dsPostOfficial() : state.context === "misafir" ? dsPostOfficial() : dsPostOfficial() + dsPostNeighbor();
+    var composer = state.context === "misafir" ? '' : '<div class="ds-composer">' + av("AÖ") + '<div class="ds-composer-main"><b>' + (state.context === "isletme" ? "Kampanya veya duyuru paylaş…" : state.context === "kurum" ? "Kurum adına duyuru yaz…" : "Sahil mahallesine yaz…") + '</b><small>Sahil Mahallesi · herkese açık</small></div><span class="ds-send">' + ic("send") + '</span></div>';
+    return '<div class="dapp"><aside class="ds-side"><div class="ds-brand"><span class="ds-mark">M</span>Mahallemiz</div><nav class="ds-nav"><button class="on">' + ic("home") + 'Akış</button><button>' + ic("pin") + 'Mahalle</button><button>' + ic("message") + 'Mesajlar <small>Gruplar</small></button><button>' + ic("grid") + 'Widget</button></nav><div class="ds-context">' + av("AÖ") + '<div><b>' + esc(c.label) + '</b><small>Sahil · MH-932212</small></div>' + ic("refresh") + '</div><div class="ds-user">' + av("AÖ") + '<div><b>Alper Ö.</b><small>Sakin · Ana mahalle</small></div></div></aside><div class="ds-main"><header class="ds-top"><div class="ds-search">' + ic("search") + '<input placeholder="Paylaşım, kişi veya yer ara" aria-label="Ara"></div><button type="button" class="ds-btn">' + ic("download") + 'Uygulamayı indir</button><span class="ds-icon">' + ic("bell") + (unreadCount() ? '<span class="ds-badge">' + unreadCount() + '</span>' : '') + '</span><span class="ds-icon">' + av("AÖ") + '</span></header><div class="ds-ctxrow">' + chips + '</div><div class="ds-body"><main class="ds-feed"><div class="ds-page-head"><p class="eyebrow">' + c.eyebrow + '</p><h1>' + c.title + '</h1><p>' + c.sub + '</p></div>' + composer + '<div class="ds-scope"><span class="on">Mahallem</span><span>İlçem</span><span>İlim</span></div>' + posts + '</main><aside class="ds-rail"><div class="ds-widget"><h3>Mahallene davet et</h3><p>WhatsApp ile tek dokunuşta komşunu davet et.</p><button type="button" class="ds-btn" style="margin-top:6px">Davet et</button></div><div class="ds-widget"><h3>Yaklaşan etkinlikler</h3><div class="ds-line"><span>Park buluşması</span><b>14 Ara</b></div><div class="ds-line"><span>Çocuk atölyesi</span><b>21 Ara</b></div><div class="ds-line"><span>Kahve sohbeti</span><b>28 Ara</b></div></div><div class="ds-widget"><h3>Mahalle nabzı</h3><div class="ds-line"><span>Bu hafta</span><b>38 paylaşım</b></div><div class="ds-mini"><i style="width:72%"></i></div><p style="margin-top:4px">Geçen haftaya göre %12 daha aktif.</p></div></aside></div></div></div>';
+  }
+  function renderDesktop() {
+    var el = document.getElementById("desktop-preview");
+    if (el) el.innerHTML = desktopHtml();
+  }
+  function setDevice(mode) {
+    state.device = mode;
+    var stage = document.getElementById("demo-stage");
+    if (stage) stage.dataset.device = mode;
+    document.querySelectorAll("[data-device-mode]").forEach(function (b) { b.classList.toggle("on", b.dataset.deviceMode === mode); });
   }
   function render(preserveScroll) {
     var old = document.querySelector(".feed-scroll");
@@ -146,7 +181,7 @@
   }
   app.addEventListener("click", function (e) {
     var ctx = e.target.closest("[data-context]");
-    if (ctx) { state.context = ctx.dataset.context; state.page = "feed"; state.tray = null; state.overlay = null; state.scope = "Mahallem"; render(); notify(CTX[state.context].label + " görünümü"); return; }
+    if (ctx) { state.context = ctx.dataset.context; state.page = "feed"; state.tray = null; state.overlay = null; state.scope = "Mahallem"; renderDesktop(); render(); notify(CTX[state.context].label + " görünümü"); return; }
     var action = e.target.closest("[data-action]");
     if (action) {
       var a = action.dataset.action;
@@ -162,11 +197,14 @@
       var n = nav.dataset.nav;
       state.overlay = null;
       if (n === "feed") { state.page = "feed"; state.tray = null; }
-      else if (n === "menu") { state.page = state.page; state.tray = null; state.overlay = "menu"; }
+      else if (n === "widget") { state.page = "widget"; state.tray = null; }
+      else if (n === "messages") { state.tray = state.tray === "messages" ? null : "messages"; if (state.tray) state.trayTab = "messages"; }
       else { state.tray = state.tray === n ? null : n; }
       render(true);
       return;
     }
+    var trayTab = e.target.closest("[data-tray-tab]");
+    if (trayTab) { state.trayTab = trayTab.dataset.trayTab; render(true); return; }
     var page = e.target.closest("[data-page]");
     if (page) {
       state.page = page.dataset.page;
@@ -195,6 +233,17 @@
     if (e.target.closest("[data-close-tray]")) { state.tray = null; render(true); return; }
     var store = e.target.closest("[data-store]");
     if (store) { notify(store.dataset.store + " mağaza bağlantısı demo"); return; }
+    var widgetAdd = e.target.closest("[data-widget-add]");
+    if (widgetAdd) { notify(widgetAdd.dataset.widgetAdd + " widget’ı eklendi (demo)"); return; }
   });
+  document.getElementById("desktop-preview").addEventListener("click", function (e) {
+    var c = e.target.closest("[data-dcontext]");
+    if (c) { state.context = c.dataset.dcontext; state.page = "feed"; state.tray = null; state.overlay = null; renderDesktop(); render(); }
+  });
+  document.querySelectorAll("[data-device-mode]").forEach(function (b) {
+    b.addEventListener("click", function () { setDevice(b.dataset.deviceMode); });
+  });
+  setDevice(window.innerWidth >= 1000 ? "both" : "mobile");
+  renderDesktop();
   render();
 })();
