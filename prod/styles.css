@@ -2635,3 +2635,8 @@ a.inst-info-row:hover b { color:#1B6C50; }
 .prod-rail-biz-row span:last-child { min-width:0; }
 .prod-rail-biz-row b { display:block; color:#3D5847; font-size:8.5px; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .prod-rail-biz-row small { display:block; color:#98A49B; font-size:7.2px; margin-top:1px; }
+
+/* Mobil üst çubukta bağlam kartı akış başlığındaki tetikleyiciyle çakışmasın */
+@media (max-width:760px) {
+  .prod-shell-side > .prod-context-trigger { display:none !important; }
+}
