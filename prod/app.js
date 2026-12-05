@@ -2684,7 +2684,8 @@ function toast(text) {
     var hood = p && p.active_hood_id ? (state.feed.hoodName || 'Mahalle') : 'Mahalle';
     var isFeed = state.view === 'feed';
     var isBusinessView = state.view === 'businesses' || state.view === 'businessPanel';
-    var shellHasRail = isFeed || isBusinessView;
+    var isEventsView = state.view === 'events';
+    var shellHasRail = isFeed || isBusinessView || isEventsView;
     var acctInst = activeInstitutionAccount();
     var acctContexts = institutionContexts();
     APP.innerHTML =
@@ -2720,7 +2721,7 @@ function toast(text) {
           '</div>' +
         '</aside>' +
         '<main class="prod-shell-main">' + renderView() + '</main>' +
-        (shellHasRail ? '<aside class="prod-shell-rail">' + (isFeed ? renderRail() : renderBusinessRail()) + '</aside>' : '') +
+        (shellHasRail ? '<aside class="prod-shell-rail">' + (isBusinessView ? renderBusinessRail() : renderRail()) + '</aside>' : '') +
       '</div>' +
       mobileNotifPopHtml() +
       tabMenuHtml() +
