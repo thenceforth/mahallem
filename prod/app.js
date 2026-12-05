@@ -526,6 +526,13 @@ function toast(text) {
     var d = Math.floor(h / 24);
     return d + ' gün önce';
   }
+  function postTimeLabel(iso) {
+    var t = Date.parse(iso);
+    if (!t) return '';
+    if (Date.now() - t < 24 * 60 * 60 * 1000) return timeAgo(iso);
+    var d = new Date(t);
+    return d.toLocaleString('tr-TR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+  }
   function initials(name) {
     return String(name || '?').trim().split(/\s+/).slice(0, 2).map(function (x) { return x[0] || ''; }).join('').toLocaleUpperCase('tr');
   }
@@ -3812,7 +3819,7 @@ function toast(text) {
     var category = p.category || 'sohbet';
     return '<article class="prod-post"><div class="prod-post-h"><span class="prod-avatar">' + esc(initials(p.author_display)) + '</span>' +
       '<div class="prod-post-b"><b>' + esc(publicName(p.author_display || 'Komşu')) + ' <span class="prod-badge">Düzenleniyor</span></b>' +
-      '<small>' + esc(timeAgo(p.created_at)) + '</small></div></div>' +
+      '<small>' + esc(postTimeLabel(p.created_at)) + '</small></div></div>' +
       '<form class="prod-edit-post" data-edit-form="' + p.id + '">' +
         '<div class="prod-cat-pills">' + cats.map(function (c) {
           return '<button type="button" class="prod-cat-pill' + (c[0] === category ? ' on' : '') + '" data-edit-cat="' + c[0] + '">' + c[1] + '</button>';
@@ -3909,7 +3916,7 @@ function toast(text) {
     return '<article class="prod-post" data-post-id="' + p.id + '"><div class="prod-post-head"><span class="prod-post-avatar">' + authorAvatar + '</span>' +
       '<div class="prod-post-ident"><div class="prod-post-author-line"><span class="prod-post-author">' + authorNameHtml + '</span>' + authorBadge + '</div>' +
       '<div class="prod-post-meta"><span class="prod-post-cat prod-post-cat--' + esc(category) + '">' + esc(categoryLabel) + '</span>' +
-      '<time class="prod-post-time" title="' + esc(postFullTime) + '" datetime="' + esc(p.created_at || '') + '">' + esc(timeAgo(p.created_at)) + '</time></div></div></div>' +
+      '<time class="prod-post-time" title="' + esc(postFullTime) + '" datetime="' + esc(p.created_at || '') + '">' + esc(postTimeLabel(p.created_at)) + '</time></div></div></div>' +
       '<div class="prod-post-body">' + esc(p.body) + '</div>' +
     (p.category === 'etkinlik' && (p.event_at || p.event_place) ? '<div class="prod-event-meta">' +
       (p.event_at ? icon('calendar', 14) + ' ' + esc(new Date(p.event_at).toLocaleDateString('tr-TR', { weekday: 'short', day: 'numeric', month: 'short' })) + ' · ' + esc(new Date(p.event_at).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })) : '') +
