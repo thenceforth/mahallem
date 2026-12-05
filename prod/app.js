@@ -3361,11 +3361,10 @@ function toast(text) {
       '</div>' +
       '<p class="prod-feed-filter-hint">' + icon('info', 12) + '<span>Buradaki seçim <b>yalnızca görünen akışı</b> filtreler; paylaşım kapsamını değiştirmez.</span></p>' +
     '</section>';
-    var guestControl = contextTriggerHtml(true);
     var header = '<div class="prod-page-h"><div>' +
       '<p class="prod-eyebrow">' + esc(scope === 'mahalle' ? (f.hoodName || 'Mahallen') : (scope === 'il' ? (f.hoodIl || 'İl') : (f.hoodIlce || 'İlçe'))) + ' · kapsam</p>' +
       '<h1 class="prod-title">' + scopeTitles[scope] + '</h1>' +
-      (scopeSub ? '<p class="prod-sub">' + scopeSub + '</p>' : '') + '</div>' + guestControl + '</div>';
+      (scopeSub ? '<p class="prod-sub">' + scopeSub + '</p>' : '') + '</div></div>';
     var activeAlerts = (f.posts || []).filter(function (p) {
       return p.official_alert && (!p.alert_until || new Date(p.alert_until).getTime() > Date.now());
     }).slice(0, 2);
