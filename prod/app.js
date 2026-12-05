@@ -18,6 +18,8 @@
     blockedIds: {},
     blockedUsers: [],
     view: 'feed',
+    navOpen: 'feed',
+    tabMenu: null,
     authBusy: false,
     consentChecked: false,
     authMessage: '',
@@ -45,6 +47,106 @@
     sitePanel: { groupId: null, group: null, tab: 'kasa', loading: false, error: '', canManage: false, isOwner: false, isTeacher: false, ledger: [], editLedger: null, polls: [], votes: [], feedback: [], events: [], meetings: [], announcements: [], tasks: [], rsvps: [], buildings: [], units: [], unitNotices: [], dues: [], requests: [], students: [], attendanceDate: new Date().toISOString().slice(0, 10), attendance: [], forms: [], formResponses: [] },
     groups: { mine: [], all: [], discover: [], deleted: [], invites: [], requests: [], loading: false, error: '', formOpen: false, detail: null, detailLoading: false, detailError: '', members: [], candidateQuery: '', inviteLink: null, inviteLoading: false },
   };
+
+  var NAV_TREE = [
+    { id: 'feed', label: 'Akış', icon: 'home', items: [
+      { label: 'Mahalle akışı', desc: 'Kendi mahallenin paylaşımları', icon: 'home', scope: 'mahalle' },
+      { label: 'İlçe akışı', desc: 'İlçendeki mahalleler', icon: 'pin', scope: 'ilce' },
+      { label: 'İl akışı', desc: 'İlindeki tüm ilçeler', icon: 'pin', scope: 'il' },
+      { label: 'Etkinlik takvimi', desc: 'Yaklaşan etkinlikler', icon: 'calendar', view: 'events' }
+    ] },
+    { id: 'mahalle', label: 'Mahalle', icon: 'pin', items: [
+      { label: 'Mahalle sayfası', desc: 'Mahalle bilgileri ve gündem', icon: 'pin', view: 'mahalle' },
+      { label: 'Mahalle akışı', desc: 'Kendi mahallenin paylaşımları', icon: 'home', scope: 'mahalle' },
+      { label: 'Etkinlik takvimi', desc: 'Yaklaşan etkinlikler', icon: 'calendar', view: 'events' }
+    ] },
+    { id: 'kurumlar', label: 'Kurumlar', icon: 'bank', items: [
+      { label: 'Kurumlar', desc: 'Belediye ve muhtarlık hesapları', icon: 'bank', view: 'kurumlar' },
+      { label: 'Resmî bildirimler', desc: 'Hesap ve kurum hareketleri', icon: 'bell', view: 'notifications', filter: 'all' }
+    ] },
+    { id: 'widget', label: 'Widget', icon: 'layers', items: [
+      { label: 'Widget’lar', desc: 'İşletme modülleri', icon: 'layers', view: 'widget' },
+      { label: 'Etkinlik takvimi', desc: 'Yaklaşan etkinlikler', icon: 'calendar', view: 'events' },
+      { label: 'Bildirimler', desc: 'Hesap hareketleri', icon: 'bell', view: 'notifications' }
+    ] },
+    { id: 'businesses', label: 'İşletmeler', icon: 'store', items: [
+      { label: 'İşletmeler', desc: 'Mahallendeki gerçek işletmeler', icon: 'store', view: 'businesses' },
+      { label: 'İşletme başvurusu', desc: 'Yeni işletme profili oluştur', icon: 'store', view: 'businessApply' }
+    ] },
+    { id: 'groups', label: 'Gruplarım', icon: 'users', items: [
+      { label: 'Gruplarım', desc: 'Üye olduğun gruplar', icon: 'users', view: 'groups' },
+      { label: 'Mesajlar', desc: 'Grup sohbetleri', icon: 'message', view: 'messages' }
+    ] },
+    { id: 'messages', label: 'Mesajlar', icon: 'message', items: [
+      { label: 'Mesajlar', desc: 'Grup sohbetleri', icon: 'message', view: 'messages' },
+      { label: 'Gruplarım', desc: 'Topluluklar ve üyelikler', icon: 'users', view: 'groups' }
+    ] },
+    { id: 'notifications', label: 'Bildirimler', icon: 'bell', items: [
+      { label: 'Tüm bildirimler', desc: 'Son 40 bildirim', icon: 'bell', view: 'notifications', filter: 'all' },
+      { label: 'Okunmamışlar', desc: 'Yeni bildirimler', icon: 'mail', view: 'notifications', filter: 'unread' },
+      { label: 'Güvenlik', desc: 'Güvenlik uyarıları', icon: 'shield', view: 'notifications', filter: 'security' }
+    ] },
+    { id: 'profile', label: 'Profil', icon: 'user', items: [
+      { label: 'Profilim', desc: 'Hesap ve profil bilgileri', icon: 'user', view: 'profile' },
+      { label: 'Bildirimler', desc: 'Hesap hareketleri', icon: 'bell', view: 'notifications' },
+      { label: 'Mahalle bilgileri', desc: 'Mahalle sayfası', icon: 'pin', view: 'mahalle' }
+    ] }
+  ];
+
+  function navGroupOfView(view) {
+    if (view === 'feed' || view === 'events') return 'feed';
+    if (view === 'mahalle') return 'mahalle';
+    if (view === 'kurumlar') return 'kurumlar';
+    if (view === 'widget') return 'widget';
+    if (view === 'businesses' || view === 'businessApply' || view === 'businessPanel' || view === 'businessSite') return 'businesses';
+    if (view === 'groups' || view === 'groupDetail' || view === 'groupSite' || view === 'groupChat') return 'groups';
+    if (view === 'messages') return 'messages';
+    if (view === 'notifications') return 'notifications';
+    if (view === 'profile' || view === 'admin') return 'profile';
+    return '';
+  }
+  function navItemActive(item) {
+    if (item.scope) return state.view === 'feed' && (state.feed.scope || 'mahalle') === item.scope;
+    if (item.filter && item.view === 'notifications') return state.view === 'notifications' && (state.notifications.filter || 'all') === item.filter;
+    if (item.view === 'profile') return state.view === 'profile' || state.view === 'admin';
+    return state.view === item.view;
+  }
+  function navSubHtml(group) {
+    return '<div class="prod-nav-sub">' + group.items.map(function (item) {
+      return '<button type="button" class="' + (navItemActive(item) ? 'on' : '') + '" data-nav-item data-nav-view="' + (item.view || '') + '" data-nav-scope="' + (item.scope || '') + '" data-nav-filter="' + (item.filter || '') + '">' + icon(item.icon || group.icon, 15) + '<span>' + esc(item.label) + '</span></button>';
+    }).join('') + '</div>';
+  }
+  function renderNavGroups() {
+    return NAV_TREE.map(function (group) {
+      var open = state.navOpen === group.id;
+      var active = navGroupOfView(state.view) === group.id;
+      return '<div class="prod-nav-group' + (open ? ' open' : '') + '"><button type="button" class="prod-nav-toggle' + (active ? ' on' : '') + '" data-nav-toggle="' + group.id + '" aria-expanded="' + open + '">' + icon(group.icon, 19) + '<span class="prod-nav-label">' + esc(group.label) + '</span>' + (group.id === 'notifications' ? '<span class="prod-nav-badge" data-nav-notif-badge style="display:none"></span>' : '') + '<span class="prod-nav-caret" aria-hidden="true">›</span></button>' + (open ? navSubHtml(group) : '') + '</div>';
+    }).join('');
+  }
+  function tabMenuHtml() {
+    if (!state.tabMenu) return '';
+    var group = NAV_TREE.filter(function (g) { return g.id === state.tabMenu; })[0];
+    if (!group) return '';
+    return '<div class="prod-tabmenu-backdrop" data-tabmenu-close="1"></div><section class="prod-tabmenu" role="dialog" aria-label="' + esc(group.label) + ' menüsü"><div class="prod-tabmenu-handle"></div><div class="prod-tabmenu-head"><b>' + esc(group.label) + '</b><button type="button" data-tabmenu-close="1">Kapat</button></div><div class="prod-tabmenu-list">' + group.items.map(function (item) {
+      return '<button type="button" class="prod-tabmenu-item" data-nav-item data-nav-view="' + (item.view || '') + '" data-nav-scope="' + (item.scope || '') + '" data-nav-filter="' + (item.filter || '') + '"><span class="prod-tabmenu-ic">' + icon(item.icon || group.icon, 16) + '</span><span class="prod-tabmenu-txt"><b>' + esc(item.label) + '</b><small>' + esc(item.desc || '') + '</small></span>' + icon('arrow', 14) + '</button>';
+    }).join('') + '</div></section>';
+  }
+  function runNavItem(el) {
+    var view = el.dataset.navView || '';
+    var scope = el.dataset.navScope || '';
+    var filter = el.dataset.navFilter || '';
+    state.tabMenu = null;
+    if (scope) {
+      state.view = 'feed';
+      state.feed.scope = scope;
+      state.navOpen = 'feed';
+      loadFeed().then(renderApp);
+      return;
+    }
+    if (view === 'notifications' && filter) state.notifications.filter = filter;
+    state.navOpen = navGroupOfView(view);
+    go(view);
+  }
 
   // ------------------------------------------------------------------
   // yardımcılar
@@ -2472,17 +2574,7 @@ function toast(text) {
           '<a class="prod-brand" href="./">' + icon('home', 22) + ' Mahallemiz</a>' +
           '<div class="prod-shell-hood"><span class="prod-shell-hood-ic">' + icon('pin', 16) + '</span>' +
             '<div><b>' + esc(hood) + '</b><small>Mahallemiz · komşuluk ağı</small></div></div>' +
-          '<nav class="prod-shell-nav">' +
-            '<button data-view="feed" class="' + (state.view === 'feed' ? 'on' : '') + '">' + icon('home', 19) + ' Akış</button>' +
-            '<button data-view="mahalle" class="' + (state.view === 'mahalle' ? 'on' : '') + '">' + icon('pin', 19) + ' Mahalle</button>' +
-            '<button data-view="kurumlar" class="' + (state.view === 'kurumlar' ? 'on' : '') + '">' + icon('bank', 19) + ' Kurumlar</button>' +
-            '<button data-view="widget" class="' + (state.view === 'widget' ? 'on' : '') + '">' + icon('layers', 19) + ' Widget</button>' +
-            '<button data-view="businesses" class="' + (state.view.indexOf('business') === 0 ? 'on' : '') + '">' + icon('store', 19) + ' İşletmeler</button>' +
-            '<button data-view="groups" class="' + (state.view === 'groups' ? 'on' : '') + '">' + icon('users', 19) + ' Gruplarım</button>' +
-            '<button data-view="messages" class="' + (state.view === 'messages' ? 'on' : '') + '">' + icon('message', 19) + ' Mesajlar</button>' +
-            '<button data-view="notifications" class="' + (state.view === 'notifications' ? 'on' : '') + '">' + icon('bell', 19) + ' Bildirimler<span class="prod-nav-badge" data-nav-notif-badge style="display:none"></span></button>' +
-            '<button data-view="profile" class="' + (state.view === 'profile' || state.view === 'admin' ? 'on' : '') + '">' + icon('user', 19) + ' Profil</button>' +
-          '</nav>' +
+          '<nav class="prod-shell-nav">' + renderNavGroups() + '</nav>' +
           '<button class="prod-shell-user" id="go-profile">' +
             '<span class="prod-avatar">' + esc(initials(p.display_name)) + '</span>' +
             '<span><b>' + esc(publicName(p.display_name)) + '</b><small>' + esc(hood) + ' · ' + esc(p.user_no || 'sakin') + '</small></span>' +
@@ -2511,14 +2603,15 @@ function toast(text) {
         '<main class="prod-shell-main">' + renderView() + '</main>' +
         (shellHasRail ? '<aside class="prod-shell-rail">' + (isFeed ? renderRail() : renderBusinessRail()) + '</aside>' : '') +
       '</div>' +
+      tabMenuHtml() +
       '<nav class="prod-tabbar" aria-label="Mobil menü">' +
-        '<button data-view="feed" class="' + (state.view === 'feed' ? 'on' : '') + '">' + icon('home', 19) + '<span>Akış</span></button>' +
-        '<button data-view="kurumlar" class="' + (state.view === 'kurumlar' ? 'on' : '') + '">' + icon('bank', 19) + '<span>Kurumlar</span></button>' +
-        '<button data-view="widget" class="' + (state.view === 'widget' ? 'on' : '') + '">' + icon('layers', 19) + '<span>Widget</span></button>' +
-        '<button data-view="businesses" class="' + (state.view.indexOf('business') === 0 ? 'on' : '') + '">' + icon('store', 19) + '<span>İşletmeler</span></button>' +
-        '<button data-view="groups" class="' + (state.view === 'groups' ? 'on' : '') + '">' + icon('users', 19) + '<span>Gruplarım</span></button>' +
-        '<button data-view="messages" class="' + (state.view === 'messages' ? 'on' : '') + '">' + icon('message', 19) + '<span>Mesajlar</span></button>' +
-        '<button data-view="notifications" class="' + (state.view === 'notifications' ? 'on' : '') + '">' + icon('bell', 19) + '<span>Bildirimler</span><span class="prod-nav-badge" data-nav-notif-badge style="display:none"></span></button>' +
+        '<button data-tab-menu="feed" class="' + (state.view === 'feed' ? 'on' : '') + '">' + icon('home', 19) + '<span>Akış</span></button>' +
+        '<button data-tab-menu="kurumlar" class="' + (state.view === 'kurumlar' ? 'on' : '') + '">' + icon('bank', 19) + '<span>Kurumlar</span></button>' +
+        '<button data-tab-menu="widget" class="' + (state.view === 'widget' ? 'on' : '') + '">' + icon('layers', 19) + '<span>Widget</span></button>' +
+        '<button data-tab-menu="businesses" class="' + (state.view.indexOf('business') === 0 ? 'on' : '') + '">' + icon('store', 19) + '<span>İşletmeler</span></button>' +
+        '<button data-tab-menu="groups" class="' + (state.view === 'groups' ? 'on' : '') + '">' + icon('users', 19) + '<span>Gruplarım</span></button>' +
+        '<button data-tab-menu="messages" class="' + (state.view === 'messages' ? 'on' : '') + '">' + icon('message', 19) + '<span>Mesajlar</span></button>' +
+        '<button data-tab-menu="notifications" class="' + (state.view === 'notifications' ? 'on' : '') + '">' + icon('bell', 19) + '<span>Bildirimler</span><span class="prod-nav-badge" data-nav-notif-badge style="display:none"></span></button>' +
       '</nav>' +
       '<div class="prod-install-chip" id="pwa-install-chip"><button type="button" class="prod-install-chip-main" data-pwa-install="1">' + icon('download', 16) + '<span>Uygulamayı yükle</span></button><button type="button" class="prod-install-chip-x" data-pwa-dismiss="1" aria-label="Kapat">' + icon('x', 12) + '</button></div>';
     document.getElementById('go-profile').onclick = function () { go('profile'); };
@@ -2537,6 +2630,24 @@ function toast(text) {
     });
     document.querySelectorAll('[data-view]').forEach(function (b) {
       b.onclick = function () { go(b.dataset.view); };
+    });
+    document.querySelectorAll('[data-nav-toggle]').forEach(function (b) {
+      b.onclick = function () {
+        state.navOpen = state.navOpen === b.dataset.navToggle ? null : b.dataset.navToggle;
+        renderApp();
+      };
+    });
+    document.querySelectorAll('[data-nav-item]').forEach(function (b) {
+      b.onclick = function () { runNavItem(b); };
+    });
+    document.querySelectorAll('[data-tab-menu]').forEach(function (b) {
+      b.onclick = function () {
+        state.tabMenu = state.tabMenu === b.dataset.tabMenu ? null : b.dataset.tabMenu;
+        renderApp();
+      };
+    });
+    document.querySelectorAll('[data-tabmenu-close]').forEach(function (b) {
+      b.onclick = function () { state.tabMenu = null; renderApp(); };
     });
     var mobileMenuBtn = document.getElementById('mobile-menu-btn');
     var mobileMenuPop = document.getElementById('mobile-menu-pop');
@@ -2628,6 +2739,8 @@ function toast(text) {
 
   function go(view) {
     state.view = view;
+    state.tabMenu = null;
+    state.navOpen = navGroupOfView(view);
     if (view === 'feed') { state.feed.scope = 'mahalle'; loadFeed().then(renderApp); return; }
     if (view === 'businesses') { loadBusinesses().then(renderApp); return; }
     if (view === 'businessApply') { renderApp(); return; }

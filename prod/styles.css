@@ -2850,3 +2850,35 @@ body.prod-body {
   .prod-slogan-q { font-size:12px; }
   .prod-slogan-a { font-size:10.5px; }
 }
+
+/* ===== açılır menüler ===== */
+.prod-shell-nav { min-height: 0; overflow-y: auto; scrollbar-width: none; padding-right: 1px; }
+.prod-shell-nav::-webkit-scrollbar { display: none; }
+.prod-nav-group { display: flex; flex-direction: column; gap: 1px; }
+.prod-nav-toggle { width: 100%; }
+.prod-nav-label { flex: 1; min-width: 0; }
+.prod-nav-caret { flex: none; font-size: 15px; line-height: 1; color: #9AA79D; transition: transform .15s ease; }
+.prod-nav-group.open .prod-nav-caret { transform: rotate(90deg); color: var(--prod-brand); }
+.prod-nav-sub { display: flex; flex-direction: column; gap: 1px; margin: 0 0 4px 21px; padding: 2px 0 2px 8px; border-left: 1px solid var(--prod-line); }
+.prod-nav-sub button { padding: 7px 8px; border-radius: 8px; font-size: 12px; font-weight: 600; gap: 7px; color: var(--prod-muted); }
+.prod-nav-sub button svg { width: 14px; height: 14px; opacity: .75; flex: none; }
+.prod-nav-sub button.on { background: var(--prod-brand-soft); color: var(--prod-brand); font-weight: 750; box-shadow: none; }
+.prod-nav-sub button:hover { background: #fff; color: var(--prod-ink); }
+.prod-tabmenu-backdrop { position: fixed; left: 0; right: 0; top: 0; bottom: calc(61px + env(safe-area-inset-bottom)); z-index: 150; background: rgba(21,38,28,.28); animation: prodTabFade .16s ease; }
+.prod-tabmenu { position: fixed; left: 8px; right: 8px; bottom: calc(61px + env(safe-area-inset-bottom)); z-index: 151; max-height: 70vh; overflow-y: auto; padding: 6px 10px 10px; border: 1px solid var(--prod-line); border-radius: 17px; background: var(--prod-card); box-shadow: 0 -18px 44px -24px rgba(21,38,28,.58); animation: prodTabUp .2s ease; }
+.prod-tabmenu-handle { width: 32px; height: 3px; margin: 1px auto 7px; border-radius: 99px; background: #D8D0C1; }
+.prod-tabmenu-head { display: flex; align-items: center; justify-content: space-between; padding: 0 2px 7px; }
+.prod-tabmenu-head b { color: var(--prod-ink); font-size: 14px; letter-spacing: -.01em; }
+.prod-tabmenu-head button { border: 0; background: transparent; color: var(--prod-muted); font: inherit; font-size: 10px; font-weight: 750; padding: 3px; }
+.prod-tabmenu-list { display: flex; flex-direction: column; gap: 2px; }
+.prod-tabmenu-item { display: flex; align-items: center; gap: 9px; width: 100%; padding: 9px 7px; border: 0; border-radius: 10px; background: transparent; text-align: left; color: var(--prod-ink); font: inherit; }
+.prod-tabmenu-item:hover { background: #F8F5EC; }
+.prod-tabmenu-ic { width: 30px; height: 30px; border-radius: 9px; background: var(--prod-brand-soft); color: var(--prod-brand); display: flex; align-items: center; justify-content: center; flex: none; }
+.prod-tabmenu-txt { flex: 1; min-width: 0; }
+.prod-tabmenu-txt b { display: block; font-size: 12.5px; font-weight: 750; }
+.prod-tabmenu-txt small { display: block; margin-top: 2px; color: var(--prod-muted); font-size: 10px; line-height: 1.35; }
+.prod-tabmenu-item > svg { width: 14px; height: 14px; color: #9AA79D; flex: none; }
+@keyframes prodTabFade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes prodTabUp { from { opacity: .65; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+@media (min-width: 1041px) { .prod-tabmenu, .prod-tabmenu-backdrop { display: none !important; } }
+@media (prefers-reduced-motion: reduce) { .prod-tabmenu, .prod-tabmenu-backdrop { animation: none; } }
