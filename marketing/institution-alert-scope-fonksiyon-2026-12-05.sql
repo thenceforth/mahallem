@@ -16,6 +16,7 @@ declare
   v_ilceler text[] := coalesce(p_ilceler, array[]::text[]);
   v_alert_ids bigint[] := array[]::bigint[];
   v_post_ids bigint[];
+  v_announcement_id uuid := gen_random_uuid();
   v_count integer := 0;
 begin
   if v_uid is null then raise exception 'Giriş gerekli.'; end if;
@@ -71,10 +72,10 @@ begin
     select 1 from public.posts p where p.institution_id = v_inst.id and p.created_at > now() - interval '2 minutes' and p.status = 'published'
   ) then raise exception 'Çok sık duyuru gönderiliyor; birkaç dakika sonra tekrar dene.'; end if;
 
-  insert into public.posts (hood_id, author_id, institution_id, category, scope, body, status, official_alert, alert_level, alert_until)
+  insert into public.posts (hood_id, author_id, institution_id, category, scope, body, status, official_alert, alert_level, alert_until, announcement_id)
   select h.id, v_uid, v_inst.id, v_cat, 'il', v_body, 'published',
          (coalesce(p_official_alert, false) and h.id = any(v_alert_ids)),
-         v_level, p_alert_until
+         v_level, p_alert_until, v_announcement_id
   from public.hoods h where h.id = any(v_post_ids);
 
   get diagnostics v_count = row_count;

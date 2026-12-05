@@ -3711,7 +3711,11 @@ function toast(text) {
     var alertBanner = activeAlerts.length ? '<div class="prod-alert-stack">' + activeAlerts.map(function (a) {
       var inst = a.institution ? (Array.isArray(a.institution) ? a.institution[0] : a.institution) : null;
       var level = a.alert_level === 'critical' ? 'critical' : a.alert_level === 'warning' ? 'warning' : 'info';
-      return '<article class="prod-alert prod-alert--' + level + '"><span class="prod-alert-ic">' + icon('shield', 18) + '</span><div class="prod-alert-body"><div class="prod-alert-top"><b>Resmî uyarı</b><span>' + esc(inst ? inst.name : 'Yetkili kurum') + '</span><time>' + esc(timeAgo(a.created_at)) + '</time></div><p>' + esc(String(a.body || '').slice(0, 180)) + '</p></div></article>';
+      var canManageAlert = !!(inst && activeInst && instCanPublish && inst.id === activeInst.id);
+      var alertActions = canManageAlert
+        ? '<span class="prod-alert-actions"><button type="button" class="prod-alert-action" data-alert-edit="' + esc(a.id) + '">Düzenle</button><button type="button" class="prod-alert-action prod-alert-action--danger" data-alert-remove="' + esc(a.id) + '">Sil</button></span>'
+        : '';
+      return '<article class="prod-alert prod-alert--' + level + '"><span class="prod-alert-ic">' + icon('shield', 18) + '</span><div class="prod-alert-body"><div class="prod-alert-top"><b>Resmî uyarı</b><span>' + esc(inst ? inst.name : 'Yetkili kurum') + '</span><time>' + esc(timeAgo(a.created_at)) + '</time>' + alertActions + '</div><p>' + esc(String(a.body || '').slice(0, 180)) + '</p></div></article>';
     }).join('') + '</div>' : '';
     var instComposer = !guestMode && scope === 'mahalle' && activeInst && instCanPublish ? renderInstitutionComposer(activeInst) : '';
     var accountBanner = activeInst
@@ -4014,7 +4018,73 @@ function toast(text) {
     }
   }
 
+  function alertLocalInputValue(iso) {
+    if (!iso) return '';
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return '';
+    var local = new Date(d.getTime() - d.getTimezoneOffset() * 60000);
+    return local.toISOString().slice(0, 16);
+  }
+  function findFeedPost(postId) {
+    return (state.feed.posts || []).filter(function (p) { return String(p.id) === String(postId); })[0] || null;
+  }
+  function openAlertEditor(postId) {
+    var post = findFeedPost(postId);
+    var inst = activeInstitutionAccount();
+    if (!post || !inst || !post.official_alert) return;
+    var wrap = document.createElement('div');
+    wrap.className = 'prod-modal-backdrop alert-edit-backdrop';
+    wrap.innerHTML = '<section class="prod-modal alert-edit-modal" role="dialog" aria-modal="true" aria-labelledby="alert-edit-title"><p class="prod-eyebrow">Resmî uyarı</p><h2 id="alert-edit-title">Uyarı bandını düzenle</h2><p class="prod-sub">Bu değişiklik tüm mahallelerdeki uyarı bandına yansır; duyuru yayınlanmaya devam eder.</p><label class="prod-field"><span>Uyarı metni</span><textarea class="prod-textarea" id="alert-edit-body" maxlength="5000" rows="4">' + esc(post.body || '') + '</textarea></label><div class="prod-row alert-edit-row"><label class="prod-field"><span>Seviye</span><select class="prod-select" id="alert-edit-level"><option value="info">Bilgilendirme</option><option value="warning">Dikkat</option><option value="critical">Acil</option></select></label><label class="prod-field"><span>Geçerlilik bitişi <small>(isteğe bağlı)</small></span><input class="prod-input" type="datetime-local" id="alert-edit-until" value="' + esc(alertLocalInputValue(post.alert_until)) + '"></label></div><div class="prod-row alert-edit-actions"><button class="prod-btn" type="button" id="alert-edit-save">Kaydet</button><button class="prod-btn ghost" type="button" id="alert-edit-cancel">Vazgeç</button></div></section>';
+    document.body.appendChild(wrap);
+    var levelEl = document.getElementById('alert-edit-level');
+    if (levelEl) levelEl.value = post.alert_level || 'info';
+    var close = function () { wrap.remove(); document.removeEventListener('keydown', onKey); };
+    var onKey = function (e) { if (e.key === 'Escape') close(); };
+    document.addEventListener('keydown', onKey);
+    wrap.addEventListener('click', function (e) { if (e.target === wrap) close(); });
+    document.getElementById('alert-edit-cancel').onclick = close;
+    document.getElementById('alert-edit-save').onclick = async function () {
+      var bodyEl = document.getElementById('alert-edit-body');
+      var body = bodyEl ? bodyEl.value.trim() : '';
+      if (body.length < 2) { toast('Uyarı metni çok kısa.'); return; }
+      var untilEl = document.getElementById('alert-edit-until');
+      var until = null;
+      if (untilEl && untilEl.value) { var d = new Date(untilEl.value); if (!isNaN(d.getTime())) until = d.toISOString(); }
+      var save = this;
+      save.disabled = true;
+      try {
+        await api('/rest/v1/rpc/update_institution_alert', { method: 'POST', body: JSON.stringify({ p_post_id: post.id, p_body: body, p_alert_level: levelEl ? levelEl.value : 'info', p_alert_until: until }) });
+        close();
+        await loadFeed();
+        renderApp();
+        toast('Resmî uyarı güncellendi.');
+      } catch (e) {
+        toast(e.message || 'Uyarı güncellenemedi.');
+        save.disabled = false;
+      }
+    };
+  }
+  async function removeAlertBand(postId) {
+    var post = findFeedPost(postId);
+    if (!post) return;
+    var sure = await siteConfirm({ title: 'Resmî uyarıyı sil?', text: 'Uyarı bandı tüm mahallelerden kaldırılacak. Duyuru paylaşımı akışta kalmaya devam eder.', confirmLabel: 'Uyarıyı sil', cancelLabel: 'Vazgeç', danger: true });
+    if (!sure) return;
+    try {
+      await api('/rest/v1/rpc/delete_institution_alert', { method: 'POST', body: JSON.stringify({ p_post_id: post.id }) });
+      await loadFeed();
+      renderApp();
+      toast('Resmî uyarı bandı kaldırıldı.');
+    } catch (e) {
+      toast(e.message || 'Uyarı silinemedi.');
+    }
+  }
   function bindFeedInteractions() {
+    document.querySelectorAll('[data-alert-edit]').forEach(function (b) {
+      b.onclick = function (e) { e.preventDefault(); openAlertEditor(b.dataset.alertEdit); };
+    });
+    document.querySelectorAll('[data-alert-remove]').forEach(function (b) {
+      b.onclick = function (e) { e.preventDefault(); removeAlertBand(b.dataset.alertRemove); };
+    });
     document.querySelectorAll('[data-poll-vote]').forEach(function (b) {
       if (b.__mhBound) return;
       b.__mhBound = true;

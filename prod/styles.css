@@ -2943,3 +2943,16 @@ body.prod-body {
 .prod-mobile-wa-row b { display: block; font-size: 11px; line-height: 1.3; }
 .prod-mobile-wa-row small { display: block; color: var(--prod-muted); font-size: 9px; line-height: 1.35; margin-top: 2px; }
 .prod-mobile-wa-row > svg { width: 17px; height: 17px; flex: none; color: #2E8B57; }
+
+/* resmî uyarı yönetimi */
+.prod-alert-top { flex-wrap: wrap; }
+.prod-alert-actions { margin-left: auto; display: inline-flex; align-items: center; gap: 4px; }
+.prod-alert-action { border: 1px solid rgba(27,94,74,.22); background: #fff; color: var(--prod-brand); border-radius: 6px; padding: 2px 7px; font: inherit; font-size: 10px; font-weight: 750; cursor: pointer; }
+.prod-alert-action:hover { background: var(--prod-brand-soft); }
+.prod-alert-action--danger { border-color: #E7C8C1; color: #9A3E2D; }
+.prod-alert-action--danger:hover { background: #FCF3F1; }
+.alert-edit-modal { width: min(470px, 100%); }
+.alert-edit-modal .prod-sub { margin: -2px 0 4px; }
+.alert-edit-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: end; }
+.alert-edit-actions { justify-content: flex-end; margin-top: 14px; }
+@media (max-width: 560px) { .alert-edit-row { grid-template-columns: 1fr; } }
