@@ -6,14 +6,16 @@
     { id: 2, title: "Tek / çok seçim", tag: "Esnek", desc: "Aynı seçenek yönetimi, tek veya birden fazla cevap seçilebilen anketlere uyarlanır.", multipleSwitch: true, reorder: false, bulk: false, wizard: false },
     { id: 3, title: "Sıralanabilir seçenekler", tag: "Sıralama", desc: "Seçenekleri yukarı/aşağı taşıyın; önizleme ve yayın sırası değişsin.", multipleSwitch: false, reorder: true, bulk: false, wizard: false },
     { id: 4, title: "Toplu seçenek ekleme", tag: "Hızlı giriş", desc: "Her satıra bir seçenek yazıp tek seferde ekleyin. Uzun anketleri hızlı oluşturun.", multipleSwitch: false, reorder: false, bulk: true, wizard: false },
-    { id: 5, title: "Adım adım anket sihirbazı", tag: "Sihirbaz", desc: "Soru → seçenekler → önizleme adımlarıyla ilerleyin; son adımda anketi yayınlayın.", multipleSwitch: true, reorder: false, bulk: false, wizard: true }
+    { id: 5, title: "Adım adım anket sihirbazı", tag: "Sihirbaz", desc: "Soru → seçenekler → önizleme adımlarıyla ilerleyin; son adımda anketi yayınlayın.", multipleSwitch: true, reorder: false, bulk: false, wizard: true },
+    { id: 6, title: "Birleşik akış · 1 + 2 + 3", tag: "Birleşik", desc: "Seçenek ekle/kaldır, tek/çok seçim ve seçenek sıralama aynı anket oluşturucuda. Önerilen akış.", multipleSwitch: true, reorder: true, bulk: false, wizard: false }
   ];
   var seeds = {
     1: { q: "Mahallemizde hangi etkinliği görmek istersiniz?", opts: ["Kahve buluşması", "Çocuk atölyesi", "Sokak temizliği"], counts: [18, 11, 7] },
     2: { q: "Mahalle parkı için hangi iyileştirmeler öncelikli?", opts: ["Daha fazla bank", "Çocuk oyun alanı", "Gece aydınlatması"], counts: [16, 13, 9], multiple: true },
     3: { q: "Mahalle buluşması için en uygun gün hangisi?", opts: ["Cumartesi öğleden sonra", "Pazar sabahı", "Cuma akşamı"], counts: [14, 10, 6] },
     4: { q: "Sokak temizliği için hangi saat daha uygun?", opts: ["Sabah 08.00", "Öğleden sonra 14.00"], counts: [12, 9] },
-    5: { q: "Yeni mahalle bülteninde neler görmek istersiniz?", opts: ["Yerel etkinlikler", "Mahalle haberleri", "İşletme duyuruları"], counts: [15, 12, 8] }
+    5: { q: "Yeni mahalle bülteninde neler görmek istersiniz?", opts: ["Yerel etkinlikler", "Mahalle haberleri", "İşletme duyuruları"], counts: [15, 12, 8] },
+    6: { q: "Mahallemizde hangi etkinlikleri görmek istersiniz?", opts: ["Kahve buluşması", "Çocuk atölyesi", "Sokak temizliği", "Mahalle pikniği"], counts: [16, 12, 9, 5], multiple: true }
   };
   var states = {};
   demos.forEach(function (m) {

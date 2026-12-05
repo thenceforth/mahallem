@@ -40,3 +40,19 @@ Demo URL: https://mahallemiz.net/demo-anket
 - Toplu ekleme 3 yeni seçenek ekledi.
 - Sihirbaz 1 → 2 → 3 adımlarını geçti.
 - Konsol hatası yok.
+
+
+## Birleşik akış (6)
+
+1, 2 ve 3 numaralı demoların özellikleri tek akışta birleştirildi:
+
+- Seçenek ekle/kaldır (2–12)
+- Tek / çok seçim geçişi
+- Seçenekleri yukarı/aşağı sıralama
+- Canlı önizleme
+- Simülasyon oyları ve sıfırlama
+- 80 karakter sınırı
+
+Canlı URL: `https://mahallemiz.net/demo-anket#6`
+
+Test: 6 sekme listelendi; birleşik akışta mod değişti, seçenek sırası değişti, yeni seçenek eklendi ve önizleme güncellendi. Konsol hatası yok.
