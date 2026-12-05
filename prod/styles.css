@@ -1272,9 +1272,6 @@ body.prod-body {
 .bulten-error { color: #A33A2A; }
 @media (max-width: 800px) { .prod-newsletter { grid-template-columns: 1fr; gap: 16px; padding: 19px; } }
 
-#feed-anim-panel { cursor: grab; touch-action: pan-y; will-change: transform, opacity; }
-#feed-anim-panel:active { cursor: grabbing; }
-#feed-anim-panel button, #feed-anim-panel a, #feed-anim-panel input, #feed-anim-panel textarea, #feed-anim-panel select { cursor: pointer; }
 
 /* bölge istatistik tablosu */
 .prod-region-table { width:100%; border-collapse:collapse; font-size:9.6px; table-layout:fixed; }
@@ -1287,7 +1284,6 @@ body.prod-body {
 .prod-region-table tbody tr.on th b { color:var(--prod-brand); }
 .prod-region-table tbody tr.on td { background:#F7FCF9; }
 
-.prod-shell-main.feed-anim-clipping { overflow: hidden; }
 
 /* giriş güven notu */
 .prod-auth-note { margin: 10px 0 12px; padding: 10px 12px; border: 1px solid #D9E8DF; border-radius: 10px; background: #F7FCF9; color: var(--prod-muted); font-size: 10.8px; line-height: 1.55; }
@@ -2197,8 +2193,6 @@ a.prod-btn.ghost, a.prod-btn.ghost:hover { color: var(--prod-ink); }
 .prod-google-loading { color: var(--prod-muted); font-size: 10px; }
 .prod-google-fallback[hidden] { display: none !important; }
 
-/* Akış kaydırma sahnesi: yalnızca orta sütunda kalır, yan menülere taşmaz */
-.prod-feed-swipe-clip { position: relative; overflow: hidden; }
 
 
 /* görsel tutarlılık düzeltmeleri */
