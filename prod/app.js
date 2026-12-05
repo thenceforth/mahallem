@@ -2450,10 +2450,12 @@ function toast(text) {
     var p = state.profile;
     var hood = p && p.active_hood_id ? (state.feed.hoodName || 'Mahalle') : 'Mahalle';
     var isFeed = state.view === 'feed';
+    var isBusinessView = state.view === 'businesses' || state.view === 'businessPanel';
+    var shellHasRail = isFeed || isBusinessView;
     var acctInst = activeInstitutionAccount();
     var acctContexts = institutionContexts();
     APP.innerHTML =
-      '<div class="prod-shell' + (isFeed ? '' : ' no-rail') + '">' +
+      '<div class="prod-shell' + (shellHasRail ? '' : ' no-rail') + '">' +
         '<aside class="prod-shell-side">' +
           '<a class="prod-brand" href="./">' + icon('home', 22) + ' Mahallemiz</a>' +
           '<div class="prod-shell-hood"><span class="prod-shell-hood-ic">' + icon('pin', 16) + '</span>' +
@@ -2495,7 +2497,7 @@ function toast(text) {
           '</div>' +
         '</aside>' +
         '<main class="prod-shell-main">' + renderView() + '</main>' +
-        (isFeed ? '<aside class="prod-shell-rail">' + renderRail() + '</aside>' : '') +
+        (shellHasRail ? '<aside class="prod-shell-rail">' + (isFeed ? renderRail() : renderBusinessRail()) + '</aside>' : '') +
       '</div>' +
       '<nav class="prod-tabbar" aria-label="Mobil menü">' +
         '<button data-view="feed" class="' + (state.view === 'feed' ? 'on' : '') + '">' + icon('home', 19) + '<span>Akış</span></button>' +
@@ -2510,6 +2512,17 @@ function toast(text) {
     document.getElementById('go-profile').onclick = function () { go('profile'); };
     var contextSwitcher = document.getElementById('context-switcher');
     if (contextSwitcher) contextSwitcher.onclick = function () { openContextSwitcher(contextSwitcher); };
+    var railContextSwitcher = document.getElementById('rail-context-switcher');
+    if (railContextSwitcher) railContextSwitcher.onclick = function () { openContextSwitcher(railContextSwitcher); };
+    document.querySelectorAll('[data-rail-biz]').forEach(function (b) {
+      b.onclick = function () {
+        state.businessContext = b.dataset.railBiz;
+        state.view = 'businessPanel';
+        state.businesses.panelLoading = true;
+        renderApp();
+        loadBusinessPanel(b.dataset.railBiz).then(renderApp);
+      };
+    });
     document.querySelectorAll('[data-view]').forEach(function (b) {
       b.onclick = function () { go(b.dataset.view); };
     });
@@ -4467,6 +4480,27 @@ function toast(text) {
     if (b.status === 'suspended') return 'Askıda';
     if (b.status === 'closed') return 'Başvuru reddedildi';
     return b.status || '';
+  }
+
+  function renderBusinessRail() {
+    var owned = businessContexts();
+    var active = activeBusinessAccount();
+    if (!active && state.businessContext) {
+      active = owned.filter(function (b) { return b.id === state.businessContext; })[0] || null;
+    }
+    if (!active && state.businesses.panel && state.businesses.panel.biz) active = state.businesses.panel.biz;
+    var current = active
+      ? '<section class="prod-rail-card"><div class="prod-biz-rail-head"><span class="prod-biz-ic">' + bizAvatar(active) + '</span><div><h3>' + esc(active.name) + '</h3><small>' + esc(active.kind || 'İşletme') + ' · ' + esc(bizStatus(active)) + '</small></div></div>' +
+        '<p class="prod-note">' + esc(businessRoleLabel(active.member_role)) + ' · İşletme bağlamındasın.</p>' +
+        '<button class="prod-btn ghost sm" type="button" id="rail-context-switcher">Bağlam değiştir</button></section>'
+      : '<section class="prod-rail-card"><h3>İşletme bağlamı</h3><p class="prod-sub" style="margin:0 0 9px">Yetkili olduğun işletmeye geçerek panelini yönetebilirsin.</p><button class="prod-btn ghost sm" type="button" id="rail-context-switcher">Bağlam değiştir</button></section>';
+    return current +
+      '<section class="prod-rail-card"><h3>İşletmelerim</h3><p class="prod-rail-sub">' + owned.length + ' yetkili işletme</p>' +
+      (owned.length ? '<div class="prod-rail-biz-list">' + owned.slice(0, 4).map(function (b) {
+        return '<button type="button" class="prod-rail-biz-row" data-rail-biz="' + b.id + '"><span class="prod-biz-ic">' + bizAvatar(b) + '</span><span><b>' + esc(b.name) + '</b><small>' + esc(businessRoleLabel(b.member_role)) + '</small></span></button>';
+      }).join('') + '</div>' : '<p class="prod-sub" style="margin:0">Henüz yetkili olduğun bir işletme yok.</p>') +
+      '<button class="prod-btn ghost sm" type="button" data-view="businesses" style="margin-top:9px">İşletmeleri gör</button></section>' +
+      '<section class="prod-rail-card"><h3>Bağlam notu</h3><p class="prod-sub" style="margin:0">İşletme bağlamında yalnızca bu işletme için yetkilerin görünür. Diğer bağlamlara geçmek için yukarıdaki düğmeyi kullan.</p></section>';
   }
 
   function renderBusinesses() {

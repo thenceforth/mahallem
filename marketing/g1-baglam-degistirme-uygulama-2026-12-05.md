@@ -80,3 +80,26 @@ Görseller:
 - Mobil 390 px’te panel 370 px genişlikte; taşma yok.
 
 Sürüm: `app.js?v=212`, `styles.css?v=126`
+
+
+## Revizyon — işletme görünümü sağ sütunu
+
+- Sağ sütun daha önce yalnızca akış görünümünde render ediliyordu; işletme listesi ve işletme paneli `no-rail` moduna geçtiği için sağ taraf kayboluyordu.
+- İşletmeler ve işletme paneli görünümlerine işletmeye özel sağ sütun eklendi.
+- Sağ sütun içeriği:
+  - Aktif işletme ve rolü
+  - “Bağlam değiştir” düğmesi
+  - Yetkili işletmeler listesi
+  - İşletme bağlamı açıklaması
+- İşletme paneli üst sağdaki bağlam düğmesi korunuyor.
+- Sağ sütundaki “Bağlam değiştir” paneli tetikleyiciye hizalı açılıyor.
+
+Test:
+- İşletmeler listesinde sağ sütun göründü.
+- İşletme panelinde sağ sütun göründü; aktif işletme Mahallemiz.net olarak listelendi.
+- Sağ sütundaki bağlam düğmesi paneli açtı.
+- Konsol hatası yok.
+
+Sürüm: `app.js?v=213`, `styles.css?v=127`
+
+Görsel: `marketing/audit/biz-panel-rail.png`

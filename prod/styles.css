@@ -2622,3 +2622,16 @@ a.inst-info-row:hover b { color:#1B6C50; }
   .prod-ctx-panel-head p { font-size:8px; }
   .prod-ctx-transition-card { width:calc(100vw - 22px); }
 }
+
+/* İşletme görünümü sağ sütunu */
+.prod-biz-rail-head { display:flex; align-items:center; gap:9px; margin-bottom:9px; }
+.prod-biz-rail-head .prod-biz-ic { width:36px; height:36px; flex:none; }
+.prod-biz-rail-head h3 { margin:0; font-size:13px; line-height:1.25; letter-spacing:-.1px; }
+.prod-biz-rail-head small { display:block; margin-top:2px; color:var(--prod-muted); font-size:8.5px; }
+.prod-rail-biz-list { display:flex; flex-direction:column; gap:5px; }
+.prod-rail-biz-row { display:flex; align-items:center; gap:7px; width:100%; border:1px solid #EEE8DC; border-radius:8px; background:#FCFAF5; padding:6px 7px; text-align:left; cursor:pointer; font:inherit; }
+.prod-rail-biz-row:hover { border-color:#C8DDCE; background:#F4FAF6; }
+.prod-rail-biz-row .prod-biz-ic { width:26px; height:26px; flex:none; font-size:12px; }
+.prod-rail-biz-row span:last-child { min-width:0; }
+.prod-rail-biz-row b { display:block; color:#3D5847; font-size:8.5px; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.prod-rail-biz-row small { display:block; color:#98A49B; font-size:7.2px; margin-top:1px; }
