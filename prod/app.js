@@ -22,6 +22,7 @@
     tabMenu: null,
     messageTab: 'messages',
     mobileNotifOpen: false,
+    mobileWaOpen: false,
     otherInstitutions: { rows: [], loading: false, error: '' },
     authBusy: false,
     consentChecked: false,
@@ -216,6 +217,11 @@
     body += '<div class="prod-tabmenu-sep"></div><button type="button" class="prod-tabmenu-item" data-mobile-more="widget"><span class="prod-tabmenu-ic">' + icon('layers', 16) + '</span><span class="prod-tabmenu-txt"><b>Widget sayfasını aç</b><small>Tüm mahalle araçlarını gör</small></span>' + icon('arrow', 14) + '</button>';
     return tabmenuShell('Widget', 'Mahalle araçları ve işletme modülleri', body);
   }
+  function mobileWaPopHtml() {
+    if (!state.mobileWaOpen) return '';
+    var no = state.profile && state.profile.user_no ? state.profile.user_no : 'üye numaram';
+    return '<div class="prod-mobile-notif-backdrop" data-mobile-wa-close="1"></div><section class="prod-mobile-notif-pop prod-mobile-wa-pop" role="dialog" aria-label="WhatsApp ile davet"><div class="prod-mobile-notif-head"><div><b>Komşunu davet et</b><small>WhatsApp üzerinden paylaş</small></div><button type="button" data-mobile-wa-close="1" aria-label="Kapat">Kapat</button></div><div class="prod-mobile-wa-list"><a class="prod-mobile-wa-row" href="' + whatsappInviteUrl() + '" target="_blank" rel="noopener" data-mobile-wa-close="1"><span class="prod-mobile-notif-ic">' + icon('users', 16) + '</span><span><b>Komşumu Davet Et</b><small>Mahalle davet linkini WhatsApp’tan gönder</small></span>' + icon('whatsapp', 16) + '</a><a class="prod-mobile-wa-row" href="' + whatsappMemberNumberUrl() + '" target="_blank" rel="noopener" data-mobile-wa-close="1"><span class="prod-mobile-notif-ic">' + icon('user', 16) + '</span><span><b>Üye numaramı WhatsApp’tan gönder</b><small>' + esc(no) + ' numaranı komşunla paylaş</small></span>' + icon('whatsapp', 16) + '</a></div></section>';
+  }
   function tabMenuHtml() {
     if (!state.tabMenu) return '';
     if (state.tabMenu === 'kurumlar') return mobileKurumlarSheet();
@@ -229,6 +235,7 @@
     state.tabMenu = id;
     state.messageTab = 'messages';
     state.mobileNotifOpen = false;
+    state.mobileWaOpen = false;
     renderApp();
     if (id === 'kurumlar') loadKurumlar().then(renderApp);
     else if (id === 'businesses') loadBusinesses().then(renderApp);
@@ -2704,7 +2711,7 @@ function toast(text) {
           '</button>' +
           contextTriggerHtml(false) +
           '<button type="button" class="prod-install-side" data-pwa-install="1">' + icon('download', 16) + '<span class="prod-install-label">Uygulamayı yükle</span></button>' +
-          '<a class="prod-mobile-wa" href="' + whatsappInviteUrl() + '" target="_blank" rel="noopener" aria-label="WhatsApp’tan komşunu davet et" title="WhatsApp’tan komşunu davet et">' + icon('whatsapp', 19) + '</a>' +
+          '<button type="button" class="prod-mobile-wa" id="mobile-wa-btn" aria-label="WhatsApp ile davet et" aria-haspopup="dialog">' + icon('whatsapp', 19) + '</button>' +
           '<button type="button" class="prod-mobile-notif" id="mobile-notif-btn" aria-label="Bildirimler" aria-haspopup="dialog">' + icon('bell', 19) + '<span class="prod-nav-badge" data-nav-notif-badge style="display:none"></span></button>' +
           '<button type="button" class="prod-mobile-menu" id="mobile-menu-btn" aria-label="Hesap menüsü" aria-expanded="false">' +
             '<span class="prod-mobile-menu-lines" aria-hidden="true"><i></i><i></i><i></i></span>' +
@@ -2727,6 +2734,7 @@ function toast(text) {
         (shellHasRail ? '<aside class="prod-shell-rail">' + (isBusinessView ? renderBusinessRail() : renderRail()) + '</aside>' : '') +
       '</div>' +
       mobileNotifPopHtml() +
+      mobileWaPopHtml() +
       tabMenuHtml() +
       '<nav class="prod-tabbar" aria-label="Mobil menü">' +
         (hasOnlyResidentAccount()
@@ -2806,9 +2814,23 @@ function toast(text) {
     var mobileNotifBtn = document.getElementById('mobile-notif-btn');
     if (mobileNotifBtn) mobileNotifBtn.onclick = function () {
       state.mobileNotifOpen = !state.mobileNotifOpen;
+      state.mobileWaOpen = false;
       renderApp();
       if (state.mobileNotifOpen) loadNotifications().then(renderApp);
     };
+    var mobileWaBtn = document.getElementById('mobile-wa-btn');
+    if (mobileWaBtn) mobileWaBtn.onclick = function () {
+      state.mobileWaOpen = !state.mobileWaOpen;
+      state.mobileNotifOpen = false;
+      renderApp();
+    };
+    document.querySelectorAll('[data-mobile-wa-close]').forEach(function (b) {
+      b.onclick = function () {
+        state.mobileWaOpen = false;
+        if (b.tagName === 'A') { setTimeout(function () { renderApp(); }, 120); return; }
+        renderApp();
+      };
+    });
     document.querySelectorAll('[data-mobile-notif-close]').forEach(function (b) {
       b.onclick = function () { state.mobileNotifOpen = false; renderApp(); };
     });
@@ -3602,6 +3624,11 @@ function toast(text) {
     var code = state.profile && state.profile.user_no ? state.profile.user_no : '';
     var url = location.origin + '/?ref=' + encodeURIComponent(code);
     var text = 'Mahallemiz’e katıl, mahallendeki komşularla buluş: ' + url;
+    return 'https://wa.me/?text=' + encodeURIComponent(text);
+  }
+  function whatsappMemberNumberUrl() {
+    var no = state.profile && state.profile.user_no ? state.profile.user_no : '';
+    var text = 'Mahallemiz üye numaram: ' + no + ' · mahallemiz.net';
     return 'https://wa.me/?text=' + encodeURIComponent(text);
   }
 
