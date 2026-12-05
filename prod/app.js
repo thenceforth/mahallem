@@ -3249,7 +3249,18 @@ function toast(text) {
         : activeInst
         ? noInstPublish
         : canWriteFeed()
-        ? '<section class="prod-card prod-compose-card"><form id="post-form" class="prod-composer">' +
+        ? '<section class="prod-card prod-compose-card prod-h4-composer" id="post-composer">' +
+            '<div class="prod-h4-bar" id="post-composer-bar" role="button" tabindex="0" aria-expanded="false" aria-label="Paylaşım alanını aç">' +
+              '<span class="prod-h4-scope-pin">' + icon('pin', 14) + '</span>' +
+              '<span class="prod-h4-scope-copy"><b>' + esc(filterHood) + ' mahallesine yaz…</b><span class="prod-h4-scope-badge">İl geneli</span></span>' +
+              '<span class="prod-h4-quick">' +
+                [['sohbet','Sohbet','message'],['duyuru','Duyuru','bell'],['etkinlik','Etkinlik','calendar']].map(function (q) {
+                  return '<button type="button" class="prod-h4-quick-btn' + (q[0] === 'sohbet' ? ' on' : '') + '" data-post-quick-cat="' + q[0] + '" title="' + q[1] + '" aria-label="' + q[1] + '">' + icon(q[2], 13) + '</button>';
+                }).join('') +
+              '</span>' +
+              '<button type="button" class="prod-h4-send" id="post-composer-open" aria-label="Paylaşım alanını aç">' + icon('send', 13) + '</button>' +
+            '</div>' +
+            '<div class="prod-h4-expand"><form id="post-form" class="prod-composer">' +
             '<div class="prod-composer-top"><div class="prod-cat-pills" id="post-cat-pills">' +
               [['sohbet','Sohbet'],['duyuru','Duyuru'],['etkinlik','Etkinlik'],['yardim','Yardım'],['kayip','Kayıp'],['anket','Anket']].map(function (c, i) {
                 return '<button type="button" class="prod-cat-pill' + (i === 0 ? ' on' : '') + '" data-post-cat="' + c[0] + '">' + c[1] + '</button>';
@@ -3273,7 +3284,7 @@ function toast(text) {
               '<label class="prod-field" style="grid-column:1/-1"><span>Anket bitişi <small>(isteğe bağlı)</small></span><input class="prod-input" type="datetime-local" id="poll-ends-at"></label>' +
             '</div>' +
             '<div class="prod-row"><button class="prod-btn" id="post-send" type="submit">' + icon('send', 14) + ' Paylaş</button></div>' +
-          '</form></section>'
+          '</form></div></section>'
         : (instComposer ? '' : '<section class="prod-card"><div class="prod-empty"><b>Onaylı sakin olmadan akışa yazamazsın</b>Mahalle gündemini okuyabilirsin; gönderi ve yorum için onaylı sakin olmalısın.<br><button class="prod-btn sm" style="margin-top:10px" data-open-verification="1">Onaylı sakin ol</button></div></section>')) +
       (f.error ? '<p class="prod-error">' + esc(f.error) + '</p>' : '') +
       '<div class="prod-muted" style="text-align:center;font-size:11px;margin:8px 0 6px">← kaydır / sürükle →</div>' +
@@ -3661,14 +3672,58 @@ function toast(text) {
       animPanel.addEventListener('pointercancel', finishFeedDrag);
     }
     var catPills = document.querySelectorAll('[data-post-cat]');
+    var h4Composer = document.getElementById('post-composer');
+    var h4Bar = document.getElementById('post-composer-bar');
+    var h4OpenBtn = document.getElementById('post-composer-open');
+    function setH4Open(open) {
+      if (!h4Composer) return;
+      h4Composer.classList.toggle('open', open);
+      if (h4Bar) h4Bar.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (open) setTimeout(function () { var body = document.getElementById('post-body'); if (body) body.focus(); }, 180);
+    }
+    function syncQuickCategory() {
+      var activeCat = cat ? cat.value : 'sohbet';
+      document.querySelectorAll('[data-post-quick-cat]').forEach(function (b) {
+        b.classList.toggle('on', b.dataset.postQuickCat === activeCat);
+      });
+    }
+    function chooseH4Category(value) {
+      if (cat) cat.value = value;
+      catPills.forEach(function (p) { p.classList.toggle('on', p.dataset.postCat === value); });
+      syncEventFields();
+      syncQuickCategory();
+      setH4Open(true);
+    }
     catPills.forEach(function (pill) {
       pill.onclick = function () {
         if (cat) cat.value = pill.dataset.postCat;
         catPills.forEach(function (p) { p.classList.toggle('on', p === pill); });
         syncEventFields();
+        syncQuickCategory();
       };
     });
-    if (cat) { cat.onchange = syncEventFields; syncEventFields(); }
+    if (cat) { cat.onchange = function () { syncEventFields(); syncQuickCategory(); }; syncEventFields(); }
+    if (h4Bar) {
+      h4Bar.addEventListener('click', function (e) {
+        if (e.target.closest('[data-post-quick-cat]') || e.target.closest('#post-composer-open')) return;
+        setH4Open(!h4Composer.classList.contains('open'));
+      });
+      h4Bar.addEventListener('keydown', function (e) {
+        if (e.target.closest('button')) return;
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setH4Open(!h4Composer.classList.contains('open')); }
+      });
+    }
+    document.querySelectorAll('[data-post-quick-cat]').forEach(function (b) {
+      b.addEventListener('click', function (e) {
+        e.stopPropagation();
+        chooseH4Category(b.dataset.postQuickCat);
+      });
+    });
+    if (h4OpenBtn) h4OpenBtn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      setH4Open(!h4Composer.classList.contains('open'));
+    });
+    syncQuickCategory();
     var pollList = document.getElementById('poll-option-list');
     var pollAdd = document.getElementById('poll-add-option');
     var pollMultipleInput = document.getElementById('poll-multiple');
