@@ -108,3 +108,10 @@
 
 /demo-baglam.js
   Cache-Control: public, max-age=300
+
+/tasarim-galerisi
+  Cache-Control: no-store, max-age=0
+  X-Robots-Tag: noindex, nofollow
+
+/tasarim-galerisi.js
+  Cache-Control: public, max-age=300
