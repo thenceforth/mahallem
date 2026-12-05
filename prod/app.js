@@ -7528,7 +7528,7 @@ function toast(text) {
     wrap.id = 'delete-account-modal';
     wrap.innerHTML = '<section class="prod-modal" role="dialog" aria-modal="true" aria-labelledby="delete-modal-title">' +
       '<h2 id="delete-modal-title">Hesabını sil</h2>' +
-      '<p class="prod-sub">Bu işlem geri alınamaz. Profilin, gönderilerin, yorumların, mahalle üyeliğin ve varsa grup/işletme/kurum bağlantıların silinir. Yasal olarak saklanması gereken trafik kayıtları 2 yıl saklanır.</p>' +
+      '<p class="prod-sub">Bu işlem geri alınamaz. Profilin, gönderilerin, yorumların, mahalle üyeliğin ve varsa grup/işletme/kurum bağlantıların silinir. Yasal olarak saklanması gereken trafik kayıtları 2 yıl saklanır.</p>' + '<p class="prod-note">Bir kurumun sahibiysen hesabını silmeden önce kurum sahipliğini başka bir onaylı sakine devretmelisin.</p>' +
       '<label class="prod-field"><span>Onaylamak için <b>SİL</b> yaz</span><input class="prod-input" id="delete-confirm-input" autocomplete="off" autocapitalize="characters"></label>' +
       '<p class="prod-error" id="delete-account-error" style="display:none"></p>' +
       '<div class="prod-row" style="justify-content:flex-end;margin-top:14px">' +

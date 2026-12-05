@@ -674,6 +674,13 @@ async function runInactivityRetention(env) {
           result.skipped++;
           continue;
         }
+        const ownedRes = await fetch(base + '/rest/v1/institutions?owner_id=eq.' + encodeURIComponent(row.user_id) + '&select=id&limit=1', { headers: serviceHeaders });
+        const owned = ownedRes.ok ? await ownedRes.json() : [];
+        if (Array.isArray(owned) && owned.length) {
+          await inactivityDb(env, 'internal_inactivity_finish', { body: { p_user_id: row.user_id, p_status: 'cancelled' } }).catch(function () {});
+          result.skipped++;
+          continue;
+        }
         if (row.email) {
           await fetch(base + '/rest/v1/newsletter_subscribers?email=eq.' + encodeURIComponent(row.email), { method: 'DELETE', headers: serviceHeaders }).catch(function () {});
         }

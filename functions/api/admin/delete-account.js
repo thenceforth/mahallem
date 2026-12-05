@@ -53,6 +53,15 @@ export async function onRequestPost(context) {
     if (!targetUserRes.ok) return json({ error: 'Hesap kaydı bulunamadı.' }, 404);
     const targetUser = await targetUserRes.json();
 
+    const ownedInstitutionsRes = await fetch(base + '/rest/v1/institutions?owner_id=eq.' + encodeURIComponent(targetId) + '&select=name&limit=5', { headers: serviceHeaders });
+    const ownedInstitutions = ownedInstitutionsRes.ok ? await ownedInstitutionsRes.json() : [];
+    if (Array.isArray(ownedInstitutions) && ownedInstitutions.length) {
+      return json({
+        error: 'Bu hesap bir kurumun sahibi. Hesabı silmeden önce kurum sahipliğini başka bir onaylı sakine devredin.',
+        institutions: ownedInstitutions.map(function (i) { return i.name; })
+      }, 409);
+    }
+
     if (targetUser.email) {
       await fetch(base + '/rest/v1/newsletter_subscribers?email=eq.' + encodeURIComponent(targetUser.email), {
         method: 'DELETE',

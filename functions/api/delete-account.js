@@ -36,6 +36,14 @@ export async function onRequestPost(context) {
     if (profiles && profiles[0] && profiles[0].role === 'admin') {
       return new Response(JSON.stringify({ error: 'Yönetici hesabı bu ekrandan silinemez.' }), { status: 403, headers: { 'Content-Type': 'application/json' } });
     }
+    const ownedInstitutionsRes = await fetch(base + '/rest/v1/institutions?owner_id=eq.' + encodeURIComponent(uid) + '&select=name&limit=5', { headers: serviceHeaders });
+    const ownedInstitutions = ownedInstitutionsRes.ok ? await ownedInstitutionsRes.json() : [];
+    if (Array.isArray(ownedInstitutions) && ownedInstitutions.length) {
+      return new Response(JSON.stringify({
+        error: 'Kurum sahibi olduğunuz için hesabınız silinemez. Önce yönetici devri yapılmalı.',
+        institutions: ownedInstitutions.map(function (i) { return i.name; })
+      }), { status: 409, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
+    }
     if (user.email) {
       await fetch(base + '/rest/v1/newsletter_subscribers?email=eq.' + encodeURIComponent(user.email), { method: 'DELETE', headers: serviceHeaders });
     }
