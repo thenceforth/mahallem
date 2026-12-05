@@ -342,6 +342,7 @@
       check: '<path d="m5 12 4 4L19 6"/>',
       x: '<path d="M18 6 6 18M6 6l12 12"/>',
       plus: '<path d="M12 5v14M5 12h14"/>',
+      whatsapp: '<path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 21l2.1-5.4A8.5 8.5 0 1 1 21 11.5Z"/><path d="M8.5 8.2c.2-.4.4-.4.6-.4h.5c.2 0 .4 0 .6.4l.8 1.8c.1.2 0 .4-.1.6l-.5.6c-.1.2-.2.3 0 .6.3.5.7 1.1 1.2 1.5.5.4 1 .7 1.4.9.3.1.5.1.7-.1l.6-.7c.2-.2.4-.3.6-.2l1.7.8c.2.1.4.2.4.4v.5c0 .5-.3 1.2-.7 1.5-.4.3-1.1.5-1.8.4-1.5-.3-2.9-1-4-2.2-1.1-1.1-1.9-2.6-2.1-4-.1-.8 0-1.5.4-1.9Z"/>',
       message: '<path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4z"/>',
       flag: '<path d="M4 22V4h11l-2 4 2 4H4"/>',
       bank: '<path d="M3 10 12 3l9 7"/><path d="M5 10v9M9 10v9M15 10v9M19 10v9M3 21h18"/>',
@@ -2702,6 +2703,7 @@ function toast(text) {
           '</button>' +
           contextTriggerHtml(false) +
           '<button type="button" class="prod-install-side" data-pwa-install="1">' + icon('download', 16) + '<span class="prod-install-label">Uygulamayı yükle</span></button>' +
+          '<a class="prod-mobile-wa" href="' + whatsappInviteUrl() + '" target="_blank" rel="noopener" aria-label="WhatsApp’tan komşunu davet et" title="WhatsApp’tan komşunu davet et">' + icon('whatsapp', 19) + '</a>' +
           '<button type="button" class="prod-mobile-notif" id="mobile-notif-btn" aria-label="Bildirimler" aria-haspopup="dialog">' + icon('bell', 19) + '<span class="prod-nav-badge" data-nav-notif-badge style="display:none"></span></button>' +
           '<button type="button" class="prod-mobile-menu" id="mobile-menu-btn" aria-label="Hesap menüsü" aria-expanded="false">' +
             '<span class="prod-mobile-menu-lines" aria-hidden="true"><i></i><i></i><i></i></span>' +
