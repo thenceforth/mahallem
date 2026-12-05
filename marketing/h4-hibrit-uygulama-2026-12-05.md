@@ -38,3 +38,23 @@ H4 hibrit tasarımı bireysel akış paylaşım alanına uygulandı.
 - Konsol hatası yok.
 
 Görsel: `marketing/audit/h4-uygulama.png`
+
+
+## Açılır panel düzeltmesi (sonraki revizyon)
+
+- H4 açıldığında oluşturucu artık akışın içine girip aşağı itmiyor.
+- Açılan kısım, çubuğun altından aşağı doğru açılan **overlay/dropdown panel** olarak konumlanıyor.
+- Kapalı çubuğun kapladığı yükseklik değişmiyor.
+- Panel akışın üzerinde açılıyor; akıştaki filtre, arama ve gönderiler yer değiştirmiyor.
+- Panel uzun içerikte (anket seçenekleri gibi) kendi içinde kaydırılabiliyor.
+- Panel dışına tıklanınca kapanıyor.
+- Mobilde de yatay taşma yok.
+
+Ölçümler:
+- Masaüstü: composer yüksekliği 53.6 px kapalı/açık aynı; filtre üst konumu 217.85 px değişmedi.
+- Mobil 390 px: composer 53.6 px; filtre üst konumu 310.86 px değişmedi; panel genişliği 352.8 px, yatay taşma yok.
+- Dış tıklama kapatma ve aria-expanded=false doğrulandı.
+
+Sürüm: `app.js?v=207`, `styles.css?v=123`
+
+Görsel: `marketing/audit/h4-overlay-uygulama.png`

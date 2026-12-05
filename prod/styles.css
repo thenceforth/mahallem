@@ -2515,7 +2515,7 @@ a.inst-info-row:hover b { color:#1B6C50; }
 @media (max-width:560px) { .prod-poll-option-row { gap:3px; } .prod-poll-option-no { width:16px; font-size:8px; } .prod-poll-tool { width:20px; font-size:12px; } .prod-poll-option-row .prod-input { font-size:10.5px; } }
 
 /* H4 hibrit paylaşım çubuğu */
-.prod-h4-composer { padding:0 !important; overflow:hidden; background:linear-gradient(100deg,#F5FAF6,#FFFDF8 50%,#FBF7EE); border-color:#D9E7DD; }
+.prod-h4-composer { position:relative; z-index:30; padding:0 !important; overflow:visible; background:linear-gradient(100deg,#F5FAF6,#FFFDF8 50%,#FBF7EE); border-color:#D9E7DD; }
 .prod-h4-bar { display:flex; align-items:center; gap:7px; min-height:52px; padding:0 11px; cursor:pointer; outline:none; }
 .prod-h4-bar:focus-visible { box-shadow:inset 0 0 0 2px #BBD7C5; }
 .prod-h4-scope-pin { width:29px; height:29px; flex:none; border-radius:9px; display:flex; align-items:center; justify-content:center; background:#fff; border:1px solid #D6E5DA; color:#1B6C50; }
@@ -2533,8 +2533,9 @@ a.inst-info-row:hover b { color:#1B6C50; }
 .prod-h4-send svg { width:13px; height:13px; transition:transform .2s; }
 .prod-h4-composer.open .prod-h4-send { transform:rotate(45deg); background:#2E7B59; }
 .prod-h4-composer.open .prod-h4-send svg { transform:rotate(-45deg); }
-.prod-h4-expand { max-height:0; opacity:0; overflow:hidden; transition:max-height .28s ease,opacity .2s ease; }
-.prod-h4-composer.open .prod-h4-expand { max-height:2400px; opacity:1; }
+.prod-h4-expand { position:absolute; top:100%; left:0; right:0; z-index:40; max-height:0; opacity:0; visibility:hidden; pointer-events:none; overflow:hidden; background:linear-gradient(100deg,#F5FAF6,#FFFDF8 50%,#FBF7EE); border:1px solid #D9E7DD; border-top:0; border-radius:0 0 15px 15px; box-shadow:0 26px 44px -26px rgba(24,45,30,.45); transition:max-height .28s ease,opacity .2s ease,visibility .28s ease; }
+.prod-h4-composer.open .prod-h4-expand { max-height:min(78vh,760px); opacity:1; visibility:visible; pointer-events:auto; overflow-y:auto; overflow-x:hidden; }
+.prod-h4-composer.open { border-bottom-left-radius:0; border-bottom-right-radius:0; }
 .prod-h4-expand .prod-composer { padding:0 15px 15px; }
 .prod-h4-expand .prod-composer-top { padding-top:2px; }
 .prod-h4-expand .prod-textarea { background:#fff; }

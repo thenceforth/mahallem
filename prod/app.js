@@ -7918,6 +7918,12 @@ function toast(text) {
   }
 
   document.addEventListener('click', async function (e) {
+    var openH4 = document.querySelector('.prod-h4-composer.open');
+    if (openH4 && !(e.target.closest && e.target.closest('.prod-h4-composer'))) {
+      openH4.classList.remove('open');
+      var h4BarEl = openH4.querySelector('.prod-h4-bar');
+      if (h4BarEl) h4BarEl.setAttribute('aria-expanded', 'false');
+    }
     var mobilePop = document.getElementById('mobile-menu-pop');
     if (mobilePop && !mobilePop.hidden && !e.target.closest('#mobile-menu-btn') && !e.target.closest('#mobile-menu-pop')) {
       mobilePop.hidden = true;
