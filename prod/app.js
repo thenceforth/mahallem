@@ -3914,6 +3914,113 @@ function toast(text) {
     }
   }
 
+  function openImageCrop(file, opts) {
+    opts = opts || {};
+    return new Promise(function (resolve, reject) {
+      var allowed = ['image/jpeg', 'image/png', 'image/webp'];
+      if (!file || allowed.indexOf(file.type) < 0) { reject(new Error('Sadece JPG, PNG veya WebP yükleyebilirsin.')); return; }
+      if (file.size > 2 * 1024 * 1024) { reject(new Error('Profil fotoğrafı en fazla 2 MB olabilir.')); return; }
+      var objectUrl = URL.createObjectURL(file);
+      var img = new Image();
+      var wrap = document.createElement('div');
+      wrap.className = 'prod-modal-backdrop avatar-crop-backdrop';
+      wrap.id = 'avatar-crop-modal';
+      wrap.innerHTML = '<section class="prod-modal avatar-crop-modal" role="dialog" aria-modal="true" aria-labelledby="avatar-crop-title">' +
+        '<div class="avatar-crop-head"><div><p class="prod-eyebrow">Profil fotoğrafı</p><h2 id="avatar-crop-title">' + esc(opts.title || 'Fotoğrafı kare olarak kırp') + '</h2><p>Kartlarda düzgün görünmesi için fotoğrafı kareye getir. Sürükleyerek konumlandır, yakınlaştırmak için kaydırıcıyı kullan.</p></div><button class="mfa-modal-close" type="button" id="avatar-crop-close" aria-label="Kapat">' + icon('x', 16) + '</button></div>' +
+        '<div class="avatar-crop-stage" id="avatar-crop-stage"><img id="avatar-crop-image" alt="Kırpılacak fotoğraf" draggable="false"><div class="avatar-crop-grid" aria-hidden="true"></div></div>' +
+        '<div class="avatar-crop-controls"><label for="avatar-crop-zoom">Yakınlaştır</label><input type="range" id="avatar-crop-zoom" min="100" max="250" step="1" value="100"><span id="avatar-crop-zoom-val">100%</span></div>' +
+        '<p class="avatar-crop-hint">Sonuç 512 × 512 px kare olarak kaydedilir. En fazla 2 MB; JPG, PNG veya WebP.</p>' +
+        '<div class="avatar-crop-actions"><button class="prod-btn ghost" type="button" id="avatar-crop-cancel">Vazgeç</button><button class="prod-btn" type="button" id="avatar-crop-apply">Kare olarak kırp</button></div></section>';
+      document.body.appendChild(wrap);
+      var stage = document.getElementById('avatar-crop-stage');
+      var imageEl = document.getElementById('avatar-crop-image');
+      var zoomEl = document.getElementById('avatar-crop-zoom');
+      var zoomVal = document.getElementById('avatar-crop-zoom-val');
+      var size = 0, baseScale = 1, scale = 1, x = 0, y = 0, drag = null;
+      function finish(result) {
+        document.removeEventListener('keydown', onKey);
+        try { URL.revokeObjectURL(objectUrl); } catch (e) {}
+        wrap.remove();
+        if (result instanceof Error) reject(result);
+        else resolve(result);
+      }
+      function onKey(e) { if (e.key === 'Escape') finish(null); }
+      document.addEventListener('keydown', onKey);
+      document.getElementById('avatar-crop-close').onclick = function () { finish(null); };
+      document.getElementById('avatar-crop-cancel').onclick = function () { finish(null); };
+      wrap.addEventListener('click', function (e) { if (e.target === wrap) finish(null); });
+      function clampPosition() {
+        var w = img.naturalWidth * scale;
+        var h = img.naturalHeight * scale;
+        x = Math.min(0, Math.max(size - w, x));
+        y = Math.min(0, Math.max(size - h, y));
+      }
+      function draw() {
+        clampPosition();
+        imageEl.style.width = (img.naturalWidth * scale) + 'px';
+        imageEl.style.height = (img.naturalHeight * scale) + 'px';
+        imageEl.style.left = x + 'px';
+        imageEl.style.top = y + 'px';
+      }
+      function setZoom(nextZoom, focusX, focusY) {
+        var nextScale = baseScale * nextZoom;
+        var fx = typeof focusX === 'number' ? focusX : size / 2;
+        var fy = typeof focusY === 'number' ? focusY : size / 2;
+        x = fx - (fx - x) * (nextScale / scale);
+        y = fy - (fy - y) * (nextScale / scale);
+        scale = nextScale;
+        zoomVal.textContent = Math.round(nextZoom * 100) + '%';
+        draw();
+      }
+      img.onload = function () {
+        if (img.naturalWidth < 200 || img.naturalHeight < 200) {
+          finish(new Error('Profil fotoğrafı en az 200 × 200 px olmalı.'));
+          return;
+        }
+        imageEl.src = objectUrl;
+        size = stage.clientWidth;
+        baseScale = Math.max(size / img.naturalWidth, size / img.naturalHeight);
+        scale = baseScale;
+        x = (size - img.naturalWidth * scale) / 2;
+        y = (size - img.naturalHeight * scale) / 2;
+        draw();
+      };
+      img.onerror = function () { finish(new Error('Fotoğraf açılamadı. Başka bir JPG, PNG veya WebP dosyası dene.')); };
+      img.src = objectUrl;
+      zoomEl.oninput = function () { setZoom(Number(zoomEl.value) / 100); };
+      stage.addEventListener('pointerdown', function (e) {
+        if (e.button !== 0) return;
+        drag = { px: e.clientX, py: e.clientY, ix: x, iy: y };
+        stage.classList.add('dragging');
+        try { stage.setPointerCapture(e.pointerId); } catch (err) {}
+      });
+      stage.addEventListener('pointermove', function (e) {
+        if (!drag) return;
+        x = drag.ix + (e.clientX - drag.px);
+        y = drag.iy + (e.clientY - drag.py);
+        draw();
+      });
+      function endDrag() { drag = null; stage.classList.remove('dragging'); }
+      stage.addEventListener('pointerup', endDrag);
+      stage.addEventListener('pointercancel', endDrag);
+      document.getElementById('avatar-crop-apply').onclick = function () {
+        if (!size || !img.naturalWidth) return;
+        var canvas = document.createElement('canvas');
+        canvas.width = 512;
+        canvas.height = 512;
+        var ctx = canvas.getContext('2d');
+        var srcSize = size / scale;
+        var sx = (-x) / scale;
+        var sy = (-y) / scale;
+        ctx.drawImage(img, sx, sy, srcSize, srcSize, 0, 0, 512, 512);
+        canvas.toBlob(function (blob) {
+          if (!blob) { finish(new Error('Fotoğraf kırpılamadı.')); return; }
+          finish(new File([blob], 'profil-fotografi-kare.png', { type: 'image/png' }));
+        }, 'image/png');
+      };
+    });
+  }
+
   async function uploadProfileImage(file, prefix) {
     var allowed = ['image/jpeg', 'image/png', 'image/webp'];
     if (!file || allowed.indexOf(file.type) < 0) throw new Error('Sadece JPG, PNG veya WebP yükleyebilirsin.');
@@ -4102,6 +4209,7 @@ function toast(text) {
       (canManage ? '<section class="prod-card" style="margin-top:14px"><h2>Profil fotoğrafı</h2>' +
         '<div class="prod-row" style="align-items:center;gap:12px;margin-top:4px"><span class="prod-profile-photo">' + bizAvatar(biz) + '</span>' +
         '<div><p class="prod-sub" style="margin:0 0 6px">İşletme kartında görünen logo veya fotoğraf.</p>' +
+        '<p class="prod-avatar-size-note">Kare fotoğraf · önerilen <b>512×512 px</b> · en az 200×200 · maks. 2 MB · JPG/PNG/WebP<br>Yüklemeden önce kare kırpma ekranı açılır.</p>' +
         '<input type="file" id="biz-avatar-input" accept="image/jpeg,image/png,image/webp" hidden><button class="prod-btn ghost sm" type="button" data-biz-avatar-pick="1">Fotoğraf seç</button>' +
         (biz.avatar_url ? ' <button class="prod-linkbtn" type="button" data-biz-avatar-remove="1" style="margin-left:8px;color:#A33A2A">Kaldır</button>' : '') + '</div></div></section>' : '') +
       (biz.status === 'pending' ? '<p class="prod-note" style="padding:12px;border:1px solid var(--prod-line);border-radius:10px;background:#fff">Vergi levhası inceleniyor. Onaydan sonra modüllerini açabilirsin.</p>' : '') +
@@ -7015,8 +7123,10 @@ function toast(text) {
       var file = bizAvInput.files && bizAvInput.files[0];
       if (!file || !panel || !panel.biz) return;
       try {
+        var cropped = await openImageCrop(file, { title: 'İşletme profil fotoğrafını kırp' });
+        if (!cropped) return;
         toast('Fotoğraf yükleniyor…');
-        var url = await uploadProfileImage(file, 'business-' + panel.biz.id);
+        var url = await uploadProfileImage(cropped, 'business-' + panel.biz.id);
         await api('/rest/v1/rpc/set_business_avatar', { method: 'POST', body: JSON.stringify({ p_business_id: panel.biz.id, p_avatar_url: url }) });
         await loadBusinessPanel(panel.biz.id);
         renderApp();
@@ -7169,7 +7279,7 @@ function toast(text) {
       '<section class="prod-card inst-section"><h2>Profil fotoğrafı</h2><div class="prod-row" style="align-items:center;gap:14px;margin-top:6px"><span class="prod-profile-photo big">' + instAvatar(x) + '</span>' +
         '<div><p class="prod-sub" style="margin:0 0 8px">Kurum kartlarında görünen resmî logo veya fotoğraf.</p><input type="file" id="inst-avatar-input" accept="image/jpeg,image/png,image/webp" hidden><button class="prod-btn ghost sm" type="button" data-inst-avatar-pick="1">Fotoğraf seç</button>' +
         (x.avatar_url ? ' <button class="prod-linkbtn" type="button" data-inst-avatar-remove="1" style="margin-left:8px;color:#A33A2A">Kaldır</button>' : '') +
-        '</div></div><p class="prod-note">Fotoğraf herkese açık görünür; belge veya kişisel bilgi yüklemeyin.</p></section></div>';
+        '</div></div><p class="prod-avatar-size-note">Kare fotoğraf · önerilen <b>512×512 px</b> · en az 200×200 · maks. 2 MB · JPG/PNG/WebP</p><p class="prod-note">Fotoğraf herkese açık görünür; belge veya kişisel bilgi yüklemeyin. Yüklemeden önce kare kırpma ekranı açılır.</p></section></div>';
   }
 
   async function bindInstitutionProfile() {
@@ -7185,8 +7295,10 @@ function toast(text) {
       var file = input.files && input.files[0];
       if (!row || !file) return;
       try {
+        var cropped = await openImageCrop(file, { title: 'Kurum profil fotoğrafını kırp' });
+        if (!cropped) return;
         toast('Fotoğraf yükleniyor…');
-        var url = await uploadProfileImage(file, 'institution-' + row.id);
+        var url = await uploadProfileImage(cropped, 'institution-' + row.id);
         await api('/rest/v1/rpc/set_institution_avatar', { method: 'POST', body: JSON.stringify({ p_institution_id: row.id, p_avatar_url: url }) });
         await openInstitutionProfile(row.id);
         toast('Kurum fotoğrafı güncellendi.');
