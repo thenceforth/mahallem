@@ -13,6 +13,7 @@
     session: null,
     user: null,
     profile: null,
+    accountContext: (function () { try { return localStorage.getItem('mh.prod.accountContext') || 'resident'; } catch (e) { return 'resident'; } })(),
     blockedIds: {},
     blockedUsers: [],
     view: 'feed',
@@ -706,6 +707,15 @@ function toast(text) {
       }).filter(Boolean);
     } catch (e) {
       state.profile.institutions = [];
+    }
+    if (state.accountContext !== 'resident') {
+      var ctxValid = (state.profile.institutions || []).some(function (x) {
+        return x && x.id === state.accountContext && x.status === 'active' && x.verified;
+      });
+      if (!ctxValid) {
+        state.accountContext = 'resident';
+        try { localStorage.removeItem('mh.prod.accountContext'); } catch (e2) {}
+      }
     }
     try {
       state.profile.passkeys = null;
@@ -2427,6 +2437,8 @@ function toast(text) {
     var p = state.profile;
     var hood = p && p.active_hood_id ? (state.feed.hoodName || 'Mahalle') : 'Mahalle';
     var isFeed = state.view === 'feed';
+    var acctInst = activeInstitutionAccount();
+    var acctContexts = institutionContexts();
     APP.innerHTML =
       '<div class="prod-shell' + (isFeed ? '' : ' no-rail') + '">' +
         '<aside class="prod-shell-side">' +
@@ -2449,6 +2461,13 @@ function toast(text) {
             '<span><b>' + esc(publicName(p.display_name)) + '</b><small>' + esc(hood) + ' · ' + esc(p.user_no || 'sakin') + '</small></span>' +
             (isVerifiedResident() ? verifyBadge('✓') : '') +
           '</button>' +
+          (acctContexts.length
+            ? '<button type="button" class="prod-shell-inst' + (acctInst ? ' active' : '') + '" id="account-switcher" aria-label="Hesap değiştir">' +
+                '<span class="prod-shell-inst-avatar">' + (acctInst ? instAvatar(acctInst) : icon('bank', 18)) + '</span>' +
+                '<span class="prod-shell-inst-txt"><b>' + esc(acctInst ? acctInst.name : 'Kurum hesapları') + '</b><small>' + (acctInst ? 'Kurum hesabı · ' + esc(institutionRoleLabel(acctInst.member_role)) : acctContexts.length + ' yetkili kurum · geçiş yap') + '</small></span>' +
+                '<span class="prod-shell-inst-switch">' + icon('refresh', 14) + '</span>' +
+              '</button>'
+            : '') +
           '<button type="button" class="prod-install-side" data-pwa-install="1">' + icon('download', 16) + '<span class="prod-install-label">Uygulamayı yükle</span></button>' +
           '<button type="button" class="prod-mobile-menu" id="mobile-menu-btn" aria-label="Hesap menüsü" aria-expanded="false">' +
             '<span class="prod-mobile-menu-lines" aria-hidden="true"><i></i><i></i><i></i></span>' +
@@ -2458,6 +2477,7 @@ function toast(text) {
             '<div class="prod-mobile-menu-user"><span class="prod-avatar">' + esc(initials(p.display_name)) + '</span><div><b>' + esc(publicName(p.display_name)) + '</b><small>' + esc(hood) + ' · ' + esc(p.user_no || 'sakin') + '</small></div><span class="prod-mobile-menu-verified">' + (isVerifiedResident() ? verifyBadge('✓') : '') + '</span></div>' +
             '<div class="prod-mobile-menu-label">Hesap</div>' +
             '<button type="button" class="prod-mobile-menu-item" data-view="profile">' + icon('user', 16) + '<span>Profilim</span></button>' +
+            (acctContexts.length ? '<button type="button" class="prod-mobile-menu-item" id="mobile-account-switcher">' + icon('bank', 16) + '<span>' + (acctInst ? 'Kurum: ' + esc(acctInst.name) : 'Kurum hesapları (' + acctContexts.length + ')') + '</span></button>' : '') +
             '<button type="button" class="prod-mobile-menu-item" data-view="notifications">' + icon('bell', 16) + '<span>Bildirimler</span></button>' +
             '<div class="prod-mobile-menu-label">Keşfet</div>' +
             '<button type="button" class="prod-mobile-menu-item" data-view="events">' + icon('calendar', 16) + '<span>Etkinlikler</span></button>' +
@@ -2481,6 +2501,8 @@ function toast(text) {
       '</nav>' +
       '<div class="prod-install-chip" id="pwa-install-chip"><button type="button" class="prod-install-chip-main" data-pwa-install="1">' + icon('download', 16) + '<span>Uygulamayı yükle</span></button><button type="button" class="prod-install-chip-x" data-pwa-dismiss="1" aria-label="Kapat">' + icon('x', 12) + '</button></div>';
     document.getElementById('go-profile').onclick = function () { go('profile'); };
+    var accountSwitcher = document.getElementById('account-switcher');
+    if (accountSwitcher) accountSwitcher.onclick = openAccountSwitcher;
     document.querySelectorAll('[data-view]').forEach(function (b) {
       b.onclick = function () { go(b.dataset.view); };
     });
@@ -2494,6 +2516,13 @@ function toast(text) {
         mobileMenuBtn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
       };
     }
+    var mobileAccountSwitcher = document.getElementById('mobile-account-switcher');
+    if (mobileAccountSwitcher) mobileAccountSwitcher.onclick = function (e) {
+      e.stopPropagation();
+      if (mobileMenuPop) mobileMenuPop.hidden = true;
+      if (mobileMenuBtn) mobileMenuBtn.setAttribute('aria-expanded', 'false');
+      openAccountSwitcher();
+    };
     var mobileSignout = document.getElementById('mobile-signout');
     if (mobileSignout) mobileSignout.onclick = async function () { var ok = await siteConfirm({ title: 'Oturumu kapat?', text: 'Bu cihazdaki oturumun kapatılacak. Yeniden giriş yapman gerekecek.', confirmLabel: 'Çıkış yap', cancelLabel: 'Vazgeç', danger: true }); if (ok) signOut(); };
     bindView();
@@ -2951,12 +2980,84 @@ function toast(text) {
     return '<div class="prod-feed-list">' + html + '</div>';
   }
 
-  function myAnnouncementInstitution() {
-    var list = state.profile && state.profile.institutions ? state.profile.institutions : [];
-    for (var i = 0; i < list.length; i++) {
-      var x = list[i];
-      if (x && x.status === 'active' && x.verified && (x.kind === 'belediye' || x.kind === 'muhtar') && (x.member_role === 'sahip' || x.can_publish)) return x;
+  function institutionContexts() {
+    return (state.profile && state.profile.institutions ? state.profile.institutions : []).filter(function (x) {
+      return x && x.status === 'active' && x.verified && (x.kind === 'belediye' || x.kind === 'muhtar');
+    });
+  }
+
+  function activeInstitutionAccount() {
+    if (!state.accountContext || state.accountContext === 'resident') return null;
+    return institutionContexts().filter(function (x) { return x.id === state.accountContext; })[0] || null;
+  }
+
+  function setAccountContext(id) {
+    var target = String(id || 'resident');
+    if (target !== 'resident') {
+      var found = institutionContexts().filter(function (x) { return x.id === target; })[0];
+      if (!found) return false;
     }
+    state.accountContext = target;
+    try {
+      if (target === 'resident') localStorage.removeItem('mh.prod.accountContext');
+      else localStorage.setItem('mh.prod.accountContext', target);
+    } catch (e) {}
+    return true;
+  }
+
+  function institutionRoleLabel(role) {
+    return role === 'sahip' ? 'Kurum sahibi' : role === 'yonetici' ? 'Yönetici' : 'Personel';
+  }
+
+  function openAccountSwitcher() {
+    var existing = document.getElementById('account-switch-modal');
+    if (existing) existing.remove();
+    var list = institutionContexts();
+    var active = activeInstitutionAccount();
+    var wrap = document.createElement('div');
+    wrap.className = 'prod-modal-backdrop';
+    wrap.id = 'account-switch-modal';
+    document.body.appendChild(wrap);
+    function close() {
+      wrap.remove();
+      document.removeEventListener('keydown', onKey);
+    }
+    function onKey(e) { if (e.key === 'Escape') close(); }
+    document.addEventListener('keydown', onKey);
+    wrap.addEventListener('click', function (e) { if (e.target === wrap) close(); });
+    var p = state.profile || {};
+    var rows = '<button type="button" class="account-switch-row' + (!active ? ' on' : '') + '" data-account-context="resident">' +
+      '<span class="account-switch-avatar">' + esc(initials(p.display_name || 'Ben')) + '</span>' +
+      '<span class="account-switch-txt"><b>' + esc(publicName(p.display_name || 'Sakin hesabı')) + '</b><small>Sakin hesabı · ' + esc(state.feed.hoodName || 'Mahalle') + ' · ' + esc(p.user_no || 'MH-') + '</small></span>' +
+      (!active ? '<span class="account-switch-current">' + icon('check', 15) + '</span>' : '') + '</button>';
+    rows += list.map(function (x) {
+      var isActive = active && active.id === x.id;
+      return '<button type="button" class="account-switch-row' + (isActive ? ' on' : '') + '" data-account-context="' + x.id + '">' +
+        '<span class="account-switch-avatar account-switch-avatar--inst">' + instAvatar(x) + '</span>' +
+        '<span class="account-switch-txt"><b>' + esc(x.name) + '</b><small>Kurum hesabı · ' + esc(x.il) + ' / ' + esc(x.ilce) + ' · ' + esc(institutionRoleLabel(x.member_role)) + (x.can_publish ? ' · Paylaşım yetkili' : '') + '</small></span>' +
+        (isActive ? '<span class="account-switch-current">' + icon('check', 15) + '</span>' : '') + '</button>';
+    }).join('');
+    wrap.innerHTML = '<section class="prod-modal account-switch-modal" role="dialog" aria-modal="true" aria-labelledby="account-switch-title">' +
+      '<div class="account-switch-head"><div><p class="prod-eyebrow">Hesap değiştir</p><h2 id="account-switch-title">Hangi hesapla devam edeceksin?</h2><p>Sakin hesabın ile yetkili olduğun kurum hesapları arasında geçiş yap. Kurum hesabı ayrı bir yönetim alanıdır.</p></div><button class="mfa-modal-close" id="account-switch-close" type="button" aria-label="Kapat">' + icon('x', 16) + '</button></div>' +
+      '<div class="account-switch-list">' + rows + '</div>' +
+      '<p class="account-switch-note">' + icon('shield', 13) + ' Yalnızca bu sakin hesabının yetkili olduğu kurumlar listelenir. Başka sakinlerin hesaplarına geçiş yapılamaz.</p>' +
+      '<button class="prod-btn ghost account-switch-done" id="account-switch-done" type="button">Kapat</button></section>';
+    document.getElementById('account-switch-close').onclick = close;
+    document.getElementById('account-switch-done').onclick = close;
+    wrap.querySelectorAll('[data-account-context]').forEach(function (btn) {
+      btn.onclick = function () {
+        var id = btn.dataset.accountContext;
+        if (!setAccountContext(id)) return;
+        close();
+        go('feed');
+        toast(id === 'resident' ? 'Sakin hesabına geçtin.' : 'Kurum hesabına geçtin.');
+      };
+    });
+  }
+
+  function myAnnouncementInstitution() {
+    var active = activeInstitutionAccount();
+    if (active && (active.member_role === 'sahip' || active.can_publish)) return active;
     return null;
   }
 
@@ -3040,6 +3141,8 @@ function toast(text) {
     var f = state.feed;
     var scope = f.scope || 'mahalle';
     var guestMode = !!f.guestMode;
+    var activeInst = activeInstitutionAccount();
+    var instCanPublish = !!(activeInst && (activeInst.member_role === 'sahip' || activeInst.can_publish));
     var scopeNames = { mahalle: 'Mahallem', ilce: 'İlçe', il: 'İl' };
     var scopeTitles = { mahalle: 'Mahalle akışı', ilce: 'İlçe akışı', il: 'İl akışı' };
     var scopeSub = guestMode
@@ -3071,7 +3174,13 @@ function toast(text) {
       var level = a.alert_level === 'critical' ? 'critical' : a.alert_level === 'warning' ? 'warning' : 'info';
       return '<article class="prod-alert prod-alert--' + level + '"><span class="prod-alert-ic">' + icon('shield', 18) + '</span><div class="prod-alert-body"><div class="prod-alert-top"><b>Resmî uyarı</b><span>' + esc(inst ? inst.name : 'Yetkili kurum') + '</span><time>' + esc(timeAgo(a.created_at)) + '</time></div><p>' + esc(String(a.body || '').slice(0, 180)) + '</p></div></article>';
     }).join('') + '</div>' : '';
-    var instComposer = !guestMode && scope === 'mahalle' ? renderInstitutionComposer(myAnnouncementInstitution()) : '';
+    var instComposer = !guestMode && scope === 'mahalle' && activeInst && instCanPublish ? renderInstitutionComposer(activeInst) : '';
+    var accountBanner = activeInst
+      ? '<section class="prod-account-mode"><span class="prod-account-mode-avatar">' + instAvatar(activeInst) + '</span><div class="prod-account-mode-txt"><b>' + esc(activeInst.name) + '</b><small>Kurum hesabı modu · ' + esc(activeInst.il) + ' / ' + esc(activeInst.ilce) + (instCanPublish ? '' : ' · Bu kurumda paylaşım yetkin yok') + '</small></div><button class="prod-btn ghost sm" type="button" data-account-switcher="1">Hesap değiştir</button></section>'
+      : '';
+    var noInstPublish = activeInst && !instCanPublish
+      ? '<section class="prod-card prod-inst-no-publish"><b>Bu kurumda paylaşım yetkin yok.</b><p>Kurum adına paylaşım yapmak için kurum sahibinden paylaşım yetkisi isteyebilirsin.</p><div class="prod-row"><button class="prod-btn ghost sm" type="button" data-inst-open="' + activeInst.id + '">Kurum bilgileri</button><button class="prod-btn ghost sm" type="button" data-account-switcher="1">Sakin hesabına dön</button></div></section>'
+      : '';
     var q = String(f.search || '').toLocaleLowerCase('tr-TR').trim();
     var visiblePosts = (f.posts || []).filter(function (p) {
       if (!q) return true;
@@ -3089,9 +3198,11 @@ function toast(text) {
       '</form>' +
       '</div>' : '';
     var passkeyNudge = state.view === 'feed' && shouldShowPasskeyNudge() ? renderPasskeyNudge() : '';
-    return header + alertBanner + passkeyNudge + '<div class="prod-feed-swipe-clip" id="feed-swipe-clip"><div id="feed-anim-panel">' + scopeTabs + instComposer +
+    return header + accountBanner + alertBanner + passkeyNudge + '<div class="prod-feed-swipe-clip" id="feed-swipe-clip"><div id="feed-anim-panel">' + scopeTabs + instComposer +
       (guestMode
         ? '<section class="prod-card"><div class="prod-empty"><b>Misafir mahalledesin</b>Bu mahallede yalnızca okuyabilirsin; paylaşım ve yorum yapılamaz. Ana mahallene dönerek paylaşım yapabilirsin.</div></section>'
+        : activeInst
+        ? noInstPublish
         : canWriteFeed()
         ? '<section class="prod-card prod-compose-card"><form id="post-form" class="prod-composer">' +
             '<div class="prod-composer-top"><div class="prod-cat-pills" id="post-cat-pills">' +
@@ -7495,6 +7606,7 @@ function toast(text) {
     var el = e.target.closest('button, [data-join]');
     if (!el) return;
     if (el.dataset && el.dataset.instOpen) { e.preventDefault(); openInstitutionInfo(el.dataset.instOpen); return; }
+    if (el.dataset && el.dataset.accountSwitcher) { e.preventDefault(); openAccountSwitcher(); return; }
     if (el.id === 'passkey-promo-add' || el.id === 'passkey-nudge-add') { openPasskeyManager(); return; }
     if (el.id === 'passkey-nudge-dismiss') { dismissPasskeyNudge(); return; }
     if (el.id === 'freeze-account') { freezeAccount(); return; }

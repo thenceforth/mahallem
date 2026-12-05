@@ -2394,3 +2394,46 @@ a.inst-info-row:hover b { color:#1B6C50; }
 .inst-post-row small b { color:#52675A; }
 .inst-empty { padding:10px 0; color:#8A958D; font-size:10.5px; }
 @media (max-width:600px) { .inst-form-grid { grid-template-columns:1fr; } .inst-info-modal { max-height:90vh; overflow:auto; } .inst-manage-head { align-items:flex-start; } .inst-member-row { flex-wrap:wrap; } .inst-publish-toggle { margin-left:39px; } .inst-info-head { padding:18px 16px 13px; } .inst-info-section { padding:13px 16px 2px; } .inst-info-actions { padding:14px 16px 16px; } .inst-info-note { margin-left:16px !important; margin-right:16px !important; } }
+
+/* Hesap değiştirme: sakin ve belediye hesapları */
+.prod-shell-inst { display:flex; align-items:center; gap:9px; width:100%; text-align:left; background:#FBFDFB; border:1px solid #DCE8DE; border-radius:13px; padding:9px 10px; cursor:pointer; font:inherit; transition:border-color .15s, background .15s; }
+.prod-shell-inst:hover { border-color:#BFD5C5; background:#F5FAF6; }
+.prod-shell-inst.active { border-color:#A9C9B5; background:#EEF7F0; box-shadow:0 1px 2px rgba(21,32,25,.04); }
+.prod-shell-inst-avatar { flex:none; width:34px; height:34px; border-radius:9px; overflow:hidden; display:flex; align-items:center; justify-content:center; background:#E7F1EA; color:#1B6C50; font-size:18px; }
+.prod-shell-inst-avatar .prod-avatar-img { width:100%; height:100%; object-fit:cover; }
+.prod-shell-inst-txt { flex:1; min-width:0; }
+.prod-shell-inst-txt b { display:block; color:#264536; font-size:11.5px; line-height:1.25; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:135px; }
+.prod-shell-inst-txt small { display:block; color:#7B8B80; font-size:9px; line-height:1.3; margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:140px; }
+.prod-shell-inst-switch { flex:none; color:#6E8A78; display:flex; align-items:center; }
+.prod-shell-inst.active .prod-shell-inst-switch { color:#1B6C50; }
+.prod-account-mode { display:flex; align-items:center; gap:10px; background:linear-gradient(135deg,#F2F9F3,#FBFDF8); border:1px solid #D7E7DA; border-radius:13px; padding:10px 12px; margin:0 0 11px; }
+.prod-account-mode-avatar { flex:none; width:36px; height:36px; border-radius:10px; overflow:hidden; background:#E7F1EA; display:flex; align-items:center; justify-content:center; font-size:19px; }
+.prod-account-mode-avatar .prod-avatar-img { width:100%; height:100%; object-fit:cover; }
+.prod-account-mode-txt { flex:1; min-width:0; }
+.prod-account-mode-txt b { display:block; color:#214432; font-size:12px; line-height:1.25; }
+.prod-account-mode-txt small { display:block; color:#75877B; font-size:9.5px; line-height:1.4; margin-top:2px; }
+.prod-account-mode .prod-btn { flex:none; }
+.prod-inst-no-publish { border-color:#E8DEC9 !important; background:#FDFBF5 !important; }
+.prod-inst-no-publish b { display:block; color:#5A4A33; font-size:13px; }
+.prod-inst-no-publish p { margin:4px 0 9px; color:#85735B; font-size:10.5px; line-height:1.55; }
+.account-switch-modal { width:min(470px,100%); padding:21px 21px 17px; }
+.account-switch-head { display:flex; align-items:flex-start; justify-content:space-between; gap:10px; }
+.account-switch-head .prod-eyebrow { margin:0 0 3px !important; }
+.account-switch-head h2 { margin:0; font-size:20px; line-height:1.25; letter-spacing:-.35px; }
+.account-switch-head p { margin:6px 0 0 !important; color:#75837A; font-size:10.5px; line-height:1.55; }
+.account-switch-list { display:flex; flex-direction:column; gap:7px; margin-top:15px; }
+.account-switch-row { display:flex; align-items:center; gap:9px; width:100%; text-align:left; background:#fff; border:1px solid #E7E2D8; border-radius:11px; padding:10px; cursor:pointer; font:inherit; transition:border-color .15s, background .15s; }
+.account-switch-row:hover { background:#FAFCF9; border-color:#CADCCF; }
+.account-switch-row.on { border-color:#A9C9B5; background:#F2F9F3; }
+.account-switch-avatar { flex:none; width:36px; height:36px; border-radius:50%; display:flex; align-items:center; justify-content:center; background:#EEF4EC; color:#1B6C50; font-size:12px; font-weight:850; overflow:hidden; }
+.account-switch-avatar--inst { border-radius:10px; }
+.account-switch-avatar .prod-avatar-img { width:100%; height:100%; object-fit:cover; }
+.account-switch-txt { flex:1; min-width:0; }
+.account-switch-txt b { display:block; color:#263D30; font-size:11.5px; line-height:1.3; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.account-switch-txt small { display:block; color:#849189; font-size:9px; line-height:1.4; margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.account-switch-current { flex:none; width:24px; height:24px; border-radius:50%; display:flex; align-items:center; justify-content:center; background:#E4F2E7; color:#1B6C50; }
+.account-switch-note { display:flex; gap:5px; align-items:flex-start; margin:13px 0 0 !important; color:#8A958D; font-size:9px; line-height:1.5; }
+.account-switch-note svg { flex:none; margin-top:1px; }
+.account-switch-done { width:100%; margin-top:10px; }
+@media (max-width:1040px) { .prod-shell-inst { display:none; } .account-switch-modal { max-height:90vh; overflow:auto; } }
+@media (max-width:480px) { .prod-account-mode { align-items:flex-start; flex-wrap:wrap; } .prod-account-mode .prod-btn { width:100%; } }
