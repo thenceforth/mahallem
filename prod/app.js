@@ -2753,6 +2753,33 @@ function toast(text) {
     return row ? { created_at: row.created_at, id: row.id } : null;
   }
 
+  async function hydratePollRows(rows) {
+    var pollRows = (rows || []).filter(function (p) { return p && p.poll_options && Array.isArray(p.poll_options) && p.poll_options.length; });
+    if (!pollRows.length) return rows;
+    var ids = pollRows.map(function (p) { return p.id; }).join(',');
+    try {
+      var metas = await api('/rest/v1/posts?select=id,poll_multiple&id=in.(' + ids + ')');
+      var votes = await api('/rest/v1/post_poll_votes?select=post_id,option_index&post_id=in.(' + ids + ')&profile_id=eq.' + encodeURIComponent(state.session.user_id));
+      var metaMap = {}, voteMap = {};
+      (metas || []).forEach(function (m) { metaMap[m.id] = !!m.poll_multiple; });
+      (votes || []).forEach(function (v) {
+        if (!voteMap[v.post_id]) voteMap[v.post_id] = [];
+        voteMap[v.post_id].push(Number(v.option_index));
+      });
+      pollRows.forEach(function (p) {
+        p.poll_multiple = !!metaMap[p.id];
+        p.poll_my_votes = voteMap[p.id] || [];
+        p.poll_my_vote = p.poll_my_votes.length ? p.poll_my_votes[0] : null;
+      });
+    } catch (e) {
+      pollRows.forEach(function (p) {
+        p.poll_multiple = !!p.poll_multiple;
+        p.poll_my_votes = p.poll_my_vote == null ? [] : [Number(p.poll_my_vote)];
+      });
+    }
+    return rows;
+  }
+
   async function fetchFeedPage(cursor, limit) {
     var p = state.profile;
     var viewHoodId = state.feed.guestMode && p.guest_hood_id ? p.guest_hood_id : p.active_hood_id;
@@ -2767,7 +2794,9 @@ function toast(text) {
       body.p_before_id = cursor.id;
     }
     var rows = await api('/rest/v1/rpc/hood_scope_feed_page', { method: 'POST', body: JSON.stringify(body) });
-    return mapFeedRows(rows);
+    var mapped = mapFeedRows(rows);
+    await hydratePollRows(mapped);
+    return mapped;
   }
 
   async function loadMoreFeed() {
@@ -3140,6 +3169,11 @@ function toast(text) {
       '</section>';
   }
 
+  function pollOptionRowHtml(value) {
+    return '<div class="prod-poll-option-row"><span class="prod-poll-option-no">1</span><input class="prod-input" data-poll-opt maxlength="80" value="' + esc(value || '') + '" placeholder="Seçenek">' +
+      '<span class="prod-poll-option-tools"><button type="button" class="prod-poll-tool" data-poll-up="1" title="Yukarı taşı" aria-label="Seçeneği yukarı taşı">↑</button><button type="button" class="prod-poll-tool" data-poll-down="1" title="Aşağı taşı" aria-label="Seçeneği aşağı taşı">↓</button><button type="button" class="prod-poll-tool prod-poll-tool--remove" data-poll-remove="1" title="Seçeneği kaldır" aria-label="Seçeneği kaldır">×</button></span></div>';
+  }
+
   function renderFeed() {
     var f = state.feed;
     var scope = f.scope || 'mahalle';
@@ -3230,7 +3264,12 @@ function toast(text) {
               '<label class="prod-field" style="grid-column:1/-1"><span>Yer</span><input class="prod-input" id="post-event-place" maxlength="120" placeholder="Örn. Mahalle parkı, kahve önü"></label>' +
             '</div>' +
             '<div class="prod-poll-fields" id="poll-fields" style="display:none">' +
-              '<label class="prod-field" style="grid-column:1/-1"><span>Anket seçenekleri</span><div class="prod-poll-inputs"><input class="prod-input" id="poll-opt-1" maxlength="80" placeholder="1. seçenek"><input class="prod-input" id="poll-opt-2" maxlength="80" placeholder="2. seçenek"><input class="prod-input" id="poll-opt-3" maxlength="80" placeholder="3. seçenek (isteğe bağlı)"><input class="prod-input" id="poll-opt-4" maxlength="80" placeholder="4. seçenek (isteğe bağlı)"></div></label>' +
+              '<div class="prod-poll-builder-head"><span>Anket seçenekleri</span><small id="poll-option-count">2 / 12</small></div>' +
+              '<div class="prod-poll-option-list" id="poll-option-list">' + pollOptionRowHtml('') + pollOptionRowHtml('') + '</div>' +
+              '<button class="prod-poll-add" type="button" id="poll-add-option">+ Seçenek ekle</button>' +
+              '<p class="prod-poll-builder-hint">2–12 seçenek · sıralamayı yukarı/aşağı düğmeleriyle değiştir</p>' +
+              '<div class="prod-poll-mode"><span>Cevap biçimi</span><div class="prod-poll-mode-btns"><button class="on" type="button" data-poll-mode="single">Tek seçim</button><button type="button" data-poll-mode="multiple">Çok seçim</button></div></div>' +
+              '<input type="hidden" id="poll-multiple" value="0">' +
               '<label class="prod-field" style="grid-column:1/-1"><span>Anket bitişi <small>(isteğe bağlı)</small></span><input class="prod-input" type="datetime-local" id="poll-ends-at"></label>' +
             '</div>' +
             '<div class="prod-row"><button class="prod-btn" id="post-send" type="submit">' + icon('send', 14) + ' Paylaş</button></div>' +
@@ -3327,14 +3366,21 @@ function toast(text) {
     if (!options.length) return '';
     var counts = Array.isArray(p.poll_counts) ? p.poll_counts.map(function (x) { return Number(x) || 0; }) : options.map(function () { return 0; });
     var total = counts.reduce(function (a, b) { return a + b; }, 0);
-    var myVote = p.poll_my_vote == null ? -1 : Number(p.poll_my_vote);
+    var multiple = !!p.poll_multiple;
+    var myVotes = Array.isArray(p.poll_my_votes) ? p.poll_my_votes.map(Number) : (p.poll_my_vote == null ? [] : [Number(p.poll_my_vote)]);
     var ended = p.poll_ends_at && new Date(p.poll_ends_at).getTime() <= Date.now();
     var endLabel = ended ? 'Anket sona erdi' : p.poll_ends_at ? 'Bitiş: ' + new Date(p.poll_ends_at).toLocaleString('tr-TR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : 'Anket açık';
-    return '<div class="prod-poll" data-poll-post="' + esc(p.id) + '"><div class="prod-poll-head"><span>' + icon('layers', 14) + ' Mahalle anketi</span><small>' + total + ' oy · ' + esc(endLabel) + '</small></div><div class="prod-poll-options">' +
+    var foot = ended
+      ? 'Oylama kapandı.'
+      : multiple
+        ? (myVotes.length ? myVotes.length + ' seçenek işaretledin. Değiştirmek için seçeneklere dokun.' : 'Birden fazla seçenek işaretleyebilirsin.')
+        : (myVotes.length ? 'Oyun kaydedildi. Değiştirmek için başka seçeneğe dokun.' : 'Bir seçenek seçerek oy ver.');
+    return '<div class="prod-poll' + (multiple ? ' prod-poll--multiple' : '') + '" data-poll-post="' + esc(p.id) + '"><div class="prod-poll-head"><span>' + icon('layers', 14) + ' Mahalle anketi' + (multiple ? ' · Çok seçim' : '') + '</span><small>' + total + ' oy · ' + esc(endLabel) + '</small></div><div class="prod-poll-options">' +
       options.map(function (label, i) {
         var pct = total ? Math.round((counts[i] || 0) / total * 100) : 0;
-        return '<button type="button" class="prod-poll-option' + (myVote === i ? ' mine' : '') + (ended ? ' ended' : '') + '" data-poll-vote="' + esc(p.id) + '" data-poll-option="' + i + '"' + (ended ? ' disabled' : '') + '><span class="prod-poll-bar" style="width:' + pct + '%"></span><span class="prod-poll-label">' + esc(label) + '</span><span class="prod-poll-pct">' + (myVote === i ? icon('check', 12) + ' ' : '') + pct + '%</span></button>';
-      }).join('') + '</div><div class="prod-poll-foot">' + (ended ? 'Oylama kapandı.' : myVote >= 0 ? 'Oyun kaydedildi. Değiştirmek için başka seçeneğe dokun.' : 'Bir seçenek seçerek oy ver.') + '</div></div>';
+        var mine = myVotes.indexOf(i) > -1;
+        return '<button type="button" class="prod-poll-option' + (mine ? ' mine' : '') + (ended ? ' ended' : '') + '" data-poll-vote="' + esc(p.id) + '" data-poll-option="' + i + '" aria-pressed="' + (mine ? 'true' : 'false') + '"' + (ended ? ' disabled' : '') + '><span class="prod-poll-bar" style="width:' + pct + '%"></span><span class="prod-poll-label">' + esc(label) + '</span><span class="prod-poll-pct">' + (mine ? icon('check', 12) + ' ' : '') + pct + '%</span></button>';
+      }).join('') + '</div><div class="prod-poll-foot">' + esc(foot) + '</div></div>';
   }
 
   function renderRsvpBlock(p) {
@@ -3440,6 +3486,30 @@ function toast(text) {
     }
   }
 
+  var pollVoteQueues = {};
+  var pollVoteBusy = {};
+  async function processPollVoteQueue(postId) {
+    if (pollVoteBusy[postId]) return;
+    var queue = pollVoteQueues[postId] || [];
+    if (!queue.length) return;
+    pollVoteBusy[postId] = true;
+    try {
+      while (queue.length) {
+        var optionIndex = queue.shift();
+        try {
+          var res = await api('/rest/v1/rpc/vote_post_poll', { method: 'POST', body: JSON.stringify({ p_post_id: postId, p_option_index: optionIndex }) });
+          updatePostState(postId, { poll_counts: res.counts, poll_my_vote: res.my_vote, poll_my_votes: Array.isArray(res.my_votes) ? res.my_votes : (res.my_vote == null ? [] : [Number(res.my_vote)]) });
+          renderApp();
+        } catch (ex) {
+          toast(ex.message || 'Oy kaydedilemedi.');
+        }
+      }
+    } finally {
+      pollVoteBusy[postId] = false;
+      if ((pollVoteQueues[postId] || []).length) processPollVoteQueue(postId);
+    }
+  }
+
   function bindFeedInteractions() {
     document.querySelectorAll('[data-poll-vote]').forEach(function (b) {
       if (b.__mhBound) return;
@@ -3447,11 +3517,11 @@ function toast(text) {
       b.addEventListener('click', async function (e) {
         e.preventDefault(); e.stopPropagation();
         if (state.feed.guestMode) { toast('Misafir mahallede oy veremezsin.'); return; }
-        try {
-          var res = await api('/rest/v1/rpc/vote_post_poll', { method: 'POST', body: JSON.stringify({ p_post_id: b.dataset.pollVote, p_option_index: Number(b.dataset.pollOption) }) });
-          updatePostState(b.dataset.pollVote, { poll_counts: res.counts, poll_my_vote: res.my_vote });
-          renderApp();
-        } catch (ex) { toast(ex.message || 'Oy kaydedilemedi.'); }
+        var pollPostId = b.dataset.pollVote;
+        var pollOption = Number(b.dataset.pollOption);
+        if (!pollVoteQueues[pollPostId]) pollVoteQueues[pollPostId] = [];
+        pollVoteQueues[pollPostId].push(pollOption);
+        processPollVoteQueue(pollPostId);
       });
     });
     document.querySelectorAll('[data-rsvp-status]').forEach(function (b) {
@@ -3599,6 +3669,64 @@ function toast(text) {
       };
     });
     if (cat) { cat.onchange = syncEventFields; syncEventFields(); }
+    var pollList = document.getElementById('poll-option-list');
+    var pollAdd = document.getElementById('poll-add-option');
+    var pollMultipleInput = document.getElementById('poll-multiple');
+    function refreshPollBuilder() {
+      if (!pollList) return;
+      var rows = Array.prototype.slice.call(pollList.querySelectorAll('.prod-poll-option-row'));
+      rows.forEach(function (row, idx) {
+        var no = row.querySelector('.prod-poll-option-no');
+        var input = row.querySelector('[data-poll-opt]');
+        if (no) no.textContent = String(idx + 1).padStart(2, '0');
+        if (input) input.placeholder = (idx + 1) + '. seçenek';
+        var up = row.querySelector('[data-poll-up]');
+        var down = row.querySelector('[data-poll-down]');
+        var rm = row.querySelector('[data-poll-remove]');
+        if (up) up.disabled = idx === 0;
+        if (down) down.disabled = idx === rows.length - 1;
+        if (rm) rm.disabled = rows.length <= 2;
+      });
+      var count = document.getElementById('poll-option-count');
+      if (count) count.textContent = rows.length + ' / 12';
+      if (pollAdd) pollAdd.disabled = rows.length >= 12;
+    }
+    if (pollAdd) pollAdd.onclick = function () {
+      if (!pollList || pollList.querySelectorAll('.prod-poll-option-row').length >= 12) return;
+      pollList.insertAdjacentHTML('beforeend', pollOptionRowHtml(''));
+      refreshPollBuilder();
+      var rows = pollList.querySelectorAll('.prod-poll-option-row');
+      var lastInput = rows.length ? rows[rows.length - 1].querySelector('[data-poll-opt]') : null;
+      if (lastInput) lastInput.focus();
+    };
+    if (pollList) pollList.addEventListener('click', function (e) {
+      var move = e.target.closest('[data-poll-up], [data-poll-down]');
+      var remove = e.target.closest('[data-poll-remove]');
+      var row = e.target.closest('.prod-poll-option-row');
+      if (!row) return;
+      if (move) {
+        e.preventDefault();
+        if (move.hasAttribute('data-poll-up') && row.previousElementSibling) pollList.insertBefore(row, row.previousElementSibling);
+        if (move.hasAttribute('data-poll-down') && row.nextElementSibling) pollList.insertBefore(row.nextElementSibling, row);
+        refreshPollBuilder();
+      }
+      if (remove) {
+        e.preventDefault();
+        if (pollList.querySelectorAll('.prod-poll-option-row').length <= 2) return;
+        var focusTarget = row.previousElementSibling ? row.previousElementSibling.querySelector('[data-poll-opt]') : null;
+        row.remove();
+        refreshPollBuilder();
+        if (focusTarget) focusTarget.focus();
+      }
+    });
+    document.querySelectorAll('[data-poll-mode]').forEach(function (b) {
+      b.onclick = function () {
+        var mode = b.dataset.pollMode;
+        if (pollMultipleInput) pollMultipleInput.value = mode === 'multiple' ? '1' : '0';
+        document.querySelectorAll('[data-poll-mode]').forEach(function (x) { x.classList.toggle('on', x === b); });
+      };
+    });
+    refreshPollBuilder();
     var instForm = document.getElementById('inst-announce-form');
     var instAlert = document.getElementById('inst-official-alert');
     if (instAlert) instAlert.onchange = function () {
@@ -3663,6 +3791,7 @@ function toast(text) {
       var eventPlace = null;
       var pollOptions = null;
       var pollEndsAt = null;
+      var pollMultiple = false;
       if (category === 'etkinlik') {
         var d = document.getElementById('post-event-date').value;
         var t = document.getElementById('post-event-time').value;
@@ -3675,8 +3804,17 @@ function toast(text) {
         eventPlace = place;
       }
       if (category === 'anket') {
-        pollOptions = [1,2,3,4].map(function (i) { var el = document.getElementById('poll-opt-' + i); return el ? el.value.trim() : ''; }).filter(Boolean);
+        pollOptions = Array.prototype.map.call(document.querySelectorAll('[data-poll-opt]'), function (el) { return el.value.trim(); }).filter(Boolean);
         if (pollOptions.length < 2) { toast('Anket için en az 2 seçenek gir.'); return; }
+        if (pollOptions.length > 12) { toast('Anket en fazla 12 seçenek içerebilir.'); return; }
+        var seen = {};
+        for (var pi = 0; pi < pollOptions.length; pi++) {
+          var pk = pollOptions[pi].toLocaleLowerCase('tr-TR');
+          if (seen[pk]) { toast('Aynı seçeneği birden fazla ekleyemezsin.'); return; }
+          seen[pk] = true;
+        }
+        var pm = document.getElementById('poll-multiple');
+        pollMultiple = !!(pm && pm.value === '1');
         var pe = document.getElementById('poll-ends-at');
         if (pe && pe.value) { var pd = new Date(pe.value); if (!isNaN(pd.getTime())) pollEndsAt = pd.toISOString(); }
       }
@@ -3687,7 +3825,7 @@ function toast(text) {
         await api('/rest/v1/posts', {
           method: 'POST',
           headers: { Prefer: 'return=minimal' },
-          body: JSON.stringify({ hood_id: state.profile.active_hood_id, author_id: state.session.user_id, body: body, category: category, event_at: eventAt, event_place: eventPlace, poll_options: pollOptions, poll_ends_at: pollEndsAt })
+          body: JSON.stringify({ hood_id: state.profile.active_hood_id, author_id: state.session.user_id, body: body, category: category, event_at: eventAt, event_place: eventPlace, poll_options: pollOptions, poll_ends_at: pollEndsAt, poll_multiple: pollMultiple })
         });
         document.getElementById('post-body').value = '';
         await loadFeed();
