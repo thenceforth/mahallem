@@ -20,6 +20,9 @@
     view: 'feed',
     navOpen: 'feed',
     tabMenu: null,
+    messageTab: 'messages',
+    mobileNotifOpen: false,
+    otherInstitutions: { rows: [], loading: false, error: '' },
     authBusy: false,
     consentChecked: false,
     authMessage: '',
@@ -62,6 +65,7 @@
     ] },
     { id: 'kurumlar', label: 'Kurumlar', icon: 'bank', items: [
       { label: 'Kurumlar', desc: 'Belediye ve muhtarlık hesapları', icon: 'bank', view: 'kurumlar' },
+      { label: 'Diğer kurumlar', desc: 'İldeki ve diğer ilçelerdeki kurumlar', icon: 'globe', view: 'kurumlarDiger' },
       { label: 'Resmî bildirimler', desc: 'Hesap ve kurum hareketleri', icon: 'bell', view: 'notifications', filter: 'all' }
     ] },
     { id: 'widget', label: 'Widget', icon: 'layers', items: [
@@ -96,7 +100,7 @@
   function navGroupOfView(view) {
     if (view === 'feed' || view === 'events') return 'feed';
     if (view === 'mahalle') return 'mahalle';
-    if (view === 'kurumlar') return 'kurumlar';
+    if (view === 'kurumlar' || view === 'kurumlarDiger') return 'kurumlar';
     if (view === 'widget') return 'widget';
     if (view === 'businesses' || view === 'businessApply' || view === 'businessPanel' || view === 'businessSite') return 'businesses';
     if (view === 'groups' || view === 'groupDetail' || view === 'groupSite' || view === 'groupChat') return 'groups';
@@ -123,13 +127,120 @@
       return '<div class="prod-nav-group' + (open ? ' open' : '') + '"><button type="button" class="prod-nav-toggle' + (active ? ' on' : '') + '" data-nav-toggle="' + group.id + '" aria-expanded="' + open + '">' + icon(group.icon, 19) + '<span class="prod-nav-label">' + esc(group.label) + '</span>' + (group.id === 'notifications' ? '<span class="prod-nav-badge" data-nav-notif-badge style="display:none"></span>' : '') + '<span class="prod-nav-caret" aria-hidden="true">›</span></button>' + (open ? navSubHtml(group) : '') + '</div>';
     }).join('');
   }
+  function tabmenuShell(title, subtitle, body) {
+    return '<div class="prod-tabmenu-backdrop" data-tabmenu-close="1"></div><section class="prod-tabmenu" role="dialog" aria-label="' + esc(title) + '"><div class="prod-tabmenu-handle"></div><div class="prod-tabmenu-head"><div><b>' + esc(title) + '</b>' + (subtitle ? '<small>' + esc(subtitle) + '</small>' : '') + '</div><button type="button" data-tabmenu-close="1">Kapat</button></div><div class="prod-tabmenu-list">' + body + '</div></section>';
+  }
+  function tabmenuEmpty(text, cta, ctaLabel) {
+    return '<div class="prod-tabmenu-empty">' + esc(text) + (cta ? '<button type="button" class="prod-tabmenu-cta" data-mobile-more="' + esc(cta) + '">' + esc(ctaLabel || 'Sayfayı aç') + '</button>' : '') + '</div>';
+  }
+  function mobileKurumlarSheet() {
+    var k = state.kurumlar;
+    var rows = (k.rows || []).filter(function (x) { return x.status === 'active'; });
+    var body = '';
+    if (k.loading && !rows.length) body = '<div class="prod-tabmenu-empty">Kurumlar yükleniyor…</div>';
+    else if (k.error) body = '<div class="prod-tabmenu-empty">' + esc(k.error) + '</div>';
+    else if (!rows.length) body = '<div class="prod-tabmenu-empty">Bu mahallede aktif kurum hesabı yok.</div>';
+    else body = rows.map(function (x) {
+      return '<button type="button" class="prod-tabmenu-item" data-mobile-inst="' + esc(x.id) + '"><span class="prod-tabmenu-ic">' + icon(x.kind === 'belediye' ? 'bank' : 'pin', 16) + '</span><span class="prod-tabmenu-txt"><b>' + esc(x.name) + '</b><small>' + (x.kind === 'belediye' ? 'Belediye' : 'Muhtar') + ' · ' + esc(x.il) + ' / ' + esc(x.ilce) + '</small></span>' + icon('arrow', 14) + '</button>';
+    }).join('');
+    body += '<div class="prod-tabmenu-sep"></div><button type="button" class="prod-tabmenu-item" data-mobile-other-inst="1"><span class="prod-tabmenu-ic">' + icon('globe', 16) + '</span><span class="prod-tabmenu-txt"><b>Diğer kurumlar</b><small>İldeki ve diğer ilçelerdeki kurumları gör</small></span>' + icon('arrow', 14) + '</button>';
+    return tabmenuShell('Kurumlar', (state.feed.hoodName || 'Mahalle') + ' · belediye ve muhtarlık', body);
+  }
+  function mobileBusinessesSheet() {
+    var b = state.businesses;
+    var own = (b.owned || []).filter(function (x) { return x.business; });
+    var ownIds = {};
+    own.forEach(function (x) { if (x.business) ownIds[x.business.id] = 1; });
+    var rows = (b.rows || []).filter(function (x) { return !ownIds[x.id]; });
+    var body = '';
+    if (own.length) {
+      body += '<div class="prod-tabmenu-section">İşletmem</div>' + own.map(function (x) {
+        var biz = x.business;
+        var status = biz.status === 'active' ? 'Yayında' : 'İncelemede';
+        return '<button type="button" class="prod-tabmenu-item" data-mobile-more="businesses"><span class="prod-tabmenu-ic">' + icon('store', 16) + '</span><span class="prod-tabmenu-txt"><b>' + esc(biz.name) + '</b><small>' + esc(biz.kind || 'İşletme') + ' · ' + status + '</small></span>' + icon('arrow', 14) + '</button>';
+      }).join('');
+    } else {
+      body += '<button type="button" class="prod-tabmenu-item prod-tabmenu-item--cta" data-mobile-biz-apply="1"><span class="prod-tabmenu-ic">' + icon('plus', 16) + '</span><span class="prod-tabmenu-txt"><b>İşletme başvurusu yap</b><small>İşletmeni mahallene ekle</small></span>' + icon('arrow', 14) + '</button>';
+    }
+    body += '<div class="prod-tabmenu-section">Mahallemdeki işletmeler</div>';
+    if (b.loading && !rows.length) body += '<div class="prod-tabmenu-empty">İşletmeler yükleniyor…</div>';
+    else if (b.error) body += '<div class="prod-tabmenu-empty">' + esc(b.error) + '</div>';
+    else if (!rows.length) body += '<div class="prod-tabmenu-empty">Mahallende henüz yayında işletme yok.</div>';
+    else body += rows.slice(0, 6).map(function (x) {
+      return '<button type="button" class="prod-tabmenu-item" data-mobile-biz-all="1"><span class="prod-tabmenu-ic">' + icon('store', 16) + '</span><span class="prod-tabmenu-txt"><b>' + esc(x.name) + '</b><small>' + esc(x.kind || 'İşletme') + (x.address_public ? ' · ' + esc(x.address_public) : '') + '</small></span>' + icon('arrow', 14) + '</button>';
+    }).join('');
+    body += '<div class="prod-tabmenu-sep"></div><button type="button" class="prod-tabmenu-item" data-mobile-biz-all="1"><span class="prod-tabmenu-ic">' + icon('globe', 16) + '</span><span class="prod-tabmenu-txt"><b>Diğer işletmeler</b><small>İlçe ve il kırılımı yakında ayrıca gösterilecek</small></span>' + icon('arrow', 14) + '</button>';
+    return tabmenuShell('İşletmeler', 'Mahallemdeki işletmeler ve başvurular', body);
+  }
+  function mobileMessagesSheet() {
+    var m = state.messages;
+    var g = state.groups;
+    var groups = (g.mine && g.mine.length ? g.mine : (g.all || []).slice(0, 8));
+    var tabs = '<div class="prod-tabmenu-tabs"><button type="button" class="' + (state.messageTab === 'messages' ? 'on' : '') + '" data-message-tab="messages">Mesajlar</button><button type="button" class="' + (state.messageTab === 'groups' ? 'on' : '') + '" data-message-tab="groups">Gruplar</button></div>';
+    var body = '';
+    if (state.messageTab === 'groups') {
+      if (g.loading && !groups.length) body = '<div class="prod-tabmenu-empty">Gruplar yükleniyor…</div>';
+      else if (g.error) body = '<div class="prod-tabmenu-empty">' + esc(g.error) + '</div>';
+      else if (!groups.length) body = '<div class="prod-tabmenu-empty">Henüz bir grubun yok.</div>';
+      else body = groups.map(function (x) {
+        return '<button type="button" class="prod-tabmenu-item" data-mobile-group="' + esc(x.id) + '"><span class="prod-tabmenu-ic">' + icon('users', 16) + '</span><span class="prod-tabmenu-txt"><b>' + esc(x.name) + '</b><small>' + esc(groupKindLabel(x.kind)) + ' · ' + esc(groupVisibility(x.visibility)) + ' grup</small></span>' + icon('arrow', 14) + '</button>';
+      }).join("");
+    } else {
+      var convs = m.conversations || [];
+      if (m.loading && !convs.length) body = '<div class="prod-tabmenu-empty">Mesajlar yükleniyor…</div>';
+      else if (m.error) body = '<div class="prod-tabmenu-empty">' + esc(m.error) + '</div>';
+      else if (!convs.length) body = '<div class="prod-tabmenu-empty">Henüz mesajın yok.</div>';
+      else body = convs.slice(0, 8).map(function (c) {
+        var preview = c.last ? (publicName(c.last.sender_display || 'Komşu') + ': ' + c.last.body) : 'Henüz mesaj yok. İlk mesajı sen yaz.';
+        return '<button type="button" class="prod-tabmenu-item" data-mobile-chat="' + esc(c.group_id) + '" data-mobile-name="' + esc(c.name) + '" data-mobile-kind="' + esc(c.kind || '') + '"><span class="prod-tabmenu-ic">' + icon('message', 16) + '</span><span class="prod-tabmenu-txt"><b>' + esc(c.name) + '</b><small>' + esc(preview) + '</small></span><time>' + (c.last ? esc(timeAgo(c.last.created_at)) : '') + '</time></button>';
+      }).join("");
+    }
+    return tabmenuShell('Mesajlar ve Gruplar', 'Sohbetler ve mahalle grupların', tabs + body);
+  }
+  function mobileWidgetSheet() {
+    var w = state.widget;
+    var body = '';
+    if (w.loading) body = '<div class="prod-tabmenu-empty">Widget’lar yükleniyor…</div>';
+    else if (w.error) body = '<div class="prod-tabmenu-empty">' + esc(w.error) + '</div>';
+    else if (w.items && w.items.length) body = w.items.slice(0, 8).map(function (x) {
+      return '<button type="button" class="prod-tabmenu-item" data-mobile-more="widget"><span class="prod-tabmenu-ic">' + icon('layers', 16) + '</span><span class="prod-tabmenu-txt"><b>' + esc(x.module.name) + '</b><small>' + esc(x.business.name) + ' · işletme modülü</small></span>' + icon('arrow', 14) + '</button>';
+    }).join("");
+    else body = '<div class="prod-tabmenu-empty">Mahallende açık işletme modülü yok.</div>';
+    body += '<div class="prod-tabmenu-sep"></div><button type="button" class="prod-tabmenu-item" data-mobile-more="widget"><span class="prod-tabmenu-ic">' + icon('layers', 16) + '</span><span class="prod-tabmenu-txt"><b>Widget sayfasını aç</b><small>Tüm mahalle araçlarını gör</small></span>' + icon('arrow', 14) + '</button>';
+    return tabmenuShell('Widget', 'Mahalle araçları ve işletme modülleri', body);
+  }
   function tabMenuHtml() {
     if (!state.tabMenu) return '';
-    var group = NAV_TREE.filter(function (g) { return g.id === state.tabMenu; })[0];
-    if (!group) return '';
-    return '<div class="prod-tabmenu-backdrop" data-tabmenu-close="1"></div><section class="prod-tabmenu" role="dialog" aria-label="' + esc(group.label) + ' menüsü"><div class="prod-tabmenu-handle"></div><div class="prod-tabmenu-head"><b>' + esc(group.label) + '</b><button type="button" data-tabmenu-close="1">Kapat</button></div><div class="prod-tabmenu-list">' + group.items.map(function (item) {
-      return '<button type="button" class="prod-tabmenu-item" data-nav-item data-nav-view="' + (item.view || '') + '" data-nav-scope="' + (item.scope || '') + '" data-nav-filter="' + (item.filter || '') + '"><span class="prod-tabmenu-ic">' + icon(item.icon || group.icon, 16) + '</span><span class="prod-tabmenu-txt"><b>' + esc(item.label) + '</b><small>' + esc(item.desc || '') + '</small></span>' + icon('arrow', 14) + '</button>';
-    }).join('') + '</div></section>';
+    if (state.tabMenu === 'kurumlar') return mobileKurumlarSheet();
+    if (state.tabMenu === 'businesses') return mobileBusinessesSheet();
+    if (state.tabMenu === 'messages') return mobileMessagesSheet();
+    if (state.tabMenu === 'widget') return mobileWidgetSheet();
+    return '';
+  }
+  function openMobileTab(id) {
+    if (state.tabMenu === id) { state.tabMenu = null; renderApp(); return; }
+    state.tabMenu = id;
+    state.messageTab = 'messages';
+    state.mobileNotifOpen = false;
+    renderApp();
+    if (id === 'kurumlar') loadKurumlar().then(renderApp);
+    else if (id === 'businesses') loadBusinesses().then(renderApp);
+    else if (id === 'messages') { loadMessages(); loadGroups(); }
+    else if (id === 'widget') loadWidget().then(renderApp);
+  }
+  function mobileNotifPopHtml() {
+    if (!state.mobileNotifOpen) return '';
+    var n = state.notifications || {};
+    var items = (n.items || []).slice(0, 5);
+    var count = n.unread || 0;
+    var body = '';
+    if (n.loading && !items.length) body = '<div class="prod-mobile-notif-empty">Bildirimler yükleniyor…</div>';
+    else if (!items.length) body = '<div class="prod-mobile-notif-empty">Yeni bildirim yok.</div>';
+    else body = items.map(function (x) {
+      var meta = notifMeta(x.kind);
+      return '<button type="button" class="prod-mobile-notif-row' + (!x.read_at ? ' unread' : '') + '" data-mobile-notif-open="1"><span class="prod-mobile-notif-ic">' + icon(meta.icon, 15) + '</span><span><b>' + esc(x.title) + '</b><small>' + esc(x.note || meta.label) + '</small></span><time>' + (x.created_at ? esc(timeAgo(x.created_at)) : '') + '</time></button>';
+    }).join("");
+    return '<div class="prod-mobile-notif-backdrop" data-mobile-notif-close="1"></div><section class="prod-mobile-notif-pop" role="dialog" aria-label="Bildirimler"><div class="prod-mobile-notif-head"><div><b>Bildirimler</b><small>' + (count ? count + ' okunmamış' : 'Tümü okundu') + '</small></div><button type="button" data-mobile-notif-close="1" aria-label="Kapat">Kapat</button></div><div class="prod-mobile-notif-list">' + body + '</div><button type="button" class="prod-mobile-notif-all" data-mobile-notif-open="1">Tüm bildirimleri gör</button></section>';
   }
   function runNavItem(el) {
     var view = el.dataset.navView || '';
@@ -223,6 +334,7 @@
       globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/>',
       check: '<path d="m5 12 4 4L19 6"/>',
       x: '<path d="M18 6 6 18M6 6l12 12"/>',
+      plus: '<path d="M12 5v14M5 12h14"/>',
       message: '<path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4z"/>',
       flag: '<path d="M4 22V4h11l-2 4 2 4H4"/>',
       bank: '<path d="M3 10 12 3l9 7"/><path d="M5 10v9M9 10v9M15 10v9M19 10v9M3 21h18"/>',
@@ -2582,6 +2694,7 @@ function toast(text) {
           '</button>' +
           contextTriggerHtml(false) +
           '<button type="button" class="prod-install-side" data-pwa-install="1">' + icon('download', 16) + '<span class="prod-install-label">Uygulamayı yükle</span></button>' +
+          '<button type="button" class="prod-mobile-notif" id="mobile-notif-btn" aria-label="Bildirimler" aria-haspopup="dialog">' + icon('bell', 19) + '<span class="prod-nav-badge" data-nav-notif-badge style="display:none"></span></button>' +
           '<button type="button" class="prod-mobile-menu" id="mobile-menu-btn" aria-label="Hesap menüsü" aria-expanded="false">' +
             '<span class="prod-mobile-menu-lines" aria-hidden="true"><i></i><i></i><i></i></span>' +
             '<span class="prod-mobile-menu-initials">' + esc(initials(p.display_name)) + '</span>' +
@@ -2591,7 +2704,6 @@ function toast(text) {
             '<div class="prod-mobile-menu-label">Hesap</div>' +
             '<button type="button" class="prod-mobile-menu-item" data-view="profile">' + icon('user', 16) + '<span>Profilim</span></button>' +
             '<button type="button" class="prod-mobile-menu-item" id="mobile-context-switcher">' + icon('refresh', 16) + '<span>Bağlam: ' + esc(currentContextInfo().title) + '</span></button>' +
-            '<button type="button" class="prod-mobile-menu-item" data-view="notifications">' + icon('bell', 16) + '<span>Bildirimler</span></button>' +
             '<div class="prod-mobile-menu-label">Keşfet</div>' +
             '<button type="button" class="prod-mobile-menu-item" data-view="events">' + icon('calendar', 16) + '<span>Etkinlikler</span></button>' +
             '<button type="button" class="prod-mobile-menu-item" data-view="mahalle">' + icon('pin', 16) + '<span>Mahallem</span></button>' +
@@ -2603,15 +2715,14 @@ function toast(text) {
         '<main class="prod-shell-main">' + renderView() + '</main>' +
         (shellHasRail ? '<aside class="prod-shell-rail">' + (isFeed ? renderRail() : renderBusinessRail()) + '</aside>' : '') +
       '</div>' +
+      mobileNotifPopHtml() +
       tabMenuHtml() +
       '<nav class="prod-tabbar" aria-label="Mobil menü">' +
-        '<button data-tab-menu="feed" class="' + (state.view === 'feed' ? 'on' : '') + '">' + icon('home', 19) + '<span>Akış</span></button>' +
-        '<button data-tab-menu="kurumlar" class="' + (state.view === 'kurumlar' ? 'on' : '') + '">' + icon('bank', 19) + '<span>Kurumlar</span></button>' +
+        '<button data-tab-account="1">' + icon('refresh', 19) + '<span>Hesap</span></button>' +
+        '<button data-tab-menu="kurumlar" class="' + (state.view === 'kurumlar' || state.view === 'kurumlarDiger' ? 'on' : '') + '">' + icon('bank', 19) + '<span>Kurumlar</span></button>' +
         '<button data-tab-menu="widget" class="' + (state.view === 'widget' ? 'on' : '') + '">' + icon('layers', 19) + '<span>Widget</span></button>' +
         '<button data-tab-menu="businesses" class="' + (state.view.indexOf('business') === 0 ? 'on' : '') + '">' + icon('store', 19) + '<span>İşletmeler</span></button>' +
-        '<button data-tab-menu="groups" class="' + (state.view === 'groups' ? 'on' : '') + '">' + icon('users', 19) + '<span>Gruplarım</span></button>' +
-        '<button data-tab-menu="messages" class="' + (state.view === 'messages' ? 'on' : '') + '">' + icon('message', 19) + '<span>Mesajlar</span></button>' +
-        '<button data-tab-menu="notifications" class="' + (state.view === 'notifications' ? 'on' : '') + '">' + icon('bell', 19) + '<span>Bildirimler</span><span class="prod-nav-badge" data-nav-notif-badge style="display:none"></span></button>' +
+        '<button data-tab-menu="messages" class="' + (state.view === 'messages' || state.view === 'groupChat' || state.view === 'groups' ? 'on' : '') + '">' + icon('message', 19) + '<span>Mesajlar</span><small class="prod-tabbar-sub">Gruplar</small></button>' +
       '</nav>' +
       '<div class="prod-install-chip" id="pwa-install-chip"><button type="button" class="prod-install-chip-main" data-pwa-install="1">' + icon('download', 16) + '<span>Uygulamayı yükle</span></button><button type="button" class="prod-install-chip-x" data-pwa-dismiss="1" aria-label="Kapat">' + icon('x', 12) + '</button></div>';
     document.getElementById('go-profile').onclick = function () { go('profile'); };
@@ -2640,14 +2751,49 @@ function toast(text) {
     document.querySelectorAll('[data-nav-item]').forEach(function (b) {
       b.onclick = function () { runNavItem(b); };
     });
+    var accountTab = document.querySelector('[data-tab-account]');
+    if (accountTab) accountTab.onclick = function () { state.tabMenu = null; openContextSwitcher(accountTab); };
     document.querySelectorAll('[data-tab-menu]').forEach(function (b) {
-      b.onclick = function () {
-        state.tabMenu = state.tabMenu === b.dataset.tabMenu ? null : b.dataset.tabMenu;
-        renderApp();
-      };
+      b.onclick = function () { openMobileTab(b.dataset.tabMenu); };
     });
     document.querySelectorAll('[data-tabmenu-close]').forEach(function (b) {
       b.onclick = function () { state.tabMenu = null; renderApp(); };
+    });
+    document.querySelectorAll('[data-message-tab]').forEach(function (b) {
+      b.onclick = function () { state.messageTab = b.dataset.messageTab; renderApp(); };
+    });
+    document.querySelectorAll('[data-mobile-inst]').forEach(function (b) {
+      b.onclick = function () { state.tabMenu = null; openInstitutionInfo(b.dataset.mobileInst); };
+    });
+    document.querySelectorAll('[data-mobile-other-inst]').forEach(function (b) {
+      b.onclick = function () { state.tabMenu = null; loadOtherInstitutions(); };
+    });
+    document.querySelectorAll('[data-mobile-chat]').forEach(function (b) {
+      b.onclick = function () { state.tabMenu = null; openGroupChat(b.dataset.mobileChat, b.dataset.mobileName, 'messages', b.dataset.mobileKind || ''); };
+    });
+    document.querySelectorAll('[data-mobile-group]').forEach(function (b) {
+      b.onclick = function () { state.tabMenu = null; openGroupDetail(b.dataset.mobileGroup); };
+    });
+    document.querySelectorAll('[data-mobile-biz-apply]').forEach(function (b) {
+      b.onclick = function () { state.tabMenu = null; go('businessApply'); };
+    });
+    document.querySelectorAll('[data-mobile-biz-all]').forEach(function (b) {
+      b.onclick = function () { state.tabMenu = null; go('businesses'); };
+    });
+    document.querySelectorAll('[data-mobile-more]').forEach(function (b) {
+      b.onclick = function () { state.tabMenu = null; go(b.dataset.mobileMore); };
+    });
+    var mobileNotifBtn = document.getElementById('mobile-notif-btn');
+    if (mobileNotifBtn) mobileNotifBtn.onclick = function () {
+      state.mobileNotifOpen = !state.mobileNotifOpen;
+      renderApp();
+      if (state.mobileNotifOpen) loadNotifications().then(renderApp);
+    };
+    document.querySelectorAll('[data-mobile-notif-close]').forEach(function (b) {
+      b.onclick = function () { state.mobileNotifOpen = false; renderApp(); };
+    });
+    document.querySelectorAll('[data-mobile-notif-open]').forEach(function (b) {
+      b.onclick = function () { state.mobileNotifOpen = false; go('notifications'); };
     });
     var mobileMenuBtn = document.getElementById('mobile-menu-btn');
     var mobileMenuPop = document.getElementById('mobile-menu-pop');
@@ -2724,6 +2870,7 @@ function toast(text) {
     if (state.view === 'verificationApply') return renderVerificationApply();
     if (state.view === 'mahalle') return renderMahalle();
     if (state.view === 'kurumlar') return renderKurumlar();
+    if (state.view === 'kurumlarDiger') return renderOtherInstitutions();
     if (state.view === 'widget') return renderWidget();
     if (state.view === 'groups') return renderGroups();
     if (state.view === 'groupDetail') return renderGroupDetail();
@@ -2747,6 +2894,7 @@ function toast(text) {
     if (view === 'businessPanel') { renderApp(); return; }
     if (view === 'mahalle') { loadMahalle().then(renderApp); return; }
     if (view === 'kurumlar') { loadKurumlar().then(renderApp); return; }
+    if (view === 'kurumlarDiger') { loadOtherInstitutions(); return; }
     if (view === 'widget') { loadWidget().then(renderApp); return; }
     if (view === 'groups') { loadGroups().then(renderApp); return; }
     if (view === 'notifications') { loadNotifications().then(renderApp); return; }
@@ -3833,6 +3981,7 @@ function toast(text) {
     if (state.view === 'institutionApply') { bindInstitutionApply(); return; }
     if (state.view === 'verificationApply') { bindVerificationApply(); return; }
     if (state.view === 'kurumlar') { bindKurumlar(); return; }
+    if (state.view === 'kurumlarDiger') { bindOtherInstitutions(); return; }
     if (state.view === 'groups') { bindGroups(); return; }
     if (state.view === 'groupDetail') { bindGroupDetail(); return; }
     if (state.view === 'groupSite') { bindGroupSite(); return; }
@@ -5832,6 +5981,44 @@ function toast(text) {
     if (form) form.onsubmit = function (e) { e.preventDefault(); sendGroupChatMessage(); };
     var thread = document.getElementById('chat-thread');
     if (thread) thread.scrollTop = thread.scrollHeight;
+  }
+
+  async function loadOtherInstitutions() {
+    state.otherInstitutions.loading = true;
+    state.otherInstitutions.error = '';
+    state.otherInstitutions.rows = [];
+    state.view = 'kurumlarDiger';
+    state.tabMenu = null;
+    renderApp();
+    try {
+      var h = await fetchHoodMeta();
+      if (!h) throw new Error('Mahalle bulunamadı.');
+      var base = '/rest/v1/institutions?select=id,kind,name,il,ilce,hood_id,status,verified,avatar_url,contact_phone&status=eq.active';
+      var rows = await api(base + '&il=eq.' + encodeURIComponent(h.il) + '&order=ilce.asc,name.asc');
+      state.otherInstitutions.rows = rows || [];
+    } catch (e) {
+      state.otherInstitutions.error = e.message || 'Diğer kurumlar yüklenemedi.';
+    } finally {
+      state.otherInstitutions.loading = false;
+      renderApp();
+    }
+  }
+  function renderOtherInstitutions() {
+    var o = state.otherInstitutions;
+    var rows = o.rows || [];
+    return '<div class="prod-page-h"><div><button class="prod-linkbtn" type="button" data-view="kurumlar">← Kurumlar</button><p class="prod-eyebrow" style="margin-top:8px">İl geneli</p><h1 class="prod-title">Diğer kurumlar</h1><p class="prod-sub">İldeki ve diğer ilçelerdeki belediye ve muhtarlık hesapları.</p></div></div>' +
+      (o.loading ? '<div class="prod-card"><div class="prod-empty">Kurumlar yükleniyor…</div></div>' :
+        o.error ? '<div class="prod-card"><div class="prod-empty" style="color:#A33A2A">' + esc(o.error) + '</div></div>' :
+        rows.length ? '<div class="prod-feed-list">' + rows.map(function (x) {
+          return '<section class="prod-card prod-inst-card" data-other-inst-card="' + esc(x.id) + '" role="button" tabindex="0"><div class="prod-biz"><span class="prod-biz-ic">' + instAvatar(x) + '</span><div class="prod-biz-b"><b>' + esc(x.name) + ' <span class="prod-badge">' + (x.verified ? 'Onaylı kurum' : 'Kurum') + '</span></b><small>' + (x.kind === 'belediye' ? 'Belediye' : 'Muhtar') + ' · ' + esc(x.il) + ' / ' + esc(x.ilce) + '</small></div><button class="prod-btn ghost sm" type="button">Bilgileri gör</button></div></section>';
+        }).join('') + '</div>' : '<section class="prod-card"><div class="prod-empty"><b>Başka kurum bulunamadı</b>Bu ilde aktif belediye veya muhtarlık hesabı yok.</div></section>');
+  }
+  function bindOtherInstitutions() {
+    document.querySelectorAll('[data-other-inst-card]').forEach(function (card) {
+      var open = function () { openInstitutionInfo(card.dataset.otherInstCard); };
+      card.onclick = open;
+      card.onkeydown = function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } };
+    });
   }
 
   async function loadWidget() {
