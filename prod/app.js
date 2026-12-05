@@ -936,7 +936,7 @@ function toast(text) {
       state.profile.digest_enabled = false;
     }
     try {
-      var im = await api('/rest/v1/institution_members?select=role,status,can_publish,institution:institutions(id,kind,name,il,ilce,status,verified,avatar_url,contact_phone,contact_email,contact_website)&profile_id=eq.' + encodeURIComponent(state.session.user_id) + '&status=eq.active');
+      var im = await api('/rest/v1/institution_members?select=role,status,can_publish,institution:institutions(id,kind,name,il,ilce,alert_scope,alert_ilce,status,verified,avatar_url,contact_phone,contact_email,contact_website)&profile_id=eq.' + encodeURIComponent(state.session.user_id) + '&status=eq.active');
       state.profile.institutions = (im || []).map(function (x) {
         var inst = x.institution;
         if (!inst) return null;
@@ -3566,9 +3566,14 @@ function toast(text) {
     return null;
   }
 
+  function institutionAlertIlce(inst) {
+    return String((inst && (inst.alert_ilce || inst.ilce)) || '').trim();
+  }
   function institutionAlertMaxScope(inst) {
     if (!inst) return 'mahalle';
     if (inst.kind === 'muhtar') return 'mahalle';
+    if (inst.alert_scope === 'il') return 'il';
+    if (inst.alert_scope === 'ilce') return 'ilce';
     var il = String(inst.il || '').trim().toLocaleLowerCase('tr-TR');
     var ilce = String(inst.ilce || '').trim().toLocaleLowerCase('tr-TR');
     if (!ilce || ilce.indexOf('merkez') >= 0 || ilce === il) return 'il';
@@ -3586,7 +3591,7 @@ function toast(text) {
       scopeSelect = '<div class="prod-inst-scope"><label class="prod-field"><span>Uyarı bandı kapsamı</span><select class="prod-select" id="inst-announce-scope"><option value="il" selected>Tüm il geneli</option><option value="ilce">Birden fazla ilçe seç</option><option value="ilce_tum">Kendi ilçemdeki tüm mahalleler</option><option value="mahalle">Birden fazla mahalle seç</option></select></label></div>' +
         '<div class="prod-inst-targets" id="inst-target-panel" hidden><div class="prod-target-head"><span id="inst-target-title">Mahalleler</span><button class="prod-linkbtn" type="button" id="inst-target-all">Tümünü seç</button></div><div class="prod-target-list" id="inst-hood-list"><span class="prod-muted">Mahalleler yükleniyor…</span></div><div class="prod-target-list" id="inst-district-list" hidden><span class="prod-muted">İlçeler yükleniyor…</span></div></div>';
     } else {
-      scopeSelect = '<div class="prod-inst-scope"><label class="prod-field"><span>Uyarı bandı kapsamı</span><select class="prod-select" id="inst-announce-scope"><option value="ilce_tum" selected>' + esc(inst.ilce || 'İlçe') + ' ilçesindeki tüm mahalleler</option><option value="mahalle">' + esc(inst.ilce || 'İlçe') + ' içinde mahalle seç</option></select></label></div>' +
+      scopeSelect = '<div class="prod-inst-scope"><label class="prod-field"><span>Uyarı bandı kapsamı</span><select class="prod-select" id="inst-announce-scope"><option value="ilce_tum" selected>' + esc(institutionAlertIlce(inst)) + ' ilçesindeki tüm mahalleler</option><option value="mahalle">' + esc(institutionAlertIlce(inst)) + ' içinde mahalle seç</option></select></label></div>' +
         '<div class="prod-inst-targets" id="inst-target-panel" hidden><div class="prod-target-head"><span id="inst-target-title">Mahalleler</span><button class="prod-linkbtn" type="button" id="inst-target-all">Tümünü seç</button></div><div class="prod-target-list" id="inst-hood-list"><span class="prod-muted">Mahalleler yükleniyor…</span></div><div class="prod-target-list" id="inst-district-list" hidden></div></div>';
     }
     var alertOption = isMuni
@@ -3616,11 +3621,11 @@ function toast(text) {
     var maxScope = institutionAlertMaxScope(inst);
     try {
       var url = '/rest/v1/hoods?select=id,name,ilce&status=eq.active&il=eq.' + encodeURIComponent(inst.il) + '&order=name.asc&limit=500';
-      if (maxScope === 'ilce') url += '&ilce=eq.' + encodeURIComponent(inst.ilce || '');
+      if (maxScope === 'ilce') url += '&ilce=eq.' + encodeURIComponent(institutionAlertIlce(inst));
       var rows = await api(url);
       if (!rows || !rows.length) { hoodList.innerHTML = '<span class="prod-muted">Uygun mahalle bulunamadı.</span>'; distList.innerHTML = hoodList.innerHTML; return; }
       hoodList.innerHTML = rows.map(function (h) {
-        return '<label class="prod-target-chip"><input type="checkbox" data-inst-hood value="' + h.id + '"><span><b>' + esc(h.name) + '</b><small>' + esc(h.ilce || inst.ilce || '') + '</small></span></label>';
+        return '<label class="prod-target-chip"><input type="checkbox" data-inst-hood value="' + h.id + '"><span><b>' + esc(h.name) + '</b><small>' + esc(h.ilce || institutionAlertIlce(inst) || '') + '</small></span></label>';
       }).join('');
       var districts = [];
       rows.forEach(function (h) { if (h.ilce && districts.indexOf(h.ilce) < 0) districts.push(h.ilce); });
@@ -3642,7 +3647,7 @@ function toast(text) {
     if (!inst) return;
     if (!scopeEl) {
       if (panel) panel.hidden = true;
-      if (note) note.textContent = 'Uyarı bandı yalnızca ' + esc(inst.ilce || inst.il) + ' mahallesinde görünür.';
+      if (note) note.textContent = 'Uyarı bandı yalnızca ' + esc(institutionAlertIlce(inst) || inst.il) + ' mahallesinde görünür.';
       return;
     }
     var scope = scopeEl.value;
@@ -3652,7 +3657,7 @@ function toast(text) {
     if (distList) distList.hidden = scope !== 'ilce';
     if (title) title.textContent = scope === 'ilce' ? 'İlçeler' : 'Mahalleler';
     if (note) {
-      var area = scope === 'il' ? inst.il : scope === 'ilce_tum' ? (inst.il + ' / ' + (inst.ilce || 'ilçe')) : '';
+      var area = scope === 'il' ? inst.il : scope === 'ilce_tum' ? (inst.il + ' / ' + (institutionAlertIlce(inst) || 'ilçe')) : '';
       note.textContent = scope === 'mahalle' ? 'Seçtiğin mahallelerde resmî uyarı bandı görünür; duyuru yine il geneline gider.'
         : scope === 'ilce' ? 'Seçtiğin ilçelerdeki tüm mahallelerde resmî uyarı bandı görünür; duyuru yine il geneline gider.'
         : 'Resmî uyarı bandı ' + area + ' kapsamında görünür; duyuru yine il geneline gider.';
@@ -3724,7 +3729,7 @@ function toast(text) {
         : '';
       return '<article class="prod-alert prod-alert--' + level + '"><span class="prod-alert-ic">' + icon('shield', 18) + '</span><div class="prod-alert-body"><div class="prod-alert-top"><b>Resmî uyarı</b><span>' + esc(inst ? inst.name : 'Yetkili kurum') + '</span><time>' + esc(timeAgo(a.created_at)) + '</time>' + alertActions + '</div><button type="button" class="prod-alert-text" data-alert-expand="' + esc(a.id) + '" aria-expanded="false"><span class="prod-alert-line">' + esc(String(a.body || '')) + '</span><span class="prod-alert-chevron" aria-hidden="true">⌄</span></button></div></article>';
     }).join('') + '</div>' : '';
-    var instComposer = !guestMode && scope === 'mahalle' && activeInst && instCanPublish ? renderInstitutionComposer(activeInst) : '';
+    var instComposer = !guestMode && activeInst && instCanPublish ? renderInstitutionComposer(activeInst) : '';
     var accountBanner = '';
     var noInstPublish = activeInst && !instCanPublish
       ? '<section class="prod-card prod-inst-no-publish"><b>Bu kurumda paylaşım yetkin yok.</b><p>Kurum adına paylaşım yapmak için kurum sahibinden paylaşım yetkisi isteyebilirsin.</p><div class="prod-row"><button class="prod-btn ghost sm" type="button" data-inst-open="' + activeInst.id + '">Kurum bilgileri</button><button class="prod-btn ghost sm" type="button" data-account-switcher="1">Bağlam değiştir</button></div></section>'

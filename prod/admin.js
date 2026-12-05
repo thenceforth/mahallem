@@ -797,6 +797,19 @@
     var rows = rows.filter(institutionMatches);
     if (!rows.length) return '<div class="adm-empty"><b>Sonuç bulunamadı</b>Bu filtreye uygun ' + label.toLowerCase() + ' başvurusu yok.</div>';
     return rows.map(function (r) {
+      var boundary = '';
+      if (label === 'Belediye') {
+        var bScope = r.alert_scope === 'il' ? 'il' : 'ilce';
+        var bIlce = r.alert_ilce || r.ilce || 'İlçe';
+        boundary = '<div class="adm-actions" style="align-items:center;gap:8px;border-top:1px solid #F2EEE5;padding-top:10px;margin-top:10px">' +
+          '<span class="adm-meta" style="margin:0;font-weight:700;color:var(--prod-ink)">Resmî uyarı sınırı</span>' +
+          '<select class="prod-select" style="max-width:230px;padding:7px 9px;font-size:12px" data-inst-boundary-scope="' + r.institution_id + '">' +
+            '<option value="ilce"' + (bScope === 'ilce' ? ' selected' : '') + '>İlçe sınırı · ' + esc(bIlce) + '</option>' +
+            '<option value="il"' + (bScope === 'il' ? ' selected' : '') + '>İl geneli · ' + esc(r.il) + '</option>' +
+          '</select>' +
+          '<button class="prod-btn sm" type="button" data-inst-boundary-save="' + r.institution_id + '">Sınırı kaydet</button>' +
+        '</div>';
+      }
       return '<div class="adm-card"><div class="adm-card-top"><div>' +
         '<h3>' + esc(r.name) + '</h3>' +
         '<div class="adm-meta">' + esc(r.il) + ' / ' + esc(r.ilce) + (r.hood_name ? ' · ' + esc(r.hood_name) + ' Mahallesi' : '') + '<br>' +
@@ -808,7 +821,7 @@
           (r.document_path ? '<button class="prod-btn sm" data-doc="institution-documents"' + ' data-path="' + esc(r.document_path) + '">Yetki belgesini gör</button>' : '') +
           (r.status === 'pending' ? '<button class="prod-btn sm" data-approve-inst="' + r.institution_id + '">Onayla</button>' +
             '<button class="prod-btn ghost sm" data-reject-inst="' + r.institution_id + '">Reddet</button>' : '') +
-        '</div></div>';
+        '</div>' + boundary + '</div>';
     }).join('');
   }
 
@@ -884,6 +897,13 @@
   }
   async function reviewInstitution(id, approved) {
     var note = approved ? '' : (window.prompt('Red gerekçesi (isteğe bağlı):', '') || '');
+    var boundaryEl = document.querySelector('[data-inst-boundary-scope="' + id + '"]');
+    if (approved && boundaryEl) {
+      await api('/rest/v1/rpc/admin_set_institution_boundary', {
+        method: 'POST',
+        body: JSON.stringify({ p_institution_id: id, p_alert_scope: boundaryEl.value, p_alert_ilce: null })
+      });
+    }
     await api('/rest/v1/rpc/review_institution', {
       method: 'POST',
       body: JSON.stringify({ p_institution_id: id, p_approved: approved, p_note: note })
@@ -1125,6 +1145,25 @@
           await loadAll(); render();
           alert('Hesap onaylı sakin yapıldı.');
         } catch (e) { alert(e.message || 'Onay eklenemedi.'); b.disabled = false; }
+      };
+    });
+    document.querySelectorAll('[data-inst-boundary-save]').forEach(function (b) {
+      b.onclick = async function () {
+        var id = b.dataset.instBoundarySave;
+        var sel = document.querySelector('[data-inst-boundary-scope="' + id + '"]');
+        if (!sel) return;
+        b.disabled = true;
+        try {
+          await api('/rest/v1/rpc/admin_set_institution_boundary', {
+            method: 'POST',
+            body: JSON.stringify({ p_institution_id: id, p_alert_scope: sel.value, p_alert_ilce: null })
+          });
+          await loadAll(); render();
+          alert('Belediye resmî uyarı sınırı kaydedildi.');
+        } catch (e) {
+          alert(e.message || 'Sınır kaydedilemedi.');
+          b.disabled = false;
+        }
       };
     });
     document.querySelectorAll('[data-inst-managers]').forEach(function (b) {
