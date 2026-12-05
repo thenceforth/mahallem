@@ -803,7 +803,7 @@
           'Yetkili sakin: ' + esc(publicName(r.owner_display)) + ' · ' + esc(r.owner_no) + ' · ' + fmtDate(r.applied_at) + '</div>' +
         '</div><span class="adm-badge ' + statusClass(r.status) + '">' + statusLabel(r.status) + '</span></div>' +
         '<div class="adm-actions">' +
-          '<button class="prod-btn ghost sm" type="button" data-inst-managers="' + r.institution_id + '">Yöneticiler</button>' +
+          '<button class="prod-btn ghost sm" type="button" data-inst-managers="' + r.institution_id + '">Yetkililer</button>' +
           '<button class="prod-btn ghost sm" type="button" data-profile="' + r.owner_id + '">Yetkili profilini gör</button>' +
           (r.document_path ? '<button class="prod-btn sm" data-doc="institution-documents"' + ' data-path="' + esc(r.document_path) + '">Yetki belgesini gör</button>' : '') +
           (r.status === 'pending' ? '<button class="prod-btn sm" data-approve-inst="' + r.institution_id + '">Onayla</button>' +
@@ -948,7 +948,7 @@
   }
 
   function instManagerRoleLabel(role) {
-    return role === 'sahip' ? 'Kurum sahibi' : role === 'yonetici' ? 'Yönetici' : 'Personel';
+    return role === 'sahip' ? 'Kurum sahibi' : role === 'yonetici' ? 'Yetkili' : 'Personel';
   }
 
   function instManagersHtml(data) {
@@ -962,9 +962,9 @@
     }).join('');
     return '<div class="adm-inst-mgr-head"><span class="adm-inst-mgr-mark">' + (i.kind === 'belediye' ? '🏛️' : '🏘️') + '</span><div><h2>' + esc(i.name || 'Kurum') + '</h2><p>' + esc(i.il || '') + ' / ' + esc(i.ilce || '') + ' · ' + esc(i.verified ? 'Onaylı' : statusLabel(i.status)) + '</p></div></div>' +
       '<div class="adm-inst-owner-note"><b>Kurum sahibi:</b> ' + esc(publicName(i.owner_name || '—')) + ' · ' + esc(i.owner_no || '') + (i.owner_email ? ' · ' + esc(i.owner_email) : '') + '</div>' +
-      '<section class="adm-profile-section"><h3>Yöneticiler (' + managers.length + ')</h3><p>Kurum adına yetkili sakinler. Paylaşım yetkisini değiştirebilir, yetkiliyi çıkarabilirsin.</p><div class="adm-inst-mgr-list">' + (rows || '<div class="adm-empty">Yönetici kaydı yok.</div>') + '</div></section>' +
-      '<section class="adm-profile-section"><h3>Sahiplik devri</h3><p>Kurum sahibi bir sakinin hesabı silinmek istenirse önce sahiplik devredilmelidir. Eski sahip yönetici olarak kalır; istersen ardından çıkarabilirsin.</p><form id="inst-transfer-form" class="adm-inst-inline-form"><input class="prod-input" id="inst-transfer-no" maxlength="20" placeholder="Yeni sahip MH numarası" autocomplete="off"><button class="prod-btn sm" type="submit">Sahipliği devret</button></form></section>' +
-      '<section class="adm-profile-section"><h3>Yönetici ekle</h3><p>Onaylı bir sakini kurum yöneticisi yap. Yetki verdiğin sakin kurum adına paylaşım yapabilir.</p><form id="inst-add-manager-form" class="adm-inst-inline-form"><input class="prod-input" id="inst-add-manager-no" maxlength="20" placeholder="MH-000000" autocomplete="off"><select class="prod-select" id="inst-add-manager-role"><option value="yonetici">Yönetici</option><option value="personel">Personel</option></select><label class="adm-inst-check"><input type="checkbox" id="inst-add-manager-publish" checked> Paylaşım</label><button class="prod-btn sm" type="submit">Ekle</button></form></section>' +
+      '<section class="adm-profile-section"><h3>Yetkililer (' + managers.length + ')</h3><p>Kurum adına yetkili sakinler. Paylaşım yetkisini değiştirebilir, yetkiliyi çıkarabilirsin.</p><div class="adm-inst-mgr-list">' + (rows || '<div class="adm-empty">Yönetici kaydı yok.</div>') + '</div></section>' +
+      '<section class="adm-profile-section"><h3>Sahiplik devri</h3><p>Kurum sahibi bir sakinin hesabı silinmek istenirse önce sahiplik devredilmelidir. Eski sahip yetkili olarak kalır; istersen ardından çıkarabilirsin.</p><form id="inst-transfer-form" class="adm-inst-inline-form"><input class="prod-input" id="inst-transfer-no" maxlength="20" placeholder="Yeni sahip MH numarası" autocomplete="off"><button class="prod-btn sm" type="submit">Sahipliği devret</button></form></section>' +
+      '<section class="adm-profile-section"><h3>Yetkili ekle</h3><p>Onaylı bir sakini kurum yetkilisi yap. Yetki verdiğin sakin kurum adına paylaşım yapabilir; personel yalnızca paylaşım yapar.</p><form id="inst-add-manager-form" class="adm-inst-inline-form"><input class="prod-input" id="inst-add-manager-no" maxlength="20" placeholder="MH-000000" autocomplete="off"><select class="prod-select" id="inst-add-manager-role"><option value="yonetici">Yetkili</option><option value="personel">Personel</option></select><label class="adm-inst-check"><input type="checkbox" id="inst-add-manager-publish" checked> Paylaşım</label><button class="prod-btn sm" type="submit">Ekle</button></form></section>' +
       '<div class="adm-profile-foot"><button class="prod-btn ghost sm" type="button" data-inst-mgr-close="1">Kapat</button></div>';
   }
 
@@ -975,7 +975,7 @@
     var wrap = document.createElement('div');
     wrap.className = 'adm-modal-backdrop';
     wrap.id = 'inst-managers-overlay';
-    wrap.innerHTML = '<section class="adm-profile-modal adm-inst-managers" role="dialog" aria-modal="true" aria-labelledby="inst-managers-title"><div class="adm-empty">Yöneticiler yükleniyor…</div></section>';
+    wrap.innerHTML = '<section class="adm-profile-modal adm-inst-managers" role="dialog" aria-modal="true" aria-labelledby="inst-managers-title"><div class="adm-empty">Yetkililer yükleniyor…</div></section>';
     document.body.appendChild(wrap);
     function close() { wrap.remove(); document.removeEventListener('keydown', onKey); }
     function onKey(e) { if (e.key === 'Escape') close(); }
@@ -984,7 +984,7 @@
 
     async function load() {
       var data = await api('/rest/v1/rpc/admin_institution_managers', { method: 'POST', body: JSON.stringify({ p_institution_id: institutionId }) });
-      wrap.innerHTML = '<section class="adm-profile-modal adm-inst-managers" role="dialog" aria-modal="true" aria-labelledby="inst-managers-title"><button class="adm-modal-x" type="button" data-inst-mgr-close="1" aria-label="Kapat">×</button><h2 id="inst-managers-title" class="sr-only">Kurum yöneticileri</h2>' + instManagersHtml(data) + '</section>';
+      wrap.innerHTML = '<section class="adm-profile-modal adm-inst-managers" role="dialog" aria-modal="true" aria-labelledby="inst-managers-title"><button class="adm-modal-x" type="button" data-inst-mgr-close="1" aria-label="Kapat">×</button><h2 id="inst-managers-title" class="sr-only">Kurum yetkilileri</h2>' + instManagersHtml(data) + '</section>';
       bind(data);
     }
     async function refresh(message) {
@@ -1018,7 +1018,7 @@
         e.preventDefault();
         var no = document.getElementById('inst-transfer-no').value.trim();
         if (!no) { alert('Yeni sahibin MH numarasını gir.'); return; }
-        if (!confirm('Kurum sahipliği ' + no + ' numaralı sakine devredilsin mi? Eski sahip yönetici olarak kalacak.')) return;
+        if (!confirm('Kurum sahipliği ' + no + ' numaralı sakine devredilsin mi? Eski sahip yetkili olarak kalacak.')) return;
         try {
           await api('/rest/v1/rpc/admin_institution_transfer_owner', { method: 'POST', body: JSON.stringify({ p_institution_id: institutionId, p_user_no: no }) });
           await refresh('Kurum sahipliği devredildi.');
@@ -1031,13 +1031,13 @@
         if (!no) { alert('Sakin MH numarasını gir.'); return; }
         try {
           await api('/rest/v1/rpc/institution_member_add', { method: 'POST', body: JSON.stringify({ p_institution_id: institutionId, p_user_no: no, p_role: document.getElementById('inst-add-manager-role').value, p_can_publish: document.getElementById('inst-add-manager-publish').checked }) });
-          await refresh('Yönetici eklendi.');
-        } catch (err) { alert(err.message || 'Yönetici eklenemedi.'); }
+          await refresh('Yetkili eklendi.');
+        } catch (err) { alert(err.message || 'Yetkili eklenemedi.'); }
       };
     }
     try { await load(); }
     catch (e) {
-      wrap.innerHTML = '<section class="adm-profile-modal adm-inst-managers"><h2>Yöneticiler yüklenemedi</h2><p class="adm-meta">' + esc(e.message || 'Bilinmeyen hata') + '</p><button class="prod-btn ghost sm" type="button" data-inst-mgr-close="1">Kapat</button></section>';
+      wrap.innerHTML = '<section class="adm-profile-modal adm-inst-managers"><h2>Yetkililer yüklenemedi</h2><p class="adm-meta">' + esc(e.message || 'Bilinmeyen hata') + '</p><button class="prod-btn ghost sm" type="button" data-inst-mgr-close="1">Kapat</button></section>';
       wrap.querySelectorAll('[data-inst-mgr-close]').forEach(function (b) { b.onclick = close; });
     }
   }

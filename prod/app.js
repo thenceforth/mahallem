@@ -3006,7 +3006,7 @@ function toast(text) {
   }
 
   function institutionRoleLabel(role) {
-    return role === 'sahip' ? 'Kurum sahibi' : role === 'yonetici' ? 'Yönetici' : 'Personel';
+    return role === 'sahip' ? 'Kurum sahibi' : role === 'yonetici' ? 'Yetkili' : 'Personel';
   }
 
   function openAccountSwitcher() {
@@ -7198,7 +7198,7 @@ function toast(text) {
       var rows = await api('/rest/v1/rpc/institution_public_profile', { method: 'POST', body: JSON.stringify({ p_institution_id: id }) });
       var x = rows && rows[0];
       if (!x) throw new Error('Kurum bulunamadı veya yayında değil.');
-      var isOwner = (state.profile.institutions || []).some(function (i) { return i.id === x.id && i.member_role === 'sahip'; });
+      var canEditInfo = (state.profile.institutions || []).some(function (i) { return i.id === x.id && (i.member_role === 'sahip' || i.member_role === 'yonetici'); });
       var contacts = '';
       if (x.contact_phone) contacts += '<a class="inst-info-row" href="tel:' + esc(String(x.contact_phone).replace(/[^+0-9]/g, '')) + '"><span class="inst-info-ic">' + icon('phone', 16) + '</span><span><small>Telefon</small><b>' + esc(x.contact_phone) + '</b></span></a>';
       if (x.contact_email) contacts += '<a class="inst-info-row" href="mailto:' + esc(x.contact_email) + '"><span class="inst-info-ic">' + icon('mail', 16) + '</span><span><small>E-posta</small><b>' + esc(x.contact_email) + '</b></span></a>';
@@ -7210,7 +7210,7 @@ function toast(text) {
         '<div class="inst-info-section"><span class="inst-info-label">İletişim bilgileri</span>' + contacts + '</div>' +
         '<p class="inst-info-note">Kurum hesaplarında mahalle değişikliği yapılmaz; kurum bağlı olduğu il/ilçe üzerinden yayın yapar.</p>' +
         '<div class="inst-info-actions"><button class="prod-btn ghost" id="inst-info-done" type="button">Kapat</button>' +
-          (isOwner ? '<button class="prod-btn" id="inst-info-manage" type="button">Kurumu yönet</button>' : '') + '</div></section>';
+          (canEditInfo ? '<button class="prod-btn" id="inst-info-manage" type="button">Kurum bilgilerini düzenle</button>' : '') + '</div></section>';
       document.getElementById('inst-info-close').onclick = close;
       document.getElementById('inst-info-done').onclick = close;
       var manage = document.getElementById('inst-info-manage');
@@ -7245,7 +7245,10 @@ function toast(text) {
     var x = p.row;
     var members = p.data.members || [];
     var posts = p.data.posts || [];
-    var roleLabel = function (r) { return r === 'sahip' ? 'Sahip' : r === 'yonetici' ? 'Yönetici' : 'Personel'; };
+    var permissions = p.data.permissions || {};
+    var canManageMembers = permissions.manage_members !== false;
+    var canViewAuthors = permissions.view_authors !== false;
+    var roleLabel = function (r) { return r === 'sahip' ? 'Sahip' : r === 'yonetici' ? 'Yetkili' : 'Personel'; };
     var memberHtml = members.map(function (m) {
       var isOwner = m.role === 'sahip';
       return '<div class="inst-member-row"><span class="inst-member-avatar">' + esc(initials(m.display_name || 'Yetkili')) + '</span>' +
@@ -7258,7 +7261,7 @@ function toast(text) {
     }).join('') : '<div class="inst-empty">Kurum adına henüz paylaşım yapılmadı.</div>';
     return '<div class="prod-business-apply inst-manage"><button class="prod-linkbtn" data-inst-back="1">← Profile dön</button>' +
       '<div class="inst-manage-head"><span class="inst-manage-logo">' + instAvatar(x) + '</span><div><p class="prod-eyebrow">Kurum hesabı · ayrı yönetim</p><h1 class="prod-title">' + esc(x.name) + '</h1><p class="prod-sub">' + (x.kind === 'belediye' ? 'Belediye' : 'Muhtarlık') + ' · ' + esc(x.il) + ' / ' + esc(x.ilce) + ' ' + (x.verified ? verifyBadge('✓ Onaylı') : '') + '</p></div></div>' +
-      '<div class="inst-manage-note"><b>Kurum hesabı sakin hesabından ayrıdır.</b> Kurum adına paylaşım yapmak için yetkilendirilen sakinler kendi hesaplarıyla giriş yapar; paylaşanın kim olduğunu yalnızca kurum sahipleri görebilir. Kurum hesaplarında mahalle değişikliği yapılmaz.</div>' +
+      (canManageMembers ? '<div class="inst-manage-note"><b>Kurum hesabı sakin hesabından ayrıdır.</b> Kurum adına paylaşım yapmak için yetkilendirilen sakinler kendi hesaplarıyla giriş yapar; paylaşanın kim olduğunu yalnızca kurum sahipleri görebilir. Kurum hesaplarında mahalle değişikliği yapılmaz.</div>' : '<div class="inst-manage-note"><b>Yetkili olarak kurum bilgilerini düzenleyebilirsin.</b> Yönetici ekleme/çıkarma ve paylaşan kimliğini görüntüleme yalnızca kurum sahibindedir. Personel yalnızca paylaşım yapabilir. Kurum hesaplarında mahalle değişikliği yapılmaz.</div>') +
 
       '<section class="prod-card inst-section"><div class="inst-section-head"><div><h2>İletişim bilgileri</h2><p>Bu bilgiler kurum kartındaki “Bilgileri gör” penceresinde herkese açık gösterilir.</p></div><span class="prod-badge">Herkese açık</span></div>' +
         '<form id="inst-contact-form"><div class="inst-form-grid"><label class="prod-field"><span>Telefon</span><input class="prod-input" id="inst-contact-phone" maxlength="40" value="' + esc(x.contact_phone || '') + '" placeholder="0226 000 00 00"></label>' +
@@ -7267,14 +7270,14 @@ function toast(text) {
         '<label class="prod-field"><span>Adres</span><input class="prod-input" id="inst-contact-address" maxlength="240" value="' + esc(x.contact_address || '') + '" placeholder="İlçe / il"></label></div>' +
         '<button class="prod-btn sm" type="submit">İletişim bilgilerini kaydet</button></form></section>' +
 
-      '<section class="prod-card inst-section"><div class="inst-section-head"><div><h2>Yetkili sakinler</h2><p>Kurum adına paylaşım yapabilecek sakinleri yetkilendir. En fazla 20 yetkili eklenebilir.</p></div><span class="prod-badge">' + members.length + ' yetkili</span></div>' +
+      (canManageMembers ? '<section class="prod-card inst-section"><div class="inst-section-head"><div><h2>Yetkili sakinler</h2><p>Kurum adına paylaşım yapabilecek sakinleri yetkilendir. En fazla 20 yetkili eklenebilir.</p></div><span class="prod-badge">' + members.length + ' yetkili</span></div>' +
         '<div class="inst-member-list">' + (memberHtml || '<div class="inst-empty">Henüz yetkili yok.</div>') + '</div>' +
         '<form id="inst-member-form" class="inst-member-form"><div class="inst-form-grid"><label class="prod-field"><span>Sakin numarası</span><input class="prod-input" id="inst-member-user-no" maxlength="20" placeholder="MH-000000" autocomplete="off"></label>' +
-        '<label class="prod-field"><span>Rol</span><select class="prod-select" id="inst-member-role"><option value="yonetici">Yönetici</option><option value="personel">Personel</option></select></label></div>' +
+        '<label class="prod-field"><span>Rol</span><select class="prod-select" id="inst-member-role"><option value="yonetici">Yetkili</option><option value="personel">Personel</option></select></label></div>' +
         '<label class="inst-check"><input type="checkbox" id="inst-member-can-publish" checked> <span>Kurum adına paylaşım yetkisi ver</span></label>' +
-        '<button class="prod-btn sm" type="submit">Yetkilendir</button></form></section>' +
+        '<button class="prod-btn sm" type="submit">Yetkilendir</button></form></section>' : '') +
 
-      '<section class="prod-card inst-section"><div class="inst-section-head"><div><h2>Kurum adına paylaşımlar</h2><p>Bu listede paylaşımı yapan sakinin kimliğini yalnızca kurum sahipleri görür.</p></div><span class="prod-badge">Sadece sahipler</span></div><div class="inst-post-list">' + postHtml + '</div></section>' +
+      (canViewAuthors ? '<section class="prod-card inst-section"><div class="inst-section-head"><div><h2>Kurum adına paylaşımlar</h2><p>Bu listede paylaşımı yapan sakinin kimliğini yalnızca kurum sahipleri görür.</p></div><span class="prod-badge">Sadece sahipler</span></div><div class="inst-post-list">' + postHtml + '</div></section>' : '') +
 
       '<section class="prod-card inst-section"><h2>Profil fotoğrafı</h2><div class="prod-row" style="align-items:center;gap:14px;margin-top:6px"><span class="prod-profile-photo big">' + instAvatar(x) + '</span>' +
         '<div><p class="prod-sub" style="margin:0 0 8px">Kurum kartlarında görünen resmî logo veya fotoğraf.</p><input type="file" id="inst-avatar-input" accept="image/jpeg,image/png,image/webp" hidden><button class="prod-btn ghost sm" type="button" data-inst-avatar-pick="1">Fotoğraf seç</button>' +
@@ -7454,8 +7457,10 @@ function toast(text) {
     var institutionCards = ((p.institutions && p.institutions.length) ? '<section class="prod-profile-section">' + sectionHead('Kurum hesaplarım', 'Bağlı belediye ve muhtar hesapların', 'bank') +
       '<section class="prod-card">' + p.institutions.map(function (x) {
         var isOwner = x.member_role === 'sahip';
-        return '<div class="prod-biz"><span class="prod-biz-ic">' + instAvatar(x) + '</span><div class="prod-biz-b"><b>' + esc(x.name) + ' <span class="prod-badge">' + (isOwner ? 'Sahip' : 'Yetkili') + '</span></b><small>' + (x.kind === 'belediye' ? 'Belediye' : 'Muhtar') + ' · ' + esc(x.status === 'active' ? 'Onaylı' : 'İnceleniyor') + (x.can_publish ? ' · Paylaşım yetkisi var' : '') + '</small></div>' +
-          (x.status === 'active' ? (isOwner ? '<button class="prod-btn ghost sm" data-inst-photo="' + x.id + '">Yönet</button>' : '<button class="prod-btn ghost sm" data-inst-open="' + x.id + '">Bilgileri gör</button>') : '') + '</div>';
+        var canEditInfo = isOwner || x.member_role === 'yonetici';
+        var roleBadge = isOwner ? 'Sahip' : x.member_role === 'personel' ? 'Personel' : 'Yetkili';
+        return '<div class="prod-biz"><span class="prod-biz-ic">' + instAvatar(x) + '</span><div class="prod-biz-b"><b>' + esc(x.name) + ' <span class="prod-badge">' + roleBadge + '</span></b><small>' + (x.kind === 'belediye' ? 'Belediye' : 'Muhtar') + ' · ' + esc(x.status === 'active' ? 'Onaylı' : 'İnceleniyor') + (x.can_publish ? ' · Paylaşım yetkisi var' : '') + '</small></div>' +
+          (x.status === 'active' ? (canEditInfo ? '<button class="prod-btn ghost sm" data-inst-photo="' + x.id + '">' + (isOwner ? 'Yönet' : 'Bilgileri düzenle') + '</button>' : '<button class="prod-btn ghost sm" data-inst-open="' + x.id + '">Bilgileri gör</button>') : '') + '</div>';
       }).join('') + '</section></section>' : '');
 
     var account = '<section class="prod-profile-section">' + sectionHead('Hesap', 'Başvurular ve hesap işlemleri', 'user') +
