@@ -58,3 +58,25 @@ G1 bağlam değiştirme tasarımı üretime alındı. Tek panel üç hesap tür�
 Görseller:
 - `marketing/audit/g1-baglam-secici.png`
 - `marketing/audit/g1-baglam-gecis.png`
+
+
+## Revizyon — panel davranışı ve işletme erişimi
+
+- Bağlam paneli artık sayfayı buğulandırmıyor; arka plan filtresi ve karartma kaldırıldı.
+- Sayfa kaydırma kilidi kaldırıldı; panel açılırken scrollbar kaynaklı başlık/akış titremesi oluşmuyor.
+- Panel tetikleyiciye göre konumlanıyor:
+  - Sol menüdeki bağlam kartından açılınca yukarı doğru açılıyor.
+  - Akış başlığındaki düğmeden açılınca aşağı doğru açılıyor.
+- Panel dış tıklama ve Esc ile kapanıyor; arka plan artık karartılmıyor.
+- İşletmeler listesine ve işletme paneline bağlam değiştirme düğmesi eklendi.
+- İşletme yönetimine girildiğinde bağlam kartı ilgili işletmeyi ve rolü gösteriyor.
+
+Ölçümler:
+- Başlık üst konumu panel öncesi/sonrası 42.28 px; kayma yok.
+- Sayfa genişliği 1185 px; scrollbar kaynaklı değişim yok.
+- Panel backdrop `backdrop-filter: none`, arka plan şeffaf.
+- Panel sol menü tetikleyicisinin üstünde açılıyor ve sol kenara hizalı.
+- İşletmeler görünümünde bağlam düğmesi mevcut; işletme panelinde işletme bağlamı görünüyor.
+- Mobil 390 px’te panel 370 px genişlikte; taşma yok.
+
+Sürüm: `app.js?v=212`, `styles.css?v=126`

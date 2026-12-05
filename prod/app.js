@@ -2509,7 +2509,7 @@ function toast(text) {
       '<div class="prod-install-chip" id="pwa-install-chip"><button type="button" class="prod-install-chip-main" data-pwa-install="1">' + icon('download', 16) + '<span>Uygulamayı yükle</span></button><button type="button" class="prod-install-chip-x" data-pwa-dismiss="1" aria-label="Kapat">' + icon('x', 12) + '</button></div>';
     document.getElementById('go-profile').onclick = function () { go('profile'); };
     var contextSwitcher = document.getElementById('context-switcher');
-    if (contextSwitcher) contextSwitcher.onclick = openContextSwitcher;
+    if (contextSwitcher) contextSwitcher.onclick = function () { openContextSwitcher(contextSwitcher); };
     document.querySelectorAll('[data-view]').forEach(function (b) {
       b.onclick = function () { go(b.dataset.view); };
     });
@@ -2528,7 +2528,7 @@ function toast(text) {
       e.stopPropagation();
       if (mobileMenuPop) mobileMenuPop.hidden = true;
       if (mobileMenuBtn) mobileMenuBtn.setAttribute('aria-expanded', 'false');
-      openContextSwitcher();
+      openContextSwitcher(mobileContextSwitcher);
     };
     var mobileSignout = document.getElementById('mobile-signout');
     if (mobileSignout) mobileSignout.onclick = async function () { var ok = await siteConfirm({ title: 'Oturumu kapat?', text: 'Bu cihazdaki oturumun kapatılacak. Yeniden giriş yapman gerekecek.', confirmLabel: 'Çıkış yap', cancelLabel: 'Vazgeç', danger: true }); if (ok) signOut(); };
@@ -3128,9 +3128,10 @@ function toast(text) {
     return '<span class="' + cls + '" data-type="resident">' + esc(initials(state.profile && state.profile.display_name ? state.profile.display_name : 'Sakin')) + '</span>';
   }
 
-  function contextTriggerHtml(compact) {
+  function contextTriggerHtml(compact, triggerId) {
     var c = currentContextInfo();
-    return '<button type="button" class="prod-context-trigger' + (compact ? ' prod-context-trigger--compact' : '') + '" id="' + (compact ? 'feed-context-switcher' : 'context-switcher') + '" aria-haspopup="dialog">' +
+    var btnId = triggerId || (compact ? 'feed-context-switcher' : 'context-switcher');
+    return '<button type="button" class="prod-context-trigger' + (compact ? ' prod-context-trigger--compact' : '') + '" id="' + esc(btnId) + '" aria-haspopup="dialog">' +
       contextAvatarHtml(c, 'prod-context-avatar') +
       '<span class="prod-context-txt"><b>' + esc(c.title) + '</b><small>' + esc(c.role) + ' · ' + esc(c.mode) + '</small></span>' +
       '<span class="prod-context-switch">' + icon('refresh', 14) + '</span></button>';
@@ -3145,7 +3146,7 @@ function toast(text) {
       '<span class="prod-ctx-row-check"' + (active ? '' : ' style="visibility:hidden"') + '>' + icon('check', 14) + '</span></button>';
   }
 
-  function openContextSwitcher() {
+  function openContextSwitcher(anchorEl) {
     var existing = document.getElementById('context-switch-modal');
     if (existing) existing.remove();
     var cur = currentContextInfo();
@@ -3170,14 +3171,42 @@ function toast(text) {
     wrap.id = 'context-switch-modal';
     wrap.innerHTML = '<section class="prod-ctx-panel" role="dialog" aria-modal="true" aria-labelledby="context-switch-title"><div class="prod-ctx-panel-head"><div><p class="prod-eyebrow">Bağlam değiştir</p><h2 id="context-switch-title">Hangi bağlama geçiyorsun?</h2><p>Kişisel mahalle, işletme ve kurum bağlamların. Seçimden sonra el değiştirme ekranı açılır.</p></div><button type="button" class="prod-ctx-x" data-ctx-close="1" aria-label="Kapat">' + icon('x', 15) + '</button></div><div class="prod-ctx-groups">' + groups + '</div><div class="prod-ctx-panel-foot">' + icon('shield', 13) + '<span>Yalnızca bu hesabın yetkili olduğu bağlamlar gösterilir. Seçim yaptığında rolüne göre yazma/okuma yetkileri değişir.</span></div></section>';
     document.body.appendChild(wrap);
-    document.body.classList.add('prod-ctx-open');
+    function positionPanel() {
+      var panel = wrap.querySelector('.prod-ctx-panel');
+      if (!panel) return;
+      var gap = 10;
+      var vw = window.innerWidth;
+      var vh = window.innerHeight;
+      var pw = Math.min(370, vw - gap * 2);
+      panel.style.width = pw + 'px';
+      var anchor = anchorEl && anchorEl.getBoundingClientRect ? anchorEl : null;
+      var rect = anchor ? anchor.getBoundingClientRect() : null;
+      if (!rect || (!rect.width && !rect.height)) {
+        panel.style.left = (vw - pw - gap) + 'px';
+        panel.style.top = '58px';
+        panel.classList.remove('prod-ctx-panel--up');
+        return;
+      }
+      var ph = Math.min(panel.offsetHeight || 360, vh - gap * 2);
+      var left = rect.left > vw - pw - gap ? (vw - pw - gap) : Math.max(gap, rect.left);
+      var below = vh - rect.bottom - gap;
+      var above = rect.top - gap;
+      var openUp = below < ph + 10 && above > below;
+      var top = openUp ? Math.max(gap, rect.top - ph - 8) : Math.min(vh - ph - gap, rect.bottom + 8);
+      panel.style.left = left + 'px';
+      panel.style.top = Math.max(gap, top) + 'px';
+      panel.classList.toggle('prod-ctx-panel--up', openUp);
+    }
+    positionPanel();
+    setTimeout(positionPanel, 30);
     function close() {
       wrap.remove();
-      document.body.classList.remove('prod-ctx-open');
       document.removeEventListener('keydown', onKey);
+      window.removeEventListener('resize', positionPanel);
     }
     function onKey(e) { if (e.key === 'Escape') close(); }
     document.addEventListener('keydown', onKey);
+    window.addEventListener('resize', positionPanel);
     wrap.addEventListener('click', function (e) { if (e.target === wrap) close(); });
     wrap.querySelectorAll('[data-ctx-close]').forEach(function (b) { b.onclick = close; });
     wrap.querySelectorAll('[data-ctx-target]').forEach(function (b) {
@@ -3732,6 +3761,8 @@ function toast(text) {
   }
 
   function bindView() {
+    var pageContextSwitcher = document.getElementById('business-context-switcher');
+    if (pageContextSwitcher) pageContextSwitcher.onclick = function () { openContextSwitcher(pageContextSwitcher); };
     if (state.view === 'businesses') { bindBusinessList(); return; }
     if (state.view === 'businessApply') { bindBusinessApply(); return; }
     if (state.view === 'businessPanel') { bindBusinessPanel(); return; }
@@ -3749,7 +3780,7 @@ function toast(text) {
     if (state.view === 'admin') { bindAdmin(); return; }
     if (state.view !== 'feed') return;
     var feedContextBtn = document.getElementById('feed-context-switcher');
-    if (feedContextBtn) feedContextBtn.onclick = openContextSwitcher;
+    if (feedContextBtn) feedContextBtn.onclick = function () { openContextSwitcher(feedContextBtn); };
     var cat = document.getElementById('post-cat');
     var eventFields = document.getElementById('event-fields');
     function syncEventFields() {
@@ -4444,8 +4475,8 @@ function toast(text) {
     var pending = owned.filter(function (x) { return x.business && x.business.status === 'pending'; });
     var activeOwned = owned.filter(function (x) { return x.business && x.business.status === 'active'; });
     return '<div class="prod-grid"><div class="prod-stack">' +
-      '<div><p class="prod-eyebrow">' + esc(state.feed.hoodName || 'Mahallen') + '</p><h1 class="prod-title">İşletmeler</h1>' +
-        '<p class="prod-sub">Mahallendeki gerçek işletmeler. İşletme açmak için önce sakin hesabınla giriş yapmalı; vergi levhanı yükleyerek başvurmalısın.</p></div>' +
+      '<div class="prod-page-h"><div><p class="prod-eyebrow">' + esc(state.feed.hoodName || 'Mahallen') + '</p><h1 class="prod-title">İşletmeler</h1>' +
+        '<p class="prod-sub">Mahallendeki gerçek işletmeler. İşletme açmak için önce sakin hesabınla giriş yapmalı; vergi levhanı yükleyerek başvurmalısın.</p></div>' + contextTriggerHtml(true, 'business-context-switcher') + '</div>' +
       (owned.length ? '<section class="prod-card"><h2>Benim işletmelerim</h2>' + owned.map(function (x) {
         var biz = x.business;
         if (!biz) return '';
@@ -4581,7 +4612,7 @@ function toast(text) {
     if (!p) return '<section class="prod-card"><p class="prod-error">' + esc(state.businesses.panelError || 'İşletme bulunamadı.') + '</p><button class="prod-btn ghost" data-biz-back="1">Geri</button></section>';
     var biz = p.biz;
     var canManage = biz.status === 'active';
-    return '<div class="prod-business-apply"><button class="prod-linkbtn" data-biz-back="1">← İşletmeler</button>' +
+    return '<div class="prod-business-apply"><div class="prod-page-h"><button class="prod-linkbtn" data-biz-back="1">← İşletmeler</button>' + contextTriggerHtml(true, 'business-context-switcher') + '</div>' +
       '<p class="prod-eyebrow" style="margin-top:16px">İşletme paneli</p><h1 class="prod-title">' + esc(biz.name) + '</h1>' +
       '<p class="prod-sub">' + esc(biz.kind) + ' · ' + esc(bizStatus(biz)) + (biz.address_public ? ' · ' + esc(biz.address_public) : '') + '</p>' +
       (canManage ? '<section class="prod-card" style="margin-top:14px"><h2>Tek sayfa web siten</h2>' +
@@ -7476,6 +7507,7 @@ function toast(text) {
     });
     document.querySelectorAll('[data-biz-manage]').forEach(function (b) {
       b.onclick = async function () {
+        state.businessContext = b.dataset.bizManage;
         state.view = 'businessPanel';
         state.businesses.panelLoading = true;
         renderApp();
@@ -8110,7 +8142,7 @@ function toast(text) {
     var el = e.target.closest('button, [data-join]');
     if (!el) return;
     if (el.dataset && el.dataset.instOpen) { e.preventDefault(); openInstitutionInfo(el.dataset.instOpen); return; }
-    if (el.dataset && el.dataset.accountSwitcher) { e.preventDefault(); openContextSwitcher(); return; }
+    if (el.dataset && el.dataset.accountSwitcher) { e.preventDefault(); openContextSwitcher(el); return; }
     if (el.id === 'passkey-promo-add' || el.id === 'passkey-nudge-add') { openPasskeyManager(); return; }
     if (el.id === 'passkey-nudge-dismiss') { dismissPasskeyNudge(); return; }
     if (el.id === 'freeze-account') { freezeAccount(); return; }
