@@ -2481,3 +2481,9 @@ a.inst-info-row:hover b { color:#1B6C50; }
 .prod-feed-filter-hint b { color:#52685B; font-weight:800; }
 .prod-feed-filter:focus-within { border-color:#C9DCCF; }
 @media (max-width:560px) { .prod-feed-filter { padding:10px; margin-top:11px; } .prod-feed-filter-crumbs { font-size:9px; padding:6px 8px; } .prod-feed-filter-tab { padding:6px 7px; } .prod-feed-filter-tab b { font-size:10px; } .prod-feed-filter-tab small { font-size:7.5px; } .prod-feed-filter-hint { font-size:8.5px; } }
+
+.prod-rail-invite-top { display:flex; align-items:flex-start; gap:9px; }
+.prod-rail-invite-ic { flex:none; width:36px; height:36px; border-radius:10px; display:flex; align-items:center; justify-content:center; background:#EAF3ED; color:#1B6C50; }
+.prod-rail-invite-top h3 { margin:0 0 3px; font-size:13.5px; line-height:1.3; }
+.prod-rail-invite-top p { margin:0; color:#728178; font-size:10.5px; line-height:1.5; }
+.prod-rail-invite .prod-btn { margin-top:10px; }

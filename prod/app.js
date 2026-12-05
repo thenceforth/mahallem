@@ -2530,10 +2530,16 @@ function toast(text) {
     bindFeedInteractions();
   }
 
+  function railInviteCard() {
+    return '<section class="prod-rail-card prod-rail-invite">' +
+      '<div class="prod-rail-invite-top"><span class="prod-rail-invite-ic">' + icon('users', 20) + '</span><div><h3>Mahallene komşu davet et</h3><p>WhatsApp’tan tek dokunuşla paylaş; mahallen büyüsün.</p></div></div>' +
+      '<a class="prod-btn sm" href="' + whatsappInviteUrl() + '" target="_blank" rel="noopener">WhatsApp’tan davet et</a></section>';
+  }
+
   function renderRail() {
     if (state.feed.guestMode) {
       return '<section class="prod-rail-card"><h3>Misafir mahalle</h3><p class="prod-rail-sub">' + esc(state.feed.hoodName || 'Mahalle') + '</p><p class="prod-sub" style="margin:0 0 10px">Misafir görünümde yalnızca okuyabilirsin; paylaşım ve yorum yapılamaz.</p><button class="prod-btn ghost sm" id="leave-guest-rail" type="button">Ana mahalleme dön</button></section>' +
-        '<section class="prod-rail-card"><h3>Kurallar</h3><p>Komşuna saygı, gerçek bilgi; reklam ve siyaset yok. Şikâyet edebilirsin, moderasyon inceler.</p></section>';
+        railInviteCard();
     }
     var s = state.feed.stats;
     var rs = state.feed.regionStats || [];
@@ -2558,15 +2564,11 @@ function toast(text) {
       '<p class="prod-rail-sub">Mahalle · İlçe · İl</p>' +
       regionTable +
       '</section>' +
-      '<section class="prod-rail-card"><h3>Kurallar</h3>' +
-      '<p>Komşuna saygı, gerçek bilgi; reklam ve siyaset yok. Şikâyet edebilirsin, moderasyon inceler.</p></section>' +
+      railInviteCard() +
       '<section class="prod-rail-card"><h3>Mahalle işletmeleri</h3>' +
       '<p>Gerçek esnafı bul; işletme sahibiysen sakin hesabınla vergi levhanı yükleyerek başvur.</p>' +
       '<button class="prod-btn ghost sm" data-view="businesses">İşletmelere git</button></section>' +
-      '<section class="prod-rail-card"><h3>Etkinlik takvimi</h3><p>Mahallendeki yaklaşan etkinlikleri ve katılım durumlarını gör.</p><button class="prod-btn ghost sm" data-view="events">Etkinlikleri gör</button></section>' +
-      '<section class="prod-rail-card prod-rail-invite"><h3>Komşularını davet et</h3>' +
-      '<p>Mahallene yeni komşular getir; birlikte daha güçlü bir komşuluk ağı kuralım.</p>' +
-      '<a class="prod-btn sm" href="' + whatsappInviteUrl() + '" target="_blank" rel="noopener">WhatsApp’tan davet et</a></section>';
+      '<section class="prod-rail-card"><h3>Etkinlik takvimi</h3><p>Mahallendeki yaklaşan etkinlikleri ve katılım durumlarını gör.</p><button class="prod-btn ghost sm" data-view="events">Etkinlikleri gör</button></section>';
   }
 
   function renderView() {
@@ -3236,7 +3238,6 @@ function toast(text) {
         : (instComposer ? '' : '<section class="prod-card"><div class="prod-empty"><b>Onaylı sakin olmadan akışa yazamazsın</b>Mahalle gündemini okuyabilirsin; gönderi ve yorum için onaylı sakin olmalısın.<br><button class="prod-btn sm" style="margin-top:10px" data-open-verification="1">Onaylı sakin ol</button></div></section>')) +
       (f.error ? '<p class="prod-error">' + esc(f.error) + '</p>' : '') +
       '<div class="prod-muted" style="text-align:center;font-size:11px;margin:8px 0 6px">← kaydır / sürükle →</div>' +
-      (!guestMode ? whatsappInviteCard() : '') +
       feedFilter +
       feedTools +
       '<div class="prod-feed-list" id="feed-swipe-area">' +
