@@ -14,6 +14,7 @@
     user: null,
     profile: null,
     accountContext: (function () { try { return localStorage.getItem('mh.prod.accountContext') || 'resident'; } catch (e) { return 'resident'; } })(),
+    businessContext: null,
     blockedIds: {},
     blockedUsers: [],
     view: 'feed',
@@ -708,6 +709,17 @@ function toast(text) {
       }).filter(Boolean);
     } catch (e) {
       state.profile.institutions = [];
+    }
+    try {
+      var bm = await api('/rest/v1/business_members?select=role,status,business:businesses(id,name,kind,address_public,avatar_url,status,verified)&profile_id=eq.' + encodeURIComponent(state.session.user_id) + '&status=eq.active&order=created_at.desc');
+      state.profile.businesses = (bm || []).map(function (x) {
+        var biz = x.business;
+        if (!biz || biz.status !== 'active') return null;
+        biz.member_role = x.role;
+        return biz;
+      }).filter(Boolean);
+    } catch (e) {
+      state.profile.businesses = [];
     }
     if (state.accountContext !== 'resident') {
       var ctxValid = (state.profile.institutions || []).some(function (x) {
@@ -2462,13 +2474,7 @@ function toast(text) {
             '<span><b>' + esc(publicName(p.display_name)) + '</b><small>' + esc(hood) + ' · ' + esc(p.user_no || 'sakin') + '</small></span>' +
             (isVerifiedResident() ? verifyBadge('✓') : '') +
           '</button>' +
-          (acctContexts.length
-            ? '<button type="button" class="prod-shell-inst' + (acctInst ? ' active' : '') + '" id="account-switcher" aria-label="Hesap değiştir">' +
-                '<span class="prod-shell-inst-avatar">' + (acctInst ? instAvatar(acctInst) : icon('bank', 18)) + '</span>' +
-                '<span class="prod-shell-inst-txt"><b>' + esc(acctInst ? acctInst.name : 'Kurum hesapları') + '</b><small>' + (acctInst ? 'Kurum hesabı · ' + esc(institutionRoleLabel(acctInst.member_role)) : acctContexts.length + ' yetkili kurum · geçiş yap') + '</small></span>' +
-                '<span class="prod-shell-inst-switch">' + icon('refresh', 14) + '</span>' +
-              '</button>'
-            : '') +
+          contextTriggerHtml(false) +
           '<button type="button" class="prod-install-side" data-pwa-install="1">' + icon('download', 16) + '<span class="prod-install-label">Uygulamayı yükle</span></button>' +
           '<button type="button" class="prod-mobile-menu" id="mobile-menu-btn" aria-label="Hesap menüsü" aria-expanded="false">' +
             '<span class="prod-mobile-menu-lines" aria-hidden="true"><i></i><i></i><i></i></span>' +
@@ -2478,7 +2484,7 @@ function toast(text) {
             '<div class="prod-mobile-menu-user"><span class="prod-avatar">' + esc(initials(p.display_name)) + '</span><div><b>' + esc(publicName(p.display_name)) + '</b><small>' + esc(hood) + ' · ' + esc(p.user_no || 'sakin') + '</small></div><span class="prod-mobile-menu-verified">' + (isVerifiedResident() ? verifyBadge('✓') : '') + '</span></div>' +
             '<div class="prod-mobile-menu-label">Hesap</div>' +
             '<button type="button" class="prod-mobile-menu-item" data-view="profile">' + icon('user', 16) + '<span>Profilim</span></button>' +
-            (acctContexts.length ? '<button type="button" class="prod-mobile-menu-item" id="mobile-account-switcher">' + icon('bank', 16) + '<span>' + (acctInst ? 'Kurum: ' + esc(acctInst.name) : 'Kurum hesapları (' + acctContexts.length + ')') + '</span></button>' : '') +
+            '<button type="button" class="prod-mobile-menu-item" id="mobile-context-switcher">' + icon('refresh', 16) + '<span>Bağlam: ' + esc(currentContextInfo().title) + '</span></button>' +
             '<button type="button" class="prod-mobile-menu-item" data-view="notifications">' + icon('bell', 16) + '<span>Bildirimler</span></button>' +
             '<div class="prod-mobile-menu-label">Keşfet</div>' +
             '<button type="button" class="prod-mobile-menu-item" data-view="events">' + icon('calendar', 16) + '<span>Etkinlikler</span></button>' +
@@ -2502,8 +2508,8 @@ function toast(text) {
       '</nav>' +
       '<div class="prod-install-chip" id="pwa-install-chip"><button type="button" class="prod-install-chip-main" data-pwa-install="1">' + icon('download', 16) + '<span>Uygulamayı yükle</span></button><button type="button" class="prod-install-chip-x" data-pwa-dismiss="1" aria-label="Kapat">' + icon('x', 12) + '</button></div>';
     document.getElementById('go-profile').onclick = function () { go('profile'); };
-    var accountSwitcher = document.getElementById('account-switcher');
-    if (accountSwitcher) accountSwitcher.onclick = openAccountSwitcher;
+    var contextSwitcher = document.getElementById('context-switcher');
+    if (contextSwitcher) contextSwitcher.onclick = openContextSwitcher;
     document.querySelectorAll('[data-view]').forEach(function (b) {
       b.onclick = function () { go(b.dataset.view); };
     });
@@ -2517,12 +2523,12 @@ function toast(text) {
         mobileMenuBtn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
       };
     }
-    var mobileAccountSwitcher = document.getElementById('mobile-account-switcher');
-    if (mobileAccountSwitcher) mobileAccountSwitcher.onclick = function (e) {
+    var mobileContextSwitcher = document.getElementById('mobile-context-switcher');
+    if (mobileContextSwitcher) mobileContextSwitcher.onclick = function (e) {
       e.stopPropagation();
       if (mobileMenuPop) mobileMenuPop.hidden = true;
       if (mobileMenuBtn) mobileMenuBtn.setAttribute('aria-expanded', 'false');
-      openAccountSwitcher();
+      openContextSwitcher();
     };
     var mobileSignout = document.getElementById('mobile-signout');
     if (mobileSignout) mobileSignout.onclick = async function () { var ok = await siteConfirm({ title: 'Oturumu kapat?', text: 'Bu cihazdaki oturumun kapatılacak. Yeniden giriş yapman gerekecek.', confirmLabel: 'Çıkış yap', cancelLabel: 'Vazgeç', danger: true }); if (ok) signOut(); };
@@ -3041,50 +3047,222 @@ function toast(text) {
     return role === 'sahip' ? 'Kurum sahibi' : role === 'yonetici' ? 'Yetkili' : 'Personel';
   }
 
-  function openAccountSwitcher() {
-    var existing = document.getElementById('account-switch-modal');
+  function businessRoleLabel(role) {
+    return ({ sahip: 'İşletme sahibi', yonetici: 'Yetkili', operasyon: 'Operasyon', randevu: 'Randevu', personel: 'Personel', icerik: 'İçerik', analitik: 'Analitik', goruntule: 'Görüntüle' })[role] || 'Yetkili';
+  }
+
+  function businessContexts() {
+    return (state.profile && state.profile.businesses ? state.profile.businesses : []).filter(function (b) {
+      return b && b.status === 'active';
+    });
+  }
+
+  function activeBusinessAccount() {
+    if (!state.businessContext) return null;
+    if (state.view !== 'businessPanel' && state.view !== 'businessSite') return null;
+    return businessContexts().filter(function (b) { return b.id === state.businessContext; })[0] || null;
+  }
+
+  function contextInfoForTarget(targetId) {
+    var p = state.profile || {};
+    if (targetId === 'home') {
+      return {
+        id: 'home', type: 'resident', mode: 'Ana mahalle',
+        title: p.active_hood_name || state.feed.hoodName || 'Mahalle',
+        subtitle: 'Ana mahalle · paylaşım, oy ve yorum',
+        role: 'Sakin', capability: 'Paylaşım · oy · yorum'
+      };
+    }
+    if (targetId === 'guest') {
+      return {
+        id: 'guest', type: 'guest', mode: 'Misafir mahalle',
+        title: p.guest_hood_name || state.feed.hoodName || 'Misafir mahalle',
+        subtitle: 'Misafir mahalle · yalnızca okuma',
+        role: 'Misafir', capability: 'Yalnızca okuma'
+      };
+    }
+    if (targetId.indexOf('inst:') === 0) {
+      var instId = targetId.slice(5);
+      var inst = institutionContexts().filter(function (x) { return x.id === instId; })[0];
+      if (!inst) return null;
+      return {
+        id: 'inst:' + inst.id, type: 'institution', mode: 'Kurum modu',
+        title: inst.name, subtitle: (inst.il ? inst.il + ' / ' + inst.ilce + ' · ' : '') + institutionRoleLabel(inst.member_role),
+        role: institutionRoleLabel(inst.member_role), capability: inst.can_publish || inst.member_role === 'sahip' ? 'Resmî duyuru · paylaşım' : 'Kurum bilgileri'
+      };
+    }
+    if (targetId.indexOf('biz:') === 0) {
+      var bizId = targetId.slice(4);
+      var biz = businessContexts().filter(function (x) { return x.id === bizId; })[0];
+      if (!biz) return null;
+      return {
+        id: 'biz:' + biz.id, type: 'business', mode: 'İşletme modu',
+        title: biz.name, subtitle: (biz.kind || 'İşletme') + (biz.address_public ? ' · ' + biz.address_public : ''),
+        role: businessRoleLabel(biz.member_role), capability: 'İşletme profili · duyuru · web sitesi'
+      };
+    }
+    return null;
+  }
+
+  function currentContextInfo() {
+    var inst = activeInstitutionAccount();
+    if (inst) return contextInfoForTarget('inst:' + inst.id);
+    var biz = activeBusinessAccount();
+    if (biz) return contextInfoForTarget('biz:' + biz.id);
+    if (state.feed.guestMode) return contextInfoForTarget('guest');
+    return contextInfoForTarget('home');
+  }
+
+  function contextAvatarHtml(info, extraClass) {
+    var cls = 'prod-ctx-avatar' + (extraClass ? ' ' + extraClass : '');
+    if (info.type === 'institution') {
+      var inst = institutionContexts().filter(function (x) { return 'inst:' + x.id === info.id; })[0];
+      return '<span class="' + cls + '" data-type="institution">' + (inst ? instAvatar(inst) : icon('bank', 14)) + '</span>';
+    }
+    if (info.type === 'business') {
+      var biz = businessContexts().filter(function (x) { return 'biz:' + x.id === info.id; })[0];
+      return '<span class="' + cls + '" data-type="business">' + (biz ? bizAvatar(biz) : icon('store', 14)) + '</span>';
+    }
+    if (info.type === 'guest') return '<span class="' + cls + '" data-type="guest">' + icon('pin', 14) + '</span>';
+    return '<span class="' + cls + '" data-type="resident">' + esc(initials(state.profile && state.profile.display_name ? state.profile.display_name : 'Sakin')) + '</span>';
+  }
+
+  function contextTriggerHtml(compact) {
+    var c = currentContextInfo();
+    return '<button type="button" class="prod-context-trigger' + (compact ? ' prod-context-trigger--compact' : '') + '" id="' + (compact ? 'feed-context-switcher' : 'context-switcher') + '" aria-haspopup="dialog">' +
+      contextAvatarHtml(c, 'prod-context-avatar') +
+      '<span class="prod-context-txt"><b>' + esc(c.title) + '</b><small>' + esc(c.role) + ' · ' + esc(c.mode) + '</small></span>' +
+      '<span class="prod-context-switch">' + icon('refresh', 14) + '</span></button>';
+  }
+
+  function contextRowHtml(info, active, missingGuest) {
+    var target = info ? info.id : 'guest-missing';
+    return '<button type="button" class="prod-ctx-row' + (active ? ' on' : '') + '" data-ctx-target="' + esc(target) + '">' +
+      (info ? contextAvatarHtml(info) : '<span class="prod-ctx-avatar" data-type="guest">' + icon('pin', 14) + '</span>') +
+      '<span class="prod-ctx-row-txt"><b>' + esc(info ? info.title : 'Misafir mahalle seç') + '</b><small>' + esc(info ? info.subtitle : 'Misafir görünüm · yalnızca okuma') + '</small></span>' +
+      '<span class="prod-ctx-row-role" data-type="' + (info ? info.type : 'guest') + '">' + esc(info ? info.role : 'Seç') + '</span>' +
+      '<span class="prod-ctx-row-check"' + (active ? '' : ' style="visibility:hidden"') + '>' + icon('check', 14) + '</span></button>';
+  }
+
+  function openContextSwitcher() {
+    var existing = document.getElementById('context-switch-modal');
     if (existing) existing.remove();
-    var list = institutionContexts();
-    var active = activeInstitutionAccount();
+    var cur = currentContextInfo();
+    var groups = '';
+    var home = contextInfoForTarget('home');
+    var guest = contextInfoForTarget('guest');
+    groups += '<div class="prod-ctx-group"><div class="prod-ctx-group-head"><b>Kişisel</b><span>2 bağlam</span></div>' +
+      contextRowHtml(home, cur.id === 'home') +
+      (guest ? contextRowHtml(guest, cur.id === 'guest') : contextRowHtml(null, false, true)) + '</div>';
+    var bizList = businessContexts();
+    if (bizList.length) {
+      groups += '<div class="prod-ctx-group"><div class="prod-ctx-group-head"><b>İşletmelerim</b><span>' + bizList.length + ' bağlam</span></div>' +
+        bizList.map(function (b) { var info = contextInfoForTarget('biz:' + b.id); return contextRowHtml(info, cur.id === info.id); }).join('') + '</div>';
+    }
+    var instList = institutionContexts();
+    if (instList.length) {
+      groups += '<div class="prod-ctx-group"><div class="prod-ctx-group-head"><b>Kurumlarım</b><span>' + instList.length + ' bağlam</span></div>' +
+        instList.map(function (x) { var info = contextInfoForTarget('inst:' + x.id); return contextRowHtml(info, cur.id === info.id); }).join('') + '</div>';
+    }
     var wrap = document.createElement('div');
-    wrap.className = 'prod-modal-backdrop';
-    wrap.id = 'account-switch-modal';
+    wrap.className = 'prod-ctx-backdrop';
+    wrap.id = 'context-switch-modal';
+    wrap.innerHTML = '<section class="prod-ctx-panel" role="dialog" aria-modal="true" aria-labelledby="context-switch-title"><div class="prod-ctx-panel-head"><div><p class="prod-eyebrow">Bağlam değiştir</p><h2 id="context-switch-title">Hangi bağlama geçiyorsun?</h2><p>Kişisel mahalle, işletme ve kurum bağlamların. Seçimden sonra el değiştirme ekranı açılır.</p></div><button type="button" class="prod-ctx-x" data-ctx-close="1" aria-label="Kapat">' + icon('x', 15) + '</button></div><div class="prod-ctx-groups">' + groups + '</div><div class="prod-ctx-panel-foot">' + icon('shield', 13) + '<span>Yalnızca bu hesabın yetkili olduğu bağlamlar gösterilir. Seçim yaptığında rolüne göre yazma/okuma yetkileri değişir.</span></div></section>';
     document.body.appendChild(wrap);
+    document.body.classList.add('prod-ctx-open');
     function close() {
       wrap.remove();
+      document.body.classList.remove('prod-ctx-open');
       document.removeEventListener('keydown', onKey);
     }
     function onKey(e) { if (e.key === 'Escape') close(); }
     document.addEventListener('keydown', onKey);
     wrap.addEventListener('click', function (e) { if (e.target === wrap) close(); });
-    var p = state.profile || {};
-    var rows = '<button type="button" class="account-switch-row' + (!active ? ' on' : '') + '" data-account-context="resident">' +
-      '<span class="account-switch-avatar">' + esc(initials(p.display_name || 'Ben')) + '</span>' +
-      '<span class="account-switch-txt"><b>' + esc(publicName(p.display_name || 'Sakin hesabı')) + '</b><small>Sakin hesabı · ' + esc(state.feed.hoodName || 'Mahalle') + ' · ' + esc(p.user_no || 'MH-') + '</small></span>' +
-      (!active ? '<span class="account-switch-current">' + icon('check', 15) + '</span>' : '') + '</button>';
-    rows += list.map(function (x) {
-      var isActive = active && active.id === x.id;
-      return '<button type="button" class="account-switch-row' + (isActive ? ' on' : '') + '" data-account-context="' + x.id + '">' +
-        '<span class="account-switch-avatar account-switch-avatar--inst">' + instAvatar(x) + '</span>' +
-        '<span class="account-switch-txt"><b>' + esc(x.name) + '</b><small>Kurum hesabı · ' + esc(x.il) + ' / ' + esc(x.ilce) + ' · ' + esc(institutionRoleLabel(x.member_role)) + (x.can_publish ? ' · Paylaşım yetkili' : '') + '</small></span>' +
-        (isActive ? '<span class="account-switch-current">' + icon('check', 15) + '</span>' : '') + '</button>';
-    }).join('');
-    wrap.innerHTML = '<section class="prod-modal account-switch-modal" role="dialog" aria-modal="true" aria-labelledby="account-switch-title">' +
-      '<div class="account-switch-head"><div><p class="prod-eyebrow">Hesap değiştir</p><h2 id="account-switch-title">Hangi hesapla devam edeceksin?</h2><p>Sakin hesabın ile yetkili olduğun kurum hesapları arasında geçiş yap. Kurum hesabı ayrı bir yönetim alanıdır.</p></div><button class="mfa-modal-close" id="account-switch-close" type="button" aria-label="Kapat">' + icon('x', 16) + '</button></div>' +
-      '<div class="account-switch-list">' + rows + '</div>' +
-      '<p class="account-switch-note">' + icon('shield', 13) + ' Yalnızca bu sakin hesabının yetkili olduğu kurumlar listelenir. Başka sakinlerin hesaplarına geçiş yapılamaz.</p>' +
-      '<button class="prod-btn ghost account-switch-done" id="account-switch-done" type="button">Kapat</button></section>';
-    document.getElementById('account-switch-close').onclick = close;
-    document.getElementById('account-switch-done').onclick = close;
-    wrap.querySelectorAll('[data-account-context]').forEach(function (btn) {
-      btn.onclick = function () {
-        var id = btn.dataset.accountContext;
-        if (!setAccountContext(id)) return;
+    wrap.querySelectorAll('[data-ctx-close]').forEach(function (b) { b.onclick = close; });
+    wrap.querySelectorAll('[data-ctx-target]').forEach(function (b) {
+      b.onclick = function () {
+        var target = b.dataset.ctxTarget;
         close();
-        go('feed');
-        toast(id === 'resident' ? 'Sakin hesabına geçtin.' : 'Kurum hesabına geçtin.');
+        if (target === 'guest-missing') { openOnboarding('guest'); return; }
+        switchContext(target, cur, false);
       };
     });
+  }
+
+  function showContextTransition(from, to) {
+    var wrap = document.createElement('div');
+    wrap.className = 'prod-ctx-transition';
+    wrap.id = 'context-transition';
+    var caption = to.type === 'business' ? 'İşletme moduna geçiliyor' : to.type === 'institution' ? 'Kurum moduna geçiliyor' : to.id === 'guest' ? 'Misafir mahalleye geçiliyor' : 'Ana mahalleye dönülüyor';
+    wrap.innerHTML = '<div class="prod-ctx-transition-card"><div class="prod-ctx-route"><div class="prod-ctx-route-node">' + contextAvatarHtml(from) + '<div><b>' + esc(from.title) + '</b><small>' + esc(from.role) + ' · ' + esc(from.mode) + '</small></div></div><span class="prod-ctx-route-arrow">→</span><div class="prod-ctx-route-node">' + contextAvatarHtml(to) + '<div><b>' + esc(to.title) + '</b><small>' + esc(to.role) + ' · ' + esc(to.mode) + '</small></div></div></div><p class="prod-ctx-transition-caption">' + esc(caption) + '</p><div class="prod-ctx-progress"><i></i></div><p class="prod-ctx-transition-note">Bağlam ve yetkiler hazırlanıyor…</p></div>';
+    document.body.appendChild(wrap);
+    return wrap;
+  }
+
+  async function switchContext(targetId, fromInfo, silent) {
+    if (state.contextSwitching) return;
+    var to = contextInfoForTarget(targetId);
+    if (!to) { if (targetId === 'guest') openOnboarding('guest'); return; }
+    var from = fromInfo || currentContextInfo();
+    if (from.id === to.id) return;
+    state.contextSwitching = true;
+    var overlay = showContextTransition(from, to);
+    var started = Date.now();
+    try {
+      if (targetId === 'home') {
+        state.accountContext = 'resident';
+        try { localStorage.removeItem('mh.prod.accountContext'); } catch (e) {}
+        state.businessContext = null;
+        state.feed.guestMode = false;
+        state.view = 'feed';
+        await loadFeed();
+        renderApp();
+        await refreshUnreadNotifications();
+      } else if (targetId === 'guest') {
+        state.accountContext = 'resident';
+        try { localStorage.removeItem('mh.prod.accountContext'); } catch (e) {}
+        state.businessContext = null;
+        state.feed.guestMode = true;
+        state.view = 'feed';
+        await loadFeed();
+        renderApp();
+      } else if (targetId.indexOf('inst:') === 0) {
+        var instId = targetId.slice(5);
+        if (!setAccountContext(instId)) throw new Error('Kurum bağlamına geçilemedi.');
+        state.businessContext = null;
+        state.feed.guestMode = false;
+        state.view = 'feed';
+        await loadFeed();
+        renderApp();
+        await refreshUnreadNotifications();
+      } else if (targetId.indexOf('biz:') === 0) {
+        var bizId = targetId.slice(4);
+        state.accountContext = 'resident';
+        try { localStorage.removeItem('mh.prod.accountContext'); } catch (e) {}
+        state.businessContext = bizId;
+        state.feed.guestMode = false;
+        state.view = 'businessPanel';
+        state.businesses.panelLoading = true;
+        state.businesses.panelError = '';
+        renderApp();
+        await loadBusinessPanel(bizId);
+        renderApp();
+      }
+      var elapsed = Date.now() - started;
+      if (!silent && elapsed < 900) await new Promise(function (resolve) { setTimeout(resolve, 900 - elapsed); });
+      overlay.remove();
+      state.contextSwitching = false;
+      if (!silent) {
+        if (to.type === 'business') toast(to.title + ' işletme paneline geçildi.');
+        else if (to.type === 'institution') toast(to.title + ' kurum bağlamına geçildi.');
+        else if (to.id === 'guest') toast('Misafir mahalleye geçildi. Burada yalnızca okuyabilirsin.');
+        else toast('Ana mahalleye dönüldü.');
+      }
+    } catch (err) {
+      overlay.remove();
+      state.contextSwitching = false;
+      toast(err.message || 'Bağlam değiştirilemedi.');
+    }
   }
 
   function myAnnouncementInstitution() {
@@ -3202,11 +3380,7 @@ function toast(text) {
       '</div>' +
       '<p class="prod-feed-filter-hint">' + icon('info', 12) + '<span>Buradaki seçim <b>yalnızca görünen akışı</b> filtreler; paylaşım kapsamını değiştirmez.</span></p>' +
     '</section>';
-    var guestControl = guestMode
-      ? '<button class="prod-btn ghost sm" id="leave-guest" type="button">Ana mahalleme dön</button>'
-      : (state.profile && state.profile.guest_hood_id
-          ? '<button class="prod-btn ghost sm" id="enter-guest" type="button">Misafir: ' + esc(state.profile.guest_hood_name || 'Mahalle') + '</button>'
-          : '<button class="prod-btn ghost sm" id="select-guest" type="button">Misafir mahalle seç</button>');
+    var guestControl = contextTriggerHtml(true);
     var header = '<div class="prod-page-h"><div>' +
       '<p class="prod-eyebrow">' + esc(scope === 'mahalle' ? (f.hoodName || 'Mahallen') : (scope === 'il' ? (f.hoodIl || 'İl') : (f.hoodIlce || 'İlçe'))) + ' · kapsam</p>' +
       '<h1 class="prod-title">' + scopeTitles[scope] + '</h1>' +
@@ -3221,10 +3395,10 @@ function toast(text) {
     }).join('') + '</div>' : '';
     var instComposer = !guestMode && scope === 'mahalle' && activeInst && instCanPublish ? renderInstitutionComposer(activeInst) : '';
     var accountBanner = activeInst
-      ? '<section class="prod-account-mode"><span class="prod-account-mode-avatar">' + instAvatar(activeInst) + '</span><div class="prod-account-mode-txt"><b>' + esc(activeInst.name) + '</b><small>Kurum hesabı modu · ' + esc(activeInst.il) + ' / ' + esc(activeInst.ilce) + (instCanPublish ? '' : ' · Bu kurumda paylaşım yetkin yok') + '</small></div><button class="prod-btn ghost sm" type="button" data-account-switcher="1">Hesap değiştir</button></section>'
+      ? '<section class="prod-account-mode"><span class="prod-account-mode-avatar">' + instAvatar(activeInst) + '</span><div class="prod-account-mode-txt"><b>' + esc(activeInst.name) + '</b><small>Kurum hesabı modu · ' + esc(activeInst.il) + ' / ' + esc(activeInst.ilce) + (instCanPublish ? '' : ' · Bu kurumda paylaşım yetkin yok') + '</small></div><button class="prod-btn ghost sm" type="button" data-account-switcher="1">Bağlam değiştir</button></section>'
       : '';
     var noInstPublish = activeInst && !instCanPublish
-      ? '<section class="prod-card prod-inst-no-publish"><b>Bu kurumda paylaşım yetkin yok.</b><p>Kurum adına paylaşım yapmak için kurum sahibinden paylaşım yetkisi isteyebilirsin.</p><div class="prod-row"><button class="prod-btn ghost sm" type="button" data-inst-open="' + activeInst.id + '">Kurum bilgileri</button><button class="prod-btn ghost sm" type="button" data-account-switcher="1">Sakin hesabına dön</button></div></section>'
+      ? '<section class="prod-card prod-inst-no-publish"><b>Bu kurumda paylaşım yetkin yok.</b><p>Kurum adına paylaşım yapmak için kurum sahibinden paylaşım yetkisi isteyebilirsin.</p><div class="prod-row"><button class="prod-btn ghost sm" type="button" data-inst-open="' + activeInst.id + '">Kurum bilgileri</button><button class="prod-btn ghost sm" type="button" data-account-switcher="1">Bağlam değiştir</button></div></section>'
       : '';
     var q = String(f.search || '').toLocaleLowerCase('tr-TR').trim();
     var visiblePosts = (f.posts || []).filter(function (p) {
@@ -3573,6 +3747,8 @@ function toast(text) {
     if (state.view === 'groupChat') { bindGroupChat(); return; }
     if (state.view === 'admin') { bindAdmin(); return; }
     if (state.view !== 'feed') return;
+    var feedContextBtn = document.getElementById('feed-context-switcher');
+    if (feedContextBtn) feedContextBtn.onclick = openContextSwitcher;
     var cat = document.getElementById('post-cat');
     var eventFields = document.getElementById('event-fields');
     function syncEventFields() {
@@ -7933,7 +8109,7 @@ function toast(text) {
     var el = e.target.closest('button, [data-join]');
     if (!el) return;
     if (el.dataset && el.dataset.instOpen) { e.preventDefault(); openInstitutionInfo(el.dataset.instOpen); return; }
-    if (el.dataset && el.dataset.accountSwitcher) { e.preventDefault(); openAccountSwitcher(); return; }
+    if (el.dataset && el.dataset.accountSwitcher) { e.preventDefault(); openContextSwitcher(); return; }
     if (el.id === 'passkey-promo-add' || el.id === 'passkey-nudge-add') { openPasskeyManager(); return; }
     if (el.id === 'passkey-nudge-dismiss') { dismissPasskeyNudge(); return; }
     if (el.id === 'freeze-account') { freezeAccount(); return; }
@@ -8039,8 +8215,8 @@ function toast(text) {
     if (el.dataset && el.dataset.instPhoto) { openInstitutionProfile(el.dataset.instPhoto); return; }
     if (el.id === 'change-hood') { openOnboarding('change'); return; }
     if (el.id === 'select-guest' || el.id === 'select-guest-profile') { openOnboarding('guest'); return; }
-    if (el.id === 'enter-guest') { state.feed.guestMode = true; state.view = 'feed'; loadFeed().then(renderApp); return; }
-    if (el.id === 'leave-guest' || el.id === 'leave-guest-rail') { state.feed.guestMode = false; state.view = 'feed'; loadFeed().then(renderApp); return; }
+    if (el.id === 'enter-guest') { switchContext('guest'); return; }
+    if (el.id === 'leave-guest' || el.id === 'leave-guest-rail') { switchContext('home'); return; }
     if (el.id === 'clear-guest') {
       api('/rest/v1/rpc/clear_guest_hood', { method: 'POST', body: '{}' }).then(async function () {
         await loadProfile(); state.feed.guestMode = false; await loadFeed(); renderApp(); toast('Misafir mahalle kaldırıldı.');
