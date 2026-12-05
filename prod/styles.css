@@ -2834,3 +2834,8 @@ body.prod-body {
 @media (max-width: 420px) {
   .prod-title { letter-spacing: -.025em; }
 }
+
+/* Landing slogan lockup — korunan sloganlar */
+.prod-hero-motto { display:flex; align-items:center; gap:9px; margin:13px 0 0; color:#2F6B52; font-family:"Segoe UI Variable Display","Segoe UI",Inter,sans-serif; font-size:18px; line-height:1.3; font-weight:700; letter-spacing:-.025em; }
+.prod-hero-motto::before { content:""; width:28px; height:2px; background:#C59B55; display:block; flex:none; border-radius:2px; }
+@media (max-width:760px){ .prod-hero-motto{font-size:16px;margin-top:10px;} }

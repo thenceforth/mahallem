@@ -1533,6 +1533,7 @@ function toast(text) {
       '<div class="prod-hero-l">' +
         '<span class="prod-kicker">Mahallenin ücretsiz komşuluk ağı</span>' +
         '<h1>Mahalle,<br><em>yeniden komşuluk.</em></h1>' +
+        '<p class="prod-hero-motto">Mahallen, artık cebinde.</p>' +
         '<p class="prod-hero-lead">Komşularını bul, mahalle gündemini takip et, gerçek yerel işletmeleri keşfet. ' +
         'Telefon, adres, konum veya fotoğraf istemiyoruz; sadece e-posta ve mahalle.</p>' +
         '<div class="prod-hero-actions"><button class="prod-btn lg" id="landing-cta">Ücretsiz katıl ' + icon('arrow', 15) + '</button>' +
