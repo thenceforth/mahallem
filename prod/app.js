@@ -114,6 +114,7 @@
       user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',
       send: '<path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>',
       pin: '<path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/>',
+      info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
       phone: '<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.4 2.1L8.1 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.8 2.1Z"/>',
       mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
       globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/>',
@@ -3143,7 +3144,6 @@ function toast(text) {
     var guestMode = !!f.guestMode;
     var activeInst = activeInstitutionAccount();
     var instCanPublish = !!(activeInst && (activeInst.member_role === 'sahip' || activeInst.can_publish));
-    var scopeNames = { mahalle: 'Mahallem', ilce: 'İlçe', il: 'İl' };
     var scopeTitles = { mahalle: 'Mahalle akışı', ilce: 'İlçe akışı', il: 'İl akışı' };
     var scopeSub = guestMode
       ? 'Misafir mahalledesin. Yalnızca okuyabilirsin; paylaşım ve yorum yapılamaz.'
@@ -3153,10 +3153,19 @@ function toast(text) {
             ? 'İlçendeki tüm mahallelerin paylaşımları; kendi mahallen dahil.'
             : 'İlindeki tüm ilçelerin paylaşımları; kendi ilçen ve mahallen dahil.';
     if (guestMode && scope === 'mahalle') scopeTitles.mahalle = 'Misafir mahalle akışı';
-    var scopeTabs = '<div class="prod-scope-tabs">' +
-      ['mahalle', 'ilce', 'il'].map(function (key) {
-        return '<button type="button" class="prod-scope-tab' + (scope === key ? ' on' : '') + '" data-feed-scope="' + key + '">' + scopeNames[key] + '</button>';
-      }).join('') + '</div>';
+    var filterHood = f.hoodName || 'Mahalle';
+    var filterIlce = f.hoodIlce || 'İlçe';
+    var filterIl = f.hoodIl || 'İl';
+    var feedFilter = '<section class="prod-feed-filter" aria-label="Akış konumu filtresi">' +
+      '<div class="prod-feed-filter-head"><b>Akış konumu</b><span class="prod-feed-filter-badge">Filtre</span></div>' +
+      '<div class="prod-feed-filter-crumbs"><span class="prod-filter-crumb' + (scope === 'il' ? ' on' : '') + '">' + esc(filterIl) + '</span>' + icon('chevron-right', 11) + '<span class="prod-filter-crumb' + (scope === 'ilce' ? ' on' : '') + '">' + esc(filterIlce) + '</span>' + icon('chevron-right', 11) + '<span class="prod-filter-crumb' + (scope === 'mahalle' ? ' on' : '') + '">' + esc(filterHood) + '</span></div>' +
+      '<div class="prod-feed-filter-tabs">' +
+        '<button type="button" class="prod-feed-filter-tab' + (scope === 'mahalle' ? ' on' : '') + '" data-feed-scope="mahalle"><b>Mahallem</b><small>' + esc(filterHood) + '</small></button>' +
+        '<button type="button" class="prod-feed-filter-tab' + (scope === 'ilce' ? ' on' : '') + '" data-feed-scope="ilce"><b>İlçem</b><small>' + esc(filterIlce) + '</small></button>' +
+        '<button type="button" class="prod-feed-filter-tab' + (scope === 'il' ? ' on' : '') + '" data-feed-scope="il"><b>İlim</b><small>' + esc(filterIl) + '</small></button>' +
+      '</div>' +
+      '<p class="prod-feed-filter-hint">' + icon('info', 12) + '<span>Buradaki seçim <b>yalnızca görünen akışı</b> filtreler; paylaşım kapsamını değiştirmez.</span></p>' +
+    '</section>';
     var guestControl = guestMode
       ? '<button class="prod-btn ghost sm" id="leave-guest" type="button">Ana mahalleme dön</button>'
       : (state.profile && state.profile.guest_hood_id
@@ -3198,7 +3207,7 @@ function toast(text) {
       '</form>' +
       '</div>' : '';
     var passkeyNudge = state.view === 'feed' && shouldShowPasskeyNudge() ? renderPasskeyNudge() : '';
-    return header + accountBanner + alertBanner + passkeyNudge + '<div class="prod-feed-swipe-clip" id="feed-swipe-clip"><div id="feed-anim-panel">' + scopeTabs + instComposer +
+    return header + accountBanner + alertBanner + passkeyNudge + '<div class="prod-feed-swipe-clip" id="feed-swipe-clip"><div id="feed-anim-panel">' + instComposer +
       (guestMode
         ? '<section class="prod-card"><div class="prod-empty"><b>Misafir mahalledesin</b>Bu mahallede yalnızca okuyabilirsin; paylaşım ve yorum yapılamaz. Ana mahallene dönerek paylaşım yapabilirsin.</div></section>'
         : activeInst
@@ -3228,6 +3237,7 @@ function toast(text) {
       (f.error ? '<p class="prod-error">' + esc(f.error) + '</p>' : '') +
       '<div class="prod-muted" style="text-align:center;font-size:11px;margin:8px 0 6px">← kaydır / sürükle →</div>' +
       (!guestMode ? whatsappInviteCard() : '') +
+      feedFilter +
       feedTools +
       '<div class="prod-feed-list" id="feed-swipe-area">' +
         (f.loading ? '<section class="prod-card"><div class="prod-empty">Yükleniyor…</div></section>' :
