@@ -115,3 +115,10 @@
 
 /tasarim-galerisi.js
   Cache-Control: public, max-age=300
+
+/tema-galerisi
+  Cache-Control: no-store, max-age=0
+  X-Robots-Tag: noindex, nofollow
+
+/tema-galerisi.js
+  Cache-Control: public, max-age=300
