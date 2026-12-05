@@ -3712,9 +3712,9 @@ function toast(text) {
       '<p class="prod-eyebrow">' + esc(scope === 'mahalle' ? (f.hoodName || 'Mahallen') : (scope === 'il' ? (f.hoodIl || 'İl') : (f.hoodIlce || 'İlçe'))) + ' · kapsam</p>' +
       '<h1 class="prod-title">' + scopeTitles[scope] + '</h1>' +
       (scopeSub ? '<p class="prod-sub">' + scopeSub + '</p>' : '') + '</div></div>';
-    var activeAlerts = (f.posts || []).filter(function (p) {
+    var activeAlerts = scope === 'mahalle' ? (f.posts || []).filter(function (p) {
       return p.official_alert && (!p.alert_until || new Date(p.alert_until).getTime() > Date.now());
-    }).slice(0, 2);
+    }).slice(0, 2) : [];
     var alertBanner = activeAlerts.length ? '<div class="prod-alert-stack">' + activeAlerts.map(function (a) {
       var inst = a.institution ? (Array.isArray(a.institution) ? a.institution[0] : a.institution) : null;
       var level = a.alert_level === 'critical' ? 'critical' : a.alert_level === 'warning' ? 'warning' : 'info';
