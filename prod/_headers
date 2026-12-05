@@ -136,3 +136,10 @@
 
 /akis-temalari.js
   Cache-Control: public, max-age=300
+
+/a1-demo
+  Cache-Control: no-store, max-age=0
+  X-Robots-Tag: noindex, nofollow
+
+/a1-demo.js
+  Cache-Control: public, max-age=300
