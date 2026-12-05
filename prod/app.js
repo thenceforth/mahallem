@@ -367,8 +367,9 @@
     };
     return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (paths[name] || '') + '</svg>';
   }
-  function verifyBadge(text) {
-  return '<span class="prod-badge prod-verify-badge" data-tip="Onaylı Sakin" tabindex="0" aria-label="Onaylı Sakin">' + text + '</span>';
+  function verifyBadge(text, label) {
+  var tip = label || 'Onaylı sakin';
+  return '<span class="prod-badge prod-verify-badge" data-tip="' + esc(tip) + '" tabindex="0" aria-label="' + esc(tip) + '">' + text + '</span>';
 }
 function siteConfirm(options) {
   var opts = options || {};
@@ -3241,7 +3242,7 @@ function toast(text) {
     var muhtarlar = institutions.filter(function (x) { return x.kind === 'muhtar'; });
     function instCard(x) {
       return '<div class="prod-biz group-inst-row"><span class="prod-biz-ic">' + instAvatar(x) + '</span>' +
-        '<div class="prod-biz-b"><b>' + esc(x.name) + (x.verified ? ' <span class="prod-badge">Onaylı</span>' : '') + '</b>' +
+        '<div class="prod-biz-b"><b>' + esc(x.name) + (x.verified ? ' ' + verifyBadge('✓ Onaylı işletme', 'Onaylı işletme') : '') + '</b>' +
         '<small>' + (x.kind === 'belediye' ? 'Belediye' : 'Muhtarlık') + ' · ' + esc(x.il) + ' / ' + esc(x.ilce) + '</small></div></div>';
     }
     var html = '';
@@ -3790,7 +3791,7 @@ function toast(text) {
     var html = '<div class="prod-comment' + (isReply ? ' prod-comment--reply' : '') + '" data-comment-row="' + c.id + '">' +
       '<span class="prod-comment-avatar" aria-hidden="true">' + esc(initials(name)) + '</span>' +
       '<div class="prod-comment-main">' +
-        '<div class="prod-comment-top"><span class="prod-comment-author">' + esc(name) + '</span>' + (c.author_verified ? verifyBadge('✓') : '') +
+        '<div class="prod-comment-top"><span class="prod-comment-author">' + esc(name) + '</span>' + (c.author_verified ? verifyBadge('✓', 'Onaylı sakin') : '') +
           '<time class="prod-comment-time" title="' + esc(fullTime) + '" datetime="' + esc(c.created_at || '') + '">' + esc(commentTime) + '</time></div>' +
         '<div class="prod-comment-body">' + esc(c.body) + '</div>' +
         (actions ? '<div class="prod-comment-actions">' + actions + '</div>' : '') +
@@ -3846,7 +3847,7 @@ function toast(text) {
     var inst = p.institution ? (Array.isArray(p.institution) ? p.institution[0] : p.institution) : null;
     var authorName = inst ? inst.name : publicName(p.author_display || 'Komşu');
     var authorNameHtml = inst ? '<button class="prod-post-inst-link" type="button" data-inst-open="' + inst.id + '">' + esc(inst.name) + '</button>' : esc(authorName);
-    var authorBadge = inst ? ' ' + verifyBadge('✓ Resmî') : (p.author_verified ? ' ' + verifyBadge('✓ Onaylı') : '');
+    var authorBadge = inst ? ' ' + verifyBadge('✓ Resmî', 'Onaylı kurum') : (p.author_verified ? ' ' + verifyBadge('✓ Onaylı', 'Onaylı sakin') : '');
     var authorAvatar = inst ? instAvatar(inst) : esc(initials(p.author_display));
     var metaPrefix = inst ? ((inst.kind === 'belediye' ? 'Belediye' : 'Muhtarlık') + ' · ') : '';
     var category = p.category || 'sohbet';
@@ -4606,7 +4607,7 @@ function toast(text) {
   function bizStatus(b) {
     if (!b) return '';
     if (b.status === 'pending') return 'İnceleniyor';
-    if (b.status === 'active') return b.verified ? 'Doğrulanmış' : 'Yayında';
+    if (b.status === 'active') return b.verified ? 'Onaylı işletme' : 'Yayında';
     if (b.status === 'suspended') return 'Askıda';
     if (b.status === 'closed') return 'Başvuru reddedildi';
     return b.status || '';
@@ -4657,7 +4658,7 @@ function toast(text) {
         (b.loading ? '<div class="prod-empty">Yükleniyor…</div>' :
           b.rows.length ? b.rows.map(function (x) {
             var inner = '<span class="prod-biz-ic">' + bizAvatar(x) + '</span>' +
-              '<div class="prod-biz-b"><b>' + esc(x.name) + (x.verified ? ' <span class="prod-badge">Doğrulanmış</span>' : '') + '</b><small>' + esc(x.kind) + (x.address_public ? ' · ' + esc(x.address_public) : '') + '</small></div>' +
+              '<div class="prod-biz-b"><b>' + esc(x.name) + (x.verified ? ' ' + verifyBadge('✓ Onaylı işletme', 'Onaylı işletme') : '') + '</b><small>' + esc(x.kind) + (x.address_public ? ' · ' + esc(x.address_public) : '') + '</small></div>' +
               (x.site_slug ? '<span class="prod-biz-open">Siteyi aç ↗</span>' : '');
             return x.site_slug
               ? '<a class="prod-biz prod-biz-link" href="https://' + esc(x.site_slug) + '.mahallemiz.net/" target="_blank" rel="noopener">' + inner + '</a>'
@@ -7435,7 +7436,7 @@ function toast(text) {
           var isMe = m.profile_id === state.session.user_id;
           var roleText = groupRoleLabel(m.role, g.kind) + (m.is_teacher ? ' · Öğretmen' : '');
           return '<div class="group-member-row"><span class="prod-avatar">' + esc(initials(m.display_name)) + '</span>' +
-            '<div class="group-member-b"><b>' + esc(publicName(m.display_name)) + (isMe ? ' <small>(sen)</small>' : '') + (m.verified ? ' ' + verifyBadge('✓') : '') + '</b>' +
+            '<div class="group-member-b"><b>' + esc(publicName(m.display_name)) + (isMe ? ' <small>(sen)</small>' : '') + (m.verified ? ' ' + verifyBadge('✓', 'Onaylı sakin') : '') + '</b>' +
             '<small>' + esc(m.user_no || 'sakin') + ' · ' + esc(roleText) + (m.status === 'invited' ? ' · Davetli' : '') + (m.status === 'requested' ? ' · Katılım isteği' : '') + '</small></div>' +
             '<div class="group-member-actions">' +
             (d.canManage && m.status === 'requested' ? '<button class="prod-btn sm" data-group-request-approve="' + m.profile_id + '">Onayla</button><button class="prod-btn ghost sm" data-group-request-reject="' + m.profile_id + '">Reddet</button>' :
@@ -7821,7 +7822,7 @@ function toast(text) {
       if (x.contact_address) contacts += '<div class="inst-info-row"><span class="inst-info-ic">' + icon('pin', 16) + '</span><span><small>Adres</small><b>' + esc(x.contact_address) + '</b></span></div>';
       if (!contacts) contacts = '<div class="inst-info-empty">Kurum henüz iletişim bilgisi eklemedi.</div>';
       wrap.innerHTML = '<section class="prod-modal inst-info-modal" role="dialog" aria-modal="true" aria-labelledby="inst-info-title">' +
-        '<div class="inst-info-head"><span class="inst-info-logo">' + instAvatar(x) + '</span><div class="inst-info-heading"><span class="prod-eyebrow">Kurum hesabı</span><h2 id="inst-info-title">' + esc(x.name) + '</h2><p>' + (x.kind === 'belediye' ? 'Belediye' : 'Muhtarlık') + ' · ' + esc(x.il) + ' / ' + esc(x.ilce) + (x.verified ? ' · ' + verifyBadge('✓ Onaylı kurum') : '') + '</p></div><button class="mfa-modal-close" id="inst-info-close" type="button" aria-label="Kapat">' + icon('x', 16) + '</button></div>' +
+        '<div class="inst-info-head"><span class="inst-info-logo">' + instAvatar(x) + '</span><div class="inst-info-heading"><span class="prod-eyebrow">Kurum hesabı</span><h2 id="inst-info-title">' + esc(x.name) + '</h2><p>' + (x.kind === 'belediye' ? 'Belediye' : 'Muhtarlık') + ' · ' + esc(x.il) + ' / ' + esc(x.ilce) + (x.verified ? ' · ' + verifyBadge('✓ Onaylı kurum', 'Onaylı kurum') : '') + '</p></div><button class="mfa-modal-close" id="inst-info-close" type="button" aria-label="Kapat">' + icon('x', 16) + '</button></div>' +
         '<div class="inst-info-section"><span class="inst-info-label">İletişim bilgileri</span>' + contacts + '</div>' +
         '<p class="inst-info-note">Kurum hesaplarında mahalle değişikliği yapılmaz; kurum bağlı olduğu il/ilçe üzerinden yayın yapar.</p>' +
         '<div class="inst-info-actions"><button class="prod-btn ghost" id="inst-info-done" type="button">Kapat</button>' +
@@ -8003,7 +8004,7 @@ function toast(text) {
     var hero = '<section class="prod-profile-hero">' +
       '<div class="prod-profile-hero-main"><span class="prod-profile-hero-avatar">' + esc(initials(p.display_name)) + '</span>' +
         '<div class="prod-profile-hero-info"><p class="prod-eyebrow">Hesap</p><h1>' + esc(publicName(p.display_name)) + '</h1>' +
-          '<div class="prod-profile-badges"><span class="prod-badge">Doğrulanmış e-posta</span>' + (p.role === 'admin' ? '<span class="prod-badge">Yönetici</span>' : '') + (isVerifiedResident() ? verifyBadge('✓ Onaylı sakin') : '') + (Number(p.trust_level || 1) >= 3 ? '<span class="prod-badge">Güvenilir komşu</span>' : Number(p.trust_level || 1) >= 2 ? '<span class="prod-badge">Aktif komşu</span>' : '') + '</div>' +
+          '<div class="prod-profile-badges"><span class="prod-badge">Doğrulanmış e-posta</span>' + (p.role === 'admin' ? '<span class="prod-badge">Yönetici</span>' : '') + (isVerifiedResident() ? verifyBadge('✓ Onaylı sakin', 'Onaylı sakin') : '') + (Number(p.trust_level || 1) >= 3 ? '<span class="prod-badge">Güvenilir komşu</span>' : Number(p.trust_level || 1) >= 2 ? '<span class="prod-badge">Aktif komşu</span>' : '') + '</div>' +
           '<div class="prod-profile-meta"><span>' + icon('pin', 13) + esc(p.active_hood_name || 'Mahalle seçilmedi') + '</span><span>' + icon('user', 13) + esc(p.user_no || '—') + '</span><span>' + icon('lock', 13) + esc(masked) + '</span></div>' +
         '</div></div>' +
       '<div class="prod-profile-hero-actions">' +
