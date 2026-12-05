@@ -87,3 +87,10 @@
 
 /demo-paylasim.js
   Cache-Control: public, max-age=300
+
+/demo-odak
+  Cache-Control: no-store, max-age=0
+  X-Robots-Tag: noindex, nofollow
+
+/demo-odak.js
+  Cache-Control: public, max-age=300
