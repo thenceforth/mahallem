@@ -8063,8 +8063,23 @@ function toast(text) {
           '<label class="inst-publish-toggle" title="Kurum adına paylaşım yapabilir"><input type="checkbox" data-inst-member-publish="' + m.profile_id + '" data-inst-member-role="' + esc(m.role) + '" ' + (m.can_publish ? 'checked' : '') + '><span>Paylaşım izni</span></label>' +
           '<button class="prod-linkbtn" type="button" data-inst-member-remove="' + m.profile_id + '">Çıkar</button>') + '</div>';
     }).join('');
-    var postHtml = posts.length ? posts.slice(0, 30).map(function (post) {
-      return '<div class="inst-post-row"><p>' + esc((post.body || '').slice(0, 240)) + '</p><small>' + esc(new Date(post.created_at).toLocaleString('tr-TR')) + ' · Paylaşan: <b>' + esc(post.author_display || 'Bilinmiyor') + '</b>' + (post.author_no ? ' (' + esc(post.author_no) + ')' : '') + '</small></div>';
+    var uniquePosts = [];
+    var seenPosts = {};
+    posts.forEach(function (post) {
+      var key = post.announcement_id || post.id;
+      if (seenPosts[key]) return;
+      seenPosts[key] = true;
+      uniquePosts.push(post);
+    });
+    var postHtml = uniquePosts.length ? uniquePosts.slice(0, 30).map(function (post) {
+      var removed = post.status && post.status !== 'published';
+      var created = post.created_at ? new Date(post.created_at).toLocaleString('tr-TR') : '';
+      var removedAt = post.removed_at ? new Date(post.removed_at).toLocaleString('tr-TR') : '';
+      var statusBadge = removed
+        ? '<span class="inst-post-status inst-post-status--removed">Silindi</span>'
+        : (post.official_alert ? '<span class="inst-post-status inst-post-status--alert">Resmî uyarı</span>' : '');
+      return '<div class="inst-post-row' + (removed ? ' inst-post-row--removed' : '') + '"><div class="inst-post-row-head"><p>' + esc((post.body || 'İçerik kaldırılmış.').slice(0, 240)) + '</p>' + statusBadge + '</div><small>' + esc(created) + ' · Paylaşan: <b>' + esc(post.author_display || 'Bilinmiyor') + '</b>' + (post.author_no ? ' (' + esc(post.author_no) + ')' : '') + '</small>' +
+        (removed ? '<small class="inst-post-removed-note">Silinme: ' + esc(removedAt || 'Tarih kaydı yok') + (post.removed_reason ? ' · ' + esc(post.removed_reason) : '') + '</small>' : '') + '</div>';
     }).join('') : '<div class="inst-empty">Kurum adına henüz paylaşım yapılmadı.</div>';
     return '<div class="prod-business-apply inst-manage"><button class="prod-linkbtn" data-inst-back="1">← Profile dön</button>' +
       '<div class="inst-manage-head"><span class="inst-manage-logo">' + instAvatar(x) + '</span><div><p class="prod-eyebrow">Kurum hesabı · ayrı yönetim</p><h1 class="prod-title">' + esc(x.name) + '</h1><p class="prod-sub">' + (x.kind === 'belediye' ? 'Belediye' : 'Muhtarlık') + ' · ' + esc(x.il) + ' / ' + esc(x.ilce) + ' ' + (x.verified ? verifyBadge('✓ Onaylı') : '') + '</p></div></div>' +
@@ -8087,7 +8102,7 @@ function toast(text) {
         '<p class="inst-form-note">Paylaşım izni kapalıysa kişi kurum hesabına erişebilir ama paylaşım yapamaz. En fazla 20 kişi eklenebilir.</p>' +
         '<button class="prod-btn sm" type="submit">Ekibe ekle</button></form></section>' : '') +
 
-      (canViewAuthors ? '<section class="prod-card inst-section"><div class="inst-section-head"><div><h2>Kurum adına paylaşımlar</h2><p>Bu listede paylaşımı yapan sakinin kimliğini yalnızca kurum sahipleri görür.</p></div><span class="prod-badge">Sadece sahipler</span></div><div class="inst-post-list">' + postHtml + '</div></section>' : '') +
+      (canViewAuthors ? '<section class="prod-card inst-section"><div class="inst-section-head"><div><h2>Kurum adına paylaşımlar</h2><p>Paylaşan kişi, resmî uyarı ve silinme kayıtları burada görünür. Aynı duyurunun mahalle kopyaları tek satırda gösterilir.</p></div><span class="prod-badge">' + uniquePosts.length + ' kayıt</span></div><div class="inst-post-list">' + postHtml + '</div></section>' : '') +
 
       '<section class="prod-card inst-section"><h2>Profil fotoğrafı</h2><div class="prod-row" style="align-items:center;gap:14px;margin-top:6px"><span class="prod-profile-photo big">' + instAvatar(x) + '</span>' +
         '<div><p class="prod-sub" style="margin:0 0 8px">Kurum kartlarında görünen resmî logo veya fotoğraf.</p><input type="file" id="inst-avatar-input" accept="image/jpeg,image/png,image/webp" hidden><button class="prod-btn ghost sm" type="button" data-inst-avatar-pick="1">Fotoğraf seç</button>' +

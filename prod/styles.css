@@ -2978,3 +2978,12 @@ body.prod-body {
 .inst-member-form-title small { color:#8A958D; font-size:9.5px; }
 .inst-form-note { margin:6px 0 0; color:#8A958D; font-size:9px; line-height:1.45; }
 @media (max-width:560px) { .inst-member-role-note { display:none; } .inst-publish-toggle { margin-left:39px; } }
+
+/* kurum paylaşım kayıtları */
+.inst-post-row-head { display:flex; align-items:flex-start; justify-content:space-between; gap:8px; }
+.inst-post-row-head p { flex:1; min-width:0; }
+.inst-post-status { flex:none; display:inline-flex; align-items:center; border-radius:999px; padding:2px 7px; font-size:8px; font-weight:800; white-space:nowrap; }
+.inst-post-status--removed { background:#FBE9E5; color:#A33A2A; }
+.inst-post-status--alert { background:#FBF1DE; color:#8A5A2B; }
+.inst-post-row--removed p { color:#8A6962 !important; text-decoration:line-through; text-decoration-thickness:1px; }
+.inst-post-removed-note { display:block; margin-top:3px; color:#A33A2A !important; font-size:9px; line-height:1.4; }
