@@ -3074,6 +3074,7 @@ function toast(text) {
       };
     }
     if (targetId === 'guest') {
+      if (!p.guest_hood_id) return null;
       return {
         id: 'guest', type: 'guest', mode: 'Misafir mahalle',
         title: p.guest_hood_name || state.feed.hoodName || 'Misafir mahalle',
