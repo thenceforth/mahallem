@@ -53,43 +53,15 @@
   };
 
   var NAV_TREE = [
-    { id: 'feed', label: 'Akış', icon: 'home', items: [
-      { label: 'Mahalle akışı', desc: 'Kendi mahallenin paylaşımları', icon: 'home', scope: 'mahalle' },
-      { label: 'İlçe akışı', desc: 'İlçendeki mahalleler', icon: 'pin', scope: 'ilce' },
-      { label: 'İl akışı', desc: 'İlindeki tüm ilçeler', icon: 'pin', scope: 'il' },
-      { label: 'Etkinlik takvimi', desc: 'Yaklaşan etkinlikler', icon: 'calendar', view: 'events' }
-    ] },
-    { id: 'mahalle', label: 'Mahalle', icon: 'pin', items: [
-      { label: 'Mahalle sayfası', desc: 'Mahalle bilgileri ve gündem', icon: 'pin', view: 'mahalle' },
-      { label: 'Mahalle akışı', desc: 'Kendi mahallenin paylaşımları', icon: 'home', scope: 'mahalle' },
-      { label: 'Etkinlik takvimi', desc: 'Yaklaşan etkinlikler', icon: 'calendar', view: 'events' }
-    ] },
-    { id: 'kurumlar', label: 'Kurumlar', icon: 'bank', items: [
-      { label: 'Kurumlar', desc: 'Belediye ve muhtarlık hesapları', icon: 'bank', view: 'kurumlar' },
-      { label: 'Diğer kurumlar', desc: 'İldeki ve diğer ilçelerdeki kurumlar', icon: 'globe', view: 'kurumlarDiger' },
-      { label: 'Resmî bildirimler', desc: 'Hesap ve kurum hareketleri', icon: 'bell', view: 'notifications', filter: 'all' }
-    ] },
-    { id: 'widget', label: 'Widget', icon: 'layers', items: [
-      { label: 'Widget’lar', desc: 'İşletme modülleri', icon: 'layers', view: 'widget' },
-      { label: 'Etkinlik takvimi', desc: 'Yaklaşan etkinlikler', icon: 'calendar', view: 'events' },
-      { label: 'Bildirimler', desc: 'Hesap hareketleri', icon: 'bell', view: 'notifications' }
-    ] },
-    { id: 'businesses', label: 'İşletmeler', icon: 'store', items: [
-      { label: 'İşletmeler', desc: 'Mahallendeki gerçek işletmeler', icon: 'store', view: 'businesses' },
-      { label: 'İşletme başvurusu', desc: 'Yeni işletme profili oluştur', icon: 'store', view: 'businessApply' }
-    ] },
+    { id: 'feed', label: 'Akış', icon: 'home', view: 'feed' },
+    { id: 'mahalle', label: 'Mahalle', icon: 'pin', view: 'mahalle' },
+    { id: 'kurumlar', label: 'Kurumlar', icon: 'bank', view: 'kurumlar' },
+    { id: 'widget', label: 'Widget', icon: 'layers', view: 'widget' },
+    { id: 'businesses', label: 'İşletmeler', icon: 'store', view: 'businesses' },
     { id: 'groups', label: 'Gruplarım', icon: 'users', view: 'groups' },
     { id: 'messages', label: 'Mesajlar', icon: 'message', view: 'messages' },
-    { id: 'notifications', label: 'Bildirimler', icon: 'bell', items: [
-      { label: 'Tüm bildirimler', desc: 'Son 40 bildirim', icon: 'bell', view: 'notifications', filter: 'all' },
-      { label: 'Okunmamışlar', desc: 'Yeni bildirimler', icon: 'mail', view: 'notifications', filter: 'unread' },
-      { label: 'Güvenlik', desc: 'Güvenlik uyarıları', icon: 'shield', view: 'notifications', filter: 'security' }
-    ] },
-    { id: 'profile', label: 'Profil', icon: 'user', items: [
-      { label: 'Profilim', desc: 'Hesap ve profil bilgileri', icon: 'user', view: 'profile' },
-      { label: 'Bildirimler', desc: 'Hesap hareketleri', icon: 'bell', view: 'notifications' },
-      { label: 'Mahalle bilgileri', desc: 'Mahalle sayfası', icon: 'pin', view: 'mahalle' }
-    ] }
+    { id: 'notifications', label: 'Bildirimler', icon: 'bell', view: 'notifications' },
+    { id: 'profile', label: 'Profil', icon: 'user', view: 'profile' }
   ];
 
   function navGroupOfView(view) {
@@ -126,7 +98,7 @@
     return NAV_TREE.map(function (group) {
       var active = navGroupOfView(state.view) === group.id;
       if (group.view) {
-        return '<div class="prod-nav-group"><button type="button" class="prod-nav-toggle prod-nav-toggle--direct' + (active ? ' on' : '') + '" data-nav-item data-nav-view="' + group.view + '"' + (active ? ' aria-current="page"' : '') + '>' + icon(group.icon, 19) + '<span class="prod-nav-label">' + esc(group.label) + '</span></button></div>';
+        return '<div class="prod-nav-group"><button type="button" class="prod-nav-toggle prod-nav-toggle--direct' + (active ? ' on' : '') + '" data-nav-item data-nav-view="' + group.view + '"' + (active ? ' aria-current="page"' : '') + '>' + icon(group.icon, 19) + '<span class="prod-nav-label">' + esc(group.label) + '</span>' + (group.id === 'notifications' ? '<span class="prod-nav-badge" data-nav-notif-badge style="display:none"></span>' : '') + '</button></div>';
       }
       var open = state.navOpen === group.id;
       return '<div class="prod-nav-group' + (open ? ' open' : '') + '"><button type="button" class="prod-nav-toggle' + (active ? ' on' : '') + '" data-nav-toggle="' + group.id + '" aria-expanded="' + open + '">' + icon(group.icon, 19) + '<span class="prod-nav-label">' + esc(group.label) + '</span>' + (group.id === 'notifications' ? '<span class="prod-nav-badge" data-nav-notif-badge style="display:none"></span>' : '') + '<span class="prod-nav-caret" aria-hidden="true">›</span></button>' + (open ? navSubHtml(group) : '') + '</div>';
