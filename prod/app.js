@@ -7075,6 +7075,13 @@ function toast(text) {
           sp.requests = structure[4] || [];
         } catch (e) { sp.buildings = []; sp.units = []; sp.unitNotices = []; sp.dues = []; sp.requests = []; }
       }
+      if (sp.group && sp.group.kind === 'site') {
+        try { sp.shifts = await api('/rest/v1/rpc/group_shift_list', { method: 'POST', body: JSON.stringify({ p_group_id: gid }) }) || []; } catch (e) { sp.shifts = []; }
+        sp.plates = [];
+        if (sp.canManage) {
+          try { sp.plates = await api('/rest/v1/rpc/group_plate_list', { method: 'POST', body: JSON.stringify({ p_group_id: gid, p_q: sp.plateQ || null, p_limit: 100 }) }) || []; } catch (e) { sp.plates = []; }
+        }
+      }
       if (sp.group && sp.group.kind === 'veli') {
         try {
           var cls = await Promise.all([
@@ -7117,6 +7124,8 @@ function toast(text) {
     ];
     if (!isVeli) tabs.unshift(['birim', 'Bina & Daire', 'home']);
     if (!isVeli) tabs.push(['hizmet', 'Aidat & Talepler', 'bank']);
+    if (!isVeli) tabs.push(['vardiya', 'Güvenlik Vardiyası', 'calendar']);
+    if (!isVeli && sp.canManage) tabs.push(['plaka', 'Plaka Defteri', 'shield']);
     if (isVeli) tabs.push(['gorusme', 'Veli Görüşmeleri', 'users']);
     if (isVeli) tabs.push(['sinif', 'Sınıf & Yoklama', 'users']);
     var tabHtml = '<div class="site-admin-tabs">' + tabs.map(function (t) {
@@ -7134,6 +7143,8 @@ function toast(text) {
     else if (sp.tab === 'gorev') content = renderSiteTasks();
     else if (sp.tab === 'anket') content = renderSitePolls();
     else if (sp.tab === 'gorus') content = renderSiteFeedback();
+    else if (sp.tab === 'vardiya') content = renderSiteShifts();
+    else if (sp.tab === 'plaka') content = renderSitePlates();
     else if (sp.tab === 'gorusme') content = renderVeliMeetings();
     else if (sp.tab === 'sinif') content = renderVeliClass();
     else content = renderSiteEvents();
@@ -7291,7 +7302,7 @@ function toast(text) {
       var overdue = t.due_date && t.due_date < today && !t.closed_at;
       var mineAssigned = !t.assigned_to || t.assigned_to === state.session.user_id;
       var canToggle = !t.closed_at && (mineAssigned || canPublish);
-      return '<section class="prod-card group-task-card' + (t.closed_at ? ' closed' : '') + '"><div class="group-task-head"><div><span class="site-type-pill">' + (t.closed_at ? 'Kapandı' : overdue ? 'Gecikti' : 'Görev') + '</span><h3>' + esc(t.title) + '</h3>' +
+      return '<section class="prod-card group-task-card' + (t.closed_at ? ' closed' : '') + '"><div class="group-task-head"><div><span class="site-type-pill">' + (t.closed_at ? 'Kapandı' : overdue ? 'Gecikti' : (sp.group && sp.group.kind === 'veli' ? 'Ödev' : 'Görev')) + '</span><h3>' + esc(t.title) + '</h3>' +
         '<small>' + (t.due_date ? 'Son tarih: ' + siteDate(t.due_date) : 'Son tarih yok') + ' · ' + (t.assigned_to ? esc(publicName(t.assigned_display || 'Üye')) : 'Tüm grup') + ' · ' + esc(publicName(t.creator_display || 'Yönetici')) + '</small></div>' +
         (canPublish ? '<div class="group-task-manage"><button class="prod-linkbtn" type="button" data-task-close="' + t.id + '" data-closed="' + (t.closed_at ? '1' : '0') + '">' + (t.closed_at ? 'Yeniden aç' : 'Kapat') + '</button><button class="prod-linkbtn site-danger-link" type="button" data-task-delete="' + t.id + '">Sil</button></div>' : '') + '</div>' +
         (t.description ? '<p class="prod-sub" style="margin:7px 0 0">' + esc(t.description) + '</p>' : '') +
@@ -7305,6 +7316,64 @@ function toast(text) {
       '<label class="prod-field" style="flex:1"><span>Kime?</span><select class="prod-select" id="task-assigned"><option value="">Tüm grup</option>' + members.map(function (m) { return '<option value="' + m.profile_id + '">' + esc(publicName(m.display_name)) + '</option>'; }).join('') + '</select></label></div>' +
       '<button class="prod-btn" type="submit">Görevi ekle</button></form></section>' : '';
     return '<div class="site-admin-grid"><div class="prod-feed-list">' + cards + '</div>' + form + '</div>';
+  }
+
+  function renderSiteShifts() {
+    var sp = state.sitePanel;
+    var list = sp.shifts || [];
+    var today = new Date().toISOString().slice(0, 10);
+    var byDay = {};
+    list.forEach(function (x) { (byDay[x.shift_date] = byDay[x.shift_date] || []).push(x); });
+    var days = Object.keys(byDay).sort();
+    var cards = days.length ? days.map(function (day) {
+      var label = new Date(day + 'T12:00:00').toLocaleDateString('tr-TR', { weekday: 'long', day: 'numeric', month: 'long' });
+      return '<section class="prod-card"><h3>' + esc(label) + (day === today ? ' · Bugün' : '') + '</h3>' + byDay[day].map(function (x) {
+        return '<div class="site-log-row"><div><b>' + esc(String(x.start_time).slice(0, 5)) + ' – ' + esc(String(x.end_time).slice(0, 5)) + '</b> · ' + esc(x.person_name) + (x.note ? '<small>' + esc(x.note) + '</small>' : '') + '</div>' +
+          (sp.canManage ? '<button class="prod-linkbtn site-danger-link" type="button" data-shift-delete="' + x.id + '">Sil</button>' : '') + '</div>';
+      }).join('') + '</section>';
+    }).join('') : '<section class="prod-card"><div class="prod-empty"><b>Planlı vardiya yok</b>' + (sp.canManage ? 'Güvenlik veya nöbet çizelgesine ilk vardiyayı ekle.' : 'Yönetici vardiya eklediğinde burada görünecek.') + '</div></section>';
+    var form = sp.canManage ? '<section class="prod-card site-form-card"><h2>Vardiya ekle</h2><form id="shift-form">' +
+      '<label class="prod-field"><span>Görevli</span><input class="prod-input" id="shift-person" maxlength="80" required placeholder="Örn. Ahmet Bey"></label>' +
+      '<div class="prod-row" style="gap:8px"><label class="prod-field" style="flex:1"><span>Tarih</span><input class="prod-input" type="date" id="shift-date" value="' + today + '" required></label>' +
+      '<label class="prod-field" style="flex:1"><span>Başlangıç</span><input class="prod-input" type="time" id="shift-start" value="08:00" required></label>' +
+      '<label class="prod-field" style="flex:1"><span>Bitiş</span><input class="prod-input" type="time" id="shift-end" value="16:00" required></label></div>' +
+      '<label class="prod-field"><span>Not</span><input class="prod-input" id="shift-note" maxlength="200" placeholder="İsteğe bağlı"></label>' +
+      '<button class="prod-btn" type="submit">Vardiyayı ekle</button></form></section>' : '';
+    return '<div class="site-admin-grid"><div class="prod-feed-list">' + cards + '</div>' + form + '</div>';
+  }
+
+  function renderSitePlates() {
+    var sp = state.sitePanel;
+    var list = sp.plates || [];
+    var rows = list.length ? list.map(function (x) {
+      return '<div class="site-log-row"><div><span class="site-type-pill">' + (x.direction === 'giris' ? 'Giriş' : 'Çıkış') + '</span> <b>' + esc(x.plate || '—') + '</b>' + (x.person_name ? ' · ' + esc(x.person_name) : '') +
+        '<small>' + esc(siteDateTime(x.created_at)) + (x.note ? ' · ' + esc(x.note) : '') + '</small></div><button class="prod-linkbtn site-danger-link" type="button" data-plate-delete="' + x.id + '">Sil</button></div>';
+    }).join('') : '<div class="prod-empty"><b>Kayıt yok</b>Giren veya çıkan araç ve ziyaretçileri buraya yaz.</div>';
+    return '<div class="site-admin-grid"><div class="prod-feed-list"><section class="prod-card"><form id="plate-search-form" class="prod-row" style="gap:8px"><input class="prod-input" id="plate-q" value="' + esc(sp.plateQ || '') + '" placeholder="Plaka veya kişi ara" style="flex:1"><button class="prod-btn ghost sm" type="submit">Ara</button></form></section>' +
+      '<section class="prod-card">' + rows + '</section>' +
+      '<section class="prod-card"><p class="prod-sub">Bu defter yalnızca yöneticiye görünür, yalnızca metin tutar ve son 90 günü gösterir.</p><button class="prod-linkbtn site-danger-link" type="button" data-plate-purge="1">90 günden eski kayıtları kalıcı sil</button></section></div>' +
+      '<section class="prod-card site-form-card"><h2>Giriş / çıkış kaydı</h2><form id="plate-form">' +
+      '<label class="prod-field"><span>Plaka</span><input class="prod-input" id="plate-no" maxlength="14" placeholder="16 ABC 123"></label>' +
+      '<label class="prod-field"><span>Kişi (isteğe bağlı)</span><input class="prod-input" id="plate-person" maxlength="80" placeholder="Ziyaretçi adı"></label>' +
+      '<label class="prod-field"><span>Yön</span><select class="prod-select" id="plate-dir"><option value="giris">Giriş</option><option value="cikis">Çıkış</option></select></label>' +
+      '<label class="prod-field"><span>Not</span><input class="prod-input" id="plate-note" maxlength="200" placeholder="Örn. B Blok 4 numaraya misafir"></label>' +
+      '<button class="prod-btn" type="submit">Kaydet</button></form></section></div>';
+  }
+
+  async function addSiteShift() {
+    var v = function (id) { var el = document.getElementById(id); return el ? el.value : ''; };
+    try {
+      await api('/rest/v1/rpc/group_shift_add', { method: 'POST', body: JSON.stringify({ p_group_id: state.sitePanel.groupId, p_date: v('shift-date'), p_start: v('shift-start'), p_end: v('shift-end'), p_person: v('shift-person'), p_note: v('shift-note') }) });
+      await loadSitePanel(); toast('Vardiya eklendi.');
+    } catch (e) { toast(e.message || 'Vardiya eklenemedi.'); }
+  }
+
+  async function addSitePlate() {
+    var v = function (id) { var el = document.getElementById(id); return el ? el.value : ''; };
+    try {
+      await api('/rest/v1/rpc/group_plate_add', { method: 'POST', body: JSON.stringify({ p_group_id: state.sitePanel.groupId, p_plate: v('plate-no'), p_person: v('plate-person'), p_direction: v('plate-dir'), p_note: v('plate-note') }) });
+      await loadSitePanel(); toast('Kayıt eklendi.');
+    } catch (e) { toast(e.message || 'Kayıt eklenemedi.'); }
   }
 
   function renderSitePolls() {
@@ -7812,6 +7881,32 @@ function toast(text) {
     });
     var taskForm = document.getElementById('group-task-form');
     if (taskForm) taskForm.onsubmit = function (e) { e.preventDefault(); addGroupTask(); };
+    var shiftForm = document.getElementById('shift-form');
+    if (shiftForm) shiftForm.onsubmit = function (e) { e.preventDefault(); addSiteShift(); };
+    var plateForm = document.getElementById('plate-form');
+    if (plateForm) plateForm.onsubmit = function (e) { e.preventDefault(); addSitePlate(); };
+    var plateSearch = document.getElementById('plate-search-form');
+    if (plateSearch) plateSearch.onsubmit = function (e) { e.preventDefault(); state.sitePanel.plateQ = (document.getElementById('plate-q') || {}).value || ''; loadSitePanel(); };
+    document.querySelectorAll('[data-shift-delete]').forEach(function (b) {
+      b.onclick = async function () {
+        try { await api('/rest/v1/rpc/group_shift_delete', { method: 'POST', body: JSON.stringify({ p_id: b.dataset.shiftDelete }) }); await loadSitePanel(); toast('Vardiya silindi.'); }
+        catch (e) { toast(e.message || 'Silinemedi.'); }
+      };
+    });
+    document.querySelectorAll('[data-plate-delete]').forEach(function (b) {
+      b.onclick = async function () {
+        try { await api('/rest/v1/rpc/group_plate_delete', { method: 'POST', body: JSON.stringify({ p_id: b.dataset.plateDelete }) }); await loadSitePanel(); toast('Kayıt silindi.'); }
+        catch (e) { toast(e.message || 'Silinemedi.'); }
+      };
+    });
+    document.querySelectorAll('[data-plate-purge]').forEach(function (b) {
+      b.onclick = async function () {
+        var sure = await siteConfirm({ title: 'Eski kayıtlar silinsin mi?', text: '90 günden eski tüm giriş-çıkış kayıtları kalıcı olarak silinecek.', confirmLabel: 'Sil', cancelLabel: 'Vazgeç', danger: true });
+        if (!sure) return;
+        try { var c = await api('/rest/v1/rpc/group_plate_purge', { method: 'POST', body: JSON.stringify({ p_group_id: state.sitePanel.groupId, p_days: 90 }) }); await loadSitePanel(); toast(c + ' kayıt silindi.'); }
+        catch (e) { toast(e.message || 'Silinemedi.'); }
+      };
+    });
     document.querySelectorAll('[data-task-toggle]').forEach(function (b) {
       b.onclick = function () { b.disabled = true; toggleGroupTask(b.dataset.taskToggle); };
     });

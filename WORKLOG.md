@@ -51,3 +51,11 @@ Buraya parola, API anahtarı, servis anahtarı veya kişisel veri yazılmaz.
 - **Dosyalar:** backend/supabase/migrations/042_feed_institution_visibility_announcements_only.sql
 - **Not:** Kullanıcı örneği: Çiftlikköy sakini Altınova Belediyesi'nin duyurusunu görmez ama sohbet/etkinliğini görebilir. Test verisinde yalnızca duyuru olduğu için serbest kol veriyle sınanamadı. Frontend değişikliği ve deploy yok.
 
+## 06.12.2026 19:26:59
+- **Aktör:** Claude
+- **Özet:** Çevre il etkinlikleri: komşu il verisi, RPC ve etkinlik ekranında "Çevre illerde" bölümü
+- **Dosyalar:** backend/supabase/migrations/043_neighbor_province_events.sql, prod/app.js, prod/styles.css, prod/*.html, marketing/app-test/mock.js
+- **Commit:** ec15648
+- **Deploy:** app.js v=267, styles.css v=159 canlı
+- **Not:** province_neighbors (81 il, 396 yönlü satır, Wikidata P47; 4 asimetrik çift simetriklendi). RPC neighbor_province_events: yalnızca belediye kurumu veya aktif işletme etkinlikleri, gelecek tarihli, announcement_id ile tekilleştirilmiş; sakin etkinlikleri hariç. Geri alma: migration başındaki yorum. Not: git commit sırasında WORKLOG ve audit html dosyaları da eklendi.
+
