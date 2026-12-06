@@ -173,3 +173,10 @@ Buraya parola, API anahtarı, servis anahtarı veya kişisel veri yazılmaz.
 - **Deploy:** Cloudflare Pages; app-feed v7, app-profile v6, styles v172
 - **Not:** Canlıda gelen talep, durum güncelleme ve belediye notu doğrulandı; test talebi temizlendi.
 
+## 2026-12-06 18:43 (Europe/Istanbul)
+- **Aktör:** DSH
+- **Özet:** Anket sonuç raporu eklendi. /anket-rapor?id=... sayfası anket sorusunu, kurum adını, toplam oyu ve seçenek dağılımını yazdırılabilir resmî rapor olarak gösteriyor. Akıştaki anketlerde “Raporu aç” bağlantısı var.
+- **Dosyalar:** backend/supabase/migrations/130_poll_report.sql, prod/anket-rapor.html, prod/anket-rapor.js, prod/app-feed.js, prod/styles.css, prod/index.html
+- **Deploy:** Cloudflare Pages; app-feed v8, styles v173
+- **Not:** Test anketiyle rapor sayfası doğrulandı; test kaydı temizlendi.
+

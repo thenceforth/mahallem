@@ -28,7 +28,7 @@ deploy ve WORKLOG kaydı yapılır.
 - [ ] 11. Nöbetçi eczane / pazar takvimi
 - [x] 12. Kayıp/yardım ilanını “Bulundu” olarak kapatma
 - [x] 13. Yardım talebi + gönüllü akışı (yardım ilanında gönüllü sayısı, teklif verme/geri alma)
-- [ ] 14. Anket sonuçlarını resmî rapor olarak yayınlama
+- [x] 14. Anket sonuçlarını resmî rapor olarak yayınlama (yazdırılabilir /anket-rapor sayfası)
 
 ### Parti 4 — kurum ve belediye
 - [ ] 16. Kurum panosu

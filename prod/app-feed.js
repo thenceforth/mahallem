@@ -376,7 +376,7 @@
           var pct = total ? Math.round((counts[i] || 0) / total * 100) : 0;
           var mine = myVotes.indexOf(i) > -1;
           return '<button type="button" class="prod-poll-option' + (mine ? ' mine' : '') + (ended ? ' ended' : '') + '" data-poll-vote="' + esc(p.id) + '" data-poll-option="' + i + '" aria-pressed="' + (mine ? 'true' : 'false') + '"' + (ended ? ' disabled' : '') + '><span class="prod-poll-bar" style="width:' + pct + '%"></span><span class="prod-poll-label">' + esc(label) + '</span><span class="prod-poll-pct">' + (mine ? icon('check', 12) + ' ' : '') + pct + '%</span></button>';
-        }).join('') + '</div><div class="prod-poll-foot">' + esc(foot) + '</div></div>';
+        }).join('') + '</div><div class="prod-poll-foot">' + esc(foot) + '<a class="prod-poll-report-link" href="/anket-rapor?id=' + encodeURIComponent(p.id) + '" target="_blank" rel="noopener">Raporu aç ↗</a></div></div>';
     }
 
     function renderRsvpBlock(p) {

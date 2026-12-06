@@ -3466,3 +3466,21 @@ html[data-theme="dark"] .prod-tabbar button span { color:inherit; }
 html[data-theme="dark"] .complaint-item { background:#122018; border-color:var(--prod-line); }
 html[data-theme="dark"] .complaint-note { background:#1A3024; color:#B8D8C2; }
 @media (max-width:700px) { #complaint-app .prod-grid { grid-template-columns:1fr !important; } .complaint-update .prod-input { flex-basis:100%; } }
+
+/* Anket sonuç raporu */
+.prod-poll-report-link { float:right; color:var(--prod-brand); font-size:10px; font-weight:750; text-decoration:none; }
+.prod-poll-report-link:hover { text-decoration:underline; }
+.poll-report-card { padding:26px 28px; }
+.poll-report-kicker { color:var(--prod-brand); font-size:10px; font-weight:800; letter-spacing:.09em; text-transform:uppercase; }
+.poll-report-card h1 { margin:8px 0 5px; font-size:clamp(20px,3vw,28px); letter-spacing:-.025em; line-height:1.2; }
+.poll-report-list { margin-top:22px; display:flex; flex-direction:column; gap:15px; }
+.poll-report-row { display:flex; flex-direction:column; gap:6px; }
+.poll-report-label { display:flex; align-items:center; justify-content:space-between; gap:10px; font-size:13px; }
+.poll-report-label b { color:var(--prod-ink); }
+.poll-report-label span { color:var(--prod-muted); font-size:11px; white-space:nowrap; }
+.poll-report-track { height:10px; background:#EDE9DF; border-radius:999px; overflow:hidden; }
+.poll-report-track i { display:block; height:100%; background:linear-gradient(90deg,#1B6C50,#5FD19A); border-radius:999px; }
+.poll-report-actions { display:flex; gap:8px; flex-wrap:wrap; margin-top:22px; }
+html[data-theme="dark"] .poll-report-track { background:#26382D; }
+html[data-theme="dark"] .poll-report-card { background:var(--prod-card); }
+@media print { .prod-top, .poll-report-actions, .prod-note { display:none !important; } body { background:#fff; } .poll-report-card { border:0; box-shadow:none; } }
