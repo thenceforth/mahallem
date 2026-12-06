@@ -163,14 +163,32 @@
     if (res.ok) { MHA.audit('institution_boundary', 'institution:' + id, { scope: c.select }); reload(['institutions']); }
   });
 
+  MHA.act('inst-belde', async function (el) {
+    var id = el.dataset.id, r = findInst(id) || {};
+    var c = await UI.confirm({ title: 'Belde belediyesi', body: '“' + esc(r.name) + '” bir belde belediyesiyse belde adını yaz. Duyuruları yalnızca bu beldeye bağlı mahallelerde görünür. Boş bırakırsan ilçe belediyesi olarak kalır.', ok: 'Kaydet', reason: { label: 'Belde adı', placeholder: 'Örn. Gökçe Belde' } });
+    if (!c.ok) return;
+    var res = await MHA.run(el, function () { return MHA.rpc('admin_set_institution_belde', { p_institution_id: id, p_belde: c.reason || '' }); }, 'Belde bilgisi kaydedildi.');
+    if (res.ok) { MHA.audit('institution_belde', 'institution:' + id, { belde: c.reason || null }); reload(['institutions']); }
+  });
+  MHA.act('inst-belde-hoods', async function (el) {
+    var id = el.dataset.id, r = findInst(id) || {};
+    if (!r.belde && !r.ilce) { UI.toast('Önce belde adını kaydet.', 'warn'); return; }
+    var c = await UI.confirm({ title: 'Beldeye mahalle ata', body: 'Virgülle ayırarak “' + esc(r.ilce || '') + '” ilçesindeki mahalle adlarını yaz. Bu mahalleler “' + esc(r.belde || 'belde') + '” beldesine bağlanır.', ok: 'Ata', reason: { label: 'Mahalle adları', placeholder: 'Örn. Merkez, Yeni, Çiftlik' } });
+    if (!c.ok) return;
+    var names = String(c.reason || '').split(',').map(function (x) { return x.trim(); }).filter(Boolean);
+    if (!names.length) { UI.toast('En az bir mahalle adı yaz.', 'warn'); return; }
+    var res = await MHA.run(el, function () { return MHA.rpc('admin_assign_belde_hoods', { p_il: r.il, p_ilce: r.ilce, p_belde: r.belde || '', p_hood_names: names }); });
+    if (res.ok) { UI.toast(res.value + ' mahalle beldeye bağlandı.', 'ok'); MHA.audit('belde_hoods', 'institution:' + id, { belde: r.belde || null, adet: res.value }); }
+  });
+
   function instItem(r) {
     var pending = r.status === 'pending', bel = r.kind === 'belediye';
     return '<article class="adm-item"><div class="adm-itemtop"><div><h3>' + esc(r.name) + '</h3><div class="adm-meta">' + esc(kindLabel(r.kind)) + ' · ' + esc(r.il || '') + (r.ilce ? ' / ' + esc(r.ilce) : '') + (r.hood_name ? ' · ' + esc(r.hood_name) + ' Mah.' : '') + '</div></div>' +
       '<div class="adm-badges">' + waitBadge(r, 'applied_at') + UI.statusBadge(r.status) + '</div></div>' +
       '<div class="adm-meta" style="margin-top:8px">Yetkili sakin: <b>' + esc(U.publicName(r.owner_display)) + '</b> · ' + esc(r.owner_no || '') + '<br>Başvuru: ' + esc(U.dateTime(r.applied_at)) + (r.reviewed_at ? ' · İnceleme: ' + esc(U.dateTime(r.reviewed_at)) : '') +
-      (bel ? '<br>Resmî uyarı sınırı: <b>' + esc(boundaryText(r)) + '</b>' : '') + '</div>' +
+      (bel ? '<br>Resmî uyarı sınırı: <b>' + esc(r.belde ? 'Belde · ' + r.belde : boundaryText(r)) + '</b>' : '') + '</div>' +
       '<div class="adm-actions" style="margin-top:12px">' + docButton('institution-documents', r.document_path, 'Yetki belgesi') + UI.btn('Yetkililer', 'inst-managers', { id: r.institution_id }, { tone: 'ghost', icon: 'users' }) + UI.btn('Yetkili profili', 'open-profile', { id: r.owner_id }, { tone: 'ghost' }) +
-      (bel ? UI.btn('Uyarı sınırı', 'inst-boundary', { id: r.institution_id }, { tone: 'ghost' }) : '') +
+      (bel ? UI.btn('Uyarı sınırı', 'inst-boundary', { id: r.institution_id }, { tone: 'ghost' }) + UI.btn('Belde', 'inst-belde', { id: r.institution_id }, { tone: 'ghost' }) + (r.belde ? UI.btn('Mahalle ata', 'inst-belde-hoods', { id: r.institution_id }, { tone: 'ghost' }) : '') : '') +
       (pending ? UI.btn('Onayla', 'inst-approve', { id: r.institution_id }, { icon: 'check' }) + UI.btn('Reddet', 'inst-reject', { id: r.institution_id }, { tone: 'ghost danger' }) : '') + '</div></article>';
   }
 

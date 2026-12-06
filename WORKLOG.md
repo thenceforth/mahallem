@@ -59,3 +59,11 @@ Buraya parola, API anahtarı, servis anahtarı veya kişisel veri yazılmaz.
 - **Deploy:** app.js v=267, styles.css v=159 canlı
 - **Not:** province_neighbors (81 il, 396 yönlü satır, Wikidata P47; 4 asimetrik çift simetriklendi). RPC neighbor_province_events: yalnızca belediye kurumu veya aktif işletme etkinlikleri, gelecek tarihli, announcement_id ile tekilleştirilmiş; sakin etkinlikleri hariç. Geri alma: migration başındaki yorum. Not: git commit sırasında WORKLOG ve audit html dosyaları da eklendi.
 
+## 06.12.2026 19:32:17
+- **Aktör:** Claude
+- **Özet:** Site grupları için Plaka Defteri ve Güvenlik Vardiyası eklendi; veli grubunda ödev etiketi
+- **Dosyalar:** backend/supabase/migrations/044_site_plate_log_and_shifts.sql, prod/app.js, prod/styles.css, prod/*.html
+- **Commit:** 453662b
+- **Deploy:** app.js v=268, styles.css v=160 canlı
+- **Not:** group_plate_log (yalnızca yönetici, metin, 90 gün gösterim, kalıcı temizleme RPC) ve group_shifts (üyeler görür, yönetici düzenler). Rollback migration başlığında. RPC'ler geri alınan SQL testiyle doğrulandı. Arayüz harness'te denenmedi.
+
