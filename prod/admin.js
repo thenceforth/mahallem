@@ -95,6 +95,22 @@
     return data;
   }
 
+  async function sendApprovalEmail(kind, id) {
+    if (!state.session || !state.session.access_token) return { ok: false, error: 'Yönetici oturumu bulunamadı.' };
+    try {
+      var res = await fetch('/api/admin/approval-email', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + state.session.access_token },
+        body: JSON.stringify({ kind: kind, id: id })
+      });
+      var data = await res.json().catch(function () { return {}; });
+      if (!res.ok) return { ok: false, error: data.error || ('HTTP ' + res.status) };
+      return { ok: true };
+    } catch (e) {
+      return { ok: false, error: e.message || 'E-posta gönderilemedi.' };
+    }
+  }
+
   async function ensureSession() {
     state.session = loadSession();
     if (!state.session) return false;
@@ -892,8 +908,10 @@
       method: 'POST',
       body: JSON.stringify({ p_business_id: id, p_approved: approved, p_note: note })
     });
+    var mail = approved ? await sendApprovalEmail('business', id) : { ok: true };
     state.loading = true; render();
     await loadAll(); state.loading = false; render();
+    if (!mail.ok) alert('İşletme onaylandı ancak onay e-postası gönderilemedi: ' + mail.error);
   }
   async function reviewInstitution(id, approved) {
     var note = approved ? '' : (window.prompt('Red gerekçesi (isteğe bağlı):', '') || '');
@@ -908,18 +926,23 @@
       method: 'POST',
       body: JSON.stringify({ p_institution_id: id, p_approved: approved, p_note: note })
     });
+    var mail = approved ? await sendApprovalEmail('institution', id) : { ok: true };
     state.loading = true; render();
     await loadAll(); state.loading = false; render();
+    if (!mail.ok) alert('Kurum onaylandı ancak onay e-postası gönderilemedi: ' + mail.error);
   }
 
   async function reviewVerification(id, approved) {
     var note = approved ? '' : (window.prompt('Red gerekçesi (isteğe bağlı):', '') || '');
+    var row = state.verifications.filter(function (x) { return x.verification_id === id; })[0];
     await api('/rest/v1/rpc/review_resident_verification', {
       method: 'POST',
       body: JSON.stringify({ p_verification_id: id, p_approved: approved, p_note: note })
     });
+    var mail = approved && row && row.profile_id ? await sendApprovalEmail('resident', row.profile_id) : { ok: true };
     state.loading = true; render();
     await loadAll(); state.loading = false; render();
+    if (!mail.ok) alert('Kullanıcı onaylandı ancak onay e-postası gönderilemedi: ' + mail.error);
   }
 
   function listPosts() {
@@ -1142,8 +1165,9 @@
         b.disabled = true;
         try {
           await api('/rest/v1/rpc/admin_grant_resident_verification', { method: 'POST', body: JSON.stringify({ p_profile_id: b.dataset.grantVer, p_note: '' }) });
+          var mail = await sendApprovalEmail('resident', b.dataset.grantVer);
           await loadAll(); render();
-          alert('Hesap onaylı sakin yapıldı.');
+          alert(mail.ok ? 'Hesap onaylı sakin yapıldı. Onay e-postası gönderildi.' : 'Hesap onaylı sakin yapıldı ancak onay e-postası gönderilemedi: ' + mail.error);
         } catch (e) { alert(e.message || 'Onay eklenemedi.'); b.disabled = false; }
       };
     });
