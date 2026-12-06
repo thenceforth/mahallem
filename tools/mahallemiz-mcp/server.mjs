@@ -175,6 +175,13 @@ async function deployTool(confirm) {
   const pnpm = path.join(os.homedir(), '.dsh', 'dsh-runtimes', 'dsh-primary-runtime', 'dependencies', 'pnpm', 'bin', 'pnpm.cjs');
   if (!fss.existsSync(pnpm)) throw new Error('pnpm yolu bulunamadı: ' + pnpm);
   const env = Object.assign({}, process.env, CF_ENV);
+  // wrangler'in .cmd sarmalayıcıları `node` komutunu PATH'ten arar; PATH'te yoksa DSH runtime'ındaki node'u öne ekle.
+  const nodeBinDir = path.join(path.dirname(path.dirname(pnpm)), 'node', 'bin');
+  if (fss.existsSync(path.join(nodeBinDir, 'node.exe')) || fss.existsSync(path.join(nodeBinDir, 'node'))) {
+    const pathKey = Object.keys(env).find(function (k) { return k.toLowerCase() === 'path'; }) || 'PATH';
+    const cur = String(env[pathKey] || '');
+    if (cur.toLowerCase().split(path.delimiter).indexOf(nodeBinDir.toLowerCase()) === -1) env[pathKey] = nodeBinDir + path.delimiter + cur;
+  }
   const args = [pnpm, 'dlx', 'wrangler@4.169.1', 'pages', 'deploy', './prod', '--project-name=mahallemiz', '--branch=main', '--commit-dirty=true'];
   const res = await run(process.execPath, args, env, 180000);
   const output = parseCommandOutput(res.stdout, res.stderr);

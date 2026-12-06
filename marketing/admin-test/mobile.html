@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Mobil önizleme (390px)</title>
+<style>
+  html, body { margin: 0; background: #888; }
+  .wrap { display: flex; gap: 12px; padding: 0; }
+  iframe { width: 390px; height: 844px; border: 0; background: #fff; flex: none; }
+</style>
+</head>
+<body>
+<div class="wrap" id="wrap"></div>
+<script>
+  var q = new URLSearchParams(location.search);
+  var views = (q.get('v') || 'overview').split(',');
+  var extra = q.get('x') || '';
+  var h = q.get('h') || '844';
+  var wrap = document.getElementById('wrap');
+  views.forEach(function (v) {
+    var f = document.createElement('iframe');
+    f.style.height = h + 'px';
+    f.src = 'index.html' + (extra ? '?' + extra : '') + '#/' + v;
+    wrap.appendChild(f);
+  });
+</script>
+</body>
+</html>

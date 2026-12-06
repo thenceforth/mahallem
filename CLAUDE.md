@@ -32,7 +32,7 @@ Burada **hiçbir gizli anahtar, parola veya servis anahtarı yoktur**. Gizli bil
 - Hosting: Cloudflare Pages projesi: `mahallemiz`.
 - Özel alan adı: `mahallemiz.net`.
 - Cloudflare Pages Functions: `functions/` (ör. `/api/auth/send-link`, `/api/admin/approval-email`).
-- Yönetici paneli: `/admin` (Cloudflare Access ile korunur), `prod/admin.js`.
+- Yönetici paneli: `/admin` (Cloudflare Access ile korunur; `/admin*` varlıkları da Access arkasındadır). Modüler yapı: `prod/admin.html` (ince kabuk) + `prod/admin.css` + `prod/admin-core.js` (MHA: oturum, RPC, kaynak kaydı), `admin-ui.js` (bileşenler), `admin-app.js` (açılış/yönlendirme/Ctrl+K) ve ekran dosyaları `admin-views-{overview,community,orgs,trust,system}.js`. Yeni ekran = `MHA.view({...})` ile ilgili views dosyasına ekle. Eski tek parça panel yedeği: `marketing/eski-admin/`. Sahte veriyle test düzeneği: `marketing/admin-test/` (`node marketing/admin-test/server.js`, sonra `index.html?selftest=1`; canlıya gitmez).
 - E-posta: Resend API; gönderen `noreply@mahallemiz.net`, yanıt `destek@mahallemiz.net`.
 - Auth yöntemleri: Google, e-posta magic link, parola, passkey/parmak izi, 2FA.
 - RLS + SECURITY DEFINER RPC'ler kullanılır.
@@ -45,8 +45,8 @@ Burada **hiçbir gizli anahtar, parola veya servis anahtarı yoktur**. Gizli bil
 - Frontend dosyaları değişince cache-busting query string'leri artır:
   - `app.js?v=N` (index)
   - `styles.css?v=N` (tüm HTML dosyaları)
-  - `admin.js?v=N` (admin.html)
-- Deploy öncesi `node --check prod/app.js` ve `node --check prod/admin.js`.
+  - `admin-*.js?v=N` ve `admin.css?v=N` (admin.html; hepsinde aynı sürüm numarası)
+- Deploy öncesi `node --check prod/app.js` ve `node --check prod/admin-*.js` (her dosya için).
 - Deploy komutu MCP `mahallemiz_deploy` aracıyla yapılır; onay ister.
 - Veritabanı şemasını değiştirmeden önce migration SQL dosyası üret ve onaya sun.
 - Üretimde kullanıcı verisi silme; test kayıtlarını temizle.
@@ -224,7 +224,7 @@ Deploy ve SQL uygulama araçları onay ister; kullanıcı onaylamadan çalışt�
 - Aynı dosya üzerinde iki ajan aynı anda çalışmamalı. Kullanıcı işleri sırayla verir;
   paralel çalışma gerekiyorsa farklı dosya kapsamları seçilir.
 - Her değişiklikten sonra:
-  - sözdizimi kontrolü (`node --check prod/app.js`, `node --check prod/admin.js`)
+  - sözdizimi kontrolü (`node --check prod/app.js`, `node --check prod/admin-*.js` (her dosya için))
   - commit + push
   - gerekiyorsa Cloudflare deploy
   - canlı sürüm kontrolü
