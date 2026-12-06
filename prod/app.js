@@ -2927,7 +2927,7 @@ function toast(text) {
   // ------------------------------------------------------------------
   // işletmeler
   // ------------------------------------------------------------------
-  var bizlistMod = window.MHMods.bizlist({ api: function () { return api.apply(this, arguments); }, activeInstitutionAccount: function () { return activeInstitutionAccount.apply(this, arguments); }, currentBusinessAccount: function () { return currentBusinessAccount.apply(this, arguments); }, state: state });
+  var bizlistMod = window.MHMods.bizlist({ resolveHood: function () { return resolveAccountFeedHood.apply(this, arguments); }, api: function () { return api.apply(this, arguments); }, activeInstitutionAccount: function () { return activeInstitutionAccount.apply(this, arguments); }, currentBusinessAccount: function () { return currentBusinessAccount.apply(this, arguments); }, state: state });
   var loadBusinesses = bizlistMod.loadBusinesses, loadDutyPharmacies = bizlistMod.loadDutyPharmacies, loadNearbyPharmacies = bizlistMod.loadNearbyPharmacies;
 
   function openImageCrop(file, opts) {
@@ -3392,7 +3392,7 @@ function toast(text) {
   var openInstitutionApply = appliesMod.openInstitutionApply, renderInstitutionApply = appliesMod.renderInstitutionApply, bindInstitutionApply = appliesMod.bindInstitutionApply, openVerificationApply = appliesMod.openVerificationApply, renderVerificationApply = appliesMod.renderVerificationApply, bindVerificationApply = appliesMod.bindVerificationApply;
 
   async function fetchHoodMeta() {
-    var h = await api('/rest/v1/hoods?select=id,il,ilce,name&id=eq.' + encodeURIComponent(state.feed.guestMode && state.profile.guest_hood_id ? state.profile.guest_hood_id : state.profile.active_hood_id));
+    var h = [await resolveAccountFeedHood()];
     var row = h && h[0] ? h[0] : null;
     if (row) {
       state.feed.hoodName = row.name;
