@@ -95,3 +95,11 @@ Buraya parola, API anahtarı, servis anahtarı veya kişisel veri yazılmaz.
 - **Deploy:** app.js v=273; app-institution, app-profile, app-messages v=1; sw cache v7
 - **Not:** Geçici bölme aracı silindi. Harness: profil ve mesajlar ekranları doğrulandı; kurum profili ve grup sohbeti ekranları harness'te açılmadı.
 
+## 06.12.2026 19:55:21
+- **Aktör:** Claude
+- **Özet:** app.js modül bölmesi 3. parti: app-auth, app-feed, app-bizsite, app-applies, app-bizlist ayrıldı; ekranlar harness'ta doğrulandı.
+- **Dosyalar:** prod/app.js, prod/app-auth.js, prod/app-feed.js, prod/app-bizsite.js, prod/app-applies.js, prod/app-bizlist.js, prod/index.html, prod/sw.js, CLAUDE.md
+- **Commit:** b74c295
+- **Deploy:** app.js v274 canlı (curl ile doğrulandı)
+- **Not:** Sıradaki: styles.css !important temizliği (ekran ekran görsel kontrolle).
+
