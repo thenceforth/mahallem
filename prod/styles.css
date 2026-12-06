@@ -3513,3 +3513,12 @@ html[data-theme="dark"] .prod-real-counter { background:#17231C; border-color:#2
 .site-annual-table .site-table-row span:first-child { color:var(--prod-ink); }
 html[data-theme="dark"] .site-annual-totals > div { background:#122018; }
 @media print { .prod-top, .prod-tabbar, .prod-shell-side, .prod-shell-rail, .site-form-card, #site-annual-print, .prod-install-chip { display:none !important; } .site-annual-report { break-inside:avoid; border:1px solid #ddd; } .prod-shell { display:block !important; } .prod-shell-main { padding:0 !important; } }
+
+/* İşletme kısa link ve QR */
+.site-share-link { display:flex; align-items:center; gap:8px; flex-wrap:wrap; padding:8px 10px; border:1px solid var(--prod-line); border-radius:9px; background:#FCFAF6; }
+.site-share-link code { flex:1; min-width:160px; overflow-wrap:anywhere; color:var(--prod-brand); font-size:11px; font-weight:700; }
+.site-qr-box { display:flex; align-items:center; justify-content:center; width:180px; height:180px; margin:12px auto 0; padding:8px; border:1px solid var(--prod-line); border-radius:12px; background:#fff; }
+.site-qr-box svg { width:100%; height:100%; display:block; }
+.site-qr-box:empty::after { content:'Site adresi kaydedilince QR oluşur'; color:var(--prod-muted); font-size:10px; text-align:center; }
+html[data-theme="dark"] .site-share-link { background:#122018; }
+html[data-theme="dark"] .site-qr-box { background:#fff; }

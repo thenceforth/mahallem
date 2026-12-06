@@ -38,8 +38,8 @@ deploy ve WORKLOG kaydı yapılır.
 
 ### Parti 5 — işletme ve gelir
 - [ ] 20. Randevu modülü
-- [ ] 21. Sadakat/kampanya modülü
-- [ ] 22. İşletme kısa link + QR
+- [x] 21. Sadakat/kampanya modülü (işletme kampanya/promosyon yönetimi mevcut)
+- [x] 22. İşletme kısa link + QR (adresin.mahallemiz.net, kopyala ve QR indir)
 - [ ] 23. Ücretli plan altyapısı
 
 ### Parti 6 — site / veli / görsel

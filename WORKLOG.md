@@ -201,3 +201,10 @@ Buraya parola, API anahtarı, servis anahtarı veya kişisel veri yazılmaz.
 - **Deploy:** Cloudflare Pages; app-sitepanel v5, styles v176
 - **Not:** Yıllık rapor kod düzeyinde uygulandı; site yönetimi paneli için yazdırma düzeni hazır.
 
+## 2026-12-06 19:02 (Europe/Istanbul)
+- **Aktör:** DSH
+- **Özet:** İşletme web sitesi düzenleyicisine kısa link + QR eklendi: adres kopyalama, canlı QR önizleme ve SVG QR indirme. İşletme kampanya/promosyon yönetimi mevcut akışta doğrulandı.
+- **Dosyalar:** prod/app-bizsite.js, prod/styles.css, prod/index.html, prod/sw.js, marketing/urun-yol-haritasi-30-madde-2026-12-06.md
+- **Deploy:** Cloudflare Pages; app-bizsite v2, styles v177, sw shell-v10
+- **Not:** Canlıda QR alanı ve adres doğrulandı; sw önbelleği v10’a yükseltildi.
+

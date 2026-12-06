@@ -85,6 +85,16 @@
       }).join('') + '</div>';
     }
 
+    function qrSvgForUrl(url) {
+      try {
+        if (!window.qrcode) return '';
+        var qr = qrcode(0, 'M');
+        qr.addData(url);
+        qr.make();
+        return qr.createSvgTag({ cellSize: 4, margin: 4 });
+      } catch (e) { return ''; }
+    }
+
     function renderBusinessSiteEditor() {
       var p = state.businesses.panel;
       var biz = p && p.biz ? p.biz : null;
@@ -126,6 +136,11 @@
             '<label class="prod-consent"><input type="checkbox" id="site-published"' + (s.published ? ' checked' : '') + '><span>Siteyi yayında tut</span></label>' +
             '<div class="prod-row" style="margin-top:12px"><button class="prod-btn" type="submit">Kaydet</button><button class="prod-btn ghost" type="button" data-site-back="1">Vazgeç</button></div>' +
             '<p class="prod-note">Fotoğraflar yalnızca işletme sahibi tarafından yüklenebilir. Yayınlanan sayfa herkes tarafından görülebilir.</p>' +
+          '</section>' +
+          '<section class="prod-card site-share-card"><h2>Kısa link ve QR</h2><p class="prod-sub" style="margin-top:-3px">Müşterilerin telefonuyla okutabileceği karekod; vitrin adresin değiştikçe güncellenir.</p>' +
+            '<div class="site-share-link"><code id="site-share-url">' + esc(publicUrl || 'Site adresi kaydedilince oluşur') + '</code><button class="prod-btn ghost sm" type="button" id="site-share-copy">Kopyala</button></div>' +
+            '<div class="site-qr-box" id="site-qr-box">' + (publicUrl ? qrSvgForUrl(publicUrl) : '') + '</div>' +
+            '<div class="prod-row" style="margin-top:8px"><button class="prod-btn sm" type="button" id="site-qr-download">QR kodunu indir</button></div>' +
           '</section>' +
         '</form>' +
         '<aside class="site-live-preview"><div class="site-preview-label">Canlı önizleme</div>' +
@@ -269,6 +284,32 @@
       };
       bindRemoveGallery();
       updatePreview();
+      function currentSiteUrl() {
+        var el = document.getElementById('site-slug');
+        var slug = el ? slugify(el.value) : '';
+        return slug ? 'https://' + slug + '.mahallemiz.net/' : '';
+      }
+      function updateQr() {
+        var url = currentSiteUrl();
+        var urlBox = document.getElementById('site-share-url');
+        var qrBox = document.getElementById('site-qr-box');
+        if (urlBox) urlBox.textContent = url || 'Site adresi kaydedilince oluşur';
+        if (qrBox) qrBox.innerHTML = url ? qrSvgForUrl(url) : '';
+      }
+      var slugInput = document.getElementById('site-slug');
+      if (slugInput) slugInput.addEventListener('input', updateQr);
+      var copyBtn = document.getElementById('site-share-copy');
+      if (copyBtn) copyBtn.onclick = async function () {
+        try { await navigator.clipboard.writeText(currentSiteUrl()); toast('Site adresi kopyalandı.'); }
+        catch (e) { toast(currentSiteUrl() || 'Adres henüz yok.'); }
+      };
+      var qrDownload = document.getElementById('site-qr-download');
+      if (qrDownload) qrDownload.onclick = function () {
+        var url = currentSiteUrl(); var svg = qrSvgForUrl(url); if (!svg) return;
+        var a = document.createElement('a');
+        a.href = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+        a.download = 'mahallemiz-isletme-qr.svg'; a.click();
+      };
       form.onsubmit = function (e) { e.preventDefault(); saveBusinessSite(); };
     }
 
