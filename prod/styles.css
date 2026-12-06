@@ -4429,3 +4429,10 @@ html[data-theme="dark"] .tlp-danger { color:#f0a89b; border-color:#7a3d33; }
 .tlp-send { display:flex; gap:6px; flex-wrap:wrap; align-items:center; }
 .tlp-send .prod-input { flex:1; min-width:160px; }
 .tlp-priv { font-size:10.5px; color:var(--prod-muted); display:flex; gap:5px; align-items:center; flex-basis:100%; }
+
+/* ---- İş ilanları ---- */
+.job-card .job-desc { white-space:pre-wrap; }
+.job-form { display:flex; flex-direction:column; gap:8px; margin-top:10px; padding-top:10px; border-top:1px solid var(--prod-line); }
+.job-apps { display:flex; flex-direction:column; gap:8px; margin-top:10px; }
+.job-app { border:1px solid var(--prod-line); border-radius:10px; padding:9px 10px; background:var(--b-fcfaf6); display:flex; flex-direction:column; gap:6px; }
+.job-app .prod-sub { margin:0; font-size:12px; }

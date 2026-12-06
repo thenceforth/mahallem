@@ -62,6 +62,7 @@
     { id: 'talep', label: 'Talepler', icon: 'message', view: 'talep' },
     { id: 'widget', label: 'Widget', icon: 'layers', view: 'widget' },
     { id: 'businesses', label: 'İşletmeler', icon: 'store', view: 'businesses' },
+    { id: 'ilanlar', label: 'İş ilanları', icon: 'briefcase', view: 'ilanlar' },
     { id: 'groups', label: 'Gruplarım', icon: 'users', view: 'groups' },
     { id: 'messages', label: 'Mesajlar', icon: 'message', view: 'messages' },
     { id: 'notifications', label: 'Bildirimler', icon: 'bell', view: 'notifications' },
@@ -72,6 +73,7 @@
     if (view === 'feed' || view === 'events') return 'feed';
     if (view === 'mahalle') return 'mahalle';
     if (view === 'talep') return 'talep';
+    if (view === 'ilanlar') return 'ilanlar';
     if (view === 'kurumlar' || view === 'kurumlarDiger') return 'kurumlar';
     if (view === 'widget') return 'widget';
     if (view === 'businesses' || view === 'businessApply' || view === 'businessPanel' || view === 'businessSite') return 'businesses';
@@ -343,6 +345,7 @@
       wallet: '<rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 10h18M16 15h2"/>',
       clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
       chart: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+  briefcase: '<rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>',
       store: '<path d="M4 10h16v10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/><path d="M3 10 5 4h14l2 6M9 21v-6h6v6"/>',
       user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',
       send: '<path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>',
@@ -1468,6 +1471,7 @@ function toast(text) {
     if (state.view === 'notifications') return renderNotifications();
     if (state.view === 'events') return renderEvents();
     if (state.view === 'talep') return complaintsMod.render();
+    if (state.view === 'ilanlar') return jobsMod.render();
     if (state.view === 'admin') return renderAdmin();
     if (state.view === 'profile') return renderProfile();
     return renderFeed();
@@ -1491,6 +1495,7 @@ function toast(text) {
     if (view === 'notifications') { loadNotifications().then(renderApp); return; }
     if (view === 'events') { loadEvents().then(renderApp); return; }
     if (view === 'talep') { renderApp(); complaintsMod.load().then(renderApp); return; }
+    if (view === 'ilanlar') { renderApp(); jobsMod.load().then(renderApp); return; }
     if (view === 'messages') { loadMessages().then(renderApp); return; }
     if (view === 'admin') { loadAdmin().then(renderApp); return; }
     renderApp();
@@ -2305,6 +2310,7 @@ function toast(text) {
     if (state.view === 'groupDetail') { bindGroupDetail(); return; }
     if (state.view === 'groupSite') { bindGroupSite(); return; }
     if (state.view === 'talep') { complaintsMod.bind(); return; }
+    if (state.view === 'ilanlar') { jobsMod.bind(); return; }
     if (state.view === 'messages') { bindMessages(); return; }
     if (state.view === 'notifications') { bindNotifications(); return; }
     if (state.view === 'groupChat') { bindGroupChat(); return; }
@@ -3502,7 +3508,8 @@ function toast(text) {
       account: { icon: 'user', label: 'Hesap' },
       business: { icon: 'store', label: 'İşletme' },
       institution: { icon: 'bank', label: 'Kurum' },
-      complaint: { icon: 'message', label: 'Talep' }
+      complaint: { icon: 'message', label: 'Talep' },
+      job: { icon: 'briefcase', label: 'İş ilanı' }
     };
     return map[kind] || { icon: 'bell', label: 'Bildirim' };
   }
@@ -3619,6 +3626,7 @@ function toast(text) {
   }
 
   var complaintsMod = window.MHMods.complaints({ state: state, api: function () { return api.apply(this, arguments); }, esc: function () { return esc.apply(this, arguments); }, icon: function () { return icon.apply(this, arguments); }, toast: function () { return toast.apply(this, arguments); }, renderApp: function () { return renderApp(); }, activeInstitution: function () { return activeInstitutionAccount(); } });
+  var jobsMod = window.MHMods.jobs({ state: state, api: function () { return api.apply(this, arguments); }, esc: function () { return esc.apply(this, arguments); }, icon: function () { return icon.apply(this, arguments); }, toast: function () { return toast.apply(this, arguments); }, renderApp: function () { return renderApp(); } });
   var eventsMod = window.MHMods.events({ state: state, api: function () { return api.apply(this, arguments); }, esc: function () { return esc.apply(this, arguments); }, icon: function () { return icon.apply(this, arguments); }, publicName: function () { return publicName.apply(this, arguments); }, renderRsvpBlock: function () { return renderRsvpBlock.apply(this, arguments); } });
   var loadEvents = eventsMod.load, renderEvents = eventsMod.render, eventDateKey = eventsMod.dateKey, renderEventCalendar = eventsMod.calendar;
 
@@ -4637,7 +4645,7 @@ function toast(text) {
     try { history.replaceState(null, '', location.pathname); } catch (e) {}
     setTimeout(function () { go('talep'); }, 0);
   }
-  renderApp = function () { _renderApp(); maybeOpenTalep(); updateNavBadges(); updatePwaUi(); if (document.getElementById('landing-real-counter')) setTimeout(loadLandingStats, 0); if (state.view === 'profile') { var s = document.getElementById('signout'); if (s) s.onclick = signOut; var c = document.getElementById('change-hood'); if (c) c.onclick = function () { openOnboarding('change'); }; } };
+  renderApp = function () { _renderApp(); maybeOpenTalep(); var _js = document.getElementById('biz-jobs-slot'); if (_js) jobsMod.mountPanel(_js); updateNavBadges(); updatePwaUi(); if (document.getElementById('landing-real-counter')) setTimeout(loadLandingStats, 0); if (state.view === 'profile') { var s = document.getElementById('signout'); if (s) s.onclick = signOut; var c = document.getElementById('change-hood'); if (c) c.onclick = function () { openOnboarding('change'); }; } };
 
   function applyUiPrefs() {
     var theme = 'light';

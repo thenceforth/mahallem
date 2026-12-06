@@ -101,6 +101,7 @@
           '<label class="prod-field" style="flex:2"><span>Açıklama</span><input class="prod-input" id="promo-desc" maxlength="500"></label></div>' +
           '<button class="prod-btn sm" type="submit">Kampanyayı ekle</button></form></section>';
       }
+      if (p.active.indexOf('ilan') > -1 && p.biz.status === 'active') out += '<div id="biz-jobs-slot" data-biz="' + p.biz.id + '"></div>';
       return out;
     }
 

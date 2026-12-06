@@ -1,4 +1,5 @@
 var __QS = location.search; try { localStorage.setItem('mh.prod.theme', __QS.indexOf('theme=dark') > -1 ? 'dark' : 'light'); } catch (e) {}
+try { if (__QS.indexOf('ctx=biz') > -1) localStorage.setItem('mh.prod.businessContext','b1'); else localStorage.removeItem('mh.prod.businessContext'); } catch (e) {}
 try { if (__QS.indexOf('ctx=inst') > -1) localStorage.setItem('mh.prod.accountContext','i1'); else localStorage.removeItem('mh.prod.accountContext'); } catch (e) {}
 /* Ana uygulama test düzeneği: sahte oturum + sahte Supabase yanıtları.
    Canlı veriye dokunmaz; ağ istekleri Supabase adresine gitmeden burada yanıtlanır.
@@ -81,8 +82,8 @@ try { if (__QS.indexOf('ctx=inst') > -1) localStorage.setItem('mh.prod.accountCo
     'rpc/record_post_comment_click': function () { return null; },
     'rest/business_members': function () { return [{ business_id: 'b1', role: 'sahip', status: 'active', business: { id: 'b1', name: 'Kafe Mola', kind: 'Kafe', address_public: 'Sahil Mah.', avatar_url: null, status: 'active', verified: true, hood_id: HOOD } }]; },
     'rest/businesses': function () { return [{ id: 'b1', name: 'Kafe Mola', kind: 'Kafe', address_public: 'Sahil Mah.', avatar_url: null, status: 'active', verified: true }]; },
-    'rest/modules': function () { return [{ id: 'sayfa', name: 'Tek sayfa web sitesi', description: 'Vitrin', status: 'active' }, { id: 'satis', name: 'Ürün ve fiyat listesi', description: 'Fiyatlı katalog', status: 'active' }, { id: 'promosyon', name: 'Promosyon ve kampanya', description: 'Kampanya', status: 'active' }]; },
-    'rest/business_modules': function () { return [{ module_id: 'sayfa' }, { module_id: 'satis' }, { module_id: 'promosyon' }]; },
+    'rest/modules': function () { return [{ id: 'sayfa', name: 'Tek sayfa web sitesi', description: 'Vitrin', status: 'active' }, { id: 'satis', name: 'Ürün ve fiyat listesi', description: 'Fiyatlı katalog', status: 'active' }, { id: 'ilan', name: 'İş ilanları', description: 'İlan ve başvurular', status: 'active' }, { id: 'promosyon', name: 'Promosyon ve kampanya', description: 'Kampanya', status: 'active' }]; },
+    'rest/business_modules': function () { return [{ module_id: 'sayfa' }, { module_id: 'satis' }, { module_id: 'promosyon' }, { module_id: 'ilan' }]; },
     'rest/business_documents': function () { return [{ kind: 'vergi', status: 'approved', created_at: ago(60 * 24 * 3) }]; },
     'rpc/business_products_list': function () { return [{ id: 'p1', name: 'Filtre kahve', description: 'Günün çekirdeği', price_cents: 8500, available: true }, { id: 'p2', name: 'Cheesecake', description: null, price_cents: null, available: false }]; },
     'rest/institution_members': function () { return __QS.indexOf('ctx=inst') > -1 ? [{ role: 'sahip', status: 'active', can_publish: true, institution: { id: 'i1', kind: 'belediye', name: 'Çiftlikköy Belediyesi', il: 'Yalova', ilce: 'Çiftlikköy', hood_id: HOOD, alert_scope: 'ilce', alert_ilce: 'Çiftlikköy', status: 'active', verified: true, avatar_url: null } }] : []; },
@@ -101,6 +102,15 @@ try { if (__QS.indexOf('ctx=inst') > -1) localStorage.setItem('mh.prod.accountCo
     'rpc/post_complaint_message': function () { return null; },
     'rpc/set_complaint_visibility': function () { return null; },
     'rpc/delete_complaint': function () { return null; },
+    'rpc/jobs_list': function () { return [{ id: 'j1', title: 'Tezgâh görevlisi', description: 'Sabah vardiyası (07:00-15:00). Müşteri ilişkileri güçlü, takım çalışmasına yatkın.', employment: 'tam', salary_text: '25.000 ₺ + yemek', expires_at: new Date(Date.now() + 12 * 864e5).toISOString().slice(0, 10), business_name: 'Kafe Mola', hood_name: 'Sahil', ilce: 'Çiftlikköy', applied: false, mine: false }, { id: 'j2', title: 'Hafta sonu kurye', description: 'Mahalle içi teslimat, kendi motoru olan tercih edilir.', employment: 'yari', salary_text: '', expires_at: new Date(Date.now() + 5 * 864e5).toISOString().slice(0, 10), business_name: 'Sahil Eczanesi', hood_name: 'Sahil', ilce: 'Çiftlikköy', applied: true, mine: false }]; },
+    'rpc/my_job_applications': function () { return [{ id: 'a1', job_id: 'j2', title: 'Hafta sonu kurye', business_name: 'Sahil Eczanesi', status: 'shortlisted', reply: 'Cumartesi 10:00\'da uğrayabilirsiniz.', created_at: ago(900), job_active: true }]; },
+    'rpc/job_apply': function () { return 'x'; },
+    'rpc/job_application_withdraw': function () { return null; },
+    'rpc/business_jobs_list': function () { return [{ id: 'j1', title: 'Tezgâh görevlisi', employment: 'tam', salary_text: '25.000 ₺ + yemek', status: 'active', expires_at: new Date(Date.now() + 12 * 864e5).toISOString().slice(0, 10), expired: false, applications: 3, new_applications: 2 }]; },
+    'rpc/job_applications_list': function () { return [{ id: 'ap1', applicant_no: 'MH-48213', note: 'Üç yıl kafe deneyimim var, sabah vardiyasına uygunum.', contact: '', status: 'new', created_at: ago(120) }, { id: 'ap2', applicant_no: 'MH-30771', note: '', contact: 'ahmet@example.com', status: 'seen', created_at: ago(2000) }]; },
+    'rpc/job_application_update': function () { return null; },
+    'rpc/job_save': function () { return 'x'; },
+    'rpc/job_delete': function () { return null; },
     'rpc/update_complaint_status': function () { return null; },
     'rpc/business_promos_list': function () { return [{ id: 'q1', title: 'Hafta sonu 2 al 1 öde', description: 'Tüm içeceklerde', valid_until: '2026-12-20', active: true }]; }
   };
