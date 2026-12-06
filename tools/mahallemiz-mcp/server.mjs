@@ -1,0 +1,288 @@
+#!/usr/bin/env node
+/**
+ * Mahallemiz MCP sunucusu — Claude Desktop için yerel yönetim araçları.
+ *
+ * Güvenlik ilkeleri:
+ * - .secrets dosyaları Claude'a okutulmaz.
+ * - Veritabanı sorgusu varsayılan olarak salt okunur.
+ * - Dosya yazma, SQL uygulama ve deploy işlemleri açık onay kelimesi ister.
+ * - İnternete veya dış servise veri gönderilmez.
+ */
+import fs from 'node:fs/promises';
+import fss from 'node:fs';
+import path from 'node:path';
+import os from 'node:os';
+import readline from 'node:readline';
+import { spawn } from 'node:child_process';
+
+const ROOT = path.resolve(process.env.MAHALLEMIZ_ROOT || process.cwd());
+const SERVER_NAME = 'mahallemiz';
+const SERVER_VERSION = '1.0.0';
+const BLOCKED = ['.secrets', '.git', 'node_modules', '.env'];
+const ALLOWED_WRITE_EXT = new Set(['.js', '.mjs', '.css', '.html', '.md', '.sql', '.json', '.toml', '.txt', '.ps1', '.yml', '.yaml']);
+
+function send(obj) {
+  process.stdout.write(JSON.stringify(obj) + '\n');
+}
+function errorResponse(id, code, message) {
+  send({ jsonrpc: '2.0', id: id, error: { code: code, message: message } });
+}
+function ok(id, result) {
+  send({ jsonrpc: '2.0', id: id, result: result });
+}
+function textResult(text, isError) {
+  return { content: [{ type: 'text', text: String(text == null ? '' : text) }], isError: !!isError };
+}
+function safeJson(value) {
+  try { return JSON.stringify(value, null, 2); } catch (e) { return String(value); }
+}
+function truncate(text, max) {
+  text = String(text == null ? '' : text);
+  return text.length > max ? text.slice(0, max) + '\n… (kısaltıldı)' : text;
+}
+
+function parseEnvFile(file) {
+  const out = {};
+  try {
+    const raw = fss.readFileSync(file, 'utf8');
+    raw.split(/\r?\n/).forEach(function (line) {
+      if (!line || line.trim().startsWith('#')) return;
+      const i = line.indexOf('=');
+      if (i < 1) return;
+      const k = line.slice(0, i).trim();
+      let v = line.slice(i + 1).trim();
+      if ((v.startsWith('"') && v.endsWith('"')) || (v.startsWith("'") && v.endsWith("'"))) v = v.slice(1, -1);
+      out[k] = v;
+    });
+  } catch (e) {}
+  return out;
+}
+const SUPA_ENV = parseEnvFile(path.join(ROOT, '.secrets', 'supabase.env'));
+const CF_ENV = parseEnvFile(path.join(ROOT, '.secrets', 'cloudflare.env'));
+const SUPABASE_TOKEN = SUPA_ENV.SUPABASE_ACCESS_TOKEN || '';
+const SUPABASE_REF = SUPA_ENV.SUPABASE_PROJECT_REF || '';
+
+function assertInside(target) {
+  const full = path.resolve(target);
+  const rel = path.relative(ROOT, full);
+  if (rel === '..' || rel.startsWith('..' + path.sep) || path.isAbsolute(rel)) throw new Error('Proje klasörü dışına erişim engellendi.');
+  const lower = rel.toLowerCase();
+  for (const b of BLOCKED) {
+    if (lower === b || lower.startsWith(b + path.sep) || lower.includes(path.sep + b + path.sep)) throw new Error('Bu dosya/klasör güvenlik nedeniyle okunamaz veya yazılamaz: ' + b);
+  }
+  return full;
+}
+
+async function readProjectFile(relPath) {
+  const full = assertInside(path.join(ROOT, relPath));
+  const st = await fs.stat(full);
+  if (!st.isFile()) throw new Error('Bu bir dosya değil.');
+  if (st.size > 700000) throw new Error('Dosya çok büyük (700 KB üzeri); parça parça inceleyin.');
+  return await fs.readFile(full, 'utf8');
+}
+
+async function listProjectDir(relPath) {
+  const full = assertInside(path.join(ROOT, relPath || '.'));
+  const entries = await fs.readdir(full, { withFileTypes: true });
+  return entries
+    .filter(function (e) { return !BLOCKED.includes(e.name.toLowerCase()); })
+    .sort(function (a, b) { return a.name.localeCompare(b.name, 'tr'); })
+    .slice(0, 300)
+    .map(function (e) { return (e.isDirectory() ? '[klasör] ' : '') + e.name; })
+    .join('\n');
+}
+
+async function managementQuery(sql) {
+  if (!SUPABASE_TOKEN || !SUPABASE_REF) throw new Error('Supabase erişim bilgileri yerel .secrets/supabase.env içinde bulunamadı.');
+  const res = await fetch('https://api.supabase.com/v1/projects/' + encodeURIComponent(SUPABASE_REF) + '/database/query', {
+    method: 'POST',
+    headers: { Authorization: 'Bearer ' + SUPABASE_TOKEN, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ query: sql }),
+    signal: AbortSignal.timeout(90000)
+  });
+  const text = await res.text();
+  let data;
+  try { data = text ? JSON.parse(text) : null; } catch (e) { data = text; }
+  if (!res.ok) {
+    const msg = (data && (data.message || data.error)) || text.slice(0, 500) || ('HTTP ' + res.status);
+    throw new Error(String(msg));
+  }
+  return data;
+}
+
+function assertReadOnlySql(sql) {
+  const q = String(sql || '').trim();
+  if (!/^(select|with|explain)\b/i.test(q)) throw new Error('Salt okunur araç yalnızca SELECT/WITH/EXPLAIN sorgularını kabul eder.');
+  if (/;\s*\S/.test(q)) throw new Error('Tek seferde yalnızca tek sorgu çalıştırılabilir.');
+  if (/\b(insert|update|delete|merge|drop|alter|truncate|create|grant|revoke|call|do|copy|vacuum|reindex|refresh|comment|set|reset|listen|notify)\b/i.test(q)) {
+    throw new Error('Bu sorgu salt okunur değil. Yazma işlemleri için SQL dosyası + onay aracını kullanın.');
+  }
+  return q.replace(/;\s*$/, '');
+}
+
+async function sqlTool(sql) {
+  const q = assertReadOnlySql(sql);
+  const data = await managementQuery(q);
+  return truncate(safeJson(data), 60000);
+}
+
+async function sqlApplyTool(relPath, confirm) {
+  if (confirm !== 'UYGULA') throw new Error('SQL uygulamak için confirm alanına tam olarak UYGULA yazmalısınız.');
+  if (!/\.sql$/i.test(relPath) || /\.secrets|\.git/i.test(relPath)) throw new Error('Yalnızca proje içindeki bir .sql dosyası uygulanabilir.');
+  const full = assertInside(path.join(ROOT, relPath));
+  const sql = await fs.readFile(full, 'utf8');
+  if (!sql.trim()) throw new Error('SQL dosyası boş.');
+  if (sql.length > 200000) throw new Error('SQL dosyası çok büyük.');
+  const data = await managementQuery(sql);
+  return 'SQL dosyası uygulandı: ' + relPath + '\n\n' + truncate(safeJson(data), 20000);
+}
+
+function parseCommandOutput(stdout, stderr) {
+  const out = [];
+  if (stdout) out.push('stdout:\n' + stdout);
+  if (stderr) out.push('stderr:\n' + stderr);
+  return out.join('\n\n');
+}
+
+async function run(command, args, env, timeoutMs) {
+  return await new Promise(function (resolve, reject) {
+    const child = spawn(command, args, { cwd: ROOT, env: env, windowsHide: true });
+    let stdout = '';
+    let stderr = '';
+    let done = false;
+    const timer = setTimeout(function () {
+      if (done) return;
+      done = true;
+      try { child.kill(); } catch (e) {}
+      reject(new Error('İşlem zaman aşımına uğradı.'));
+    }, timeoutMs);
+    child.stdout.on('data', function (d) { stdout += String(d); });
+    child.stderr.on('data', function (d) { stderr += String(d); });
+    child.on('error', function (err) { if (done) return; done = true; clearTimeout(timer); reject(err); });
+    child.on('close', function (code) {
+      if (done) return;
+      done = true; clearTimeout(timer);
+      resolve({ code: code, stdout: stdout, stderr: stderr });
+    });
+  });
+}
+
+async function deployTool(confirm) {
+  if (confirm !== 'DEPLOY') throw new Error('Canlıya almak için confirm alanına tam olarak DEPLOY yazmalısınız.');
+  const pnpm = path.join(os.homedir(), '.dsh', 'dsh-runtimes', 'dsh-primary-runtime', 'dependencies', 'pnpm', 'bin', 'pnpm.cjs');
+  if (!fss.existsSync(pnpm)) throw new Error('pnpm yolu bulunamadı: ' + pnpm);
+  const env = Object.assign({}, process.env, CF_ENV);
+  const args = [pnpm, 'dlx', 'wrangler@4.169.1', 'pages', 'deploy', './prod', '--project-name=mahallemiz', '--branch=main', '--commit-dirty=true'];
+  const res = await run(process.execPath, args, env, 180000);
+  const output = parseCommandOutput(res.stdout, res.stderr);
+  if (res.code !== 0) throw new Error('Deploy başarısız (kod ' + res.code + ').\n\n' + truncate(output, 20000));
+  return 'Deploy tamamlandı.\n\n' + truncate(output, 20000);
+}
+
+async function writeFileTool(relPath, content, confirm) {
+  if (confirm !== 'YAZ') throw new Error('Dosya yazmak için confirm alanına tam olarak YAZ yazmalısınız.');
+  const rel = String(relPath || '').replace(/\\/g, '/');
+  if (!rel || rel.startsWith('/') || rel.includes('..')) throw new Error('Geçerli bir proje yolu verin.');
+  const ext = path.extname(rel).toLowerCase();
+  if (!ALLOWED_WRITE_EXT.has(ext)) throw new Error('Bu dosya türüne yazma izni yok: ' + ext);
+  const full = assertInside(path.join(ROOT, rel));
+  await fs.mkdir(path.dirname(full), { recursive: true });
+  await fs.writeFile(full, String(content == null ? '' : content), 'utf8');
+  return 'Dosya yazıldı: ' + rel + ' (' + String(content || '').length + ' karakter)';
+}
+
+async function accountsTool() {
+  const data = await managementQuery(
+    "select 'profil' as tur, id, display_name as ad, user_no as no, role as rol, null as ek from public.profiles order by created_at desc limit 25;" +
+    "select 'kurum' as tur, id, name as ad, null as no, status as rol, kind as ek from public.institutions order by created_at desc limit 25;" +
+    "select 'isletme' as tur, id, name as ad, null as no, status as rol, kind as ek from public.businesses order by created_at desc limit 25;"
+  );
+  return truncate(safeJson(data), 50000);
+}
+
+const TOOLS = [
+  {
+    name: 'mahallemiz_rehber',
+    description: 'Mahallemiz sitesinin mimarisini, hesap modelini, test hesaplarını, deploy/SQL kurallarını ve son yapılan işleri okur. Her görevden önce bunu oku.',
+    inputSchema: { type: 'object', properties: {}, additionalProperties: false }
+  },
+  {
+    name: 'mahallemiz_dosya_listele',
+    description: 'Mahallemiz proje klasöründeki dosyaları listeler. Gizli .secrets ve .git içeriği gösterilmez.',
+    inputSchema: { type: 'object', properties: { path: { type: 'string', description: 'Proje köküne göre klasör yolu; boş bırakılırsa kök listelenir.' } }, additionalProperties: false }
+  },
+  {
+    name: 'mahallemiz_dosya_oku',
+    description: 'Mahallemiz projesindeki bir metin dosyasını okur. .secrets, .env ve .git erişilemez.',
+    inputSchema: { type: 'object', properties: { path: { type: 'string', description: 'Proje köküne göre dosya yolu, örn. prod/app.js.' } }, required: ['path'], additionalProperties: false }
+  },
+  {
+    name: 'mahallemiz_dosya_yaz',
+    description: 'Proje içinde bir metin dosyasını oluşturur veya değiştirir. Yalnızca onay kelimesi YAZ ile çalışır. Değişiklikten sonra sözdizimi kontrolü ve test önerilir.',
+    inputSchema: { type: 'object', properties: { path: { type: 'string' }, content: { type: 'string' }, confirm: { type: 'string', description: 'Tam olarak YAZ yazılmalı.' } }, required: ['path', 'content', 'confirm'], additionalProperties: false }
+  },
+  {
+    name: 'mahallemiz_veritabani_sorgula',
+    description: 'Supabase üzerinde salt okunur SQL çalıştırır. Yalnızca SELECT/WITH/EXPLAIN kabul edilir; yazma işlemleri için SQL dosyası aracını kullanın.',
+    inputSchema: { type: 'object', properties: { sql: { type: 'string', description: 'Tek bir salt okunur SQL sorgusu.' } }, required: ['sql'], additionalProperties: false }
+  },
+  {
+    name: 'mahallemiz_sql_uygula',
+    description: 'Proje içindeki bir .sql dosyasını Supabase üzerinde uygular. Geri dönüşü zor olabilir; yalnızca kullanıcı açıkça onayladığında, confirm=UYGULA ile çalıştırın.',
+    inputSchema: { type: 'object', properties: { path: { type: 'string', description: 'Örn. marketing/yeni-migration.sql.' }, confirm: { type: 'string', description: 'Tam olarak UYGULA yazılmalı.' } }, required: ['path', 'confirm'], additionalProperties: false }
+  },
+  {
+    name: 'mahallemiz_deploy',
+    description: 'prod/ klasörünü Cloudflare Pages üzerinde canlıya alır. Yalnızca kullanıcı açıkça onayladığında, confirm=DEPLOY ile çalıştırın. Önce sözdizimi kontrolü yapın.',
+    inputSchema: { type: 'object', properties: { confirm: { type: 'string', description: 'Tam olarak DEPLOY yazılmalı.' } }, required: ['confirm'], additionalProperties: false }
+  },
+  {
+    name: 'mahallemiz_hesaplar',
+    description: 'Son oluşturulan profilleri, kurumları ve işletmeleri listeler. Parola, token veya e-posta sızdırmaz; hesap modelini anlamak için kullanılır.',
+    inputSchema: { type: 'object', properties: {}, additionalProperties: false }
+  }
+];
+
+const TOOL_MAP = Object.fromEntries(TOOLS.map(function (t) { return [t.name, t]; }));
+
+async function callTool(name, args) {
+  args = args || {};
+  if (name === 'mahallemiz_rehber') return await readProjectFile('marketing/claude-site-rehberi.md');
+  if (name === 'mahallemiz_dosya_listele') return await listProjectDir(args.path || '.');
+  if (name === 'mahallemiz_dosya_oku') return truncate(await readProjectFile(args.path), 70000);
+  if (name === 'mahallemiz_dosya_yaz') return await writeFileTool(args.path, args.content, args.confirm);
+  if (name === 'mahallemiz_veritabani_sorgula') return await sqlTool(args.sql);
+  if (name === 'mahallemiz_sql_uygula') return await sqlApplyTool(args.path, args.confirm);
+  if (name === 'mahallemiz_deploy') return await deployTool(args.confirm);
+  if (name === 'mahallemiz_hesaplar') return await accountsTool();
+  throw new Error('Bilinmeyen araç: ' + name);
+}
+
+const rl = readline.createInterface({ input: process.stdin, crlfDelay: Infinity });
+rl.on('line', async function (line) {
+  let msg;
+  try { msg = JSON.parse(line); } catch (e) { return; }
+  const id = msg.id;
+  const method = msg.method;
+  if (method === 'initialize') {
+    ok(id, { protocolVersion: '2024-11-05', capabilities: { tools: { listChanged: false } }, serverInfo: { name: SERVER_NAME, version: SERVER_VERSION } });
+    return;
+  }
+  if (method === 'notifications/initialized') return;
+  if (method === 'ping') { ok(id, {}); return; }
+  if (method === 'tools/list') { ok(id, { tools: TOOLS }); return; }
+  if (method === 'tools/call') {
+    const name = msg.params && msg.params.name;
+    const args = msg.params && msg.params.arguments;
+    try {
+      const result = await callTool(name, args);
+      ok(id, textResult(result, false));
+    } catch (e) {
+      ok(id, textResult(e && e.message ? e.message : String(e), true));
+    }
+    return;
+  }
+  if (id != null) errorResponse(id, -32601, 'Method not found: ' + method);
+});
+process.on('uncaughtException', function (e) { console.error('MCP uncaught:', e); });
+process.on('unhandledRejection', function (e) { console.error('MCP rejection:', e); });

@@ -1,0 +1,150 @@
+# Mahallemiz — Claude İçin Site Rehberi
+
+Bu dosya Claude Desktop'un Mahallemiz MCP sunucusu üzerinden okuyacağı operasyon rehberidir.
+Burada **hiçbir gizli anahtar, parola veya servis anahtarı yoktur**. Gizli bilgiler yerel
+`.secrets` dosyalarında kalır; MCP araçları bunları kullanır ama Claude'a göstermez.
+
+## Site
+
+- Ad: Mahallemiz
+- Adres: https://mahallemiz.net
+- Amaç: Türkiye'de mahalle ölçeğinde komşuluk ve yerel dayanışma ağı.
+- Dil: Türkçe.
+- Marka: orijinal ev ikonu + “Mahallemiz” yazısı.
+- Statik PWA, build adımı yok. Kaynak: `prod/`.
+
+## Teknoloji
+
+- Frontend: Vanilla JavaScript SPA, `prod/app.js`, `prod/styles.css`, `prod/index.html`.
+- PWA: `prod/sw.js`, `prod/manifest.json`.
+- Backend: Supabase (Postgres + Auth + Storage), proje ref: `mxywhidfpwyuqwvpdaxf`.
+- Hosting: Cloudflare Pages projesi: `mahallemiz`.
+- Özel alan adı: `mahallemiz.net`.
+- Cloudflare Pages Functions: `functions/` (ör. `/api/auth/send-link`, `/api/admin/approval-email`).
+- Yönetici paneli: `/admin` (Cloudflare Access ile korunur), `prod/admin.js`.
+- E-posta: Resend API; gönderen `noreply@mahallemiz.net`, yanıt `destek@mahallemiz.net`.
+- Auth yöntemleri: Google, e-posta magic link, parola, passkey/parmak izi, 2FA.
+- RLS + SECURITY DEFINER RPC'ler kullanılır.
+
+## Çalışma kuralları
+
+- Demo sayfası, sahte ekran veya örnek sayfa oluşturma.
+- Logo/marka değiştirme.
+- Kullanıcı istemedikçe tam sayfa yeniden tasarım yapma; küçük ve geri alınabilir değişiklikler yap.
+- Frontend dosyaları değişince cache-busting query string'leri artır:
+  - `app.js?v=N` (index)
+  - `styles.css?v=N` (tüm HTML dosyaları)
+  - `admin.js?v=N` (admin.html)
+- Deploy öncesi `node --check prod/app.js` ve `node --check prod/admin.js`.
+- Deploy komutu MCP `mahallemiz_deploy` aracıyla yapılır; onay ister.
+- Veritabanı şemasını değiştirmeden önce migration SQL dosyası üret ve onaya sun.
+- Üretimde kullanıcı verisi silme; test kayıtlarını temizle.
+- RLS/güvenlik kontrollerini zayıflatma.
+- Gerçek parola, API anahtarı veya servis anahtarı isteme/yazma.
+
+## Hesap modeli
+
+### Sakin hesabı
+- Her kullanıcının temel hesabıdır.
+- Kendi mahallesinin akışını görür.
+- Paylaşım, yorum, oy, etkinlik katılımı yapabilir.
+- `profiles.role = 'sakin'` (admin ayrıcalıklı).
+
+### Misafir mahalle
+- Sakin hesabının ikinci mahalleyi yalnızca okuma modunda görmesidir.
+- Paylaşım/yorum yapılamaz.
+- Bağlam `guest` olarak temsil edilir.
+
+### Kurum hesabı
+- Belediye veya muhtar hesabı.
+- `institutions` tablosu; `owner_id` ve `institution_members` üyeleri.
+- Kurum normal paylaşımı il düzeyinde görünür.
+- Resmî uyarı bandı yalnızca kurumun yetki sınırında gösterilir.
+- Kurum kendi normal paylaşımlarını düzenleyip silebilir.
+- Kurum, işletme açamaz.
+- Kurum hesabı, sakin kimliğinden ayrı bir içerik kimliğidir.
+
+### İşletme hesabı
+- `businesses` tablosu, `owner_id` ve `business_members`.
+- İşletme paylaşımı kendi kimliğiyle yapılır; sakin kişisel hesabıyla karışmaz.
+- İşletme il düzeyinde akış görür.
+- İşletme kendi paylaşımlarını düzenleyip silebilir.
+- Kurum bağlamında sakinin işletmesi “benim işletmem” olarak gösterilmez.
+
+## Önemli ürün davranışları
+
+- Profil butonu: aktif hesabın paylaşımları + istatistikleri + diğer paylaşımlara yapılan yorumlar.
+- Ayarlar (çark): yalnızca ayarlar; paylaşım/istatistik gösterilmez.
+- Mobilde sakin hesabı ayarları, profil başlığındaki yeşil tik işaretinin sağındaki çark ile açılır.
+- Düzenlenen paylaşımda “· düzenlenmiştir” etiketi görünür.
+- Kurum ve işletme bağlamında işletme başvurusu ifadeleri gösterilmez.
+- Site performansı zaman aralıkları: 1 / 7 / 30 / 90 gün.
+- Admin panelinde “Bugün ziyaret eden üyeler” listelenir; yöneticinin kendi ziyaretleri hariçtir.
+- Trafik istatistiklerinde IP ve tam user-agent gösterilmez; anonim ziyaretçiler kimliklendirilmez.
+
+## Test hesapları ve kimlikler
+
+Bunlar gizli değildir; yalnızca geliştirme bağlamıdır.
+
+- Yönetici/test profili: `5e0063f3-50a3-4297-8357-2dd825a9c0e2`
+  - E-posta: `mehmetalper77@gmail.com`
+  - Kullanıcı no: `MH-932212`
+  - Rol: admin
+- Test kurumu: `Test Belediyesi (Deneme)`
+  - ID: `b1d3e4ae-3279-4051-a55f-56899585a161`
+  - Yalova / Çiftlikköy
+- Test işletmesi: `Mahallemiz.net`
+  - ID: `ad20978e-b359-4772-acdc-14614352da30`
+  - Mahalle: Sahil
+- Sakin mahallesi: Sahil (`hood_id` 31566)
+- Misafir mahallesi: Dikilitaş
+- Başka bir test kullanıcısı: Dilek Ö. (`MH-281598`)
+- Test işletme paylaşımı: “test işletmem” — kullanıcı içeriğidir; silme.
+
+### Giriş
+
+- Yönetici e-postası: `mehmetalper77@gmail.com`
+- Parola veya servis anahtarı Claude'a verilmez.
+- MCP sunucusu yerel oturum/anahtarları kendi çalıştırır.
+- Admin paneli `/admin` Cloudflare Access ile korunur.
+
+## Bilinen altyapı
+
+- Supabase Management API üzerinden SQL çalıştırılabilir; MCP `mahallemiz_veritabani_sorgula` salt okunur.
+- Yerel `.secrets/supabase.env`: Supabase erişim anahtarı, proje ref.
+- Yerel `.secrets/cloudflare.env`: Cloudflare API token, account ID.
+- Yerel `.secrets/resend.env`: Resend anahtarı.
+- **Bu dosyaların içeriği Claude'a gönderilmez.**
+- Cloudflare deploy: `wrangler@4.169.1 pages deploy ./prod --project-name=mahallemiz --branch=main --commit-dirty=true`.
+- Node/pnpm yolları kullanıcının DSH runtime dizinindedir; MCP sunucusu otomatik bulur.
+
+## Önemli SQL/RPC alanları
+
+- `hood_scope_feed_page(...)`: bölge/hesap bağlamına göre akış.
+- `create_business_post`, `update_business_post`, `delete_business_post`.
+- `update_institution_post`, `delete_institution_post`.
+- `create_account_comment`, `account_profile_posts`, `account_profile_comments`.
+- `create_context_group`, `groups.institution_id/business_id`.
+- `admin_traffic_stats`, `admin_traffic_users`.
+- `review_resident_verification`, `review_business`, `review_institution`.
+- Approval email: `functions/api/admin/approval-email.js`.
+
+## Son yapılan işler
+
+- Hesap bağlamına göre akış, paylaşım, yorum, grup ve mesaj kimliği.
+- Kurum/işletme paylaşım düzenleme-silme.
+- Düzenlenmiş paylaşım etiketi.
+- Profil paylaşımları/istatistikleri ve yorumlar.
+- Profil/ayarlar ayrımı.
+- Mobil sakin hesabı ayarlar çarkı.
+- Kurum bağlamında işletme açma ifadelerinin kaldırılması.
+- Admin onay e-postası.
+- Google OAuth beyaz ekran düzeltmesi.
+- Site performansı 1/7/30/90 gün ve bugünkü ziyaretçi listesi.
+- Arayüz okunabilirlik/font büyütme.
+
+## Claude'a not
+
+Bir değişiklik isteğinde önce `mahallemiz_rehber` aracını oku. Sonra ilgili dosyayı incele.
+Değişiklikten sonra sözdizimi kontrolü yap, mümkünse MCP dosya okuma ve SQL sorgusuyla doğrula.
+Deploy ve SQL uygulama araçları onay ister; kullanıcı onaylamadan çalıştırma.
