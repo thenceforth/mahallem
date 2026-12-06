@@ -20,6 +20,8 @@ Claude uygulamasında **Mahallemiz** araçlarını görebilirsin.
 - `mahallemiz_rehber` — sitenin mimarisi, hesap modeli, test hesapları, kurallar.
 - `mahallemiz_konum` — yerel proje kökü, Node sürümü, GitHub push durumu, son commitler ve canlı sürümler.
 - `mahallemiz_gunluk_oku` / `mahallemiz_gunluk_ekle` — Claude ve DSH’nin ortak çalışma günlüğü.
+- `mahallemiz_terminal` — proje kökünde PowerShell komutu (confirm=ÇALIŞTIR).
+- `mahallemiz_ekran_goruntusu` — headless Chrome/Edge ile canlı site ekran görüntüsü.
 - `mahallemiz_dosya_listele` / `mahallemiz_dosya_oku` — proje dosyaları (gizli dosyalar hariç).
 - `mahallemiz_dosya_yaz` — dosya oluşturma/değiştirme (`confirm: YAZ`).
 - `mahallemiz_veritabani_sorgula` — salt okunur SQL.

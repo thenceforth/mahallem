@@ -372,6 +372,51 @@ async function worklogAppendTool(args) {
   return 'Çalışma günlüğüne eklendi: ' + stamp + ' · ' + actor;
 }
 
+async function terminalTool(command, confirm) {
+  if (confirm !== 'ÇALIŞTIR') throw new Error('Komut çalıştırmak için confirm alanına tam olarak ÇALIŞTIR yazmalısınız.');
+  const cmd = String(command || '').trim();
+  if (!cmd) throw new Error('Komut boş.');
+  if (cmd.length > 5000) throw new Error('Komut çok uzun.');
+  if (/\.secrets|SUPABASE_SERVICE_ROLE_KEY|CLOUDFLARE_API_TOKEN|RESEND_API_KEY|service_role/i.test(cmd)) {
+    throw new Error('Gizli anahtar veya .secrets içeren komutlar engellendi.');
+  }
+  const ps = path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe');
+  const shell = fss.existsSync(ps) ? ps : 'powershell.exe';
+  const res = await run(shell, ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-Command', cmd], process.env, 120000);
+  const output = parseCommandOutput(String(res.stdout || '').slice(0, 90000), String(res.stderr || '').slice(0, 90000));
+  if (res.code !== 0) throw new Error('Komut başarısız (kod ' + res.code + ').\n\n' + output);
+  return output || 'Komut başarıyla çalıştı (çıktı yok).';
+}
+
+async function screenshotTool(targetUrl, width, height) {
+  const url = String(targetUrl || 'https://mahallemiz.net/').trim();
+  let u;
+  try { u = new URL(url); } catch (e) { throw new Error('Geçerli bir URL verin.'); }
+  const host = u.hostname.toLowerCase();
+  const allowed = host === 'mahallemiz.net' || host === 'www.mahallemiz.net' || host === 'localhost' || host === '127.0.0.1' || /^[a-z0-9-]+\.mahallemiz\.pages\.dev$/i.test(host);
+  if (!allowed) throw new Error('Yalnızca Mahallemiz alan adları veya localhost için ekran görüntüsü alınabilir.');
+  const candidates = [
+    'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
+    'C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe',
+    'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe',
+    'C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe'
+  ];
+  const browser = candidates.find(function (p) { return fss.existsSync(p); });
+  if (!browser) throw new Error('Chrome veya Edge bulunamadı.');
+  const w = Math.max(320, Math.min(1920, Number(width) || 1280));
+  const h = Math.max(480, Math.min(2400, Number(height) || 900));
+  const file = path.join(os.tmpdir(), 'mahallemiz-shot-' + Date.now() + '.png');
+  const profile = path.join(os.tmpdir(), 'mahallemiz-claude-chrome-' + Date.now());
+  const args = ['--headless=new', '--disable-gpu', '--no-sandbox', '--hide-scrollbars', '--no-first-run', '--user-data-dir=' + profile, '--window-size=' + w + ',' + h, '--virtual-time-budget=8000', '--screenshot=' + file, url];
+  const res = await run(browser, args, process.env, 90000);
+  if (res.code !== 0 || !fss.existsSync(file)) {
+    throw new Error('Ekran görüntüsü alınamadı.\n' + parseCommandOutput(res.stdout, res.stderr));
+  }
+  const stat = fss.statSync(file);
+  if (!stat.size) throw new Error('Ekran görüntüsü dosyası boş.');
+  return { text: 'Ekran görüntüsü alındı: ' + url + ' (' + w + 'x' + h + ', ' + stat.size + ' bayt)', imagePath: file };
+}
+
 async function accountsTool() {
   const data = await managementQuery(
     "select 'profil' as tur, id, display_name as ad, user_no as no, role as rol, null as ek from public.profiles order by created_at desc limit 25;" +
@@ -391,6 +436,16 @@ const TOOLS = [
     name: 'mahallemiz_konum',
     description: 'Mahallemiz projesinin yerel kökünü, Node sürümünü, GitHub remote/branch’ini, son commitleri, push durumunu, commitlenmemiş değişiklik özetini ve canlı script sürümlerini/health durumunu gösterir.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false }
+  },
+  {
+    name: 'mahallemiz_terminal',
+    description: 'Proje kökünde PowerShell komutu çalıştırır: git, node --check, test, curl, dosya işlemleri vb. Gizli anahtar/.secrets erişimi engellenir. Her komut için confirm=ÇALIŞTIR gerekir; tehlikeli komutları kullanıcı onayı olmadan çalıştırma.',
+    inputSchema: { type: 'object', properties: { command: { type: 'string', description: 'Çalıştırılacak PowerShell komutu.' }, confirm: { type: 'string', description: 'Tam olarak ÇALIŞTIR yazılmalı.' } }, required: ['command', 'confirm'], additionalProperties: false }
+  },
+  {
+    name: 'mahallemiz_ekran_goruntusu',
+    description: 'Mahallemiz sitesinin veya localhost’un headless Chrome/Edge ekran görüntüsünü alır. Görsel, Claude’a MCP image içeriği olarak döner.',
+    inputSchema: { type: 'object', properties: { url: { type: 'string', description: 'https://mahallemiz.net/ gibi izinli URL.' }, width: { type: 'number' }, height: { type: 'number' } }, additionalProperties: false }
   },
   {
     name: 'mahallemiz_gunluk_oku',
@@ -475,6 +530,8 @@ async function callTool(name, args) {
   args = args || {};
   if (name === 'mahallemiz_rehber') return await readProjectFile('marketing/claude-site-rehberi.md');
   if (name === 'mahallemiz_konum') return await locationTool();
+  if (name === 'mahallemiz_terminal') return await terminalTool(args.command, args.confirm);
+  if (name === 'mahallemiz_ekran_goruntusu') return await screenshotTool(args.url, args.width, args.height);
   if (name === 'mahallemiz_gunluk_oku') return await worklogReadTool(args.limit);
   if (name === 'mahallemiz_gunluk_ekle') return await worklogAppendTool(args);
   if (name === 'mahallemiz_dosya_listele') return await listProjectDir(args.path || '.');
@@ -511,7 +568,15 @@ rl.on('line', async function (line) {
     const args = msg.params && msg.params.arguments;
     try {
       const result = await callTool(name, args);
-      ok(id, textResult(result, false));
+      if (result && result.imagePath) {
+        const data = await fs.readFile(result.imagePath);
+        ok(id, { content: [
+          { type: 'image', data: data.toString('base64'), mimeType: 'image/png' },
+          { type: 'text', text: result.text || 'Ekran görüntüsü' }
+        ], isError: false });
+      } else {
+        ok(id, textResult(result, false));
+      }
     } catch (e) {
       ok(id, textResult(e && e.message ? e.message : String(e), true));
     }

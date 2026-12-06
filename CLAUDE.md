@@ -234,3 +234,28 @@ Deploy ve SQL uygulama araçları onay ister; kullanıcı onaylamadan çalışt�
 - Gizli anahtar/parola günlüğe veya sohbete yazılmaz.
 
 
+
+
+## Claude'un operasyonel yetkileri
+
+Claude Desktop MCP üzerinden şunları yapabilir:
+
+- **Terminal:** Proje kökünde PowerShell komutu çalıştırma
+  (`mahallemiz_terminal`, confirm=ÇALIŞTIR). Git, node --check, test, curl, dosya işlemleri.
+- **Git:** terminal üzerinden status/diff/log/add/commit/push.
+- **Deploy:** Cloudflare Pages (`mahallemiz_deploy`, confirm=DEPLOY).
+- **Veritabanı:** salt okunur SQL (`mahallemiz_veritabani_sorgula`) ve SQL dosyası uygulama
+  (`mahallemiz_sql_uygula`, confirm=UYGULA).
+- **Supabase:** proje/tablo/RLS bilgisi, Auth kullanıcıları, Storage bucket'ları.
+- **Mail:** Resend gönderilmiş mailler, mail detayı, alan adları.
+- **Tarayıcı:** canlı site/localhost ekran görüntüsü (`mahallemiz_ekran_goruntusu`).
+- **Dosya:** listeleme, okuma, yazma.
+- **Ortak günlük:** `mahallemiz_gunluk_oku` / `mahallemiz_gunluk_ekle`.
+- **Konum:** Node sürümü, GitHub push durumu, son commitler, canlı sürümler.
+- **Hesaplar:** profiller, kurumlar, işletmeler.
+
+Sınırlar:
+- Ham servis anahtarları Claude'a verilmez; araçlar yerel `.secrets` ile çalışır.
+- Terminal komutlarında `.secrets`/servis anahtarı ifadeleri engellenir.
+- Aynı anda iki ajan aynı dosyalara yazmamalıdır.
+- Claude'un sohbet bağlamı DSH'nin bağlamı değildir; ortak durum Git + WORKLOG.md üzerinden taşınır.
