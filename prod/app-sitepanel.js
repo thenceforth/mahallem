@@ -3,10 +3,10 @@
   // sitepanel modülü. app.js içinden window.MHMods.sitepanel(ctx) ile kurulur.
   window.MHMods = window.MHMods || {};
   window.MHMods.sitepanel = function (ctx) {
-    var esc = ctx.esc, icon = ctx.icon, siteConfirm = ctx.siteConfirm, toast = ctx.toast, publicName = ctx.publicName, api = ctx.api, refreshUnreadNotifications = ctx.refreshUnreadNotifications, renderApp = ctx.renderApp, openGroupDetail = ctx.openGroupDetail, siteMoney = ctx.siteMoney, siteDate = ctx.siteDate, siteDateTime = ctx.siteDateTime, pollOptions = ctx.pollOptions, state = ctx.state;
+    var esc = ctx.esc, icon = ctx.icon, siteConfirm = ctx.siteConfirm, toast = ctx.toast, publicName = ctx.publicName, api = ctx.api, refreshUnreadNotifications = ctx.refreshUnreadNotifications, renderApp = ctx.renderApp, openGroupDetail = ctx.openGroupDetail, groupParts = ctx.groupParts, bindGroupDetail = ctx.bindGroupDetail, openGroupChat = ctx.openGroupChat, siteMoney = ctx.siteMoney, siteDate = ctx.siteDate, siteDateTime = ctx.siteDateTime, pollOptions = ctx.pollOptions, state = ctx.state;
     async function openGroupSitePanel(groupId) {
       if (!state.groups.detail || state.groups.detail.group.id !== groupId) {
-        await openGroupDetail(groupId);
+        await openGroupDetail(groupId, true);
       }
       if (!state.groups.detail) { toast('Grup bulunamadı.'); return; }
       var d = state.groups.detail;
@@ -98,22 +98,33 @@
       }
     }
 
+    function renderGroupTab(tab, sp) {
+      if (!state.groups.detail || state.groups.detailLoading) return '<section class="prod-card"><div class="prod-empty">Grup yükleniyor…</div></section>';
+      var P = groupParts();
+      if (tab === 'uyeler') return P.members;
+      if (tab === 'davet') return P.inviteNo + P.inviteLink;
+      return (P.d.isOwner ? '<section class="prod-card"><h2>Yönetimi devret</h2><p class="prod-sub" style="margin-top:-3px">Grubu yönetmeyi aktif bir üyeye devredebilirsin.</p>' + P.transfer + '</section>' : '') + P.danger;
+    }
+
     function renderGroupSite() {
       var sp = state.sitePanel;
       var g = sp.group;
       if (!g) return '<div class="prod-card"><div class="prod-empty">Grup yükleniyor…</div></div>';
       var isVeli = g.kind === 'veli';
+      var gd = state.groups.detail;
+      if (gd && gd.group.id === sp.groupId) { sp.canManage = !!gd.canManage; sp.isOwner = !!gd.isOwner; }
       var members = state.groups.members || [];
       var balance = 0;
       sp.ledger.forEach(function (x) { balance += x.kind === 'income' ? Number(x.amount) || 0 : -(Number(x.amount) || 0); });
       var openPolls = sp.polls.filter(function (p) { return !p.closed; }).length;
       var pendingFeedback = sp.feedback.filter(function (f) { return f.status === 'new'; }).length;
+      var GRP = ['Grup', [['ozet', 'Özet', 'home'], ['uyeler', 'Üyeler', 'users'], ['sohbet', 'Sohbet', 'message']].concat(sp.canManage ? [['davet', 'Davet', 'plus'], ['ayar', 'Ayarlar', 'gear']] : [])];
       var G = isVeli ? [
-        ['', [['ozet', 'Özet', 'home']]],
+        GRP,
         ['Sınıf', [['sinif', 'Sınıf listesi', 'users'], ['gorusme', 'Veli Görüşmeleri', 'calendar'], ['kasa', 'Sınıf Kasası', 'bank']]],
         ['İletişim', [['duyuru', 'Duyurular', 'bell'], ['gorev', 'Ödev & Görevler', 'check'], ['anket', 'Anketler', 'chart'], ['gorus', 'Öneri & Şikayet', 'message'], ['toplanti', 'Toplantı & Etkinlik', 'calendar']]]
       ] : [
-        ['', [['ozet', 'Özet', 'home']]],
+        GRP,
         ['Site', [['birim', 'Bina & Daire', 'home'], ['hizmet', 'Aidat & Talepler', 'wallet'], ['kasa', 'Kasa ve Harcamalar', 'bank']]],
         ['İletişim', [['duyuru', 'Duyurular', 'bell'], ['anket', 'Anketler', 'chart'], ['gorus', 'Öneri & Şikayet', 'message'], ['toplanti', 'Toplantı & Etkinlik', 'calendar']]],
         ['Operasyon', [['gorev', 'Görevler', 'check'], ['vardiya', 'Güvenlik Vardiyası', 'clock']].concat(sp.canManage ? [['plaka', 'Plaka Defteri', 'shield']] : [])]
@@ -140,12 +151,13 @@
       else if (sp.tab === 'plaka') content = renderSitePlates();
       else if (sp.tab === 'gorusme') content = renderVeliMeetings();
       else if (sp.tab === 'sinif') content = renderVeliClass();
+      else if (sp.tab === 'uyeler' || sp.tab === 'davet' || sp.tab === 'ayar') content = renderGroupTab(sp.tab, sp);
       else content = renderSiteEvents();
       return '<div class="site-admin">' +
         '<div class="site-admin-head"><div class="site-admin-logo">' + icon(isVeli ? 'users' : 'bank', 24) + '</div>' +
           '<div class="site-admin-head-b"><p class="prod-eyebrow">' + (isVeli ? 'Veli grubu yönetimi paneli' : 'Site yönetimi paneli') + '</p><h1>' + esc(g.name) + '</h1>' +
           '<p class="prod-sub">' + members.length + ' üye · ' + (sp.canManage ? 'Yönetici görünümü' : 'Üye görünümü') + '</p></div>' +
-          '<button class="prod-btn ghost sm" data-site-back="1">← Gruba dön</button></div>' +
+          '<button class="prod-btn ghost sm" data-site-back="1">← Gruplarım</button></div>' +
         '<div class="site-kpis">' +
           '<button type="button" class="site-kpi" data-site-tab="kasa"><span>' + (isVeli ? 'Sınıf kasası' : 'Kasa bakiyesi') + '</span><b>' + siteMoney(balance) + '</b><small>Gelir − gider</small></button>' +
           '<button type="button" class="site-kpi" data-site-tab="' + (isVeli ? 'sinif' : 'birim') + '"><span>' + (isVeli ? 'Veli sayısı' : 'Grup üyesi') + '</span><b>' + members.length + '</b><small>' + (isVeli ? 'Aktif veli' : 'Aktif sakin') + '</small></button>' +
@@ -913,11 +925,15 @@
     }
 
     function bindGroupSite() {
+      bindGroupDetail();
       document.querySelectorAll('[data-site-back]').forEach(function (b) {
-        b.onclick = function () { state.view = 'groupDetail'; renderApp(); };
+        b.onclick = function () { state.view = 'groups'; renderApp(); };
       });
       document.querySelectorAll('[data-site-tab]').forEach(function (b) {
-        b.onclick = function () { state.sitePanel.tab = b.dataset.siteTab; renderApp(); };
+        b.onclick = function () {
+          if (b.dataset.siteTab === 'sohbet') { var sg = state.sitePanel.group; openGroupChat(state.sitePanel.groupId, sg ? sg.name : 'Grup', 'groupSite', sg ? sg.kind : ''); return; }
+          state.sitePanel.tab = b.dataset.siteTab; renderApp();
+        };
       });
       var veliMeetingForm = document.getElementById('veli-meeting-form');
       if (veliMeetingForm) veliMeetingForm.onsubmit = function (e) { e.preventDefault(); createVeliMeetingSlots(); };

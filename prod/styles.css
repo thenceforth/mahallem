@@ -4607,3 +4607,18 @@ html[data-theme="dark"] .tlp-danger { color:#f0a89b; border-color:#7a3d33; }
   .bz-hero-act .prod-btn { width:100%; }
   .bz-sec, .bz .jp-card { padding:16px; }
 }
+
+/* Menü ve sekmeler */
+.jb-tabs { align-self:flex-start; margin-bottom:2px; }
+@media (min-width:1041px) {
+  .prod-shell-side { top:0; height:calc(100vh - 30px); min-height:0; }
+  .prod-shell-nav { flex:1 1 auto; min-height:0; }
+  .prod-shell-nav button { padding:8px 12px; font-size:13.5px; }
+}
+@media (min-width:1041px) and (max-height:800px) {
+  .prod-shell-side { gap:8px; }
+  .prod-shell-side .prod-brand { padding-bottom:0; }
+  .prod-shell-nav { gap:0; }
+  .prod-shell-nav button { padding:6px 11px; }
+  .prod-shell-hood, .prod-shell-user { padding:7px 9px; }
+}

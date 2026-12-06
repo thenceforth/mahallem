@@ -124,7 +124,7 @@
           (mine ? '' : '<div class="chat-sender">' + esc(publicName(m.sender_display || 'Komşu')) + '</div>') +
           bodyHtml + '</div></div>';
       }).join('') : '<div class="chat-empty-wrap"><div class="chat-empty-ic">' + icon('message', 26) + '</div><b>Henüz mesaj yok</b><p>Grubun ilk mesajını sen yaz. Mesajlar yalnızca bu grubun üyelerine görünür.</p></div>';
-      var backLabel = c.returnView === 'groupDetail' ? 'Gruba dön' : 'Mesajlar';
+      var backLabel = (c.returnView === 'groupDetail' || c.returnView === 'groupSite') ? 'Gruba dön' : 'Mesajlar';
       var headIcon = c.groupKind === 'site' ? '🏢' : '👥';
       return '<div class="chat-screen"><div class="chat-head">' +
         '<button class="chat-back" data-chat-back="1" aria-label="' + backLabel + '">' + icon('arrow', 18) + '</button>' +
@@ -199,8 +199,8 @@
       document.querySelectorAll('[data-chat-back]').forEach(function (b) {
         b.onclick = function () {
           var c = state.messages.chat;
-          if (c && c.returnView === 'groupDetail') {
-            state.view = 'groupDetail'; renderApp();
+          if (c && (c.returnView === 'groupDetail' || c.returnView === 'groupSite')) {
+            state.view = c.returnView; renderApp();
           } else {
             state.view = 'messages'; loadMessages();
           }

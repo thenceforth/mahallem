@@ -62,7 +62,6 @@
     { id: 'talep', label: 'Talepler', icon: 'message', view: 'talep' },
     { id: 'widget', label: 'Widget', icon: 'layers', view: 'widget' },
     { id: 'businesses', label: 'İşletmeler', icon: 'store', view: 'businesses' },
-    { id: 'ilanlar', label: 'İş ilanları', icon: 'briefcase', view: 'ilanlar' },
     { id: 'groups', label: 'Gruplarım', icon: 'users', view: 'groups' },
     { id: 'messages', label: 'Mesajlar', icon: 'message', view: 'messages' },
     { id: 'notifications', label: 'Bildirimler', icon: 'bell', view: 'notifications' },
@@ -73,7 +72,7 @@
     if (view === 'feed' || view === 'events') return 'feed';
     if (view === 'mahalle') return 'mahalle';
     if (view === 'talep') return 'talep';
-    if (view === 'ilanlar') return 'ilanlar';
+    if (view === 'ilanlar') return 'businesses';
     if (view === 'kurumlar' || view === 'kurumlarDiger') return 'kurumlar';
     if (view === 'widget') return 'widget';
     if (view === 'businesses' || view === 'businessApply' || view === 'businessPanel' || view === 'businessSite') return 'businesses';
@@ -3121,6 +3120,7 @@ function toast(text) {
     return '<div class="prod-grid"><div class="prod-stack">' +
       '<div class="prod-page-h"><div><p class="prod-eyebrow">' + esc(state.feed.hoodName || 'Mahallen') + '</p><h1 class="prod-title">İşletmeler</h1>' +
         '<p class="prod-sub">' + (canApplyBusiness ? 'Mahallendeki gerçek işletmeler. İşletme açmak için önce sakin hesabınla giriş yapmalı; vergi levhanı yükleyerek başvurmalısın.' : 'Mahallendeki gerçek işletmeler.') + '</p></div>' + contextTriggerHtml(true, 'business-context-switcher') + '</div>' +
+      '<div class="jb-seg jb-tabs" role="group" aria-label="İşletmeler ve iş ilanları"><button type="button" data-view="businesses" aria-pressed="true">İşletmeler</button><button type="button" data-view="ilanlar" aria-pressed="false">İş ilanları</button></div>' +
       pharmacySectionHtml() +
       (owned.length ? '<section class="prod-card"><h2>Benim işletmelerim</h2>' + owned.map(function (x) {
         var biz = x.business;
@@ -3947,7 +3947,7 @@ function toast(text) {
       b.onclick = function () { b.disabled = true; restoreGroup(b.dataset.groupRestore); };
     });
     document.querySelectorAll('[data-group-open]').forEach(function (b) {
-      b.onclick = function () { openGroupDetail(b.dataset.groupOpen); };
+      b.onclick = function () { openGroup(b.dataset.groupOpen); };
     });
     document.querySelectorAll('[data-group-accept]').forEach(function (b) {
       b.onclick = function () { b.disabled = true; respondGroupInvitation(b.dataset.groupAccept, true); };
@@ -3995,8 +3995,14 @@ function toast(text) {
     }
   }
 
-  async function openGroupDetail(id) {
-    state.view = 'groupDetail';
+  function openGroup(id) {
+    var gr = (state.groups.all || []).filter(function (x) { return x.id === id; })[0];
+    if (gr && (gr.kind === 'site' || gr.kind === 'veli')) { state.sitePanel = { group: null, tab: 'ozet' }; state.view = 'groupSite'; renderApp(); openGroupSitePanel(id); return; }
+    openGroupDetail(id);
+  }
+
+  async function openGroupDetail(id, plain) {
+    if (state.view !== 'groupSite') state.view = 'groupDetail';
     state.groups.detailLoading = true;
     state.groups.detailError = '';
     state.groups.detail = null;
@@ -4030,6 +4036,7 @@ function toast(text) {
       state.groups.detailLoading = false;
       renderApp();
     }
+    if (!plain && state.view === 'groupDetail' && state.groups.detail && state.groups.detail.adminModule && state.groups.detail.group.id === id) openGroupSitePanel(id);
   }
 
   function groupRoleLabel(role, kind) {
@@ -4058,12 +4065,10 @@ function toast(text) {
     return [];
   }
 
-  var sitepanelMod = window.MHMods.sitepanel({ esc: function () { return esc.apply(this, arguments); }, icon: function () { return icon.apply(this, arguments); }, siteConfirm: function () { return siteConfirm.apply(this, arguments); }, toast: function () { return toast.apply(this, arguments); }, publicName: function () { return publicName.apply(this, arguments); }, api: function () { return api.apply(this, arguments); }, refreshUnreadNotifications: function () { return refreshUnreadNotifications.apply(this, arguments); }, renderApp: function () { return renderApp.apply(this, arguments); }, openGroupDetail: function () { return openGroupDetail.apply(this, arguments); }, siteMoney: function () { return siteMoney.apply(this, arguments); }, siteDate: function () { return siteDate.apply(this, arguments); }, siteDateTime: function () { return siteDateTime.apply(this, arguments); }, pollOptions: function () { return pollOptions.apply(this, arguments); }, state: state });
+  var sitepanelMod = window.MHMods.sitepanel({ esc: function () { return esc.apply(this, arguments); }, icon: function () { return icon.apply(this, arguments); }, siteConfirm: function () { return siteConfirm.apply(this, arguments); }, toast: function () { return toast.apply(this, arguments); }, publicName: function () { return publicName.apply(this, arguments); }, api: function () { return api.apply(this, arguments); }, refreshUnreadNotifications: function () { return refreshUnreadNotifications.apply(this, arguments); }, renderApp: function () { return renderApp.apply(this, arguments); }, openGroupDetail: function () { return openGroupDetail.apply(this, arguments); }, groupParts: function () { return groupDetailParts.apply(this, arguments); }, bindGroupDetail: function () { return bindGroupDetail.apply(this, arguments); }, openGroupChat: function () { return openGroupChat.apply(this, arguments); }, siteMoney: function () { return siteMoney.apply(this, arguments); }, siteDate: function () { return siteDate.apply(this, arguments); }, siteDateTime: function () { return siteDateTime.apply(this, arguments); }, pollOptions: function () { return pollOptions.apply(this, arguments); }, state: state });
   var openGroupSitePanel = sitepanelMod.openGroupSitePanel, renderGroupSite = sitepanelMod.renderGroupSite, bindGroupSite = sitepanelMod.bindGroupSite;
 
-  function renderGroupDetail() {
-    if (state.groups.detailLoading) return '<div class="prod-card"><div class="prod-empty">Grup yükleniyor…</div></div>';
-    if (!state.groups.detail) return '<div class="prod-card"><p class="prod-error">' + esc(state.groups.detailError || 'Grup bulunamadı.') + '</p><button class="prod-btn ghost" data-group-back="1">Gruplarıma dön</button></div>';
+  function groupDetailParts() {
     var d = state.groups.detail;
     var g = d.group;
     var members = state.groups.members || [];
@@ -4071,17 +4076,20 @@ function toast(text) {
     var adminTitle = isVeli ? 'Veli Grubu Yönetimi' : 'Site Yönetimi';
     var adminDesc = isVeli ? 'Veli grubu olarak oluşturuldu. Kurucu veli grubu yöneticisidir; yönetim aktif bir üyeye devredilebilir.' : 'Site yönetimi grubu olarak oluşturuldu. Kurucu site yöneticisidir; yönetim aktif bir üyeye devredilebilir.';
     var adminPanelLabel = isVeli ? 'Veli grubu panelini aç' : 'Site yönetimi panelini aç';
-    return '<div class="prod-business-apply"><button class="prod-linkbtn" data-group-back="1">← Gruplarım</button>' +
+    var pHead = '<div class="prod-business-apply"><button class="prod-linkbtn" data-group-back="1">← Gruplarım</button>' +
       '<div class="prod-page-h" style="margin-top:16px"><div><p class="prod-eyebrow">' + esc(groupVisibility(g.visibility)) + ' grup · ' + esc(groupKindLabel(g.kind)) + '</p>' +
-      '<h1 class="prod-title">' + esc(g.name) + '</h1><p class="prod-sub">' + (g.description ? esc(g.description) : 'Bu grubun henüz açıklaması yok.') + '</p></div></div>' +
-      (d.modules && d.adminModule && d.modules.indexOf(d.adminModule) >= 0 ? '<section class="prod-card" style="margin-bottom:14px"><div class="prod-row" style="justify-content:space-between;align-items:flex-start"><div><p class="prod-eyebrow" style="margin:0 0 4px">Otomatik modül</p><h2 style="margin:0">' + esc(adminTitle) + '</h2><p class="prod-sub" style="margin:4px 0 0">' + esc(adminDesc) + '</p>' + '<button class="prod-btn sm" style="margin-top:10px" data-site-panel="' + g.id + '">' + esc(adminPanelLabel) + '</button>' + '</div><span class="prod-badge">Yüklü</span></div>' +
+      '<h1 class="prod-title">' + esc(g.name) + '</h1><p class="prod-sub">' + (g.description ? esc(g.description) : 'Bu grubun henüz açıklaması yok.') + '</p></div></div>';
+    var pTransfer =
         (d.isOwner ? (function () {
           var others = members.filter(function (m) { return m.status === 'active' && m.profile_id !== g.owner_id; });
           if (!others.length) return '<p class="prod-note" style="margin-top:12px">Yönetimi devretmek için önce aktif bir üye eklemelisin.</p>';
           return '<div style="border-top:1px solid var(--prod-line);margin-top:12px;padding-top:12px"><label class="prod-field"><span>Yönetimi devret</span><select class="prod-select" id="group-transfer-member"><option value="">Aktif üye seç</option>' +
             others.map(function (m) { return '<option value="' + m.profile_id + '">' + esc(publicName(m.display_name)) + ' · ' + esc(m.user_no || 'sakin') + '</option>'; }).join('') +
             '</select></label><button class="prod-btn sm" type="button" data-group-transfer="1">Yönetimi devret</button></div>';
-        })() : '') + '</section>' : '') +
+        })() : '');
+    var pAdmin =
+      (d.modules && d.adminModule && d.modules.indexOf(d.adminModule) >= 0 ? '<section class="prod-card" style="margin-bottom:14px"><div class="prod-row" style="justify-content:space-between;align-items:flex-start"><div><p class="prod-eyebrow" style="margin:0 0 4px">Otomatik modül</p><h2 style="margin:0">' + esc(adminTitle) + '</h2><p class="prod-sub" style="margin:4px 0 0">' + esc(adminDesc) + '</p>' + '<button class="prod-btn sm" style="margin-top:10px" data-site-panel="' + g.id + '">' + esc(adminPanelLabel) + '</button>' + '</div><span class="prod-badge">Yüklü</span></div>' + pTransfer + '</section>' : '');
+    var pMembers =
       '<section class="prod-card"><div class="prod-row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Üyeler</h2><span class="prod-badge">' + members.length + ' kişi</span></div>' +
         '<div class="group-member-list">' + members.map(function (m) {
           var isMe = m.profile_id === state.session.user_id;
@@ -4093,12 +4101,15 @@ function toast(text) {
             (d.canManage && m.status === 'requested' ? '<button class="prod-btn sm" data-group-request-approve="' + m.profile_id + '">Onayla</button><button class="prod-btn ghost sm" data-group-request-reject="' + m.profile_id + '">Reddet</button>' :
               (d.canManage && g.kind === 'veli' && m.status === 'active' ? '<button class="prod-linkbtn" data-group-teacher="' + m.profile_id + '" data-teacher-state="' + (m.is_teacher ? '1' : '0') + '">' + (m.is_teacher ? 'Öğretmenliği kaldır' : 'Öğretmen yap') + '</button>' : '') +
               (d.canManage && m.profile_id !== g.owner_id && m.status !== 'requested' ? '<button class="prod-linkbtn group-member-remove" data-group-remove="' + m.profile_id + '" data-member-name="' + esc(m.display_name) + '">' + (m.status === 'invited' ? 'Daveti iptal et' : 'Çıkar') + '</button>' : '')) + '</div></div>';
-        }).join('') + '</div></section>' +
-      '<section class="prod-card" style="margin-top:14px"><h2>Grup sohbeti</h2><p class="prod-sub" style="margin-top:-3px">Grup üyeleriyle yalnızca bu gruba özel sohbet edin.</p><button class="prod-btn sm" data-group-chat="' + g.id + '" style="margin-top:8px">Sohbeti aç</button></section>' +
+        }).join('') + '</div></section>';
+    var pChat =
+      '<section class="prod-card" style="margin-top:14px"><h2>Grup sohbeti</h2><p class="prod-sub" style="margin-top:-3px">Grup üyeleriyle yalnızca bu gruba özel sohbet edin.</p><button class="prod-btn sm" data-group-chat="' + g.id + '" style="margin-top:8px">Sohbeti aç</button></section>';
+    var pInviteNo =
       (d.canManage ? '<section class="prod-card" style="margin-top:14px"><h2>Kişi davet et</h2>' +
         '<p class="prod-sub" style="margin-top:-3px">Yalnızca MH- numarasıyla davet gönderebilirsin. Davet edilen kişi bildirim alır; kabul ederse gruba katılır.</p>' +
         '<form id="group-invite-no-form" class="prod-row" style="margin-top:10px"><input class="prod-input" id="group-invite-no" maxlength="20" placeholder="MH-212489"><button class="prod-btn sm" type="submit">Davet et</button></form>' +
-        '<p class="prod-note">İsimle sakin arama, kişi listesi veya personel kaydı yapılamaz. Gruba katılım yalnızca MH numarasına gönderilen davetin kabulüyle olur.</p></section>' : '') +
+        '<p class="prod-note">İsimle sakin arama, kişi listesi veya personel kaydı yapılamaz. Gruba katılım yalnızca MH numarasına gönderilen davetin kabulüyle olur.</p></section>' : '');
+    var pInviteLink =
       (d.canManage ? '<section class="prod-card group-invite-card" style="margin-top:14px"><h2>Davet linki ve karekod</h2><p class="prod-sub" style="margin-top:-3px">Bağlantıyı veya karekodu paylaş. Daveti alan kişi üye değilse kayıt olduktan sonra katılım isteği gönderir; grup yöneticisinin onayıyla gruba katılır.</p>' +
         (state.groups.inviteLink
           ? '<div class="group-invite-link-row"><input class="prod-input" id="group-invite-link" readonly value="' + esc(state.groups.inviteLink.url) + '"><button class="prod-btn sm" type="button" data-copy-invite="1">Kopyala</button><button class="prod-btn ghost sm" type="button" data-wa-invite="1">WhatsApp</button></div>' +
@@ -4106,9 +4117,17 @@ function toast(text) {
             '<div class="group-invite-share-row"><button class="prod-btn sm" type="button" data-wa-qr="1">Karekodu WhatsApp’ta paylaş</button><button class="prod-btn ghost sm" type="button" data-download-qr="1">Karekodu indir</button></div>' +
             '<p class="prod-note">Karekod 30 gün geçerlidir. Yeni link oluşturmak için tekrar oluşturabilirsin.</p>'
           : '<button class="prod-btn sm" type="button" data-create-invite-link="' + g.id + '"' + (state.groups.inviteLoading ? ' disabled' : '') + '>' + (state.groups.inviteLoading ? 'Oluşturuluyor…' : 'Davet linki oluştur') + '</button>') +
-        '</section>' : '') +
-      (d.canManage ? '<section class="prod-card group-danger-zone" style="margin-top:14px"><h2>Grubu sil</h2><p class="prod-sub">Grup arşivlenir; üyeler, mesajlar, kasa, anketler ve diğer veriler 30 gün boyunca korunur. Bu süre içinde geri alabilirsin; süre dolunca kalıcı olarak silinir.</p><button class="prod-btn sm group-delete-btn" type="button" data-group-delete="' + g.id + '">Grubu sil</button></section>' : '') +
-      '</div>';
+        '</section>' : '');
+    var pDanger =
+      (d.canManage ? '<section class="prod-card group-danger-zone" style="margin-top:14px"><h2>Grubu sil</h2><p class="prod-sub">Grup arşivlenir; üyeler, mesajlar, kasa, anketler ve diğer veriler 30 gün boyunca korunur. Bu süre içinde geri alabilirsin; süre dolunca kalıcı olarak silinir.</p><button class="prod-btn sm group-delete-btn" type="button" data-group-delete="' + g.id + '">Grubu sil</button></section>' : '');
+    return { g: g, d: d, head: pHead, admin: pAdmin, transfer: pTransfer, members: pMembers, chat: pChat, inviteNo: pInviteNo, inviteLink: pInviteLink, danger: pDanger };
+  }
+
+  function renderGroupDetail() {
+    if (state.groups.detailLoading) return '<div class="prod-card"><div class="prod-empty">Grup yükleniyor…</div></div>';
+    if (!state.groups.detail) return '<div class="prod-card"><p class="prod-error">' + esc(state.groups.detailError || 'Grup bulunamadı.') + '</p><button class="prod-btn ghost" data-group-back="1">Gruplarıma dön</button></div>';
+    var P = groupDetailParts();
+    return P.head + P.admin + P.members + P.chat + P.inviteNo + P.inviteLink + P.danger + '</div>';
   }
 
   async function inviteGroupByNo(userNo) {

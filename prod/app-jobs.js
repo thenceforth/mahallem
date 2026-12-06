@@ -75,7 +75,7 @@
       var NOUN = { mahalle: 'Mahallende', ilce: 'İlçende', il: 'İlinde' };
       var n = j.list.length;
       var sub = j.loading ? 'Yükleniyor…' : n ? NOUN[j.scope] + ' ' + n + ' açık pozisyon var.' : NOUN[j.scope] + ' açık pozisyon yok.';
-      var head = '<header class="jb-head"><div><h2>Mahallendeki işler</h2><p>' + sub + '</p></div><div class="jb-seg" role="group" aria-label="İlan kapsamı">' +
+      var head = '<div class="jb-seg jb-tabs" role="group" aria-label="İşletmeler ve iş ilanları"><button type="button" data-view="businesses" aria-pressed="false">İşletmeler</button><button type="button" data-view="ilanlar" aria-pressed="true">İş ilanları</button></div><header class="jb-head"><div><h2>Mahallendeki işler</h2><p>' + sub + '</p></div><div class="jb-seg" role="group" aria-label="İlan kapsamı">' +
         SCOPES.map(function (s) { return '<button type="button" data-job-scope="' + s[0] + '" aria-pressed="' + (j.scope === s[0]) + '">' + s[1] + '</button>'; }).join('') + '</div></header>' +
         '<p class="jb-note">Başvurduğunda adın ve profilin paylaşılmaz; işletme seni yalnızca anonim numaranla görür.</p>';
       if (j.loading && !j.list.length && !j.mine.length) return '<div class="jb-wrap">' + head + '</div>';
