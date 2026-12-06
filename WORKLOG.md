@@ -351,3 +351,10 @@ Buraya parola, API anahtarı, servis anahtarı veya kişisel veri yazılmaz.
 - **Deploy:** Cloudflare Pages; app-sitepanel v12, sw shell-v33
 - **Not:** 3A veli grubu panelinde canlı doğrulandı; site yönetimi metni değişmeden kaldı.
 
+## 2026-12-06 21:01 (Europe/Istanbul)
+- **Aktör:** DSH
+- **Özet:** Veli grubu (ve site yönetimi) yöneticilerine öneri/şikayet kaydını silme yetkisi eklendi. Kayıt kartında onaylı “Sil” düğmesi; site_delete_feedback RPC’si grup yöneticisi/öğretmen yetkisi kontrol ediyor. Veli formu gönderim bildirimi de “öğretmene iletildi” olarak uyarlandı.
+- **Dosyalar:** backend/supabase/migrations/143_feedback_delete.sql, prod/app-sitepanel.js, prod/index.html, prod/sw.js
+- **Deploy:** Cloudflare Pages; app-sitepanel v13, sw shell-v34
+- **Not:** Canlıda 3A veli grubu panelinde Sil düğmesi doğrulandı; RPC rollback testi başarılı.
+

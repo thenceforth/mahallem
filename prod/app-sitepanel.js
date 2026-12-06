@@ -517,7 +517,8 @@
         return '<section class="prod-card site-feedback-card"><div class="site-item-head"><div><div class="site-badge-line">' + publication + '<span class="site-status-pill ' + x.status + '">' + esc(statuses[x.status] || x.status) + '</span></div><h3>' + (x.kind === 'complaint' ? '⚠️ ' : '💡 ') + esc(x.title) + '</h3><small>' + esc(kinds[x.kind] || '') + ' · ' + siteDate(x.created_at) + (x.published_at ? ' · Yayın: ' + siteDate(x.published_at) : '') + '</small></div>' +
           (sp.canManage ? '<div class="site-feedback-actions">' +
             '<button class="prod-linkbtn ' + (x.published ? 'site-danger-link' : '') + '" data-feedback-publish="' + x.id + '" data-feedback-published="' + (x.published ? '1' : '0') + '">' + (x.published ? 'Yayından kaldır' : 'Yayınla') + '</button>' +
-            '<select class="prod-select site-status-select" data-feedback-status="' + x.id + '"><option value="new"' + (x.status === 'new' ? ' selected' : '') + '>Yeni</option><option value="reviewing"' + (x.status === 'reviewing' ? ' selected' : '') + '>İnceleniyor</option><option value="resolved"' + (x.status === 'resolved' ? ' selected' : '') + '>Çözüldü</option></select></div>' : '') + '</div>' +
+            '<select class="prod-select site-status-select" data-feedback-status="' + x.id + '"><option value="new"' + (x.status === 'new' ? ' selected' : '') + '>Yeni</option><option value="reviewing"' + (x.status === 'reviewing' ? ' selected' : '') + '>İnceleniyor</option><option value="resolved"' + (x.status === 'resolved' ? ' selected' : '') + '>Çözüldü</option></select>' +
+            '<button class="prod-linkbtn site-danger-link" type="button" data-feedback-delete="' + x.id + '">Sil</button></div>' : '') + '</div>' +
           (x.body ? '<p class="prod-sub" style="margin:8px 0 0">' + esc(x.body) + '</p>' : '') + '</section>';
       }).join('') : '<section class="prod-card"><div class="prod-empty">Henüz öneri veya şikayet yok.</div></section>';
       var feedbackIntro = isVeli
@@ -1191,7 +1192,7 @@
         e.preventDefault();
         try {
           await api('/rest/v1/rpc/site_add_feedback', { method: 'POST', body: JSON.stringify({ p_group_id: state.sitePanel.groupId, p_kind: document.getElementById('site-feedback-kind').value, p_title: document.getElementById('site-feedback-title').value, p_body: document.getElementById('site-feedback-body').value }) });
-          toast('Gönderin site yönetimine iletildi.');
+          toast('Gönderin ' + (state.sitePanel.group && state.sitePanel.group.kind === 'veli' ? 'öğretmene' : 'site yönetimine') + ' iletildi.');
           await loadSitePanel();
         } catch (err) { toast(err.message || 'Gönderilemedi.'); }
       };
@@ -1201,6 +1202,17 @@
             await api('/rest/v1/rpc/site_set_feedback_status', { method: 'POST', body: JSON.stringify({ p_feedback_id: s.dataset.feedbackStatus, p_status: s.value }) });
             toast('Durum güncellendi.');
           } catch (err) { toast(err.message || 'Durum güncellenemedi.'); }
+        };
+      });
+      document.querySelectorAll('[data-feedback-delete]').forEach(function (b) {
+        b.onclick = async function () {
+          var sure = await siteConfirm({ title: 'Kaydı sil?', text: 'Bu öneri/şikayet kaydı gruptan tamamen kaldırılacak. Bu işlem geri alınamaz.', confirmLabel: 'Sil', cancelLabel: 'Vazgeç', danger: true });
+          if (!sure) return;
+          try {
+            await api('/rest/v1/rpc/site_delete_feedback', { method: 'POST', body: JSON.stringify({ p_feedback_id: b.dataset.feedbackDelete }) });
+            toast('Kayıt silindi.');
+            await loadSitePanel();
+          } catch (err) { toast(err.message || 'Kayıt silinemedi.'); }
         };
       });
       document.querySelectorAll('[data-event-edit]').forEach(function (b) {
