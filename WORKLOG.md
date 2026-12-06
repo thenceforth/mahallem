@@ -271,3 +271,10 @@ Buraya parola, API anahtarı, servis anahtarı veya kişisel veri yazılmaz.
 - **Deploy:** Cloudflare Pages; app.js v292, app-bizlist v2, app-sitepanel v9, styles v185, sw shell-v21
 - **Not:** Canlıda ilçe listesi ve yakınımdaki eczaneler (konum izniyle) test edildi. API: eczaneadresi.com (kaynak e-Devlet/TİTCK).
 
+## 2026-12-06 19:22 (Europe/Istanbul)
+- **Aktör:** DSH
+- **Özet:** Nöbetçi eczane “Yol tarifi” bağlantısı düzeltildi. API’nin mapsUrl alanı yalnızca eczane adı + sokak adresi içeriyordu ve arama URL’siydi; artık istemcide ad + açık adres + ilçe + il ile Google Maps yol tarifi (destination) URL’si üretiliyor. Koordinat varsa koordinat kullanılıyor.
+- **Dosyalar:** prod/app.js, prod/index.html, prod/sw.js
+- **Deploy:** Cloudflare Pages; app.js v293, sw shell-v22
+- **Not:** Sembol Eczanesi için canlı href tam adres + Çiftlikköy/Yalova içeriyor.
+

@@ -3044,6 +3044,16 @@ function toast(text) {
     try { return new Intl.DateTimeFormat('tr-TR', { timeZone: 'Europe/Istanbul', hour: '2-digit', minute: '2-digit' }).format(new Date(iso)); } catch (e) { return ''; }
   }
   function pharmHours(x) { var a = pharmTime(x.dutyStart), b = pharmTime(x.dutyEnd); return a && b ? a + '–' + b : 'Gece boyunca'; }
+  function pharmMapsUrl(x) {
+    var destination;
+    if (x.lat != null && x.lng != null) destination = Number(x.lat) + ',' + Number(x.lng);
+    else {
+      var name = String(x.name || 'Eczane');
+      if (name.slice(-8).toLocaleLowerCase('tr-TR') !== 'eczanesi') name += ' Eczanesi';
+      destination = [name, x.address, x.district, x.city].filter(Boolean).join(', ');
+    }
+    return 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(destination) + '&travelmode=driving';
+  }
   function pharmLocal(x) {
     var hood = (state.profile && state.profile.active_hood_name) || state.feed.hoodName || '';
     return hood && String(x.address || '').toLocaleLowerCase('tr-TR').indexOf(hood.toLocaleLowerCase('tr-TR')) > -1;
@@ -3059,7 +3069,7 @@ function toast(text) {
     else body = '<div class="pharm-grid">' + rows.map(function (x) {
       var name = String(x.name || 'Eczane');
       if (name.slice(-8).toLocaleLowerCase('tr-TR') !== 'eczanesi') name += ' Eczanesi';
-      return '<article class="pharm-card"><div class="pharm-head"><span class="pharm-ic">' + icon('plus', 18) + '</span><div><h3>' + esc(name) + '</h3><small>' + esc(x.district || '') + (x.city ? ' / ' + esc(x.city) : '') + '</small></div><span class="pharm-duty">' + (pharmLocal(x) ? 'Mahallende' : 'Nöbetçi') + '</span></div><p class="pharm-addr">' + esc(x.address || 'Adres bilgisi yok') + '</p><div class="pharm-meta"><span>' + icon('clock', 12) + ' ' + esc(pharmHours(x)) + '</span>' + (x.phoneE164 || x.phone ? '<span>' + icon('phone', 12) + ' ' + esc(x.phone || x.phoneE164) + '</span>' : '') + '</div><div class="pharm-actions">' + (x.phoneE164 ? '<a class="prod-btn sm" href="tel:' + esc(x.phoneE164) + '">Ara</a>' : '') + (x.mapsUrl ? '<a class="prod-btn ghost sm" href="' + esc(x.mapsUrl) + '" target="_blank" rel="noopener">Yol tarifi</a>' : '') + '</div></article>';
+      return '<article class="pharm-card"><div class="pharm-head"><span class="pharm-ic">' + icon('plus', 18) + '</span><div><h3>' + esc(name) + '</h3><small>' + esc(x.district || '') + (x.city ? ' / ' + esc(x.city) : '') + '</small></div><span class="pharm-duty">' + (pharmLocal(x) ? 'Mahallende' : 'Nöbetçi') + '</span></div><p class="pharm-addr">' + esc(x.address || 'Adres bilgisi yok') + '</p><div class="pharm-meta"><span>' + icon('clock', 12) + ' ' + esc(pharmHours(x)) + '</span>' + (x.phoneE164 || x.phone ? '<span>' + icon('phone', 12) + ' ' + esc(x.phone || x.phoneE164) + '</span>' : '') + '</div><div class="pharm-actions">' + (x.phoneE164 ? '<a class="prod-btn sm" href="tel:' + esc(x.phoneE164) + '">Ara</a>' : '') + (x.mapsUrl || x.address ? '<a class="prod-btn ghost sm" href="' + esc(pharmMapsUrl(x)) + '" target="_blank" rel="noopener">Yol tarifi</a>' : '') + '</div></article>';
     }).join('') + '</div>';
     return '<section class="prod-card pharm-section"><div class="pharm-title"><div><span class="prod-eyebrow">Sağlık</span><h2>Nöbetçi eczaneler</h2><p class="prod-sub">' + (mode === 'nearby' ? 'Konumuna en yakın nöbetçi eczaneler.' : 'İlçendeki bugünkü nöbetçi eczaneler.') + '</p></div><div class="pharm-switch"><button type="button" class="' + (mode === 'duty' ? 'on' : '') + '" data-pharm-mode="duty">İlçemdekiler</button><button type="button" class="' + (mode === 'nearby' ? 'on' : '') + '" data-pharm-mode="nearby">Yakınımdakiler</button></div></div>' + body + '<p class="pharm-source">Kaynak: <a href="https://eczaneadresi.com" target="_blank" rel="noopener">Eczane Adresi</a> · e-Devlet/TİTCK nöbet verisi. Gitmeden önce eczaneyi arayıp teyit edin. Acil durumda 112.</p></section>';
   }
