@@ -31,7 +31,7 @@
     onboard: { il: '', ilce: '', q: '', results: [], ils: [], ilceler: [], mode: 'home' },
     feed: { posts: [], loading: false, error: '', comments: {}, editId: null, stats: null, regionStats: [], scope: 'mahalle', switching: false, guestMode: false, viewHoodId: null, baseHoodId: null, contextKey: null, search: '', sort: 'recent', scopeLoading: false, scopeError: '', wide: null, nextCursor: null, hasMore: true, loadingMore: false, loadMoreError: '' },
     instProfile: { loading: false, row: null, error: '', data: null },
-    profilePosts: { loading: false, rows: [], error: '' },
+    profilePosts: { loading: false, rows: [], comments: [], error: '' },
     profileMode: 'activity',
     businesses: { rows: [], owned: [], loading: false, error: '', panel: null, panelLoading: false, panelError: '', site: null, siteLoading: false, siteError: '' },
     admin: { rows: [], institutions: [], loading: false, error: '' },
@@ -8576,10 +8576,15 @@ function toast(text) {
       var biz = currentBusinessAccount();
       var kind = inst ? 'institution' : biz ? 'business' : state.feed.guestMode ? 'guest' : 'resident';
       var id = inst ? inst.id : biz ? biz.id : null;
-      var rows = await api('/rest/v1/rpc/account_profile_posts', { method: 'POST', body: JSON.stringify({ p_context_kind: kind, p_context_id: id }) });
-      state.profilePosts.rows = rows || [];
+      var res = await Promise.all([
+        api('/rest/v1/rpc/account_profile_posts', { method: 'POST', body: JSON.stringify({ p_context_kind: kind, p_context_id: id }) }),
+        api('/rest/v1/rpc/account_profile_comments', { method: 'POST', body: JSON.stringify({ p_context_kind: kind, p_context_id: id }) })
+      ]);
+      state.profilePosts.rows = res[0] || [];
+      state.profilePosts.comments = res[1] || [];
     } catch (e) {
       state.profilePosts.rows = [];
+      state.profilePosts.comments = [];
       state.profilePosts.error = e.message || 'Paylaşımlar yüklenemedi.';
     } finally {
       state.profilePosts.loading = false;
@@ -8717,12 +8722,19 @@ function toast(text) {
         : '<section class="prod-card prod-profile-stats"><div><b>' + ppRows.length + '</b><span>Paylaşım</span></div><div><b>' + totals.views + '</b><span>Görüntülenme</span></div><div><b>' + totals.comments + '</b><span>Yorum</span></div><div><b>' + totals.clicks + '</b><span>Yorum tıklaması</span></div></section>' +
           (ppRows.length ? '<div class="prod-profile-post-list">' + ppPostHtml + '</div>' : '<section class="prod-card"><div class="prod-empty">Bu hesap adına henüz paylaşım yok.</div></section>')) +
       '</section>';
+    var ppComments = pp.comments || [];
+    var commentsHtml = ppComments.length ? ppComments.map(function (c) {
+      var targetAuthor = c.post_author || 'Komşu';
+      var targetPreview = String(c.post_body || '').slice(0, 120);
+      return '<article class="prod-profile-comment-row"><span class="prod-profile-comment-ic">' + icon('message', 14) + '</span><div><p>' + esc(c.body || '') + '</p><small><b>' + esc(targetAuthor) + '</b> paylaşımına · ' + esc(targetPreview) + (targetPreview.length >= 120 ? '…' : '') + '</small><time>' + esc(new Date(c.created_at).toLocaleString('tr-TR')) + '</time></div></article>';
+    }).join('') : '<section class="prod-card"><div class="prod-empty">Başka paylaşımlara yaptığın bir yorum yok.</div></section>';
+    var commentsSection = '<section class="prod-profile-section prod-profile-comments-section">' + sectionHead('Yorumlar', 'Diğer paylaşımlara yaptığın yorumlar', 'message') + '<div class="prod-profile-comment-list">' + commentsHtml + '</div></section>';
     if (state.profileMode === 'settings') {
       var settingsTitle = ppInst ? 'Kurum ayarları' : ppBiz ? 'İşletme ayarları' : state.feed.guestMode ? 'Misafir ayarları' : 'Ayarlar';
       var settingsHead = '<div class="prod-page-h" style="margin-bottom:14px"><div><p class="prod-eyebrow">Hesap</p><h1 class="prod-title">' + esc(settingsTitle) + '</h1><p class="prod-sub">Hesap güvenliği, bildirimler, mahalle ve hesap işlemleri.</p></div><button class="prod-btn ghost sm" type="button" data-profile-back="1">← Profile dön</button></div>';
       return '<div class="prod-profile-page">' + settingsHead + '<div class="prod-profile-layout"><div class="prod-profile-main">' + security + notifications + social + institutionCards + account + '</div><aside class="prod-profile-side">' + aside + '</aside></div></div>';
     }
-    return '<div class="prod-profile-page">' + hero + postsSection + '</div>';
+    return '<div class="prod-profile-page">' + hero + postsSection + commentsSection + '</div>';
   }
 
   function bindProfile() {}
