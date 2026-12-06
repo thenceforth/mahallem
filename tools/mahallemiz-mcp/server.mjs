@@ -59,6 +59,7 @@ function parseEnvFile(file) {
 }
 const SUPA_ENV = parseEnvFile(path.join(ROOT, '.secrets', 'supabase.env'));
 const CF_ENV = parseEnvFile(path.join(ROOT, '.secrets', 'cloudflare.env'));
+const RESEND_ENV = parseEnvFile(path.join(ROOT, '.secrets', 'resend.env'));
 const SUPABASE_TOKEN = SUPA_ENV.SUPABASE_ACCESS_TOKEN || '';
 const SUPABASE_REF = SUPA_ENV.SUPABASE_PROJECT_REF || '';
 const SUPABASE_URL = SUPA_ENV.SUPABASE_URL || (SUPABASE_REF ? 'https://' + SUPABASE_REF + '.supabase.co' : '');
@@ -223,6 +224,48 @@ async function storageTool() {
   return truncate(safeJson(data.map(function (b) { return { id: b.id, name: b.name, public: b.public, created_at: b.created_at, updated_at: b.updated_at }; })), 30000);
 }
 
+async function resendRequest(pathname) {
+  const key = RESEND_ENV.RESEND_API_KEY || '';
+  if (!key) throw new Error('Resend anahtarı yerel .secrets/resend.env içinde bulunamadı.');
+  const res = await fetch('https://api.resend.com' + pathname, {
+    headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' },
+    signal: AbortSignal.timeout(60000)
+  });
+  const text = await res.text();
+  let data;
+  try { data = text ? JSON.parse(text) : null; } catch (e) { data = text; }
+  if (!res.ok) throw new Error((data && (data.message || data.error)) || text.slice(0, 400) || ('HTTP ' + res.status));
+  return data;
+}
+
+async function mailsTool(limit, q) {
+  const n = Math.max(1, Math.min(100, Number(limit) || 20));
+  const data = await resendRequest('/emails?limit=' + n);
+  let rows = Array.isArray(data && data.data) ? data.data : [];
+  const needle = String(q || '').trim().toLowerCase();
+  if (needle) rows = rows.filter(function (m) {
+    return JSON.stringify({ to: m.to, from: m.from, subject: m.subject, id: m.id }).toLowerCase().includes(needle);
+  });
+  return truncate(safeJson({
+    object: data.object, has_more: data.has_more,
+    emails: rows.map(function (m) {
+      return { id: m.id, to: m.to, from: m.from, cc: m.cc, bcc: m.bcc, reply_to: m.reply_to, subject: m.subject, created_at: m.created_at, last_event: m.last_event, scheduled_at: m.scheduled_at };
+    })
+  }), 70000);
+}
+
+async function mailDetailTool(id) {
+  const clean = String(id || '').trim();
+  if (!/^[0-9a-f-]{8,64}$/i.test(clean)) throw new Error('Geçerli bir mail ID gerekli.');
+  const data = await resendRequest('/emails/' + encodeURIComponent(clean));
+  return truncate(safeJson(data), 90000);
+}
+
+async function mailDomainsTool() {
+  const data = await resendRequest('/domains');
+  return truncate(safeJson(data), 30000);
+}
+
 async function accountsTool() {
   const data = await managementQuery(
     "select 'profil' as tur, id, display_name as ad, user_no as no, role as rol, null as ek from public.profiles order by created_at desc limit 25;" +
@@ -287,6 +330,21 @@ const TOOLS = [
     name: 'mahallemiz_storage_listele',
     description: 'Supabase Storage bucket listesini gösterir. Dosya içeriği veya gizli anahtar döndürmez.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false }
+  },
+  {
+    name: 'mahallemiz_mailler',
+    description: 'Resend üzerinden gönderilmiş son e-postaları listeler (alıcı, konu, gönderen, tarih, teslim durumu). Ham API anahtarı döndürmez.',
+    inputSchema: { type: 'object', properties: { limit: { type: 'number', description: '1-100 arası kayıt; varsayılan 20.' }, q: { type: 'string', description: 'Alıcı, gönderen, konu veya ID içinde arama.' } }, additionalProperties: false }
+  },
+  {
+    name: 'mahallemiz_mail_detayi',
+    description: 'Resend’deki tek bir e-postanın tüm detayını (HTML/metin gövdesi dahil) getirir. Mail içeriği kişisel veri içerebilir.',
+    inputSchema: { type: 'object', properties: { id: { type: 'string', description: 'Resend mail ID.' } }, required: ['id'], additionalProperties: false }
+  },
+  {
+    name: 'mahallemiz_mail_domainleri',
+    description: 'Resend’e bağlı gönderim alan adlarını ve doğrulama durumlarını gösterir.',
+    inputSchema: { type: 'object', properties: {}, additionalProperties: false }
   }
 ];
 
@@ -305,6 +363,9 @@ async function callTool(name, args) {
   if (name === 'mahallemiz_supabase_bilgi') return await supabaseInfoTool();
   if (name === 'mahallemiz_auth_kullanicilari') return await authUsersTool(args.q);
   if (name === 'mahallemiz_storage_listele') return await storageTool();
+  if (name === 'mahallemiz_mailler') return await mailsTool(args.limit, args.q);
+  if (name === 'mahallemiz_mail_detayi') return await mailDetailTool(args.id);
+  if (name === 'mahallemiz_mail_domainleri') return await mailDomainsTool();
   throw new Error('Bilinmeyen araç: ' + name);
 }
 

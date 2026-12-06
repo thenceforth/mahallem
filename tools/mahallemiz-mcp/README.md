@@ -27,6 +27,9 @@ Claude uygulamasında **Mahallemiz** araçlarını görebilirsin.
 - `mahallemiz_supabase_bilgi` — tablolar, fonksiyonlar, RLS durumu.
 - `mahallemiz_auth_kullanicilari` — Auth kullanıcıları/e-posta araması.
 - `mahallemiz_storage_listele` — storage bucket listesi.
+- `mahallemiz_mailler` — son gönderilen e-postalar.
+- `mahallemiz_mail_detayi` — tek e-posta detayı.
+- `mahallemiz_mail_domainleri` — gönderim alan adları.
 
 ## Güvenlik
 

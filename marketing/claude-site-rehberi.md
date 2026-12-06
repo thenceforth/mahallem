@@ -167,4 +167,7 @@ Deploy ve SQL uygulama araçları onay ister; kullanıcı onaylamadan çalışt�
 - `mahallemiz_supabase_bilgi` — proje ref/URL, tablolar, fonksiyonlar, RLS durumu.
 - `mahallemiz_auth_kullanicilari` — Supabase Auth kullanıcıları/e-posta araması (parola yok).
 - `mahallemiz_storage_listele` — storage bucket listesi.
+- `mahallemiz_mailler` — Resend üzerinden gönderilmiş son e-postalar.
+- `mahallemiz_mail_detayi` — tek e-posta detayı (HTML/metin gövdesi).
+- `mahallemiz_mail_domainleri` — gönderim alan adları ve doğrulama durumu.
 - Ham servis anahtarları Claude'a verilmez; araçlar yerel `.secrets` ile çalışır.
