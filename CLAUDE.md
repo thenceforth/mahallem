@@ -259,3 +259,10 @@ Sınırlar:
 - Terminal komutlarında `.secrets`/servis anahtarı ifadeleri engellenir.
 - Aynı anda iki ajan aynı dosyalara yazmamalıdır.
 - Claude'un sohbet bağlamı DSH'nin bağlamı değildir; ortak durum Git + WORKLOG.md üzerinden taşınır.
+
+## app.js modül düzeni
+- Ana uygulama hâlâ tek IIFE (prod/app.js). Ayrılan parçalar prod/app-<ad>.js dosyalarıdır ve index.html'de app.js'ten ÖNCE yüklenir.
+- Modül kalıbı: window.MHMods.<ad> = function (ctx) { ...; return { ... }; }; app.js modülü ctx (state, api, esc, icon, ...) ile kurar. Yeni modül dosyasını prod/sw.js SHELL listesine ekle ve CACHE sürümünü artır.
+- Ayrılan: pp-events.js (etkinlik takvimi ve çevre il etkinlikleri). Sıradaki adaylar: işletme paneli, site/veli grup paneli.
+- Test harness (marketing/app-test/index.html) de modül dosyalarını app.js'ten önce yüklemelidir.
+

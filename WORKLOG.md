@@ -67,3 +67,10 @@ Buraya parola, API anahtarı, servis anahtarı veya kişisel veri yazılmaz.
 - **Deploy:** app.js v=268, styles.css v=160 canlı
 - **Not:** group_plate_log (yalnızca yönetici, metin, 90 gün gösterim, kalıcı temizleme RPC) ve group_shifts (üyeler görür, yönetici düzenler). Rollback migration başlığında. RPC'ler geri alınan SQL testiyle doğrulandı. Arayüz harness'te denenmedi.
 
+## 06.12.2026 19:38:39
+- **Aktör:** Claude
+- **Özet:** Belde/alt belediye katmanı, işletme Ürün-fiyat ve Promosyon modülleri, styles.css renk tokenlaştırma
+- **Dosyalar:** backend/supabase/migrations/045_belde_layer.sql, backend/supabase/migrations/046_admin_belde_tools.sql, backend/supabase/migrations/047_admin_institution_belde_column.sql, backend/supabase/migrations/048_business_catalog_promos.sql, prod/app.js, prod/isletme.js, prod/admin-views-orgs.js, prod/styles.css
+- **Deploy:** app.js v=269, styles.css v=161, isletme.js v=6, admin-views-orgs.js v=38
+- **Not:** Belde: hoods.belde, institutions.belde; duyuru ve resmi uyarı yalnızca eşleşen belde mahallelerinde; yönetim panelinde Belde ve Mahalle ata düğmeleri. Veri girilmedi, Yalova'da belde yok. Satış: katalog ve kampanya, sipariş/ödeme yok, ücretli-hazır (business_module_entitled). Rollback notları migration başlıklarında. styles.css'te 60 sabit renk var(--prod-*) oldu, görünüm aynı.
+
