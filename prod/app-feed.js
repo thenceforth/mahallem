@@ -136,6 +136,11 @@
         '<span class="prod-poll-option-tools"><button type="button" class="prod-poll-tool" data-poll-up="1" title="Yukarı taşı" aria-label="Seçeneği yukarı taşı">↑</button><button type="button" class="prod-poll-tool" data-poll-down="1" title="Aşağı taşı" aria-label="Seçeneği aşağı taşı">↓</button><button type="button" class="prod-poll-tool prod-poll-tool--remove" data-poll-remove="1" title="Seçeneği kaldır" aria-label="Seçeneği kaldır">×</button></span></div>';
     }
 
+    function feedSkeletonHtml() {
+      var one = '<section class="prod-card prod-skel-card"><div class="prod-skel-head"><span></span><div><i class="w40"></i><i class="w25"></i></div></div><i class="w90"></i><i class="w76"></i><i class="w55"></i><div class="prod-skel-actions"><i class="w18"></i><i class="w18"></i></div></section>';
+      return one + one + one;
+    }
+
     function renderFeed() {
       var f = state.feed;
       var scope = f.scope || 'mahalle';
@@ -269,7 +274,7 @@
         feedFilter +
         feedTools +
         '<div class="prod-feed-list" id="feed-swipe-area">' +
-          (f.loading ? '<section class="prod-card"><div class="prod-empty">Yükleniyor…</div></section>' :
+          (f.loading ? feedSkeletonHtml() :
             visiblePosts.length ? visiblePosts.map(function (p) {
               return '<section class="prod-card prod-feed-card">' + renderPost(p) + '</section>';
             }).join('') :
@@ -405,7 +410,8 @@
       var categoryLabels = { sohbet: 'Sohbet', duyuru: 'Duyuru', etkinlik: 'Etkinlik', yardim: 'Yardım', kayip: 'Kayıp', anket: 'Anket', soru: 'Soru' };
       var categoryLabel = categoryLabels[category] || category;
       var postFullTime = p.created_at ? new Date(p.created_at).toLocaleString('tr-TR') : '';
-      return '<article class="prod-post" data-post-id="' + p.id + '"><div class="prod-post-head"><span class="prod-post-avatar">' + authorAvatar + '</span>' +
+      var postRole = inst ? (inst.kind === 'belediye' ? 'belediye' : 'muhtar') : biz ? 'isletme' : 'sakin';
+      return '<article class="prod-post prod-post--' + postRole + '" data-post-id="' + p.id + '"><div class="prod-post-head"><span class="prod-post-avatar">' + authorAvatar + '</span>' +
         '<div class="prod-post-ident"><div class="prod-post-author-line"><span class="prod-post-author">' + authorNameHtml + '</span>' + authorBadge + '</div>' +
         '<div class="prod-post-meta"><span class="prod-post-cat prod-post-cat--' + esc(category) + '">' + esc(categoryLabel) + '</span>' +
         '<time class="prod-post-time" title="' + esc(postFullTime) + '" datetime="' + esc(p.created_at || '') + '">' + esc(postTimeLabel(p.created_at)) + '</time>' +

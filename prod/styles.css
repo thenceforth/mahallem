@@ -3293,3 +3293,39 @@ button.site-kpi.hot b { color: var(--prod-brand); }
 .prod-empty-feed p { margin:6px 0 0; font-size:12px; line-height:1.5; }
 .prod-empty-actions { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-top:12px; }
 @media (max-width:520px) { .prod-today-actions { grid-template-columns:1fr; } .prod-today-action { padding:8px; } }
+
+/* Rol renkleri */
+.prod-post { border-left:3px solid transparent; padding-left:12px; }
+.prod-post--belediye { border-left-color:#6B4C9A; }
+.prod-post--muhtar { border-left-color:#8A5A2B; }
+.prod-post--isletme { border-left-color:#2C6E8A; }
+.prod-post--sakin { border-left-color:#CFE1D4; }
+.prod-post--belediye .prod-post-avatar { box-shadow:0 0 0 2px #E9E2F4; }
+.prod-post--muhtar .prod-post-avatar { box-shadow:0 0 0 2px #F3E8D8; }
+.prod-post--isletme .prod-post-avatar { box-shadow:0 0 0 2px #DDECF2; }
+
+/* Yükleme iskeletleri */
+.prod-skel-card { overflow:hidden; }
+.prod-skel-card i, .prod-skel-profile i { display:block; height:9px; border-radius:5px; margin:8px 0; background:linear-gradient(90deg,#EFEBE2 25%,#FAF8F3 50%,#EFEBE2 75%); background-size:200% 100%; animation:notifShimmer 1.4s infinite; }
+.prod-skel-card i.w90 { width:90%; } .prod-skel-card i.w85 { width:85%; } .prod-skel-card i.w76 { width:76%; } .prod-skel-card i.w65 { width:65%; } .prod-skel-card i.w55 { width:55%; } .prod-skel-card i.w40 { width:40%; } .prod-skel-card i.w25 { width:25%; } .prod-skel-card i.w18 { width:18%; height:24px; margin-right:8px; display:inline-block; }
+.prod-skel-head { display:flex; align-items:center; gap:10px; margin-bottom:12px; }
+.prod-skel-head > span { width:34px; height:34px; border-radius:50%; background:#EFEBE2; flex:none; }
+.prod-skel-head > div { flex:1; }
+.prod-skel-actions { display:flex; gap:8px; margin-top:12px; }
+.prod-skel-profile { display:grid; grid-template-columns:repeat(4,1fr); gap:1px; }
+.prod-skel-profile > div { padding:12px; border-right:1px solid var(--prod-line); }
+.prod-skel-profile > div:last-child { border-right:0; }
+.prod-skel-profile i { height:15px; margin:0 0 7px; }
+.prod-skel-profile i + i { height:8px; width:62%; }
+
+/* Aidat durum renkleri */
+.site-status-pill.paid { background:#E8F4EC; color:#16694C; }
+.site-status-pill.pending { background:#FFF3D9; color:#8A6416; }
+.site-status-pill.soon { background:#FFF0E2; color:#9A5B18; }
+.site-status-pill.overdue { background:#FCE8E8; color:#9B3030; }
+.site-due-row--overdue { background:#FFF9F9; }
+.site-due-row { border-left:2px solid transparent; padding-left:8px; }
+.site-due-row--paid { border-left-color:#BFDDC8; }
+.site-due-row--pending { border-left-color:#F0D48A; }
+.site-due-row--soon { border-left-color:#E8A45C; }
+.site-due-row--overdue { border-left-color:#D77A7A; }

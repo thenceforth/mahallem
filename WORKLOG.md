@@ -124,3 +124,10 @@ Buraya parola, API anahtarı, servis anahtarı veya kişisel veri yazılmaz.
 - **Deploy:** Cloudflare Pages
 - **Not:** Kalan 26 madde partiler halinde sürecek.
 
+## 2026-12-06 18:26 (Europe/Istanbul)
+- **Aktör:** DSH
+- **Özet:** İkinci parti: akış ve profil için yükleme iskeletleri; belediye/muhtar/işletme/sakin paylaşımlarına rol renkleri; aidat satırlarında ödendi/bekliyor/yaklaşıyor/geciken durum renkleri ve mobil kart düzeni.
+- **Dosyalar:** prod/app-feed.js, prod/app-profile.js, prod/app-sitepanel.js, prod/styles.css, prod/index.html, marketing/urun-yol-haritasi-30-madde-2026-12-06.md
+- **Deploy:** Cloudflare Pages; app.js v279, styles v166, app-feed v4, app-profile v2, app-sitepanel v4
+- **Not:** Canlı kontrol: rol sınıfları ve alt çubuk doğrulandı; konsol hatası yok.
+

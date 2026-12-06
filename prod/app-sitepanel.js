@@ -295,8 +295,16 @@
 
       var dueRows = dues.length ? dues.map(function (d) {
         var isPaid = d.status === 'paid';
-        return '<div class="site-due-row"><div><b>' + esc(d.building_name) + ' · Daire ' + esc(d.unit_no) + '</b><small>' + esc(sitePeriodLabel(d.period)) + ' · ' + esc(publicName(d.resident_display || 'Atanmamış')) + (d.due_date ? ' · Son ödeme: ' + siteDate(d.due_date) : '') + '</small></div>' +
-          '<div class="site-due-side"><strong>' + siteMoney(d.amount) + '</strong><span class="site-status-pill ' + (isPaid ? 'resolved' : 'new') + '">' + (isPaid ? 'Ödendi' : 'Bekliyor') + '</span>' +
+        var dueState = 'pending', dueLabel = 'Bekliyor';
+        if (isPaid) { dueState = 'paid'; dueLabel = 'Ödendi'; }
+        else if (d.due_date) {
+          var dueTime = new Date(String(d.due_date) + 'T23:59:59').getTime();
+          var daysLeft = Math.ceil((dueTime - Date.now()) / 86400000);
+          if (daysLeft < 0) { dueState = 'overdue'; dueLabel = 'Geciken'; }
+          else if (daysLeft <= 7) { dueState = 'soon'; dueLabel = 'Yaklaşıyor'; }
+        }
+        return '<div class="site-due-row site-due-row--' + dueState + '"><div><b>' + esc(d.building_name) + ' · Daire ' + esc(d.unit_no) + '</b><small>' + esc(sitePeriodLabel(d.period)) + ' · ' + esc(publicName(d.resident_display || 'Atanmamış')) + (d.due_date ? ' · Son ödeme: ' + siteDate(d.due_date) : '') + '</small></div>' +
+          '<div class="site-due-side"><strong>' + siteMoney(d.amount) + '</strong><span class="site-status-pill ' + dueState + '">' + dueLabel + '</span>' +
           (canManage && !isPaid ? '<button class="prod-linkbtn" type="button" data-due-paid="' + d.due_id + '">Ödendi işaretle</button>' : '') + '</div></div>';
       }).join('') : '<div class="prod-empty" style="padding:16px">Bu dönem için aidat kaydı yok.</div>';
 

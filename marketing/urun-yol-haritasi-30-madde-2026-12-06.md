@@ -16,15 +16,15 @@ deploy ve WORKLOG kaydı yapılır.
 ### Parti 2 — büyüme ve güven
 - [ ] 9. Haftalık özet e-postası/bildirimi
 - [ ] 15. Şikâyet takibi (inceleniyor / çözüldü)
-- [ ] 8. Aidat tablosu renkli durumlar + mobil kart görünümü
-- [ ] 7. Yükleme iskeletleri
+- [x] 8. Aidat tablosu renkli durumlar (ödendi / bekliyor / yaklaşıyor / geciken) + mobil kart görünümü
+- [x] 7. Yükleme iskeletleri (akış ve profil)
 - [ ] 28. Gizlilik merkezi
 - [ ] 29. Şeffaflık / moderasyon sayfası
 - [ ] 30. Admin moderasyon kuyruğu
 
 ### Parti 3 — profil ve içerik
 - [ ] 6. Profil özet + Paylaşımlarım / Yorumlarım sekmeleri
-- [ ] 5. Rol renkleri ve rozetleri
+- [x] 5. Rol renkleri ve rozetleri (belediye / muhtar / işletme / sakin)
 - [ ] 11. Nöbetçi eczane / pazar takvimi
 - [ ] 12. Kayıp ilanını “bulundu” olarak kapatma
 - [ ] 13. Yardım talebi + gönüllü akışı
