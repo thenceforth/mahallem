@@ -1,11 +1,11 @@
 /* Mahallemiz — uygulama kabuğu önbelleği */
-const CACHE = 'mahallemiz-shell-v34';
+const CACHE = 'mahallemiz-shell-v36';
 const SHELL = [
   '/',
   '/index.html',
   '/styles.css',
   '/app.js',
-'/theme-init.js', '/app-events.js', '/app-complaints.js', '/app-jobs.js', '/app-business.js', '/app-sitepanel.js', '/app-institution.js', '/app-profile.js', '/app-messages.js', '/app-auth.js', '/app-feed.js', '/app-bizsite.js', '/app-applies.js', '/app-bizlist.js',
+'/theme-init.js', '/app-events.js', '/app-complaints.js', '/app-jobs.js', '/app-business.js', '/app-ops.js', '/app-sitepanel.js', '/app-institution.js', '/app-profile.js', '/app-messages.js', '/app-auth.js', '/app-feed.js', '/app-bizsite.js', '/app-applies.js', '/app-bizlist.js',
   '/diag.js',
   '/config.js',
   '/qr.js',

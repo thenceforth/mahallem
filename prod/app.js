@@ -1503,11 +1503,23 @@ function toast(text) {
 
   function go(view) {
     if (view === 'businessApply' && (activeInstitutionAccount() || currentBusinessAccount())) view = 'businesses';
+    var keepTabScroll = (state.view === 'businesses' || state.view === 'ilanlar') && (view === 'businesses' || view === 'ilanlar');
+    var tabScrollY = keepTabScroll ? window.scrollY : 0;
     state.view = view;
     state.tabMenu = null;
     state.navOpen = navGroupOfView(view);
+    function restoreTabScroll() {
+      if (!keepTabScroll) return;
+      requestAnimationFrame(function () {
+        window.scrollTo(0, tabScrollY);
+        setTimeout(function () { window.scrollTo(0, tabScrollY); }, 0);
+      });
+    }
     if (view === 'feed') { state.feed.scope = defaultFeedScope(); loadFeed().then(renderApp); return; }
-    if (view === 'businesses') { loadBusinesses().then(renderApp); return; }
+    if (view === 'businesses') {
+      loadBusinesses().then(function () { renderApp(); restoreTabScroll(); });
+      return;
+    }
     if (view === 'businessApply') { renderApp(); return; }
     if (view === 'businessPanel') { renderApp(); return; }
     if (view === 'mahalle') { loadMahalle().then(renderApp); return; }
@@ -1519,7 +1531,11 @@ function toast(text) {
     if (view === 'notifications') { loadNotifications().then(renderApp); return; }
     if (view === 'events') { loadEvents().then(renderApp); return; }
     if (view === 'talep') { renderApp(); complaintsMod.load().then(renderApp); return; }
-    if (view === 'ilanlar') { renderApp(); jobsMod.load().then(renderApp); return; }
+    if (view === 'ilanlar') {
+      renderApp();
+      jobsMod.load().then(function () { renderApp(); restoreTabScroll(); });
+      return;
+    }
     if (view === 'messages') { loadMessages().then(renderApp); return; }
     if (view === 'admin') { loadAdmin().then(renderApp); return; }
     renderApp();
@@ -2319,8 +2335,6 @@ function toast(text) {
   var loadInstTargetOptions = feedMod.loadInstTargetOptions, syncInstAnnounceScope = feedMod.syncInstAnnounceScope, whatsappInviteUrl = feedMod.whatsappInviteUrl, whatsappMemberNumberUrl = feedMod.whatsappMemberNumberUrl, pollOptionRowHtml = feedMod.pollOptionRowHtml, renderFeed = feedMod.renderFeed, renderRsvpBlock = feedMod.renderRsvpBlock, loadComments = feedMod.loadComments, saveEditedPost = feedMod.saveEditedPost, bindFeedInteractions = feedMod.bindFeedInteractions;
 
   function bindView() {
-    var pageContextSwitcher = document.getElementById('business-context-switcher');
-    if (pageContextSwitcher) pageContextSwitcher.onclick = function () { openContextSwitcher(pageContextSwitcher); };
     if (state.view === 'businesses') { bindBusinessList(); return; }
     if (state.view === 'businessApply') { bindBusinessApply(); return; }
     if (state.view === 'businessPanel') { bindBusinessPanel(); return; }
@@ -2340,8 +2354,6 @@ function toast(text) {
     if (state.view === 'groupChat') { bindGroupChat(); return; }
     if (state.view === 'admin') { bindAdmin(); return; }
     if (state.view !== 'feed') return;
-    var feedContextBtn = document.getElementById('feed-context-switcher');
-    if (feedContextBtn) feedContextBtn.onclick = function () { openContextSwitcher(feedContextBtn); };
     var cat = document.getElementById('post-cat');
     var eventFields = document.getElementById('event-fields');
     function syncEventFields() {
@@ -3119,7 +3131,7 @@ function toast(text) {
     var activeOwned = owned.filter(function (x) { return x.business && x.business.status === 'active'; });
     return '<div class="prod-grid"><div class="prod-stack">' +
       '<div class="prod-page-h"><div><p class="prod-eyebrow">' + esc(state.feed.hoodName || 'Mahallen') + '</p><h1 class="prod-title">İşletmeler</h1>' +
-        '<p class="prod-sub">' + (canApplyBusiness ? 'Mahallendeki gerçek işletmeler. İşletme açmak için önce sakin hesabınla giriş yapmalı; vergi levhanı yükleyerek başvurmalısın.' : 'Mahallendeki gerçek işletmeler.') + '</p></div>' + contextTriggerHtml(true, 'business-context-switcher') + '</div>' +
+        '<p class="prod-sub">' + (canApplyBusiness ? 'Mahallendeki gerçek işletmeler. İşletme açmak için önce sakin hesabınla giriş yapmalı; vergi levhanı yükleyerek başvurmalısın.' : 'Mahallendeki gerçek işletmeler.') + '</p></div></div>' +
       '<div class="jb-seg jb-tabs" role="group" aria-label="İşletmeler ve iş ilanları"><button type="button" data-view="businesses" aria-pressed="true">İşletmeler</button><button type="button" data-view="ilanlar" aria-pressed="false">İş ilanları</button></div>' +
       pharmacySectionHtml() +
       (owned.length ? '<section class="prod-card"><h2>Benim işletmelerim</h2>' + owned.map(function (x) {
@@ -3762,6 +3774,7 @@ function toast(text) {
       state.groups.mine = all.filter(function (g) { return !!roles[g.id] || (ctx.kind !== 'resident' && ctx.kind !== 'guest'); });
       state.groups.discover = all.filter(function (g) { return (ctx.kind === 'resident' || ctx.kind === 'guest') && g.visibility === 'hood' && !roles[g.id]; });
       try {
+        try { state.groups.staffSites = await api('/rest/v1/rpc/my_staff_sites', { method: 'POST', body: '{}' }) || []; } catch (se) { state.groups.staffSites = []; }
         var inv = await api('/rest/v1/rpc/group_pending_invitations', { method: 'POST', body: '{}' });
         state.groups.invites = inv || [];
       } catch (e) {
@@ -3847,6 +3860,7 @@ function toast(text) {
           (inv.description ? '<p style="margin:4px 0 0;color:var(--prod-muted);font-size:12px;line-height:1.5">' + esc(inv.description) + '</p>' : '') + '</div>' +
           '<div class="prod-row" style="gap:6px;flex-wrap:nowrap"><button class="prod-btn sm" data-group-accept="' + inv.group_id + '">Kabul et</button><button class="prod-btn ghost sm" data-group-decline="' + inv.group_id + '">Reddet</button></div></div>';
       }).join('') + '</section>' : '') +
+      (g.staffSites && g.staffSites.length ? '<section class="prod-card" style="margin-bottom:14px"><h2>Personel olarak çalıştığın siteler</h2><p class="prod-sub" style="margin-top:-3px">Yalnızca operasyon paneline (görev, vardiya, plaka ve olay defteri) erişimin var.</p>' + g.staffSites.map(function (s) { return '<div class="group-archive-row"><div><b>' + esc(s.group_name) + '</b><small>' + esc(s.title) + '</small></div><button class="prod-btn sm" data-staff-open="' + s.group_id + '" data-staff-name="' + esc(s.group_name) + '" data-staff-title="' + esc(s.title) + '">Operasyon paneli</button></div>'; }).join('') + '</section>' : '') +
       (g.mine.length ? '<div><p class="prod-eyebrow">Üye olduğun gruplar</p>' + g.mine.map(card).join('') + '</div>' : '') +
           '<div style="margin-top:4px"><p class="prod-eyebrow">Mahalle grupları</p>' +
             (g.discover.length ? g.discover.map(card).join('') : '<div class="prod-card"><div class="prod-empty"><b>Henüz açık grup yok</b>Özel ve davetli gruplar burada listelenmez.</div></div>') +
@@ -3946,6 +3960,7 @@ function toast(text) {
     document.querySelectorAll('[data-group-restore]').forEach(function (b) {
       b.onclick = function () { b.disabled = true; restoreGroup(b.dataset.groupRestore); };
     });
+    document.querySelectorAll('[data-staff-open]').forEach(function (b) { b.onclick = function () { openStaffPanel(b.dataset.staffOpen, b.dataset.staffName, b.dataset.staffTitle); }; });
     document.querySelectorAll('[data-group-open]').forEach(function (b) {
       b.onclick = function () { openGroup(b.dataset.groupOpen); };
     });
@@ -4066,7 +4081,7 @@ function toast(text) {
   }
 
   var sitepanelMod = window.MHMods.sitepanel({ esc: function () { return esc.apply(this, arguments); }, icon: function () { return icon.apply(this, arguments); }, siteConfirm: function () { return siteConfirm.apply(this, arguments); }, toast: function () { return toast.apply(this, arguments); }, publicName: function () { return publicName.apply(this, arguments); }, api: function () { return api.apply(this, arguments); }, refreshUnreadNotifications: function () { return refreshUnreadNotifications.apply(this, arguments); }, renderApp: function () { return renderApp.apply(this, arguments); }, openGroupDetail: function () { return openGroupDetail.apply(this, arguments); }, groupParts: function () { return groupDetailParts.apply(this, arguments); }, bindGroupDetail: function () { return bindGroupDetail.apply(this, arguments); }, openGroupChat: function () { return openGroupChat.apply(this, arguments); }, siteMoney: function () { return siteMoney.apply(this, arguments); }, siteDate: function () { return siteDate.apply(this, arguments); }, siteDateTime: function () { return siteDateTime.apply(this, arguments); }, pollOptions: function () { return pollOptions.apply(this, arguments); }, state: state });
-  var openGroupSitePanel = sitepanelMod.openGroupSitePanel, renderGroupSite = sitepanelMod.renderGroupSite, bindGroupSite = sitepanelMod.bindGroupSite;
+  var openStaffPanel = sitepanelMod.openStaffPanel, openGroupSitePanel = sitepanelMod.openGroupSitePanel, renderGroupSite = sitepanelMod.renderGroupSite, bindGroupSite = sitepanelMod.bindGroupSite;
 
   function groupDetailParts() {
     var d = state.groups.detail;
@@ -4356,7 +4371,8 @@ function toast(text) {
       b.onclick = function () { downloadQr(); };
     });
     renderGroupInviteQr();
-    document.querySelectorAll('[data-site-panel]').forEach(function (b) {
+    document.querySelectorAll('[data-staff-open]').forEach(function (b) { b.onclick = function () { openStaffPanel(b.dataset.staffOpen, b.dataset.staffName, b.dataset.staffTitle); }; });
+  document.querySelectorAll('[data-site-panel]').forEach(function (b) {
       b.onclick = function () { openGroupSitePanel(b.dataset.sitePanel); };
     });
     document.querySelectorAll('[data-group-transfer]').forEach(function (b) {

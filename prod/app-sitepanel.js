@@ -4,6 +4,55 @@
   window.MHMods = window.MHMods || {};
   window.MHMods.sitepanel = function (ctx) {
     var esc = ctx.esc, icon = ctx.icon, siteConfirm = ctx.siteConfirm, toast = ctx.toast, publicName = ctx.publicName, api = ctx.api, refreshUnreadNotifications = ctx.refreshUnreadNotifications, renderApp = ctx.renderApp, openGroupDetail = ctx.openGroupDetail, groupParts = ctx.groupParts, bindGroupDetail = ctx.bindGroupDetail, openGroupChat = ctx.openGroupChat, siteMoney = ctx.siteMoney, siteDate = ctx.siteDate, siteDateTime = ctx.siteDateTime, pollOptions = ctx.pollOptions, state = ctx.state;
+    var ops = window.MHMods.ops({ esc: esc, api: api, toast: toast, siteConfirm: siteConfirm, siteDate: siteDate, siteDateTime: siteDateTime, publicName: publicName, state: state, reload: function () { return state.sitePanel && state.sitePanel.staffOnly ? loadStaffData() : loadSitePanel(); } });
+
+    async function openStaffPanel(groupId, name, title) {
+      state.sitePanel = { groupId: groupId, group: { id: groupId, name: name || 'Site', kind: 'site' }, staffTitle: title || 'Personel', tab: 'ogorev', staffOnly: true, loading: true, canManage: false, isOwner: false, shifts: [], plates: [], opsTasks: [], incidents: [], staff: [] };
+      state.view = 'groupSite';
+      renderApp();
+      await loadStaffData();
+    }
+
+    async function loadStaffData() {
+      var sp = state.sitePanel;
+      sp.loading = true; sp.error = '';
+      try {
+        try { sp.shifts = await api('/rest/v1/rpc/group_shift_list', { method: 'POST', body: JSON.stringify({ p_group_id: sp.groupId }) }) || []; } catch (e) { sp.shifts = []; }
+        try { sp.plates = await api('/rest/v1/rpc/group_plate_list', { method: 'POST', body: JSON.stringify({ p_group_id: sp.groupId, p_q: sp.plateQ || null, p_limit: 100 }) }) || []; } catch (e) { sp.plates = []; }
+        await ops.load(sp, false);
+      } catch (e) { sp.error = e.message || 'Veriler yüklenemedi.'; }
+      finally { sp.loading = false; renderApp(); }
+    }
+
+    function renderStaffPanel(sp) {
+      var tabs = [['ogorev', 'Görevlerim', 'check'], ['vardiya', 'Vardiya', 'clock'], ['plaka', 'Plaka Defteri', 'shield'], ['olay', 'Olay & Arıza', 'bell']];
+      var open = (sp.opsTasks || []).filter(function (t) { return !t.done_at; }).length;
+      var nav = '<nav class="site-nav" aria-label="Operasyon bölümleri"><div class="site-nav-group"><small>Operasyon</small><div class="site-admin-tabs">' + tabs.map(function (t) {
+        return '<button type="button" class="site-admin-tab' + (sp.tab === t[0] ? ' on' : '') + '" data-site-tab="' + t[0] + '">' + icon(t[2], 15) + '<span>' + t[1] + '</span>' + (t[0] === 'ogorev' && open ? '<b>' + open + '</b>' : '') + '</button>';
+      }).join('') + '</div></div></nav>';
+      var content;
+      if (sp.loading) content = '<section class="prod-card"><div class="prod-empty">Operasyon verileri yükleniyor…</div></section>';
+      else if (sp.error) content = '<section class="prod-card"><p class="prod-error">' + esc(sp.error) + '</p></section>';
+      else if (sp.tab === 'vardiya') content = renderSiteShifts();
+      else if (sp.tab === 'plaka') content = renderSitePlates();
+      else if (sp.tab === 'olay') content = ops.render('olay', sp, false);
+      else content = ops.render('ogorev', sp, false);
+      return '<div class="site-admin"><div class="site-admin-head"><div class="site-admin-logo">' + icon('shield', 24) + '</div>' +
+        '<div class="site-admin-head-b"><p class="prod-eyebrow">Personel paneli</p><h1>' + esc(sp.group.name) + '</h1><p class="prod-sub">' + esc(sp.staffTitle) + ' olarak çalışıyorsun</p></div>' +
+        '<button class="prod-btn ghost sm" data-site-back="1">← Gruplarım</button></div>' + nav + '<div class="site-admin-content">' + content + '</div></div>';
+    }
+
+    function bindStaffPanel() {
+      var sp = state.sitePanel;
+      document.querySelectorAll('[data-site-back]').forEach(function (b) { b.onclick = function () { state.view = 'groups'; renderApp(); }; });
+      document.querySelectorAll('[data-site-tab]').forEach(function (b) { b.onclick = function () { sp.tab = b.dataset.siteTab; renderApp(); }; });
+      var plateForm = document.getElementById('plate-form');
+      if (plateForm) plateForm.onsubmit = function (e) { e.preventDefault(); addSitePlate(); };
+      var plateSearch = document.getElementById('plate-search-form');
+      if (plateSearch) plateSearch.onsubmit = function (e) { e.preventDefault(); sp.plateQ = (document.getElementById('plate-q') || {}).value || ''; loadStaffData(); };
+      ops.bind(sp);
+    }
+
     async function openGroupSitePanel(groupId) {
       if (!state.groups.detail || state.groups.detail.group.id !== groupId) {
         await openGroupDetail(groupId, true);
@@ -19,6 +68,7 @@
     }
 
     async function loadSitePanel() {
+      if (state.sitePanel && state.sitePanel.staffOnly) return loadStaffData();
       var sp = state.sitePanel;
       var gid = sp.groupId;
       sp.loading = true; sp.error = '';
@@ -72,7 +122,11 @@
           } catch (e) { sp.buildings = []; sp.units = []; sp.unitNotices = []; sp.dues = []; sp.requests = []; }
         }
         if (sp.group && sp.group.kind === 'site') {
-          try { sp.shifts = await api('/rest/v1/rpc/group_shift_list', { method: 'POST', body: JSON.stringify({ p_group_id: gid }) }) || []; } catch (e) { sp.shifts = []; }
+          sp.shifts = []; sp.opsTasks = []; sp.incidents = []; sp.staff = [];
+          if (sp.canManage) {
+            try { sp.shifts = await api('/rest/v1/rpc/group_shift_list', { method: 'POST', body: JSON.stringify({ p_group_id: gid }) }) || []; } catch (e) { sp.shifts = []; }
+            await ops.load(sp, true);
+          }
           sp.plates = [];
           if (sp.canManage) {
             try { sp.plates = await api('/rest/v1/rpc/group_plate_list', { method: 'POST', body: JSON.stringify({ p_group_id: gid, p_q: sp.plateQ || null, p_limit: 100 }) }) || []; } catch (e) { sp.plates = []; }
@@ -107,6 +161,7 @@
     }
 
     function renderGroupSite() {
+      if (state.sitePanel && state.sitePanel.staffOnly) return renderStaffPanel(state.sitePanel);
       var sp = state.sitePanel;
       var g = sp.group;
       if (!g) return '<div class="prod-card"><div class="prod-empty">Grup yükleniyor…</div></div>';
@@ -127,8 +182,9 @@
         GRP,
         ['Site', [['birim', 'Bina & Daire', 'home'], ['hizmet', 'Aidat & Talepler', 'wallet'], ['kasa', 'Kasa ve Harcamalar', 'bank']]],
         ['İletişim', [['duyuru', 'Duyurular', 'bell'], ['anket', 'Anketler', 'chart'], ['gorus', 'Öneri & Şikayet', 'message'], ['toplanti', 'Toplantı & Etkinlik', 'calendar']]],
-        ['Operasyon', [['gorev', 'Görevler', 'check'], ['vardiya', 'Güvenlik Vardiyası', 'clock']].concat(sp.canManage ? [['plaka', 'Plaka Defteri', 'shield']] : [])]
+        ['Operasyon', [['ogorev', 'Görevler', 'check'], ['vardiya', 'Vardiya', 'clock'], ['plaka', 'Plaka Defteri', 'shield'], ['olay', 'Olay & Arıza', 'bell'], ['personel', 'Personel', 'users']]]
       ];
+      if (!isVeli && !sp.canManage) G = G.filter(function (grp) { return grp[0] !== 'Operasyon'; });
       var tabHtml = '<nav class="site-nav" aria-label="Panel bölümleri">' + G.map(function (grp) {
         return '<div class="site-nav-group">' + '<small>' + (grp[0] || '&nbsp;') + '</small>' + '<div class="site-admin-tabs">' + grp[1].map(function (t) {
           return '<button type="button" class="site-admin-tab' + (sp.tab === t[0] ? ' on' : '') + '" data-site-tab="' + t[0] + '">' + icon(t[2], 15) + '<span>' + t[1] + '</span>' +
@@ -147,8 +203,9 @@
       else if (sp.tab === 'gorev') content = renderSiteTasks();
       else if (sp.tab === 'anket') content = renderSitePolls();
       else if (sp.tab === 'gorus') content = renderSiteFeedback();
-      else if (sp.tab === 'vardiya') content = renderSiteShifts();
-      else if (sp.tab === 'plaka') content = renderSitePlates();
+      else if (sp.tab === 'vardiya' && sp.canManage) content = renderSiteShifts();
+      else if (sp.tab === 'plaka' && sp.canManage) content = renderSitePlates();
+      else if ((sp.tab === 'ogorev' || sp.tab === 'olay' || sp.tab === 'personel') && sp.canManage && !isVeli) content = ops.render(sp.tab, sp, true);
       else if (sp.tab === 'gorusme') content = renderVeliMeetings();
       else if (sp.tab === 'sinif') content = renderVeliClass();
       else if (sp.tab === 'uyeler' || sp.tab === 'davet' || sp.tab === 'ayar') content = renderGroupTab(sp.tab, sp);
@@ -181,7 +238,7 @@
         add((sp.requests || []).filter(function (r) { return r.status === 'open'; }).length, 'açık arıza / talep', 'hizmet', 'warn');
       }
       add((sp.tasks || []).filter(function (x) { return !x.closed_at && x.due_date && x.due_date < today; }).length, 'geciken görev', 'gorev', 'warn');
-      if (!isVeli) add((sp.shifts || []).filter(function (x) { return x.shift_date === today; }).length, 'bugünkü vardiya', 'vardiya');
+      if (!isVeli && canManage) add((sp.shifts || []).filter(function (x) { return x.shift_date === today; }).length, 'bugünkü vardiya', 'vardiya');
       add((sp.events || []).filter(function (e) { return e.starts_at && String(e.starts_at).slice(0, 10) >= today; }).length, 'yaklaşan toplantı / etkinlik', 'toplanti');
       var attnHtml = attn.length ? '<div class="site-attn">' + attn.map(function (x) {
         return '<button type="button" class="site-attn-item ' + x.tone + '" data-site-tab="' + x.tab + '"><b>' + x.n + '</b><span>' + x.text + '</span><i aria-hidden="true">›</i></button>';
@@ -431,7 +488,8 @@
         }).join('') + '</section>';
       }).join('') : '<section class="prod-card"><div class="prod-empty"><b>Planlı vardiya yok</b>' + (sp.canManage ? 'Güvenlik veya nöbet çizelgesine ilk vardiyayı ekle.' : 'Yönetici vardiya eklediğinde burada görünecek.') + '</div></section>';
       var form = sp.canManage ? '<section class="prod-card site-form-card"><h2>Vardiya ekle</h2><form id="shift-form">' +
-        '<label class="prod-field"><span>Görevli</span><input class="prod-input" id="shift-person" maxlength="80" required placeholder="Örn. Ahmet Bey"></label>' +
+        '<label class="prod-field"><span>Personel</span><select class="prod-select" id="shift-staff"><option value="">Listeden seçmeden yaz</option>' + (sp.staff || []).map(function (s) { return '<option value="' + s.profile_id + '">' + esc(publicName(s.display_name)) + ' · ' + esc(s.title) + '</option>'; }).join('') + '</select></label>' +
+        '<label class="prod-field"><span>Görevli adı <small>personel seçtiysen boş bırakabilirsin</small></span><input class="prod-input" id="shift-person" maxlength="80" placeholder="Örn. Ahmet Bey"></label>' +
         '<div class="prod-row" style="gap:8px"><label class="prod-field site-f1"><span>Tarih</span><input class="prod-input" type="date" id="shift-date" value="' + today + '" required></label>' +
         '<label class="prod-field site-f1"><span>Başlangıç</span><input class="prod-input" type="time" id="shift-start" value="08:00" required></label>' +
         '<label class="prod-field site-f1"><span>Bitiş</span><input class="prod-input" type="time" id="shift-end" value="16:00" required></label></div>' +
@@ -445,11 +503,11 @@
       var list = sp.plates || [];
       var rows = list.length ? list.map(function (x) {
         return '<div class="site-log-row"><div><span class="site-type-pill">' + (x.direction === 'giris' ? 'Giriş' : 'Çıkış') + '</span> <b>' + esc(x.plate || '—') + '</b>' + (x.person_name ? ' · ' + esc(x.person_name) : '') +
-          '<small>' + esc(siteDateTime(x.created_at)) + (x.note ? ' · ' + esc(x.note) : '') + '</small></div><button class="prod-linkbtn site-danger-link" type="button" data-plate-delete="' + x.id + '">Sil</button></div>';
+          '<small>' + esc(siteDateTime(x.created_at)) + (x.note ? ' · ' + esc(x.note) : '') + '</small></div>' + (sp.canManage ? '<button class="prod-linkbtn site-danger-link" type="button" data-plate-delete="' + x.id + '">Sil</button>' : '') + '</div>';
       }).join('') : '<div class="prod-empty"><b>Kayıt yok</b>Giren veya çıkan araç ve ziyaretçileri buraya yaz.</div>';
       return '<div class="site-admin-grid"><div class="prod-feed-list"><section class="prod-card"><form id="plate-search-form" class="prod-row" style="gap:8px"><input class="prod-input" id="plate-q" value="' + esc(sp.plateQ || '') + '" placeholder="Plaka veya kişi ara" style="flex:1"><button class="prod-btn ghost sm" type="submit">Ara</button></form></section>' +
         '<section class="prod-card">' + rows + '</section>' +
-        '<section class="prod-card"><p class="prod-sub">Bu defter yalnızca yöneticiye görünür, yalnızca metin tutar ve son 90 günü gösterir.</p><button class="prod-linkbtn site-danger-link" type="button" data-plate-purge="1">90 günden eski kayıtları kalıcı sil</button></section></div>' +
+        '<section class="prod-card"><p class="prod-sub">Bu defter yalnızca yönetim ve personele görünür, yalnızca metin tutar ve son 90 günü gösterir.</p>' + (sp.canManage ? '<button class="prod-linkbtn site-danger-link" type="button" data-plate-purge="1">90 günden eski kayıtları kalıcı sil</button>' : '') + '</section></div>' +
         '<section class="prod-card site-form-card"><h2>Giriş / çıkış kaydı</h2><form id="plate-form">' +
         '<label class="prod-field"><span>Plaka</span><input class="prod-input" id="plate-no" maxlength="14" placeholder="16 ABC 123"></label>' +
         '<label class="prod-field"><span>Kişi (isteğe bağlı)</span><input class="prod-input" id="plate-person" maxlength="80" placeholder="Ziyaretçi adı"></label>' +
@@ -461,7 +519,7 @@
     async function addSiteShift() {
       var v = function (id) { var el = document.getElementById(id); return el ? el.value : ''; };
       try {
-        await api('/rest/v1/rpc/group_shift_add', { method: 'POST', body: JSON.stringify({ p_group_id: state.sitePanel.groupId, p_date: v('shift-date'), p_start: v('shift-start'), p_end: v('shift-end'), p_person: v('shift-person'), p_note: v('shift-note') }) });
+        await api('/rest/v1/rpc/group_shift_add', { method: 'POST', body: JSON.stringify({ p_group_id: state.sitePanel.groupId, p_date: v('shift-date'), p_start: v('shift-start'), p_end: v('shift-end'), p_person: v('shift-person'), p_note: v('shift-note'), p_staff_id: v('shift-staff') || null }) });
         await loadSitePanel(); toast('Vardiya eklendi.');
       } catch (e) { toast(e.message || 'Vardiya eklenemedi.'); }
     }
@@ -952,6 +1010,7 @@
     }
 
     function bindGroupSite() {
+      if (state.sitePanel && state.sitePanel.staffOnly) { bindStaffPanel(); return; }
       bindGroupDetail();
       document.querySelectorAll('[data-site-back]').forEach(function (b) {
         b.onclick = function () { state.view = 'groups'; renderApp(); };
@@ -1246,6 +1305,7 @@
           } catch (err) { toast(err.message || 'Silinemedi.'); }
         };
       });
+      ops.bind(state.sitePanel);
       var eventForm = document.getElementById('site-event-form');
       if (eventForm) eventForm.onsubmit = async function (e) {
         e.preventDefault();
@@ -1272,6 +1332,6 @@
       };
     }
 
-    return { openGroupSitePanel: openGroupSitePanel, renderGroupSite: renderGroupSite, bindGroupSite: bindGroupSite };
+    return { openGroupSitePanel: openGroupSitePanel, renderGroupSite: renderGroupSite, bindGroupSite: bindGroupSite, openStaffPanel: openStaffPanel };
   };
 })();
