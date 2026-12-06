@@ -3164,3 +3164,9 @@ button.prod-shell-hood:hover { border-color:#CBDCCF; background:#FFFEFA; }
 .inst-post-row small, .inst-post-removed-note { font-size:10.5px; }
 .site-table-row small, .site-table-head, .site-status-pill, .site-type-pill, .site-type-tag { font-size:10.5px; }
 .avatar-crop-hint, .turnstile-label, .write-gate-note, .write-gate-kicker, .write-gate-security { font-size:10.5px; }
+
+/* Profil istatistikleri: etiketli anonim sayılar dar ekranda sarsın */
+.prod-profile-post-metrics { gap:4px 12px; }
+.prod-profile-post-row { flex-wrap:wrap; }
+.prod-profile-post-main { flex:1 1 220px; min-width:0; }
+.prod-profile-comment-row .prod-profile-post-metrics { flex:none; }

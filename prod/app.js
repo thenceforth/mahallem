@@ -8617,6 +8617,18 @@ function toast(text) {
       ]);
       state.profilePosts.rows = res[0] || [];
       state.profilePosts.comments = res[1] || [];
+      try {
+        var cids = state.profilePosts.comments.map(function (c) { return c.id; }).filter(Boolean);
+        if (cids.length) {
+          var cst = await api('/rest/v1/rpc/my_comment_stats', { method: 'POST', body: JSON.stringify({ p_comment_ids: cids }) });
+          var byId = {};
+          (cst || []).forEach(function (r) { byId[r.comment_id] = r; });
+          state.profilePosts.comments.forEach(function (c) {
+            var r = byId[c.id];
+            if (r) { c.replies = Number(r.replies) || 0; c.post_views = Number(r.post_views) || 0; }
+          });
+        }
+      } catch (statErr) { /* istatistik opsiyonel; yorumlar yine de listelenir */ }
     } catch (e) {
       state.profilePosts.rows = [];
       state.profilePosts.comments = [];
@@ -8625,6 +8637,11 @@ function toast(text) {
       state.profilePosts.loading = false;
       renderApp();
     }
+  }
+
+  function engagementRate(views, actions) {
+    var v = Number(views) || 0;
+    return v > 0 ? Math.min(100, Math.round((Number(actions) || 0) / v * 100)) : 0;
   }
 
   function renderProfile() {
@@ -8749,19 +8766,20 @@ function toast(text) {
       return acc;
     }, { views: 0, clicks: 0, comments: 0 });
     var ppPostHtml = ppRows.map(function (x) {
-      return '<article class="prod-profile-post-row"><div class="prod-profile-post-main"><p>' + esc((x.body || '').slice(0, 220)) + '</p><small>' + esc(new Date(x.created_at).toLocaleString('tr-TR')) + (x.edited_at ? ' · düzenlenmiştir' : '') + '</small></div><div class="prod-profile-post-metrics"><span title="Görüntülenme">' + icon('eye', 13) + ' ' + Number(x.views || 0) + '</span><span title="Yorum">' + icon('message', 13) + ' ' + Number(x.comments || 0) + '</span><span title="Yorum butonuna tıklanma">' + icon('message', 13) + ' ' + Number(x.comment_clicks || 0) + '</span></div></article>';
+      return '<article class="prod-profile-post-row"><div class="prod-profile-post-main"><p>' + esc((x.body || '').slice(0, 220)) + '</p><small>' + esc(new Date(x.created_at).toLocaleString('tr-TR')) + (x.edited_at ? ' · düzenlenmiştir' : '') + '</small></div><div class="prod-profile-post-metrics"><span title="Görüntülenme">' + icon('eye', 13) + ' ' + Number(x.views || 0) + ' görüntülenme</span><span title="Yorum">' + icon('message', 13) + ' ' + Number(x.comments || 0) + ' yorum</span><span title="Yorumlar butonuna tıklanma">' + Number(x.comment_clicks || 0) + ' tıklama</span><span title="Etkileşim oranı: (yorum + tıklama) / görüntülenme">%' + engagementRate(x.views, Number(x.comments || 0) + Number(x.comment_clicks || 0)) + ' etkileşim</span></div></article>';
     }).join('');
     var postsSection = '<section class="prod-profile-section prod-profile-posts-section">' + sectionHead('Paylaşımlar', esc(ppLabel) + ' · ' + esc(ppType), 'message') +
       (pp.loading ? '<section class="prod-card"><div class="prod-empty">Paylaşımlar yükleniyor…</div></section>'
         : pp.error ? '<section class="prod-card"><p class="prod-error">' + esc(pp.error) + '</p></section>'
         : '<section class="prod-card prod-profile-stats"><div><b>' + ppRows.length + '</b><span>Paylaşım</span></div><div><b>' + totals.views + '</b><span>Görüntülenme</span></div><div><b>' + totals.comments + '</b><span>Yorum</span></div><div><b>' + totals.clicks + '</b><span>Yorum tıklaması</span></div></section>' +
+          '<p class="prod-note" style="margin:8px 2px 0">Etkileşim oranı %' + engagementRate(totals.views, totals.comments + totals.clicks) + ' · Bu sayılar anonimdir; paylaşımına kimlerin baktığı gösterilmez.</p>' +
           (ppRows.length ? '<div class="prod-profile-post-list">' + ppPostHtml + '</div>' : '<section class="prod-card"><div class="prod-empty">Bu hesap adına henüz paylaşım yok.</div></section>')) +
       '</section>';
     var ppComments = pp.comments || [];
     var commentsHtml = ppComments.length ? ppComments.map(function (c) {
       var targetAuthor = c.post_author || 'Komşu';
       var targetPreview = String(c.post_body || '').slice(0, 120);
-      return '<article class="prod-profile-comment-row"><span class="prod-profile-comment-ic">' + icon('message', 14) + '</span><div><p>' + esc(c.body || '') + '</p><small><b>' + esc(targetAuthor) + '</b> paylaşımına · ' + esc(targetPreview) + (targetPreview.length >= 120 ? '…' : '') + '</small><time>' + esc(new Date(c.created_at).toLocaleString('tr-TR')) + '</time></div></article>';
+      return '<article class="prod-profile-comment-row"><span class="prod-profile-comment-ic">' + icon('message', 14) + '</span><div><p>' + esc(c.body || '') + '</p><small><b>' + esc(targetAuthor) + '</b> paylaşımına · ' + esc(targetPreview) + (targetPreview.length >= 120 ? '…' : '') + '</small><time>' + esc(new Date(c.created_at).toLocaleString('tr-TR')) + '</time>' + (c.replies != null ? '<div class="prod-profile-post-metrics" style="margin-top:6px"><span title="Yorumuna gelen yanıt">' + icon('message', 13) + ' ' + c.replies + ' yanıt</span><span title="Yorumunun bulunduğu paylaşımın görüntülenmesi">' + icon('eye', 13) + ' ' + c.post_views + ' görüntülenme</span></div>' : '') + '</div></article>';
     }).join('') : '<section class="prod-card"><div class="prod-empty">Başka paylaşımlara yaptığın bir yorum yok.</div></section>';
     var commentsSection = '<section class="prod-profile-section prod-profile-comments-section">' + sectionHead('Yorumlar', 'Diğer paylaşımlara yaptığın yorumlar', 'message') + '<div class="prod-profile-comment-list">' + commentsHtml + '</div></section>';
     if (state.profileMode === 'settings') {
