@@ -117,3 +117,10 @@ Buraya parola, API anahtarı, servis anahtarı veya kişisel veri yazılmaz.
 - **Deploy:** app.js v275, styles v164, app-sitepanel v2, app-feed v2, sw shell-v9
 - **Not:** Test öncesi açık doğrulandı: kurum paylaşımı REST ile silinebiliyor, official_alert/view_count yazar tarafından değiştirilebiliyordu. Sonrası: 0 satır silme, kolonlar denied, kendi paylaşımı düzenle/sil çalışıyor. DB bağlamı bilmediği için belediye/sakin ayrımı arayüzde; sunucuda kurum/sakin paylaşım yolları ayrıldı.
 
+## 2026-12-06 18:24 (Europe/Istanbul)
+- **Aktör:** DSH
+- **Özet:** 30 maddelik ürün yol haritasının ilk partisi yayınlandı: veli panelinden yoklama kaldırıldı, sekme “Sınıf listesi” oldu; mobil alt çubuk 5 öğeye indirildi (Akış/Mahalle/Yaz/Mesaj/Ben); akışa “Bugün mahallende” kartı ve yönlendirici boş durum eklendi.
+- **Dosyalar:** prod/app-sitepanel.js, prod/app-feed.js, prod/app.js, prod/styles.css, prod/index.html, marketing/urun-yol-haritasi-30-madde-2026-12-06.md
+- **Deploy:** Cloudflare Pages
+- **Not:** Kalan 26 madde partiler halinde sürecek.
+

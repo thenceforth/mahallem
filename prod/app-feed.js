@@ -200,7 +200,27 @@
         '</form>' +
         '</div>' : '';
       var passkeyNudge = state.view === 'feed' && shouldShowPasskeyNudge() ? renderPasskeyNudge() : '';
-      return header + accountBanner + alertBanner + passkeyNudge + '<div class="prod-feed-swipe-clip" id="feed-swipe-clip"><div id="feed-anim-panel">' + instComposer + bizComposer +
+      var todayCard = '';
+      if (!q) {
+        var now = new Date();
+        var todayKey = now.toISOString().slice(0, 10);
+        var todayEvents = (f.posts || []).filter(function (p) { return p.category === 'etkinlik' && p.event_at && String(p.event_at).slice(0, 10) === todayKey; });
+        var dayStart = new Date(); dayStart.setHours(0, 0, 0, 0);
+        var todayAnnouncements = (f.posts || []).filter(function (p) { return p.category === 'duyuru' && p.created_at && new Date(p.created_at) >= dayStart; });
+        var todayAlerts = activeAlerts.length;
+        var todayLabel = now.toLocaleDateString('tr-TR', { weekday: 'long', day: 'numeric', month: 'long' });
+        var todayBits = [];
+        if (todayEvents.length) todayBits.push(todayEvents.length + ' etkinlik');
+        if (todayAnnouncements.length) todayBits.push(todayAnnouncements.length + ' duyuru');
+        if (todayAlerts) todayBits.push(todayAlerts + ' resmî uyarı');
+        todayCard = '<section class="prod-today-card"><div class="prod-today-head"><div><p class="prod-eyebrow">Bugün mahallende</p><h2>' + esc(todayLabel) + '</h2></div><span class="prod-badge">' + (todayBits.length ? todayBits.join(' · ') : 'Sakin bir gün') + '</span></div>' +
+          '<div class="prod-today-actions">' +
+            '<button type="button" class="prod-today-action" data-view="events"><span class="prod-today-ic">' + icon('calendar', 17) + '</span><span><b>' + (todayEvents.length ? todayEvents.length + ' etkinlik' : 'Etkinlikler') + '</b><small>Bugünkü program</small></span></button>' +
+            '<button type="button" class="prod-today-action" data-view="mahalle"><span class="prod-today-ic">' + icon('pin', 17) + '</span><span><b>Mahallem</b><small>Komşular ve işletmeler</small></span></button>' +
+            '<a class="prod-today-action" href="' + whatsappInviteUrl() + '" target="_blank" rel="noopener"><span class="prod-today-ic">' + icon('whatsapp', 17) + '</span><span><b>Davet et</b><small>Komşunu mahallene çağır</small></span></a>' +
+          '</div></section>';
+      }
+      return header + accountBanner + alertBanner + todayCard + passkeyNudge + '<div class="prod-feed-swipe-clip" id="feed-swipe-clip"><div id="feed-anim-panel">' + instComposer + bizComposer +
         (guestMode
           ? '<section class="prod-card"><div class="prod-empty"><b>Misafir mahalledesin</b>Bu mahallede yalnızca okuyabilirsin; paylaşım ve yorum yapılamaz. Ana mahallene dönerek paylaşım yapabilirsin.</div></section>'
           : activeInst
@@ -253,7 +273,7 @@
             visiblePosts.length ? visiblePosts.map(function (p) {
               return '<section class="prod-card prod-feed-card">' + renderPost(p) + '</section>';
             }).join('') :
-            '<section class="prod-card"><div class="prod-empty"><b>' + (q ? 'Eşleşen paylaşım yok' : 'Henüz paylaşım yok') + '</b>' + (q ? 'Arama kelimeni değiştirip tekrar dene.' : 'İlk paylaşımı sen yap; bir merhaba yeter.') + '</div></section>') +
+            '<section class="prod-card"><div class="prod-empty prod-empty-feed"><b>' + (q ? 'Eşleşen paylaşım yok' : 'Henüz paylaşım yok') + '</b><p>' + (q ? 'Arama kelimeni değiştirip tekrar dene.' : 'Mahallenin ilk paylaşımını sen yap; bir merhaba yeter.') + '</p>' + (q ? '' : '<div class="prod-empty-actions"><button type="button" class="prod-btn sm" data-empty-compose="1">İlk paylaşımı sen yap</button><a class="prod-btn ghost sm" href="' + whatsappInviteUrl() + '" target="_blank" rel="noopener">WhatsApp ile davet et</a></div>') + '</div></section>') +
         '</div>' +
         (!f.loading && f.posts && f.posts.length
           ? '<div class="prod-feed-more">' +

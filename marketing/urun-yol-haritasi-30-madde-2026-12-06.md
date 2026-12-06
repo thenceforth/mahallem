@@ -1,0 +1,56 @@
+# Mahallemiz Ürün Yol Haritası — 30 Madde
+
+Bu dosya Claude ve DSH'nin ortak takip listesidir. Her madde tamamlandığında commit,
+deploy ve WORKLOG kaydı yapılır.
+
+## İlk parti — yayınlandı (6 Aralık 2026)
+
+- [x] 1. Veli panelinde yoklama kaldırıldı; sekme **Sınıf listesi** oldu.
+- [x] 2. Akış boş durumu yönlendirici hale getirildi: ilk paylaşım ve WhatsApp daveti.
+- [x] 4. Mobil alt gezinme 5 öğeye indirildi: **Akış · Mahalle · Yaz · Mesaj · Ben**.
+- [x] 10. Akış üstüne **Bugün mahallende** kartı eklendi.
+- [x] 3. (kısmi) Küçük arayüz yazıları büyütüldü; bağlam paneli okunabilir yapıldı.
+
+## Sıradaki partiler
+
+### Parti 2 — büyüme ve güven
+- [ ] 9. Haftalık özet e-postası/bildirimi
+- [ ] 15. Şikâyet takibi (inceleniyor / çözüldü)
+- [ ] 8. Aidat tablosu renkli durumlar + mobil kart görünümü
+- [ ] 7. Yükleme iskeletleri
+- [ ] 28. Gizlilik merkezi
+- [ ] 29. Şeffaflık / moderasyon sayfası
+- [ ] 30. Admin moderasyon kuyruğu
+
+### Parti 3 — profil ve içerik
+- [ ] 6. Profil özet + Paylaşımlarım / Yorumlarım sekmeleri
+- [ ] 5. Rol renkleri ve rozetleri
+- [ ] 11. Nöbetçi eczane / pazar takvimi
+- [ ] 12. Kayıp ilanını “bulundu” olarak kapatma
+- [ ] 13. Yardım talebi + gönüllü akışı
+- [ ] 14. Anket sonuçlarını resmî rapor olarak yayınlama
+
+### Parti 4 — kurum ve belediye
+- [ ] 16. Kurum panosu
+- [ ] 17. Duyuru şablonları ve zamanlama
+- [ ] 18. Muhtar için basit mod
+- [ ] 19. Resmî duyuruda “okundu/anladım”
+
+### Parti 5 — işletme ve gelir
+- [ ] 20. Randevu modülü
+- [ ] 21. Sadakat/kampanya modülü
+- [ ] 22. İşletme kısa link + QR
+- [ ] 23. Ücretli plan altyapısı
+
+### Parti 6 — site / veli / görsel
+- [ ] 24. Aidat hatırlatma ve toplu bildirim
+- [ ] 25. Yıllık kasa raporu
+- [ ] 26. Genel kurul/toplantı modülü
+- [ ] 27. Veli görüşmesi takvim görünümü
+- [ ] 1. (landing) Açılışta canlı akış ve gerçek sayaçlar
+- [ ] 4. Koyu tema + büyük yazı modu
+- [ ] 5. (landing) ilk 100 mahalle sayacı
+
+## Kural
+
+Her partide: değişiklik → sözdizimi testi → commit/push → deploy → canlı kontrol → WORKLOG.

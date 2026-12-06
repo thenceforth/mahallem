@@ -3267,3 +3267,29 @@ button.site-kpi.hot b { color: var(--prod-brand); }
   .site-nav { flex-wrap: nowrap; overflow-x: auto; gap: 14px; scrollbar-width: thin; }
   .site-nav-group { flex-shrink: 0; }
 }
+
+/* mobil alt çubuk — 5 öğe, ortada Yaz */
+@media (max-width:1040px) {
+  .prod-tabbar { grid-template-columns:repeat(5,1fr); padding-top:9px; overflow:visible; }
+  .prod-tabbar button { font-size:10.5px; }
+  .prod-tabbar button svg { width:20px; height:20px; }
+  .prod-tabbar .prod-tabbar-compose { position:relative; margin-top:-23px; padding:0 1px; gap:2px; color:var(--prod-brand); }
+  .prod-tabbar .prod-tabbar-compose svg { width:44px; height:44px; padding:11px; box-sizing:border-box; border-radius:14px; background:var(--prod-brand); color:#fff; box-shadow:0 8px 18px -8px rgba(22,105,76,.7); }
+  .prod-tabbar .prod-tabbar-compose span { margin-top:2px; color:var(--prod-brand); font-size:10px; }
+}
+
+/* Bugün mahallende + yönlendirici boş durum */
+.prod-today-card { background:linear-gradient(135deg,#F4FAF5,#FFFDF8); border:1px solid #CFE1D4; border-radius:16px; padding:14px 16px; margin:0 0 14px; }
+.prod-today-head { display:flex; align-items:flex-start; justify-content:space-between; gap:10px; }
+.prod-today-head .prod-eyebrow { margin-bottom:3px; color:var(--prod-brand); }
+.prod-today-head h2 { margin:0; font-size:15px; letter-spacing:-.01em; }
+.prod-today-head .prod-badge { background:#fff; border:1px solid #D8E7DC; color:#4E6A57; white-space:nowrap; }
+.prod-today-actions { display:grid; grid-template-columns:repeat(3,1fr); gap:7px; margin-top:11px; }
+.prod-today-action { display:flex; align-items:center; gap:7px; min-width:0; padding:8px 9px; border:1px solid #E1E9E1; border-radius:10px; background:#fff; color:var(--prod-ink); text-decoration:none; text-align:left; cursor:pointer; font:inherit; }
+.prod-today-action:hover { border-color:#BFD8C5; background:#FBFEFB; }
+.prod-today-ic { width:28px; height:28px; flex:none; display:grid; place-items:center; border-radius:8px; background:#EAF4ED; color:var(--prod-brand); }
+.prod-today-action b { display:block; font-size:10.5px; line-height:1.2; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.prod-today-action small { display:block; margin-top:2px; color:var(--prod-muted); font-size:9px; line-height:1.2; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.prod-empty-feed p { margin:6px 0 0; font-size:12px; line-height:1.5; }
+.prod-empty-actions { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-top:12px; }
+@media (max-width:520px) { .prod-today-actions { grid-template-columns:1fr; } .prod-today-action { padding:8px; } }

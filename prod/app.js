@@ -213,6 +213,34 @@
     else if (id === 'messages') { loadMessages(); loadGroups(); }
     else if (id === 'widget') loadWidget().then(renderApp);
   }
+  async function openMobileCompose() {
+    state.tabMenu = null;
+    state.mobileNotifOpen = false;
+    state.mobileWaOpen = false;
+    function focusComposer() {
+      var bar = document.getElementById('inst-composer-bar') || document.getElementById('biz-composer-bar') || document.getElementById('post-composer-bar');
+      if (!bar) {
+        toast(state.feed.guestMode ? 'Misafir mahallede paylaşım yapılamaz.' : 'Paylaşım alanı için onaylı sakin olmalısın.');
+        return;
+      }
+      bar.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      bar.click();
+      setTimeout(function () {
+        var body = document.getElementById('post-body') || document.getElementById('biz-post-body') || document.querySelector('#inst-announce-form textarea');
+        if (body) body.focus();
+      }, 220);
+    }
+    if (state.view !== 'feed') {
+      state.view = 'feed';
+      state.feed.scope = defaultFeedScope();
+      await loadFeed();
+      renderApp();
+      setTimeout(focusComposer, 120);
+    } else {
+      focusComposer();
+    }
+  }
+
   function mobileNotifPopHtml() {
     if (!state.mobileNotifOpen) return '';
     var n = state.notifications || {};
@@ -1218,13 +1246,11 @@ function toast(text) {
       mobileWaPopHtml() +
       tabMenuHtml() +
       '<nav class="prod-tabbar" aria-label="Mobil menü">' +
-        (hasOnlyResidentAccount()
-          ? '<button data-tab-feed="1" class="' + (state.view === 'feed' ? 'on' : '') + '">' + icon('home', 19) + '<span>Akış</span></button>'
-          : '<button data-tab-account="1">' + icon('refresh', 19) + '<span>Hesap</span></button>') +
-        '<button data-tab-menu="kurumlar" class="' + (state.view === 'kurumlar' || state.view === 'kurumlarDiger' ? 'on' : '') + '">' + icon('bank', 19) + '<span>Kurumlar</span></button>' +
-        '<button data-tab-menu="widget" class="' + (state.view === 'widget' ? 'on' : '') + '">' + icon('layers', 19) + '<span>Widget</span></button>' +
-        '<button data-tab-menu="businesses" class="' + (state.view.indexOf('business') === 0 ? 'on' : '') + '">' + icon('store', 19) + '<span>İşletmeler</span></button>' +
-        '<button data-tab-menu="messages" class="' + (state.view === 'messages' || state.view === 'groupChat' || state.view === 'groups' ? 'on' : '') + '">' + icon('message', 19) + '<span>Mesajlar</span><small class="prod-tabbar-sub">Gruplar</small></button>' +
+        '<button type="button" data-tab-feed="1" class="' + (state.view === 'feed' ? 'on' : '') + '">' + icon('home', 20) + '<span>Akış</span></button>' +
+        '<button type="button" data-tab-go="mahalle" class="' + (state.view === 'mahalle' ? 'on' : '') + '">' + icon('pin', 20) + '<span>Mahalle</span></button>' +
+        '<button type="button" data-tab-compose="1" class="prod-tabbar-compose" aria-label="Paylaşım yaz">' + icon('plus', 24) + '<span>Yaz</span></button>' +
+        '<button type="button" data-tab-go="messages" class="' + (state.view === 'messages' || state.view === 'groupChat' || state.view === 'groups' ? 'on' : '') + '">' + icon('message', 20) + '<span>Mesaj</span></button>' +
+        '<button type="button" data-tab-go="profile" class="' + (state.view === 'profile' ? 'on' : '') + '">' + icon('user', 20) + '<span>Ben</span></button>' +
       '</nav>' +
       '<div class="prod-install-chip" id="pwa-install-chip"><button type="button" class="prod-install-chip-main" data-pwa-install="1">' + icon('download', 16) + '<span>Uygulamayı yükle</span></button><button type="button" class="prod-install-chip-x" data-pwa-dismiss="1" aria-label="Kapat">' + icon('x', 12) + '</button></div>';
     document.getElementById('go-profile').onclick = function () { go('profile'); };
@@ -1267,6 +1293,11 @@ function toast(text) {
       if (state.view === 'feed') { window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
       go('feed');
     };
+    document.querySelectorAll('[data-tab-go]').forEach(function (b) {
+      b.onclick = function () { state.tabMenu = null; go(b.dataset.tabGo); };
+    });
+    var composeTab = document.querySelector('[data-tab-compose]');
+    if (composeTab) composeTab.onclick = function (e) { e.preventDefault(); e.stopPropagation(); openMobileCompose(); };
     document.querySelectorAll('[data-tab-menu]').forEach(function (b) {
       b.onclick = function () { openMobileTab(b.dataset.tabMenu); };
     });
@@ -2296,6 +2327,13 @@ function toast(text) {
     if (h4OpenBtn) h4OpenBtn.addEventListener('click', function (e) {
       e.stopPropagation();
       setH4Open(!h4Composer.classList.contains('open'));
+    });
+    document.querySelectorAll('[data-empty-compose]').forEach(function (b) {
+      b.onclick = function (e) {
+        e.preventDefault(); e.stopPropagation();
+        if (h4Bar) { h4Bar.scrollIntoView({ block: 'center', behavior: 'smooth' }); setH4Open(true); }
+        else toast('Paylaşım alanı için onaylı sakin olmalısın.');
+      };
     });
     syncQuickCategory();
     var pollList = document.getElementById('poll-option-list');
