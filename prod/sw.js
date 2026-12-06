@@ -1,10 +1,11 @@
 /* Mahallemiz — uygulama kabuğu önbelleği */
-const CACHE = 'mahallemiz-shell-v2';
+const CACHE = 'mahallemiz-shell-v3';
 const SHELL = [
   '/',
   '/index.html',
   '/styles.css',
   '/app.js',
+  '/diag.js',
   '/config.js',
   '/qr.js',
   '/manifest.json',
