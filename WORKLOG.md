@@ -159,3 +159,10 @@ Buraya parola, API anahtarı, servis anahtarı veya kişisel veri yazılmaz.
 - **Deploy:** Cloudflare Pages; app.js v282, app-feed v6, styles v169
 - **Not:** Canlıda yardım kutusu ve gönüllü sayısı doğrulandı; test verisi temizlendi.
 
+## 2026-12-06 18:38 (Europe/Istanbul)
+- **Aktör:** DSH
+- **Özet:** Görünüm ayarları eklendi: açık/koyu tema ve normal/büyük yazı modu; profil ayarlarında seçim, localStorage ile kalıcılık. Koyu tema için akış, filtre, arama, bölge tablosu, bağlam paneli ve kart yüzeyleri düzenlendi.
+- **Dosyalar:** prod/app.js, prod/app-profile.js, prod/styles.css, prod/index.html, marketing/audit/koyu-tema.png
+- **Deploy:** Cloudflare Pages; app.js v283, app-profile v5, styles v171
+- **Not:** Koyu tema ve büyük yazı canlıda test edildi; konsol hatası yok.
+

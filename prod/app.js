@@ -4383,6 +4383,8 @@ function toast(text) {
     if (el.dataset && el.dataset.instOpen) { e.preventDefault(); openInstitutionInfo(el.dataset.instOpen); return; }
     if (el.dataset && el.dataset.profileBack) { e.preventDefault(); state.profileMode = 'activity'; go('profile'); return; }
     if (el.dataset && el.dataset.profileTab) { e.preventDefault(); state.profileTab = el.dataset.profileTab; renderApp(); return; }
+    if (el.dataset && el.dataset.uiTheme) { e.preventDefault(); try { localStorage.setItem('mh.prod.theme', el.dataset.uiTheme); } catch (x) {} applyUiPrefs(); renderApp(); return; }
+    if (el.dataset && el.dataset.uiFont) { e.preventDefault(); try { localStorage.setItem('mh.prod.fontLarge', el.dataset.uiFont === 'large' ? '1' : '0'); } catch (x) {} applyUiPrefs(); renderApp(); return; }
     if (el.dataset && el.dataset.accountSwitcher) { e.preventDefault(); openContextSwitcher(el); return; }
     if (el.id === 'passkey-promo-add' || el.id === 'passkey-nudge-add') { openPasskeyManager(); return; }
     if (el.id === 'passkey-nudge-dismiss') { dismissPasskeyNudge(); return; }
@@ -4508,6 +4510,15 @@ function toast(text) {
 
   var _renderApp = renderApp;
   renderApp = function () { _renderApp(); updateNavBadges(); updatePwaUi(); if (state.view === 'profile') { var s = document.getElementById('signout'); if (s) s.onclick = signOut; var c = document.getElementById('change-hood'); if (c) c.onclick = function () { openOnboarding('change'); }; } };
+
+  function applyUiPrefs() {
+    var theme = 'light';
+    var large = false;
+    try { theme = localStorage.getItem('mh.prod.theme') || 'light'; large = localStorage.getItem('mh.prod.fontLarge') === '1'; } catch (e) {}
+    document.documentElement.setAttribute('data-theme', theme === 'dark' ? 'dark' : 'light');
+    document.documentElement.setAttribute('data-font', large ? 'large' : 'normal');
+  }
+  applyUiPrefs();
 
   boot();
 })();

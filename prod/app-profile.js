@@ -186,9 +186,17 @@
       }).join('') : '<section class="prod-card"><div class="prod-empty">Başka paylaşımlara yaptığın bir yorum yok.</div></section>';
       var commentsSection = '<section class="prod-profile-section prod-profile-comments-section">' + sectionHead('Yorumlar', 'Diğer paylaşımlara yaptığın yorumlar', 'message') + '<div class="prod-profile-comment-list">' + commentsHtml + '</div></section>';
       if (state.profileMode === 'settings') {
+        var uiTheme = 'light', uiLarge = false;
+        try { uiTheme = localStorage.getItem('mh.prod.theme') || 'light'; uiLarge = localStorage.getItem('mh.prod.fontLarge') === '1'; } catch (e) {}
+        var appearance = '<section class="prod-profile-section">' + sectionHead('Görünüm', 'Tema ve yazı boyutu', 'gear') +
+          '<section class="prod-card prod-appearance-card"><h2>Tema</h2><p class="prod-sub" style="margin-top:-3px">Koyu tema özellikle akşam kullanımında gözü yormaz.</p><div class="prod-appearance-options">' +
+            [['light','Açık'],['dark','Koyu']].map(function (x) { return '<button type="button" class="prod-appearance-btn' + (uiTheme === x[0] ? ' on' : '') + '" data-ui-theme="' + x[0] + '">' + x[1] + '</button>'; }).join('') +
+          '</div><h2 style="margin-top:16px">Yazı boyutu</h2><p class="prod-sub" style="margin-top:-3px">Büyük yazı, yaşlı komşular ve küçük ekranlar için daha okunaklıdır.</p><div class="prod-appearance-options">' +
+            [['normal','Normal'],['large','Büyük']].map(function (x) { return '<button type="button" class="prod-appearance-btn' + ((x[0] === 'large') === uiLarge ? ' on' : '') + '" data-ui-font="' + x[0] + '">' + x[1] + '</button>'; }).join('') +
+          '</div></section></section>';
         var settingsTitle = ppInst ? 'Kurum ayarları' : ppBiz ? 'İşletme ayarları' : state.feed.guestMode ? 'Misafir ayarları' : 'Ayarlar';
         var settingsHead = '<div class="prod-page-h" style="margin-bottom:14px"><div><p class="prod-eyebrow">Hesap</p><h1 class="prod-title">' + esc(settingsTitle) + '</h1><p class="prod-sub">Hesap güvenliği, bildirimler, mahalle ve hesap işlemleri.</p></div><button class="prod-btn ghost sm" type="button" data-profile-back="1">← Profile dön</button></div>';
-        return '<div class="prod-profile-page">' + settingsHead + '<div class="prod-profile-layout"><div class="prod-profile-main">' + security + notifications + social + institutionCards + account + '</div><aside class="prod-profile-side">' + aside + '</aside></div></div>';
+        return '<div class="prod-profile-page">' + settingsHead + '<div class="prod-profile-layout"><div class="prod-profile-main">' + appearance + security + notifications + social + institutionCards + account + '</div><aside class="prod-profile-side">' + aside + '</aside></div></div>';
       }
       return '<div class="prod-profile-page">' + hero + profileTabsHtml + (profileTab === 'comments' ? commentsSection : postsSection) + '</div>';
     }

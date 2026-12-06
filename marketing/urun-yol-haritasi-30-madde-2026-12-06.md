@@ -9,7 +9,7 @@ deploy ve WORKLOG kaydı yapılır.
 - [x] 2. Akış boş durumu yönlendirici hale getirildi: ilk paylaşım ve WhatsApp daveti.
 - [x] 4. Mobil alt gezinme 5 öğeye indirildi: **Akış · Mahalle · Yaz · Mesaj · Ben**.
 - [x] 10. Akış üstüne **Bugün mahallende** kartı eklendi.
-- [x] 3. (kısmi) Küçük arayüz yazıları büyütüldü; bağlam paneli okunabilir yapıldı.
+- [x] 3. Okunabilirlik: küçük yazılar büyütüldü, bağlam paneli düzeltildi, koyu tema ve büyük yazı modu eklendi.
 
 ## Sıradaki partiler
 
@@ -48,7 +48,7 @@ deploy ve WORKLOG kaydı yapılır.
 - [ ] 26. Genel kurul/toplantı modülü
 - [ ] 27. Veli görüşmesi takvim görünümü
 - [ ] 1. (landing) Açılışta canlı akış ve gerçek sayaçlar
-- [ ] 4. Koyu tema + büyük yazı modu
+- [x] 4. Koyu tema + büyük yazı modu
 - [ ] 5. (landing) ilk 100 mahalle sayacı
 
 ## Kural
