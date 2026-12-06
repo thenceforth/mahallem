@@ -7,7 +7,7 @@
 
   /* ═══ MODERASYON ═══════════════════════════════ */
   var CAT = { spam: 'Spam', fraud: 'Dolandırıcılık', illegal: 'Yasa dışı', threat: 'Tehdit', adult: 'Uygunsuz', general: 'Genel' };
-  var TYPE = { post: 'Gönderi', comment: 'Yorum' };
+  var TYPE = { post: 'Gönderi', comment: 'Yorum', job: 'İş ilanı' };
   var REP = { open: ['Açık', 'warn'], reviewing: ['İnceleniyor', 'info'], resolved: ['Çözüldü', 'ok'], rejected: ['Reddedildi', 'mute'] };
   function repBadge(s) { var r = REP[s] || [s || '—', 'info']; return UI.badge(r[0], r[1]); }
   function isOpen(r) { return r.status === 'open' || r.status === 'reviewing'; }

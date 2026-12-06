@@ -4665,10 +4665,10 @@ function toast(text) {
   }
   var _talepOpened = false;
   function maybeOpenTalep() {
-    if (_talepOpened || !state.session || !state.profile || !/[?&]v=talep(&|$)/.test(location.search)) return;
-    _talepOpened = true;
+    if (_talepOpened || !state.session || !state.profile || !/[?&]v=(talep|ilanlar)(&|$)/.test(location.search)) return;
+    _talepOpened = true; var _vw = /[?&]v=ilanlar(&|$)/.test(location.search) ? 'ilanlar' : 'talep';
     try { history.replaceState(null, '', location.pathname); } catch (e) {}
-    setTimeout(function () { go('talep'); }, 0);
+    setTimeout(function () { go(_vw); }, 0);
   }
   renderApp = function () { _renderApp(); maybeOpenTalep(); var _js = document.getElementById('biz-jobs-slot'); if (_js) jobsMod.mountPanel(_js); updateNavBadges(); updatePwaUi(); if (document.getElementById('landing-real-counter')) setTimeout(loadLandingStats, 0); if (state.view === 'profile') { var s = document.getElementById('signout'); if (s) s.onclick = signOut; var c = document.getElementById('change-hood'); if (c) c.onclick = function () { openOnboarding('change'); }; } };
 

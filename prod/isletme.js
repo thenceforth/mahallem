@@ -47,6 +47,12 @@
           return '<div class="site-service"><b>' + esc(x.name) + '</b> · ' + esc(price) + (x.available === false ? ' · Tükendi' : '') + (x.description ? '<br>' + esc(x.description) : '') + '</div>';
         }).join('') + '</div></section>';
       }
+      if (cat.jobs && cat.jobs.length) {
+        var EMP = { tam: 'Tam zamanlı', yari: 'Yarı zamanlı', sezonluk: 'Sezonluk', gunluk: 'Günlük', staj: 'Staj' };
+        html += '<section class="site-panel" style="grid-column:1/-1"><h2>Açık pozisyonlar</h2><div class="site-services">' + cat.jobs.map(function (x) {
+          return '<div class="site-service"><b>' + esc(x.title) + '</b> · ' + esc(EMP[x.employment] || '') + (x.salary_text ? ' · ' + esc(x.salary_text) : '') + ' · son başvuru ' + esc(new Date(x.expires_at + 'T12:00:00').toLocaleDateString('tr-TR')) + (x.description ? '<br>' + esc(x.description) : '') + '</div>';
+        }).join('') + '</div><p style="margin:10px 0 0;color:var(--prod-muted);font-size:13px">Başvurmak için <a href="https://mahallemiz.net/?v=ilanlar">Mahallemiz’e giriş yap</a>; başvurun adın paylaşılmadan iletilir.</p></section>';
+      }
       if (html) parent.insertAdjacentHTML('beforeend', html);
     } catch (e) { /* katalog isteğe bağlı */ }
   }

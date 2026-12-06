@@ -8,10 +8,11 @@
     var state = ctx.state, api = ctx.api, esc = ctx.esc, icon = ctx.icon, toast = ctx.toast;
     var EMP = { tam: 'Tam zamanlı', yari: 'Yarı zamanlı', sezonluk: 'Sezonluk', gunluk: 'Günlük', staj: 'Staj' };
     var APP_ST = { new: ['Gönderildi', 'new'], seen: ['Görüldü', 'reviewing'], shortlisted: ['Değerlendirmede', 'resolved'], rejected: ['Olumsuz', 'closed'] };
+    var REASONS = [['ayrimci', 'İlan ayrımcı'], ['sahte', 'Sahte veya yanıltıcı'], ['dolandiricilik', 'Dolandırıcılık şüphesi (ön ödeme/para isteme)'], ['uygunsuz', 'Uygunsuz içerik'], ['diger', 'Diğer']];
     var SCOPES = [['mahalle', 'Mahallem'], ['ilce', 'İlçem'], ['il', 'İlim']];
 
     function S() {
-      if (!state.jobs) state.jobs = { loading: false, error: '', scope: 'ilce', list: [], mine: [], applyId: null, busy: false };
+      if (!state.jobs) state.jobs = { loading: false, error: '', scope: 'ilce', list: [], mine: [], applyId: null, reportId: null, busy: false };
       return state.jobs;
     }
     function rpc(name, body) { return api('/rest/v1/rpc/' + name, { method: 'POST', body: JSON.stringify(body || {}) }); }
@@ -33,12 +34,17 @@
       var action = x.mine ? '<span class="tlp-vis">Senin işletmenin ilanı</span>'
         : x.applied ? '<span class="tlp-vis pub">Başvurdun</span>'
         : '<button type="button" class="prod-btn sm" data-job-apply="' + x.id + '">' + (open ? 'Vazgeç' : 'Başvur') + '</button>';
+      var rep = x.mine ? '' : '<button type="button" class="prod-btn ghost sm" data-job-report="' + x.id + '">' + (j.reportId === x.id ? 'Vazgeç' : 'Şikâyet et') + '</button>';
+      var rform = j.reportId === x.id ? '<form class="job-form" data-job-report-send="' + x.id + '"><label class="prod-field"><span>Neden şikâyet ediyorsun?</span><select class="prod-select">' + REASONS.map(function (r) { return '<option value="' + r[0] + '">' + r[1] + '</option>'; }).join('') + '</select></label>' +
+        '<label class="prod-field"><span>Not <small>isteğe bağlı</small></span><input class="prod-input" maxlength="500" placeholder="Kısaca açıkla"></label>' +
+        '<p class="tlp-hint">Şikâyetin moderasyona iletilir. Aynı ilanı 3 farklı kişi bildirirse ilan incelenene kadar otomatik gizlenir.</p>' +
+        '<button class="prod-btn" type="submit"' + (j.busy ? ' disabled' : '') + '>Şikâyeti gönder</button></form>' : '';
       var form = open ? '<form class="job-form" data-job-send="' + x.id + '"><label class="prod-field"><span>Kendini kısaca tanıt <small>isteğe bağlı</small></span><textarea class="prod-textarea" rows="3" maxlength="1000" placeholder="Deneyimin, uygun olduğun saatler…"></textarea></label>' +
         '<label class="prod-field"><span>İletişim notu <small>isteğe bağlı</small></span><input class="prod-input" maxlength="120" placeholder="Telefon veya e-posta — yalnızca bu işletme görür"></label>' +
         '<p class="tlp-hint">Adın ve profilin paylaşılmaz; işletme seni yalnızca anonim numaranla görür. İletişim bilgisi yazmazsan yanıtı burada görürsün.</p>' +
         '<button class="prod-btn" type="submit"' + (j.busy ? ' disabled' : '') + '>Başvuruyu gönder</button></form>' : '';
       return '<article class="tlp-item job-card"><div class="tlp-item-top"><div><span class="site-type-pill">' + esc(x.business_name) + '</span><h4>' + esc(x.title) + '</h4><small>' + meta + ' · son başvuru ' + fmtDate(x.expires_at) + '</small></div></div>' +
-        (x.description ? '<p class="prod-sub job-desc">' + esc(x.description) + '</p>' : '') + '<div class="tlp-bar"><span class="tlp-bar-gap"></span>' + action + '</div>' + form + '</article>';
+        (x.description ? '<p class="prod-sub job-desc">' + esc(x.description) + '</p>' : '') + '<div class="tlp-bar">' + rep + '<span class="tlp-bar-gap"></span>' + action + '</div>' + form + rform + '</article>';
     }
 
     function render() {
@@ -61,6 +67,15 @@
       var j = S();
       document.querySelectorAll('[data-job-scope]').forEach(function (b) { b.onclick = function () { j.scope = b.dataset.jobScope; j.applyId = null; load().then(ctx.renderApp); }; });
       document.querySelectorAll('[data-job-apply]').forEach(function (b) { b.onclick = function () { j.applyId = j.applyId === b.dataset.jobApply ? null : b.dataset.jobApply; ctx.renderApp(); }; });
+      document.querySelectorAll('[data-job-report]').forEach(function (b) { b.onclick = function () { j.reportId = j.reportId === b.dataset.jobReport ? null : b.dataset.jobReport; j.applyId = null; ctx.renderApp(); }; });
+      document.querySelectorAll('[data-job-report-send]').forEach(function (f) {
+        f.onsubmit = async function (e) {
+          e.preventDefault(); j.busy = true;
+          try { await rpc('job_report', { p_job_id: f.dataset.jobReportSend, p_reason: f.querySelector('select').value, p_note: f.querySelector('input').value }); toast('Şikâyetin moderasyona iletildi.'); j.reportId = null; await load(); }
+          catch (err) { toast(err.message || 'Şikâyet gönderilemedi.'); }
+          j.busy = false; ctx.renderApp();
+        };
+      });
       document.querySelectorAll('[data-job-withdraw]').forEach(function (b) {
         b.onclick = async function () {
           try { await rpc('job_application_withdraw', { p_id: b.dataset.jobWithdraw }); toast('Başvuru geri çekildi.'); await load(); } catch (e) { toast(e.message || 'İşlem tamamlanamadı.'); }
@@ -103,11 +118,11 @@
           }).join('')) + '</div>';
         }
         return '<article class="tlp-item"><div class="tlp-item-top"><div><h4>' + esc(x.title) + '</h4><small>' + esc(EMP[x.employment] || '') + (x.salary_text ? ' · ' + esc(x.salary_text) : '') + ' · son başvuru ' + fmtDate(x.expires_at) + '</small></div>' +
-          '<span class="site-status-pill ' + (closed ? 'closed' : 'resolved') + '">' + (x.status !== 'active' ? 'Kapalı' : x.expired ? 'Süresi doldu' : 'Yayında') + '</span></div>' +
+          '<span class="site-status-pill ' + (closed ? 'closed' : 'resolved') + '">' + (x.status === 'hidden' ? 'İncelemede' : x.status !== 'active' ? 'Kapalı' : x.expired ? 'Süresi doldu' : 'Yayında') + '</span></div>' +
           '<div class="tlp-bar"><span class="tlp-vis' + (x.new_applications ? ' pub' : '') + '">' + x.applications + ' başvuru' + (x.new_applications ? ' · ' + x.new_applications + ' yeni' : '') + '</span><span class="tlp-bar-gap"></span>' +
           '<button type="button" class="prod-btn ghost sm" data-jobp-apps="' + x.id + '">' + (open ? 'Gizle' : 'Başvurular') + '</button>' +
-          '<button type="button" class="prod-btn ghost sm" data-jobp-toggle="' + x.id + '">' + (x.status === 'active' ? 'Kapat' : 'Yeniden aç') + '</button>' +
-          '<button type="button" class="prod-btn ghost sm tlp-danger" data-jobp-del="' + x.id + '">Sil</button></div>' + apps + '</article>';
+          (x.status === 'hidden' ? '' : '<button type="button" class="prod-btn ghost sm" data-jobp-toggle="' + x.id + '">' + (x.status === 'active' ? 'Kapat' : 'Yeniden aç') + '</button>') +
+          '<button type="button" class="prod-btn ghost sm tlp-danger" data-jobp-del="' + x.id + '">Sil</button></div>' + (x.status === 'hidden' ? '<p class="tlp-hint">Bu ilan şikâyetler nedeniyle incelemeye alındı ve yayından kaldırıldı. Moderasyon kararı bekleniyor.</p>' : '') + apps + '</article>';
       }).join('') : '<p class="prod-sub">Henüz ilan yok.</p>';
       var form = P.form ? '<form id="jobp-form" class="job-form"><label class="prod-field"><span>İlan başlığı</span><input class="prod-input" id="jobp-title" maxlength="120" required placeholder="Örn. Tezgâh görevlisi"></label>' +
         '<div class="prod-row" style="gap:8px"><label class="prod-field" style="flex:1"><span>Çalışma şekli</span><select class="prod-select" id="jobp-emp">' + Object.keys(EMP).map(function (k) { return '<option value="' + k + '">' + EMP[k] + '</option>'; }).join('') + '</select></label>' +
