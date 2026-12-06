@@ -1018,19 +1018,42 @@ function toast(text) {
     return data;
   }
 
+  function cleanOAuthUrl() {
+    try {
+      var u = new URL(location.href);
+      u.hash = '';
+      ['access_token', 'refresh_token', 'expires_in', 'expires_at', 'token_type', 'type', 'error', 'error_code', 'error_description', 'code', 'state'].forEach(function (key) {
+        u.searchParams.delete(key);
+      });
+      return u.pathname + (u.search ? u.search : '');
+    } catch (e) { return location.pathname + location.search; }
+  }
+
   function consumeHashSession() {
-    if (!location.hash || location.hash.indexOf('access_token=') < 0) return null;
-    var params = new URLSearchParams(location.hash.slice(1));
-    var access = params.get('access_token');
-    var refresh = params.get('refresh_token');
+    var hash = location.hash && location.hash.length > 1 ? new URLSearchParams(location.hash.slice(1)) : new URLSearchParams();
+    var query = new URLSearchParams(location.search);
+    var oauthError = hash.get('error_description') || query.get('error_description') || hash.get('error') || query.get('error');
+    if (oauthError) {
+      var clean = cleanOAuthUrl();
+      try { sessionStorage.setItem('mh.oauth.error', oauthError); } catch (e) {}
+      try { history.replaceState(null, '', clean); } catch (e2) {}
+      window.location.replace(clean);
+      return null;
+    }
+    var access = hash.get('access_token') || query.get('access_token');
+    var refresh = hash.get('refresh_token') || query.get('refresh_token');
     if (!access) return null;
     var s = normalizeSession({
       access_token: access,
       refresh_token: refresh,
-      expires_in: params.get('expires_in') || 3600,
+      expires_in: hash.get('expires_in') || query.get('expires_in') || 3600,
     });
-    history.replaceState(null, '', location.pathname + location.search);
     saveSession(s);
+    var cleanUrl = cleanOAuthUrl();
+    try { history.replaceState(null, '', cleanUrl); } catch (e3) {}
+    // OAuth dönüşünde uygulamayı temiz URL ile baştan ayağa kaldır.
+    // Böylece hash/geçici oturum durumu yüzünden boş ekranda kalma olmaz.
+    window.location.replace(cleanUrl);
     return s;
   }
 
@@ -1513,6 +1536,13 @@ function toast(text) {
       captureInviteToken();
       captureReferral();
       state.session = consumeHashSession() || loadStoredSession();
+      var oauthStoredError = '';
+      try { oauthStoredError = sessionStorage.getItem('mh.oauth.error') || ''; sessionStorage.removeItem('mh.oauth.error'); } catch (e) {}
+      if (oauthStoredError) {
+        if (!state.session) renderAuth('Google ile giriş tamamlanamadı: ' + oauthStoredError);
+        else renderAuth(oauthStoredError);
+        return;
+      }
       if (state.session && sessionExpired(state.session)) {
         var ok = await refreshSession();
         if (!ok) state.session = null;
@@ -2129,14 +2159,9 @@ function toast(text) {
 
   async function completeGoogleSession(data) {
     saveSession(normalizeSession(data));
-    history.replaceState(null, '', location.pathname);
-    await loadUser();
-    await loadProfile();
-    if (isAccountFrozen()) { renderFrozenAccount(); return; }
-    if (!state.profile.age_confirmed_at) { renderAgeGate(); return; }
-    if (needsConsent()) { renderConsent(); return; }
-    if (!state.profile.display_name_set) { renderDisplayName(); return; }
-    await routeAfterProfile();
+    try { history.replaceState(null, '', location.pathname); } catch (e) {}
+    // Google popup yanıtından sonra sayfayı temiz URL ile yenile; boş ekranda kalma.
+    window.location.replace(location.pathname + (location.search || ''));
   }
   async function routeAfterProfile() {
     if (needsConsent()) { renderConsent(); return; }
@@ -2186,7 +2211,7 @@ function toast(text) {
     var token = state.pendingInviteToken;
     var redirect = 'https://mahallemiz.net/' + (token ? '?grup=' + encodeURIComponent(token) : '');
     var base = CFG.supabaseUrl.replace(/\/$/, '');
-    window.location.href = base + '/auth/v1/authorize?provider=google&redirect_to=' + encodeURIComponent(redirect);
+    window.location.href = base + '/auth/v1/authorize?provider=google&flow_type=implicit&redirect_to=' + encodeURIComponent(redirect);
   }
 
   function showGoogleFallback() {
