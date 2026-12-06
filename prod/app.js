@@ -78,14 +78,8 @@
       { label: 'İşletmeler', desc: 'Mahallendeki gerçek işletmeler', icon: 'store', view: 'businesses' },
       { label: 'İşletme başvurusu', desc: 'Yeni işletme profili oluştur', icon: 'store', view: 'businessApply' }
     ] },
-    { id: 'groups', label: 'Gruplarım', icon: 'users', items: [
-      { label: 'Gruplarım', desc: 'Üye olduğun gruplar', icon: 'users', view: 'groups' },
-      { label: 'Mesajlar', desc: 'Grup sohbetleri', icon: 'message', view: 'messages' }
-    ] },
-    { id: 'messages', label: 'Mesajlar', icon: 'message', items: [
-      { label: 'Mesajlar', desc: 'Grup sohbetleri', icon: 'message', view: 'messages' },
-      { label: 'Gruplarım', desc: 'Topluluklar ve üyelikler', icon: 'users', view: 'groups' }
-    ] },
+    { id: 'groups', label: 'Gruplarım', icon: 'users', view: 'groups' },
+    { id: 'messages', label: 'Mesajlar', icon: 'message', view: 'messages' },
     { id: 'notifications', label: 'Bildirimler', icon: 'bell', items: [
       { label: 'Tüm bildirimler', desc: 'Son 40 bildirim', icon: 'bell', view: 'notifications', filter: 'all' },
       { label: 'Okunmamışlar', desc: 'Yeni bildirimler', icon: 'mail', view: 'notifications', filter: 'unread' },
@@ -130,8 +124,11 @@
   }
   function renderNavGroups() {
     return NAV_TREE.map(function (group) {
-      var open = state.navOpen === group.id;
       var active = navGroupOfView(state.view) === group.id;
+      if (group.view) {
+        return '<div class="prod-nav-group"><button type="button" class="prod-nav-toggle prod-nav-toggle--direct' + (active ? ' on' : '') + '" data-nav-item data-nav-view="' + group.view + '"' + (active ? ' aria-current="page"' : '') + '>' + icon(group.icon, 19) + '<span class="prod-nav-label">' + esc(group.label) + '</span></button></div>';
+      }
+      var open = state.navOpen === group.id;
       return '<div class="prod-nav-group' + (open ? ' open' : '') + '"><button type="button" class="prod-nav-toggle' + (active ? ' on' : '') + '" data-nav-toggle="' + group.id + '" aria-expanded="' + open + '">' + icon(group.icon, 19) + '<span class="prod-nav-label">' + esc(group.label) + '</span>' + (group.id === 'notifications' ? '<span class="prod-nav-badge" data-nav-notif-badge style="display:none"></span>' : '') + '<span class="prod-nav-caret" aria-hidden="true">›</span></button>' + (open ? navSubHtml(group) : '') + '</div>';
     }).join('');
   }
