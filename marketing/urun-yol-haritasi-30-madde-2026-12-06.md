@@ -37,7 +37,7 @@ deploy ve WORKLOG kaydı yapılır.
 - [x] 19. Resmî duyuruda “okundu/anladım” (okundu sayısı + işaretleme)
 
 ### Parti 5 — işletme ve gelir
-- [ ] 20. Randevu modülü
+- [x] 20. Randevu modülü (işletme saat açar, /randevu sayfasından randevu alınır)
 - [x] 21. Sadakat/kampanya modülü (işletme kampanya/promosyon yönetimi mevcut)
 - [x] 22. İşletme kısa link + QR (adresin.mahallemiz.net, kopyala ve QR indir)
 - [x] 23. Ücretli plan altyapısı (plan tablosu, abonelik, kullanım özeti; tüm modüller şimdilik ücretsiz)

@@ -38,8 +38,13 @@
       state.view = 'businessSite';
       renderApp();
       try {
-        var rows = await api('/rest/v1/business_sites?select=slug,headline,description,services,address,hours,phone,whatsapp,cover_url,gallery,published&business_id=eq.' + encodeURIComponent(id));
+        var results = await Promise.all([
+          api('/rest/v1/business_sites?select=slug,headline,description,services,address,hours,phone,whatsapp,cover_url,gallery,published&business_id=eq.' + encodeURIComponent(id)),
+          api('/rest/v1/rpc/business_appointment_manage_list', { method: 'POST', body: JSON.stringify({ p_business_id: id }) }).catch(function () { return []; })
+        ]);
+        var rows = results[0];
         state.businesses.site = rows && rows[0] ? rows[0] : null;
+        state.businesses.appointments = results[1] || [];
       } catch (e) {
         state.businesses.siteError = e.message || 'Site bilgisi yüklenemedi.';
         state.businesses.site = null;
@@ -143,6 +148,18 @@
             '<div class="prod-row" style="margin-top:8px"><button class="prod-btn sm" type="button" id="site-qr-download">QR kodunu indir</button></div>' +
           '</section>' +
         '</form>' +
+        (function () {
+          var appts = state.businesses.appointments || [];
+          var rows = appts.map(function (a) {
+            var booked = a.status === 'booked';
+            var closed = a.status === 'closed';
+            var dt = new Date(a.slot_start);
+            return '<div class="site-appt-row' + (booked ? ' booked' : '') + '"><div><b>' + dt.toLocaleString('tr-TR', { day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit' }) + '–' + new Date(a.slot_end).toLocaleTimeString('tr-TR', { hour:'2-digit', minute:'2-digit' }) + '</b><small>' + (booked ? 'Dolu · ' + esc(a.customer_name || 'Müşteri') + (a.customer_phone ? ' · ' + esc(a.customer_phone) : '') : closed ? 'Kapalı' : 'Müsait') + (a.booking_note ? ' · ' + esc(a.booking_note) : '') + '</small></div>' + (booked || !closed ? '<button class="prod-linkbtn" type="button" data-appt-cancel="' + a.id + '">' + (booked ? 'İptal et' : 'Kapat') + '</button>' : '') + '</div>';
+          }).join('');
+          return '<section class="prod-card site-appointment-card"><div class="inst-section-head"><div><h2>Randevu saatleri</h2><p class="prod-sub" style="margin-top:-3px">Müşterilerin randevu alabileceği saatleri aç. Dolu saatlerde müşteri adı ve telefonu görünür.</p></div><a class="prod-btn ghost sm" href="/randevu?isletme=' + encodeURIComponent(biz.id) + '" target="_blank" rel="noopener">Randevu sayfası</a></div>' +
+            '<div class="site-appt-list">' + (rows || '<p class="prod-note">Henüz açılmış randevu saati yok.</p>') + '</div>' +
+            '<form id="site-appt-form" class="site-appt-form"><div class="prod-row" style="align-items:flex-start"><label class="prod-field site-f1"><span>Tarih</span><input class="prod-input" type="date" id="site-appt-date" required></label><label class="prod-field site-f1"><span>Başlangıç</span><input class="prod-input" type="time" id="site-appt-start" value="10:00" required></label><label class="prod-field site-f1"><span>Bitiş</span><input class="prod-input" type="time" id="site-appt-end" value="12:00" required></label></div><div class="prod-row" style="align-items:flex-start"><label class="prod-field site-f1"><span>Görüşme süresi</span><select class="prod-select" id="site-appt-interval"><option value="15">15 dk</option><option value="20" selected>20 dk</option><option value="30">30 dk</option><option value="45">45 dk</option><option value="60">60 dk</option></select></label><label class="prod-field site-f1"><span>Not</span><input class="prod-input" id="site-appt-note" maxlength="160" placeholder="Örn. Kısa danışma"></label></div><button class="prod-btn sm" type="submit">Saatleri aç</button></form></section>';
+        })() +
         '<aside class="site-live-preview"><div class="site-preview-label">Canlı önizleme</div>' +
           '<div class="site-preview-card"><div class="site-preview-cover" id="preview-cover">' + (cover ? '<img src="' + esc(cover) + '" alt="">' : '<div class="site-preview-cover-empty">Kapak fotoğrafı</div>') + '</div>' +
             '<div class="site-preview-in"><span class="site-preview-kind">' + esc(biz.kind) + '</span>' +
@@ -310,6 +327,25 @@
         a.href = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
         a.download = 'mahallemiz-isletme-qr.svg'; a.click();
       };
+      var apptForm = document.getElementById('site-appt-form');
+      if (apptForm) apptForm.onsubmit = async function (e) {
+        e.preventDefault();
+        var date = document.getElementById('site-appt-date');
+        var start = document.getElementById('site-appt-start');
+        var end = document.getElementById('site-appt-end');
+        var interval = document.getElementById('site-appt-interval');
+        var note = document.getElementById('site-appt-note');
+        try {
+          var count = await api('/rest/v1/rpc/business_appointment_create_slots', { method: 'POST', body: JSON.stringify({ p_business_id: biz.id, p_date: date.value, p_start: start.value, p_end: end.value, p_interval: Number(interval.value), p_note: note ? note.value : '' }) });
+          toast(count + ' randevu saati açıldı.'); await openBusinessSiteEditor(biz.id);
+        } catch (err) { toast(err.message || 'Saatler açılamadı.'); }
+      };
+      document.querySelectorAll('[data-appt-cancel]').forEach(function (b) {
+        b.onclick = async function () {
+          try { await api('/rest/v1/rpc/business_appointment_cancel', { method: 'POST', body: JSON.stringify({ p_slot_id: b.dataset.apptCancel }) }); await openBusinessSiteEditor(biz.id); }
+          catch (err) { toast(err.message || 'Randevu güncellenemedi.'); }
+        };
+      });
       form.onsubmit = function (e) { e.preventDefault(); saveBusinessSite(); };
     }
 

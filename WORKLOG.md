@@ -243,3 +243,10 @@ Buraya parola, API anahtarı, servis anahtarı veya kişisel veri yazılmaz.
 - **Deploy:** Cloudflare Pages; app-sitepanel v6, styles v181, sw shell-v15
 - **Not:** Zamanlama RPC’si canlıda doğrulandı (planlı duyuru listede görünmüyor, zamanı gelince yayınlanacak).
 
+## 2026-12-06 19:11 (Europe/Istanbul)
+- **Aktör:** DSH
+- **Özet:** İşletme randevu modülü eklendi: işletme saati açar (30 dk aralıklarla), /randevu?isletme=... sayfasından randevu alınır; dolu saat kapanır, işletme iptal/close yapabilir.
+- **Dosyalar:** backend/supabase/migrations/135_business_appointments.sql, prod/app-bizsite.js, prod/randevu.html, prod/randevu.js, prod/styles.css, prod/index.html, prod/sw.js
+- **Deploy:** Cloudflare Pages; app-bizsite v3, styles v182, sw shell-v16
+- **Not:** Canlıda 4 saat açıldı, bir randevu alındı ve saat listeden kalktı; test saatleri silindi.
+

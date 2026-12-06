@@ -3550,3 +3550,22 @@ html[data-theme="dark"] .inst-simple-card { background:linear-gradient(135deg,#1
 .biz-plan-usage b { display:block; color:var(--prod-ink); font-size:17px; }
 .biz-plan-usage span { display:block; margin-top:2px; color:var(--prod-muted); font-size:9.5px; }
 html[data-theme="dark"] .biz-plan-usage > div { background:#122018; }
+
+/* İşletme randevuları */
+.site-appointment-card { margin-top:14px; }
+.site-appt-list { display:flex; flex-direction:column; gap:6px; margin:4px 0 12px; }
+.site-appt-row { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px 10px; border:1px solid var(--prod-line); border-radius:8px; background:#FCFAF6; }
+.site-appt-row.booked { background:#F1F8F3; border-color:#C8E2D1; }
+.site-appt-row b { display:block; font-size:11.5px; color:var(--prod-ink); }
+.site-appt-row small { display:block; margin-top:2px; color:var(--prod-muted); font-size:9.5px; }
+.site-appt-form { border-top:1px solid var(--prod-line); padding-top:10px; }
+html[data-theme="dark"] .site-appt-row { background:#122018; }
+html[data-theme="dark"] .site-appt-row.booked { background:#1A3024; border-color:#35634A; }
+
+/* Randevu sayfası */
+.appt-slots { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }
+.appt-slot { border:1px solid var(--prod-line); border-radius:9px; background:#FCFAF6; color:var(--prod-ink); padding:9px 12px; font:inherit; font-size:12px; font-weight:750; cursor:pointer; min-width:105px; text-align:center; }
+.appt-slot:hover { background:var(--prod-brand-soft); border-color:#8CC5A4; color:var(--prod-brand); }
+.appt-slot small { display:block; margin-top:2px; font-size:9px; font-weight:500; color:var(--prod-muted); }
+html[data-theme="dark"] .appt-slot { background:#122018; }
+#appt-modal[hidden] { display:none !important; }
