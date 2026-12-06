@@ -194,3 +194,10 @@ Buraya parola, API anahtarı, servis anahtarı veya kişisel veri yazılmaz.
 - **Deploy:** Cloudflare Pages; app.js v287, app-auth v2, styles v175
 - **Not:** Landing sayacı canlıda doğrulandı; 30 maddelik hedefte kalanlar devam ediyor.
 
+## 2026-12-06 19:00 (Europe/Istanbul)
+- **Aktör:** DSH
+- **Özet:** Site yönetimi kasasına yıllık rapor eklendi: aylık gelir/gider/net tablo, toplamlar ve Yazdır/PDF. Aidat hatırlatma/toplu bildirim mevcut akışta doğrulandı.
+- **Dosyalar:** prod/app-sitepanel.js, prod/styles.css, prod/index.html, marketing/urun-yol-haritasi-30-madde-2026-12-06.md
+- **Deploy:** Cloudflare Pages; app-sitepanel v5, styles v176
+- **Not:** Yıllık rapor kod düzeyinde uygulandı; site yönetimi paneli için yazdırma düzeni hazır.
+

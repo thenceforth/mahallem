@@ -43,8 +43,8 @@ deploy ve WORKLOG kaydı yapılır.
 - [ ] 23. Ücretli plan altyapısı
 
 ### Parti 6 — site / veli / görsel
-- [ ] 24. Aidat hatırlatma ve toplu bildirim
-- [ ] 25. Yıllık kasa raporu
+- [x] 24. Aidat hatırlatma ve toplu bildirim (mevcut site_dues_remind + “Bekleyenlere hatırlatma gönder”)
+- [x] 25. Yıllık kasa raporu (aylık gelir/gider/net tablo, yazdır/PDF)
 - [ ] 26. Genel kurul/toplantı modülü
 - [ ] 27. Veli görüşmesi takvim görünümü
 - [ ] 1. (landing) Açılışta canlı akış ve gerçek sayaçlar

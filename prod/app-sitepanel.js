@@ -340,9 +340,21 @@
         '<div class="prod-row site-row-top"><label class="prod-field site-f1"><span>Tarih</span><input class="prod-input" type="date" id="site-ledger-date" value="' + (edit ? esc(edit.entry_date) : new Date().toISOString().slice(0, 10)) + '"></label>' +
         '<label class="prod-field site-f1"><span>Not</span><input class="prod-input" id="site-ledger-note" maxlength="200" value="' + (edit ? esc(edit.note || '') : '') + '" placeholder="İsteğe bağlı"></label></div>' +
         '<div class="prod-row"><button class="prod-btn" type="submit">' + (edit ? 'Güncelle' : 'Hareketi kaydet') + '</button>' + (edit ? '<button class="prod-btn ghost" type="button" data-ledger-cancel="1">Vazgeç</button>' : '') + '</div></form></section>' : '';
+      var reportYear = new Date().getFullYear();
+      var monthNames = ['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
+      var monthly = monthNames.map(function (name, i) { return { name: name, income: 0, expense: 0, month: i }; });
+      sp.ledger.forEach(function (x) {
+        if (!x.entry_date || String(x.entry_date).slice(0, 4) !== String(reportYear)) return;
+        var m = Number(String(x.entry_date).slice(5, 7)) - 1;
+        if (!monthly[m]) return;
+        if (x.kind === 'income') monthly[m].income += Number(x.amount) || 0; else monthly[m].expense += Number(x.amount) || 0;
+      });
+      var yearIncome = monthly.reduce(function (a, m) { return a + m.income; }, 0);
+      var yearExpense = monthly.reduce(function (a, m) { return a + m.expense; }, 0);
+      var annualHtml = '<section class="prod-card site-annual-report"><div class="site-section-head"><div><p class="prod-eyebrow site-eyebrow-tight">Yıllık rapor · ' + reportYear + '</p><h2 class="site-h-tight">Kasa özeti</h2><p class="prod-sub site-sub-tight">Gelir, gider ve net bakiye; genel kurul için yazdırılabilir.</p></div><button class="prod-btn ghost sm" type="button" id="site-annual-print">Yazdır / PDF</button></div><div class="site-annual-totals"><div><b>' + siteMoney(yearIncome) + '</b><span>Gelir</span></div><div><b>' + siteMoney(yearExpense) + '</b><span>Gider</span></div><div><b>' + siteMoney(yearIncome - yearExpense) + '</b><span>Net bakiye</span></div></div><div class="site-table site-annual-table"><div class="site-table-head"><span>Ay</span><span>Gelir</span><span>Gider</span><span>Net</span></div>' + monthly.map(function (m) { return '<div class="site-table-row"><span><b>' + m.name + '</b></span><span>' + siteMoney(m.income) + '</span><span>' + siteMoney(m.expense) + '</span><span>' + siteMoney(m.income - m.expense) + '</span></div>'; }).join('') + '</div></section>';
       return '<div class="site-admin-grid"><section class="prod-card site-main-card"><div class="site-section-head"><div><p class="prod-eyebrow site-eyebrow-tight">Mali özet</p><h2 class="site-h-tight">' + (state.sitePanel.group && state.sitePanel.group.kind === 'veli' ? 'Sınıf kasası hareketleri' : 'Kasa hareketleri') + '</h2></div><span class="prod-badge">' + sp.ledger.length + ' kayıt</span></div>' +
         '<div class="site-kasa-mini"><div><span>Gelir</span><b class="in">' + siteMoney(income) + '</b></div><div><span>Gider</span><b class="out">' + siteMoney(expense) + '</b></div><div><span>Bakiye</span><b>' + siteMoney(total) + '</b></div></div>' +
-        (sp.ledger.length ? '<div class="site-table"><div class="site-table-head"><span>Tarih</span><span>Açıklama</span><span>Tür</span><span>Tutar</span><span>İşlem</span></div>' + rows + '</div>' : '<div class="prod-empty site-empty"><b>Henüz kasa hareketi yok</b>' + (sp.canManage ? 'Sağdaki formdan ilk gelir veya gider kaydını ekle.' : 'Yönetici kayıt eklediğinde burada görünecek.') + '</div>') + '</section>' + form + '</div>';
+        (sp.ledger.length ? '<div class="site-table"><div class="site-table-head"><span>Tarih</span><span>Açıklama</span><span>Tür</span><span>Tutar</span><span>İşlem</span></div>' + rows + '</div>' : '<div class="prod-empty site-empty"><b>Henüz kasa hareketi yok</b>' + (sp.canManage ? 'Sağdaki formdan ilk gelir veya gider kaydını ekle.' : 'Yönetici kayıt eklediğinde burada görünecek.') + '</div>') + '</section>' + form + '</div>' + annualHtml;
     }
 
     function renderSiteAnnouncements() {
@@ -996,6 +1008,8 @@
       var formCreate = document.getElementById('veli-form-create');
       if (formCreate) formCreate.onsubmit = function (e) { e.preventDefault(); addVeliForm(); };
       document.querySelectorAll('[data-form-respond]').forEach(function (b) { b.onclick = function () { respondVeliForm(b.dataset.formRespond, b.dataset.formStudent, b.dataset.formAnswer); }; });
+      var annualPrint = document.getElementById('site-annual-print');
+      if (annualPrint) annualPrint.onclick = function () { window.print(); };
       var ledgerForm = document.getElementById('site-ledger-form');
       if (ledgerForm) ledgerForm.onsubmit = async function (e) {
         e.preventDefault();

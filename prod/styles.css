@@ -3501,3 +3501,15 @@ html[data-theme="dark"] .inst-dashboard-stats > div, html[data-theme="dark"] .in
 .prod-real-counter b { color:var(--prod-brand); font-weight:800; }
 .prod-real-dot { width:6px; height:6px; border-radius:50%; background:#2BA36F; box-shadow:0 0 0 3px rgba(43,163,111,.14); flex:none; }
 html[data-theme="dark"] .prod-real-counter { background:#17231C; border-color:#2B4B39; color:#A7B8AA; }
+
+/* Yıllık kasa raporu */
+.site-annual-report { margin-top:16px; }
+.site-annual-totals { display:grid; grid-template-columns:repeat(3,1fr); gap:1px; overflow:hidden; border:1px solid var(--prod-line); border-radius:10px; margin:4px 0 12px; }
+.site-annual-totals > div { padding:10px 12px; background:#FCFAF6; }
+.site-annual-totals b { display:block; color:var(--prod-ink); font-size:17px; line-height:1.15; }
+.site-annual-totals span { display:block; margin-top:3px; color:var(--prod-muted); font-size:9.5px; }
+.site-annual-table { display:block; overflow:auto; }
+.site-annual-table .site-table-head, .site-annual-table .site-table-row { grid-template-columns:1.2fr 1fr 1fr 1fr; }
+.site-annual-table .site-table-row span:first-child { color:var(--prod-ink); }
+html[data-theme="dark"] .site-annual-totals > div { background:#122018; }
+@media print { .prod-top, .prod-tabbar, .prod-shell-side, .prod-shell-rail, .site-form-card, #site-annual-print, .prod-install-chip { display:none !important; } .site-annual-report { break-inside:avoid; border:1px solid #ddd; } .prod-shell { display:block !important; } .prod-shell-main { padding:0 !important; } }
