@@ -3051,3 +3051,7 @@ button.prod-shell-hood:hover { border-color:#CBDCCF; background:#FFFEFA; }
 .prod-profile-comment-row small { display:block; margin-top:4px; color:var(--prod-muted); font-size:9.5px; line-height:1.4; }
 .prod-profile-comment-row small b { color:var(--prod-ink); font-weight:700; }
 .prod-profile-comment-row time { display:block; margin-top:2px; color:#9AA69E; font-size:8.5px; }
+
+.prod-mobile-menu-settings { width:27px; height:27px; flex:none; display:inline-flex; align-items:center; justify-content:center; border:1px solid #E6E0D3; border-radius:8px; background:#FBF8F1; color:#6F8375; padding:0; cursor:pointer; margin-left:2px; }
+.prod-mobile-menu-settings:hover { color:var(--prod-brand); border-color:#CFE1D4; background:#F3F9F4; }
+.prod-mobile-menu-settings svg { width:14px; height:14px; }

@@ -2762,7 +2762,7 @@ function toast(text) {
             '<span class="prod-mobile-menu-initials">' + esc(initials(p.display_name)) + '</span>' +
           '</button>' +
           '<div class="prod-mobile-menu-pop" id="mobile-menu-pop" hidden>' +
-            '<div class="prod-mobile-menu-user"><span class="prod-avatar">' + esc(initials(p.display_name)) + '</span><div><b>' + esc(publicName(p.display_name)) + '</b><small>' + esc(hood) + ' · ' + esc(p.user_no || 'sakin') + '</small></div><span class="prod-mobile-menu-verified">' + (isVerifiedResident() ? verifyBadge('✓') : '') + '</span></div>' +
+            '<div class="prod-mobile-menu-user"><span class="prod-avatar">' + esc(initials(p.display_name)) + '</span><div><b>' + esc(publicName(p.display_name)) + '</b><small>' + esc(hood) + ' · ' + esc(p.user_no || 'sakin') + '</small></div><span class="prod-mobile-menu-verified">' + (isVerifiedResident() ? verifyBadge('✓') : '') + '</span>' + (currentContextInfo().id === 'home' ? '<button type="button" class="prod-mobile-menu-settings" id="mobile-menu-settings" aria-label="Ayarlar" title="Ayarlar">' + icon('gear', 15) + '</button>' : '') + '</div>' +
             '<div class="prod-mobile-menu-label">Hesap</div>' +
             '<button type="button" class="prod-mobile-menu-item" data-view="profile">' + icon('user', 16) + '<span>Profilim</span></button>' +
             '<button type="button" class="prod-mobile-menu-item" id="mobile-context-switcher">' + icon('refresh', 16) + '<span>Bağlam: ' + esc(currentContextInfo().title) + '</span></button>' +
@@ -2886,6 +2886,14 @@ function toast(text) {
     document.querySelectorAll('[data-mobile-notif-open]').forEach(function (b) {
       b.onclick = function () { state.mobileNotifOpen = false; go('notifications'); };
     });
+    var mobileMenuSettings = document.getElementById('mobile-menu-settings');
+    if (mobileMenuSettings) mobileMenuSettings.onclick = function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      state.profileMode = 'settings';
+      state.view = 'profile';
+      renderApp();
+    };
     var mobileMenuBtn = document.getElementById('mobile-menu-btn');
     var mobileMenuPop = document.getElementById('mobile-menu-pop');
     if (mobileMenuBtn && mobileMenuPop) {
