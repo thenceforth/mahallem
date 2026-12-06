@@ -110,3 +110,10 @@ Buraya parola, API anahtarı, servis anahtarı veya kişisel veri yazılmaz.
 - **Deploy:** styles.css?v=163
 - **Not:** Kalan 95 !important: çoğu [hidden]/reduced-motion/modal override; çakışan kuralların özgüllüğü incelenmeden kaldırılmadı (görünüm kayması riski).
 
+## 06.12.2026 20:09:10
+- **Aktör:** Claude
+- **Özet:** Tutarsızlık analizi sonrası düzeltmeler: posts yazma yetkileri sertleştirildi (migration 125, rollback'li testle doğrulandı), sakin Sil/Düzenle ve yorum aksiyonları aktif hesap bağlamına bağlandı, site/veli paneli Özet sekmesi, gruplu gezinme, tıklanır KPI, kurulum listesi ve satır içi stil temizliğiyle yenilendi.
+- **Dosyalar:** backend/supabase/migrations/125_post_write_hardening.sql, prod/app-feed.js, prod/app-sitepanel.js, prod/app.js, prod/styles.css, prod/index.html, prod/sw.js, CLAUDE.md
+- **Deploy:** app.js v275, styles v164, app-sitepanel v2, app-feed v2, sw shell-v9
+- **Not:** Test öncesi açık doğrulandı: kurum paylaşımı REST ile silinebiliyor, official_alert/view_count yazar tarafından değiştirilebiliyordu. Sonrası: 0 satır silme, kolonlar denied, kendi paylaşımı düzenle/sil çalışıyor. DB bağlamı bilmediği için belediye/sakin ayrımı arayüzde; sunucuda kurum/sakin paylaşım yolları ayrıldı.
+

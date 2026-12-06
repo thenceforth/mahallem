@@ -1,3 +1,4 @@
+var __QS = location.search; try { if (__QS.indexOf('ctx=inst') > -1) localStorage.setItem('mh.prod.accountContext','i1'); else localStorage.removeItem('mh.prod.accountContext'); } catch (e) {}
 /* Ana uygulama test düzeneği: sahte oturum + sahte Supabase yanıtları.
    Canlı veriye dokunmaz; ağ istekleri Supabase adresine gitmeden burada yanıtlanır.
    Parametreler: ?role=sakin|admin  ?empty=1 (boş akış)  ?fail=<rpc adı> */
@@ -83,8 +84,9 @@
     'rest/business_modules': function () { return [{ module_id: 'sayfa' }, { module_id: 'satis' }, { module_id: 'promosyon' }]; },
     'rest/business_documents': function () { return [{ kind: 'vergi', status: 'approved', created_at: ago(60 * 24 * 3) }]; },
     'rpc/business_products_list': function () { return [{ id: 'p1', name: 'Filtre kahve', description: 'Günün çekirdeği', price_cents: 8500, available: true }, { id: 'p2', name: 'Cheesecake', description: null, price_cents: null, available: false }]; },
-    'rest/groups': function () { return [{ id: 'g1', name: 'Güneş Sitesi', description: 'A ve B blok', kind: 'site', visibility: 'private', owner_id: 'p0', created_at: ago(60 * 24 * 90), hood_id: HOOD }]; },
-    'rest/group_members': function () { return [{ group_id: 'g1', role: 'kurucu', status: 'active', group: { id: 'g1', name: 'Güneş Sitesi', kind: 'site', hood_id: HOOD } }]; },
+    'rest/institution_members': function () { return __QS.indexOf('ctx=inst') > -1 ? [{ role: 'sahip', status: 'active', can_publish: true, institution: { id: 'i1', kind: 'belediye', name: 'Çiftlikköy Belediyesi', il: 'Yalova', ilce: 'Çiftlikköy', hood_id: HOOD, alert_scope: 'ilce', alert_ilce: 'Çiftlikköy', status: 'active', verified: true, avatar_url: null } }] : []; },
+  'rest/groups': function () { return [{ id: 'g1', name: 'Güneş Sitesi', description: 'A ve B blok', kind: (__QS.indexOf('veli=1') > -1 ? 'veli' : 'site'), visibility: 'private', owner_id: 'p0', created_at: ago(60 * 24 * 90), hood_id: HOOD }]; },
+    'rest/group_members': function () { return [{ group_id: 'g1', role: 'kurucu', status: 'active', group: { id: 'g1', name: 'Güneş Sitesi', kind: (__QS.indexOf('veli=1') > -1 ? 'veli' : 'site'), hood_id: HOOD } }]; },
     'rest/group_modules': function () { return [{ module_id: 'site_yonetimi' }, { module_id: 'kasa' }, { module_id: 'plaka_defteri' }, { module_id: 'guvenlik_vardiya' }]; },
     'rpc/group_members_detail': function () { return [{ profile_id: 'p0', display_name: 'Alper Ö.', role: 'kurucu', status: 'active', is_teacher: false }]; },
     'rpc/group_shift_list': function () { return [{ id: 's1', shift_date: new Date().toISOString().slice(0, 10), start_time: '08:00:00', end_time: '16:00:00', person_name: 'Ahmet Bey', note: 'Ana kapı' }]; },
