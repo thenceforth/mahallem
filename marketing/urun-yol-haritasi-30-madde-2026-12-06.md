@@ -25,7 +25,7 @@ deploy ve WORKLOG kaydı yapılır.
 ### Parti 3 — profil ve içerik
 - [x] 6. Profil özet + Paylaşımlarım / Yorumlarım sekmeleri
 - [x] 5. Rol renkleri ve rozetleri (belediye / muhtar / işletme / sakin)
-- [ ] 11. Nöbetçi eczane / pazar takvimi
+- [x] 11. Nöbetçi eczane / pazar takvimi (site/veli panelinde eczane ve pazar bilgisi)
 - [x] 12. Kayıp/yardım ilanını “Bulundu” olarak kapatma
 - [x] 13. Yardım talebi + gönüllü akışı (yardım ilanında gönüllü sayısı, teklif verme/geri alma)
 - [x] 14. Anket sonuçlarını resmî rapor olarak yayınlama (yazdırılabilir /anket-rapor sayfası)
@@ -45,7 +45,7 @@ deploy ve WORKLOG kaydı yapılır.
 ### Parti 6 — site / veli / görsel
 - [x] 24. Aidat hatırlatma ve toplu bildirim (mevcut site_dues_remind + “Bekleyenlere hatırlatma gönder”)
 - [x] 25. Yıllık kasa raporu (aylık gelir/gider/net tablo, yazdır/PDF)
-- [ ] 26. Genel kurul/toplantı modülü
+- [x] 26. Genel kurul/toplantı modülü (toplantı/etkinlik, genel kurul türü, RSVP ve karar kayıtları)
 - [x] 27. Veli görüşmesi takvim görünümü (gün gün saat blokları mevcut)
 - [x] 1. (landing) Canlı aktivite ve gerçek sayaçlar (kayıtlı komşu, mahalle, son 24 saat paylaşım/yorum)
 - [x] 4. Koyu tema + büyük yazı modu

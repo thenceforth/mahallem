@@ -250,3 +250,10 @@ Buraya parola, API anahtarı, servis anahtarı veya kişisel veri yazılmaz.
 - **Deploy:** Cloudflare Pages; app-bizsite v3, styles v182, sw shell-v16
 - **Not:** Canlıda 4 saat açıldı, bir randevu alındı ve saat listeden kalktı; test saatleri silindi.
 
+## 2026-12-06 19:13 (Europe/Istanbul)
+- **Aktör:** DSH
+- **Özet:** Son iki başlık tamamlandı: genel kurul/toplantı türü (RSVP + kararlar) ve site/veli panelinde nöbetçi eczane + pazar takvimi. Yol haritasındaki tüm maddeler işaretlendi.
+- **Dosyalar:** backend/supabase/migrations/136_general_meeting.sql, backend/supabase/migrations/137_group_local_info.sql, prod/app-sitepanel.js, prod/styles.css, prod/index.html, prod/sw.js
+- **Deploy:** Cloudflare Pages; app-sitepanel v8, styles v184, sw shell-v18
+- **Not:** Genel kurul ve eczane/pazar RPC’leri canlıda doğrulandı; tüm maddeler tamamlandı.
+

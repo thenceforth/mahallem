@@ -3569,3 +3569,8 @@ html[data-theme="dark"] .site-appt-row.booked { background:#1A3024; border-color
 .appt-slot small { display:block; margin-top:2px; font-size:9px; font-weight:500; color:var(--prod-muted); }
 html[data-theme="dark"] .appt-slot { background:#122018; }
 #appt-modal[hidden] { display:none !important; }
+
+/* Eczane ve pazar bilgisi */
+.site-local-card .site-type-pill { margin-bottom:4px; }
+.site-local-card h2 { margin:2px 0 4px; }
+html[data-theme="dark"] .site-local-card { background:var(--prod-card); }
