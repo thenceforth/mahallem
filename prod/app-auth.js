@@ -216,7 +216,7 @@
     function renderMfaGate(errorText) {
       APP.innerHTML =
         '<div class="prod-top"><div class="prod-top-in"><a class="prod-brand" href="./">' + icon('home', 22) + ' Mahallemiz</a>' +
-          '<div class="prod-top-actions"><button class="prod-btn ghost sm" id="mfa-signout" type="button">Çıkış</button></div></div></div>' +
+          '<div class="prod-top-actions">' + (window.MHTheme ? window.MHTheme.html() : '') + '<button class="prod-btn ghost sm" id="mfa-signout" type="button">Çıkış</button></div></div></div>' +
         '<main class="prod-main"><div class="prod-auth-wrap mfa-gate-wrap">' +
           '<span class="mfa-gate-icon">' + icon('shield', 28) + '</span>' +
           '<p class="prod-eyebrow">Güvenlik doğrulaması</p><h1 class="prod-title">İki adımlı doğrulama</h1>' +
@@ -507,7 +507,7 @@
     function renderPasswordReset(errorText) {
       APP.innerHTML =
         '<div class="prod-top"><div class="prod-top-in"><a class="prod-brand" href="./">' + icon('home', 22) + ' Mahallemiz</a>' +
-          '<div class="prod-top-actions"><button class="prod-btn ghost sm" id="reset-cancel" type="button">Giriş ekranı</button></div></div></div>' +
+          '<div class="prod-top-actions">' + (window.MHTheme ? window.MHTheme.html() : '') + '<button class="prod-btn ghost sm" id="reset-cancel" type="button">Giriş ekranı</button></div></div></div>' +
         '<main class="prod-main"><div class="prod-auth-wrap mfa-gate-wrap reset-password-wrap">' +
           '<span class="mfa-gate-icon">' + icon('lock', 28) + '</span>' +
           '<p class="prod-eyebrow">Hesap güvenliği</p><h1 class="prod-title">Yeni parola belirle</h1>' +
@@ -809,7 +809,7 @@
     APP.innerHTML =
       '<div class="prod-landing">' +
       '<header class="prod-landing-top"><a class="prod-brand" href="./">' + icon('home', 22) + ' Mahallemiz</a>' +
-        '<div class="prod-row"><button class="prod-btn ghost sm" id="landing-login">Giriş yap</button>' +
+        '<div class="prod-row">' + (window.MHTheme ? window.MHTheme.html() : '') + '<button class="prod-btn ghost sm" id="landing-login">Giriş yap</button>' +
         '<button class="prod-btn sm" id="landing-cta-top">Ücretsiz katıl</button></div></header>' +
       inviteBanner() +
 
@@ -1555,7 +1555,7 @@
       var obAction = mode === 'guest' ? 'Misafir mahalle yap' : mode === 'change' ? 'Bu mahalleye geç' : 'Katıl';
       APP.innerHTML =
         '<div class="prod-top"><div class="prod-top-in"><a class="prod-brand" href="./">' + icon('home', 22) + ' Mahallemiz</a>' +
-          '<div class="prod-top-actions">' + (mode !== 'home' ? '<button class="prod-btn ghost sm" id="ob-cancel" type="button">Vazgeç</button>' : '') + '<button class="prod-btn ghost sm" id="signout">Çıkış</button></div></div></div>' +
+          '<div class="prod-top-actions">' + (window.MHTheme ? window.MHTheme.html() : '') + '' + (mode !== 'home' ? '<button class="prod-btn ghost sm" id="ob-cancel" type="button">Vazgeç</button>' : '') + '<button class="prod-btn ghost sm" id="signout">Çıkış</button></div></div></div>' +
         '<main class="prod-main"><div class="prod-onboard">' +
           '<p class="prod-eyebrow">' + esc(obEyebrow) + '</p><h1 class="prod-title">' + esc(obTitle) + '</h1>' +
           '<p class="prod-sub">' + esc(obSub) + '</p>' +

@@ -187,7 +187,7 @@
       var commentsSection = '<section class="prod-profile-section prod-profile-comments-section">' + sectionHead('Yorumlar', 'Diğer paylaşımlara yaptığın yorumlar', 'message') + '<div class="prod-profile-comment-list">' + commentsHtml + '</div></section>';
       if (state.profileMode === 'settings') {
         var uiTheme = 'light', uiLarge = false;
-        try { uiTheme = localStorage.getItem('mh.prod.theme') || 'light'; uiLarge = localStorage.getItem('mh.prod.fontLarge') === '1'; } catch (e) {}
+        try { uiTheme = localStorage.getItem('mh.prod.theme') || (window.MHTheme ? window.MHTheme.current() : 'light'); uiLarge = localStorage.getItem('mh.prod.fontLarge') === '1'; } catch (e) {}
         var appearance = '<section class="prod-profile-section">' + sectionHead('Görünüm', 'Tema ve yazı boyutu', 'gear') +
           '<section class="prod-card prod-appearance-card"><h2>Tema</h2><p class="prod-sub" style="margin-top:-3px">Koyu tema özellikle akşam kullanımında gözü yormaz.</p><div class="prod-appearance-options">' +
             [['light','Açık'],['dark','Koyu']].map(function (x) { return '<button type="button" class="prod-appearance-btn' + (uiTheme === x[0] ? ' on' : '') + '" data-ui-theme="' + x[0] + '">' + x[1] + '</button>'; }).join('') +

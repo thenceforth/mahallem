@@ -1,4 +1,5 @@
-var __QS = location.search; try { if (__QS.indexOf('ctx=inst') > -1) localStorage.setItem('mh.prod.accountContext','i1'); else localStorage.removeItem('mh.prod.accountContext'); } catch (e) {}
+var __QS = location.search; try { localStorage.setItem('mh.prod.theme', __QS.indexOf('theme=dark') > -1 ? 'dark' : 'light'); } catch (e) {}
+try { if (__QS.indexOf('ctx=inst') > -1) localStorage.setItem('mh.prod.accountContext','i1'); else localStorage.removeItem('mh.prod.accountContext'); } catch (e) {}
 /* Ana uygulama test düzeneği: sahte oturum + sahte Supabase yanıtları.
    Canlı veriye dokunmaz; ağ istekleri Supabase adresine gitmeden burada yanıtlanır.
    Parametreler: ?role=sakin|admin  ?empty=1 (boş akış)  ?fail=<rpc adı> */

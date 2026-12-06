@@ -1213,6 +1213,7 @@ function toast(text) {
       '<div class="prod-shell' + (shellHasRail ? '' : ' no-rail') + '">' +
         '<aside class="prod-shell-side">' +
           '<a class="prod-brand" href="./">' + icon('home', 22) + ' Mahallemiz</a>' +
+          (window.MHTheme ? window.MHTheme.html() : '') +
           activeAccountCard() +
           '<nav class="prod-shell-nav">' + renderNavGroups() + '</nav>' +
           '<button class="prod-shell-user" id="go-profile">' +
@@ -1237,6 +1238,7 @@ function toast(text) {
             '<button type="button" class="prod-mobile-menu-item" data-view="mahalle">' + icon('pin', 16) + '<span>Mahallem</span></button>' +
             '<button type="button" class="prod-mobile-menu-item" data-view="groups">' + icon('users', 16) + '<span>Gruplarım</span></button>' +
             '<button type="button" class="prod-mobile-menu-item" data-view="messages">' + icon('message', 16) + '<span>Mesajlar</span></button>' +
+            '<button type="button" class="prod-mobile-menu-item" data-theme-toggle="1"><span>Açık / koyu görünüm</span></button>' +
             '<button type="button" class="prod-mobile-menu-item prod-mobile-menu-signout" id="mobile-signout">' + icon('out', 16) + '<span>Çıkış yap</span></button>' +
           '</div>' +
         '</aside>' +
@@ -4625,7 +4627,7 @@ function toast(text) {
   function applyUiPrefs() {
     var theme = 'light';
     var large = false;
-    try { theme = localStorage.getItem('mh.prod.theme') || 'light'; large = localStorage.getItem('mh.prod.fontLarge') === '1'; } catch (e) {}
+    try { theme = localStorage.getItem('mh.prod.theme') || (window.MHTheme ? window.MHTheme.current() : 'light'); large = localStorage.getItem('mh.prod.fontLarge') === '1'; } catch (e) {}
     document.documentElement.setAttribute('data-theme', theme === 'dark' ? 'dark' : 'light');
     document.documentElement.setAttribute('data-font', large ? 'large' : 'normal');
   }
