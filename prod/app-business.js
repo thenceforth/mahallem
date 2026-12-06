@@ -38,37 +38,36 @@
       if (!p) return '<section class="prod-card"><p class="prod-error">' + esc(state.businesses.panelError || 'İşletme bulunamadı.') + '</p><button class="prod-btn ghost" data-biz-back="1">Geri</button></section>';
       var biz = p.biz;
       var canManage = biz.status === 'active';
-      return '<div class="prod-business-apply"><div class="prod-page-h"><button class="prod-linkbtn" data-biz-back="1">← İşletmeler</button>' + contextTriggerHtml(true, 'business-context-switcher') + '</div>' +
-        '<p class="prod-eyebrow" style="margin-top:16px">İşletme paneli</p><h1 class="prod-title">' + esc(biz.name) + '</h1>' +
-        '<p class="prod-sub">' + esc(biz.kind) + ' · ' + esc(bizStatus(biz)) + (biz.address_public ? ' · ' + esc(biz.address_public) : '') + '</p>' +
-        (canManage ? '<section class="prod-card" style="margin-top:14px"><h2>Tek sayfa web siten</h2>' +
-          '<p class="prod-sub" style="margin-top:-3px">İşletmen için mahallemiz.net üzerinde herkese açık bir vitrin oluştur. Modül kapalıysa otomatik açılır.</p>' +
-          '<button class="prod-btn sm" style="margin-top:10px" data-open-site="' + biz.id + '">Site oluştur / düzenle</button></section>' : '') +
-        (canManage && p.plan ? '<section class="prod-card" style="margin-top:14px"><div class="inst-section-head"><div><h2>Plan ve kullanım</h2><p class="prod-sub" style="margin-top:-3px">İşletme planı ve modül kullanımı.</p></div><span class="prod-badge">' + esc(p.plan.plan_name) + '</span></div>' +
-          '<div class="biz-plan-features">' + (p.plan.features || []).map(function (f) { return '<span>✓ ' + esc(f) + '</span>'; }).join('') + '</div>' +
-          '<div class="biz-plan-usage"><div><b>' + Number((p.plan.usage || {}).products || 0) + '</b><span>Ürün</span></div><div><b>' + Number((p.plan.usage || {}).promos || 0) + '</b><span>Kampanya</span></div><div><b>' + Number((p.plan.usage || {}).modules || 0) + '</b><span>Modül</span></div></div>' +
-          '<p class="prod-note">Şu anda tüm modüller ücretsizdir. Ücretli plan altyapısı hazır; ödeme altyapısı açıldığında plan yükseltmesi burada görünecek.</p></section>' : '') +
-        (canManage ? '<section class="prod-card" style="margin-top:14px"><h2>Profil fotoğrafı</h2>' +
-          '<div class="prod-row" style="align-items:center;gap:12px;margin-top:4px"><span class="prod-profile-photo">' + bizAvatar(biz) + '</span>' +
-          '<div><p class="prod-sub" style="margin:0 0 6px">İşletme kartında görünen logo veya fotoğraf.</p>' +
-          '<p class="prod-avatar-size-note">Kare fotoğraf · önerilen <b>512×512 px</b> · en az 200×200 · maks. 2 MB · JPG/PNG/WebP<br>Yüklemeden önce kare kırpma ekranı açılır.</p>' +
-          '<input type="file" id="biz-avatar-input" accept="image/jpeg,image/png,image/webp" hidden><button class="prod-btn ghost sm" type="button" data-biz-avatar-pick="1">Fotoğraf seç</button>' +
-          (biz.avatar_url ? ' <button class="prod-linkbtn" type="button" data-biz-avatar-remove="1" style="margin-left:8px;color:#A33A2A">Kaldır</button>' : '') + '</div></div></section>' : '') +
-        (biz.status === 'pending' ? '<p class="prod-note" style="padding:12px;border:1px solid var(--prod-line);border-radius:10px;background:#fff">Vergi levhası inceleniyor. Onaydan sonra modüllerini açabilirsin.</p>' : '') +
-        '<section class="prod-card" style="margin-top:16px"><h2>Belge durumu</h2>' + (p.docs.length ? p.docs.map(function (d) {
-          return '<div class="prod-row" style="justify-content:space-between;border-bottom:1px solid var(--prod-line);padding:8px 0"><span>Vergi levhası</span><span class="prod-badge">' + (d.status === 'approved' ? 'Onaylandı' : d.status === 'rejected' ? 'Reddedildi' : 'İnceleniyor') + '</span></div>';
-        }).join('') : '<p class="prod-sub">Belge kaydı yok.</p>') +
-        '<p class="prod-note">Belge herkese açık değildir; işletme sayfasında gösterilmez.</p></section>' +
-        '<section class="prod-card" style="margin-top:14px"><h2>Modüller</h2>' +
-        '<p class="prod-sub" style="margin-top:-3px">Tüm modüller ücretsizdir. Yalnızca açık modüller işletme panelinde görünür.</p>' +
-        (canManage ? '<div class="prod-mod-list">' + p.modules.filter(function (m) { return m.status === 'active'; }).map(function (m) {
+      var usage = (p.plan && p.plan.usage) || {};
+      var activeMods = (p.active || []).length;
+      var hero = '<header class="bz-hero"><span class="bz-logo">' + bizAvatar(biz) + '</span>' +
+        '<div class="bz-hero-main"><h1>' + esc(biz.name) + '</h1>' +
+        '<p>' + esc(biz.kind) + (biz.address_public ? ' · ' + esc(biz.address_public) : '') + '</p>' +
+        '<div class="bz-chips"><span class="bz-chip ' + (canManage ? 'ok' : 'wait') + '">' + esc(bizStatus(biz)) + '</span>' + (p.plan ? '<span class="bz-chip">' + esc(p.plan.plan_name) + ' plan</span>' : '') + '</div></div>' +
+        (canManage ? '<div class="bz-hero-act"><button class="prod-btn" data-open-site="' + biz.id + '">Site oluştur / düzenle</button><small>mahallemiz.net üzerinde herkese açık tek sayfa vitrin</small></div>' : '') + '</header>';
+      var stats = canManage ? '<div class="bz-stats"><div><b>' + Number(usage.products || 0) + '</b><span>Ürün</span></div><div><b>' + Number(usage.promos || 0) + '</b><span>Kampanya</span></div><div><b>' + activeMods + '</b><span>Açık modül</span></div></div>' : '';
+      var pending = biz.status === 'pending' ? '<p class="bz-alert">Vergi levhası inceleniyor. Onaydan sonra modüllerini açabilirsin.</p>' : '';
+      var modules = '<section class="bz-sec"><div class="bz-sec-head"><div><h2>Modüller</h2><p>Tüm modüller ücretsizdir. Yalnızca açık modüller işletme panelinde görünür.</p></div></div>' +
+        (canManage ? '<div class="bz-mods">' + p.modules.filter(function (m) { return m.status === 'active'; }).map(function (m) {
           var on = p.active.indexOf(m.id) > -1;
-          return '<div class="prod-mod-row"><div><b>' + esc(m.name) + '</b><small>' + esc(m.description || '') + '</small></div>' +
-            '<div class="prod-row" style="gap:6px;flex-wrap:nowrap;align-items:center">' +
-            (on && m.id === 'sayfa' ? '<button class="prod-btn sm" data-edit-site="' + biz.id + '">Siteyi düzenle</button>' : '') +
-            '<button class="prod-btn ' + (on ? 'ghost ' : '') + 'sm" data-mod-toggle="' + esc(m.id) + '">' + (on ? 'Kapat' : 'Ücretsiz aç') + '</button></div></div>';
-        }).join('') + '</div>' : '<p class="prod-note">Başvuru onaylanınca modüller açılır.</p>') +
-        '</section>' + renderBizCatalog(p) + '</div>';
+          return '<div class="bz-mod' + (on ? ' on' : '') + '"><div class="bz-mod-text"><b>' + esc(m.name) + '</b><small>' + esc(m.description || '') + '</small>' +
+            (on && m.id === 'sayfa' ? '<button class="jb-more" type="button" data-edit-site="' + biz.id + '">Siteyi düzenle</button>' : '') + '</div>' +
+            '<button type="button" class="bz-switch" role="switch" aria-checked="' + (on ? 'true' : 'false') + '" aria-label="' + esc(m.name) + (on ? ' kapat' : ' aç') + '" data-mod-toggle="' + esc(m.id) + '"></button></div>';
+        }).join('') + '</div>' : '<p class="bz-empty">Başvuru onaylanınca modüller açılır.</p>') + '</section>';
+      var docs = (p.docs || []).length ? p.docs.map(function (d) {
+        var st = d.status === 'approved' ? ['Onaylandı', 'ok'] : d.status === 'rejected' ? ['Reddedildi', 'bad'] : ['İnceleniyor', 'wait'];
+        return '<div class="bz-doc"><span>Vergi levhası</span><span class="bz-chip ' + st[1] + '">' + st[0] + '</span></div>';
+      }).join('') : '<p class="bz-empty">Belge kaydı yok.</p>';
+      var account = '<section class="bz-sec"><div class="bz-sec-head"><div><h2>Hesap ve belgeler</h2><p>İşletme kartında görünen bilgiler ve doğrulama durumu.</p></div></div>' +
+        '<div class="bz-account">' +
+        (canManage ? '<div class="bz-acc-col"><h3>Logo veya fotoğraf</h3><div class="bz-photo"><span class="bz-logo sm">' + bizAvatar(biz) + '</span><div>' +
+          '<p>Kare fotoğraf · önerilen <b>512×512 px</b> · en az 200×200 · en çok 2 MB · JPG, PNG veya WebP. Yüklemeden önce kare kırpma ekranı açılır.</p>' +
+          '<input type="file" id="biz-avatar-input" accept="image/jpeg,image/png,image/webp" hidden><div class="bz-photo-act"><button class="prod-btn ghost sm" type="button" data-biz-avatar-pick="1">Fotoğraf seç</button>' +
+          (biz.avatar_url ? '<button class="jb-flag jp-del" type="button" data-biz-avatar-remove="1" style="margin-left:0">Kaldır</button>' : '') + '</div></div></div></div>' : '') +
+        '<div class="bz-acc-col"><h3>Belge durumu</h3>' + docs + '<p class="bz-fine">Belge herkese açık değildir; işletme sayfasında gösterilmez.</p></div></div>' +
+        (canManage && p.plan ? '<div class="bz-plan"><div class="bz-plan-feat">' + (p.plan.features || []).map(function (f) { return '<span>' + esc(f) + '</span>'; }).join('') + '</div><p class="bz-fine">Şu anda tüm modüller ücretsizdir. Ücretli plan altyapısı hazır; ödeme açıldığında plan yükseltmesi burada görünecek.</p></div>' : '') + '</section>';
+      return '<div class="prod-business-apply bz"><div class="prod-page-h"><button class="prod-linkbtn" data-biz-back="1">← İşletmeler</button>' + contextTriggerHtml(true, 'business-context-switcher') + '</div>' +
+        hero + stats + pending + renderBizCatalog(p) + modules + account + '</div>';
     }
 
     function bizPrice(cents) {
@@ -80,26 +79,30 @@
       var out = '';
       if (p.biz.status !== 'active') return out;
       if (p.active.indexOf('satis') > -1) {
-        var rows = (p.products || []).map(function (x) {
-          return '<div class="site-log-row"><div><b>' + esc(x.name) + '</b> · ' + esc(bizPrice(x.price_cents)) + (x.available ? '' : ' · <em>Tükendi</em>') + (x.description ? '<small>' + esc(x.description) + '</small>' : '') + '</div>' +
-            '<div class="prod-row" style="gap:6px;flex-wrap:nowrap"><button class="prod-linkbtn" type="button" data-prod-toggle="' + x.id + '">' + (x.available ? 'Tükendi yap' : 'Satışa aç') + '</button><button class="prod-linkbtn site-danger-link" type="button" data-prod-delete="' + x.id + '">Sil</button></div></div>';
-        }).join('') || '<p class="prod-sub">Henüz ürün yok.</p>';
-        out += '<section class="prod-card" style="margin-top:14px"><h2>Ürün ve fiyat listesi</h2><p class="prod-sub" style="margin-top:-3px">Tek sayfa sitende gösterilir. Sipariş ve ödeme alınmaz; yalnızca katalog.</p>' + rows +
-          '<form id="prod-form" style="margin-top:12px"><label class="prod-field"><span>Ürün / hizmet adı</span><input class="prod-input" id="prod-name" maxlength="120" required></label>' +
-          '<div class="prod-row" style="gap:8px"><label class="prod-field" style="flex:1"><span>Fiyat (₺, boş = sorun)</span><input class="prod-input" id="prod-price" inputmode="decimal" maxlength="12" placeholder="125,50"></label>' +
-          '<label class="prod-field" style="flex:2"><span>Açıklama</span><input class="prod-input" id="prod-desc" maxlength="500"></label></div>' +
-          '<button class="prod-btn sm" type="submit">Ürünü ekle</button></form></section>';
+        var list = p.products || [];
+        var rows = list.length ? '<div class="bz-rows">' + list.map(function (x) {
+          return '<div class="bz-row' + (x.available ? '' : ' off') + '"><div class="bz-row-main"><b>' + esc(x.name) + '</b>' + (x.description ? '<small>' + esc(x.description) + '</small>' : '') + '</div>' +
+            '<span class="bz-price">' + esc(bizPrice(x.price_cents)) + '</span>' + (x.available ? '' : '<span class="bz-chip wait">Tükendi</span>') +
+            '<div class="bz-row-act"><button class="jb-flag" type="button" data-prod-toggle="' + x.id + '">' + (x.available ? 'Tükendi yap' : 'Satışa aç') + '</button><button class="jb-flag jp-del" type="button" data-prod-delete="' + x.id + '">Sil</button></div></div>';
+        }).join('') + '</div>' : '<p class="bz-empty">Henüz ürün yok. Aşağıdan ilk ürününü ekle.</p>';
+        out += '<section class="bz-sec"><div class="bz-sec-head"><div><h2>Ürün ve fiyat listesi</h2><p>Tek sayfa sitende gösterilir. Sipariş ve ödeme alınmaz; yalnızca katalog.</p></div><span class="bz-count">' + list.length + '</span></div>' + rows +
+          '<form id="prod-form" class="bz-form"><h3>Yeni ürün ekle</h3><label class="prod-field"><span>Ürün / hizmet adı</span><input class="prod-input" id="prod-name" maxlength="120" required></label>' +
+          '<div class="bz-grid"><label class="prod-field"><span>Fiyat (₺) <small>boş bırakırsan “fiyat için sorun” yazar</small></span><input class="prod-input" id="prod-price" inputmode="decimal" maxlength="12" placeholder="125,50"></label>' +
+          '<label class="prod-field"><span>Açıklama <small>isteğe bağlı</small></span><input class="prod-input" id="prod-desc" maxlength="500"></label></div>' +
+          '<div><button class="prod-btn sm" type="submit">Ürünü ekle</button></div></form></section>';
       }
       if (p.active.indexOf('promosyon') > -1) {
-        var prow = (p.promos || []).map(function (x) {
-          return '<div class="site-log-row"><div><b>' + esc(x.title) + '</b>' + (x.active ? '' : ' · <em>Kapalı</em>') + '<small>' + (x.valid_until ? 'Son gün: ' + esc(siteDate(x.valid_until)) : 'Süresiz') + (x.description ? ' · ' + esc(x.description) : '') + '</small></div>' +
-            '<div class="prod-row" style="gap:6px;flex-wrap:nowrap"><button class="prod-linkbtn" type="button" data-promo-toggle="' + x.id + '">' + (x.active ? 'Kapat' : 'Aç') + '</button><button class="prod-linkbtn site-danger-link" type="button" data-promo-delete="' + x.id + '">Sil</button></div></div>';
-        }).join('') || '<p class="prod-sub">Henüz kampanya yok.</p>';
-        out += '<section class="prod-card" style="margin-top:14px"><h2>Promosyon ve kampanyalar</h2><p class="prod-sub" style="margin-top:-3px">Süresi dolan kampanyalar sitede otomatik gizlenir.</p>' + prow +
-          '<form id="promo-form" style="margin-top:12px"><label class="prod-field"><span>Kampanya başlığı</span><input class="prod-input" id="promo-title" maxlength="120" required></label>' +
-          '<div class="prod-row" style="gap:8px"><label class="prod-field" style="flex:1"><span>Son gün</span><input class="prod-input" type="date" id="promo-until"></label>' +
-          '<label class="prod-field" style="flex:2"><span>Açıklama</span><input class="prod-input" id="promo-desc" maxlength="500"></label></div>' +
-          '<button class="prod-btn sm" type="submit">Kampanyayı ekle</button></form></section>';
+        var plist = p.promos || [];
+        var prow = plist.length ? '<div class="bz-rows">' + plist.map(function (x) {
+          return '<div class="bz-row' + (x.active ? '' : ' off') + '"><div class="bz-row-main"><b>' + esc(x.title) + '</b><small>' + (x.valid_until ? 'Son gün: ' + esc(siteDate(x.valid_until)) : 'Süresiz') + (x.description ? ' · ' + esc(x.description) : '') + '</small></div>' +
+            (x.active ? '<span class="bz-chip ok">Yayında</span>' : '<span class="bz-chip wait">Kapalı</span>') +
+            '<div class="bz-row-act"><button class="jb-flag" type="button" data-promo-toggle="' + x.id + '">' + (x.active ? 'Kapat' : 'Aç') + '</button><button class="jb-flag jp-del" type="button" data-promo-delete="' + x.id + '">Sil</button></div></div>';
+        }).join('') + '</div>' : '<p class="bz-empty">Henüz kampanya yok. Aşağıdan ilk kampanyanı ekle.</p>';
+        out += '<section class="bz-sec"><div class="bz-sec-head"><div><h2>Promosyon ve kampanyalar</h2><p>Süresi dolan kampanyalar sitede otomatik gizlenir.</p></div><span class="bz-count">' + plist.length + '</span></div>' + prow +
+          '<form id="promo-form" class="bz-form"><h3>Yeni kampanya ekle</h3><label class="prod-field"><span>Kampanya başlığı</span><input class="prod-input" id="promo-title" maxlength="120" required></label>' +
+          '<div class="bz-grid"><label class="prod-field"><span>Son gün <small>isteğe bağlı</small></span><input class="prod-input" type="date" id="promo-until"></label>' +
+          '<label class="prod-field"><span>Açıklama <small>isteğe bağlı</small></span><input class="prod-input" id="promo-desc" maxlength="500"></label></div>' +
+          '<div><button class="prod-btn sm" type="submit">Kampanyayı ekle</button></div></form></section>';
       }
       if (p.active.indexOf('ilan') > -1 && p.biz.status === 'active') out += '<div id="biz-jobs-slot" data-biz="' + p.biz.id + '"></div>';
       return out;

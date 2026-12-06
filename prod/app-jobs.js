@@ -137,35 +137,49 @@
       P.loading = false; P.t = Date.now();
     }
 
+    function pStatus(x) {
+      if (x.status === 'hidden') return ['İncelemede', 'warn'];
+      if (x.status !== 'active') return ['Kapalı', 'closed'];
+      if (x.expired) return ['Süresi doldu', 'closed'];
+      return ['Yayında', 'live'];
+    }
+
+    function pAppCard(a) {
+      return '<div class="jp-app"><div class="jp-app-top"><div><b>' + esc(a.applicant_no || 'Sakin') + '</b><span>' + fmtDate(a.created_at) + '</span></div>' + stPill(a.status) + '</div>' +
+        (a.note ? '<p class="jp-note">' + esc(a.note) + '</p>' : '<p class="jp-none">Not bırakmadı.</p>') +
+        (a.contact ? '<div class="jp-contact"><small>İletişim</small>' + esc(a.contact) + '</div>' : '<p class="jp-none">İletişim bilgisi bırakmadı; yanıtını uygulamada görür.</p>') +
+        '<label class="jp-reply"><span>Başvurana yanıt</span><input class="prod-input" maxlength="500" data-japp-reply="' + a.id + '" placeholder="Örn. Cumartesi 10:00’da uğrayabilirsiniz." value="' + esc(a.reply || '') + '"></label>' +
+        '<div class="jp-app-actions"><button type="button" class="prod-btn sm" data-japp="' + a.id + '|shortlisted">Değerlendirmeye al</button><button type="button" class="prod-btn ghost sm" data-japp="' + a.id + '|seen">Görüldü</button><button type="button" class="prod-btn ghost sm tlp-danger" data-japp="' + a.id + '|rejected">Olumsuz</button></div></div>';
+    }
+
+    function pJobCard(x) {
+      var open = P.open === x.id, st = pStatus(x), live = x.status === 'active' && !x.expired, dl = live ? deadline(x.expires_at) : null;
+      var list = P.apps[x.id];
+      var apps = open ? '<div class="jp-apps">' + (!list ? '<p class="jp-none">Yükleniyor…</p>' : !list.length ? '<p class="jp-none">Henüz başvuru yok.</p>' : list.map(pAppCard).join('')) + '</div>' : '';
+      var facts = '<span class="jb-fact">' + esc(EMP[x.employment] || 'İlan') + '</span>' + (x.salary_text ? '<span class="jb-fact pay">' + esc(x.salary_text) + '</span>' : '');
+      var meta = (dl ? '<span class="jb-when ' + dl[1] + '">' + esc(dl[0]) + '</span><i></i>' : '') + '<span>' + x.applications + ' başvuru</span>' + (x.new_applications ? '<span class="jp-new">' + x.new_applications + ' yeni</span>' : '');
+      var hidden = x.status === 'hidden' ? '<p class="jp-alert">Bu ilan şikâyetler nedeniyle incelemeye alındı ve yayından kalktı. Moderasyon kararına kadar düzenlenemez.</p>' : '';
+      return '<article class="jp ' + st[1] + '"><div class="jp-top"><h4>' + esc(x.title) + '</h4><span class="jp-pill ' + st[1] + '">' + st[0] + '</span></div>' +
+        '<div class="jb-facts">' + facts + '</div><div class="jp-meta">' + meta + '</div>' + hidden +
+        '<div class="jp-actions"><button type="button" class="prod-btn sm' + (x.new_applications && !open ? '' : ' ghost') + '" data-jobp-apps="' + x.id + '">' + (open ? 'Başvuruları gizle' : 'Başvuruları gör') + '</button>' +
+        (x.status === 'hidden' ? '' : '<button type="button" class="prod-btn ghost sm" data-jobp-toggle="' + x.id + '">' + (x.status === 'active' ? 'İlanı kapat' : 'Yeniden yayınla') + '</button>') +
+        '<button type="button" class="jb-flag jp-del" data-jobp-del="' + x.id + '">Sil</button></div>' + apps + '</article>';
+    }
+
     function pHtml() {
-      var rows = P.jobs.length ? P.jobs.map(function (x) {
-        var open = P.open === x.id, closed = x.status !== 'active' || x.expired;
-        var apps = '';
-        if (open) {
-          var list = P.apps[x.id];
-          apps = '<div class="job-apps">' + (!list ? '<div class="prod-empty">Yükleniyor…</div>' : !list.length ? '<div class="prod-empty">Henüz başvuru yok.</div>' : list.map(function (a) {
-            return '<div class="job-app"><div class="tlp-item-top"><div><b>' + esc(a.applicant_no || 'Sakin') + '</b><small>' + fmtDate(a.created_at) + '</small></div>' + stPill(a.status) + '</div>' +
-              (a.note ? '<p class="prod-sub">' + esc(a.note) + '</p>' : '') + (a.contact ? '<p class="tlp-reply"><b>İletişim:</b> ' + esc(a.contact) + '</p>' : '<p class="tlp-hint">İletişim bilgisi bırakmadı; yanıtını uygulamada görür.</p>') +
-              '<div class="tlp-note-row"><input class="prod-input" maxlength="500" data-japp-reply="' + a.id + '" placeholder="Başvurana görünecek yanıt" value="' + esc(a.reply || '') + '"></div>' +
-              '<div class="tlp-pub-row"><button type="button" class="prod-btn ghost sm" data-japp="' + a.id + '|seen">Görüldü</button><button type="button" class="prod-btn sm" data-japp="' + a.id + '|shortlisted">Değerlendir</button><button type="button" class="prod-btn ghost sm tlp-danger" data-japp="' + a.id + '|rejected">Olumsuz</button></div></div>';
-          }).join('')) + '</div>';
-        }
-        return '<article class="tlp-item"><div class="tlp-item-top"><div><h4>' + esc(x.title) + '</h4><small>' + esc(EMP[x.employment] || '') + (x.salary_text ? ' · ' + esc(x.salary_text) : '') + ' · son başvuru ' + fmtDate(x.expires_at) + '</small></div>' +
-          '<span class="site-status-pill ' + (closed ? 'closed' : 'resolved') + '">' + (x.status === 'hidden' ? 'İncelemede' : x.status !== 'active' ? 'Kapalı' : x.expired ? 'Süresi doldu' : 'Yayında') + '</span></div>' +
-          '<div class="tlp-bar"><span class="tlp-vis' + (x.new_applications ? ' pub' : '') + '">' + x.applications + ' başvuru' + (x.new_applications ? ' · ' + x.new_applications + ' yeni' : '') + '</span><span class="tlp-bar-gap"></span>' +
-          '<button type="button" class="prod-btn ghost sm" data-jobp-apps="' + x.id + '">' + (open ? 'Gizle' : 'Başvurular') + '</button>' +
-          (x.status === 'hidden' ? '' : '<button type="button" class="prod-btn ghost sm" data-jobp-toggle="' + x.id + '">' + (x.status === 'active' ? 'Kapat' : 'Yeniden aç') + '</button>') +
-          '<button type="button" class="prod-btn ghost sm tlp-danger" data-jobp-del="' + x.id + '">Sil</button></div>' + (x.status === 'hidden' ? '<p class="tlp-hint">Bu ilan şikâyetler nedeniyle incelemeye alındı ve yayından kaldırıldı. Moderasyon kararı bekleniyor.</p>' : '') + apps + '</article>';
-      }).join('') : '<p class="prod-sub">Henüz ilan yok.</p>';
-      var form = P.form ? '<form id="jobp-form" class="job-form"><label class="prod-field"><span>İlan başlığı</span><input class="prod-input" id="jobp-title" maxlength="120" required placeholder="Örn. Tezgâh görevlisi"></label>' +
-        '<div class="prod-row" style="gap:8px"><label class="prod-field" style="flex:1"><span>Çalışma şekli</span><select class="prod-select" id="jobp-emp">' + Object.keys(EMP).map(function (k) { return '<option value="' + k + '">' + EMP[k] + '</option>'; }).join('') + '</select></label>' +
-        '<label class="prod-field" style="flex:1"><span>Ücret <small>isteğe bağlı</small></span><input class="prod-input" id="jobp-sal" maxlength="60" placeholder="Örn. 25.000 ₺ + yemek"></label>' +
-        '<label class="prod-field" style="flex:1"><span>Son başvuru</span><input class="prod-input" type="date" id="jobp-exp"></label></div>' +
-        '<label class="prod-field"><span>Açıklama</span><textarea class="prod-textarea" id="jobp-desc" rows="4" maxlength="2000" placeholder="Görev, çalışma saatleri, aranan özellikler…"></textarea></label>' +
-        '<p class="tlp-hint">Yaş, cinsiyet veya benzeri ayrımcı şartlar koyma; ücret ve çalışma koşullarını doğru yaz. İlan sorumluluğu işletmeye aittir.</p>' +
-        '<div class="tlp-pub-row"><button class="prod-btn sm" type="submit">Yayınla</button><button class="prod-btn ghost sm" type="button" id="jobp-cancel">Vazgeç</button></div></form>'
-        : '<button class="prod-btn sm" type="button" id="jobp-new">Yeni ilan aç</button>';
-      return '<section class="prod-card" style="margin-top:14px"><h2>İş ilanları</h2><p class="prod-sub" style="margin-top:-3px">İlanın mahalle, ilçe ve il kapsamındaki sakinlere gösterilir. En fazla 10 aktif ilan.</p><div class="tlp-list">' + rows + '</div><div style="margin-top:12px">' + form + '</div></section>';
+      var activeN = P.jobs.filter(function (x) { return x.status === 'active' && !x.expired; }).length;
+      var head = '<div class="jp-head"><div><h3>İş ilanları</h3><p>Mahalle, ilçe ve il kapsamındaki sakinlere gösterilir. ' + activeN + ' / 10 aktif ilan.</p></div>' +
+        (P.form ? '' : '<button class="prod-btn sm" type="button" data-jobp-new>Yeni ilan aç</button>') + '</div>';
+      var form = P.form ? '<form id="jobp-form" class="job-form jb-panel jp-form"><label class="prod-field"><span>İlan başlığı</span><input class="prod-input" id="jobp-title" maxlength="120" required placeholder="Örn. Tezgâh görevlisi"></label>' +
+        '<div class="jp-grid"><label class="prod-field"><span>Çalışma şekli</span><select class="prod-select" id="jobp-emp">' + Object.keys(EMP).map(function (k) { return '<option value="' + k + '">' + EMP[k] + '</option>'; }).join('') + '</select></label>' +
+        '<label class="prod-field"><span>Ücret <small>isteğe bağlı</small></span><input class="prod-input" id="jobp-sal" maxlength="60" placeholder="Örn. 25.000 ₺ + yemek"></label>' +
+        '<label class="prod-field"><span>Son başvuru</span><input class="prod-input" type="date" id="jobp-exp"></label></div>' +
+        '<label class="prod-field"><span>Açıklama</span><textarea class="prod-textarea" id="jobp-desc" rows="5" maxlength="2000" placeholder="Görev, çalışma saatleri, aranan özellikler…"></textarea></label>' +
+        '<p class="jp-alert soft">Yaş, cinsiyet gibi ayrımcı şartlar koyma; ücret ve çalışma koşullarını doğru yaz. İlanın sorumluluğu işletmeye aittir.</p>' +
+        '<div class="jp-actions"><button class="prod-btn" type="submit">İlanı yayınla</button><button class="prod-btn ghost" type="button" id="jobp-cancel">Vazgeç</button></div></form>' : '';
+      var body = P.jobs.length ? '<div class="jp-list">' + P.jobs.map(pJobCard).join('') + '</div>'
+        : P.form ? '' : '<div class="jb-empty"><span class="jb-empty-ic">' + icon('briefcase', 22) + '</span><b>Henüz ilanın yok</b><p>İlk ilanını aç; mahalledeki sakinler görsün ve anonim olarak başvursun.</p><button class="prod-btn sm" type="button" data-jobp-new>İlk ilanı aç</button></div>';
+      return '<section class="prod-card jp-card" style="margin-top:14px">' + head + form + body + '</section>';
     }
 
     function pDraw() {
@@ -175,7 +189,7 @@
       var exp = document.getElementById('jobp-exp'); if (exp) { exp.value = d.toISOString().slice(0, 10); exp.min = new Date().toISOString().slice(0, 10); }
       function on(sel, fn) { slot.querySelectorAll(sel).forEach(function (b) { b.onclick = function () { fn(b); }; }); }
       function run(fn, ok) { fn().then(function () { if (ok) toast(ok); return pLoad(); }).catch(function (e) { toast(e.message || 'İşlem tamamlanamadı.'); }).then(pDraw); }
-      on('#jobp-new', function () { P.form = true; pDraw(); });
+      on('[data-jobp-new]', function () { P.form = true; pDraw(); });
       on('#jobp-cancel', function () { P.form = false; pDraw(); });
       on('[data-jobp-apps]', async function (b) {
         var id = b.dataset.jobpApps;
