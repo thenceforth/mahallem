@@ -213,3 +213,24 @@ Deploy ve SQL uygulama araçları onay ister; kullanıcı onaylamadan çalışt�
 5. Gerekirse commit/push; ancak push'un canlıyı güncellemediğini unutma.
 6. Canlıya almak için `mahallemiz_deploy` (confirm=DEPLOY) kullan.
 7. Deploy sonrası `mahallemiz_konum` ile canlı diag/app sürümlerini kontrol et.
+## Ortak çalışma protokolü (Claude + DSH)
+
+- Ortak gerçek kaynak: GitHub deposu + bu yerel çalışma kopyası + `WORKLOG.md`.
+- Claude ve DSH birbirinin sohbetini görmez; bu yüzden her işe başlarken:
+  1. `mahallemiz_konum`
+  2. `mahallemiz_gunluk_oku`
+  3. `git status` / son commitler
+  kontrol edilir.
+- Aynı dosya üzerinde iki ajan aynı anda çalışmamalı. Kullanıcı işleri sırayla verir;
+  paralel çalışma gerekiyorsa farklı dosya kapsamları seçilir.
+- Her değişiklikten sonra:
+  - sözdizimi kontrolü (`node --check prod/app.js`, `node --check prod/admin.js`)
+  - commit + push
+  - gerekiyorsa Cloudflare deploy
+  - canlı sürüm kontrolü
+  - `mahallemiz_gunluk_ekle` ile WORKLOG.md kaydı
+- Bir ajanın commitlenmemiş değişikliği varsa diğeri üzerine yazmadan önce `git diff` ile inceler.
+- Claude tamamladığı işi WORKLOG.md’ye; DSH de kendi değişikliklerini aynı dosyaya yazar.
+- Gizli anahtar/parola günlüğe veya sohbete yazılmaz.
+
+

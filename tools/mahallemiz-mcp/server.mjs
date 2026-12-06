@@ -331,6 +331,47 @@ async function locationTool() {
   });
 }
 
+async function worklogReadTool(limit) {
+  const n = Math.max(1, Math.min(200, Number(limit) || 60));
+  const full = assertInside(path.join(ROOT, 'WORKLOG.md'));
+  try {
+    const text = await fs.readFile(full, 'utf8');
+    const lines = text.split(/\r?\n/);
+    return truncate(lines.slice(Math.max(0, lines.length - n)).join('\n'), 60000);
+  } catch (e) {
+    return 'Henüz WORKLOG.md yok veya okunamadı.';
+  }
+}
+
+async function worklogAppendTool(args) {
+  args = args || {};
+  const actor = String(args.actor || 'Claude').trim().slice(0, 40);
+  const summary = String(args.summary || '').trim().slice(0, 2000);
+  if (!summary) throw new Error('summary zorunlu.');
+  const files = Array.isArray(args.files) ? args.files.map(String).slice(0, 30).join(', ') : String(args.files || '').trim().slice(0, 1000);
+  const commit = String(args.commit || '').trim().slice(0, 100);
+  const deploy = String(args.deploy || '').trim().slice(0, 300);
+  const notes = String(args.notes || '').trim().slice(0, 3000);
+  const now = new Date();
+  const stamp = now.toLocaleString('tr-TR', { timeZone: 'Europe/Istanbul' });
+  const full = assertInside(path.join(ROOT, 'WORKLOG.md'));
+  let text = '';
+  try { text = await fs.readFile(full, 'utf8'); } catch (e) {}
+  if (!text) {
+    text = '# Mahallemiz Ortak Çalışma Günlüğü\n\nBu dosya Claude Desktop ve DSH ajanının yaptığı değişiklikleri birbirine bildirmesi için ortak kayıttır. Gizli bilgi yazılmaz.\n\n';
+  }
+  const entry = '## ' + stamp + '\n' +
+    '- **Aktör:** ' + actor + '\n' +
+    '- **Özet:** ' + summary.replace(/\n/g, ' ') + '\n' +
+    (files ? '- **Dosyalar:** ' + files + '\n' : '') +
+    (commit ? '- **Commit:** ' + commit + '\n' : '') +
+    (deploy ? '- **Deploy:** ' + deploy + '\n' : '') +
+    (notes ? '- **Not:** ' + notes.replace(/\n/g, ' ') + '\n' : '') +
+    '\n';
+  await fs.appendFile(full, entry, 'utf8');
+  return 'Çalışma günlüğüne eklendi: ' + stamp + ' · ' + actor;
+}
+
 async function accountsTool() {
   const data = await managementQuery(
     "select 'profil' as tur, id, display_name as ad, user_no as no, role as rol, null as ek from public.profiles order by created_at desc limit 25;" +
@@ -350,6 +391,16 @@ const TOOLS = [
     name: 'mahallemiz_konum',
     description: 'Mahallemiz projesinin yerel kökünü, Node sürümünü, GitHub remote/branch’ini, son commitleri, push durumunu, commitlenmemiş değişiklik özetini ve canlı script sürümlerini/health durumunu gösterir.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false }
+  },
+  {
+    name: 'mahallemiz_gunluk_oku',
+    description: 'Claude ve DSH ajanının ortak çalışma günlüğünü (WORKLOG.md) okur. Yeni bir işe başlamadan önce diğer ajanın son değişikliklerini görmek için kullan.',
+    inputSchema: { type: 'object', properties: { limit: { type: 'number', description: 'Son kaç satır; varsayılan 60, en fazla 200.' } }, additionalProperties: false }
+  },
+  {
+    name: 'mahallemiz_gunluk_ekle',
+    description: 'Ortak çalışma günlüğüne yapılan işi kaydeder. Claude her değişiklik/commit/deploy sonrası bunu çağırmalıdır. Gizli bilgi yazma.',
+    inputSchema: { type: 'object', properties: { actor: { type: 'string', description: 'Claude veya DSH.' }, summary: { type: 'string', description: 'Ne yapıldı?' }, files: { type: 'array', items: { type: 'string' }, description: 'Değişen dosyalar.' }, commit: { type: 'string' }, deploy: { type: 'string' }, notes: { type: 'string' } }, required: ['actor', 'summary'], additionalProperties: false }
   },
   {
     name: 'mahallemiz_dosya_listele',
@@ -424,6 +475,8 @@ async function callTool(name, args) {
   args = args || {};
   if (name === 'mahallemiz_rehber') return await readProjectFile('marketing/claude-site-rehberi.md');
   if (name === 'mahallemiz_konum') return await locationTool();
+  if (name === 'mahallemiz_gunluk_oku') return await worklogReadTool(args.limit);
+  if (name === 'mahallemiz_gunluk_ekle') return await worklogAppendTool(args);
   if (name === 'mahallemiz_dosya_listele') return await listProjectDir(args.path || '.');
   if (name === 'mahallemiz_dosya_oku') return truncate(await readProjectFile(args.path), 70000);
   if (name === 'mahallemiz_dosya_yaz') return await writeFileTool(args.path, args.content, args.confirm);
