@@ -3392,6 +3392,27 @@ function toast(text) {
     if (ctx.kind === 'business') return g.business_id === ctx.id;
     return !g.institution_id && !g.business_id && (!ctx.hoodId || g.hood_id === ctx.hoodId);
   }
+  function accountCommentIdentity() {
+    var inst = activeInstitutionAccount();
+    if (inst) return { kind: 'institution', id: inst.id, name: inst.name };
+    var biz = currentBusinessAccount();
+    if (biz) return { kind: 'business', id: biz.id, name: biz.name };
+    return null;
+  }
+  async function submitPostComment(postId, body, parentId) {
+    var identity = accountCommentIdentity();
+    if (identity) {
+      await api('/rest/v1/rpc/create_account_comment', { method: 'POST', body: JSON.stringify({
+        p_post_id: postId,
+        p_body: body,
+        p_parent_comment_id: parentId || null,
+        p_institution_id: identity.kind === 'institution' ? identity.id : null,
+        p_business_id: identity.kind === 'business' ? identity.id : null
+      }) });
+      return;
+    }
+    await api('/rest/v1/comments', { method: 'POST', body: JSON.stringify({ post_id: postId, author_id: state.session.user_id, parent_comment_id: parentId || null, body: body }) });
+  }
 
   function contextInfoForTarget(targetId) {
     var p = state.profile || {};
@@ -3941,7 +3962,9 @@ function toast(text) {
 
   function renderCommentRow(c, postId, replies, isReply) {
     var own = c.author_id === state.session.user_id;
-    var name = publicName(c.author_display || 'Komşu');
+    var accountComment = !!(c.institution_id || c.business_id);
+    var name = accountComment ? (c.author_display || 'Kurum') : publicName(c.author_display || 'Komşu');
+    var accountBadge = c.institution_id ? verifyBadge('✓ Kurum', 'Kurum hesabı') : c.business_id ? verifyBadge('✓ İşletme', 'İşletme hesabı') : '';
     var commentTime = timeAgo(c.created_at);
     var fullTime = c.created_at ? new Date(c.created_at).toLocaleString('tr-TR') : '';
     var actions = '';
@@ -3954,7 +3977,7 @@ function toast(text) {
     var html = '<div class="prod-comment' + (isReply ? ' prod-comment--reply' : '') + '" data-comment-row="' + c.id + '">' +
       '<span class="prod-comment-avatar" aria-hidden="true">' + esc(initials(name)) + '</span>' +
       '<div class="prod-comment-main">' +
-        '<div class="prod-comment-top"><span class="prod-comment-author">' + esc(name) + '</span>' + (c.author_verified ? verifyBadge('✓', 'Onaylı sakin') : '') +
+        '<div class="prod-comment-top"><span class="prod-comment-author">' + esc(name) + '</span>' + (accountComment ? accountBadge : (c.author_verified ? verifyBadge('✓', 'Onaylı sakin') : '')) +
           '<time class="prod-comment-time" title="' + esc(fullTime) + '" datetime="' + esc(c.created_at || '') + '">' + esc(commentTime) + '</time></div>' +
         '<div class="prod-comment-body">' + esc(c.body) + '</div>' +
         (actions ? '<div class="prod-comment-actions">' + actions + '</div>' : '') +
@@ -3963,7 +3986,7 @@ function toast(text) {
       html += '<div class="prod-comment-replies">' + replies.map(function (r) { return renderCommentRow(r, postId, [], true); }).join('') + '</div>';
     }
     if (!isReply && canWriteHere()) {
-      html += '<form class="prod-comment-reply-form" data-rform="' + c.id + '" style="display:none"><span class="prod-comment-avatar prod-comment-avatar--sm" aria-hidden="true">' + esc(initials(state.profile.display_name || 'Ben')) + '</span><input class="prod-input" data-rinput="' + c.id + '" maxlength="2000" placeholder="Yanıt yaz…"><button class="prod-btn sm" type="submit">Gönder</button></form>';
+      html += '<form class="prod-comment-reply-form" data-rform="' + c.id + '" style="display:none"><span class="prod-comment-avatar prod-comment-avatar--sm" aria-hidden="true">' + esc(initials((accountCommentIdentity() ? accountCommentIdentity().name : state.profile.display_name) || 'Ben')) + '</span><input class="prod-input" data-rinput="' + c.id + '" maxlength="2000" placeholder="Yanıt yaz…"><button class="prod-btn sm" type="submit">Gönder</button></form>';
     }
     return html;
   }
@@ -4009,6 +4032,10 @@ function toast(text) {
     var commentCount = Number(p.comment_count) || (comments ? comments.length : 0);
     var inst = p.institution ? (Array.isArray(p.institution) ? p.institution[0] : p.institution) : null;
     var biz = p.business ? (Array.isArray(p.business) ? p.business[0] : p.business) : null;
+    var myInst = myAnnouncementInstitution();
+    var canManageInstPost = !!(inst && myInst && myInst.id === inst.id && !p.official_alert);
+    var myBiz = currentBusinessAccount();
+    var canManageBizPost = !!(biz && myBiz && myBiz.id === biz.id);
     var authorName = inst ? inst.name : biz ? biz.name : publicName(p.author_display || 'Komşu');
     var authorNameHtml = inst ? '<button class="prod-post-inst-link" type="button" data-inst-open="' + inst.id + '">' + esc(inst.name) + '</button>' : esc(authorName);
     var authorBadge = inst ? ' ' + verifyBadge('✓ Resmî', 'Onaylı kurum') : biz ? ' ' + verifyBadge('✓ Onaylı işletme', 'Onaylı işletme') : (p.author_verified ? ' ' + verifyBadge('✓ Onaylı', 'Onaylı sakin') : '');
@@ -4033,7 +4060,9 @@ function toast(text) {
         '<button class="prod-post-action" data-report="' + p.id + '">' + icon('flag', 13) + '<span>Şikâyet</span></button>' +
         (!inst && !biz && p.author_id !== state.session.user_id ? '<button class="prod-post-action" data-block-user="' + p.author_id + '">' + icon('x', 13) + '<span>Engelle</span></button>' : '') +
         (!inst && !biz && !p.poll_options && !state.feed.guestMode && p.author_id === state.session.user_id ? '<button class="prod-post-action" data-edit-post="' + p.id + '">' + icon('edit', 13) + '<span>Düzenle</span></button>' : '') +
-        (!inst && !biz && !state.feed.guestMode && p.author_id === state.session.user_id ? '<button class="prod-post-action prod-post-action--danger" data-delete-post="' + p.id + '">' + icon('trash', 13) + '<span>Sil</span></button>' : '') + '</div>' +
+        (!inst && !biz && !state.feed.guestMode && p.author_id === state.session.user_id ? '<button class="prod-post-action prod-post-action--danger" data-delete-post="' + p.id + '">' + icon('trash', 13) + '<span>Sil</span></button>' : '') +
+        (canManageInstPost ? '<button class="prod-post-action" data-inst-post-edit="' + p.id + '">' + icon('edit', 13) + '<span>Düzenle</span></button><button class="prod-post-action prod-post-action--danger" data-inst-post-delete="' + p.id + '">' + icon('trash', 13) + '<span>Sil</span></button>' : '') +
+        (canManageBizPost ? '<button class="prod-post-action" data-biz-post-edit="' + p.id + '">' + icon('edit', 13) + '<span>Düzenle</span></button><button class="prod-post-action prod-post-action--danger" data-biz-post-delete="' + p.id + '">' + icon('trash', 13) + '<span>Sil</span></button>' : '') + '</div>' +
       (comments !== undefined ? '<div class="prod-comments">' +
         '<div class="prod-comments-head"><span class="prod-comments-title">Yorumlar</span><span class="prod-comments-count">' + commentCount + '</span></div>' +
         (comments.length ? (function () {
@@ -4048,14 +4077,14 @@ function toast(text) {
           return roots.map(function (c) { return renderCommentRow(c, p.id, byParent[c.id] || []); }).join('');
         })() : '<div class="prod-comments-empty">Henüz yorum yok. İlk yorumu sen yaz.</div>') +
         (canWriteHere()
-          ? '<form class="prod-comment-composer" data-cform="' + p.id + '"><span class="prod-comment-avatar prod-comment-avatar--sm" aria-hidden="true">' + esc(initials(state.profile.display_name || 'Ben')) + '</span><input class="prod-input" data-cinput="' + p.id + '" maxlength="2000" placeholder="Bir yorum yaz…"><button class="prod-btn sm" type="submit">Gönder</button></form>'
+          ? '<form class="prod-comment-composer" data-cform="' + p.id + '"><span class="prod-comment-avatar prod-comment-avatar--sm" aria-hidden="true">' + esc(initials((accountCommentIdentity() ? accountCommentIdentity().name : state.profile.display_name) || 'Ben')) + '</span><input class="prod-input" data-cinput="' + p.id + '" maxlength="2000" placeholder="' + esc(accountCommentIdentity() ? accountCommentIdentity().name + ' adına yorum yaz…' : 'Bir yorum yaz…') + '"><button class="prod-btn sm" type="submit">Gönder</button></form>'
           : '<div class="prod-comment-locked">Yorum yapmak için onaylı sakin olmalısın. <button class="prod-linkbtn" data-open-verification="1">Başvur</button></div>') +
         '</div>' : '') + '</article>';
   }
 
   async function loadComments(postId) {
     try {
-      var rows = await api('/rest/v1/comments?select=id,body,author_id,author_display,author_verified,created_at,parent_comment_id&post_id=eq.' + encodeURIComponent(postId) + '&status=eq.published&order=created_at.asc&limit=50');
+      var rows = await api('/rest/v1/comments?select=id,body,author_id,author_display,author_verified,created_at,parent_comment_id,institution_id,business_id&post_id=eq.' + encodeURIComponent(postId) + '&status=eq.published&order=created_at.asc&limit=50');
       state.feed.comments[postId] = rows || [];
       var sourcePost = (state.feed.posts || []).filter(function (x) { return x.id === postId; })[0];
       if (sourcePost) sourcePost.comment_count = (rows || []).length;
@@ -4179,7 +4208,109 @@ function toast(text) {
       toast(e.message || 'Uyarı silinemedi.');
     }
   }
+  function openInstitutionPostEditor(postId) {
+    var post = findFeedPost(postId);
+    var inst = myAnnouncementInstitution();
+    if (!post || !inst || !post.institution_id || post.institution_id !== inst.id) return;
+    var wrap = document.createElement('div');
+    wrap.className = 'prod-modal-backdrop alert-edit-backdrop';
+    wrap.innerHTML = '<section class="prod-modal alert-edit-modal" role="dialog" aria-modal="true" aria-labelledby="inst-post-edit-title"><p class="prod-eyebrow">Kurum paylaşımı</p><h2 id="inst-post-edit-title">Paylaşımı düzenle</h2><p class="prod-sub">Bu değişiklik duyurunun tüm mahalle kopyalarına yansır.</p><label class="prod-field"><span>Paylaşım metni</span><textarea class="prod-textarea" id="inst-post-edit-body" maxlength="5000" rows="4">' + esc(post.body || '') + '</textarea></label><div class="prod-row alert-edit-actions"><button class="prod-btn" type="button" id="inst-post-edit-save">Kaydet</button><button class="prod-btn ghost" type="button" id="inst-post-edit-cancel">Vazgeç</button></div></section>';
+    document.body.appendChild(wrap);
+    var close = function () { wrap.remove(); document.removeEventListener('keydown', onKey); };
+    var onKey = function (e) { if (e.key === 'Escape') close(); };
+    document.addEventListener('keydown', onKey);
+    wrap.addEventListener('click', function (e) { if (e.target === wrap) close(); });
+    document.getElementById('inst-post-edit-cancel').onclick = close;
+    document.getElementById('inst-post-edit-save').onclick = async function () {
+      var bodyEl = document.getElementById('inst-post-edit-body');
+      var body = bodyEl ? bodyEl.value.trim() : '';
+      if (body.length < 2) { toast('Paylaşım metni çok kısa.'); return; }
+      var save = this;
+      save.disabled = true;
+      try {
+        await api('/rest/v1/rpc/update_institution_post', { method: 'POST', body: JSON.stringify({ p_post_id: post.id, p_body: body }) });
+        close();
+        await loadFeed();
+        renderApp();
+        toast('Kurum paylaşımı güncellendi.');
+      } catch (e) {
+        toast(e.message || 'Kurum paylaşımı güncellenemedi.');
+        save.disabled = false;
+      }
+    };
+  }
+  async function deleteInstitutionPost(postId) {
+    var post = findFeedPost(postId);
+    if (!post) return;
+    var sure = await siteConfirm({ title: 'Kurum paylaşımını sil?', text: 'Paylaşım tüm mahallelerden kaldırılacak. Silinme kaydı kurum yönetim listesinde görünecek.', confirmLabel: 'Paylaşımı sil', cancelLabel: 'Vazgeç', danger: true });
+    if (!sure) return;
+    try {
+      await api('/rest/v1/rpc/delete_institution_post', { method: 'POST', body: JSON.stringify({ p_post_id: post.id }) });
+      await loadFeed();
+      renderApp();
+      toast('Kurum paylaşımı silindi.');
+    } catch (e) {
+      toast(e.message || 'Kurum paylaşımı silinemedi.');
+    }
+  }
+  function openBusinessPostEditor(postId) {
+    var post = findFeedPost(postId);
+    var biz = currentBusinessAccount();
+    if (!post || !biz || !post.business_id || post.business_id !== biz.id) return;
+    var wrap = document.createElement('div');
+    wrap.className = 'prod-modal-backdrop alert-edit-backdrop';
+    wrap.innerHTML = '<section class="prod-modal alert-edit-modal" role="dialog" aria-modal="true" aria-labelledby="biz-post-edit-title"><p class="prod-eyebrow">İşletme paylaşımı</p><h2 id="biz-post-edit-title">Paylaşımı düzenle</h2><p class="prod-sub">Bu paylaşım işletme adına görünür.</p><label class="prod-field"><span>Paylaşım metni</span><textarea class="prod-textarea" id="biz-post-edit-body" maxlength="5000" rows="4">' + esc(post.body || '') + '</textarea></label><div class="prod-row alert-edit-actions"><button class="prod-btn" type="button" id="biz-post-edit-save">Kaydet</button><button class="prod-btn ghost" type="button" id="biz-post-edit-cancel">Vazgeç</button></div></section>';
+    document.body.appendChild(wrap);
+    var close = function () { wrap.remove(); document.removeEventListener('keydown', onKey); };
+    var onKey = function (e) { if (e.key === 'Escape') close(); };
+    document.addEventListener('keydown', onKey);
+    wrap.addEventListener('click', function (e) { if (e.target === wrap) close(); });
+    document.getElementById('biz-post-edit-cancel').onclick = close;
+    document.getElementById('biz-post-edit-save').onclick = async function () {
+      var bodyEl = document.getElementById('biz-post-edit-body');
+      var body = bodyEl ? bodyEl.value.trim() : '';
+      if (body.length < 2) { toast('Paylaşım metni çok kısa.'); return; }
+      var save = this;
+      save.disabled = true;
+      try {
+        await api('/rest/v1/rpc/update_business_post', { method: 'POST', body: JSON.stringify({ p_post_id: post.id, p_body: body }) });
+        close();
+        await loadFeed();
+        renderApp();
+        toast('İşletme paylaşımı güncellendi.');
+      } catch (e) {
+        toast(e.message || 'İşletme paylaşımı güncellenemedi.');
+        save.disabled = false;
+      }
+    };
+  }
+  async function deleteBusinessPost(postId) {
+    var post = findFeedPost(postId);
+    if (!post) return;
+    var sure = await siteConfirm({ title: 'İşletme paylaşımını sil?', text: 'Paylaşım işletme akışından kaldırılacak.', confirmLabel: 'Paylaşımı sil', cancelLabel: 'Vazgeç', danger: true });
+    if (!sure) return;
+    try {
+      await api('/rest/v1/rpc/delete_business_post', { method: 'POST', body: JSON.stringify({ p_post_id: post.id }) });
+      await loadFeed();
+      renderApp();
+      toast('İşletme paylaşımı silindi.');
+    } catch (e) {
+      toast(e.message || 'İşletme paylaşımı silinemedi.');
+    }
+  }
   function bindFeedInteractions() {
+    document.querySelectorAll('[data-biz-post-edit]').forEach(function (b) {
+      b.onclick = function (e) { e.preventDefault(); openBusinessPostEditor(b.dataset.bizPostEdit); };
+    });
+    document.querySelectorAll('[data-biz-post-delete]').forEach(function (b) {
+      b.onclick = function (e) { e.preventDefault(); deleteBusinessPost(b.dataset.bizPostDelete); };
+    });
+    document.querySelectorAll('[data-inst-post-edit]').forEach(function (b) {
+      b.onclick = function (e) { e.preventDefault(); openInstitutionPostEditor(b.dataset.instPostEdit); };
+    });
+    document.querySelectorAll('[data-inst-post-delete]').forEach(function (b) {
+      b.onclick = function (e) { e.preventDefault(); deleteInstitutionPost(b.dataset.instPostDelete); };
+    });
     document.querySelectorAll('[data-alert-expand]').forEach(function (b) {
       b.onclick = function (e) {
         e.preventDefault();
@@ -4659,7 +4790,7 @@ function toast(text) {
         if (!postId) return;
         if (!(await ensureWriteAccess('Yorum yapmak için'))) return;
         try {
-          await api('/rest/v1/comments', { method: 'POST', body: JSON.stringify({ post_id: postId, author_id: state.session.user_id, parent_comment_id: parentId, body: body }) });
+          await submitPostComment(postId, body, parentId);
           input.value = '';
           var source = (state.feed.posts || []).filter(function (x) { return x.id === postId; })[0];
           if (source) source.comment_count = (Number(source.comment_count) || 0) + 1;
@@ -4747,7 +4878,7 @@ function toast(text) {
         if (!body) return;
         if (!(await ensureWriteAccess('Yorum yapmak için'))) return;
         try {
-          await api('/rest/v1/comments', { method: 'POST', body: JSON.stringify({ post_id: id, author_id: state.session.user_id, body: body }) });
+          await submitPostComment(id, body, null);
           input.value = '';
           var source = (state.feed.posts || []).filter(function (x) { return x.id === id; })[0];
           if (source) source.comment_count = (Number(source.comment_count) || 0) + 1;
