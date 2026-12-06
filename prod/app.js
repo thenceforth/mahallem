@@ -4410,6 +4410,8 @@ function toast(text) {
     if (el.dataset && el.dataset.profileBack) { e.preventDefault(); state.profileMode = 'activity'; go('profile'); return; }
     if (el.dataset && el.dataset.profileTab) { e.preventDefault(); state.profileTab = el.dataset.profileTab; renderApp(); return; }
     if (el && el.id === 'inst-dashboard-open-posts') { var postsSection = document.querySelector('.inst-posts-section'); if (postsSection) postsSection.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
+    if (el.dataset && el.dataset.instSimpleToggle) { e.preventDefault(); state.instProfile.simple = !state.instProfile.simple; try { localStorage.setItem('mh.prod.instSimple', state.instProfile.simple ? '1' : '0'); } catch (x) {} renderApp(); return; }
+    if (el.dataset && el.dataset.instSimpleCompose) { e.preventDefault(); openMobileCompose(); return; }
     if (el.dataset && el.dataset.uiTheme) { e.preventDefault(); try { localStorage.setItem('mh.prod.theme', el.dataset.uiTheme); } catch (x) {} applyUiPrefs(); renderApp(); return; }
     if (el.dataset && el.dataset.uiFont) { e.preventDefault(); try { localStorage.setItem('mh.prod.fontLarge', el.dataset.uiFont === 'large' ? '1' : '0'); } catch (x) {} applyUiPrefs(); renderApp(); return; }
     if (el.dataset && el.dataset.accountSwitcher) { e.preventDefault(); openContextSwitcher(el); return; }

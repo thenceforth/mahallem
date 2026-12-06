@@ -3531,3 +3531,13 @@ html[data-theme="dark"] .site-qr-box { background:#fff; }
 html[data-theme="dark"] .prod-ack { background:#122018; border-color:var(--prod-line); }
 html[data-theme="dark"] .prod-ack-done { color:var(--prod-brand); }
 @media (max-width:520px) { .prod-ack .prod-btn { width:100%; justify-content:center; } }
+
+/* Muhtar basit modu */
+.inst-simple-toggle { margin-left:auto; flex:none; }
+.inst-simple-card { border-color:#B9DCC8; background:linear-gradient(135deg,#F3FBF5,#FCFAF6); }
+.inst-simple-actions { display:flex; gap:8px; flex-wrap:wrap; }
+.inst-simple-actions .prod-btn { text-decoration:none; }
+.inst-simple .inst-section { display:none; }
+.inst-simple .inst-simple-card { display:block; }
+html[data-theme="dark"] .inst-simple-card { background:linear-gradient(135deg,#17291F,#17231C); border-color:#35634A; }
+@media (max-width:640px) { .inst-manage-head { flex-wrap:wrap; } .inst-simple-toggle { margin-left:0; } .inst-simple-actions .prod-btn { flex:1; justify-content:center; } }

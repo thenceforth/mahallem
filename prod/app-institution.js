@@ -48,7 +48,7 @@
 
     async function openInstitutionProfile(id) {
       state.view = 'institutionProfile';
-      state.instProfile = { loading: true, row: null, error: '', data: null, dashboard: [] };
+      state.instProfile = { loading: true, row: null, error: '', data: null, dashboard: [], simple: localStorage.getItem('mh.prod.instSimple') === '1' };
       renderApp();
       try {
         var results = await Promise.all([
@@ -108,10 +108,13 @@
         return '<div class="inst-post-row' + (removed ? ' inst-post-row--removed' : '') + '"><div class="inst-post-row-head"><p>' + esc((post.body || 'İçerik kaldırılmış.').slice(0, 240)) + '</p>' + statusBadge + '</div><small>' + esc(created) + ' · Paylaşan: <b>' + esc(post.author_display || 'Bilinmiyor') + '</b>' + (post.author_no ? ' (' + esc(post.author_no) + ')' : '') + '</small>' +
           (removed ? '<small class="inst-post-removed-note">Silinme: ' + esc(removedAt || 'Tarih kaydı yok') + (post.removed_reason ? ' · ' + esc(post.removed_reason) : '') + '</small>' : '') + '</div>';
       }).join('') : '<div class="inst-empty">Kurum adına henüz paylaşım yapılmadı.</div>';
-      return '<div class="prod-business-apply inst-manage"><button class="prod-linkbtn" data-inst-back="1">← Profile dön</button>' +
-        '<div class="inst-manage-head"><span class="inst-manage-logo">' + instAvatar(x) + '</span><div><p class="prod-eyebrow">Kurum hesabı · ayrı yönetim</p><h1 class="prod-title">' + esc(x.name) + '</h1><p class="prod-sub">' + (x.kind === 'belediye' ? 'Belediye' : 'Muhtarlık') + ' · ' + esc(x.il) + ' / ' + esc(x.ilce) + ' ' + (x.verified ? verifyBadge('✓ Onaylı') : '') + '</p></div></div>' +
+      var simple = x.kind === 'muhtar' && !!p.simple;
+      var simpleCard = x.kind === 'muhtar' ? '<section class="prod-card inst-simple-card"><div class="inst-section-head"><div><h2>Muhtar hızlı işlemler</h2><p>Günlük işler için kısa yol. Ayrıntılı ekranlara geçmek istersen üstteki düğmeyi kullan.</p></div><span class="prod-badge">' + (simple ? 'Basit mod' : 'Hızlı erişim') + '</span></div><div class="inst-simple-actions"><button type="button" class="prod-btn" data-inst-simple-compose="1">Duyuru yayınla</button><a class="prod-btn ghost" href="/sikayet">Vatandaş talepleri</a><button type="button" class="prod-btn ghost" data-inst-simple-toggle="1">' + (simple ? 'Ayrıntılı moda geç' : 'Basit moda geç') + '</button></div></section>' : '';
+      return '<div class="prod-business-apply inst-manage' + (simple ? ' inst-simple' : '') + '"><button class="prod-linkbtn" data-inst-back="1">← Profile dön</button>' +
+        '<div class="inst-manage-head"><span class="inst-manage-logo">' + instAvatar(x) + '</span><div><p class="prod-eyebrow">Kurum hesabı · ayrı yönetim</p><h1 class="prod-title">' + esc(x.name) + '</h1><p class="prod-sub">' + (x.kind === 'belediye' ? 'Belediye' : 'Muhtarlık') + ' · ' + esc(x.il) + ' / ' + esc(x.ilce) + ' ' + (x.verified ? verifyBadge('✓ Onaylı') : '') + '</p></div>' + (x.kind === 'muhtar' ? '<button class="prod-btn ghost sm inst-simple-toggle" type="button" data-inst-simple-toggle="1">' + (simple ? 'Ayrıntılı mod' : 'Basit mod') + '</button>' : '') + '</div>' +
         (canManageMembers ? '<div class="inst-manage-note"><b>Kurum hesabı sakin hesabından ayrıdır.</b> Kurum adına paylaşım yapmak için yetkilendirilen sakinler kendi hesaplarıyla giriş yapar; paylaşanın kim olduğunu yalnızca kurum sahipleri görebilir. Kurum hesaplarında mahalle değişikliği yapılmaz.</div>' : '<div class="inst-manage-note"><b>Yetkili olarak kurum bilgilerini düzenleyebilirsin.</b> Yönetici ekleme/çıkarma ve paylaşan kimliğini görüntüleme yalnızca kurum sahibindedir. Personel yalnızca paylaşım yapabilir. Kurum hesaplarında mahalle değişikliği yapılmaz.</div>') +
 
+        simpleCard +
         (function () {
           var dash = p.dashboard || [];
           var totals = dash.reduce(function (a, x) { a.posts++; a.views += Number(x.views) || 0; a.comments += Number(x.comments) || 0; a.clicks += Number(x.comment_clicks) || 0; return a; }, { posts: 0, views: 0, comments: 0, clicks: 0 });

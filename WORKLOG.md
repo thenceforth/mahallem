@@ -215,3 +215,10 @@ Buraya parola, API anahtarı, servis anahtarı veya kişisel veri yazılmaz.
 - **Deploy:** Cloudflare Pages; app.js v288, app-feed v9, styles v178, sw shell-v11
 - **Not:** Canlıda okundu sayacı ve işaretleme doğrulandı; test duyurusu temizlendi.
 
+## 2026-12-06 19:06 (Europe/Istanbul)
+- **Aktör:** DSH
+- **Özet:** Muhtar hesapları için basit mod eklendi: hızlı işlemler kartı (duyuru, vatandaş talepleri), ayrıntılı yönetim ekranlarını gizleyen geçiş ve “Ayrıntılı mod” geri dönüşü. Tercih localStorage’da kalıcı.
+- **Dosyalar:** prod/app-institution.js, prod/app.js, prod/styles.css, prod/index.html, prod/sw.js
+- **Deploy:** Cloudflare Pages; app.js v289, app-institution v3, styles v179, sw shell-v12
+- **Not:** Test kurumu geçici muhtar yapılarak canlıda doğrulandı; türü belediye olarak geri alındı.
+
