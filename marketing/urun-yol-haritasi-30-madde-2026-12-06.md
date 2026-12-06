@@ -18,8 +18,8 @@ deploy ve WORKLOG kaydı yapılır.
 - [ ] 15. Şikâyet takibi (inceleniyor / çözüldü)
 - [x] 8. Aidat tablosu renkli durumlar (ödendi / bekliyor / yaklaşıyor / geciken) + mobil kart görünümü
 - [x] 7. Yükleme iskeletleri (akış ve profil)
-- [ ] 28. Gizlilik merkezi
-- [ ] 29. Şeffaflık / moderasyon sayfası
+- [x] 28. Gizlilik merkezi (veri kategorileri, JSON veri indirme, hesap ayarları bağlantısı)
+- [x] 29. Şeffaflık / moderasyon sayfası
 - [ ] 30. Admin moderasyon kuyruğu
 
 ### Parti 3 — profil ve içerik

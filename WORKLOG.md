@@ -131,3 +131,10 @@ Buraya parola, API anahtarı, servis anahtarı veya kişisel veri yazılmaz.
 - **Deploy:** Cloudflare Pages; app.js v279, styles v166, app-feed v4, app-profile v2, app-sitepanel v4
 - **Not:** Canlı kontrol: rol sınıfları ve alt çubuk doğrulandı; konsol hatası yok.
 
+## 2026-12-06 18:30 (Europe/Istanbul)
+- **Aktör:** DSH
+- **Özet:** Gizlilik merkezi ve şeffaflık sayfaları eklendi. Gizlilik merkezinde veri kategorileri, JSON veri indirme (my_data_export RPC) ve hesap ayarlarına geçiş; şeffaflık sayfasında topluluk ilkeleri ve şikâyet işleyişi var. Profil ve hukuki metinlerden bağlantılar eklendi.
+- **Dosyalar:** prod/gizlilik-merkezi.html, prod/gizlilik-merkezi.js, prod/seffaflik.html, prod/app-profile.js, prod/legal.html, prod/index.html, backend/supabase/migrations/126_my_data_export.sql, marketing/urun-yol-haritasi-30-madde-2026-12-06.md
+- **Deploy:** Cloudflare Pages; gizlilik veri indirme testte “İndirme tamamlandı”.
+- **Not:** Kalan maddeler devam ediyor.
+
