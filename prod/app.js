@@ -2457,17 +2457,38 @@ function toast(text) {
       setBizComposerOpen(!bizComposer.classList.contains('open'));
     });
     var bizPostForm = document.getElementById('biz-post-form');
+    var bizPostCat = document.getElementById('biz-post-cat');
+    var bizEventFields = document.getElementById('biz-event-fields');
+    function syncBizEventFields() {
+      if (bizEventFields) bizEventFields.style.display = bizPostCat && bizPostCat.value === 'etkinlik' ? 'grid' : 'none';
+    }
+    if (bizPostCat) { bizPostCat.onchange = syncBizEventFields; syncBizEventFields(); }
     if (bizPostForm) bizPostForm.onsubmit = async function (e) {
       e.preventDefault();
       var bodyEl = document.getElementById('biz-post-body');
       var body = bodyEl ? bodyEl.value.trim() : '';
       if (body.length < 2) { toast('Paylaşım metni çok kısa.'); return; }
+      var category = bizPostCat ? bizPostCat.value : 'duyuru';
+      var eventAt = null, eventPlace = null;
+      if (category === 'etkinlik') {
+        var d = document.getElementById('biz-event-date').value;
+        var t = document.getElementById('biz-event-time').value;
+        eventPlace = document.getElementById('biz-event-place').value.trim();
+        if (!d || !t) { toast('Etkinlik için tarih ve saat seç.'); return; }
+        if (eventPlace.length < 2) { toast('Etkinlik için bir yer yaz.'); return; }
+        var parsed = new Date(d + 'T' + t);
+        if (isNaN(parsed.getTime())) { toast('Geçerli bir tarih ve saat seç.'); return; }
+        eventAt = parsed.toISOString();
+      }
       if (!(await ensureWriteAccess('Paylaşım yapmak için'))) return;
       var sendBtn = document.getElementById('biz-post-send');
       if (sendBtn) { sendBtn.disabled = true; sendBtn.textContent = 'Paylaşılıyor…'; }
       try {
-        await api('/rest/v1/rpc/create_business_post', { method: 'POST', body: JSON.stringify({ p_business_id: bizComposer ? bizComposer.dataset.bizId : '', p_body: body, p_category: 'duyuru' }) });
+        await api('/rest/v1/rpc/create_business_post', { method: 'POST', body: JSON.stringify({ p_business_id: bizComposer ? bizComposer.dataset.bizId : '', p_body: body, p_category: category, p_event_at: eventAt, p_event_place: eventPlace }) });
         if (bodyEl) bodyEl.value = '';
+        var dateEl = document.getElementById('biz-event-date'); if (dateEl) dateEl.value = '';
+        var timeEl = document.getElementById('biz-event-time'); if (timeEl) timeEl.value = '';
+        var placeEl = document.getElementById('biz-event-place'); if (placeEl) placeEl.value = '';
         await loadFeed();
         renderApp();
         toast('Paylaşım işletme adına yayınlandı.');

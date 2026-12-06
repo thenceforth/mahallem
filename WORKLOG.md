@@ -257,3 +257,10 @@ Buraya parola, API anahtarı, servis anahtarı veya kişisel veri yazılmaz.
 - **Deploy:** Cloudflare Pages; app-sitepanel v8, styles v184, sw shell-v18
 - **Not:** Genel kurul ve eczane/pazar RPC’leri canlıda doğrulandı; tüm maddeler tamamlandı.
 
+## 2026-12-06 19:15 (Europe/Istanbul)
+- **Aktör:** DSH
+- **Özet:** İşletme hesaplarının etkinlik paylaşamaması düzeltildi. İşletme besteci artık Duyuru/Sohbet/Etkinlik türü seçtiriyor; etkinlikte tarih/saat/yer alanları açılıyor. create_business_post RPC’si event_at/event_place kabul edip kaydediyor.
+- **Dosyalar:** backend/supabase/migrations/138_business_event_posts.sql, prod/app-feed.js, prod/app.js, prod/index.html, prod/sw.js
+- **Deploy:** Cloudflare Pages; app.js v291, app-feed v10, sw shell-v19
+- **Not:** İşletme bağlamında etkinlik paylaşımı canlıda test edildi; tarih/yer ve RSVP kartı göründü, test paylaşımı silindi.
+

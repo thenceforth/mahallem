@@ -22,7 +22,13 @@
         '</div>' +
         '<div class="prod-h4-expand"><form id="biz-post-form" class="prod-composer">' +
           '<div class="prod-composer-top"><div><span class="prod-badge">İşletme paylaşımı</span> <b>' + esc(biz.name) + '</b></div><span class="prod-muted" style="font-size:11.5px">İşletme adına</span></div>' +
+          '<label class="prod-field"><span>Tür</span><select class="prod-select" id="biz-post-cat"><option value="duyuru">Duyuru</option><option value="sohbet">Sohbet</option><option value="etkinlik">Etkinlik</option></select></label>' +
           '<textarea class="prod-textarea" id="biz-post-body" maxlength="5000" rows="3" placeholder="İşletmen adına bir paylaşım yaz…"></textarea>' +
+          '<div class="prod-event-fields" id="biz-event-fields" style="display:none">' +
+            '<label class="prod-field"><span>Tarih</span><input class="prod-input" type="date" id="biz-event-date"></label>' +
+            '<label class="prod-field"><span>Saat</span><input class="prod-input" type="time" id="biz-event-time"></label>' +
+            '<label class="prod-field" style="grid-column:1/-1"><span>Yer</span><input class="prod-input" id="biz-event-place" maxlength="120" placeholder="Örn. İşletme önü, mahalle meydanı"></label>' +
+          '</div>' +
           '<p class="prod-note">Bu paylaşım ' + esc(biz.name) + ' işletmesi adına yayınlanır.</p>' +
           '<div class="prod-row"><button class="prod-btn" id="biz-post-send" type="submit">' + icon('send', 14) + ' Paylaş</button></div>' +
         '</form></div></section>';
