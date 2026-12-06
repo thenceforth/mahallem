@@ -4401,3 +4401,31 @@ button.prod-today-link { background:none; border:0; padding:0; font-family:inher
 
 .tlp-cols .prod-card > h3, .tlp-cols .prod-section-head h3 { margin-top:0; }
 .tlp-cols .prod-section-head { display:flex; align-items:flex-start; justify-content:space-between; gap:8px; }
+
+.tlp-bar { display:flex; align-items:center; gap:7px; margin-top:9px; flex-wrap:wrap; }
+.tlp-bar-gap { flex:1; }
+.tlp-bar .prod-btn { margin-top:0 !important; }
+.tlp-vis { font-size:10.5px; color:var(--prod-muted); display:inline-flex; align-items:center; gap:4px; }
+.tlp-vis::before { content:''; width:7px; height:7px; border-radius:50%; background:var(--prod-muted); opacity:.6; }
+.tlp-vis.pub { color:var(--t-365a45); font-weight:700; }
+.tlp-vis.pub::before { background:var(--prod-brand-fill); opacity:1; }
+.tlp-fix { margin:8px 0 0; padding:7px 9px; border-radius:8px; border:1px solid var(--prod-brand-fill); color:var(--t-365a45); font-size:11.5px; line-height:1.45; }
+.tlp-pub-box { border:1px dashed var(--prod-line); border-radius:10px; padding:9px 10px; display:flex; flex-direction:column; gap:7px; }
+.tlp-pub-box b { font-size:12px; }
+.tlp-pub-row { display:flex; gap:6px; flex-wrap:wrap; }
+.tlp-hint { margin:0; font-size:10.5px; line-height:1.4; color:var(--prod-muted); }
+.tlp-del { display:flex; gap:6px; flex-wrap:wrap; align-items:center; }
+.tlp-del .prod-input { flex:1; min-width:140px; }
+.tlp-danger { color:#b3402f; border-color:#d8a79d; }
+html[data-theme="dark"] .tlp-danger { color:#f0a89b; border-color:#7a3d33; }
+.tlp-thread { margin-top:10px; border-top:1px solid var(--prod-line); padding-top:10px; display:flex; flex-direction:column; gap:8px; }
+.tlp-msgs { display:flex; flex-direction:column; gap:7px; max-height:280px; overflow:auto; }
+.tlp-msg { max-width:86%; padding:7px 10px; border-radius:11px; background:var(--b-f1f7f2); align-self:flex-start; }
+.tlp-msg.me { align-self:flex-end; background:var(--prod-brand-fill); color:#fff; }
+.tlp-msg-h { display:flex; gap:8px; align-items:baseline; font-size:10px; opacity:.85; }
+.tlp-msg-h em { font-style:normal; font-weight:700; }
+.tlp-msg-h time { margin-left:auto; }
+.tlp-msg p { margin:2px 0 0; font-size:12.5px; line-height:1.4; white-space:pre-wrap; word-break:break-word; }
+.tlp-send { display:flex; gap:6px; flex-wrap:wrap; align-items:center; }
+.tlp-send .prod-input { flex:1; min-width:160px; }
+.tlp-priv { font-size:10.5px; color:var(--prod-muted); display:flex; gap:5px; align-items:center; flex-basis:100%; }
