@@ -3068,3 +3068,99 @@ button.prod-shell-hood:hover { border-color:#CBDCCF; background:#FFFEFA; }
 .adm-visitor-meta { flex:none; min-width:72px; text-align:right; }
 .adm-visitor-meta b { display:block; color:var(--prod-ink); font-size:10px; line-height:1.25; }
 .adm-visitor-meta small { display:block; color:var(--prod-muted); font-size:8px; margin-top:2px; }
+
+/* ------------------------------------------------------------------
+   Okunabilirlik katmanı — küçük arayüz yazıları
+   ------------------------------------------------------------------ */
+.prod-app small { font-size:11px; line-height:1.45; }
+.prod-app time { font-size:10.5px; }
+.prod-eyebrow { font-size:11px; letter-spacing:.055em; }
+.prod-note { font-size:12px; }
+.prod-btn.sm { font-size:12.5px; }
+
+/* Bağlam değiştir paneli */
+.prod-ctx-panel { width:min(430px, calc(100vw - 24px)); }
+.prod-ctx-panel-head { padding:16px 18px 13px; }
+.prod-ctx-panel-head h2 { font-size:19px; }
+.prod-ctx-panel-head p { margin-top:5px; font-size:11.5px; line-height:1.55; max-width:340px; }
+.prod-ctx-groups { padding:11px 12px 13px; }
+.prod-ctx-group-head { padding:0 5px 6px; }
+.prod-ctx-group-head b { font-size:10.5px; }
+.prod-ctx-group-head span { font-size:10px; }
+.prod-ctx-row { gap:9px; padding:9px 8px; }
+.prod-ctx-avatar { width:34px; height:34px; font-size:11px; }
+.prod-ctx-row-txt b { font-size:12.5px; line-height:1.3; }
+.prod-ctx-row-txt small { margin-top:2px; font-size:10.5px; line-height:1.4; }
+.prod-ctx-row-role { padding:3px 8px; font-size:10px; }
+.prod-ctx-row-check { width:20px; height:20px; }
+.prod-ctx-row-check svg { width:14px; height:14px; }
+.prod-ctx-panel-foot { padding:11px 18px 13px; font-size:11px; line-height:1.5; }
+.prod-ctx-active-card { padding:12px 13px; }
+.prod-ctx-active-ic { width:37px; height:37px; }
+.prod-ctx-active-txt b { font-size:13.5px; }
+.prod-ctx-active-txt small { margin-top:3px; font-size:11px; }
+.prod-ctx-active-badge { font-size:9.5px; padding:4px 8px; }
+.prod-ctx-gear { width:27px; height:27px; }
+.prod-ctx-gear svg { width:14px; height:14px; }
+.prod-ctx-transition-note { font-size:10px; }
+.prod-ctx-transition-caption { font-size:10.5px; }
+.prod-ctx-route-node b { font-size:11px; }
+.prod-ctx-route-node small { font-size:10px; }
+
+/* Bağlam tetikleyici ve hesap kartı */
+.prod-context-txt b { font-size:12px; }
+.prod-context-txt small { font-size:10.5px; }
+.prod-context-trigger--compact .prod-context-txt b { font-size:11.5px; }
+.prod-context-trigger--compact .prod-context-txt small { font-size:10.5px; }
+
+/* Alt mobil menü */
+.prod-tabbar button { font-size:10.5px; }
+.prod-tabbar-sub { font-size:9px; }
+.prod-tabmenu-section { font-size:10px; }
+.prod-tabmenu-item > time { font-size:10px; }
+.prod-tabmenu-head > div small { font-size:10.5px; }
+.prod-mobile-menu-label { font-size:10px; }
+.prod-mobile-menu-user small { font-size:11px; }
+.prod-mobile-menu-item { font-size:12px; }
+
+/* Gönderi, bildirim, profil ve güvenlik etiketleri */
+.prod-post-cat, .prod-post-action-count { font-size:10.5px; }
+.prod-post-edited { font-size:10.5px; }
+.prod-profile-stats span, .prod-profile-side-title { font-size:10.5px; }
+.prod-profile-post-metrics { font-size:10.5px; }
+.prod-security-hint, .prod-security-status { font-size:10.5px; }
+.prod-notif-kind, .prod-notif-tab span, .prod-notif-meta time, .prod-notif-toolbar-note { font-size:10.5px; }
+.prod-notif-group-title, .prod-notif-group-title span { font-size:10.5px; }
+.prod-alert-top, .prod-alert-top time, .prod-alert-top b { font-size:10.5px; }
+.prod-feed-filter-tab small, .prod-feed-filter-hint, .prod-feed-filter-crumbs { font-size:10.5px; }
+.prod-feed-filter-head b { font-size:11px; }
+.prod-feed-more-note { font-size:10.5px; }
+.prod-region-table { font-size:10.5px; }
+.prod-region-table thead th { font-size:9.5px; }
+.prod-region-table tbody th small { font-size:10px; }
+.prod-rail-inst-card small { font-size:10.5px; }
+.prod-rail-inst-meta small { font-size:9.5px; }
+.prod-rail-inst-badge { font-size:9px; }
+.prod-rail-biz-row b { font-size:11px; }
+.prod-rail-biz-row small { font-size:10px; }
+.prod-event-date span, .prod-event-top time, .prod-event-group-title { font-size:10.5px; }
+.prod-poll-foot, .prod-poll-head, .prod-poll-mode > span, .prod-poll-option-no { font-size:10.5px; }
+.prod-rsvp-btn, .prod-rsvp-title { font-size:10.5px; }
+.prod-cal-day { font-size:10.5px; }
+.prod-calendar-weekdays span { font-size:9px; }
+.prod-calendar-foot { font-size:10.5px; }
+.prod-profile-comment-row time { font-size:10px; }
+
+/* Mesajlar / sohbet */
+.chat-sender, .chat-bubble time, .chat-hint, .chat-day span, .chat-meta span { font-size:10.5px; }
+.chat-meta b { font-size:11px; }
+.chat-row .prod-linkbtn, .chat-actions .prod-linkbtn { font-size:10.5px; }
+.chat-convo-side small, .chat-convo-b small { font-size:10.5px; }
+.chat-head-b small { font-size:10.5px; }
+
+/* Form / başvuru yardımcı metinleri */
+.inst-info-row small, .inst-info-label, .inst-info-note, .inst-form-note, .inst-manage-note, .inst-members-help { font-size:10.5px; }
+.inst-member-main small, .inst-member-role-note { font-size:10.5px; }
+.inst-post-row small, .inst-post-removed-note { font-size:10.5px; }
+.site-table-row small, .site-table-head, .site-status-pill, .site-type-pill, .site-type-tag { font-size:10.5px; }
+.avatar-crop-hint, .turnstile-label, .write-gate-note, .write-gate-kicker, .write-gate-security { font-size:10.5px; }

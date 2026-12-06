@@ -3612,7 +3612,7 @@ function toast(text) {
       var gap = 10;
       var vw = window.innerWidth;
       var vh = window.innerHeight;
-      var pw = Math.min(370, vw - gap * 2);
+      var pw = Math.min(430, vw - gap * 2);
       panel.style.width = pw + 'px';
       var anchor = anchorEl && anchorEl.getBoundingClientRect ? anchorEl : null;
       var rect = anchor ? anchor.getBoundingClientRect() : null;
