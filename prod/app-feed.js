@@ -229,7 +229,7 @@
             '<button type="button" class="prod-today-action" data-view="events"><span class="prod-today-ic">' + icon('calendar', 17) + '</span><span><b>' + (todayEvents.length ? todayEvents.length + ' etkinlik' : 'Etkinlikler') + '</b><small>Bugünkü program</small></span></button>' +
             '<button type="button" class="prod-today-action" data-view="mahalle"><span class="prod-today-ic">' + icon('pin', 17) + '</span><span><b>Mahallem</b><small>Komşular ve işletmeler</small></span></button>' +
             '<a class="prod-today-action" href="' + whatsappInviteUrl() + '" target="_blank" rel="noopener"><span class="prod-today-ic">' + icon('whatsapp', 17) + '</span><span><b>Davet et</b><small>Komşunu mahallene çağır</small></span></a>' +
-          '</div><a class="prod-today-link" href="/sikayet">Belediyeye talep veya şikâyet bildir →</a></section>';
+          '</div><button type="button" class="prod-today-link" data-view="talep">Belediyeye talep veya şikâyet bildir →</button></section>';
       }
       return header + accountBanner + alertBanner + todayCard + passkeyNudge + '<div class="prod-feed-swipe-clip" id="feed-swipe-clip"><div id="feed-anim-panel">' + instComposer + bizComposer +
         (guestMode

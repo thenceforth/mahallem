@@ -59,6 +59,7 @@
     { id: 'feed', label: 'Akış', icon: 'home', view: 'feed' },
     { id: 'mahalle', label: 'Mahalle', icon: 'pin', view: 'mahalle' },
     { id: 'kurumlar', label: 'Kurumlar', icon: 'bank', view: 'kurumlar' },
+    { id: 'talep', label: 'Talepler', icon: 'message', view: 'talep' },
     { id: 'widget', label: 'Widget', icon: 'layers', view: 'widget' },
     { id: 'businesses', label: 'İşletmeler', icon: 'store', view: 'businesses' },
     { id: 'groups', label: 'Gruplarım', icon: 'users', view: 'groups' },
@@ -70,6 +71,7 @@
   function navGroupOfView(view) {
     if (view === 'feed' || view === 'events') return 'feed';
     if (view === 'mahalle') return 'mahalle';
+    if (view === 'talep') return 'talep';
     if (view === 'kurumlar' || view === 'kurumlarDiger') return 'kurumlar';
     if (view === 'widget') return 'widget';
     if (view === 'businesses' || view === 'businessApply' || view === 'businessPanel' || view === 'businessSite') return 'businesses';
@@ -1234,6 +1236,7 @@ function toast(text) {
             '<button type="button" class="prod-mobile-menu-item" data-view="profile">' + icon('user', 16) + '<span>Profilim</span></button>' +
             '<button type="button" class="prod-mobile-menu-item" id="mobile-context-switcher">' + icon('refresh', 16) + '<span>Bağlam: ' + esc(currentContextInfo().title) + '</span></button>' +
             '<div class="prod-mobile-menu-label">Keşfet</div>' +
+            '<button type="button" class="prod-mobile-menu-item" data-view="talep">' + icon('message', 16) + '<span>Talepler</span></button>' +
             '<button type="button" class="prod-mobile-menu-item" data-view="events">' + icon('calendar', 16) + '<span>Etkinlikler</span></button>' +
             '<button type="button" class="prod-mobile-menu-item" data-view="mahalle">' + icon('pin', 16) + '<span>Mahallem</span></button>' +
             '<button type="button" class="prod-mobile-menu-item" data-view="groups">' + icon('users', 16) + '<span>Gruplarım</span></button>' +
@@ -1464,6 +1467,7 @@ function toast(text) {
     if (state.view === 'groupChat') return renderGroupChat();
     if (state.view === 'notifications') return renderNotifications();
     if (state.view === 'events') return renderEvents();
+    if (state.view === 'talep') return complaintsMod.render();
     if (state.view === 'admin') return renderAdmin();
     if (state.view === 'profile') return renderProfile();
     return renderFeed();
@@ -1486,6 +1490,7 @@ function toast(text) {
     if (view === 'profile') { state.profileMode = 'activity'; loadProfilePosts().then(renderApp); return; }
     if (view === 'notifications') { loadNotifications().then(renderApp); return; }
     if (view === 'events') { loadEvents().then(renderApp); return; }
+    if (view === 'talep') { renderApp(); complaintsMod.load().then(renderApp); return; }
     if (view === 'messages') { loadMessages().then(renderApp); return; }
     if (view === 'admin') { loadAdmin().then(renderApp); return; }
     renderApp();
@@ -2299,6 +2304,7 @@ function toast(text) {
     if (state.view === 'groups') { bindGroups(); return; }
     if (state.view === 'groupDetail') { bindGroupDetail(); return; }
     if (state.view === 'groupSite') { bindGroupSite(); return; }
+    if (state.view === 'talep') { complaintsMod.bind(); return; }
     if (state.view === 'messages') { bindMessages(); return; }
     if (state.view === 'notifications') { bindNotifications(); return; }
     if (state.view === 'groupChat') { bindGroupChat(); return; }
@@ -3495,7 +3501,8 @@ function toast(text) {
       hood_change: { icon: 'pin', label: 'Mahalle' },
       account: { icon: 'user', label: 'Hesap' },
       business: { icon: 'store', label: 'İşletme' },
-      institution: { icon: 'bank', label: 'Kurum' }
+      institution: { icon: 'bank', label: 'Kurum' },
+      complaint: { icon: 'message', label: 'Talep' }
     };
     return map[kind] || { icon: 'bell', label: 'Bildirim' };
   }
@@ -3611,6 +3618,7 @@ function toast(text) {
     });
   }
 
+  var complaintsMod = window.MHMods.complaints({ state: state, api: function () { return api.apply(this, arguments); }, esc: function () { return esc.apply(this, arguments); }, icon: function () { return icon.apply(this, arguments); }, toast: function () { return toast.apply(this, arguments); }, renderApp: function () { return renderApp(); }, activeInstitution: function () { return activeInstitutionAccount(); } });
   var eventsMod = window.MHMods.events({ state: state, api: function () { return api.apply(this, arguments); }, esc: function () { return esc.apply(this, arguments); }, icon: function () { return icon.apply(this, arguments); }, publicName: function () { return publicName.apply(this, arguments); }, renderRsvpBlock: function () { return renderRsvpBlock.apply(this, arguments); } });
   var loadEvents = eventsMod.load, renderEvents = eventsMod.render, eventDateKey = eventsMod.dateKey, renderEventCalendar = eventsMod.calendar;
 
@@ -4622,7 +4630,14 @@ function toast(text) {
       el.innerHTML = '<span class="prod-real-dot"></span><b>' + Number(x.profiles || 0).toLocaleString('tr-TR') + '</b> kayıtlı komşu · <b>' + Number(x.neighborhoods || 0).toLocaleString('tr-TR') + '</b> mahallede · son 24 saatte <b>' + Number(x.posts_24h || 0).toLocaleString('tr-TR') + '</b> paylaşım, <b>' + Number(x.comments_24h || 0).toLocaleString('tr-TR') + '</b> yorum';
     } catch (e) { el.hidden = true; }
   }
-  renderApp = function () { _renderApp(); updateNavBadges(); updatePwaUi(); if (document.getElementById('landing-real-counter')) setTimeout(loadLandingStats, 0); if (state.view === 'profile') { var s = document.getElementById('signout'); if (s) s.onclick = signOut; var c = document.getElementById('change-hood'); if (c) c.onclick = function () { openOnboarding('change'); }; } };
+  var _talepOpened = false;
+  function maybeOpenTalep() {
+    if (_talepOpened || !state.session || !state.profile || !/[?&]v=talep(&|$)/.test(location.search)) return;
+    _talepOpened = true;
+    try { history.replaceState(null, '', location.pathname); } catch (e) {}
+    setTimeout(function () { go('talep'); }, 0);
+  }
+  renderApp = function () { _renderApp(); maybeOpenTalep(); updateNavBadges(); updatePwaUi(); if (document.getElementById('landing-real-counter')) setTimeout(loadLandingStats, 0); if (state.view === 'profile') { var s = document.getElementById('signout'); if (s) s.onclick = signOut; var c = document.getElementById('change-hood'); if (c) c.onclick = function () { openOnboarding('change'); }; } };
 
   function applyUiPrefs() {
     var theme = 'light';
