@@ -211,7 +211,7 @@
       api('/rest/v1/rpc/admin_daily_metrics', { method: 'POST', body: JSON.stringify({ p_days: 14 }) }),
       api('/rest/v1/rpc/admin_traffic_stats', { method: 'POST', body: JSON.stringify({ p_days: state.trafficRange }) }),
       api('/rest/v1/rpc/admin_moderation_reviews', { method: 'POST', body: '{}' }),
-      api('/rest/v1/rpc/admin_traffic_users', { method: 'POST', body: JSON.stringify({ p_days: 1 }) })
+      api('/rest/v1/rpc/admin_traffic_users', { method: 'POST', body: JSON.stringify({ p_days: state.trafficRange }) })
     ]);
     state.businesses = res[0] || [];
     state.institutions = res[1] || [];
@@ -439,7 +439,8 @@
         var rows = users.length ? users.map(function (u) {
           return '<button type="button" class="adm-visitor-row" data-profile="' + esc(u.id) + '"><span class="adm-profile-avatar sm">' + esc(avatar(u.display_name || 'Komşu')) + '</span><span class="adm-visitor-main"><b>' + esc(publicName(u.display_name || 'Komşu')) + '</b><small>' + esc(u.user_no || '—') + ' · ' + esc(u.role === 'admin' ? 'Yönetici' : u.role === 'moderator' ? 'Moderatör' : 'Sakin') + '</small></span><span class="adm-visitor-meta"><b>' + Number(u.opens || 0) + '</b><small>açılış</small></span><span class="adm-visitor-meta"><b>' + esc(fmtDateTime(u.last_seen)) + '</b><small>son görülme</small></span></button>';
         }).join('') : '<div class="adm-empty">Bugün giriş yapmış ziyaretçi kaydı yok.</div>';
-        return '<section class="adm-panel adm-visitors-panel"><div class="adm-panel-head"><div><span class="adm-eyebrow">Bugün</span><h3>Ziyaret eden üyeler</h3></div><span class="adm-badge active">' + users.length + ' üye</span></div><div class="adm-visitors-list">' + rows + '</div><p class="adm-meta" style="margin:10px 0 0">Yalnızca giriş yapmış üyeler listelenir; anonim ziyaretçiler kimliklendirilmez.</p></section>';
+        var visitorTitle = state.trafficRange === 1 ? 'Bugün ziyaret eden üyeler' : 'Son ' + state.trafficRange + ' günde ziyaret eden üyeler';
+        return '<section class="adm-panel adm-visitors-panel"><div class="adm-panel-head"><div><span class="adm-eyebrow">' + (state.trafficRange === 1 ? 'Bugün' : state.trafficRange + ' gün') + '</span><h3>' + visitorTitle + '</h3></div><span class="adm-badge active">' + users.length + ' üye</span></div><div class="adm-visitors-list">' + rows + '</div><p class="adm-meta" style="margin:10px 0 0">Yalnızca giriş yapmış üyeler listelenir; anonim ziyaretçiler kimliklendirilmez. Yöneticinin kendi ziyaretleri hariçtir.</p></section>';
       })() +
       '<div class="adm-overview-grid"><section class="adm-panel"><div class="adm-panel-head"><div><span class="adm-eyebrow">' + trafficRangeLabel() + '</span><h3>Ziyaretçi hareketi</h3></div><span class="adm-panel-note">Açılış · oturum · tekil</span></div>' + renderTrafficChart(daily) + '</section>' +
         '<section class="adm-panel"><div class="adm-panel-head"><div><span class="adm-eyebrow">Dönüşüm</span><h3>Ziyaretçi yolculuğu</h3></div></div>' + renderTrafficFunnel(t) + '</section></div>' +
@@ -457,7 +458,7 @@
     try {
       var res = await Promise.all([
         api('/rest/v1/rpc/admin_traffic_stats', { method: 'POST', body: JSON.stringify({ p_days: state.trafficRange }) }),
-        api('/rest/v1/rpc/admin_traffic_users', { method: 'POST', body: JSON.stringify({ p_days: 1 }) })
+        api('/rest/v1/rpc/admin_traffic_users', { method: 'POST', body: JSON.stringify({ p_days: state.trafficRange }) })
       ]);
       state.traffic = res[0] || null;
       state.trafficUsers = res[1] || [];
