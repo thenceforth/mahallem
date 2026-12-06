@@ -266,6 +266,29 @@ async function mailDomainsTool() {
   return truncate(safeJson(data), 30000);
 }
 
+async function locationTool() {
+  async function git(args) {
+    try {
+      const r = await run('git', args, process.env, 20000);
+      return r.code === 0 ? String(r.stdout || '').trim() : String(r.stderr || 'git hatası').trim();
+    } catch (e) { return 'git çalıştırılamadı: ' + (e && e.message ? e.message : e); }
+  }
+  const remote = await git(['remote', 'get-url', 'origin']);
+  const branch = await git(['branch', '--show-current']);
+  const commit = await git(['log', '-1', '--oneline']);
+  const status = await git(['status', '--short']);
+  return safeJson({
+    local_project_root: ROOT,
+    project_folder: path.basename(ROOT),
+    production_source: path.join(ROOT, 'prod'),
+    github_remote: remote,
+    branch: branch,
+    last_commit: commit,
+    uncommitted_changes: status || '(temiz)',
+    mcp_config_note: 'Claude Desktop MCP bu yerel kökü MAHALLEMIZ_ROOT ortam değişkeniyle kullanır; GitHub deposu ayrı bir uzak kopyadır.'
+  });
+}
+
 async function accountsTool() {
   const data = await managementQuery(
     "select 'profil' as tur, id, display_name as ad, user_no as no, role as rol, null as ek from public.profiles order by created_at desc limit 25;" +
@@ -279,6 +302,11 @@ const TOOLS = [
   {
     name: 'mahallemiz_rehber',
     description: 'Mahallemiz sitesinin mimarisini, hesap modelini, test hesaplarını, deploy/SQL kurallarını ve son yapılan işleri okur. Her görevden önce bunu oku.',
+    inputSchema: { type: 'object', properties: {}, additionalProperties: false }
+  },
+  {
+    name: 'mahallemiz_konum',
+    description: 'Mahallemiz projesinin yerel klasörünü, GitHub remote adresini, branch’i, son commit’i ve varsa commitlenmemiş değişiklikleri gösterir.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false }
   },
   {
@@ -353,6 +381,7 @@ const TOOL_MAP = Object.fromEntries(TOOLS.map(function (t) { return [t.name, t];
 async function callTool(name, args) {
   args = args || {};
   if (name === 'mahallemiz_rehber') return await readProjectFile('marketing/claude-site-rehberi.md');
+  if (name === 'mahallemiz_konum') return await locationTool();
   if (name === 'mahallemiz_dosya_listele') return await listProjectDir(args.path || '.');
   if (name === 'mahallemiz_dosya_oku') return truncate(await readProjectFile(args.path), 70000);
   if (name === 'mahallemiz_dosya_yaz') return await writeFileTool(args.path, args.content, args.confirm);

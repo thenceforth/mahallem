@@ -18,6 +18,7 @@ Claude uygulamasında **Mahallemiz** araçlarını görebilirsin.
 ## Araçlar
 
 - `mahallemiz_rehber` — sitenin mimarisi, hesap modeli, test hesapları, kurallar.
+- `mahallemiz_konum` — yerel proje kökü, GitHub remote, branch ve son commit.
 - `mahallemiz_dosya_listele` / `mahallemiz_dosya_oku` — proje dosyaları (gizli dosyalar hariç).
 - `mahallemiz_dosya_yaz` — dosya oluşturma/değiştirme (`confirm: YAZ`).
 - `mahallemiz_veritabani_sorgula` — salt okunur SQL.

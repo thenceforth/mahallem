@@ -4,6 +4,17 @@ Bu dosya Claude Desktop'un Mahallemiz MCP sunucusu üzerinden okuyacağı operas
 Burada **hiçbir gizli anahtar, parola veya servis anahtarı yoktur**. Gizli bilgiler yerel
 `.secrets` dosyalarında kalır; MCP araçları bunları kullanır ama Claude'a göstermez.
 
+## Konum ve kaynak
+
+- Yerel proje kökü: `C:\Users\mehme\OneDrive\Masaüstü\Fotoğraflar\deepseek-harness\default-workspace\kapi`
+- GitHub deposu: https://github.com/thenceforth/mahallem
+- Branch: `main`
+- Yayın kaynağı: `prod/`
+- Site canlı adresi: https://mahallemiz.net
+- Claude Desktop MCP sunucusu bu yerel kökü `MAHALLEMIZ_ROOT` ile kullanır.
+- Claude bir dosya ararken önce `mahallemiz_konum`, sonra `mahallemiz_dosya_listele`
+  araçlarını kullanmalıdır. GitHub deposu yerel çalışma kopyasından ayrıdır.
+
 ## Site
 
 - Ad: Mahallemiz

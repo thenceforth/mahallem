@@ -120,23 +120,35 @@
     return /^(chrome|moz|safari-web)-extension:\/\//i.test(String(source || ''));
   }
 
+  // Zararsız gürültü: başka kökenden gelen "Script error." ve ResizeObserver uyarısı.
+  var NOISE_MESSAGE = /ResizeObserver loop|^Script error\.?$/i;
+  function isNoise(message, source) {
+    return NOISE_MESSAGE.test(String(message || '').trim()) || isExternalNoise(source);
+  }
+
+  // Yalnızca kendi sitemizin betik dosyaları için kaynak hatası göster
+  // (Turnstile, Google vb. üçüncü taraf betikleri uygulama tarafından zaten ele alınıyor).
+  function isOwnScript(src) {
+    try { return new URL(src, location.href).origin === location.origin; } catch (e) { return false; }
+  }
+
+  // capture = true: <script> yükleme hataları sayfaya kabarmaz, yalnızca bu şekilde yakalanır.
   window.addEventListener('error', function (event) {
-    if (event && event.target && event.target !== window && event.target.tagName) {
-      var tag = String(event.target.tagName).toUpperCase();
-      if (tag === 'SCRIPT' || tag === 'LINK' || tag === 'IMG') {
-        var src = event.target.src || event.target.href || '';
-        if (isExternalNoise(src)) return;
-        show({ type: 'Kaynak yüklenemedi', message: src ? src + ' yüklenemedi' : 'Bir kaynak yüklenemedi', stack: '', source: src, line: null, col: null });
-        return;
-      }
+    var target = event && event.target;
+    if (target && target !== window && target.tagName) {
+      if (String(target.tagName).toUpperCase() !== 'SCRIPT') return;
+      var src = target.src || '';
+      if (!isOwnScript(src)) return;
+      show({ type: 'Kaynak yüklenemedi', message: src + ' yüklenemedi', stack: '', source: src, line: null, col: null });
+      return;
     }
-    if (isExternalNoise(event.filename)) return;
+    if (isNoise(event.message, event.filename)) return;
     show({ type: 'Çalışma hatası', message: event.message || 'Bilinmeyen hata', stack: event.error && event.error.stack || '', source: event.filename, line: event.lineno, col: event.colno });
-  });
+  }, true);
 
   window.addEventListener('unhandledrejection', function (event) {
     var info = fromError(event.reason, 'Yakalanmamış Promise hatası');
-    if (isExternalNoise(info.source)) return;
+    if (isNoise(info.message, info.source)) return;
     show(info);
   });
 
