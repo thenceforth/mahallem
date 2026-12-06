@@ -222,3 +222,10 @@ Buraya parola, API anahtarı, servis anahtarı veya kişisel veri yazılmaz.
 - **Deploy:** Cloudflare Pages; app.js v289, app-institution v3, styles v179, sw shell-v12
 - **Not:** Test kurumu geçici muhtar yapılarak canlıda doğrulandı; türü belediye olarak geri alındı.
 
+## 2026-12-06 19:07 (Europe/Istanbul)
+- **Aktör:** DSH
+- **Özet:** Landing sayacı canlı aktiviteyle genişletildi: kayıtlı komşu, mahalle ve son 24 saatte paylaşım/yorum sayısı. Ayrıca muhtar basit modu tamamlandı.
+- **Dosyalar:** backend/supabase/migrations/131_public_platform_stats.sql, prod/app.js, prod/index.html, prod/sw.js
+- **Deploy:** Cloudflare Pages; app.js v290, sw shell-v13
+- **Not:** public_platform_stats canlıda yeni alanlarla doğrulandı.
+

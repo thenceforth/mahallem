@@ -4554,7 +4554,7 @@ function toast(text) {
       var r = await fetch(CFG.supabaseUrl.replace(/\/$/, '') + '/rest/v1/rpc/public_platform_stats', { method: 'POST', headers: { apikey: CFG.supabaseKey, 'Content-Type': 'application/json' }, body: '{}' });
       if (!r.ok) throw new Error('stats');
       var x = await r.json();
-      el.innerHTML = '<span class="prod-real-dot"></span><b>' + Number(x.profiles || 0).toLocaleString('tr-TR') + '</b> kayıtlı komşu · <b>' + Number(x.neighborhoods || 0).toLocaleString('tr-TR') + '</b> mahallede · <b>' + Number(x.posts || 0).toLocaleString('tr-TR') + '</b> paylaşım';
+      el.innerHTML = '<span class="prod-real-dot"></span><b>' + Number(x.profiles || 0).toLocaleString('tr-TR') + '</b> kayıtlı komşu · <b>' + Number(x.neighborhoods || 0).toLocaleString('tr-TR') + '</b> mahallede · son 24 saatte <b>' + Number(x.posts_24h || 0).toLocaleString('tr-TR') + '</b> paylaşım, <b>' + Number(x.comments_24h || 0).toLocaleString('tr-TR') + '</b> yorum';
     } catch (e) { el.hidden = true; }
   }
   renderApp = function () { _renderApp(); updateNavBadges(); updatePwaUi(); if (document.getElementById('landing-real-counter')) setTimeout(loadLandingStats, 0); if (state.view === 'profile') { var s = document.getElementById('signout'); if (s) s.onclick = signOut; var c = document.getElementById('change-hood'); if (c) c.onclick = function () { openOnboarding('change'); }; } };

@@ -47,7 +47,7 @@ deploy ve WORKLOG kaydı yapılır.
 - [x] 25. Yıllık kasa raporu (aylık gelir/gider/net tablo, yazdır/PDF)
 - [ ] 26. Genel kurul/toplantı modülü
 - [x] 27. Veli görüşmesi takvim görünümü (gün gün saat blokları mevcut)
-- [ ] 1. (landing) Açılışta canlı akış ve gerçek sayaçlar
+- [x] 1. (landing) Canlı aktivite ve gerçek sayaçlar (kayıtlı komşu, mahalle, son 24 saat paylaşım/yorum)
 - [x] 4. Koyu tema + büyük yazı modu
 - [x] 5. (landing) gerçek kayıtlı komşu/mahalle/paylaşım sayacı eklendi (ilk 100 hedefi için hazır)
 
