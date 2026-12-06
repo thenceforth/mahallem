@@ -17,3 +17,37 @@ Buraya parola, API anahtarı, servis anahtarı veya kişisel veri yazılmaz.
 - **Deploy:** Cloudflare Pages deploy tamam (4839a690.mahallemiz.pages.dev); 10 admin dosyası yerel dosyalarla bayt bayt eşleşti, eski /admin.js 404.
 - **Not:** Ekranlar: genel bakış, site trafiği, mahalleler, üyeler, gönderiler, işletmeler, belediye/muhtarlıklar, kurumsal talepler, moderasyon, sakin doğrulamaları, hesap kurtarma, denetim günlüğü, e-posta/bülten, sistem. Yeni RPC'ler marketing/admin-panel-v2.sql ile DB'ye uygulandı (geri alma için DROP'lar dosyada). Kaynak eksikse panel çökmez, 'Kurulum bekliyor' paneli gösterir. Test: marketing/admin-test (sahte veri, 73 kontrol, hepsi geçti; mobil 390px iframe ile kontrol edildi, mobile.html). Eski panel yedeği marketing/eski-admin. Deploy aracı bu MCP örneğinde PATH'te node bulamadığı için geçici node.cmd köprüsü kullanıldı ve silindi; server.mjs deployTool'a node dizinini PATH'e ekleyen kalıcı düzeltme yapıldı (MCP sunucusu yeniden başlayınca etkili olur). /admin* varlıkları Cloudflare Access arkasında. Admin çıkışı ana site oturumunu da kapatır (paylaşılan localStorage anahtarı mh.prod.session.v1). Öneriler: traffic_logs saklama süresini 90 güne indirmek, 'Test/deneme kayıtları' veri kalitesi uyarısındaki kayıtları temizlemek, sunucu tarafı istemci hata raporlama.
 
+## 06.12.2026 19:03:15
+- **Aktör:** Claude
+- **Özet:** Genel site için vizyon incelemesi yapıldı; ücretli modül altyapısı (migration 039) canlı veritabanına uygulandı.
+- **Dosyalar:** backend/supabase/migrations/039_module_pricing_ready.sql
+- **Not:** Sahibinin sesli vizyonu Projects içinde urun-vizyonu.md olarak kayıtlı. Bulgular: yardım/kayıp/anket/etkinlik türleri, site yönetimi (daire, aidat, kasa, görev), veli görüşme dilimleri, işletme sitesi ve 12 modül zaten var. Eksikler: plaka/giriş kayıt defteri, site vardiyası, çevre il etkinlikleri, ödev, satış/promosyon modülleri, 3 belediye görünürlük kuralı doğrulaması, profil sayfası düzeni. Teknik borç: app.js 8784 satırlık tek IIFE, styles.css 414 farklı renk, 78 yazı boyutu, 136 !important.
+
+## 06.12.2026 19:08:59
+- **Aktör:** Claude
+- **Özet:** Profilde anonim istatistik (Twitter analitiği tarzı) canlıya alındı: gönderilerde görüntülenme/yorum/tıklama/etkileşim oranı, yorumlarda yanıt sayısı ve gönderinin görüntülenmesi; kimlik gösterilmez.
+- **Dosyalar:** prod/app.js, prod/styles.css, prod/sw.js, prod/*.html (sürüm), backend/supabase/migrations/040_anonymous_content_stats.sql
+- **Commit:** 1abb764
+- **Deploy:** app.js v=266, styles.css v=156, sw cache v4; canlıda doğrulandı (3dfa762d).
+- **Not:** Yeni RPC my_comment_stats (yalnızca çağıranın kendi yorumları, kimlik yok). record_post_views artık yazarın kendi görüntülemesini saymaz. 'Kimler baktı' bilgisi bilerek yapılmadı. Deploy aracı yine node'u bulamadı; geçici node.cmd köprüsü kullanıldı ve silindi (kalıcı düzeltme server.mjs'te, MCP yeniden başlayınca etkili).
+
+## 06.12.2026 19:15:42
+- **Aktör:** Claude
+- **Özet:** Akış ve profil ekranlarında okunabilirlik iyileştirmesi canlıya alındı; ana uygulama için sahte veriyle çalışan test düzeneği kuruldu.
+- **Dosyalar:** prod/styles.css, prod/*.html (styles v=158), marketing/app-test/*
+- **Deploy:** styles.css v=158 canlı (d62eaba3), yerelle birebir.
+- **Not:** Düzenek: node marketing/app-test/server.js, sonra http://localhost:4173/marketing/app-test/index.html (?go=profile|groups, ?empty=1, ?fail=<rpc>); mobil için mobile.html?v=feed,profile. Önceki profil istatistik CSS'im mobilde kart yüksekliği boşluğu yaratmıştı (flex-basis), v=157 ile düzeltildi. Kök neden: styles.css'te 7-9px temel yazılar sonradan 10.5px'e override ediliyor; kalıcı çözüm tasarım token'ları. Sıradaki: kayıp eksikler (plaka kayıt defteri, site vardiyası, çevre il etkinlikleri, ödev, 3 belediye kuralı doğrulaması).
+
+## 06.12.2026 19:19:16
+- **Aktör:** Claude
+- **Özet:** "3 belediye görsün" kuralı akışta uygulandı (migration 041): kurum gönderileri yalnızca izleyicinin bağlı olduğu muhtarlık, ilçe belediyesi ve il belediyesinden görünür.
+- **Dosyalar:** backend/supabase/migrations/041_feed_institution_visibility.sql
+- **Commit:** sonraki push
+- **Not:** Yayın tarafı (publish_institution_announcement) zaten kapsamı sınırlıyordu; okuma tarafı eksikti. Kuru çalıştırma: Çiftlikköy sakini test belediyesinin 3 duyurusunu görür, Çınarcık ve Merkez sakini görmez. hood_scope_feed (etkinlik takvimi) bilerek değişmedi. Eksik kalan: belde/mahalle belediyesi katmanı veride modellenmiyor (institutions.kind yalnızca belediye|muhtar, alert_scope yalnızca il|ilce); çevre il etkinlikleri hâlâ yok. Frontend değişikliği ve deploy yok.
+
+## 06.12.2026 19:20:30
+- **Aktör:** Claude
+- **Özet:** Kurum gönderisi görünürlük kuralı daraltıldı (042): yalnızca duyuru ve resmî uyarılar bağlı kurumlarla sınırlı; sohbet, etkinlik, anket vb. kurum paylaşımları kapsama göre görünür.
+- **Dosyalar:** backend/supabase/migrations/042_feed_institution_visibility_announcements_only.sql
+- **Not:** Kullanıcı örneği: Çiftlikköy sakini Altınova Belediyesi'nin duyurusunu görmez ama sohbet/etkinliğini görebilir. Test verisinde yalnızca duyuru olduğu için serbest kol veriyle sınanamadı. Frontend değişikliği ve deploy yok.
+

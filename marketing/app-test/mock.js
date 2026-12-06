@@ -71,7 +71,8 @@
     'rpc/hood_region_stats': function () { return [{ scope: 'mahalle', label: 'Sahil', residents: 128, verified_residents: 71, posts: 84, businesses: 6, institutions: 2 }, { scope: 'ilce', label: 'Çiftlikköy', residents: 940, verified_residents: 420, posts: 612, businesses: 58, institutions: 4 }, { scope: 'il', label: 'Yalova', residents: 3100, verified_residents: 1400, posts: 2200, businesses: 190, institutions: 11 }]; },
     'rpc/account_profile_posts': function () { return myPosts; },
     'rpc/account_profile_comments': function () { return myComments; },
-    'rpc/my_comment_stats': function () { return commentStats; },
+'rpc/neighbor_province_events': function () { var t=Date.now(); return [{id:'n1',hood_id:2,il:'Bursa',ilce:'Nilüfer',body:'Nilüfer Belediyesi Bahar Şenliği',event_at:new Date(t+3*864e5).toISOString(),event_place:'Özlüce Parkı',created_at:new Date(t).toISOString(),institution_id:'i9',institution_name:'Nilüfer Belediyesi',institution_kind:'belediye',business_id:null,business_name:null},{id:'n2',hood_id:3,il:'Kocaeli',ilce:'İzmit',body:'Kafe Mola akustik gece',event_at:new Date(t+5*864e5).toISOString(),event_place:'Kafe Mola',created_at:new Date(t).toISOString(),institution_id:null,business_id:'b9',business_name:'Kafe Mola'}]; },
+      'rpc/my_comment_stats': function () { return commentStats; },
     'rpc/my_referral_count': function () { return 3; },
     'rpc/my_blocked_users': function () { return []; },
     'rpc/record_post_views': function () { return null; },
@@ -106,7 +107,7 @@
     var tries = 0;
     var timer = setInterval(function () {
       tries++;
-      var btn = document.querySelector('[data-nav-view="' + goView + '"]');
+      var btn = (document.querySelector('[data-nav-view="' + goView + '"]') || document.querySelector('[data-view="' + goView + '"]'));
       if (btn) { clearInterval(timer); btn.click(); }
       else if (tries > 80) clearInterval(timer);
     }, 150);

@@ -3188,3 +3188,7 @@ button.prod-shell-hood:hover { border-color:#CBDCCF; background:#FFFEFA; }
 .prod-profile-post-metrics { font-size:11px; }
 .prod-profile-comment-row small { font-size:11px; }
 .prod-profile-comment-row time { font-size:10.5px; }
+
+/* Çevre il etkinlikleri */
+.prod-event-nearby-note{margin:-4px 0 10px;font-size:12.5px;color:var(--prod-muted,#6b7280)}
+

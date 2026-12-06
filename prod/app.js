@@ -48,7 +48,7 @@
     mahalle: { hood: null, loading: false, error: '' },
     messages: { loading: false, error: '', conversations: [], chat: null, chatLoading: false, chatError: '' },
     notifications: { items: [], loading: false, error: '', unread: 0, filter: 'all', marking: false },
-    events: { items: [], loading: false, error: '', month: null, selectedDate: null },
+    events: { items: [], nearby: [], loading: false, error: '', month: null, selectedDate: null },
     widget: { items: [], loading: false, error: '' },
     sitePanel: { groupId: null, group: null, tab: 'kasa', loading: false, error: '', canManage: false, isOwner: false, isTeacher: false, ledger: [], editLedger: null, polls: [], votes: [], feedback: [], events: [], meetings: [], announcements: [], tasks: [], rsvps: [], buildings: [], units: [], unitNotices: [], dues: [], requests: [], students: [], attendanceDate: new Date().toISOString().slice(0, 10), attendance: [], forms: [], formResponses: [] },
     groups: { mine: [], all: [], discover: [], deleted: [], invites: [], requests: [], loading: false, error: '', formOpen: false, detail: null, detailLoading: false, detailError: '', members: [], candidateQuery: '', inviteLink: null, inviteLoading: false },
@@ -6255,6 +6255,10 @@ function toast(text) {
         if (r.institution_id) r.institution = { id: r.institution_id, name: r.institution_name, kind: r.institution_kind, avatar_url: r.institution_avatar_url, verified: r.institution_verified };
         return r;
       }).sort(function (a, b) { return new Date(a.event_at) - new Date(b.event_at); });
+      try {
+        var near = await api('/rest/v1/rpc/neighbor_province_events', { method: 'POST', body: JSON.stringify({ p_hood_id: viewHoodId, p_limit: 30 }) });
+        state.events.nearby = near || [];
+      } catch (ne) { state.events.nearby = []; }
     } catch (e) { state.events.error = e.message || 'Etkinlikler yüklenemedi.'; }
     state.events.loading = false;
   }
@@ -6298,7 +6302,22 @@ function toast(text) {
     return '<section class="prod-calendar-card"><div class="prod-calendar-head"><div><p class="prod-eyebrow">Takvim</p><h2>' + esc(monthLabel) + '</h2></div><div class="prod-calendar-nav"><button class="prod-cal-today" type="button" data-cal-today="1">Bugün</button><button class="prod-cal-nav" type="button" data-cal-nav="-1" aria-label="Önceki ay">' + icon('chevron-left', 14) + '</button><button class="prod-cal-nav" type="button" data-cal-nav="1" aria-label="Sonraki ay">' + icon('chevron-right', 14) + '</button></div></div><div class="prod-calendar-weekdays"><span>Pzt</span><span>Sal</span><span>Çar</span><span>Per</span><span>Cum</span><span>Cmt</span><span>Paz</span></div><div class="prod-calendar-grid">' + cells + '</div>' + (state.events.selectedDate ? '<div class="prod-calendar-selection"><span>' + icon('calendar', 13) + ' ' + new Date(state.events.selectedDate + 'T12:00:00').toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', weekday: 'long' }) + '</span><button class="prod-linkbtn" type="button" data-cal-clear="1">Tümünü göster</button></div>' : '') + '<div class="prod-calendar-foot"><span class="prod-calendar-legend"><i></i> Etkinlik günü</span><span>Bu ay <b>' + monthCount + '</b> etkinlik</span></div></section>';
   }
 
+  function renderNearbyEvents() {
+    var list = state.events.nearby || [];
+    if (!list.length) return '';
+    return '<section class="prod-event-group prod-event-nearby"><h2 class="prod-event-group-title">Çevre illerde<span>' + list.length + '</span></h2><p class="prod-event-nearby-note">Komşu illerdeki belediye ve işletme etkinlikleri.</p><div class="prod-event-list">' + list.map(function (ev) {
+      var d = new Date(ev.event_at);
+      var by = ev.institution_name || ev.business_name || '';
+      return '<article class="prod-event-card"><div class="prod-event-date"><b>' + d.getDate() + '</b><span>' + d.toLocaleDateString('tr-TR', { month: 'short' }) + '</span></div><div class="prod-event-main"><div class="prod-event-top"><span class="prod-post-cat">' + esc(ev.il) + (ev.ilce ? ' · ' + esc(ev.ilce) : '') + '</span><time>' + d.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }) + '</time></div><h3>' + esc(ev.body) + '</h3><p>' + icon('pin', 13) + ' ' + esc(ev.event_place || 'Yer belirtilmedi') + (by ? ' · ' + esc(by) : '') + '</p></div></article>';
+    }).join('') + '</div></section>';
+  }
+
   function renderEvents() {
+    var main = renderEventsMain();
+    return state.events.loading || state.events.error ? main : main + renderNearbyEvents();
+  }
+
+  function renderEventsMain() {
     var e = state.events;
     var header = '<div class="prod-page-h"><div><p class="prod-eyebrow">Mahalle</p><h1 class="prod-title">Etkinlik takvimi</h1><p class="prod-sub">Mahallendeki yaklaşan etkinlikleri takvimde gör ve katılımını bildir.</p></div><button class="prod-btn ghost sm" type="button" data-view="feed">Akışa dön</button></div>';
     if (e.loading) return header + '<div class="prod-notif-skeleton-list">' + [0,1,2].map(function (i) { return '<div class="prod-notif-skeleton" style="--i:' + i + '"><span></span><div><i></i><i></i><i></i></div></div>'; }).join('') + '</div>';
