@@ -1,4 +1,4 @@
-(function () {
+﻿(function () {
   'use strict';
   // Belediyeye talep / şikayet modülü (uygulama içi görünüm: view = 'talep').
   // app.js içinden window.MHMods.complaints(ctx) ile kurulur.
@@ -107,7 +107,7 @@
       });
       var inv = document.querySelector('[data-tlp-invite]');
       if (inv) inv.onclick = function () {
-        var text = 'Mahallemizdeki park, yol ve temizlik taleplerini tek yerden takip edebileceğimiz Mahallemiz.net\'e belediyemizin katılmasını rica ediyoruz. Ücretsiz: https://mahallemiz.net/kurum';
+        var text = 'Mahallemizdeki park, yol ve temizlik taleplerini tek yerden takip edebileceğimiz Mahallemiz.net\'e belediyemizin katılmasını rica ediyoruz. Ücretsiz: https://mahallemiz.net/belediyeler';
         try { navigator.clipboard.writeText(text).then(function () { toast('Davet metni kopyalandı.'); }, function () { toast(text); }); } catch (e) { toast(text); }
       };
       var form = document.getElementById('tlp-form');
