@@ -31,7 +31,7 @@ deploy ve WORKLOG kaydı yapılır.
 - [x] 14. Anket sonuçlarını resmî rapor olarak yayınlama (yazdırılabilir /anket-rapor sayfası)
 
 ### Parti 4 — kurum ve belediye
-- [ ] 16. Kurum panosu
+- [x] 16. Kurum panosu (görüntülenme/yorum/etkileşim ve en çok görüntülenen paylaşımlar)
 - [ ] 17. Duyuru şablonları ve zamanlama
 - [ ] 18. Muhtar için basit mod
 - [ ] 19. Resmî duyuruda “okundu/anladım”

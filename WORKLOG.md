@@ -180,3 +180,10 @@ Buraya parola, API anahtarı, servis anahtarı veya kişisel veri yazılmaz.
 - **Deploy:** Cloudflare Pages; app-feed v8, styles v173
 - **Not:** Test anketiyle rapor sayfası doğrulandı; test kaydı temizlendi.
 
+## 2026-12-06 18:44 (Europe/Istanbul)
+- **Aktör:** DSH
+- **Özet:** Kurum panosu eklendi: kurum paylaşımlarının toplam görüntülenme/yorum/yorum tıklaması/etkileşim oranı ve en çok görüntülenen paylaşımlar. “Paylaşım kayıtlarını gör” bağlantısı.
+- **Dosyalar:** prod/app-institution.js, prod/app.js, prod/styles.css, prod/index.html
+- **Deploy:** Cloudflare Pages; app.js v284, app-institution v2, styles v174
+- **Not:** Canlıda Test Belediyesi panosu doğrulandı; konsol hatası yok.
+

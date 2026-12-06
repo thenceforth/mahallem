@@ -3484,3 +3484,15 @@ html[data-theme="dark"] .complaint-note { background:#1A3024; color:#B8D8C2; }
 html[data-theme="dark"] .poll-report-track { background:#26382D; }
 html[data-theme="dark"] .poll-report-card { background:var(--prod-card); }
 @media print { .prod-top, .poll-report-actions, .prod-note { display:none !important; } body { background:#fff; } .poll-report-card { border:0; box-shadow:none; } }
+
+/* Kurum panosu */
+.inst-dashboard-stats { display:grid; grid-template-columns:repeat(4,1fr); gap:1px; border:1px solid var(--prod-line); border-radius:10px; overflow:hidden; margin:4px 0 12px; }
+.inst-dashboard-stats > div { padding:10px; background:#FCFAF6; }
+.inst-dashboard-stats b { display:block; color:var(--prod-ink); font-size:18px; line-height:1.1; }
+.inst-dashboard-stats span { display:block; margin-top:3px; color:var(--prod-muted); font-size:9.5px; }
+.inst-dashboard-list { display:flex; flex-direction:column; gap:6px; margin-bottom:10px; }
+.inst-dashboard-row { padding:8px 10px; border:1px solid var(--prod-line); border-radius:8px; background:#FCFAF6; }
+.inst-dashboard-row p { margin:0; font-size:11.5px; line-height:1.4; color:var(--prod-ink); }
+.inst-dashboard-row span { display:block; margin-top:3px; font-size:9.5px; color:var(--prod-muted); }
+html[data-theme="dark"] .inst-dashboard-stats > div, html[data-theme="dark"] .inst-dashboard-row { background:#122018; border-color:var(--prod-line); }
+@media (max-width:520px) { .inst-dashboard-stats { grid-template-columns:1fr 1fr; } }

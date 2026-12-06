@@ -48,13 +48,18 @@
 
     async function openInstitutionProfile(id) {
       state.view = 'institutionProfile';
-      state.instProfile = { loading: true, row: null, error: '', data: null };
+      state.instProfile = { loading: true, row: null, error: '', data: null, dashboard: [] };
       renderApp();
       try {
-        var data = await api('/rest/v1/rpc/institution_management_data', { method: 'POST', body: JSON.stringify({ p_institution_id: id }) });
+        var results = await Promise.all([
+          api('/rest/v1/rpc/institution_management_data', { method: 'POST', body: JSON.stringify({ p_institution_id: id }) }),
+          api('/rest/v1/rpc/account_profile_posts', { method: 'POST', body: JSON.stringify({ p_context_kind: 'institution', p_context_id: id }) }).catch(function () { return []; })
+        ]);
+        var data = results[0];
         if (!data || !data.institution) throw new Error('Kurum bulunamadı.');
         state.instProfile.data = data;
         state.instProfile.row = data.institution;
+        state.instProfile.dashboard = results[1] || [];
       } catch (e) {
         state.instProfile.error = e.message || 'Kurum yüklenemedi.';
       } finally {
@@ -107,6 +112,14 @@
         '<div class="inst-manage-head"><span class="inst-manage-logo">' + instAvatar(x) + '</span><div><p class="prod-eyebrow">Kurum hesabı · ayrı yönetim</p><h1 class="prod-title">' + esc(x.name) + '</h1><p class="prod-sub">' + (x.kind === 'belediye' ? 'Belediye' : 'Muhtarlık') + ' · ' + esc(x.il) + ' / ' + esc(x.ilce) + ' ' + (x.verified ? verifyBadge('✓ Onaylı') : '') + '</p></div></div>' +
         (canManageMembers ? '<div class="inst-manage-note"><b>Kurum hesabı sakin hesabından ayrıdır.</b> Kurum adına paylaşım yapmak için yetkilendirilen sakinler kendi hesaplarıyla giriş yapar; paylaşanın kim olduğunu yalnızca kurum sahipleri görebilir. Kurum hesaplarında mahalle değişikliği yapılmaz.</div>' : '<div class="inst-manage-note"><b>Yetkili olarak kurum bilgilerini düzenleyebilirsin.</b> Yönetici ekleme/çıkarma ve paylaşan kimliğini görüntüleme yalnızca kurum sahibindedir. Personel yalnızca paylaşım yapabilir. Kurum hesaplarında mahalle değişikliği yapılmaz.</div>') +
 
+        (function () {
+          var dash = p.dashboard || [];
+          var totals = dash.reduce(function (a, x) { a.posts++; a.views += Number(x.views) || 0; a.comments += Number(x.comments) || 0; a.clicks += Number(x.comment_clicks) || 0; return a; }, { posts: 0, views: 0, comments: 0, clicks: 0 });
+          var top = dash.slice().sort(function (a, b) { return (Number(b.views) || 0) - (Number(a.views) || 0); }).slice(0, 4);
+          return '<section class="prod-card inst-section"><div class="inst-section-head"><div><h2>Kurum panosu</h2><p>Kurum adına yapılan yayınların anonim etkileşim özeti.</p></div><span class="prod-badge">' + totals.posts + ' paylaşım</span></div><div class="inst-dashboard-stats"><div><b>' + totals.views + '</b><span>Görüntülenme</span></div><div><b>' + totals.comments + '</b><span>Yorum</span></div><div><b>' + totals.clicks + '</b><span>Yorum tıklaması</span></div><div><b>' + (totals.views ? '%' + Math.round((totals.comments + totals.clicks) / totals.views * 100) : '%0') + '</b><span>Etkileşim</span></div></div>' +
+            (top.length ? '<div class="inst-dashboard-list">' + top.map(function (x) { return '<div class="inst-dashboard-row"><p>' + esc((x.body || '').slice(0, 120)) + '</p><span>' + Number(x.views || 0) + ' görüntülenme · ' + Number(x.comments || 0) + ' yorum</span></div>'; }).join('') + '</div>' : '<p class="prod-note">Henüz yayınlanmış kurum paylaşımı yok.</p>') +
+            '<button class="prod-btn ghost sm" type="button" id="inst-dashboard-open-posts">Paylaşım kayıtlarını gör</button></section>';
+        })() +
         '<section class="prod-card inst-section"><div class="inst-section-head"><div><h2>İletişim bilgileri</h2><p>Bu bilgiler kurum kartındaki “Bilgileri gör” penceresinde herkese açık gösterilir.</p></div><span class="prod-badge">Herkese açık</span></div>' +
           '<form id="inst-contact-form"><div class="inst-form-grid"><label class="prod-field"><span>Telefon</span><input class="prod-input" id="inst-contact-phone" maxlength="40" value="' + esc(x.contact_phone || '') + '" placeholder="0226 000 00 00"></label>' +
           '<label class="prod-field"><span>E-posta</span><input class="prod-input" id="inst-contact-email" type="email" maxlength="160" value="' + esc(x.contact_email || '') + '" placeholder="kurum@ornek.com"></label>' +
@@ -124,7 +137,7 @@
           '<p class="inst-form-note">Paylaşım izni kapalıysa kişi kurum hesabına erişebilir ama paylaşım yapamaz. En fazla 20 kişi eklenebilir.</p>' +
           '<button class="prod-btn sm" type="submit">Ekibe ekle</button></form></section>' : '') +
 
-        (canViewAuthors ? '<section class="prod-card inst-section"><div class="inst-section-head"><div><h2>Kurum adına paylaşımlar</h2><p>Paylaşan kişi, resmî uyarı ve silinme kayıtları burada görünür. Aynı duyurunun mahalle kopyaları tek satırda gösterilir.</p></div><span class="prod-badge">' + uniquePosts.length + ' kayıt</span></div><div class="inst-post-list">' + postHtml + '</div></section>' : '') +
+        (canViewAuthors ? '<section class="prod-card inst-section inst-posts-section"><div class="inst-section-head"><div><h2>Kurum adına paylaşımlar</h2><p>Paylaşan kişi, resmî uyarı ve silinme kayıtları burada görünür. Aynı duyurunun mahalle kopyaları tek satırda gösterilir.</p></div><span class="prod-badge">' + uniquePosts.length + ' kayıt</span></div><div class="inst-post-list">' + postHtml + '</div></section>' : '') +
 
         '<section class="prod-card inst-section"><h2>Profil fotoğrafı</h2><div class="prod-row" style="align-items:center;gap:14px;margin-top:6px"><span class="prod-profile-photo big">' + instAvatar(x) + '</span>' +
           '<div><p class="prod-sub" style="margin:0 0 8px">Kurum kartlarında görünen resmî logo veya fotoğraf.</p><input type="file" id="inst-avatar-input" accept="image/jpeg,image/png,image/webp" hidden><button class="prod-btn ghost sm" type="button" data-inst-avatar-pick="1">Fotoğraf seç</button>' +
