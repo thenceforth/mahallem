@@ -1,4 +1,4 @@
-﻿# Mahallemiz — Claude İçin Site Rehberi
+# Mahallemiz — Claude İçin Site Rehberi
 
 Bu dosya Claude Desktop'un Mahallemiz MCP sunucusu üzerinden okuyacağı operasyon rehberidir.
 Burada **hiçbir gizli anahtar, parola veya servis anahtarı yoktur**. Gizli bilgiler yerel
@@ -268,4 +268,5 @@ Sınırlar:
 
 - Ayrılan modüller: app-events.js, app-business.js (işletme paneli ve ürün/promosyon), app-sitepanel.js (site/veli grup paneli). Test: marketing/app-test/mock.js içinde ?go=<görünüm>&click=<seçici>|<seçici> ile ekranlara gidilir.
 - Ayrılan (devam): app-institution.js (kurum profili), app-profile.js (profil, hesap, bildirim tercihleri), app-messages.js (mesajlar ve grup sohbeti). Ayrılan (3. parti): app-auth.js (giriş/kayıt/onboarding/2FA/passkey), app-feed.js (akış ve gönderiler), app-bizsite.js, app-applies.js (başvurular), app-bizlist.js. app.js'te kalan: mahalle/gruplar görünümleri, bildirimler, çekirdek yardımcılar. Modül ctx bağımlılıkları sıralama hatasına açıktır; sonradan tanımlanan fonksiyonları lazy sarmalayıcıyla ver.
-
+- Yazma yetkisi: posts için tablo seviyesi UPDATE/INSERT kapalı, kolon bazlı grant (migration 125). Kurum/işletme paylaşımı yalnızca *_institution_post / *_business_post RPC'leriyle değişir; sakin DELETE/UPDATE politikası institution_id ve business_id boş olanla sınırlı. Arayüzde sakin Sil/Düzenle yalnızca sakin bağlamında görünür (inResidentContext).
+- Site/veli paneli: varsayılan sekme 'ozet' (renderSiteOverview), sekmeler gruplu (.site-nav), KPI kartları tıklanır.

@@ -103,3 +103,10 @@ Buraya parola, API anahtarı, servis anahtarı veya kişisel veri yazılmaz.
 - **Deploy:** app.js v274 canlı (curl ile doğrulandı)
 - **Not:** Sıradaki: styles.css !important temizliği (ekran ekran görsel kontrolle).
 
+## 06.12.2026 19:57:08
+- **Aktör:** Claude
+- **Özet:** styles.css: 238 dağınık hex renk eş değerli --prod-* token'larına taşındı (görünüm değişmedi, ekran karşılaştırması aynı). styles v163 canlı.
+- **Dosyalar:** prod/styles.css, prod/index.html
+- **Deploy:** styles.css?v=163
+- **Not:** Kalan 95 !important: çoğu [hidden]/reduced-motion/modal override; çakışan kuralların özgüllüğü incelenmeden kaldırılmadı (görünüm kayması riski).
+

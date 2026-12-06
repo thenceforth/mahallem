@@ -4,6 +4,14 @@
   window.MHMods = window.MHMods || {};
   window.MHMods.feed = function (ctx) {
     var canWriteFeed = ctx.canWriteFeed, canWriteHere = ctx.canWriteHere, esc = ctx.esc, icon = ctx.icon, verifyBadge = ctx.verifyBadge, siteConfirm = ctx.siteConfirm, toast = ctx.toast, timeAgo = ctx.timeAgo, postTimeLabel = ctx.postTimeLabel, initials = ctx.initials, publicName = ctx.publicName, api = ctx.api, renderApp = ctx.renderApp, loadFeed = ctx.loadFeed, activeInstitutionAccount = ctx.activeInstitutionAccount, currentBusinessAccount = ctx.currentBusinessAccount, accountCommentIdentity = ctx.accountCommentIdentity, myAnnouncementInstitution = ctx.myAnnouncementInstitution, institutionAlertIlce = ctx.institutionAlertIlce, institutionAlertMaxScope = ctx.institutionAlertMaxScope, bizAvatar = ctx.bizAvatar, instAvatar = ctx.instAvatar, updatePostState = ctx.updatePostState, state = ctx.state, shouldShowPasskeyNudge = ctx.shouldShowPasskeyNudge, renderPasskeyNudge = ctx.renderPasskeyNudge;
+  // Aktif hesap bağlamı: sakin / kurum / işletme. Aynı kullanıcı üç bağlamda da yazabilir; aksiyonlar bağlama göre ayrılır.
+  function inResidentContext() { return !activeInstitutionAccount() && !currentBusinessAccount(); }
+  function ownsCommentInContext(c) {
+    var ai = activeInstitutionAccount(), cb = currentBusinessAccount();
+    if (c.institution_id) return !!(ai && ai.id === c.institution_id);
+    if (c.business_id) return !!(cb && cb.id === c.business_id);
+    return !ai && !cb;
+  }
     function renderBusinessComposer(biz) {
       if (!biz) return '';
       return '<section class="prod-card prod-compose-card prod-h4-composer" id="biz-composer" data-biz-id="' + esc(biz.id) + '">' +
@@ -293,7 +301,7 @@
     }
 
     function renderCommentRow(c, postId, replies, isReply) {
-      var own = c.author_id === state.session.user_id;
+      var own = c.author_id === state.session.user_id && ownsCommentInContext(c);
       var accountComment = !!(c.institution_id || c.business_id);
       var name = accountComment ? (c.author_display || 'Kurum') : publicName(c.author_display || 'Komşu');
       var accountBadge = c.institution_id ? verifyBadge('✓ Kurum', 'Kurum hesabı') : c.business_id ? verifyBadge('✓ İşletme', 'İşletme hesabı') : '';
@@ -392,8 +400,8 @@
         '<div class="prod-post-actions"><button class="prod-post-action prod-post-action--comments" data-comments="' + p.id + '">' + icon('message', 14) + '<span>Yorumlar</span>' + (commentCount > 0 ? '<b class="prod-post-action-count">' + commentCount + '</b>' : '') + '</button>' +
           '<button class="prod-post-action" data-report="' + p.id + '">' + icon('flag', 13) + '<span>Şikâyet</span></button>' +
           (!inst && !biz && p.author_id !== state.session.user_id ? '<button class="prod-post-action" data-block-user="' + p.author_id + '">' + icon('x', 13) + '<span>Engelle</span></button>' : '') +
-          (!inst && !biz && !p.poll_options && !state.feed.guestMode && p.author_id === state.session.user_id ? '<button class="prod-post-action" data-edit-post="' + p.id + '">' + icon('edit', 13) + '<span>Düzenle</span></button>' : '') +
-          (!inst && !biz && !state.feed.guestMode && p.author_id === state.session.user_id ? '<button class="prod-post-action prod-post-action--danger" data-delete-post="' + p.id + '">' + icon('trash', 13) + '<span>Sil</span></button>' : '') +
+          (!inst && !biz && !p.poll_options && !state.feed.guestMode && p.author_id === state.session.user_id && inResidentContext() ? '<button class="prod-post-action" data-edit-post="' + p.id + '">' + icon('edit', 13) + '<span>Düzenle</span></button>' : '') +
+          (!inst && !biz && !state.feed.guestMode && p.author_id === state.session.user_id && inResidentContext() ? '<button class="prod-post-action prod-post-action--danger" data-delete-post="' + p.id + '">' + icon('trash', 13) + '<span>Sil</span></button>' : '') +
           (canManageInstPost ? '<button class="prod-post-action" data-inst-post-edit="' + p.id + '">' + icon('edit', 13) + '<span>Düzenle</span></button><button class="prod-post-action prod-post-action--danger" data-inst-post-delete="' + p.id + '">' + icon('trash', 13) + '<span>Sil</span></button>' : '') +
           (canManageBizPost ? '<button class="prod-post-action" data-biz-post-edit="' + p.id + '">' + icon('edit', 13) + '<span>Düzenle</span></button><button class="prod-post-action prod-post-action--danger" data-biz-post-delete="' + p.id + '">' + icon('trash', 13) + '<span>Sil</span></button>' : '') + '</div>' +
         (comments !== undefined ? '<div class="prod-comments">' +
