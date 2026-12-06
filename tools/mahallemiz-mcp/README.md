@@ -24,6 +24,9 @@ Claude uygulamasında **Mahallemiz** araçlarını görebilirsin.
 - `mahallemiz_sql_uygula` — SQL dosyası uygulama (`confirm: UYGULA`).
 - `mahallemiz_deploy` — Cloudflare Pages deploy (`confirm: DEPLOY`).
 - `mahallemiz_hesaplar` — son profiller, kurumlar ve işletmeler.
+- `mahallemiz_supabase_bilgi` — tablolar, fonksiyonlar, RLS durumu.
+- `mahallemiz_auth_kullanicilari` — Auth kullanıcıları/e-posta araması.
+- `mahallemiz_storage_listele` — storage bucket listesi.
 
 ## Güvenlik
 

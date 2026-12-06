@@ -148,3 +148,23 @@ Bunlar gizli değildir; yalnızca geliştirme bağlamıdır.
 Bir değişiklik isteğinde önce `mahallemiz_rehber` aracını oku. Sonra ilgili dosyayı incele.
 Değişiklikten sonra sözdizimi kontrolü yap, mümkünse MCP dosya okuma ve SQL sorgusuyla doğrula.
 Deploy ve SQL uygulama araçları onay ister; kullanıcı onaylamadan çalıştırma.
+
+
+## Güvenlik ve gerçek durum (6 Aralık 2026 doğrulaması)
+
+- `sitemap.xml` canlıda **200** dönüyor ve dinamik üretiliyor; eksik olduğu tespiti geçersiz.
+- DMARC kaydı `p=reject`; izleme modunda değil.
+- Yöneticinin kendi trafiği istatistiklerden ve ziyaretçi listesinden çıkarıldı.
+- Site performansı 1/7/30/90 gün seçeneklerine sahip.
+- İç RPC'lerin büyük bölümünün `anon` çalıştırma yetkisi kaldırıldı; yalnızca
+  `hood_*`, `public_*`, `current_terms_version`, `group_invite_info` gibi herkese açık
+  fonksiyonlar anonim kaldı. `admin_*` ve yazma RPC'leri artık `anon` tarafından çağrılamaz.
+- Mevcut yoğunluk: 30 profil, 29 mahalle üyeliği, 26 farklı mahalle; en kalabalık mahalle 3 üye.
+- Ürün stratejisi: 32.000 mahalleye dağılmak yerine tek mahalle/ilçe odaklı başlatma ve çekirdek akış.
+
+## MCP ek araçları
+
+- `mahallemiz_supabase_bilgi` — proje ref/URL, tablolar, fonksiyonlar, RLS durumu.
+- `mahallemiz_auth_kullanicilari` — Supabase Auth kullanıcıları/e-posta araması (parola yok).
+- `mahallemiz_storage_listele` — storage bucket listesi.
+- Ham servis anahtarları Claude'a verilmez; araçlar yerel `.secrets` ile çalışır.

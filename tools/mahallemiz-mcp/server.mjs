@@ -61,6 +61,8 @@ const SUPA_ENV = parseEnvFile(path.join(ROOT, '.secrets', 'supabase.env'));
 const CF_ENV = parseEnvFile(path.join(ROOT, '.secrets', 'cloudflare.env'));
 const SUPABASE_TOKEN = SUPA_ENV.SUPABASE_ACCESS_TOKEN || '';
 const SUPABASE_REF = SUPA_ENV.SUPABASE_PROJECT_REF || '';
+const SUPABASE_URL = SUPA_ENV.SUPABASE_URL || (SUPABASE_REF ? 'https://' + SUPABASE_REF + '.supabase.co' : '');
+const SUPABASE_SERVICE_KEY = SUPA_ENV.SUPABASE_SERVICE_ROLE_KEY || '';
 
 function assertInside(target) {
   const full = path.resolve(target);
@@ -191,6 +193,36 @@ async function writeFileTool(relPath, content, confirm) {
   return 'Dosya yazıldı: ' + rel + ' (' + String(content || '').length + ' karakter)';
 }
 
+function serviceHeaders() {
+  return { apikey: SUPABASE_SERVICE_KEY, Authorization: 'Bearer ' + SUPABASE_SERVICE_KEY, 'Content-Type': 'application/json' };
+}
+
+async function supabaseInfoTool() {
+  const tables = await managementQuery("select table_name, (select count(*) from information_schema.columns c where c.table_schema='public' and c.table_name=t.table_name) as columns from information_schema.tables t where table_schema='public' and table_type='BASE TABLE' order by table_name;");
+  const funcs = await managementQuery("select routine_name, routine_type from information_schema.routines where routine_schema='public' order by routine_name;");
+  const policies = await managementQuery("select schemaname, tablename, rowsecurity from pg_tables where schemaname='public' order by tablename;");
+  return truncate(safeJson({ project_ref: SUPABASE_REF, project_url: SUPABASE_URL, tables: tables, functions: funcs, tables_rls: policies }), 70000);
+}
+
+async function authUsersTool(q) {
+  if (!SUPABASE_URL || !SUPABASE_SERVICE_KEY) throw new Error('Supabase servis anahtarı yerel .secrets içinde bulunamadı.');
+  const res = await fetch(SUPABASE_URL.replace(/\/$/, '') + '/auth/v1/admin/users?page=1&per_page=200', { headers: serviceHeaders(), signal: AbortSignal.timeout(60000) });
+  const data = await res.json().catch(function () { return {}; });
+  if (!res.ok) throw new Error(data.message || data.error || 'Auth kullanıcıları alınamadı.');
+  let users = Array.isArray(data.users) ? data.users : (Array.isArray(data) ? data : []);
+  const needle = String(q || '').trim().toLowerCase();
+  if (needle) users = users.filter(function (u) { return String(u.email || '').toLowerCase().includes(needle) || String(u.id || '').includes(needle); });
+  return truncate(safeJson(users.map(function (u) { return { id: u.id, email: u.email, created_at: u.created_at, last_sign_in_at: u.last_sign_in_at, email_confirmed_at: u.email_confirmed_at, providers: u.app_metadata && u.app_metadata.providers }; })), 60000);
+}
+
+async function storageTool() {
+  if (!SUPABASE_URL || !SUPABASE_SERVICE_KEY) throw new Error('Supabase servis anahtarı yerel .secrets içinde bulunamadı.');
+  const res = await fetch(SUPABASE_URL.replace(/\/$/, '') + '/storage/v1/bucket', { headers: serviceHeaders(), signal: AbortSignal.timeout(60000) });
+  const data = await res.json().catch(function () { return []; });
+  if (!res.ok) throw new Error((data && data.message) || 'Storage bucket listesi alınamadı.');
+  return truncate(safeJson(data.map(function (b) { return { id: b.id, name: b.name, public: b.public, created_at: b.created_at, updated_at: b.updated_at }; })), 30000);
+}
+
 async function accountsTool() {
   const data = await managementQuery(
     "select 'profil' as tur, id, display_name as ad, user_no as no, role as rol, null as ek from public.profiles order by created_at desc limit 25;" +
@@ -238,7 +270,22 @@ const TOOLS = [
   },
   {
     name: 'mahallemiz_hesaplar',
-    description: 'Son oluşturulan profilleri, kurumları ve işletmeleri listeler. Parola, token veya e-posta sızdırmaz; hesap modelini anlamak için kullanılır.',
+    description: 'Son oluşturulan profilleri, kurumları ve işletmeleri listeler. Parola, token veya servis anahtarı sızdırmaz; hesap modelini anlamak için kullanılır.',
+    inputSchema: { type: 'object', properties: {}, additionalProperties: false }
+  },
+  {
+    name: 'mahallemiz_supabase_bilgi',
+    description: 'Supabase proje ref/URL bilgisini, public tabloları, fonksiyonları ve tabloların RLS durumunu listeler. Gizli anahtar döndürmez.',
+    inputSchema: { type: 'object', properties: {}, additionalProperties: false }
+  },
+  {
+    name: 'mahallemiz_auth_kullanicilari',
+    description: 'Supabase Auth kullanıcılarını listeler veya e-posta/ID ile arar. Parola döndürmez. Hesap ve giriş incelemeleri için kullanılır.',
+    inputSchema: { type: 'object', properties: { q: { type: 'string', description: 'İsteğe bağlı e-posta veya kullanıcı ID parçası.' } }, additionalProperties: false }
+  },
+  {
+    name: 'mahallemiz_storage_listele',
+    description: 'Supabase Storage bucket listesini gösterir. Dosya içeriği veya gizli anahtar döndürmez.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false }
   }
 ];
@@ -255,6 +302,9 @@ async function callTool(name, args) {
   if (name === 'mahallemiz_sql_uygula') return await sqlApplyTool(args.path, args.confirm);
   if (name === 'mahallemiz_deploy') return await deployTool(args.confirm);
   if (name === 'mahallemiz_hesaplar') return await accountsTool();
+  if (name === 'mahallemiz_supabase_bilgi') return await supabaseInfoTool();
+  if (name === 'mahallemiz_auth_kullanicilari') return await authUsersTool(args.q);
+  if (name === 'mahallemiz_storage_listele') return await storageTool();
   throw new Error('Bilinmeyen araç: ' + name);
 }
 
