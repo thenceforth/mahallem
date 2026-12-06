@@ -1278,11 +1278,13 @@ function toast(text) {
       mobileWaPopHtml() +
       tabMenuHtml() +
       '<nav class="prod-tabbar" aria-label="Mobil menü">' +
-        '<button type="button" data-tab-feed="1" class="' + (state.view === 'feed' ? 'on' : '') + '">' + icon('home', 20) + '<span>Akış</span></button>' +
-        '<button type="button" data-tab-go="mahalle" class="' + (state.view === 'mahalle' ? 'on' : '') + '">' + icon('pin', 20) + '<span>Mahalle</span></button>' +
-        '<button type="button" data-tab-compose="1" class="prod-tabbar-compose" aria-label="Paylaşım yaz">' + icon('plus', 24) + '<span>Yaz</span></button>' +
-        '<button type="button" data-tab-go="messages" class="' + (state.view === 'messages' || state.view === 'groupChat' || state.view === 'groups' ? 'on' : '') + '">' + icon('message', 20) + '<span>Mesaj</span></button>' +
-        '<button type="button" data-tab-go="profile" class="' + (state.view === 'profile' ? 'on' : '') + '">' + icon('user', 20) + '<span>Ben</span></button>' +
+        (hasOnlyResidentAccount()
+          ? '<button type="button" data-tab-feed="1" class="' + (state.view === 'feed' ? 'on' : '') + '">' + icon('home', 19) + '<span>Akış</span></button>'
+          : '<button type="button" data-tab-account="1">' + icon('refresh', 19) + '<span>Hesap</span></button>') +
+        '<button type="button" data-tab-menu="kurumlar" class="' + (state.view === 'kurumlar' || state.view === 'kurumlarDiger' ? 'on' : '') + '">' + icon('bank', 19) + '<span>Kurumlar</span></button>' +
+        '<button type="button" data-tab-menu="widget" class="' + (state.view === 'widget' ? 'on' : '') + '">' + icon('layers', 19) + '<span>Widget</span></button>' +
+        '<button type="button" data-tab-menu="businesses" class="' + (state.view.indexOf('business') === 0 ? 'on' : '') + '">' + icon('store', 19) + '<span>İşletmeler</span></button>' +
+        '<button type="button" data-tab-menu="messages" class="' + (state.view === 'messages' || state.view === 'groupChat' || state.view === 'groups' ? 'on' : '') + '">' + icon('message', 19) + '<span>Mesajlar</span><small class="prod-tabbar-sub">Gruplar</small></button>' +
       '</nav>' +
       '<div class="prod-install-chip" id="pwa-install-chip"><button type="button" class="prod-install-chip-main" data-pwa-install="1">' + icon('download', 16) + '<span>Uygulamayı yükle</span></button><button type="button" class="prod-install-chip-x" data-pwa-dismiss="1" aria-label="Kapat">' + icon('x', 12) + '</button></div>';
     document.getElementById('go-profile').onclick = function () { go('profile'); };
