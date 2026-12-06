@@ -3028,3 +3028,15 @@ button.prod-shell-hood:hover { border-color:#CBDCCF; background:#FFFEFA; }
 .prod-ctx-gear:hover { background:#F1F7F2; color:var(--prod-brand); border-color:#CFE1D4; }
 .prod-ctx-gear svg { width:13px; height:13px; }
 .prod-ctx-active-card .prod-ctx-gear { position:static; transform:none; margin-left:2px; flex:none; }
+
+/* kurum yönetimi sağ paneli */
+.prod-rail-inst-card { display:flex; align-items:center; gap:10px; padding:10px 0 2px; }
+.prod-rail-inst-avatar { width:40px; height:40px; flex:none; border-radius:12px; display:grid; place-items:center; background:var(--prod-brand-soft); color:var(--prod-brand); font-size:19px; overflow:hidden; }
+.prod-rail-inst-card > div { min-width:0; }
+.prod-rail-inst-card b { display:block; color:var(--prod-ink); font-size:12px; line-height:1.3; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.prod-rail-inst-card small { display:block; margin-top:2px; color:var(--prod-muted); font-size:9.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.prod-rail-inst-badge { display:inline-flex; margin-top:3px; border-radius:999px; background:var(--prod-brand-soft); color:var(--prod-brand); font-size:8px; font-weight:800; padding:2px 6px; }
+.prod-rail-inst-meta { display:grid; grid-template-columns:1fr 1fr; gap:7px; margin-top:10px; }
+.prod-rail-inst-meta span { border:1px solid var(--prod-line); border-radius:9px; padding:7px 8px; background:#FCFAF5; }
+.prod-rail-inst-meta b { display:block; font-size:14px; line-height:1.1; }
+.prod-rail-inst-meta small { display:block; margin-top:2px; color:var(--prod-muted); font-size:8.5px; }

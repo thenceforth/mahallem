@@ -2738,7 +2738,8 @@ function toast(text) {
     var isFeed = state.view === 'feed';
     var isBusinessView = state.view === 'businesses' || state.view === 'businessPanel';
     var isEventsView = state.view === 'events';
-    var shellHasRail = isFeed || isBusinessView || isEventsView;
+    var isInstitutionProfile = state.view === 'institutionProfile';
+    var shellHasRail = isFeed || isBusinessView || isEventsView || isInstitutionProfile;
     var acctInst = activeInstitutionAccount();
     var acctContexts = institutionContexts();
     APP.innerHTML =
@@ -2773,7 +2774,7 @@ function toast(text) {
           '</div>' +
         '</aside>' +
         '<main class="prod-shell-main">' + renderView() + '</main>' +
-        (shellHasRail ? '<aside class="prod-shell-rail">' + (isBusinessView ? renderBusinessRail() : renderRail()) + '</aside>' : '') +
+        (shellHasRail ? '<aside class="prod-shell-rail">' + (isBusinessView ? renderBusinessRail() : isInstitutionProfile ? renderInstitutionProfileRail() : renderRail()) + '</aside>' : '') +
       '</div>' +
       mobileNotifPopHtml() +
       mobileWaPopHtml() +
@@ -2946,6 +2947,21 @@ function toast(text) {
       '<p>Gerçek esnafı bul; işletme sahibiysen sakin hesabınla vergi levhanı yükleyerek başvur.</p>' +
       '<button class="prod-btn ghost sm" data-view="businesses">İşletmelere git</button></section>' +
       '<section class="prod-rail-card"><h3>Etkinlik takvimi</h3><p>Mahallendeki yaklaşan etkinlikleri ve katılım durumlarını gör.</p><button class="prod-btn ghost sm" data-view="events">Etkinlikleri gör</button></section>';
+  }
+
+  function renderInstitutionProfileRail() {
+    var p = state.instProfile || {};
+    var x = p.row || {};
+    var members = (p.data && p.data.members) ? p.data.members.length : 0;
+    var avatar = x.id ? instAvatar(x) : icon('bank', 18);
+    var body = p.loading
+      ? '<div class="prod-empty" style="padding:12px 0 2px">Kurum yükleniyor…</div>'
+      : '<div class="prod-rail-inst-card"><span class="prod-rail-inst-avatar">' + avatar + '</span><div><b>' + esc(x.name || 'Kurum') + '</b><small>' + esc([x.il, x.ilce].filter(Boolean).join(' / ')) + '</small><span class="prod-rail-inst-badge">' + (x.verified ? 'Onaylı kurum' : 'Kurum') + '</span></div></div>' +
+        '<div class="prod-rail-inst-meta"><span><b>' + members + '</b><small>Ekip üyesi</small></span><span><b>' + esc(x.kind === 'belediye' ? 'Belediye' : 'Muhtar') + '</b><small>Hesap türü</small></span></div>';
+    return '<section class="prod-rail-card"><h3>Kurum hesabı</h3><p class="prod-rail-sub">Yönetim merkezi</p>' + body +
+      '<div class="prod-row" style="margin-top:9px"><button class="prod-btn ghost sm" type="button" data-inst-back="1">Profile dön</button><button class="prod-btn ghost sm" type="button" data-view="kurumlar">Kurumlar</button></div></section>' +
+      railInviteCard() +
+      '<section class="prod-rail-card"><h3>Kurum yönetimi</h3><p>Kurum adına paylaşım yap, ekibini yönet ve paylaşım kayıtlarını görüntüle.</p></section>';
   }
 
   function renderView() {
