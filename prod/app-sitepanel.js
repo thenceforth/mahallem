@@ -509,6 +509,7 @@
 
     function renderSiteFeedback() {
       var sp = state.sitePanel;
+      var isVeli = !!(sp.group && sp.group.kind === 'veli');
       var kinds = { suggestion: 'Öneri', complaint: 'Şikayet' };
       var statuses = { new: 'Yeni', reviewing: 'İnceleniyor', resolved: 'Çözüldü' };
       var list = sp.feedback.length ? sp.feedback.map(function (x) {
@@ -519,12 +520,15 @@
             '<select class="prod-select site-status-select" data-feedback-status="' + x.id + '"><option value="new"' + (x.status === 'new' ? ' selected' : '') + '>Yeni</option><option value="reviewing"' + (x.status === 'reviewing' ? ' selected' : '') + '>İnceleniyor</option><option value="resolved"' + (x.status === 'resolved' ? ' selected' : '') + '>Çözüldü</option></select></div>' : '') + '</div>' +
           (x.body ? '<p class="prod-sub" style="margin:8px 0 0">' + esc(x.body) + '</p>' : '') + '</section>';
       }).join('') : '<section class="prod-card"><div class="prod-empty">Henüz öneri veya şikayet yok.</div></section>';
-      var form = '<section class="prod-card site-form-card"><h2>Öneri / şikayet gönder</h2><p class="prod-sub site-sub-tight">Site yönetimine iletmek istediğin konuyu yaz. Gönderin yönetici onayından sonra gruba yayınlanır.</p><form id="site-feedback-form">' +
+      var feedbackIntro = isVeli
+        ? 'Sınıf yönetimine veya öğretmene iletmek istediğin konuyu yaz. Gönderin öğretmen onayından sonra veli grubuna yayınlanır.'
+        : 'Site yönetimine iletmek istediğin konuyu yaz. Gönderin yönetici onayından sonra gruba yayınlanır.';
+      var form = '<section class="prod-card site-form-card"><h2>' + (isVeli ? 'Öğretmene öneri / şikayet gönder' : 'Öneri / şikayet gönder') + '</h2><p class="prod-sub site-sub-tight">' + feedbackIntro + '</p><form id="site-feedback-form">' +
         '<label class="prod-field"><span>Tür</span><select class="prod-select" id="site-feedback-kind"><option value="suggestion">Öneri</option><option value="complaint">Şikayet</option></select></label>' +
         '<label class="prod-field"><span>Başlık</span><input class="prod-input" id="site-feedback-title" maxlength="120" required></label>' +
         '<label class="prod-field"><span>Detay</span><textarea class="prod-textarea" id="site-feedback-body" rows="4" maxlength="1000"></textarea></label>' +
         '<button class="prod-btn" type="submit">Gönder</button></form>' +
-        '<p class="prod-note">' + (sp.canManage ? 'Yayınla dediğin kayıtlar tüm grup üyelerine görünür.' : 'Yalnızca kendi gönderilerini ve yöneticinin yayınladığı kayıtları görürsün.') + '</p></section>';
+        '<p class="prod-note">' + (sp.canManage ? (isVeli ? 'Yayınla dediğin kayıtlar tüm velilere görünür.' : 'Yayınla dediğin kayıtlar tüm grup üyelerine görünür.') : (isVeli ? 'Yalnızca kendi gönderilerini ve öğretmenin yayınladığı kayıtları görürsün.' : 'Yalnızca kendi gönderilerini ve yöneticinin yayınladığı kayıtları görürsün.')) + '</p></section>';
       return '<div class="site-admin-grid"><div class="prod-feed-list">' + list + '</div>' + form + '</div>';
     }
 

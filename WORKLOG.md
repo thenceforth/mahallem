@@ -312,3 +312,42 @@ Buraya parola, API anahtarı, servis anahtarı veya kişisel veri yazılmaz.
 - **Deploy:** Cloudflare Pages; app.js v297, sw shell-v27
 - **Not:** Canlıda 9 sayfada yan panel ve bölge tablosu doğrulandı; mobilde panel gizli kalmaya devam ediyor.
 
+## 06.12.2026 22:35:17
+- **Aktör:** Claude
+- **Özet:** İş ilanı şikâyeti (141): sakin ilanı nedenle bildirir, 3 farklı kişide ilan otomatik gizlenir ve sahibine bildirim gider; admin Moderasyon panelinde ilanı gizle/kaldır/geri yükle yapabilir. İşletmenin yayınlanmış web sayfasında 'Açık pozisyonlar' bölümü (sayfası olmayan işletmede görünmez). ?v=ilanlar bağlantısı uygulamayı ilan görünümünde açar. Rollback testiyle doğrulandı.
+- **Dosyalar:** backend/supabase/migrations/141_job_reports.sql, prod/app-jobs.js, prod/isletme.js, prod/app.js, prod/admin-views-trust.js
+- **Deploy:** mahallemiz.net
+
+## 06.12.2026 22:38:43
+- **Aktör:** Claude
+- **Özet:** İş ilanları sakin sayfası yeniden tasarlandı: işletme baş harfli ilan kartları, büyük başlık, maaş vurgusu, son tarih uyarısı (7 gün ve altı), segment kapsam seçici, uzun açıklama için 'Devamını oku', sadeleşmiş şikâyet/başvur satırı, yanıt alıntılı 'Başvurularım' listesi ve yönlendirmeli boş durum. Açık/koyu tema ve mobil kontrol edildi.
+- **Dosyalar:** prod/app-jobs.js, prod/styles.css
+- **Deploy:** mahallemiz.net
+
+## 06.12.2026 22:42:30
+- **Aktör:** Claude
+- **Özet:** İşletme paneli baştan tasarlandı: logo/ad/durum içeren üst bölüm ve istatistik kutuları, ürün-kampanya-ilan bölümleri (satır listeleri, ekleme formları ayrı panelde), 15 modül için anahtarlı kartlar, 'Hesap ve belgeler' bölümü. İlan yönetimi başvuru kartları, yanıt alanı ve durum rozetleriyle yenilendi. Davranış ve veri çağrıları değişmedi.
+- **Dosyalar:** prod/app-business.js, prod/app-jobs.js, prod/styles.css
+- **Deploy:** mahallemiz.net
+
+## 06.12.2026 22:47:47
+- **Aktör:** Claude
+- **Özet:** Sadeleştirme turu 1: site/veli grupları tek çalışma alanı oldu (Gruba gir → panel; Özet, Üyeler, Sohbet, Davet, Ayarlar aynı sayfada sekme; ayrı 'grubu yönet' sayfası kalktı). Sol menü yüksekliğe sığacak şekilde sabitlendi, profil/yükle kartı her zaman görünür. 'İş ilanları' ana menüden kalktı, İşletmeler sayfasında 'İşletmeler | İş ilanları' sekmesi oldu.
+- **Dosyalar:** prod/app.js, prod/app-sitepanel.js, prod/app-messages.js, prod/app-jobs.js, prod/styles.css
+- **Deploy:** mahallemiz.net
+
+## 06.12.2026 22:54:17
+- **Aktör:** Claude
+- **Özet:** Grup yöneticisi toplantı/etkinlik duyurusu ve kararlarını düzenleyip silebiliyor (migration 142: group_event_update/group_event_delete, yönetici kontrolü, silince karar ve katılım kayıtları da gider; site/veli paneli Toplantı & Etkinlik sekmesinde Düzenle/Sil + satır içi form).
+- **Dosyalar:** backend/supabase/migrations/142_group_event_manage.sql, marketing/test-142-rollback.sql, prod/app-sitepanel.js, prod/styles.css, prod/index.html, prod/sw.js
+- **Commit:** 2198085
+- **Deploy:** https://72ae0f55.mahallemiz.pages.dev
+- **Not:** Rollback testi TEST-OK 142. Canlı tarayıcıda gerçek hesapla uçtan uca denenmedi.
+
+## 2026-12-06 20:58 (Europe/Istanbul)
+- **Aktör:** DSH
+- **Özet:** Veli grubunda “Öneri & Şikayet” formunun metni veli grubuna uyarlandı: “Sınıf yönetimine veya öğretmene iletmek istediğin konuyu yaz. Gönderin öğretmen onayından sonra veli grubuna yayınlanır.” Başlık ve yönetici notu da veli bağlamına göre değişiyor.
+- **Dosyalar:** prod/app-sitepanel.js, prod/index.html, prod/sw.js
+- **Deploy:** Cloudflare Pages; app-sitepanel v12, sw shell-v33
+- **Not:** 3A veli grubu panelinde canlı doğrulandı; site yönetimi metni değişmeden kaldı.
+
