@@ -75,7 +75,9 @@
       var NOUN = { mahalle: 'Mahallende', ilce: 'İlçende', il: 'İlinde' };
       var n = j.list.length;
       var sub = j.loading ? 'Yükleniyor…' : n ? NOUN[j.scope] + ' ' + n + ' açık pozisyon var.' : NOUN[j.scope] + ' açık pozisyon yok.';
-      var head = '<div class="jb-seg jb-tabs" role="group" aria-label="İşletmeler ve iş ilanları"><button type="button" data-view="businesses" aria-pressed="false">İşletmeler</button><button type="button" data-view="ilanlar" aria-pressed="true">İş ilanları</button></div><header class="jb-head"><div><h2>Mahallendeki işler</h2><p>' + sub + '</p></div><div class="jb-seg" role="group" aria-label="İlan kapsamı">' +
+      var hood = (state.feed && state.feed.hoodName) || (state.profile && state.profile.active_hood_name) || 'Mahalle';
+      var head = '<div class="prod-page-h"><div><p class="prod-eyebrow">' + esc(hood) + '</p><h1 class="prod-title">İş ilanları</h1><p class="prod-sub">Mahallendeki yerel iş fırsatları. İşletmeler ilan açar; sakinler anonim numarayla başvurur.</p></div></div>' +
+        '<div class="jb-seg jb-tabs" role="group" aria-label="İşletmeler ve iş ilanları"><button type="button" data-view="businesses" aria-pressed="false">İşletmeler</button><button type="button" data-view="ilanlar" aria-pressed="true">İş ilanları</button></div><header class="jb-head"><div><h2>Mahallendeki işler</h2><p>' + sub + '</p></div><div class="jb-seg" role="group" aria-label="İlan kapsamı">' +
         SCOPES.map(function (s) { return '<button type="button" data-job-scope="' + s[0] + '" aria-pressed="' + (j.scope === s[0]) + '">' + s[1] + '</button>'; }).join('') + '</div></header>' +
         '<p class="jb-note">Başvurduğunda adın ve profilin paylaşılmaz; işletme seni yalnızca anonim numaranla görür.</p>';
       if (j.loading && !j.list.length && !j.mine.length) return '<div class="jb-wrap">' + head + '</div>';
@@ -204,7 +206,7 @@
         var exp2 = reopen && x.expired ? new Date(Date.now() + 14 * 864e5).toISOString().slice(0, 10) : String(x.expires_at).slice(0, 10);
         run(function () { return rpc('job_save', { p_business_id: P.biz, p_id: x.id, p_title: x.title, p_description: x.description, p_employment: x.employment, p_salary: x.salary_text, p_expires: exp2, p_status: reopen ? 'active' : 'closed' }); }, reopen ? 'İlan yeniden yayında.' : 'İlan kapatıldı.');
       });
-      on('[data-jobp-del]', function (b) { if (!window.confirm('Bu ilan ve başvuruları silinsin mi?')) return; run(function () { return rpc('job_delete', { p_id: b.dataset.jobpDel }); }, 'İlan silindi.'); });
+      on('[data-jobp-del]', async function (b) { if (!(await ctx.confirm({ title: 'İlan silinsin mi?', text: 'İlan ve tüm başvuruları kalıcı olarak silinir.', confirmLabel: 'Sil', cancelLabel: 'Vazgeç', danger: true }))) return; run(function () { return rpc('job_delete', { p_id: b.dataset.jobpDel }); }, 'İlan silindi.'); });
       on('[data-japp]', function (b) {
         var p = b.dataset.japp.split('|'), r = slot.querySelector('[data-japp-reply="' + p[0] + '"]');
         rpc('job_application_update', { p_id: p[0], p_status: p[1], p_reply: r ? r.value : '' }).then(async function () {

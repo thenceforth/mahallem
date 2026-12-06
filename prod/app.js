@@ -531,16 +531,17 @@ function toast(text) {
     if (min < 1) return 'az önce';
     if (min < 60) return min + ' dk önce';
     var h = Math.floor(min / 60);
-    if (h < 24) return h + ' sa önce';
+    if (h < 24) return h + ' saat önce';
     var d = Math.floor(h / 24);
-    return d + ' gün önce';
+    if (d < 7) return d + ' gün önce';
+    var opts = { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' };
+    if (d >= 365) opts.year = 'numeric';
+    return new Date(t).toLocaleString('tr-TR', opts);
   }
   function postTimeLabel(iso) {
     var t = Date.parse(iso);
     if (!t) return '';
-    if (Date.now() - t < 24 * 60 * 60 * 1000) return timeAgo(iso);
-    var d = new Date(t);
-    return d.toLocaleString('tr-TR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+    return timeAgo(iso);
   }
   function initials(name) {
     return String(name || '?').trim().split(/\s+/).slice(0, 2).map(function (x) { return x[0] || ''; }).join('').toLocaleUpperCase('tr');
@@ -3695,7 +3696,7 @@ function toast(text) {
 
   var complaintsMod = window.MHMods.complaints({ state: state, api: function () { return api.apply(this, arguments); }, esc: function () { return esc.apply(this, arguments); }, icon: function () { return icon.apply(this, arguments); }, toast: function () { return toast.apply(this, arguments); }, renderApp: function () { return renderApp(); }, activeInstitution: function () { return activeInstitutionAccount(); } });
   var bizopsMod = window.MHMods.bizops({ state: state, api: function () { return api.apply(this, arguments); }, esc: function () { return esc.apply(this, arguments); }, toast: function () { return toast.apply(this, arguments); }, siteConfirm: function () { return siteConfirm.apply(this, arguments); }, siteDate: function () { return siteDate.apply(this, arguments); }, siteDateTime: function () { return siteDateTime.apply(this, arguments); }, publicName: function () { return publicName.apply(this, arguments); } });
-  var jobsMod = window.MHMods.jobs({ state: state, api: function () { return api.apply(this, arguments); }, esc: function () { return esc.apply(this, arguments); }, icon: function () { return icon.apply(this, arguments); }, toast: function () { return toast.apply(this, arguments); }, renderApp: function () { return renderApp(); } });
+  var jobsMod = window.MHMods.jobs({ confirm: function () { return siteConfirm.apply(this, arguments); }, state: state, api: function () { return api.apply(this, arguments); }, esc: function () { return esc.apply(this, arguments); }, icon: function () { return icon.apply(this, arguments); }, toast: function () { return toast.apply(this, arguments); }, renderApp: function () { return renderApp(); } });
   var eventsMod = window.MHMods.events({ state: state, api: function () { return api.apply(this, arguments); }, esc: function () { return esc.apply(this, arguments); }, icon: function () { return icon.apply(this, arguments); }, publicName: function () { return publicName.apply(this, arguments); }, renderRsvpBlock: function () { return renderRsvpBlock.apply(this, arguments); } });
   var loadEvents = eventsMod.load, renderEvents = eventsMod.render, eventDateKey = eventsMod.dateKey, renderEventCalendar = eventsMod.calendar;
 
