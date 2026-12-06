@@ -15,7 +15,7 @@ deploy ve WORKLOG kaydı yapılır.
 
 ### Parti 2 — büyüme ve güven
 - [x] 9. Haftalık özet e-postası/bildirimi (worker cron + digest tercihleri mevcut)
-- [ ] 15. Şikâyet takibi (inceleniyor / çözüldü)
+- [x] 15. Şikâyet takibi (belediyeye talep gönderme, taleplerim, gelen talepler, durum/not güncelleme)
 - [x] 8. Aidat tablosu renkli durumlar (ödendi / bekliyor / yaklaşıyor / geciken) + mobil kart görünümü
 - [x] 7. Yükleme iskeletleri (akış ve profil)
 - [x] 28. Gizlilik merkezi (veri kategorileri, JSON veri indirme, hesap ayarları bağlantısı)

@@ -166,3 +166,10 @@ Buraya parola, API anahtarı, servis anahtarı veya kişisel veri yazılmaz.
 - **Deploy:** Cloudflare Pages; app.js v283, app-profile v5, styles v171
 - **Not:** Koyu tema ve büyük yazı canlıda test edildi; konsol hatası yok.
 
+## 2026-12-06 18:41 (Europe/Istanbul)
+- **Aktör:** DSH
+- **Özet:** Belediye talep/şikâyet takibi eklendi: sakin talep formu ve “Taleplerim”; belediye yönetiminde “Gelen talepler”, durum ve not güncelleme. /sikayet sayfası, today card ve profil bağlantısı.
+- **Dosyalar:** backend/supabase/migrations/129_municipal_complaints.sql, prod/sikayet.html, prod/sikayet.js, prod/app-feed.js, prod/app-profile.js, prod/styles.css, prod/index.html
+- **Deploy:** Cloudflare Pages; app-feed v7, app-profile v6, styles v172
+- **Not:** Canlıda gelen talep, durum güncelleme ve belediye notu doğrulandı; test talebi temizlendi.
+

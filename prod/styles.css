@@ -3449,3 +3449,20 @@ html[data-theme="dark"] .prod-tabbar { background:rgba(15,23,19,.98); }
 html[data-theme="dark"] .prod-tabbar button { color:#9FB3A6; }
 html[data-theme="dark"] .prod-tabbar button.on { color:var(--prod-brand); }
 html[data-theme="dark"] .prod-tabbar button span { color:inherit; }
+
+/* Belediye talep / şikâyet */
+.complaint-list { display:flex; flex-direction:column; gap:9px; }
+.complaint-item { border:1px solid var(--prod-line); border-radius:11px; padding:11px 12px; background:#FCFAF6; }
+.complaint-head { display:flex; align-items:flex-start; justify-content:space-between; gap:9px; }
+.complaint-head h3 { margin:4px 0 2px; font-size:13px; line-height:1.3; }
+.complaint-head small { display:block; color:var(--prod-muted); font-size:9.5px; line-height:1.35; }
+.complaint-item > .prod-sub { margin:7px 0 0; font-size:12px; }
+.complaint-note { margin:7px 0 0; padding:7px 9px; border-radius:8px; background:#F1F7F2; color:#365A45; font-size:10.5px; line-height:1.45; }
+.complaint-update { display:flex; flex-wrap:wrap; gap:6px; margin-top:9px; }
+.complaint-update .prod-select { max-width:130px; }
+.complaint-update .prod-input { flex:1; min-width:110px; }
+.prod-today-link { display:inline-flex; margin-top:10px; color:var(--prod-brand); font-size:10.5px; font-weight:750; text-decoration:none; }
+.prod-today-link:hover { text-decoration:underline; }
+html[data-theme="dark"] .complaint-item { background:#122018; border-color:var(--prod-line); }
+html[data-theme="dark"] .complaint-note { background:#1A3024; color:#B8D8C2; }
+@media (max-width:700px) { #complaint-app .prod-grid { grid-template-columns:1fr !important; } .complaint-update .prod-input { flex-basis:100%; } }
