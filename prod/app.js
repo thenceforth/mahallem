@@ -4048,7 +4048,8 @@ function toast(text) {
     return '<article class="prod-post" data-post-id="' + p.id + '"><div class="prod-post-head"><span class="prod-post-avatar">' + authorAvatar + '</span>' +
       '<div class="prod-post-ident"><div class="prod-post-author-line"><span class="prod-post-author">' + authorNameHtml + '</span>' + authorBadge + '</div>' +
       '<div class="prod-post-meta"><span class="prod-post-cat prod-post-cat--' + esc(category) + '">' + esc(categoryLabel) + '</span>' +
-      '<time class="prod-post-time" title="' + esc(postFullTime) + '" datetime="' + esc(p.created_at || '') + '">' + esc(postTimeLabel(p.created_at)) + '</time></div></div></div>' +
+      '<time class="prod-post-time" title="' + esc(postFullTime) + '" datetime="' + esc(p.created_at || '') + '">' + esc(postTimeLabel(p.created_at)) + '</time>' +
+      (p.edited_at ? '<span class="prod-post-edited" title="' + esc(new Date(p.edited_at).toLocaleString('tr-TR')) + '">· düzenlenmiştir</span>' : '') + '</div></div></div>' +
       '<div class="prod-post-body">' + esc(p.body) + '</div>' +
     (p.category === 'etkinlik' && (p.event_at || p.event_place) ? '<div class="prod-event-meta">' +
       (p.event_at ? icon('calendar', 14) + ' ' + esc(new Date(p.event_at).toLocaleDateString('tr-TR', { weekday: 'short', day: 'numeric', month: 'short' })) + ' · ' + esc(new Date(p.event_at).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })) : '') +
