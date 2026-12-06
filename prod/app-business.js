@@ -78,6 +78,7 @@
     function renderBizCatalog(p) {
       var out = '';
       if (p.biz.status !== 'active') return out;
+      if (p.active.indexOf('ekip') > -1 && p.biz.status === 'active') out += '<div id="bizops-slot" class="bz-sec bo" data-biz="' + p.biz.id + '" data-mode="manager"></div>';
       if (p.active.indexOf('satis') > -1) {
         var list = p.products || [];
         var rows = list.length ? '<div class="bz-rows">' + list.map(function (x) {
@@ -104,7 +105,6 @@
           '<label class="prod-field"><span>Açıklama <small>isteğe bağlı</small></span><input class="prod-input" id="promo-desc" maxlength="500"></label></div>' +
           '<div><button class="prod-btn sm" type="submit">Kampanyayı ekle</button></div></form></section>';
       }
-      if (p.active.indexOf('ekip') > -1 && p.biz.status === 'active') out += '<div id="bizops-slot" class="bz-sec bo" data-biz="' + p.biz.id + '" data-mode="manager"></div>';
     if (p.active.indexOf('ilan') > -1 && p.biz.status === 'active') out += '<div id="biz-jobs-slot" data-biz="' + p.biz.id + '"></div>';
       return out;
     }
