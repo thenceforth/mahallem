@@ -3124,6 +3124,9 @@ function toast(text) {
       if (r.institution_id) {
         r.institution = { id: r.institution_id, name: r.institution_name, kind: r.institution_kind, avatar_url: r.institution_avatar_url, verified: r.institution_verified };
       }
+      if (r.business_id) {
+        r.business = { id: r.business_id, name: r.business_name, kind: r.business_kind, avatar_url: r.business_avatar_url, verified: r.business_verified };
+      }
       return r;
     });
   }
@@ -3648,6 +3651,21 @@ function toast(text) {
     return 'ilce';
   }
 
+  function renderBusinessComposer(biz) {
+    if (!biz) return '';
+    return '<section class="prod-card prod-compose-card prod-h4-composer" id="biz-composer" data-biz-id="' + esc(biz.id) + '">' +
+      '<div class="prod-h4-bar" id="biz-composer-bar" role="button" tabindex="0" aria-expanded="false" aria-label="İşletme adına paylaşım alanını aç">' +
+        '<span class="prod-h4-scope-pin">' + icon('store', 14) + '</span>' +
+        '<span class="prod-h4-scope-copy"><b>' + esc(biz.name) + ' adına yaz…</b><span class="prod-h4-scope-badge">İşletme</span></span>' +
+        '<button type="button" class="prod-h4-send" id="biz-composer-open" aria-label="İşletme adına paylaşım alanını aç">' + icon('send', 13) + '</button>' +
+      '</div>' +
+      '<div class="prod-h4-expand"><form id="biz-post-form" class="prod-composer">' +
+        '<div class="prod-composer-top"><div><span class="prod-badge">İşletme paylaşımı</span> <b>' + esc(biz.name) + '</b></div><span class="prod-muted" style="font-size:11.5px">İşletme adına</span></div>' +
+        '<textarea class="prod-textarea" id="biz-post-body" maxlength="5000" rows="3" placeholder="İşletmen adına bir paylaşım yaz…"></textarea>' +
+        '<p class="prod-note">Bu paylaşım ' + esc(biz.name) + ' işletmesi adına yayınlanır.</p>' +
+        '<div class="prod-row"><button class="prod-btn" id="biz-post-send" type="submit">' + icon('send', 14) + ' Paylaş</button></div>' +
+      '</form></div></section>';
+  }
   function renderInstitutionComposer(inst) {
     if (!inst) return '';
     var isMuni = inst.kind === 'belediye';
@@ -3762,6 +3780,7 @@ function toast(text) {
     var scope = f.scope || 'mahalle';
     var guestMode = !!f.guestMode;
     var activeInst = activeInstitutionAccount();
+    var activeBiz = currentBusinessAccount();
     var instCanPublish = !!(activeInst && (activeInst.member_role === 'sahip' || activeInst.can_publish));
     var scopeTitles = { mahalle: 'Mahalle akışı', ilce: 'İlçe akışı', il: 'İl akışı' };
     var scopeSub = guestMode
@@ -3798,6 +3817,7 @@ function toast(text) {
       return '<article class="prod-alert prod-alert--' + level + '"><span class="prod-alert-ic">' + icon('shield', 18) + '</span><div class="prod-alert-body"><div class="prod-alert-top"><b>Resmî uyarı</b><span>' + esc(inst ? inst.name : 'Yetkili kurum') + '</span><time>' + esc(timeAgo(a.created_at)) + '</time>' + alertActions + '</div><button type="button" class="prod-alert-text" data-alert-expand="' + esc(a.id) + '" aria-expanded="false"><span class="prod-alert-line">' + esc(String(a.body || '')) + '</span><span class="prod-alert-chevron" aria-hidden="true">⌄</span></button></div></article>';
     }).join('') + '</div>' : '';
     var instComposer = !guestMode && activeInst && instCanPublish ? renderInstitutionComposer(activeInst) : '';
+    var bizComposer = !guestMode && activeBiz ? renderBusinessComposer(activeBiz) : '';
     var accountBanner = '';
     var noInstPublish = activeInst && !instCanPublish
       ? '<section class="prod-card prod-inst-no-publish"><b>Bu kurumda paylaşım yetkin yok.</b><p>Kurum adına paylaşım yapmak için kurum sahibinden paylaşım yetkisi isteyebilirsin.</p><div class="prod-row"><button class="prod-btn ghost sm" type="button" data-inst-open="' + activeInst.id + '">Kurum bilgileri</button><button class="prod-btn ghost sm" type="button" data-account-switcher="1">Bağlam değiştir</button></div></section>'
@@ -3819,11 +3839,13 @@ function toast(text) {
       '</form>' +
       '</div>' : '';
     var passkeyNudge = state.view === 'feed' && shouldShowPasskeyNudge() ? renderPasskeyNudge() : '';
-    return header + accountBanner + alertBanner + passkeyNudge + '<div class="prod-feed-swipe-clip" id="feed-swipe-clip"><div id="feed-anim-panel">' + instComposer +
+    return header + accountBanner + alertBanner + passkeyNudge + '<div class="prod-feed-swipe-clip" id="feed-swipe-clip"><div id="feed-anim-panel">' + instComposer + bizComposer +
       (guestMode
         ? '<section class="prod-card"><div class="prod-empty"><b>Misafir mahalledesin</b>Bu mahallede yalnızca okuyabilirsin; paylaşım ve yorum yapılamaz. Ana mahallene dönerek paylaşım yapabilirsin.</div></section>'
         : activeInst
         ? noInstPublish
+        : activeBiz
+        ? ''
         : canWriteFeed()
         ? '<section class="prod-card prod-compose-card prod-h4-composer" id="post-composer">' +
             '<div class="prod-h4-bar" id="post-composer-bar" role="button" tabindex="0" aria-expanded="false" aria-label="Paylaşım alanını aç">' +
@@ -3986,11 +4008,12 @@ function toast(text) {
     if (comments && state.blockedIds) comments = comments.filter(function (c) { return !state.blockedIds[c.author_id]; });
     var commentCount = Number(p.comment_count) || (comments ? comments.length : 0);
     var inst = p.institution ? (Array.isArray(p.institution) ? p.institution[0] : p.institution) : null;
-    var authorName = inst ? inst.name : publicName(p.author_display || 'Komşu');
+    var biz = p.business ? (Array.isArray(p.business) ? p.business[0] : p.business) : null;
+    var authorName = inst ? inst.name : biz ? biz.name : publicName(p.author_display || 'Komşu');
     var authorNameHtml = inst ? '<button class="prod-post-inst-link" type="button" data-inst-open="' + inst.id + '">' + esc(inst.name) + '</button>' : esc(authorName);
-    var authorBadge = inst ? ' ' + verifyBadge('✓ Resmî', 'Onaylı kurum') : (p.author_verified ? ' ' + verifyBadge('✓ Onaylı', 'Onaylı sakin') : '');
-    var authorAvatar = inst ? instAvatar(inst) : esc(initials(p.author_display));
-    var metaPrefix = inst ? ((inst.kind === 'belediye' ? 'Belediye' : 'Muhtarlık') + ' · ') : '';
+    var authorBadge = inst ? ' ' + verifyBadge('✓ Resmî', 'Onaylı kurum') : biz ? ' ' + verifyBadge('✓ Onaylı işletme', 'Onaylı işletme') : (p.author_verified ? ' ' + verifyBadge('✓ Onaylı', 'Onaylı sakin') : '');
+    var authorAvatar = inst ? instAvatar(inst) : biz ? bizAvatar(biz) : esc(initials(p.author_display));
+    var metaPrefix = inst ? ((inst.kind === 'belediye' ? 'Belediye' : 'Muhtarlık') + ' · ') : biz ? 'İşletme · ' : '';
     var category = p.category || 'sohbet';
     var categoryLabels = { sohbet: 'Sohbet', duyuru: 'Duyuru', etkinlik: 'Etkinlik', yardim: 'Yardım', kayip: 'Kayıp', anket: 'Anket', soru: 'Soru' };
     var categoryLabel = categoryLabels[category] || category;
@@ -4008,9 +4031,9 @@ function toast(text) {
       (p.category === 'etkinlik' && p.event_at ? renderRsvpBlock(p) : '') +
       '<div class="prod-post-actions"><button class="prod-post-action prod-post-action--comments" data-comments="' + p.id + '">' + icon('message', 14) + '<span>Yorumlar</span>' + (commentCount > 0 ? '<b class="prod-post-action-count">' + commentCount + '</b>' : '') + '</button>' +
         '<button class="prod-post-action" data-report="' + p.id + '">' + icon('flag', 13) + '<span>Şikâyet</span></button>' +
-        (!inst && p.author_id !== state.session.user_id ? '<button class="prod-post-action" data-block-user="' + p.author_id + '">' + icon('x', 13) + '<span>Engelle</span></button>' : '') +
-        (!inst && !p.poll_options && !state.feed.guestMode && p.author_id === state.session.user_id ? '<button class="prod-post-action" data-edit-post="' + p.id + '">' + icon('edit', 13) + '<span>Düzenle</span></button>' : '') +
-        (!inst && !state.feed.guestMode && p.author_id === state.session.user_id ? '<button class="prod-post-action prod-post-action--danger" data-delete-post="' + p.id + '">' + icon('trash', 13) + '<span>Sil</span></button>' : '') + '</div>' +
+        (!inst && !biz && p.author_id !== state.session.user_id ? '<button class="prod-post-action" data-block-user="' + p.author_id + '">' + icon('x', 13) + '<span>Engelle</span></button>' : '') +
+        (!inst && !biz && !p.poll_options && !state.feed.guestMode && p.author_id === state.session.user_id ? '<button class="prod-post-action" data-edit-post="' + p.id + '">' + icon('edit', 13) + '<span>Düzenle</span></button>' : '') +
+        (!inst && !biz && !state.feed.guestMode && p.author_id === state.session.user_id ? '<button class="prod-post-action prod-post-action--danger" data-delete-post="' + p.id + '">' + icon('trash', 13) + '<span>Sil</span></button>' : '') + '</div>' +
       (comments !== undefined ? '<div class="prod-comments">' +
         '<div class="prod-comments-head"><span class="prod-comments-title">Yorumlar</span><span class="prod-comments-count">' + commentCount + '</span></div>' +
         (comments.length ? (function () {
@@ -4351,6 +4374,49 @@ function toast(text) {
       };
     });
     refreshPollBuilder();
+    var bizComposer = document.getElementById('biz-composer');
+    var bizComposerBar = document.getElementById('biz-composer-bar');
+    var bizComposerOpen = document.getElementById('biz-composer-open');
+    function setBizComposerOpen(open) {
+      if (!bizComposer) return;
+      bizComposer.classList.toggle('open', open);
+      if (bizComposerBar) bizComposerBar.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (open) setTimeout(function () { var body = document.getElementById('biz-post-body'); if (body) body.focus(); }, 180);
+    }
+    if (bizComposerBar) {
+      bizComposerBar.addEventListener('click', function (e) {
+        if (e.target.closest('#biz-composer-open')) return;
+        setBizComposerOpen(!bizComposer.classList.contains('open'));
+      });
+      bizComposerBar.addEventListener('keydown', function (e) {
+        if (e.target.closest('button')) return;
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setBizComposerOpen(!bizComposer.classList.contains('open')); }
+      });
+    }
+    if (bizComposerOpen) bizComposerOpen.addEventListener('click', function (e) {
+      e.stopPropagation();
+      setBizComposerOpen(!bizComposer.classList.contains('open'));
+    });
+    var bizPostForm = document.getElementById('biz-post-form');
+    if (bizPostForm) bizPostForm.onsubmit = async function (e) {
+      e.preventDefault();
+      var bodyEl = document.getElementById('biz-post-body');
+      var body = bodyEl ? bodyEl.value.trim() : '';
+      if (body.length < 2) { toast('Paylaşım metni çok kısa.'); return; }
+      if (!(await ensureWriteAccess('Paylaşım yapmak için'))) return;
+      var sendBtn = document.getElementById('biz-post-send');
+      if (sendBtn) { sendBtn.disabled = true; sendBtn.textContent = 'Paylaşılıyor…'; }
+      try {
+        await api('/rest/v1/rpc/create_business_post', { method: 'POST', body: JSON.stringify({ p_business_id: bizComposer ? bizComposer.dataset.bizId : '', p_body: body, p_category: 'duyuru' }) });
+        if (bodyEl) bodyEl.value = '';
+        await loadFeed();
+        renderApp();
+        toast('Paylaşım işletme adına yayınlandı.');
+      } catch (err) {
+        toast(err.message || 'İşletme paylaşımı yapılamadı.');
+        if (sendBtn) { sendBtn.disabled = false; sendBtn.innerHTML = icon('send', 14) + ' Paylaş'; }
+      }
+    };
     var instComposer = document.getElementById('inst-composer');
     var instComposerBar = document.getElementById('inst-composer-bar');
     var instComposerOpen = document.getElementById('inst-composer-open');

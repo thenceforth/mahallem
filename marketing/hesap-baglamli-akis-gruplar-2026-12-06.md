@@ -1,44 +1,34 @@
-# Hesap Bağlamlı Akış, Gruplar ve Mesajlar — 2026-12-06
+# Hesap Bağlamlı Akış, Gruplar, Mesajlar ve İşletme Paylaşımı — 2026-12-06
 
 ## Akış konumu
 
 - Sakin: `active_hood_id` mahallesi.
 - Misafir sakin: `guest_hood_id` mahallesi.
-- Belediye/kurum: kurumun ili; temsilci mahalle kurumun il/ilçesinden seçilir.
-- İşletme: işletmenin bağlı olduğu mahallenin ili.
-- Bağlam değişince akış kapsamı otomatik olarak hesaplanır:
-  - sakin/misafir: mahalle
-  - kurum/işletme: il
-- Kullanıcı İlçem/İlim sekmelerinde hesabın bölgesi içinde kalır.
-
-Yetkilendirme `hood_scope_feed_page` içinde genişletildi: kullanıcı yalnızca
-sakin/misafir mahallesine veya kurum/işletme hesabının bulunduğu ile ait
-mahallelere akış isteği yapabilir.
+- Belediye/kurum: kurumun ili.
+- İşletme: işletmenin bağlı olduğu il.
+- İşletme hesabına geçişte işletme paneli değil, işletmenin bulunduğu ilin akışı açılır.
+- İşletme bağlamı sayfa yenilenince korunur.
 
 ## Gruplar ve mesajlar
 
 - `groups` tablosuna `institution_id` ve `business_id` eklendi.
-- Hesap bağlamında oluşturulan gruplar ilgili kuruma/işletmeye bağlanıyor.
-- `create_context_group` RPC'si yetki ve konum kontrolünü sunucuda yapıyor.
-- Gruplar ve grup sohbetleri aktif bağlama göre filtreleniyor:
-  - sakin: kişisel gruplar
-  - misafir: misafir mahallesi grupları
-  - kurum: yalnızca o kurumun grupları
-  - işletme: yalnızca o işletmenin grupları
-- Kişisel silinmiş grup/davet/istek kayıtları kurum ve işletme bağlamında gizlenir.
+- Gruplar ve grup sohbetleri aktif hesap bağlamına göre filtrelenir.
+- Kurum/işletme bağlamında oluşturulan gruplar ilgili hesaba bağlanır.
+- Kişisel grup, davet ve silinmiş grup kayıtları kurum/işletme bağlamında gizlenir.
 
-## İşletme geçişi
+## İşletme paylaşımı
 
-- İşletme hesabına geçiş artık işletme paneline değil, işletmenin bulunduğu
-  ilin akışına gidiyor.
-- İşletme bağlamı sayfa yenilense de korunuyor.
-- İşletme paneli İşletmeler sayfasındaki “Yönet” düğmesiyle açılmaya devam eder.
+- `posts.business_id` eklendi.
+- `create_business_post` RPC'si eklendi.
+- İşletme bağlamında ayrı **İşletme paylaşımı** alanı gösterilir.
+- Gönderi işletme adına kaydedilir ve akışta **Onaylı işletme** kimliğiyle görünür.
+- İşletme adına paylaşımda işletmenin mahallesi/ili kullanılır.
 
 ## Testler
 
 - Sakin: Sahil / Mahalle akışı.
 - Misafir: Dikilitaş / Misafir mahalle akışı.
 - Kurum: Yalova / İl akışı.
-- İşletme: Yalova / İl akışı; işletme paneli açılmıyor.
-- Kurum grubu oluşturuldu; kurum bağlamında Gruplar ve Mesajlar'da göründü.
-- Kişisel silinmiş grup kurum bağlamında görünmedi.
+- İşletme: Yalova / İl akışı; akışta işletme paylaşım alanı göründü.
+- Test işletme gönderisi “Mahallemiz.net · Onaylı işletme” olarak oluştu; test kaydı temizlendi.
+- Kurum grubu kurum bağlamında oluşturuldu ve Mesajlar'da göründü.
