@@ -14,7 +14,7 @@
     }
     function setPharmCache(key, data) { try { localStorage.setItem(key, JSON.stringify({ at: Date.now(), data: data })); } catch (e) {} }
     async function activeHoodRegion() {
-      var hood = state.feed.hoodIl && state.feed.hoodIlce ? { il: state.feed.hoodIl, ilce: state.feed.hoodIlce, name: state.feed.hoodName } : null;
+      var hood = state.feed.guestMode && state.profile.guest_hood_id ? { il: state.profile.guest_hood_il, ilce: state.profile.guest_hood_ilce, name: state.profile.guest_hood_name } : (state.feed.hoodIl && state.feed.hoodIlce ? { il: state.feed.hoodIl, ilce: state.feed.hoodIlce, name: state.feed.hoodName } : null);
       if (hood) return hood;
       try {
         var rows = await api('/rest/v1/hoods?select=il,ilce,name&id=eq.' + encodeURIComponent(state.profile.active_hood_id));
@@ -66,7 +66,7 @@
       state.businesses.loading = true;
       state.businesses.error = '';
       try {
-        var hood = state.profile.active_hood_id;
+        var hood = state.feed.guestMode && state.profile.guest_hood_id ? state.profile.guest_hood_id : state.profile.active_hood_id;
         var uid = state.session.user_id;
         state.businesses.rows = await api('/rest/v1/businesses?select=id,name,kind,address_public,avatar_url,verified&hood_id=eq.' + encodeURIComponent(hood) + '&status=eq.active&order=name');
         var rowList = state.businesses.rows || [];
@@ -81,7 +81,7 @@
         }
         try {
           var own = await api('/rest/v1/business_members?select=business_id,role,status,business:businesses(id,name,kind,address_public,avatar_url,status,verified,review_note,applied_at)&profile_id=eq.' + encodeURIComponent(uid) + '&status=eq.active&order=created_at.desc');
-          var ownedRows = own || [];
+          var ownedRows = state.feed.guestMode ? [] : (own || []);
           var activeInst = activeInstitutionAccount();
           var activeBiz = currentBusinessAccount();
           if (activeInst) ownedRows = [];

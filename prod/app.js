@@ -143,7 +143,7 @@
         return '<button type="button" class="prod-tabmenu-item" data-mobile-more="businesses"><span class="prod-tabmenu-ic">' + icon('store', 16) + '</span><span class="prod-tabmenu-txt"><b>' + esc(biz.name) + '</b><small>' + esc(biz.kind || 'İşletme') + ' · ' + status + '</small></span>' + icon('arrow', 14) + '</button>';
       }).join('');
     } else {
-      if (!activeInstitutionAccount() && !currentBusinessAccount()) body += '<button type="button" class="prod-tabmenu-item prod-tabmenu-item--cta" data-mobile-biz-apply="1"><span class="prod-tabmenu-ic">' + icon('plus', 16) + '</span><span class="prod-tabmenu-txt"><b>İşletme başvurusu yap</b><small>İşletmeni mahallene ekle</small></span>' + icon('arrow', 14) + '</button>';
+      if (!state.feed.guestMode && !activeInstitutionAccount() && !currentBusinessAccount()) body += '<button type="button" class="prod-tabmenu-item prod-tabmenu-item--cta" data-mobile-biz-apply="1"><span class="prod-tabmenu-ic">' + icon('plus', 16) + '</span><span class="prod-tabmenu-txt"><b>İşletme başvurusu yap</b><small>İşletmeni mahallene ekle</small></span>' + icon('arrow', 14) + '</button>';
     }
     body += '<div class="prod-tabmenu-section">Mahallemdeki işletmeler</div>';
     if (b.loading && !rows.length) body += '<div class="prod-tabmenu-empty">İşletmeler yükleniyor…</div>';
@@ -3129,7 +3129,7 @@ function toast(text) {
   function renderBusinesses() {
     var b = state.businesses;
     var owned = b.owned || [];
-    var canApplyBusiness = !activeInstitutionAccount() && !currentBusinessAccount();
+    var canApplyBusiness = !state.feed.guestMode && !activeInstitutionAccount() && !currentBusinessAccount();
     var pending = owned.filter(function (x) { return x.business && x.business.status === 'pending'; });
     var activeOwned = owned.filter(function (x) { return x.business && x.business.status === 'active'; });
     return '<div class="prod-grid"><div class="prod-stack">' +
@@ -3392,7 +3392,7 @@ function toast(text) {
   var openInstitutionApply = appliesMod.openInstitutionApply, renderInstitutionApply = appliesMod.renderInstitutionApply, bindInstitutionApply = appliesMod.bindInstitutionApply, openVerificationApply = appliesMod.openVerificationApply, renderVerificationApply = appliesMod.renderVerificationApply, bindVerificationApply = appliesMod.bindVerificationApply;
 
   async function fetchHoodMeta() {
-    var h = await api('/rest/v1/hoods?select=id,il,ilce,name&id=eq.' + encodeURIComponent(state.profile.active_hood_id));
+    var h = await api('/rest/v1/hoods?select=id,il,ilce,name&id=eq.' + encodeURIComponent(state.feed.guestMode && state.profile.guest_hood_id ? state.profile.guest_hood_id : state.profile.active_hood_id));
     var row = h && h[0] ? h[0] : null;
     if (row) {
       state.feed.hoodName = row.name;
