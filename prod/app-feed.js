@@ -425,6 +425,14 @@
       '</div>' : '') +
         (p.poll_options ? renderPollBlock(p) : '') +
         (p.category === 'etkinlik' && p.event_at ? renderRsvpBlock(p) : '') +
+        (!resolved && category === 'yardim' ? (function () {
+          var helpCount = Number(p.help_offers_count) || 0;
+          var mine = !!p.help_my_offer;
+          var mineAuthor = p.author_id === state.session.user_id;
+          var canOffer = !mineAuthor && !state.feed.guestMode && !inst && !biz && state.profile && state.profile.verified;
+          return '<div class="prod-help-box"><div><b>' + (helpCount ? helpCount + ' komşu yardım edebilir' : 'Henüz yardım teklifi yok') + '</b><small>Gönüllüler yalnızca sayı olarak görünür; kimlik paylaşılmaz.</small></div>' +
+            (canOffer ? '<button type="button" class="prod-btn ' + (mine ? 'ghost' : '') + ' sm" data-help-offer="' + p.id + '" data-help-mine="' + (mine ? '1' : '0') + '">' + (mine ? 'Gönüllülüğümü geri al' : 'Yardım edebilirim') + '</button>' : '') + '</div>';
+        })() : '') +
         '<div class="prod-post-actions"><button class="prod-post-action prod-post-action--comments" data-comments="' + p.id + '">' + icon('message', 14) + '<span>Yorumlar</span>' + (commentCount > 0 ? '<b class="prod-post-action-count">' + commentCount + '</b>' : '') + '</button>' +
           '<button class="prod-post-action" data-report="' + p.id + '">' + icon('flag', 13) + '<span>Şikâyet</span></button>' +
           (!inst && !biz && !state.feed.guestMode && !resolved && (category === 'kayip' || category === 'yardim') && p.author_id === state.session.user_id && inResidentContext() ? '<button class="prod-post-action" data-resolve-post="' + p.id + '">' + icon('check', 13) + '<span>Bulundu / kapat</span></button>' : '') +

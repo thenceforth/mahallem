@@ -27,7 +27,7 @@ deploy ve WORKLOG kaydı yapılır.
 - [x] 5. Rol renkleri ve rozetleri (belediye / muhtar / işletme / sakin)
 - [ ] 11. Nöbetçi eczane / pazar takvimi
 - [x] 12. Kayıp/yardım ilanını “Bulundu” olarak kapatma
-- [ ] 13. Yardım talebi + gönüllü akışı
+- [x] 13. Yardım talebi + gönüllü akışı (yardım ilanında gönüllü sayısı, teklif verme/geri alma)
 - [ ] 14. Anket sonuçlarını resmî rapor olarak yayınlama
 
 ### Parti 4 — kurum ve belediye

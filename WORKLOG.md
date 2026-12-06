@@ -152,3 +152,10 @@ Buraya parola, API anahtarı, servis anahtarı veya kişisel veri yazılmaz.
 - **Deploy:** Cloudflare Pages; app.js v281, app-feed v5, styles v168
 - **Not:** UI testinde onay modalı, RPC ve “Bulundu” rozeti doğrulandı; test ilanı temizlendi.
 
+## 2026-12-06 18:36 (Europe/Istanbul)
+- **Aktör:** DSH
+- **Özet:** Yardım talebi + gönüllü akışı eklendi. Yardım ilanlarında gönüllü sayısı, onaylı sakinler için “Yardım edebilirim / geri al” işlemi; gönüllü kimliği gösterilmiyor.
+- **Dosyalar:** backend/supabase/migrations/128_help_offers.sql, prod/app.js, prod/app-feed.js, prod/styles.css, prod/index.html
+- **Deploy:** Cloudflare Pages; app.js v282, app-feed v6, styles v169
+- **Not:** Canlıda yardım kutusu ve gönüllü sayısı doğrulandı; test verisi temizlendi.
+

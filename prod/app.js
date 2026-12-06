@@ -1693,7 +1693,26 @@ function toast(text) {
     var rows = await api('/rest/v1/rpc/hood_scope_feed_page', { method: 'POST', body: JSON.stringify(body) });
     var mapped = mapFeedRows(rows);
     await hydratePollRows(mapped);
+    await hydrateHelpOffers(mapped);
     return mapped;
+  }
+
+  async function hydrateHelpOffers(rows) {
+    var ids = (rows || []).filter(function (p) { return p.category === 'yardim'; }).map(function (p) { return p.id; });
+    if (!ids.length) return;
+    try {
+      var summary = await api('/rest/v1/rpc/help_offer_summary', { method: 'POST', body: JSON.stringify({ p_post_ids: ids }) });
+      var map = {};
+      (summary || []).forEach(function (x) { map[x.post_id] = x; });
+      rows.forEach(function (p) {
+        if (p.category !== 'yardim') return;
+        var x = map[p.id];
+        p.help_offers_count = x ? Number(x.count) || 0 : 0;
+        p.help_my_offer = !!(x && x.mine);
+      });
+    } catch (e) {
+      rows.forEach(function (p) { if (p.category === 'yardim') { p.help_offers_count = 0; p.help_my_offer = false; } });
+    }
   }
 
   async function loadMoreFeed() {
@@ -2740,6 +2759,18 @@ function toast(text) {
           await loadFeed(); renderApp();
           toast('İlan bulundu olarak kapatıldı.');
         } catch (e) { b.disabled = false; toast(e.message || 'İlan kapatılamadı.'); }
+      };
+    });
+    document.querySelectorAll('[data-help-offer]').forEach(function (b) {
+      b.onclick = async function () {
+        var postId = b.dataset.helpOffer;
+        var mine = b.dataset.helpMine === '1';
+        b.disabled = true;
+        try {
+          await api('/rest/v1/rpc/' + (mine ? 'withdraw_help' : 'offer_help'), { method: 'POST', body: JSON.stringify(mine ? { p_post_id: postId } : { p_post_id: postId, p_note: '' }) });
+          toast(mine ? 'Yardım teklifin geri alındı.' : 'Yardım teklifin kaydedildi. Teşekkürler!');
+          await loadFeed(); renderApp();
+        } catch (e) { b.disabled = false; toast(e.message || 'Yardım teklifi kaydedilemedi.'); }
       };
     });
     document.querySelectorAll('[data-report]').forEach(function (b) {
