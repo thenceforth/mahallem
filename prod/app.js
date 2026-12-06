@@ -805,8 +805,8 @@ function toast(text) {
       };
       if (cancel) cancel.onclick = function () { close(false); toast('Okumaya devam edebilirsin. Yazmak istediğinde tekrar sorulur.'); };
       var relogin = document.getElementById('write-gate-relogin');
-      if (relogin) relogin.onclick = function () {
-        if (!confirm('Yazmak için sayfadan ayrılıp yeniden giriş yapacaksın. Devam edilsin mi?')) return;
+      if (relogin) relogin.onclick = async function () {
+        if (!(await siteConfirm({ title: 'Yeniden giriş yapılsın mı?', text: 'Yazmak için sayfadan ayrılıp yeniden giriş yapacaksın.', confirmLabel: 'Devam et', cancelLabel: 'Vazgeç' }))) return;
         clearSession();
         location.href = '/?giris=1';
       };
@@ -1261,7 +1261,7 @@ function toast(text) {
             '<span><b>' + esc(publicName(p.display_name)) + '</b><small>' + esc(hood) + ' · ' + esc(p.user_no || 'sakin') + '</small></span>' +
             (isVerifiedResident() ? verifyBadge('✓') : '') +
           '</button>' +
-          '<button type="button" class="prod-install-side" data-pwa-install="1">' + icon('download', 16) + '<span class="prod-install-label">Uygulamayı yükle</span></button>' +
+          '<button type="button" class="prod-install-side" data-pwa-install="1" aria-label="Uygulamayı yükle" title="Uygulamayı yükle">' + icon('download', 16) + '<span class="prod-install-label">Uygulamayı yükle</span></button>' +
           '<button type="button" class="prod-mobile-wa" id="mobile-wa-btn" aria-label="WhatsApp ile davet et" aria-haspopup="dialog">' + icon('whatsapp', 19) + '</button>' +
           '<button type="button" class="prod-mobile-notif" id="mobile-notif-btn" aria-label="Bildirimler" aria-haspopup="dialog">' + icon('bell', 19) + '<span class="prod-nav-badge" data-nav-notif-badge style="display:none"></span></button>' +
           '<button type="button" class="prod-mobile-menu" id="mobile-menu-btn" aria-label="Hesap menüsü" aria-expanded="false">' +
@@ -1295,7 +1295,7 @@ function toast(text) {
           ? '<button type="button" data-tab-feed="1" class="' + (state.view === 'feed' ? 'on' : '') + '">' + icon('home', 19) + '<span>Akış</span></button>'
           : '<button type="button" data-tab-account="1">' + icon('refresh', 19) + '<span>Hesap</span></button>') +
         '<button type="button" data-tab-menu="kurumlar" class="' + (state.view === 'kurumlar' || state.view === 'kurumlarDiger' ? 'on' : '') + '">' + icon('bank', 19) + '<span>Kurumlar</span></button>' +
-        '<button type="button" data-tab-compose="1" class="prod-tabbar-compose" aria-label="Paylaşım yaz">' + icon('plus', 24) + '<span>Yaz</span></button>' +
+        ((!hasOnlyResidentAccount() && state.view !== 'feed') ? '<button type="button" data-tab-feed="1" class="prod-tabbar-compose" aria-label="Akışa dön">' + icon('home', 24) + '<span>Akış</span></button>' : '<button type="button" data-tab-compose="1" class="prod-tabbar-compose" aria-label="Paylaşım yaz">' + icon('plus', 24) + '<span>Yaz</span></button>') +
         '<button type="button" data-tab-menu="businesses" class="' + (state.view.indexOf('business') === 0 ? 'on' : '') + '">' + icon('store', 19) + '<span>İşletmeler</span></button>' +
         '<button type="button" data-tab-menu="messages" class="' + (state.view === 'messages' || state.view === 'groupChat' || state.view === 'groups' ? 'on' : '') + '">' + icon('message', 19) + '<span>Mesajlar</span><small class="prod-tabbar-sub">Gruplar</small></button>' +
       '</nav>' +
@@ -3306,7 +3306,7 @@ function toast(text) {
 
   async function reviewBusiness(id, approved) {
     var note = '';
-    if (!approved) { note = window.prompt('Red gerekçesi (isteğe bağlı):', '') || ''; }
+    if (!approved) { var rn = await sitePrompt({ title: 'Başvuru reddedilsin mi?', text: 'Red gerekçesini yazabilirsin (isteğe bağlı).', inputType: 'textarea', rows: 3, maxLength: 300, confirmLabel: 'Reddet', cancelLabel: 'Vazgeç' }); if (rn === null) return; note = rn || ''; }
     await api('/rest/v1/rpc/review_business', {
       method: 'POST',
       body: JSON.stringify({ p_business_id: id, p_approved: approved, p_note: note })
@@ -3318,7 +3318,7 @@ function toast(text) {
 
   async function reviewInstitution(id, approved) {
     var note = '';
-    if (!approved) { note = window.prompt('Red gerekçesi (isteğe bağlı):', '') || ''; }
+    if (!approved) { var rn = await sitePrompt({ title: 'Başvuru reddedilsin mi?', text: 'Red gerekçesini yazabilirsin (isteğe bağlı).', inputType: 'textarea', rows: 3, maxLength: 300, confirmLabel: 'Reddet', cancelLabel: 'Vazgeç' }); if (rn === null) return; note = rn || ''; }
     await api('/rest/v1/rpc/review_institution', {
       method: 'POST',
       body: JSON.stringify({ p_institution_id: id, p_approved: approved, p_note: note })
@@ -3372,7 +3372,7 @@ function toast(text) {
     });
     document.querySelectorAll('[data-admin-approve]').forEach(function (b) {
       b.onclick = async function () {
-        if (!confirm('Bu işletmeyi vergi levhasını inceleyip onaylıyor musun?')) return;
+        if (!(await siteConfirm({ title: 'İşletme onaylansın mı?', text: 'Vergi levhasını inceledin ve işletmeyi yayına almak istiyorsun.', confirmLabel: 'Onayla', cancelLabel: 'Vazgeç' }))) return;
         try { await reviewBusiness(b.dataset.adminApprove, true); } catch (e) { toast(e.message || 'Onaylanamadı.'); }
       };
     });
@@ -3389,7 +3389,7 @@ function toast(text) {
     });
     document.querySelectorAll('[data-admin-inst-approve]').forEach(function (b) {
       b.onclick = async function () {
-        if (!confirm('Bu kurum hesabını yetki belgesini inceleyip onaylıyor musun?')) return;
+        if (!(await siteConfirm({ title: 'Kurum hesabı onaylansın mı?', text: 'Yetki belgesini inceledin ve kurum hesabını açmak istiyorsun.', confirmLabel: 'Onayla', cancelLabel: 'Vazgeç' }))) return;
         try { await reviewInstitution(b.dataset.adminInstApprove, true); } catch (e) { toast(e.message || 'Onaylanamadı.'); }
       };
     });
