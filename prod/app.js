@@ -1203,15 +1203,39 @@ function toast(text) {
     return '<div class="prod-ctx-active-card"><span class="prod-ctx-active-ic">' + icon(a.icon, 16) + '</span><div class="prod-ctx-active-txt"><b>' + esc(a.title) + '</b><small>' + esc(a.subtitle) + '</small></div><span class="prod-ctx-active-badge">Aktif</span><button type="button" class="prod-ctx-gear" data-ctx-settings="' + esc(currentAccountTargetId()) + '" aria-label="Aktif hesap ayarları" title="Ayarlar">' + icon('gear', 14) + '</button></div>';
   }
 
+  var railStatsFetching = false;
+  async function ensureRailStats() {
+    if (railStatsFetching || state.feed.guestMode || !state.profile || !state.profile.active_hood_id) return;
+    if (state.feed.stats || state.feed.railStatsTried) return;
+    railStatsFetching = true;
+    try {
+      var hoodId = state.profile.active_hood_id;
+      try {
+        var st = await api('/rest/v1/rpc/hood_stats', { method: 'POST', body: JSON.stringify({ p_hood_id: hoodId }) });
+        state.feed.stats = st && st[0] ? st[0] : null;
+      } catch (e1) { state.feed.stats = null; }
+      try {
+        var rs = await api('/rest/v1/rpc/hood_region_stats', { method: 'POST', body: JSON.stringify({ p_hood_id: hoodId }) });
+        state.feed.regionStats = rs || [];
+      } catch (e2) { state.feed.regionStats = []; }
+      state.feed.railStatsTried = true;
+      renderApp();
+    } finally { railStatsFetching = false; }
+  }
+
   function renderApp() {
     stopLandingPopups();
     var p = state.profile;
     var hood = p && p.active_hood_id ? (state.feed.hoodName || 'Mahalle') : 'Mahalle';
     var isFeed = state.view === 'feed';
-    var isBusinessView = state.view === 'businesses' || state.view === 'businessPanel';
-    var isEventsView = state.view === 'events';
+    var isBusinessPanel = state.view === 'businessPanel';
     var isInstitutionProfile = state.view === 'institutionProfile';
-    var shellHasRail = isFeed || isBusinessView || isEventsView || isInstitutionProfile;
+    var railViews = {
+      feed: 1, mahalle: 1, kurumlar: 1, kurumlarDiger: 1, widget: 1, businesses: 1,
+      groups: 1, groupDetail: 1, groupSite: 1, messages: 1, groupChat: 1,
+      notifications: 1, events: 1, talep: 1, ilanlar: 1, businessPanel: 1
+    };
+    var shellHasRail = !!(railViews[state.view] || isInstitutionProfile);
     var acctInst = activeInstitutionAccount();
     var acctContexts = institutionContexts();
     APP.innerHTML =
@@ -1249,7 +1273,7 @@ function toast(text) {
           '</div>' +
         '</aside>' +
         '<main class="prod-shell-main">' + renderView() + '</main>' +
-        (shellHasRail ? '<aside class="prod-shell-rail">' + (isBusinessView ? renderBusinessRail() : isInstitutionProfile ? renderInstitutionProfileRail() : renderRail()) + '</aside>' : '') +
+        (shellHasRail ? '<aside class="prod-shell-rail">' + (isInstitutionProfile ? renderInstitutionProfileRail() : isBusinessPanel ? renderBusinessRail() : renderRail()) + '</aside>' : '') +
       '</div>' +
       mobileNotifPopHtml() +
       mobileWaPopHtml() +
@@ -1392,6 +1416,7 @@ function toast(text) {
     if (mobileSignout) mobileSignout.onclick = async function () { var ok = await siteConfirm({ title: 'Oturumu kapat?', text: 'Bu cihazdaki oturumun kapatılacak. Yeniden giriş yapman gerekecek.', confirmLabel: 'Çıkış yap', cancelLabel: 'Vazgeç', danger: true }); if (ok) signOut(); };
     bindView();
     bindFeedInteractions();
+    if (shellHasRail) setTimeout(ensureRailStats, 0);
   }
 
   function railInviteCard() {

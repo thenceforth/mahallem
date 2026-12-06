@@ -278,3 +278,37 @@ Buraya parola, API anahtarı, servis anahtarı veya kişisel veri yazılmaz.
 - **Deploy:** Cloudflare Pages; app.js v293, sw shell-v22
 - **Not:** Sembol Eczanesi için canlı href tam adres + Çiftlikköy/Yalova içeriyor.
 
+## 06.12.2026 21:28:47
+- **Aktör:** Claude
+- **Özet:** Koyu mod tamamlandı: styles.css'teki sabit renkler rol bazlı token'a (784 kullanım, 387 token) çevrildi, koyu eşlenikleri üretildi; theme-init.js ile titremesiz açılış, sistem tercihi takibi ve güneş/ay hızlı geçiş düğmesi (kenar çubuğu, açılış sayfası, giriş üst çubuğu, mobil menü) eklendi.
+- **Dosyalar:** prod/styles.css, prod/theme-init.js, prod/app.js, prod/app-auth.js, prod/app-profile.js, prod/index.html, prod/sw.js, marketing/app-test/mock.js, marketing/app-test/index.html
+- **Deploy:** styles v186, app v294, app-auth v3, app-profile v7, theme-init v1, sw shell+1
+- **Not:** Test: ?theme=dark|light URL parametresi tercihi kaydeder. Açık modda görünüm değişmedi (token değerleri özgün hex). Mobil üst çubukta düğme ve menüde 'Açık / koyu görünüm' maddesi var; gerçek telefonda kontrol edilmedi. Statik pazarlama sayfaları (kurum/basın vb.) kendi CSS'ini kullanıyor, kapsam dışı.
+
+## 06.12.2026 21:42:54
+- **Aktör:** Claude
+- **Özet:** Üyelik/giriş zinciri testi (belediye daveti öncesi): canlı sayfalar, Turnstile kapısı, DKIM/DMARC, yeni üye tetikleyicisi, onay kapıları, .bel.tr otomatik onay, gmail+belgeli ve muhtar başvurusu, admin onayı rollback testiyle doğrulandı. Bulgu: aynı belediyenin birden çok personeli mükerrer otomatik onaylı hesap açabiliyordu; 126 ile engellendi.
+- **Dosyalar:** backend/supabase/migrations/126_institution_duplicate_guard.sql
+- **Commit:** 61e5807
+- **Deploy:** gerekmedi (yalnızca DB)
+- **Not:** Canlıda gerçek e-posta ile uçtan uca magic link denenmedi (Turnstile + gerçek posta kutusu gerekir).
+
+## 06.12.2026 22:14:38
+- **Aktör:** Claude
+- **Özet:** Belediye talep modülü: talepler varsayılan özel (yalnızca kurum + talep sahibi); kurum yayına alıp çözüm notu ekleyebilir, uygunsuzu silebilir (yumuşak silme, sakine bildirim); talep üstünden yazışma (özel/herkese açık); sınırdaki sakinler yayınlanan talepleri anonim görür ve yazabilir. Rollback testiyle doğrulandı.
+- **Dosyalar:** backend/supabase/migrations/131_complaints_privacy_thread.sql, prod/app-complaints.js, prod/styles.css
+- **Deploy:** mahallemiz.net
+
+## 06.12.2026 22:20:27
+- **Aktör:** Claude
+- **Özet:** İş ilanı modülü (140): işletmeler ilan açar (10 aktif sınır, son başvuru ≤90 gün), sakinler mahalle/ilçe/il kapsamında görür ve anonim numarayla başvurur; işletme başvuruyu yönetir ve yanıtlar, bildirimler gider. Sakin görünümü 'İş ilanları' menüsü, işletme paneli bölümü 'ilan' modülüyle. Rollback testiyle doğrulandı.
+- **Dosyalar:** backend/supabase/migrations/140_business_jobs.sql, prod/app-jobs.js, prod/app.js, prod/app-business.js
+- **Deploy:** mahallemiz.net
+
+## 2026-12-06 20:26 (Europe/Istanbul)
+- **Aktör:** DSH
+- **Özet:** Sağ yan panel (Bölge istatistikleri, WhatsApp daveti, Mahalle işletmeleri, Etkinlik takvimi) akış dışındaki sayfalarda da görünür hale getirildi. Mahalle, Kurumlar, Talepler, Widget, İşletmeler, İş ilanları, Gruplarım, Mesajlar, Bildirimler ve etkinlikler kapsandı; istatistikler yüklenmemişse otomatik yükleniyor.
+- **Dosyalar:** prod/app.js, prod/index.html, prod/sw.js, marketing/audit/rail-talepler.png
+- **Deploy:** Cloudflare Pages; app.js v297, sw shell-v27
+- **Not:** Canlıda 9 sayfada yan panel ve bölge tablosu doğrulandı; mobilde panel gizli kalmaya devam ediyor.
+
