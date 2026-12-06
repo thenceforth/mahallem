@@ -229,3 +229,10 @@ Buraya parola, API anahtarı, servis anahtarı veya kişisel veri yazılmaz.
 - **Deploy:** Cloudflare Pages; app.js v290, sw shell-v13
 - **Not:** public_platform_stats canlıda yeni alanlarla doğrulandı.
 
+## 2026-12-06 19:08 (Europe/Istanbul)
+- **Aktör:** DSH
+- **Özet:** İşletme plan altyapısı eklendi: business_plans, business_subscriptions, business_plan_summary RPC’si ve işletme panelinde plan/kullanım kartı (ürün, kampanya, modül). Şimdilik tüm modüller ücretsiz.
+- **Dosyalar:** backend/supabase/migrations/133_business_plans.sql, prod/app-business.js, prod/styles.css, prod/index.html, prod/sw.js
+- **Deploy:** Cloudflare Pages; app-business v3, styles v180, sw shell-v14
+- **Not:** İşletme panelinde plan ve kullanım kartı canlıda doğrulandı.
+

@@ -40,7 +40,7 @@ deploy ve WORKLOG kaydı yapılır.
 - [ ] 20. Randevu modülü
 - [x] 21. Sadakat/kampanya modülü (işletme kampanya/promosyon yönetimi mevcut)
 - [x] 22. İşletme kısa link + QR (adresin.mahallemiz.net, kopyala ve QR indir)
-- [ ] 23. Ücretli plan altyapısı
+- [x] 23. Ücretli plan altyapısı (plan tablosu, abonelik, kullanım özeti; tüm modüller şimdilik ücretsiz)
 
 ### Parti 6 — site / veli / görsel
 - [x] 24. Aidat hatırlatma ve toplu bildirim (mevcut site_dues_remind + “Bekleyenlere hatırlatma gönder”)

@@ -3541,3 +3541,12 @@ html[data-theme="dark"] .prod-ack-done { color:var(--prod-brand); }
 .inst-simple .inst-simple-card { display:block; }
 html[data-theme="dark"] .inst-simple-card { background:linear-gradient(135deg,#17291F,#17231C); border-color:#35634A; }
 @media (max-width:640px) { .inst-manage-head { flex-wrap:wrap; } .inst-simple-toggle { margin-left:0; } .inst-simple-actions .prod-btn { flex:1; justify-content:center; } }
+
+/* İşletme planı */
+.biz-plan-features { display:flex; flex-wrap:wrap; gap:5px; margin:2px 0 10px; }
+.biz-plan-features span { padding:4px 8px; border-radius:999px; background:var(--prod-brand-soft); color:var(--prod-brand); font-size:9.5px; font-weight:700; }
+.biz-plan-usage { display:grid; grid-template-columns:repeat(3,1fr); gap:1px; border:1px solid var(--prod-line); border-radius:9px; overflow:hidden; margin-bottom:10px; }
+.biz-plan-usage > div { padding:9px 10px; background:#FCFAF6; }
+.biz-plan-usage b { display:block; color:var(--prod-ink); font-size:17px; }
+.biz-plan-usage span { display:block; margin-top:2px; color:var(--prod-muted); font-size:9.5px; }
+html[data-theme="dark"] .biz-plan-usage > div { background:#122018; }

@@ -13,6 +13,8 @@
         var mods = await api('/rest/v1/modules?select=id,name,description,status&order=name');
         var active = await api('/rest/v1/business_modules?select=module_id&business_id=eq.' + encodeURIComponent(id));
         var docs = await api('/rest/v1/business_documents?select=kind,status,created_at&business_id=eq.' + encodeURIComponent(id));
+        var plan = null;
+        try { plan = await api('/rest/v1/rpc/business_plan_summary', { method: 'POST', body: JSON.stringify({ p_business_id: id }) }); } catch (ePlan) { plan = null; }
         var activeIds = (active || []).map(function (x) { return x.module_id; });
         var products = [], promos = [];
         if (b[0].status === 'active' && activeIds.indexOf('satis') > -1) {
@@ -21,7 +23,7 @@
         if (b[0].status === 'active' && activeIds.indexOf('promosyon') > -1) {
           try { promos = await api('/rest/v1/rpc/business_promos_list', { method: 'POST', body: JSON.stringify({ p_business_id: id }) }) || []; } catch (e2) { promos = []; }
         }
-        state.businesses.panel = { biz: b[0], modules: mods || [], active: activeIds, docs: docs || [], products: products, promos: promos };
+        state.businesses.panel = { biz: b[0], modules: mods || [], active: activeIds, docs: docs || [], products: products, promos: promos, plan: plan };
       } catch (e) {
         state.businesses.panelError = e.message || 'İşletme paneli yüklenemedi.';
         state.businesses.panel = null;
@@ -42,6 +44,10 @@
         (canManage ? '<section class="prod-card" style="margin-top:14px"><h2>Tek sayfa web siten</h2>' +
           '<p class="prod-sub" style="margin-top:-3px">İşletmen için mahallemiz.net üzerinde herkese açık bir vitrin oluştur. Modül kapalıysa otomatik açılır.</p>' +
           '<button class="prod-btn sm" style="margin-top:10px" data-open-site="' + biz.id + '">Site oluştur / düzenle</button></section>' : '') +
+        (canManage && p.plan ? '<section class="prod-card" style="margin-top:14px"><div class="inst-section-head"><div><h2>Plan ve kullanım</h2><p class="prod-sub" style="margin-top:-3px">İşletme planı ve modül kullanımı.</p></div><span class="prod-badge">' + esc(p.plan.plan_name) + '</span></div>' +
+          '<div class="biz-plan-features">' + (p.plan.features || []).map(function (f) { return '<span>✓ ' + esc(f) + '</span>'; }).join('') + '</div>' +
+          '<div class="biz-plan-usage"><div><b>' + Number((p.plan.usage || {}).products || 0) + '</b><span>Ürün</span></div><div><b>' + Number((p.plan.usage || {}).promos || 0) + '</b><span>Kampanya</span></div><div><b>' + Number((p.plan.usage || {}).modules || 0) + '</b><span>Modül</span></div></div>' +
+          '<p class="prod-note">Şu anda tüm modüller ücretsizdir. Ücretli plan altyapısı hazır; ödeme altyapısı açıldığında plan yükseltmesi burada görünecek.</p></section>' : '') +
         (canManage ? '<section class="prod-card" style="margin-top:14px"><h2>Profil fotoğrafı</h2>' +
           '<div class="prod-row" style="align-items:center;gap:12px;margin-top:4px"><span class="prod-profile-photo">' + bizAvatar(biz) + '</span>' +
           '<div><p class="prod-sub" style="margin:0 0 6px">İşletme kartında görünen logo veya fotoğraf.</p>' +
