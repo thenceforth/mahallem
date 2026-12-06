@@ -275,16 +275,58 @@ async function locationTool() {
   }
   const remote = await git(['remote', 'get-url', 'origin']);
   const branch = await git(['branch', '--show-current']);
+  const head = await git(['rev-parse', 'HEAD']);
   const commit = await git(['log', '-1', '--oneline']);
   const status = await git(['status', '--short']);
+  const recentCommits = await git(['log', '-5', '--oneline']);
+  const statusLines = String(status || '').split(/\r?\n/).filter(Boolean);
+  const trackedStatus = statusLines.filter(function (line) { return !line.startsWith('?? '); });
+  const untrackedStatus = statusLines.filter(function (line) { return line.startsWith('?? '); });
+  const remoteMain = await git(['ls-remote', 'origin', 'main']);
+  const remoteHash = String(remoteMain || '').split(/\s+/)[0] || '';
+  const live = { checked_at: new Date().toISOString() };
+  try {
+    const cb = Date.now();
+    const indexRes = await fetch('https://mahallemiz.net/index.html?cb=' + cb, { headers: { 'Cache-Control': 'no-cache' }, signal: AbortSignal.timeout(15000) });
+    const html = await indexRes.text();
+    function pick(re) { const m = html.match(re); return m ? m[1] : null; }
+    live.index_status = indexRes.status;
+    live.live_diag_version = pick(/diag\.js\?v=(\d+)/);
+    live.live_app_version = pick(/app\.js\?v=(\d+)/);
+    live.live_styles_version = pick(/styles\.css\?v=(\d+)/);
+    const diagRes = await fetch('https://mahallemiz.net/diag.js?v=2&cb=' + cb, { headers: { 'Cache-Control': 'no-cache' }, signal: AbortSignal.timeout(15000) });
+    const diag = await diagRes.text();
+    live.live_diag_noise_filter = diag.includes('Zararsız gürültü');
+    live.live_diag_capture_errors = diag.includes('}, true);');
+    const healthRes = await fetch('https://mahallemiz.net/api/health?cb=' + cb, { signal: AbortSignal.timeout(15000) });
+    live.health_status = healthRes.status;
+    live.health = await healthRes.json().catch(function () { return null; });
+  } catch (e) {
+    live.error = e && e.message ? e.message : String(e);
+  }
   return safeJson({
     local_project_root: ROOT,
     project_folder: path.basename(ROOT),
     production_source: path.join(ROOT, 'prod'),
+    node_version: process.version,
+    node_path: process.execPath,
+    system_node_on_path: false,
+    pnpm_path: path.join(os.homedir(), '.dsh', 'dsh-runtimes', 'dsh-primary-runtime', 'dependencies', 'pnpm', 'bin', 'pnpm.cjs'),
     github_remote: remote,
     branch: branch,
+    head_commit: head,
+    remote_main_commit: remoteHash,
+    github_pushed: !!head && !!remoteHash && String(head).indexOf(remoteHash) === 0,
     last_commit: commit,
-    uncommitted_changes: status || '(temiz)',
+    recent_commits: String(recentCommits || '').split(/\r?\n/).filter(Boolean).slice(0, 5),
+    uncommitted_changes: {
+      tracked_count: trackedStatus.length,
+      tracked_changes: trackedStatus.slice(0, 20),
+      untracked_count: untrackedStatus.length,
+      untracked_examples: untrackedStatus.slice(0, 8)
+    },
+    live_site: live,
+    deploy_note: 'GitHub push canlı siteyi güncellemez. Canlıya alma Cloudflare Pages deploy aracıyla yapılır.',
     mcp_config_note: 'Claude Desktop MCP bu yerel kökü MAHALLEMIZ_ROOT ortam değişkeniyle kullanır; GitHub deposu ayrı bir uzak kopyadır.'
   });
 }
@@ -306,7 +348,7 @@ const TOOLS = [
   },
   {
     name: 'mahallemiz_konum',
-    description: 'Mahallemiz projesinin yerel klasörünü, GitHub remote adresini, branch’i, son commit’i ve varsa commitlenmemiş değişiklikleri gösterir.',
+    description: 'Mahallemiz projesinin yerel kökünü, Node sürümünü, GitHub remote/branch’ini, son commitleri, push durumunu, commitlenmemiş değişiklik özetini ve canlı script sürümlerini/health durumunu gösterir.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false }
   },
   {

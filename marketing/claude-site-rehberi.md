@@ -182,3 +182,34 @@ Deploy ve SQL uygulama araçları onay ister; kullanıcı onaylamadan çalışt�
 - `mahallemiz_mail_detayi` — tek e-posta detayı (HTML/metin gövdesi).
 - `mahallemiz_mail_domainleri` — gönderim alan adları ve doğrulama durumu.
 - Ham servis anahtarları Claude'a verilmez; araçlar yerel `.secrets` ile çalışır.
+
+
+## Güncel proje durumu (6 Aralık 2026, doğrulanmış)
+
+- Yerel Node: **v24.21.0**
+  - Yol: `C:\\Users\\mehme\\.dsh\\dsh-runtimes\\dsh-primary-runtime\\dependencies\\node\\bin\\node.exe`
+  - Sistem `node` PATH'te yok; MCP ve deploy araçları mutlak yolu kullanır.
+- pnpm: `C:\\Users\\mehme\\.dsh\\dsh-runtimes\\dsh-primary-runtime\\dependencies\\pnpm\\bin\\pnpm.cjs`
+- GitHub remote ve branch: `https://github.com/thenceforth/mahallem.git` / `main`
+- Son commit: `3972e45` — remote `main` ile aynı. Yani GitHub'a **push edildi**.
+- Canlı kontrol (son doğrulama):
+  - `https://mahallemiz.net/index.html` → `diag.js?v=2`, `app.js?v=265`, `styles.css?v=155`
+  - Canlı `diag.js` v2 içinde gürültü filtresi ve `capture=true` var.
+  - `/api/health` → `200`.
+- Yerelde commitlenmemiş **214 takip edilmeyen** dosya var; bunlar ağırlıklı olarak
+  `marketing/audit/` ekran görüntüleri ve iki HTML önizleme. Takipli kaynak dosyası
+  değişikliği yok kabul edilir; `mahallemiz_konum` bunları sayılı özetler.
+- GitHub'a push canlı siteyi güncellemez; canlıya alma **Cloudflare Pages deploy** ile yapılır.
+- Bu bilgileri canlı olarak `mahallemiz_konum` aracı döndürür:
+  node sürümü, git head/remote hash/push durumu, son commitler, canlı script sürümleri
+  ve health durumu.
+
+## Claude için çalışma akışı
+
+1. `mahallemiz_konum` — güncel yerel/GitHub/canlı durumu al.
+2. `mahallemiz_rehber` — mimari ve hesap modelini oku.
+3. İlgili dosyaları `mahallemiz_dosya_oku` ile incele.
+4. Değişikliği yap; `node --check` ile sözdizimini doğrula.
+5. Gerekirse commit/push; ancak push'un canlıyı güncellemediğini unutma.
+6. Canlıya almak için `mahallemiz_deploy` (confirm=DEPLOY) kullan.
+7. Deploy sonrası `mahallemiz_konum` ile canlı diag/app sürümlerini kontrol et.
