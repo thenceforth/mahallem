@@ -3020,3 +3020,11 @@ button.prod-shell-hood:hover { border-color:#CBDCCF; background:#FFFEFA; }
 .prod-profile-post-metrics { display:flex; flex-wrap:wrap; gap:8px; color:var(--prod-muted); font-size:9.5px; flex:none; }
 .prod-profile-post-metrics span { display:inline-flex; align-items:center; gap:3px; white-space:nowrap; }
 @media (max-width:720px) { .prod-profile-stats { grid-template-columns:1fr 1fr; } .prod-profile-stats > div:nth-child(3) { border-left:0; border-top:1px solid var(--prod-line); } .prod-profile-stats > div:nth-child(4) { border-top:1px solid var(--prod-line); } .prod-profile-post-row { flex-direction:column; } .prod-profile-post-metrics { gap:12px; } }
+
+/* bağlam ayarları çarkı */
+.prod-ctx-row-wrap { position:relative; }
+.prod-ctx-row-wrap .prod-ctx-row { padding-right:33px; }
+.prod-ctx-gear { position:absolute; right:6px; top:50%; transform:translateY(-50%); width:24px; height:24px; display:inline-flex; align-items:center; justify-content:center; border:1px solid #E6E0D3; border-radius:7px; background:#FBF8F1; color:#788B7E; cursor:pointer; padding:0; }
+.prod-ctx-gear:hover { background:#F1F7F2; color:var(--prod-brand); border-color:#CFE1D4; }
+.prod-ctx-gear svg { width:13px; height:13px; }
+.prod-ctx-active-card .prod-ctx-gear { position:static; transform:none; margin-left:2px; flex:none; }

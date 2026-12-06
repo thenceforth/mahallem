@@ -312,6 +312,7 @@
       user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',
       send: '<path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>',
       pin: '<path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/>',
+      gear: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09A1.65 1.65 0 0 0 15 4.6a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9c.14.35.5.6.9.6H21a2 2 0 1 1 0 4h-.09c-.4 0-.76.25-.9.6Z"/>',
       eye: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="2.5"/>',
       info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
       phone: '<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.4 2.1L8.1 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.8 2.1Z"/>',
@@ -2727,7 +2728,7 @@ function toast(text) {
   }
   function mobileActiveAccountCard() {
     var a = activeAccountVisual();
-    return '<div class="prod-ctx-active-card"><span class="prod-ctx-active-ic">' + icon(a.icon, 16) + '</span><div class="prod-ctx-active-txt"><b>' + esc(a.title) + '</b><small>' + esc(a.subtitle) + '</small></div><span class="prod-ctx-active-badge">Aktif</span></div>';
+    return '<div class="prod-ctx-active-card"><span class="prod-ctx-active-ic">' + icon(a.icon, 16) + '</span><div class="prod-ctx-active-txt"><b>' + esc(a.title) + '</b><small>' + esc(a.subtitle) + '</small></div><span class="prod-ctx-active-badge">Aktif</span><button type="button" class="prod-ctx-gear" data-ctx-settings="' + esc(currentAccountTargetId()) + '" aria-label="Aktif hesap ayarları" title="Ayarlar">' + icon('gear', 14) + '</button></div>';
   }
 
   function renderApp() {
@@ -3408,6 +3409,14 @@ function toast(text) {
     if (state.feed.guestMode) return { kind: 'guest', id: null, label: 'Misafir mahalle', hoodId: state.profile && state.profile.guest_hood_id || null };
     return { kind: 'resident', id: null, label: 'Sakin hesabı', hoodId: state.profile && state.profile.active_hood_id || null };
   }
+  function currentAccountTargetId() {
+    var inst = activeInstitutionAccount();
+    if (inst) return 'inst:' + inst.id;
+    var biz = currentBusinessAccount();
+    if (biz) return 'biz:' + biz.id;
+    if (state.feed.guestMode) return 'guest';
+    return 'home';
+  }
   function groupBelongsToContext(g, ctx) {
     if (!g || !ctx) return false;
     if (ctx.kind === 'institution') return g.institution_id === ctx.id;
@@ -3512,11 +3521,12 @@ function toast(text) {
 
   function contextRowHtml(info, active, missingGuest) {
     var target = info ? info.id : 'guest-missing';
-    return '<button type="button" class="prod-ctx-row' + (active ? ' on' : '') + '" data-ctx-target="' + esc(target) + '">' +
+    var gear = info ? '<button type="button" class="prod-ctx-gear" data-ctx-settings="' + esc(target) + '" aria-label="' + esc(info.title) + ' ayarları" title="Ayarlar">' + icon('gear', 14) + '</button>' : '';
+    return '<div class="prod-ctx-row-wrap"><button type="button" class="prod-ctx-row' + (active ? ' on' : '') + '" data-ctx-target="' + esc(target) + '">' +
       (info ? contextAvatarHtml(info) : '<span class="prod-ctx-avatar" data-type="guest">' + icon('pin', 14) + '</span>') +
       '<span class="prod-ctx-row-txt"><b>' + esc(info ? info.title : 'Misafir mahalle seç') + '</b><small>' + esc(info ? info.subtitle : 'Misafir görünüm · yalnızca okuma') + '</small></span>' +
       '<span class="prod-ctx-row-role" data-type="' + (info ? info.type : 'guest') + '">' + esc(info ? info.role : 'Seç') + '</span>' +
-      '<span class="prod-ctx-row-check"' + (active ? '' : ' style="visibility:hidden"') + '>' + icon('check', 14) + '</span></button>';
+      '<span class="prod-ctx-row-check"' + (active ? '' : ' style="visibility:hidden"') + '>' + icon('check', 14) + '</span></button>' + gear + '</div>';
   }
 
   function openContextSwitcher(anchorEl) {
@@ -3589,6 +3599,14 @@ function toast(text) {
         close();
         if (target === 'guest-missing') { openOnboarding('guest'); return; }
         switchContext(target, cur, false);
+      };
+    });
+    wrap.querySelectorAll('[data-ctx-settings]').forEach(function (b) {
+      b.onclick = function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        close();
+        openAccountSettings(b.dataset.ctxSettings);
       };
     });
   }
@@ -3671,6 +3689,40 @@ function toast(text) {
       overlay.remove();
       state.contextSwitching = false;
       toast(err.message || 'Bağlam değiştirilemedi.');
+    }
+  }
+
+  async function openAccountSettings(target) {
+    var current = currentContextInfo().id;
+    if (target !== current) {
+      await switchContext(target, currentContextInfo(), true);
+    }
+    if (target === 'home' || target === 'guest') {
+      state.view = 'profile';
+      await loadProfilePosts();
+      renderApp();
+      return;
+    }
+    if (target.indexOf('inst:') === 0) {
+      var instId = target.slice(5);
+      var inst = institutionContexts().filter(function (x) { return x.id === instId; })[0];
+      if (inst && (inst.member_role === 'sahip' || inst.member_role === 'yonetici' || inst.can_publish)) {
+        openInstitutionProfile(instId);
+      } else {
+        openInstitutionInfo(instId);
+      }
+      return;
+    }
+    if (target.indexOf('biz:') === 0) {
+      var bizId = target.slice(4);
+      state.businessContext = bizId;
+      try { localStorage.setItem('mh.prod.businessContext', bizId); } catch (e) {}
+      state.view = 'businessPanel';
+      state.businesses.panelLoading = true;
+      state.businesses.panelError = '';
+      renderApp();
+      await loadBusinessPanel(bizId);
+      renderApp();
     }
   }
 

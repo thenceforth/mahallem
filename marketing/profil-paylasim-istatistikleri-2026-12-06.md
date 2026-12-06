@@ -19,13 +19,12 @@
 - Profil istatistikleri `account_profile_posts` RPC'sinden geliyor.
 - Görüntülenme sayıları yaklaşık/oturum bazlıdır; bot veya tekrar engelleme için ileride ayrı olay tablosu eklenebilir.
 
-## Ayarlar (çark) önerisi
+## Hesap ayarları çarkı
 
-Mevcut profilde aksiyonlar sağ üstte `Yönetim` ve `Çıkış yap` olarak duruyor.
-Dişli ikon için en doğal yer: profil başlığının sağ üstünde, çıkış düğmesinin yanında
-tek başına küçük bir ikon düğme. Alternatifler:
-1. Sağ üst aksiyon alanı (önerilen)
-2. Sağ sütunda "Hesap ayarları" kartı
-3. Sol menüde profil altında ayrı satır
-
-Bu karar kullanıcıyla birlikte verilecek; henüz konum değiştirilmedi.
+- Bağlam değiştir panelindeki her hesap satırının sağına çark ikonu eklendi.
+- Aktif hesap kartının sağına da çark ikonu eklendi.
+- Çark, o hesabın ayarlarını açar:
+  - sakin → profil/ayarlar
+  - kurum → kurum yönetimi
+  - işletme → işletme paneli
+- Üst sağdaki avatar hesap menüsü olarak kaldı; ayrıca çark konmadı.
