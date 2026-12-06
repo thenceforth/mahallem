@@ -2987,3 +2987,10 @@ body.prod-body {
 .inst-post-status--alert { background:#FBF1DE; color:#8A5A2B; }
 .inst-post-row--removed p { color:#8A6962 !important; text-decoration:line-through; text-decoration-thickness:1px; }
 .inst-post-removed-note { display:block; margin-top:3px; color:#A33A2A !important; font-size:9px; line-height:1.4; }
+
+/* aktif hesap kartı */
+button.prod-shell-hood { width:100%; font:inherit; color:inherit; text-align:left; cursor:pointer; }
+button.prod-shell-hood:hover { border-color:#CBDCCF; background:#FFFEFA; }
+.prod-shell-hood > div { min-width:0; flex:1; }
+.prod-shell-hood b { max-width:100%; }
+.prod-shell-hood small { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%; }

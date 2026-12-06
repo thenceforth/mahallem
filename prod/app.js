@@ -342,6 +342,7 @@
       user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',
       send: '<path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>',
       pin: '<path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/>',
+      eye: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="2.5"/>',
       info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
       phone: '<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.4 2.1L8.1 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.8 2.1Z"/>',
       mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
@@ -2694,6 +2695,28 @@ function toast(text) {
     new MutationObserver(function () { updatePwaUi(); }).observe(document.getElementById('app'), { childList: true });
   }
 
+  function activeAccountCard() {
+    var p = state.profile || {};
+    var hood = state.feed.hoodName || (p.active_hood_name || 'Mahalle');
+    var inst = activeInstitutionAccount();
+    if (inst) {
+      return '<button type="button" class="prod-shell-hood" id="context-switcher" aria-haspopup="dialog" aria-label="Aktif hesap: ' + esc(inst.name) + '. Bağlam değiştir"><span class="prod-shell-hood-ic">' + icon('bank', 16) + '</span>' +
+        '<div><b>' + esc(inst.name) + '</b><small>Kurum hesabı · ' + esc([inst.il, inst.ilce].filter(Boolean).join(' / ')) + '</small></div></button>';
+    }
+    var biz = activeBusinessAccount();
+    if (biz) {
+      var bizLoc = biz.address_public || hood;
+      return '<button type="button" class="prod-shell-hood" id="context-switcher" aria-haspopup="dialog" aria-label="Aktif hesap: ' + esc(biz.name) + '. Bağlam değiştir"><span class="prod-shell-hood-ic">' + icon('store', 16) + '</span>' +
+        '<div><b>' + esc(biz.name) + '</b><small>İşletme hesabı · ' + esc(bizLoc) + '</small></div></button>';
+    }
+    if (state.feed.guestMode) {
+      return '<button type="button" class="prod-shell-hood" id="context-switcher" aria-haspopup="dialog" aria-label="Aktif görünüm: misafir. Bağlam değiştir"><span class="prod-shell-hood-ic">' + icon('eye', 16) + '</span>' +
+        '<div><b>' + esc(p.guest_hood_name || hood) + '</b><small>Misafir görünümü · yalnızca okuma</small></div></button>';
+    }
+    return '<button type="button" class="prod-shell-hood" id="context-switcher" aria-haspopup="dialog" aria-label="Aktif hesap: ' + esc(publicName(p.display_name)) + '. Bağlam değiştir"><span class="prod-shell-hood-ic">' + icon('home', 16) + '</span>' +
+      '<div><b>' + esc(publicName(p.display_name)) + '</b><small>Sakin hesabı · ' + esc(hood) + '</small></div></button>';
+  }
+
   function renderApp() {
     stopLandingPopups();
     var p = state.profile;
@@ -2708,15 +2731,13 @@ function toast(text) {
       '<div class="prod-shell' + (shellHasRail ? '' : ' no-rail') + '">' +
         '<aside class="prod-shell-side">' +
           '<a class="prod-brand" href="./">' + icon('home', 22) + ' Mahallemiz</a>' +
-          '<div class="prod-shell-hood"><span class="prod-shell-hood-ic">' + icon('pin', 16) + '</span>' +
-            '<div><b>' + esc(hood) + '</b><small>Mahallemiz · komşuluk ağı</small></div></div>' +
+          activeAccountCard() +
           '<nav class="prod-shell-nav">' + renderNavGroups() + '</nav>' +
           '<button class="prod-shell-user" id="go-profile">' +
             '<span class="prod-avatar">' + esc(initials(p.display_name)) + '</span>' +
             '<span><b>' + esc(publicName(p.display_name)) + '</b><small>' + esc(hood) + ' · ' + esc(p.user_no || 'sakin') + '</small></span>' +
             (isVerifiedResident() ? verifyBadge('✓') : '') +
           '</button>' +
-          contextTriggerHtml(false) +
           '<button type="button" class="prod-install-side" data-pwa-install="1">' + icon('download', 16) + '<span class="prod-install-label">Uygulamayı yükle</span></button>' +
           '<button type="button" class="prod-mobile-wa" id="mobile-wa-btn" aria-label="WhatsApp ile davet et" aria-haspopup="dialog">' + icon('whatsapp', 19) + '</button>' +
           '<button type="button" class="prod-mobile-notif" id="mobile-notif-btn" aria-label="Bildirimler" aria-haspopup="dialog">' + icon('bell', 19) + '<span class="prod-nav-badge" data-nav-notif-badge style="display:none"></span></button>' +
