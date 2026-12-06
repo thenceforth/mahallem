@@ -425,6 +425,7 @@
       '</div>' : '') +
         (p.poll_options ? renderPollBlock(p) : '') +
         (p.category === 'etkinlik' && p.event_at ? renderRsvpBlock(p) : '') +
+        ((p.institution_id || p.official_alert) ? '<div class="prod-ack"><span>' + (Number(p.ack_count) ? Number(p.ack_count) + ' komşu okudu' : 'Henüz okunmadı') + '</span>' + (p.ack_mine ? '<span class="prod-ack-done">✓ Okundu</span>' : (!state.feed.guestMode ? '<button type="button" class="prod-btn ghost sm" data-ack-post="' + p.id + '">Okudum / anladım</button>' : '')) + '</div>' : '') +
         (!resolved && category === 'yardim' ? (function () {
           var helpCount = Number(p.help_offers_count) || 0;
           var mine = !!p.help_my_offer;

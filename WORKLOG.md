@@ -208,3 +208,10 @@ Buraya parola, API anahtarı, servis anahtarı veya kişisel veri yazılmaz.
 - **Deploy:** Cloudflare Pages; app-bizsite v2, styles v177, sw shell-v10
 - **Not:** Canlıda QR alanı ve adres doğrulandı; sw önbelleği v10’a yükseltildi.
 
+## 2026-12-06 19:04 (Europe/Istanbul)
+- **Aktör:** DSH
+- **Özet:** Resmî duyurulara “Okudum / anladım” işareti eklendi; okundu sayısı ve kendi işaretin görünüyor. Veli görüşmesi takvimi gün gün saat bloklarıyla mevcut akışta doğrulandı.
+- **Dosyalar:** backend/supabase/migrations/132_post_acknowledgements.sql, prod/app.js, prod/app-feed.js, prod/styles.css, prod/index.html, prod/sw.js
+- **Deploy:** Cloudflare Pages; app.js v288, app-feed v9, styles v178, sw shell-v11
+- **Not:** Canlıda okundu sayacı ve işaretleme doğrulandı; test duyurusu temizlendi.
+

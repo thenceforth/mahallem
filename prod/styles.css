@@ -3522,3 +3522,12 @@ html[data-theme="dark"] .site-annual-totals > div { background:#122018; }
 .site-qr-box:empty::after { content:'Site adresi kaydedilince QR oluşur'; color:var(--prod-muted); font-size:10px; text-align:center; }
 html[data-theme="dark"] .site-share-link { background:#122018; }
 html[data-theme="dark"] .site-qr-box { background:#fff; }
+
+/* Resmî duyuru okundu işareti */
+.prod-ack { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin:8px 0 2px; padding:8px 10px; border:1px solid var(--prod-line); border-radius:9px; background:#FBF8F1; }
+.prod-ack > span:first-child { color:var(--prod-muted); font-size:10px; font-weight:700; }
+.prod-ack-done { color:#16694C; font-size:10px; font-weight:800; }
+.prod-ack .prod-btn { flex:none; }
+html[data-theme="dark"] .prod-ack { background:#122018; border-color:var(--prod-line); }
+html[data-theme="dark"] .prod-ack-done { color:var(--prod-brand); }
+@media (max-width:520px) { .prod-ack .prod-btn { width:100%; justify-content:center; } }

@@ -1694,6 +1694,7 @@ function toast(text) {
     var mapped = mapFeedRows(rows);
     await hydratePollRows(mapped);
     await hydrateHelpOffers(mapped);
+    await hydrateAcknowledgements(mapped);
     return mapped;
   }
 
@@ -1712,6 +1713,24 @@ function toast(text) {
       });
     } catch (e) {
       rows.forEach(function (p) { if (p.category === 'yardim') { p.help_offers_count = 0; p.help_my_offer = false; } });
+    }
+  }
+
+  async function hydrateAcknowledgements(rows) {
+    var ids = (rows || []).filter(function (p) { return p.institution_id || p.official_alert; }).map(function (p) { return p.id; });
+    if (!ids.length) return;
+    try {
+      var summary = await api('/rest/v1/rpc/acknowledgement_summary', { method: 'POST', body: JSON.stringify({ p_post_ids: ids }) });
+      var map = {};
+      (summary || []).forEach(function (x) { map[x.post_id] = x; });
+      rows.forEach(function (p) {
+        if (!p.institution_id && !p.official_alert) return;
+        var x = map[p.id];
+        p.ack_count = x ? Number(x.count) || 0 : 0;
+        p.ack_mine = !!(x && x.mine);
+      });
+    } catch (e) {
+      rows.forEach(function (p) { if (p.institution_id || p.official_alert) { p.ack_count = 0; p.ack_mine = false; } });
     }
   }
 
@@ -2759,6 +2778,13 @@ function toast(text) {
           await loadFeed(); renderApp();
           toast('İlan bulundu olarak kapatıldı.');
         } catch (e) { b.disabled = false; toast(e.message || 'İlan kapatılamadı.'); }
+      };
+    });
+    document.querySelectorAll('[data-ack-post]').forEach(function (b) {
+      b.onclick = async function () {
+        b.disabled = true;
+        try { await api('/rest/v1/rpc/acknowledge_post', { method: 'POST', body: JSON.stringify({ p_post_id: b.dataset.ackPost }) }); await loadFeed(); renderApp(); toast('Okundu olarak işaretlendi.'); }
+        catch (e) { b.disabled = false; toast(e.message || 'İşaretlenemedi.'); }
       };
     });
     document.querySelectorAll('[data-help-offer]').forEach(function (b) {

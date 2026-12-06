@@ -34,7 +34,7 @@ deploy ve WORKLOG kaydı yapılır.
 - [x] 16. Kurum panosu (görüntülenme/yorum/etkileşim ve en çok görüntülenen paylaşımlar)
 - [ ] 17. Duyuru şablonları ve zamanlama
 - [ ] 18. Muhtar için basit mod
-- [ ] 19. Resmî duyuruda “okundu/anladım”
+- [x] 19. Resmî duyuruda “okundu/anladım” (okundu sayısı + işaretleme)
 
 ### Parti 5 — işletme ve gelir
 - [ ] 20. Randevu modülü
@@ -46,7 +46,7 @@ deploy ve WORKLOG kaydı yapılır.
 - [x] 24. Aidat hatırlatma ve toplu bildirim (mevcut site_dues_remind + “Bekleyenlere hatırlatma gönder”)
 - [x] 25. Yıllık kasa raporu (aylık gelir/gider/net tablo, yazdır/PDF)
 - [ ] 26. Genel kurul/toplantı modülü
-- [ ] 27. Veli görüşmesi takvim görünümü
+- [x] 27. Veli görüşmesi takvim görünümü (gün gün saat blokları mevcut)
 - [ ] 1. (landing) Açılışta canlı akış ve gerçek sayaçlar
 - [x] 4. Koyu tema + büyük yazı modu
 - [x] 5. (landing) gerçek kayıtlı komşu/mahalle/paylaşım sayacı eklendi (ilk 100 hedefi için hazır)
