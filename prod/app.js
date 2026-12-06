@@ -2730,6 +2730,18 @@ function toast(text) {
         } catch (e) { toast(e.message || 'Yorum silinemedi.'); }
       };
     });
+    document.querySelectorAll('[data-resolve-post]').forEach(function (b) {
+      b.onclick = async function () {
+        var sure = await siteConfirm({ title: 'İlanı kapat?', text: 'Bu kayıp/yardım ilanı “Bulundu” olarak işaretlenecek. Akışta kapanmış görünecek.', confirmLabel: 'Bulundu olarak kapat', cancelLabel: 'Vazgeç' });
+        if (!sure) return;
+        b.disabled = true;
+        try {
+          await api('/rest/v1/rpc/resolve_post', { method: 'POST', body: JSON.stringify({ p_post_id: b.dataset.resolvePost, p_resolved: true }) });
+          await loadFeed(); renderApp();
+          toast('İlan bulundu olarak kapatıldı.');
+        } catch (e) { b.disabled = false; toast(e.message || 'İlan kapatılamadı.'); }
+      };
+    });
     document.querySelectorAll('[data-report]').forEach(function (b) {
       b.onclick = async function () {
         var reason = await sitePrompt({

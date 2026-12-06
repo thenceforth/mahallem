@@ -26,7 +26,7 @@ deploy ve WORKLOG kaydı yapılır.
 - [x] 6. Profil özet + Paylaşımlarım / Yorumlarım sekmeleri
 - [x] 5. Rol renkleri ve rozetleri (belediye / muhtar / işletme / sakin)
 - [ ] 11. Nöbetçi eczane / pazar takvimi
-- [ ] 12. Kayıp ilanını “bulundu” olarak kapatma
+- [x] 12. Kayıp/yardım ilanını “Bulundu” olarak kapatma
 - [ ] 13. Yardım talebi + gönüllü akışı
 - [ ] 14. Anket sonuçlarını resmî rapor olarak yayınlama
 

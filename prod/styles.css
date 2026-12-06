@@ -3337,3 +3337,9 @@ button.site-kpi.hot b { color: var(--prod-brand); }
 .prod-profile-tabs button.on { background:#fff; color:var(--prod-brand); box-shadow:0 2px 7px -3px rgba(22,105,76,.25); }
 .prod-profile-tabs button.on b { background:var(--prod-brand-soft); border-color:var(--prod-brand-soft); color:var(--prod-brand); }
 @media (max-width:520px) { .prod-profile-tabs { width:100%; } .prod-profile-tabs button { flex:1; justify-content:center; } }
+
+/* Bulundu olarak kapatılan ilan */
+.prod-post--resolved { opacity:.82; }
+.prod-post--resolved .prod-post-body { color:var(--prod-muted); }
+.prod-post-resolved { display:inline-flex; align-items:center; gap:3px; border:1px solid #BFDDC8; background:#EFF8F1; color:#16694C; border-radius:999px; padding:2px 7px; font-size:9.5px; font-weight:800; white-space:nowrap; }
+.prod-post-action[data-resolve-post] { color:#16694C; }

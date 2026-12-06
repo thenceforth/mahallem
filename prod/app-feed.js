@@ -411,11 +411,13 @@
       var categoryLabel = categoryLabels[category] || category;
       var postFullTime = p.created_at ? new Date(p.created_at).toLocaleString('tr-TR') : '';
       var postRole = inst ? (inst.kind === 'belediye' ? 'belediye' : 'muhtar') : biz ? 'isletme' : 'sakin';
-      return '<article class="prod-post prod-post--' + postRole + '" data-post-id="' + p.id + '"><div class="prod-post-head"><span class="prod-post-avatar">' + authorAvatar + '</span>' +
+      var resolved = !!p.resolved_at;
+      return '<article class="prod-post prod-post--' + postRole + (resolved ? ' prod-post--resolved' : '') + '" data-post-id="' + p.id + '"><div class="prod-post-head"><span class="prod-post-avatar">' + authorAvatar + '</span>' +
         '<div class="prod-post-ident"><div class="prod-post-author-line"><span class="prod-post-author">' + authorNameHtml + '</span>' + authorBadge + '</div>' +
         '<div class="prod-post-meta"><span class="prod-post-cat prod-post-cat--' + esc(category) + '">' + esc(categoryLabel) + '</span>' +
         '<time class="prod-post-time" title="' + esc(postFullTime) + '" datetime="' + esc(p.created_at || '') + '">' + esc(postTimeLabel(p.created_at)) + '</time>' +
-        (p.edited_at ? '<span class="prod-post-edited" title="' + esc(new Date(p.edited_at).toLocaleString('tr-TR')) + '">· düzenlenmiştir</span>' : '') + '</div></div></div>' +
+        (p.edited_at ? '<span class="prod-post-edited" title="' + esc(new Date(p.edited_at).toLocaleString('tr-TR')) + '">· düzenlenmiştir</span>' : '') +
+        (resolved ? '<span class="prod-post-resolved">✓ Bulundu</span>' : '') + '</div></div></div>' +
         '<div class="prod-post-body">' + esc(p.body) + '</div>' +
       (p.category === 'etkinlik' && (p.event_at || p.event_place) ? '<div class="prod-event-meta">' +
         (p.event_at ? icon('calendar', 14) + ' ' + esc(new Date(p.event_at).toLocaleDateString('tr-TR', { weekday: 'short', day: 'numeric', month: 'short' })) + ' · ' + esc(new Date(p.event_at).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })) : '') +
@@ -425,6 +427,7 @@
         (p.category === 'etkinlik' && p.event_at ? renderRsvpBlock(p) : '') +
         '<div class="prod-post-actions"><button class="prod-post-action prod-post-action--comments" data-comments="' + p.id + '">' + icon('message', 14) + '<span>Yorumlar</span>' + (commentCount > 0 ? '<b class="prod-post-action-count">' + commentCount + '</b>' : '') + '</button>' +
           '<button class="prod-post-action" data-report="' + p.id + '">' + icon('flag', 13) + '<span>Şikâyet</span></button>' +
+          (!inst && !biz && !state.feed.guestMode && !resolved && (category === 'kayip' || category === 'yardim') && p.author_id === state.session.user_id && inResidentContext() ? '<button class="prod-post-action" data-resolve-post="' + p.id + '">' + icon('check', 13) + '<span>Bulundu / kapat</span></button>' : '') +
           (!inst && !biz && p.author_id !== state.session.user_id ? '<button class="prod-post-action" data-block-user="' + p.author_id + '">' + icon('x', 13) + '<span>Engelle</span></button>' : '') +
           (!inst && !biz && !p.poll_options && !state.feed.guestMode && p.author_id === state.session.user_id && inResidentContext() ? '<button class="prod-post-action" data-edit-post="' + p.id + '">' + icon('edit', 13) + '<span>Düzenle</span></button>' : '') +
           (!inst && !biz && !state.feed.guestMode && p.author_id === state.session.user_id && inResidentContext() ? '<button class="prod-post-action prod-post-action--danger" data-delete-post="' + p.id + '">' + icon('trash', 13) + '<span>Sil</span></button>' : '') +

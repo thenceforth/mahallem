@@ -145,3 +145,10 @@ Buraya parola, API anahtarı, servis anahtarı veya kişisel veri yazılmaz.
 - **Deploy:** Cloudflare Pages; app.js v280, app-profile v4, styles v167
 - **Not:** Profil sekmeleri canlıda test edildi (Paylaşımlarım 3, Yorumlarım 7).
 
+## 2026-12-06 18:33 (Europe/Istanbul)
+- **Aktör:** DSH
+- **Özet:** Kayıp/yardım ilanlarına “Bulundu / kapat” özelliği eklendi. posts.resolved_at + resolve_post RPC + akışta kapatma butonu ve “Bulundu” rozeti; kapatılan ilan soluk gösteriliyor.
+- **Dosyalar:** backend/supabase/migrations/127_post_resolved.sql, prod/app-feed.js, prod/app.js, prod/styles.css, prod/index.html
+- **Deploy:** Cloudflare Pages; app.js v281, app-feed v5, styles v168
+- **Not:** UI testinde onay modalı, RPC ve “Bulundu” rozeti doğrulandı; test ilanı temizlendi.
+
