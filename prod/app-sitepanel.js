@@ -685,8 +685,28 @@
       var meetings = sp.events.filter(function (x) { return x.kind === 'meeting' || x.kind === 'general_meeting'; });
       var events = sp.events.filter(function (x) { return x.kind === 'event'; });
       var decisions = sp.events.filter(function (x) { return x.kind === 'decision'; });
+      function localInput(iso) {
+        if (!iso) return '';
+        var d = new Date(iso); if (isNaN(d)) return '';
+        function z(n) { return (n < 10 ? '0' : '') + n; }
+        return d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()) + 'T' + z(d.getHours()) + ':' + z(d.getMinutes());
+      }
+      function evActions(x) {
+        if (!sp.canManage) return '';
+        return '<div class="site-item-actions"><button type="button" class="prod-btn ghost small" data-event-edit="' + x.id + '">Düzenle</button><button type="button" class="prod-btn ghost small danger" data-event-del="' + x.id + '" data-event-kind="' + x.kind + '">Sil</button></div>';
+      }
+      function evEditForm(x) {
+        var isDec = x.kind === 'decision';
+        return '<form class="site-event-edit" data-event-edit-form="' + x.id + '">' +
+          (isDec ? '' : '<label class="prod-field"><span>Tür</span><select class="prod-select" name="kind"><option value="meeting"' + (x.kind === 'meeting' ? ' selected' : '') + '>Toplantı duyurusu</option><option value="general_meeting"' + (x.kind === 'general_meeting' ? ' selected' : '') + '>Genel kurul</option><option value="event"' + (x.kind === 'event' ? ' selected' : '') + '>Etkinlik duyurusu</option></select></label>') +
+          '<label class="prod-field"><span>Başlık</span><input class="prod-input" name="title" maxlength="160" required value="' + esc(x.title) + '"></label>' +
+          (isDec ? '' : '<label class="prod-field"><span>Tarih / saat</span><input class="prod-input" type="datetime-local" name="date" value="' + localInput(x.starts_at) + '"></label><label class="prod-field"><span>Yer</span><input class="prod-input" name="place" maxlength="120" value="' + esc(x.place || '') + '"></label>') +
+          '<label class="prod-field"><span>Açıklama</span><textarea class="prod-textarea" name="desc" rows="3" maxlength="2000">' + esc(x.description || '') + '</textarea></label>' +
+          '<div class="site-item-actions"><button class="prod-btn" type="submit">Kaydet</button><button type="button" class="prod-btn ghost" data-event-edit-cancel>Vazgeç</button></div></form>';
+      }
       function decisionHtml(x) {
-        return '<div class="site-decision"><b>✓ ' + esc(x.title) + '</b>' + (x.description ? '<p>' + esc(x.description) + '</p>' : '') + '</div>';
+        if (sp.editEvent === x.id) return '<div class="site-decision">' + evEditForm(x) + '</div>';
+        return '<div class="site-decision"><b>✓ ' + esc(x.title) + '</b>' + (x.description ? '<p>' + esc(x.description) + '</p>' : '') + evActions(x) + '</div>';
       }
       function rsvpHtml(eventId) {
         var rows = (sp.rsvps || []).filter(function (r) { return r.event_id === eventId; });
@@ -699,7 +719,8 @@
       }
       function meetingHtml(m) {
         var ds = decisions.filter(function (d) { return d.meeting_id === m.id; });
-        return '<section class="prod-card site-meeting-card"><div class="site-item-head"><div><span class="site-type-pill">' + esc(labels[m.kind]) + '</span><h3>' + esc(m.title) + '</h3><small>' + (m.starts_at ? siteDateTime(m.starts_at) : 'Tarih belirtilmedi') + (m.place ? ' · ' + esc(m.place) : '') + '</small></div></div>' +
+        if (sp.editEvent === m.id) return '<section class="prod-card site-meeting-card"><span class="site-type-pill">' + esc(labels[m.kind]) + '</span>' + evEditForm(m) + '</section>';
+        return '<section class="prod-card site-meeting-card"><div class="site-item-head"><div><span class="site-type-pill">' + esc(labels[m.kind]) + '</span><h3>' + esc(m.title) + '</h3><small>' + (m.starts_at ? siteDateTime(m.starts_at) : 'Tarih belirtilmedi') + (m.place ? ' · ' + esc(m.place) : '') + '</small></div>' + evActions(m) + '</div>' +
           (m.description ? '<p class="prod-sub" style="margin:8px 0 0">' + esc(m.description) + '</p>' : '') +
           rsvpHtml(m.id) +
           (ds.length ? '<div class="site-decisions"><p class="prod-eyebrow" style="margin:12px 0 6px">Toplantı kararları</p>' + ds.map(decisionHtml).join('') + '</div>' : '<p class="prod-note" style="margin-top:10px">Henüz karar yazılmadı.</p>') + '</section>';
@@ -707,7 +728,8 @@
       var html = '';
       if (meetings.length) html += meetings.map(meetingHtml).join('');
       if (events.length) html += events.map(function (x) {
-        return '<section class="prod-card site-meeting-card"><div class="site-item-head"><div><span class="site-type-pill event">' + esc(labels[x.kind]) + '</span><h3>' + esc(x.title) + '</h3><small>' + (x.starts_at ? siteDateTime(x.starts_at) : 'Tarih belirtilmedi') + (x.place ? ' · ' + esc(x.place) : '') + '</small></div></div>' +
+        if (sp.editEvent === x.id) return '<section class="prod-card site-meeting-card"><span class="site-type-pill event">' + esc(labels[x.kind]) + '</span>' + evEditForm(x) + '</section>';
+        return '<section class="prod-card site-meeting-card"><div class="site-item-head"><div><span class="site-type-pill event">' + esc(labels[x.kind]) + '</span><h3>' + esc(x.title) + '</h3><small>' + (x.starts_at ? siteDateTime(x.starts_at) : 'Tarih belirtilmedi') + (x.place ? ' · ' + esc(x.place) : '') + '</small></div>' + evActions(x) + '</div>' +
           (x.description ? '<p class="prod-sub" style="margin:8px 0 0">' + esc(x.description) + '</p>' : '') + rsvpHtml(x.id) + '</section>';
       }).join('');
       var orphanDecisions = decisions.filter(function (x) { return !x.meeting_id; });
@@ -1175,6 +1197,37 @@
             await api('/rest/v1/rpc/site_set_feedback_status', { method: 'POST', body: JSON.stringify({ p_feedback_id: s.dataset.feedbackStatus, p_status: s.value }) });
             toast('Durum güncellendi.');
           } catch (err) { toast(err.message || 'Durum güncellenemedi.'); }
+        };
+      });
+      document.querySelectorAll('[data-event-edit]').forEach(function (b) {
+        b.onclick = function () { state.sitePanel.editEvent = b.dataset.eventEdit; renderApp(); };
+      });
+      document.querySelectorAll('[data-event-edit-cancel]').forEach(function (b) {
+        b.onclick = function () { state.sitePanel.editEvent = null; renderApp(); };
+      });
+      document.querySelectorAll('[data-event-edit-form]').forEach(function (f) {
+        f.onsubmit = async function (e) {
+          e.preventDefault();
+          var v = function (n) { var el = f.elements[n]; return el ? el.value : null; };
+          var d = v('date');
+          try {
+            await api('/rest/v1/rpc/group_event_update', { method: 'POST', body: JSON.stringify({ p_event_id: f.dataset.eventEditForm, p_title: v('title'), p_description: v('desc') || '', p_starts_at: d ? new Date(d).toISOString() : null, p_place: v('place') || '', p_kind: v('kind') }) });
+            state.sitePanel.editEvent = null;
+            toast('Güncellendi.');
+            await loadSitePanel();
+          } catch (err) { toast(err.message || 'Güncellenemedi.'); }
+        };
+      });
+      document.querySelectorAll('[data-event-del]').forEach(function (b) {
+        b.onclick = async function () {
+          var isDec = b.dataset.eventKind === 'decision';
+          var sure = await siteConfirm({ title: isDec ? 'Karar silinsin mi?' : 'Duyuru silinsin mi?', text: isDec ? 'Bu karar kaydı kalıcı olarak silinir.' : 'Duyuru, bağlı kararlar ve katılım yanıtları kalıcı olarak silinir.', confirmLabel: 'Sil', cancelLabel: 'Vazgeç' });
+          if (!sure) return;
+          try {
+            await api('/rest/v1/rpc/group_event_delete', { method: 'POST', body: JSON.stringify({ p_event_id: b.dataset.eventDel }) });
+            toast('Silindi.');
+            await loadSitePanel();
+          } catch (err) { toast(err.message || 'Silinemedi.'); }
         };
       });
       var eventForm = document.getElementById('site-event-form');
