@@ -32,7 +32,7 @@ deploy ve WORKLOG kaydı yapılır.
 
 ### Parti 4 — kurum ve belediye
 - [x] 16. Kurum panosu (görüntülenme/yorum/etkileşim ve en çok görüntülenen paylaşımlar)
-- [ ] 17. Duyuru şablonları ve zamanlama
+- [x] 17. Duyuru şablonları ve zamanlama (5 hazır şablon, yayın zamanı; zamanı gelince listede görünür)
 - [x] 18. Muhtar için basit mod (hızlı işlemler + ayrıntılı ekranları gizleme)
 - [x] 19. Resmî duyuruda “okundu/anladım” (okundu sayısı + işaretleme)
 

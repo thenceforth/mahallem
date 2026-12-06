@@ -236,3 +236,10 @@ Buraya parola, API anahtarı, servis anahtarı veya kişisel veri yazılmaz.
 - **Deploy:** Cloudflare Pages; app-business v3, styles v180, sw shell-v14
 - **Not:** İşletme panelinde plan ve kullanım kartı canlıda doğrulandı.
 
+## 2026-12-06 19:10 (Europe/Istanbul)
+- **Aktör:** DSH
+- **Özet:** Duyuru şablonları ve zamanlama eklendi: aidat, kesinti, toplantı, temizlik, güvenlik şablonları; ileri tarihli duyuru planlama. Planlanan duyuru zamanı gelince listede görünür; hemen yayınlananlarda bildirim devam ediyor.
+- **Dosyalar:** backend/supabase/migrations/134_group_announcement_schedule.sql, prod/app-sitepanel.js, prod/index.html, prod/sw.js
+- **Deploy:** Cloudflare Pages; app-sitepanel v6, styles v181, sw shell-v15
+- **Not:** Zamanlama RPC’si canlıda doğrulandı (planlı duyuru listede görünmüyor, zamanı gelince yayınlanacak).
+

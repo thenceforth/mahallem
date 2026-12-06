@@ -366,10 +366,12 @@
           (canPublish ? '<div class="group-ann-actions"><button class="prod-linkbtn" type="button" data-ann-pin="' + a.id + '" data-pinned="' + (a.pinned ? '1' : '0') + '">' + (a.pinned ? 'Sabit kaldır' : 'Sabitle') + '</button><button class="prod-linkbtn site-danger-link" type="button" data-ann-delete="' + a.id + '">Sil</button></div>' : '') + '</div>' +
           (a.body ? '<p class="group-ann-body">' + esc(a.body) + '</p>' : '') + '</section>';
       }).join('') : '<section class="prod-card"><div class="prod-empty"><b>Henüz duyuru yok</b>' + (canPublish ? 'İlk duyuruyu yayınlayarak grubu bilgilendir.' : 'Yönetici duyuru yayınladığında burada görünecek.') + '</div></section>';
-      var form = canPublish ? '<section class="prod-card site-form-card"><h2>Yeni duyuru</h2><p class="prod-sub site-sub-tight">Grubun tamamına görünür ve bildirim gönderilir.</p><form id="group-announcement-form">' +
+      var form = canPublish ? '<section class="prod-card site-form-card"><h2>Yeni duyuru</h2><p class="prod-sub site-sub-tight">Şablon seç, düzenle; istersen ileri bir tarihte yayınlanmak üzere planla.</p><form id="group-announcement-form">' +
+        '<label class="prod-field"><span>Hazır şablon <small>isteğe bağlı</small></span><select class="prod-select" id="ann-template"><option value="">Şablon seç…</option><option value="aidat">Aidat hatırlatması</option><option value="su">Su / elektrik kesintisi</option><option value="toplanti">Toplantı çağrısı</option><option value="temizlik">Temizlik / ortak alan</option><option value="guvenlik">Güvenlik bilgilendirmesi</option></select></label>' +
         '<label class="prod-field"><span>Başlık</span><input class="prod-input" id="ann-title" maxlength="160" required placeholder="Örn. Asansör bakımı hakkında"></label>' +
         '<label class="prod-field"><span>Duyuru metni</span><textarea class="prod-textarea" id="ann-body" rows="5" maxlength="5000" placeholder="Duyuru detayları…"></textarea></label>' +
-        '<label class="prod-consent"><input type="checkbox" id="ann-pinned"><span>Önemli — panonun üstüne sabitle</span></label><button class="prod-btn" type="submit">Duyuruyu yayınla</button></form></section>' : '';
+        '<label class="prod-field"><span>Yayın zamanı <small>boş bırakırsan hemen yayınlanır</small></span><input class="prod-input" type="datetime-local" id="ann-schedule"></label>' +
+        '<label class="prod-consent"><input type="checkbox" id="ann-pinned"><span>Önemli — panonun üstüne sabitle</span></label><button class="prod-btn" type="submit">Duyuruyu yayınla / planla</button></form></section>' : '';
       return '<div class="site-admin-grid"><div class="prod-feed-list">' + cards + '</div>' + form + '</div>';
     }
 
@@ -726,9 +728,11 @@
       var pinned = document.getElementById('ann-pinned');
       if (!title || title.value.trim().length < 2) { toast('Duyuru başlığı gerekli.'); return; }
       try {
-        await api('/rest/v1/rpc/group_announcement_add', { method: 'POST', body: JSON.stringify({ p_group_id: state.sitePanel.groupId, p_title: title.value, p_body: body ? body.value : '', p_pinned: !!(pinned && pinned.checked) }) });
+        var schedule = document.getElementById('ann-schedule');
+        var scheduledIso = schedule && schedule.value ? new Date(schedule.value).toISOString() : null;
+        await api('/rest/v1/rpc/group_announcement_add', { method: 'POST', body: JSON.stringify({ p_group_id: state.sitePanel.groupId, p_title: title.value, p_body: body ? body.value : '', p_pinned: !!(pinned && pinned.checked), p_scheduled_at: scheduledIso }) });
         await loadSitePanel();
-        toast('Duyuru yayınlandı.');
+        toast(scheduledIso && new Date(scheduledIso) > new Date() ? 'Duyuru planlandı.' : 'Duyuru yayınlandı.');
       } catch (e) { toast(e.message || 'Duyuru yayınlanamadı.'); }
     }
 
@@ -926,6 +930,19 @@
       document.querySelectorAll('[data-veli-close-slot]').forEach(function (b) {
         b.onclick = function () { closeVeliSlot(b.dataset.veliCloseSlot); };
       });
+      var annTemplate = document.getElementById('ann-template');
+      var annTemplateData = {
+        aidat: ['Aidat ödeme hatırlatması', 'Sayın sakinler, bu dönem aidat ödemelerinizi son ödeme tarihine kadar yapmanızı rica ederiz. Ödeme yaptıysanız bu mesajı dikkate almayınız.'],
+        su: ['Planlı su/elektrik kesintisi', 'Sayın sakinler, bakım çalışması nedeniyle belirtilen saatlerde su/elektrik kesintisi yaşanabilir. Önleminizi almanızı rica ederiz.'],
+        toplanti: ['Olağan toplantı çağrısı', 'Sayın sakinler, site yönetimi olarak olağan toplantımızı belirtilen tarih ve saatte yapacağız. Katılımınızı bekleriz.'],
+        temizlik: ['Ortak alan temizliği', 'Sayın sakinler, ortak alan temizliği belirtilen tarihte yapılacaktır. Eşyalarınızı kaldırmanızı rica ederiz.'],
+        guvenlik: ['Güvenlik bilgilendirmesi', 'Sayın sakinler, site güvenliği için giriş-çıkış kurallarına ve kapıların kapatılmasına özen göstermenizi rica ederiz.']
+      };
+      if (annTemplate) annTemplate.onchange = function () {
+        var t = annTemplateData[annTemplate.value]; if (!t) return;
+        var tt = document.getElementById('ann-title'); var bb = document.getElementById('ann-body');
+        if (tt) tt.value = t[0]; if (bb) bb.value = t[1];
+      };
       var annForm = document.getElementById('group-announcement-form');
       if (annForm) annForm.onsubmit = function (e) { e.preventDefault(); addGroupAnnouncement(); };
       document.querySelectorAll('[data-ann-pin]').forEach(function (b) {
