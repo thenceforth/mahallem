@@ -25,6 +25,7 @@
     consentFilter: 'all',
     daily: [],
     traffic: null,
+    trafficUsers: [],
     trafficRange: 30,
     tab: 'overview',
     loading: false,
@@ -209,7 +210,8 @@
       api('/rest/v1/rpc/admin_moderation_terms', { method: 'POST', body: '{}' }),
       api('/rest/v1/rpc/admin_daily_metrics', { method: 'POST', body: JSON.stringify({ p_days: 14 }) }),
       api('/rest/v1/rpc/admin_traffic_stats', { method: 'POST', body: JSON.stringify({ p_days: state.trafficRange }) }),
-      api('/rest/v1/rpc/admin_moderation_reviews', { method: 'POST', body: '{}' })
+      api('/rest/v1/rpc/admin_moderation_reviews', { method: 'POST', body: '{}' }),
+      api('/rest/v1/rpc/admin_traffic_users', { method: 'POST', body: JSON.stringify({ p_days: 1 }) })
     ]);
     state.businesses = res[0] || [];
     state.institutions = res[1] || [];
@@ -225,6 +227,7 @@
     state.daily = res[11] || [];
     state.traffic = res[12] || null;
     state.moderationReviews = res[13] || [];
+    state.trafficUsers = res[14] || [];
   }
 
   function gate(title, text, kind) {
@@ -431,6 +434,13 @@
     return '<div class="adm-traffic">' +
       '<div class="adm-traffic-top"><div><span class="adm-eyebrow">Trafik analizi</span><h2>Site performansı</h2></div><div class="adm-traffic-controls"><div class="adm-range">' + [1,7,30,90].map(function (d) { return '<button type="button" class="' + (state.trafficRange === d ? 'on' : '') + '" data-traffic-range="' + d + '">' + d + ' gün</button>'; }).join('') + '</div><button class="prod-btn ghost sm" type="button" id="adm-traffic-export">CSV</button></div></div>' +
       '<div class="adm-kpi-grid adm-kpi-grid--traffic">' + kpis.map(function (k) { return '<div class="adm-kpi adm-kpi--' + k[3] + '"><span>' + k[0] + '</span><b>' + k[1] + '</b><small>' + k[2] + '</small></div>'; }).join('') + '</div>' +
+      (function () {
+        var users = state.trafficUsers || [];
+        var rows = users.length ? users.map(function (u) {
+          return '<button type="button" class="adm-visitor-row" data-profile="' + esc(u.id) + '"><span class="adm-profile-avatar sm">' + esc(avatar(u.display_name || 'Komşu')) + '</span><span class="adm-visitor-main"><b>' + esc(publicName(u.display_name || 'Komşu')) + '</b><small>' + esc(u.user_no || '—') + ' · ' + esc(u.role === 'admin' ? 'Yönetici' : u.role === 'moderator' ? 'Moderatör' : 'Sakin') + '</small></span><span class="adm-visitor-meta"><b>' + Number(u.opens || 0) + '</b><small>açılış</small></span><span class="adm-visitor-meta"><b>' + esc(fmtDateTime(u.last_seen)) + '</b><small>son görülme</small></span></button>';
+        }).join('') : '<div class="adm-empty">Bugün giriş yapmış ziyaretçi kaydı yok.</div>';
+        return '<section class="adm-panel adm-visitors-panel"><div class="adm-panel-head"><div><span class="adm-eyebrow">Bugün</span><h3>Ziyaret eden üyeler</h3></div><span class="adm-badge active">' + users.length + ' üye</span></div><div class="adm-visitors-list">' + rows + '</div><p class="adm-meta" style="margin:10px 0 0">Yalnızca giriş yapmış üyeler listelenir; anonim ziyaretçiler kimliklendirilmez.</p></section>';
+      })() +
       '<div class="adm-overview-grid"><section class="adm-panel"><div class="adm-panel-head"><div><span class="adm-eyebrow">' + trafficRangeLabel() + '</span><h3>Ziyaretçi hareketi</h3></div><span class="adm-panel-note">Açılış · oturum · tekil</span></div>' + renderTrafficChart(daily) + '</section>' +
         '<section class="adm-panel"><div class="adm-panel-head"><div><span class="adm-eyebrow">Dönüşüm</span><h3>Ziyaretçi yolculuğu</h3></div></div>' + renderTrafficFunnel(t) + '</section></div>' +
       '<div class="adm-overview-grid"><section class="adm-panel"><div class="adm-panel-head"><div><span class="adm-eyebrow">' + trafficRangeLabel() + '</span><h3>En çok açılan sayfalar</h3></div></div>' + (paths.length ? '<div class="adm-traffic-table">' + paths.map(function (p) { return '<div class="adm-traffic-tr"><span><b>' + esc(trafficPathLabel(p.path)) + '</b><small>' + esc(p.path || '/') + '</small></span><span><b>' + Number(p.count) + '</b><small>açılış</small></span><span><b>' + Number(p.unique) + '</b><small>tekil</small></span></div>'; }).join('') + '</div>' : '<div class="adm-meta">Veri yok.</div>') + '</section>' +
@@ -439,14 +449,19 @@
         '<section class="adm-panel"><div class="adm-panel-head"><div><span class="adm-eyebrow">' + trafficRangeLabel() + '</span><h3>Cihaz ve tarayıcı</h3></div></div><div class="adm-split-breakdown"><div>' + trafficBreakdown(devices, 'device', function (v) { return v; }, false) + '</div><div>' + trafficBreakdown(browsers, 'browser', function (v) { return v; }, false) + '</div></div></section></div>' +
       '<div class="adm-overview-grid"><section class="adm-panel"><div class="adm-panel-head"><div><span class="adm-eyebrow">Son 7 gün</span><h3>Saatlik yoğunluk</h3></div><span class="adm-panel-note">Europe/Istanbul</span></div><div class="adm-hour-chart">' + hours.map(function (h) { return '<div class="adm-hour-col" title="' + String(h.hour).padStart(2,'0') + ':00 · ' + Number(h.count) + ' açılış"><i style="height:' + Math.max(2, Math.round((Number(h.count)||0) / maxHour * 100)) + '%"></i><span>' + (h.hour % 3 === 0 ? String(h.hour).padStart(2,'0') : '') + '</span></div>'; }).join('') + '</div></section>' +
         '<section class="adm-panel"><div class="adm-panel-head"><div><span class="adm-eyebrow">' + trafficRangeLabel() + '</span><h3>Haftalık yoğunluk haritası</h3></div></div>' + renderTrafficHeatmap(t) + '</section></div>' +
-      '<section class="adm-panel adm-traffic-note-panel"><div class="adm-panel-head"><div><span class="adm-eyebrow">Gizlilik</span><h3>Toplu trafik verisi</h3></div><span class="adm-badge active">Anonim</span></div><p class="adm-traffic-note">IP adresi, tam kullanıcı aracısı veya kişisel ziyaret geçmişi gösterilmez. Yalnızca toplu oturum, sayfa ve cihaz kategorileri raporlanır. Bot trafiği hariç tutulur; ham kayıtlar 2 yıl sonra otomatik temizlenir.</p><div class="adm-system-row"><span>Giriş yapmış / anonim</span><b>' + loggedRange + ' / ' + (Number(totals.anonymous_range) || 0) + '</b></div><div class="adm-system-row"><span>Sayfa / oturum</span><b>' + pagesPerSession + '</b></div><div class="adm-system-row"><span>Veri aralığı</span><b>' + trafficRangeLabel() + '</b></div></section>' +
+      '<section class="adm-panel adm-traffic-note-panel"><div class="adm-panel-head"><div><span class="adm-eyebrow">Gizlilik</span><h3>Toplu trafik verisi</h3></div><span class="adm-badge active">Anonim</span></div><p class="adm-traffic-note">IP adresi ve tam kullanıcı aracısı gösterilmez. Giriş yapmış üyelerin bugünkü ziyaretleri ve son görülme zamanı yöneticiye gösterilir; anonim ziyaretçiler kimliklendirilmez. Bot trafiği hariç tutulur; ham kayıtlar 2 yıl sonra otomatik temizlenir.</p><div class="adm-system-row"><span>Giriş yapmış / anonim</span><b>' + loggedRange + ' / ' + (Number(totals.anonymous_range) || 0) + '</b></div><div class="adm-system-row"><span>Sayfa / oturum</span><b>' + pagesPerSession + '</b></div><div class="adm-system-row"><span>Veri aralığı</span><b>' + trafficRangeLabel() + '</b></div></section>' +
       '</div>';
   }
 
   async function loadTraffic() {
     try {
-      state.traffic = await api('/rest/v1/rpc/admin_traffic_stats', { method: 'POST', body: JSON.stringify({ p_days: state.trafficRange }) });
-    } catch (e) { state.traffic = null; }
+      var res = await Promise.all([
+        api('/rest/v1/rpc/admin_traffic_stats', { method: 'POST', body: JSON.stringify({ p_days: state.trafficRange }) }),
+        api('/rest/v1/rpc/admin_traffic_users', { method: 'POST', body: JSON.stringify({ p_days: 1 }) })
+      ]);
+      state.traffic = res[0] || null;
+      state.trafficUsers = res[1] || [];
+    } catch (e) { state.traffic = null; state.trafficUsers = []; }
   }
 
   function exportTrafficCsv() {
