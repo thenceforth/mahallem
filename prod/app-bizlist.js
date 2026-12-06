@@ -68,7 +68,7 @@
       try {
         var hh = null; try { hh = await ctx.resolveHood(); } catch (e0) {} var hood = hh && hh.id ? hh.id : state.profile.active_hood_id;
         var uid = state.session.user_id;
-        state.businesses.rows = await api('/rest/v1/businesses?select=id,name,kind,address_public,avatar_url,verified&hood_id=eq.' + encodeURIComponent(hood) + '&status=eq.active&order=name');
+        state.businesses.rows = await api('/rest/v1/businesses?select=id,name,kind,address_public,avatar_url,verified&' + (await ctx.hoodFilter()) + '&status=eq.active&order=name');
         var rowList = state.businesses.rows || [];
         if (rowList.length) {
           try {

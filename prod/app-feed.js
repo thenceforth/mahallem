@@ -162,18 +162,28 @@
       var filterHood = f.hoodName || 'Mahalle';
       var filterIlce = f.hoodIlce || 'İlçe';
       var filterIl = f.hoodIl || 'İl';
+      var belScopes = activeInst && activeInst.kind === 'belediye' ? (activeInst.belde ? ['belde', 'ilce', 'il'] : ['ilce', 'il']) : null;
+      var belIlce = activeInst && activeInst.ilce ? activeInst.ilce : filterIlce;
+      var belName = activeInst && activeInst.belde ? activeInst.belde : '';
+      function crumb(sc, txt) { return '<span class="prod-filter-crumb' + (scope === sc ? ' on' : '') + '">' + esc(txt) + '</span>'; }
+      function ftab(sc, title, sub) { return '<button type="button" class="prod-feed-filter-tab' + (scope === sc ? ' on' : '') + '" data-feed-scope="' + sc + '"><b>' + esc(title) + '</b><small>' + esc(sub) + '</small></button>'; }
+      var crumbsHtml, tabsHtml;
+      if (belScopes) {
+        scopeTitles = { belde: 'Belde akışı', ilce: belName ? 'İlçe akışı' : 'Belediye sınırları akışı', il: 'İl akışı' };
+        crumbsHtml = crumb('il', filterIl) + icon('chevron-right', 11) + crumb('ilce', belIlce) + (belName ? icon('chevron-right', 11) + crumb('belde', belName) : '');
+        tabsHtml = '<div class="prod-feed-filter-tabs">' + (belName ? ftab('belde', 'Beldem', belName) : '') + ftab('ilce', belName ? 'İlçem' : 'Belediye sınırları', belIlce) + ftab('il', 'İlim', filterIl) + '</div>';
+      } else {
+        crumbsHtml = crumb('il', filterIl) + icon('chevron-right', 11) + crumb('ilce', filterIlce) + icon('chevron-right', 11) + crumb('mahalle', filterHood);
+        tabsHtml = '<div class="prod-feed-filter-tabs">' + ftab('mahalle', 'Mahallem', filterHood) + ftab('ilce', 'İlçem', filterIlce) + ftab('il', 'İlim', filterIl) + '</div>';
+      }
       var feedFilter = '<section class="prod-feed-filter" aria-label="Akış konumu filtresi">' +
         '<div class="prod-feed-filter-head"><b>Akış konumu</b><span class="prod-feed-filter-badge">Filtre</span></div>' +
-        '<div class="prod-feed-filter-crumbs"><span class="prod-filter-crumb' + (scope === 'il' ? ' on' : '') + '">' + esc(filterIl) + '</span>' + icon('chevron-right', 11) + '<span class="prod-filter-crumb' + (scope === 'ilce' ? ' on' : '') + '">' + esc(filterIlce) + '</span>' + icon('chevron-right', 11) + '<span class="prod-filter-crumb' + (scope === 'mahalle' ? ' on' : '') + '">' + esc(filterHood) + '</span></div>' +
-        '<div class="prod-feed-filter-tabs">' +
-          '<button type="button" class="prod-feed-filter-tab' + (scope === 'mahalle' ? ' on' : '') + '" data-feed-scope="mahalle"><b>Mahallem</b><small>' + esc(filterHood) + '</small></button>' +
-          '<button type="button" class="prod-feed-filter-tab' + (scope === 'ilce' ? ' on' : '') + '" data-feed-scope="ilce"><b>İlçem</b><small>' + esc(filterIlce) + '</small></button>' +
-          '<button type="button" class="prod-feed-filter-tab' + (scope === 'il' ? ' on' : '') + '" data-feed-scope="il"><b>İlim</b><small>' + esc(filterIl) + '</small></button>' +
-        '</div>' +
+        '<div class="prod-feed-filter-crumbs">' + crumbsHtml + '</div>' +
+        tabsHtml +
         '<p class="prod-feed-filter-hint">' + icon('info', 12) + '<span>Buradaki seçim <b>yalnızca görünen akışı</b> filtreler; paylaşım kapsamını değiştirmez.</span></p>' +
       '</section>';
       var header = '<div class="prod-page-h"><div>' +
-        '<p class="prod-eyebrow">' + esc(scope === 'mahalle' ? (f.hoodName || 'Mahallen') : (scope === 'il' ? (f.hoodIl || 'İl') : (f.hoodIlce || 'İlçe'))) + ' · kapsam</p>' +
+        '<p class="prod-eyebrow">' + esc(scope === 'mahalle' ? (f.hoodName || 'Mahallen') : (scope === 'il' ? (f.hoodIl || 'İl') : scope === 'belde' ? (belName || 'Belde') : (belScopes ? belIlce : (f.hoodIlce || 'İlçe')))) + ' · kapsam</p>' +
         '<h1 class="prod-title">' + scopeTitles[scope] + '</h1>' +
         (scopeSub ? '<p class="prod-sub">' + scopeSub + '</p>' : '') + '</div></div>';
       var activeAlerts = scope === 'mahalle' ? (f.posts || []).filter(function (p) {

@@ -945,7 +945,7 @@ function toast(text) {
       state.profile.digest_enabled = false;
     }
     try {
-      var im = await api('/rest/v1/institution_members?select=role,status,can_publish,institution:institutions(id,kind,name,il,ilce,hood_id,alert_scope,alert_ilce,status,verified,avatar_url,contact_phone,contact_email,contact_website)&profile_id=eq.' + encodeURIComponent(state.session.user_id) + '&status=eq.active');
+      var im = await api('/rest/v1/institution_members?select=role,status,can_publish,institution:institutions(id,kind,name,il,ilce,hood_id,belde,alert_scope,alert_ilce,status,verified,avatar_url,contact_phone,contact_email,contact_website)&profile_id=eq.' + encodeURIComponent(state.session.user_id) + '&status=eq.active');
       state.profile.institutions = (im || []).map(function (x) {
         var inst = x.institution;
         if (!inst) return null;
@@ -1142,7 +1142,14 @@ function toast(text) {
     new MutationObserver(function () { updatePwaUi(); }).observe(document.getElementById('app'), { childList: true });
   }
 
+  function belediyeScopes() {
+    var i = activeInstitutionAccount();
+    if (!i || i.kind !== 'belediye') return null;
+    return i.belde ? ['belde', 'ilce', 'il'] : ['ilce', 'il'];
+  }
   function defaultFeedScope() {
+    var bs = belediyeScopes();
+    if (bs) return bs[0];
     if (activeInstitutionAccount() || currentBusinessAccount()) return 'il';
     return 'mahalle';
   }
@@ -1155,9 +1162,13 @@ function toast(text) {
     var inst = activeInstitutionAccount();
     if (inst) {
       if (inst._feedHood) return inst._feedHood;
-      if (inst.hood_id) {
+      if (inst.hood_id && inst.kind !== 'belediye') {
         inst._feedHood = await hoodInfoById(inst.hood_id);
         if (inst._feedHood) return inst._feedHood;
+      }
+      if (inst.belde && inst.ilce) {
+        var byBelde = await api('/rest/v1/hoods?select=id,name,il,ilce,belde&status=eq.active&il=eq.' + encodeURIComponent(inst.il || '') + '&ilce=eq.' + encodeURIComponent(inst.ilce) + '&belde=eq.' + encodeURIComponent(inst.belde) + '&order=name.asc&limit=1');
+        if (byBelde && byBelde[0]) { inst._feedHood = byBelde[0]; return inst._feedHood; }
       }
       var byIlce = await api('/rest/v1/hoods?select=id,name,il,ilce&status=eq.active&il=eq.' + encodeURIComponent(inst.il || '') + (inst.ilce ? '&ilce=eq.' + encodeURIComponent(inst.ilce) : '') + '&order=name.asc&limit=1');
       if (!byIlce || !byIlce.length) byIlce = await api('/rest/v1/hoods?select=id,name,il,ilce&status=eq.active&il=eq.' + encodeURIComponent(inst.il || '') + '&order=name.asc&limit=1');
@@ -1873,7 +1884,7 @@ function toast(text) {
   }
 
   async function setFeedScope(scope) {
-    if (scope !== 'mahalle' && scope !== 'ilce' && scope !== 'il') return;
+    if (scope !== 'mahalle' && scope !== 'belde' && scope !== 'ilce' && scope !== 'il') return;
     if (scope === state.feed.scope || state.feed.switching) return;
     state.feed.switching = true;
     state.view = 'feed';
@@ -2246,7 +2257,7 @@ function toast(text) {
         state.businessContext = null;
         try { localStorage.removeItem('mh.prod.businessContext'); } catch (e) {}
         state.feed.guestMode = false;
-        state.feed.scope = 'il';
+        state.feed.scope = defaultFeedScope();
         state.view = 'feed';
         await loadFeed();
         renderApp();
@@ -2927,7 +2938,7 @@ function toast(text) {
   // ------------------------------------------------------------------
   // işletmeler
   // ------------------------------------------------------------------
-  var bizlistMod = window.MHMods.bizlist({ resolveHood: function () { return resolveAccountFeedHood.apply(this, arguments); }, api: function () { return api.apply(this, arguments); }, activeInstitutionAccount: function () { return activeInstitutionAccount.apply(this, arguments); }, currentBusinessAccount: function () { return currentBusinessAccount.apply(this, arguments); }, state: state });
+  var bizlistMod = window.MHMods.bizlist({ hoodFilter: function () { return areaHoodFilter.apply(this, arguments); }, resolveHood: function () { return resolveAccountFeedHood.apply(this, arguments); }, api: function () { return api.apply(this, arguments); }, activeInstitutionAccount: function () { return activeInstitutionAccount.apply(this, arguments); }, currentBusinessAccount: function () { return currentBusinessAccount.apply(this, arguments); }, state: state });
   var loadBusinesses = bizlistMod.loadBusinesses, loadDutyPharmacies = bizlistMod.loadDutyPharmacies, loadNearbyPharmacies = bizlistMod.loadNearbyPharmacies;
 
   function openImageCrop(file, opts) {
@@ -3391,9 +3402,25 @@ function toast(text) {
   var appliesMod = window.MHMods.applies({ isVerifiedResident: function () { return isVerifiedResident.apply(this, arguments); }, setPendingAccount: function () { return setPendingAccount.apply(this, arguments); }, clearPendingAccount: function () { return clearPendingAccount.apply(this, arguments); }, esc: function () { return esc.apply(this, arguments); }, icon: function () { return icon.apply(this, arguments); }, toast: function () { return toast.apply(this, arguments); }, api: function () { return api.apply(this, arguments); }, loadProfile: function () { return loadProfile.apply(this, arguments); }, renderApp: function () { return renderApp.apply(this, arguments); }, go: function () { return go.apply(this, arguments); }, uploadInstitutionDocument: function () { return uploadInstitutionDocument.apply(this, arguments); }, state: state });
   var openInstitutionApply = appliesMod.openInstitutionApply, renderInstitutionApply = appliesMod.renderInstitutionApply, bindInstitutionApply = appliesMod.bindInstitutionApply, openVerificationApply = appliesMod.openVerificationApply, renderVerificationApply = appliesMod.renderVerificationApply, bindVerificationApply = appliesMod.bindVerificationApply;
 
+  async function areaHoodFilter() {
+    var inst = activeInstitutionAccount();
+    var h = await resolveAccountFeedHood();
+    if (inst && inst.kind === 'belediye' && h) {
+      try {
+        var q = '/rest/v1/hoods?select=id&status=eq.active&il=eq.' + encodeURIComponent(h.il) + '&ilce=eq.' + encodeURIComponent(inst.ilce || h.ilce) + (inst.belde ? '&belde=eq.' + encodeURIComponent(inst.belde) : '') + '&limit=2000';
+        var rows = await api(q);
+        var ids = (rows || []).map(function (x) { return x.id; });
+        if (ids.length) return 'hood_id=in.(' + ids.join(',') + ')';
+      } catch (e0) {}
+    }
+    return 'hood_id=eq.' + encodeURIComponent(h ? h.id : state.profile.active_hood_id);
+  }
+
   async function fetchHoodMeta() {
     var h = [await resolveAccountFeedHood()];
     var row = h && h[0] ? h[0] : null;
+    var bInst = activeInstitutionAccount();
+    if (row && bInst && bInst.kind === 'belediye') row = { id: row.id, il: row.il, ilce: bInst.ilce || row.ilce, name: bInst.belde || bInst.ilce || row.name };
     if (row) {
       state.feed.hoodName = row.name;
       state.feed.hoodIl = row.il;
@@ -3410,7 +3437,7 @@ function toast(text) {
       state.kurumlar.hood = h;
       if (!h) throw new Error('Mahalle bulunamadı.');
       var base = '/rest/v1/institutions?select=id,kind,name,il,ilce,hood_id,status,verified,avatar_url,contact_phone,contact_email,contact_website,contact_address&status=eq.active';
-      var muhtar = await api(base + '&kind=eq.muhtar&hood_id=eq.' + encodeURIComponent(h.id));
+      var muhtar = await api(base + '&kind=eq.muhtar&' + await areaHoodFilter());
       var belediye = await api(base + '&kind=eq.belediye&il=eq.' + encodeURIComponent(h.il) + '&ilce=eq.' + encodeURIComponent(h.ilce));
       state.kurumlar.rows = (belediye || []).concat(muhtar || []);
     } catch (e) {
@@ -3717,7 +3744,7 @@ function toast(text) {
     state.widget.error = '';
     try {
       var h = await fetchHoodMeta();
-      var biz = await api('/rest/v1/businesses?select=id,name,kind&hood_id=eq.' + encodeURIComponent(h.id) + '&status=eq.active');
+      var biz = await api('/rest/v1/businesses?select=id,name,kind&' + await areaHoodFilter() + '&status=eq.active');
       var mods = await api('/rest/v1/modules?select=id,name,description&status=eq.active');
       var bm = [];
       if (biz && biz.length) {
