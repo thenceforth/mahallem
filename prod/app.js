@@ -3663,6 +3663,7 @@ function toast(text) {
   }
 
   var complaintsMod = window.MHMods.complaints({ state: state, api: function () { return api.apply(this, arguments); }, esc: function () { return esc.apply(this, arguments); }, icon: function () { return icon.apply(this, arguments); }, toast: function () { return toast.apply(this, arguments); }, renderApp: function () { return renderApp(); }, activeInstitution: function () { return activeInstitutionAccount(); } });
+  var bizopsMod = window.MHMods.bizops({ state: state, api: function () { return api.apply(this, arguments); }, esc: function () { return esc.apply(this, arguments); }, toast: function () { return toast.apply(this, arguments); }, siteConfirm: function () { return siteConfirm.apply(this, arguments); }, siteDate: function () { return siteDate.apply(this, arguments); }, siteDateTime: function () { return siteDateTime.apply(this, arguments); }, publicName: function () { return publicName.apply(this, arguments); } });
   var jobsMod = window.MHMods.jobs({ state: state, api: function () { return api.apply(this, arguments); }, esc: function () { return esc.apply(this, arguments); }, icon: function () { return icon.apply(this, arguments); }, toast: function () { return toast.apply(this, arguments); }, renderApp: function () { return renderApp(); } });
   var eventsMod = window.MHMods.events({ state: state, api: function () { return api.apply(this, arguments); }, esc: function () { return esc.apply(this, arguments); }, icon: function () { return icon.apply(this, arguments); }, publicName: function () { return publicName.apply(this, arguments); }, renderRsvpBlock: function () { return renderRsvpBlock.apply(this, arguments); } });
   var loadEvents = eventsMod.load, renderEvents = eventsMod.render, eventDateKey = eventsMod.dateKey, renderEventCalendar = eventsMod.calendar;
@@ -3775,6 +3776,7 @@ function toast(text) {
       state.groups.discover = all.filter(function (g) { return (ctx.kind === 'resident' || ctx.kind === 'guest') && g.visibility === 'hood' && !roles[g.id]; });
       try {
         try { state.groups.staffSites = await api('/rest/v1/rpc/my_staff_sites', { method: 'POST', body: '{}' }) || []; } catch (se) { state.groups.staffSites = []; }
+        try { state.groups.staffBiz = await api('/rest/v1/rpc/my_staff_businesses', { method: 'POST', body: '{}' }) || []; } catch (se2) { state.groups.staffBiz = []; }
         var inv = await api('/rest/v1/rpc/group_pending_invitations', { method: 'POST', body: '{}' });
         state.groups.invites = inv || [];
       } catch (e) {
@@ -3861,6 +3863,7 @@ function toast(text) {
           '<div class="prod-row" style="gap:6px;flex-wrap:nowrap"><button class="prod-btn sm" data-group-accept="' + inv.group_id + '">Kabul et</button><button class="prod-btn ghost sm" data-group-decline="' + inv.group_id + '">Reddet</button></div></div>';
       }).join('') + '</section>' : '') +
       (g.staffSites && g.staffSites.length ? '<section class="prod-card" style="margin-bottom:14px"><h2>Personel olarak çalıştığın siteler</h2><p class="prod-sub" style="margin-top:-3px">Yalnızca operasyon paneline (görev, vardiya, plaka ve olay defteri) erişimin var.</p>' + g.staffSites.map(function (s) { return '<div class="group-archive-row"><div><b>' + esc(s.group_name) + '</b><small>' + esc(s.title) + '</small></div><button class="prod-btn sm" data-staff-open="' + s.group_id + '" data-staff-name="' + esc(s.group_name) + '" data-staff-title="' + esc(s.title) + '">Operasyon paneli</button></div>'; }).join('') + '</section>' : '') +
+      (g.staffBiz && g.staffBiz.length ? '<section class="prod-card" style="margin-bottom:14px"><h2>Personel olarak çalıştığın işletmeler</h2><p class="prod-sub" style="margin-top:-3px">Görev, vardiya, izin ve günlük defter ekranına erişimin var.</p>' + g.staffBiz.map(function (s) { return '<div class="group-archive-row"><div><b>' + esc(s.business_name) + '</b><small>' + esc(s.title) + '</small></div><button class="prod-btn sm" data-bizstaff-open="' + s.business_id + '" data-bizstaff-name="' + esc(s.business_name) + '" data-bizstaff-title="' + esc(s.title) + '">Personel paneli</button></div>'; }).join('') + '</section>' : '') +
       (g.mine.length ? '<div><p class="prod-eyebrow">Üye olduğun gruplar</p>' + g.mine.map(card).join('') + '</div>' : '') +
           '<div style="margin-top:4px"><p class="prod-eyebrow">Mahalle grupları</p>' +
             (g.discover.length ? g.discover.map(card).join('') : '<div class="prod-card"><div class="prod-empty"><b>Henüz açık grup yok</b>Özel ve davetli gruplar burada listelenmez.</div></div>') +
@@ -3960,6 +3963,7 @@ function toast(text) {
     document.querySelectorAll('[data-group-restore]').forEach(function (b) {
       b.onclick = function () { b.disabled = true; restoreGroup(b.dataset.groupRestore); };
     });
+    document.querySelectorAll('[data-bizstaff-open]').forEach(function (b) { b.onclick = function () { openBizStaffPanel(b.dataset.bizstaffOpen, b.dataset.bizstaffName, b.dataset.bizstaffTitle); }; });
     document.querySelectorAll('[data-staff-open]').forEach(function (b) { b.onclick = function () { openStaffPanel(b.dataset.staffOpen, b.dataset.staffName, b.dataset.staffTitle); }; });
     document.querySelectorAll('[data-group-open]').forEach(function (b) {
       b.onclick = function () { openGroup(b.dataset.groupOpen); };
@@ -4081,7 +4085,7 @@ function toast(text) {
   }
 
   var sitepanelMod = window.MHMods.sitepanel({ esc: function () { return esc.apply(this, arguments); }, icon: function () { return icon.apply(this, arguments); }, siteConfirm: function () { return siteConfirm.apply(this, arguments); }, toast: function () { return toast.apply(this, arguments); }, publicName: function () { return publicName.apply(this, arguments); }, api: function () { return api.apply(this, arguments); }, refreshUnreadNotifications: function () { return refreshUnreadNotifications.apply(this, arguments); }, renderApp: function () { return renderApp.apply(this, arguments); }, openGroupDetail: function () { return openGroupDetail.apply(this, arguments); }, groupParts: function () { return groupDetailParts.apply(this, arguments); }, bindGroupDetail: function () { return bindGroupDetail.apply(this, arguments); }, openGroupChat: function () { return openGroupChat.apply(this, arguments); }, siteMoney: function () { return siteMoney.apply(this, arguments); }, siteDate: function () { return siteDate.apply(this, arguments); }, siteDateTime: function () { return siteDateTime.apply(this, arguments); }, pollOptions: function () { return pollOptions.apply(this, arguments); }, state: state });
-  var openStaffPanel = sitepanelMod.openStaffPanel, openGroupSitePanel = sitepanelMod.openGroupSitePanel, renderGroupSite = sitepanelMod.renderGroupSite, bindGroupSite = sitepanelMod.bindGroupSite;
+  var openBizStaffPanel = sitepanelMod.openBizStaffPanel, openStaffPanel = sitepanelMod.openStaffPanel, openGroupSitePanel = sitepanelMod.openGroupSitePanel, renderGroupSite = sitepanelMod.renderGroupSite, bindGroupSite = sitepanelMod.bindGroupSite;
 
   function groupDetailParts() {
     var d = state.groups.detail;
@@ -4371,6 +4375,7 @@ function toast(text) {
       b.onclick = function () { downloadQr(); };
     });
     renderGroupInviteQr();
+    document.querySelectorAll('[data-bizstaff-open]').forEach(function (b) { b.onclick = function () { openBizStaffPanel(b.dataset.bizstaffOpen, b.dataset.bizstaffName, b.dataset.bizstaffTitle); }; });
     document.querySelectorAll('[data-staff-open]').forEach(function (b) { b.onclick = function () { openStaffPanel(b.dataset.staffOpen, b.dataset.staffName, b.dataset.staffTitle); }; });
   document.querySelectorAll('[data-site-panel]').forEach(function (b) {
       b.onclick = function () { openGroupSitePanel(b.dataset.sitePanel); };
@@ -4705,7 +4710,7 @@ function toast(text) {
     try { history.replaceState(null, '', location.pathname); } catch (e) {}
     setTimeout(function () { go(_vw); }, 0);
   }
-  renderApp = function () { _renderApp(); maybeOpenTalep(); var _js = document.getElementById('biz-jobs-slot'); if (_js) jobsMod.mountPanel(_js); updateNavBadges(); updatePwaUi(); if (document.getElementById('landing-real-counter')) setTimeout(loadLandingStats, 0); if (state.view === 'profile') { var s = document.getElementById('signout'); if (s) s.onclick = signOut; var c = document.getElementById('change-hood'); if (c) c.onclick = function () { openOnboarding('change'); }; } };
+  renderApp = function () { _renderApp(); maybeOpenTalep(); var _js = document.getElementById('biz-jobs-slot'); if (_js) jobsMod.mountPanel(_js); var _bo = document.getElementById('bizops-slot'); if (_bo) bizopsMod.mount(_bo, _bo.dataset.biz, _bo.dataset.mode || 'manager'); updateNavBadges(); updatePwaUi(); if (document.getElementById('landing-real-counter')) setTimeout(loadLandingStats, 0); if (state.view === 'profile') { var s = document.getElementById('signout'); if (s) s.onclick = signOut; var c = document.getElementById('change-hood'); if (c) c.onclick = function () { openOnboarding('change'); }; } };
 
   function applyUiPrefs() {
     var theme = 'light';

@@ -6,6 +6,12 @@
     var esc = ctx.esc, icon = ctx.icon, siteConfirm = ctx.siteConfirm, toast = ctx.toast, publicName = ctx.publicName, api = ctx.api, refreshUnreadNotifications = ctx.refreshUnreadNotifications, renderApp = ctx.renderApp, openGroupDetail = ctx.openGroupDetail, groupParts = ctx.groupParts, bindGroupDetail = ctx.bindGroupDetail, openGroupChat = ctx.openGroupChat, siteMoney = ctx.siteMoney, siteDate = ctx.siteDate, siteDateTime = ctx.siteDateTime, pollOptions = ctx.pollOptions, state = ctx.state;
     var ops = window.MHMods.ops({ esc: esc, api: api, toast: toast, siteConfirm: siteConfirm, siteDate: siteDate, siteDateTime: siteDateTime, publicName: publicName, state: state, reload: function () { return state.sitePanel && state.sitePanel.staffOnly ? loadStaffData() : loadSitePanel(); } });
 
+    function openBizStaffPanel(bizId, name, title) {
+      state.sitePanel = { groupId: bizId, bizId: bizId, group: { id: bizId, name: name || 'İşletme', kind: 'business' }, staffTitle: title || 'Personel', tab: 'gorev', staffOnly: true, loading: false, canManage: false, isOwner: false, shifts: [], plates: [], opsTasks: [], incidents: [], staff: [] };
+      state.view = 'groupSite';
+      renderApp();
+    }
+
     async function openStaffPanel(groupId, name, title) {
       state.sitePanel = { groupId: groupId, group: { id: groupId, name: name || 'Site', kind: 'site' }, staffTitle: title || 'Personel', tab: 'ogorev', staffOnly: true, loading: true, canManage: false, isOwner: false, shifts: [], plates: [], opsTasks: [], incidents: [], staff: [] };
       state.view = 'groupSite';
@@ -14,6 +20,7 @@
     }
 
     async function loadStaffData() {
+      if (state.sitePanel && state.sitePanel.bizId) return;
       var sp = state.sitePanel;
       sp.loading = true; sp.error = '';
       try {
@@ -25,6 +32,7 @@
     }
 
     function renderStaffPanel(sp) {
+      if (sp.bizId) return '<div class="site-admin"><div class="site-admin-head"><div class="site-admin-logo">' + icon('shield', 24) + '</div><div class="site-admin-head-b"><p class="prod-eyebrow">Personel paneli</p><h1>' + esc(sp.group.name) + '</h1><p class="prod-sub">' + esc(sp.staffTitle) + ' olarak çalışıyorsun</p></div><button class="prod-btn ghost sm" data-site-back="1">← Gruplarım</button></div><div id="bizops-slot" class="bz-sec bo" data-biz="' + esc(sp.bizId) + '" data-mode="staff"></div></div>';
       var tabs = [['ogorev', 'Görevlerim', 'check'], ['vardiya', 'Vardiya', 'clock'], ['plaka', 'Plaka Defteri', 'shield'], ['olay', 'Olay & Arıza', 'bell']];
       var open = (sp.opsTasks || []).filter(function (t) { return !t.done_at; }).length;
       var nav = '<nav class="site-nav" aria-label="Operasyon bölümleri"><div class="site-nav-group"><small>Operasyon</small><div class="site-admin-tabs">' + tabs.map(function (t) {
@@ -1332,6 +1340,6 @@
       };
     }
 
-    return { openGroupSitePanel: openGroupSitePanel, renderGroupSite: renderGroupSite, bindGroupSite: bindGroupSite, openStaffPanel: openStaffPanel };
+    return { openGroupSitePanel: openGroupSitePanel, renderGroupSite: renderGroupSite, bindGroupSite: bindGroupSite, openStaffPanel: openStaffPanel, openBizStaffPanel: openBizStaffPanel };
   };
 })();

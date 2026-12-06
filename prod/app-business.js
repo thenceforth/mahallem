@@ -3,7 +3,7 @@
   // business modülü. app.js içinden window.MHMods.business(ctx) ile kurulur.
   window.MHMods = window.MHMods || {};
   window.MHMods.business = function (ctx) {
-    var esc = ctx.esc, toast = ctx.toast, api = ctx.api, renderApp = ctx.renderApp, contextTriggerHtml = ctx.contextTriggerHtml, bizAvatar = ctx.bizAvatar, bizStatus = ctx.bizStatus, siteDate = ctx.siteDate, state = ctx.state;
+    var esc = ctx.esc, toast = ctx.toast, api = ctx.api, renderApp = ctx.renderApp, bizAvatar = ctx.bizAvatar, bizStatus = ctx.bizStatus, siteDate = ctx.siteDate, state = ctx.state;
     async function loadBusinessPanel(id) {
       state.businesses.panelLoading = true;
       state.businesses.panelError = '';
@@ -66,7 +66,7 @@
           (biz.avatar_url ? '<button class="jb-flag jp-del" type="button" data-biz-avatar-remove="1" style="margin-left:0">Kaldır</button>' : '') + '</div></div></div></div>' : '') +
         '<div class="bz-acc-col"><h3>Belge durumu</h3>' + docs + '<p class="bz-fine">Belge herkese açık değildir; işletme sayfasında gösterilmez.</p></div></div>' +
         (canManage && p.plan ? '<div class="bz-plan"><div class="bz-plan-feat">' + (p.plan.features || []).map(function (f) { return '<span>' + esc(f) + '</span>'; }).join('') + '</div><p class="bz-fine">Şu anda tüm modüller ücretsizdir. Ücretli plan altyapısı hazır; ödeme açıldığında plan yükseltmesi burada görünecek.</p></div>' : '') + '</section>';
-      return '<div class="prod-business-apply bz"><div class="prod-page-h"><button class="prod-linkbtn" data-biz-back="1">← İşletmeler</button>' + contextTriggerHtml(true, 'business-context-switcher') + '</div>' +
+      return '<div class="prod-business-apply bz"><div class="prod-page-h"><button class="prod-linkbtn" data-biz-back="1">← İşletmeler</button></div>' +
         hero + stats + pending + renderBizCatalog(p) + modules + account + '</div>';
     }
 
@@ -104,7 +104,8 @@
           '<label class="prod-field"><span>Açıklama <small>isteğe bağlı</small></span><input class="prod-input" id="promo-desc" maxlength="500"></label></div>' +
           '<div><button class="prod-btn sm" type="submit">Kampanyayı ekle</button></div></form></section>';
       }
-      if (p.active.indexOf('ilan') > -1 && p.biz.status === 'active') out += '<div id="biz-jobs-slot" data-biz="' + p.biz.id + '"></div>';
+      if (p.active.indexOf('ekip') > -1 && p.biz.status === 'active') out += '<div id="bizops-slot" class="bz-sec bo" data-biz="' + p.biz.id + '" data-mode="manager"></div>';
+    if (p.active.indexOf('ilan') > -1 && p.biz.status === 'active') out += '<div id="biz-jobs-slot" data-biz="' + p.biz.id + '"></div>';
       return out;
     }
 
