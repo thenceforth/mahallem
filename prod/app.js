@@ -31,6 +31,7 @@
     onboard: { il: '', ilce: '', q: '', results: [], ils: [], ilceler: [], mode: 'home' },
     feed: { posts: [], loading: false, error: '', comments: {}, editId: null, stats: null, regionStats: [], scope: 'mahalle', switching: false, guestMode: false, viewHoodId: null, baseHoodId: null, contextKey: null, search: '', sort: 'recent', scopeLoading: false, scopeError: '', wide: null, nextCursor: null, hasMore: true, loadingMore: false, loadMoreError: '' },
     instProfile: { loading: false, row: null, error: '', data: null },
+    profilePosts: { loading: false, rows: [], error: '' },
     businesses: { rows: [], owned: [], loading: false, error: '', panel: null, panelLoading: false, panelError: '', site: null, siteLoading: false, siteError: '' },
     admin: { rows: [], institutions: [], loading: false, error: '' },
     pendingAccount: '',
@@ -2984,6 +2985,7 @@ function toast(text) {
     if (view === 'kurumlarDiger') { loadOtherInstitutions(); return; }
     if (view === 'widget') { loadWidget().then(renderApp); return; }
     if (view === 'groups') { loadGroups().then(renderApp); return; }
+    if (view === 'profile') { loadProfilePosts().then(renderApp); return; }
     if (view === 'notifications') { loadNotifications().then(renderApp); return; }
     if (view === 'events') { loadEvents().then(renderApp); return; }
     if (view === 'messages') { loadMessages().then(renderApp); return; }
@@ -3131,6 +3133,24 @@ function toast(text) {
     });
   }
 
+  function trackPostViews(rows) {
+    if (!rows || !rows.length) return;
+    var key = 'mh.prod.viewedPosts.v1';
+    var seen = {};
+    try { seen = JSON.parse(localStorage.getItem(key) || '{}') || {}; } catch (e) { seen = {}; }
+    var fresh = [];
+    rows.forEach(function (p) { if (p && p.id && !seen[p.id]) fresh.push(p.id); });
+    if (!fresh.length) return;
+    fresh.forEach(function (id) { seen[id] = Date.now(); });
+    var keys = Object.keys(seen);
+    if (keys.length > 2000) {
+      keys.sort(function (a, b) { return seen[a] - seen[b]; });
+      keys.slice(0, keys.length - 2000).forEach(function (id) { delete seen[id]; });
+    }
+    try { localStorage.setItem(key, JSON.stringify(seen)); } catch (e) {}
+    api('/rest/v1/rpc/record_post_views', { method: 'POST', body: JSON.stringify({ p_post_ids: fresh }) }).catch(function () {});
+  }
+
   function feedCursor(row) {
     return row ? { created_at: row.created_at, id: row.id } : null;
   }
@@ -3198,6 +3218,7 @@ function toast(text) {
       });
       f.hasMore = rows.length >= FEED_PAGE_SIZE;
       f.nextCursor = rows.length ? feedCursor(rows[rows.length - 1]) : null;
+      trackPostViews(rows);
       f.loadingMore = false;
       renderApp();
       requestAnimationFrame(function () { window.scrollTo(0, scrollY); });
@@ -3231,6 +3252,7 @@ function toast(text) {
       state.feed.viewHoodId = viewHoodId;
       var feedRows = await fetchFeedPage(null, FEED_PAGE_SIZE);
       state.feed.posts = feedRows;
+      trackPostViews(feedRows);
       state.feed.hasMore = feedRows.length >= FEED_PAGE_SIZE;
       state.feed.nextCursor = feedRows.length ? feedCursor(feedRows[feedRows.length - 1]) : null;
       state.feed.loadingMore = false;
@@ -4740,7 +4762,10 @@ function toast(text) {
       };
     });
     document.querySelectorAll('[data-comments]').forEach(function (b) {
-      b.onclick = function () { loadComments(b.dataset.comments); };
+      b.onclick = function () {
+        api('/rest/v1/rpc/record_post_comment_click', { method: 'POST', body: JSON.stringify({ p_post_id: b.dataset.comments }) }).catch(function () {});
+        loadComments(b.dataset.comments);
+      };
     });
     var feedSearchForm = document.getElementById('feed-search-form');
     if (feedSearchForm) {
@@ -8471,6 +8496,25 @@ function toast(text) {
     });
   }
 
+  async function loadProfilePosts() {
+    state.profilePosts.loading = true;
+    state.profilePosts.error = '';
+    try {
+      var inst = activeInstitutionAccount();
+      var biz = currentBusinessAccount();
+      var kind = inst ? 'institution' : biz ? 'business' : state.feed.guestMode ? 'guest' : 'resident';
+      var id = inst ? inst.id : biz ? biz.id : null;
+      var rows = await api('/rest/v1/rpc/account_profile_posts', { method: 'POST', body: JSON.stringify({ p_context_kind: kind, p_context_id: id }) });
+      state.profilePosts.rows = rows || [];
+    } catch (e) {
+      state.profilePosts.rows = [];
+      state.profilePosts.error = e.message || 'Paylaşımlar yüklenemedi.';
+    } finally {
+      state.profilePosts.loading = false;
+      renderApp();
+    }
+  }
+
   function renderProfile() {
     var p = state.profile;
     var isAdmin = p.role === 'admin';
@@ -8580,7 +8624,28 @@ function toast(text) {
         : '<section class="prod-card prod-profile-verified pending"><span class="prod-profile-verified-ic">' + icon('shield', 16) + '</span><div><b>' + (p.verification && p.verification.status === 'pending' ? 'Onay inceleniyor' : 'Onaylı sakin değilsin') + '</b><p>' + (p.verification && p.verification.status === 'pending' ? 'Başvurun değerlendiriliyor.' : 'Gönderi ve yorum yazmak için onaylı sakin ol.') + '</p>' + (p.verification && p.verification.status === 'pending' ? '' : '<button class="prod-btn sm" data-open-verification="1" style="margin-top:8px">Onaylı sakin ol</button>') + '</div></section>') +
       '<section class="prod-card prod-profile-mini prod-profile-privacy"><h3>Veri ve gizlilik</h3><p>Telefon, adres, konum ve gerçek isim istenmez. Sakin profil fotoğrafı bilinçli olarak yoktur; işletme ve kurum hesapları logo ekleyebilir.</p></section>';
 
-    return '<div class="prod-profile-page">' + hero + '<div class="prod-profile-layout"><div class="prod-profile-main">' + security + notifications + social + institutionCards + account + '</div><aside class="prod-profile-side">' + aside + '</aside></div></div>';
+    var pp = state.profilePosts;
+    var ppInst = activeInstitutionAccount();
+    var ppBiz = currentBusinessAccount();
+    var ppLabel = ppInst ? ppInst.name : ppBiz ? ppBiz.name : state.feed.guestMode ? 'Misafir mahalle' : publicName(p.display_name);
+    var ppType = ppInst ? 'Kurum hesabı' : ppBiz ? 'İşletme hesabı' : state.feed.guestMode ? 'Misafir görünümü' : 'Sakin hesabı';
+    var ppRows = pp.rows || [];
+    var totals = ppRows.reduce(function (acc, x) {
+      acc.views += Number(x.views) || 0;
+      acc.clicks += Number(x.comment_clicks) || 0;
+      acc.comments += Number(x.comments) || 0;
+      return acc;
+    }, { views: 0, clicks: 0, comments: 0 });
+    var ppPostHtml = ppRows.map(function (x) {
+      return '<article class="prod-profile-post-row"><div class="prod-profile-post-main"><p>' + esc((x.body || '').slice(0, 220)) + '</p><small>' + esc(new Date(x.created_at).toLocaleString('tr-TR')) + (x.edited_at ? ' · düzenlenmiştir' : '') + '</small></div><div class="prod-profile-post-metrics"><span title="Görüntülenme">' + icon('eye', 13) + ' ' + Number(x.views || 0) + '</span><span title="Yorum">' + icon('message', 13) + ' ' + Number(x.comments || 0) + '</span><span title="Yorum butonuna tıklanma">' + icon('message', 13) + ' ' + Number(x.comment_clicks || 0) + '</span></div></article>';
+    }).join('');
+    var postsSection = '<section class="prod-profile-section prod-profile-posts-section">' + sectionHead('Paylaşımlar', esc(ppLabel) + ' · ' + esc(ppType), 'message') +
+      (pp.loading ? '<section class="prod-card"><div class="prod-empty">Paylaşımlar yükleniyor…</div></section>'
+        : pp.error ? '<section class="prod-card"><p class="prod-error">' + esc(pp.error) + '</p></section>'
+        : '<section class="prod-card prod-profile-stats"><div><b>' + ppRows.length + '</b><span>Paylaşım</span></div><div><b>' + totals.views + '</b><span>Görüntülenme</span></div><div><b>' + totals.comments + '</b><span>Yorum</span></div><div><b>' + totals.clicks + '</b><span>Yorum tıklaması</span></div></section>' +
+          (ppRows.length ? '<div class="prod-profile-post-list">' + ppPostHtml + '</div>' : '<section class="prod-card"><div class="prod-empty">Bu hesap adına henüz paylaşım yok.</div></section>')) +
+      '</section>';
+    return '<div class="prod-profile-page">' + hero + postsSection + '<div class="prod-profile-layout"><div class="prod-profile-main">' + security + notifications + social + institutionCards + account + '</div><aside class="prod-profile-side">' + aside + '</aside></div></div>';
   }
 
   function bindProfile() {}

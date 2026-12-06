@@ -3004,3 +3004,19 @@ button.prod-shell-hood:hover { border-color:#CBDCCF; background:#FFFEFA; }
 .prod-ctx-active-badge { flex:none; border-radius:999px; background:#1B6C50; color:#fff; font-size:7.5px; font-weight:850; padding:4px 7px; letter-spacing:.02em; }
 
 .prod-post-edited { color:#8A958D; font-size:9.5px; font-weight:600; white-space:nowrap; }
+
+/* profil paylaşım istatistikleri */
+.prod-profile-posts-section { margin-top:16px; }
+.prod-profile-stats { display:grid; grid-template-columns:repeat(4,1fr); gap:1px; padding:0; overflow:hidden; }
+.prod-profile-stats > div { padding:13px 14px; min-width:0; }
+.prod-profile-stats > div + div { border-left:1px solid var(--prod-line); }
+.prod-profile-stats b { display:block; font-size:20px; letter-spacing:-.03em; line-height:1.1; color:var(--prod-ink); }
+.prod-profile-stats span { display:block; margin-top:4px; color:var(--prod-muted); font-size:9.5px; font-weight:650; }
+.prod-profile-post-list { display:flex; flex-direction:column; gap:8px; }
+.prod-profile-post-row { display:flex; align-items:flex-start; gap:12px; padding:13px 15px; background:var(--prod-card); border:1px solid var(--prod-line); border-radius:12px; }
+.prod-profile-post-main { flex:1; min-width:0; }
+.prod-profile-post-main p { margin:0; color:var(--prod-ink); font-size:12px; line-height:1.5; overflow-wrap:anywhere; }
+.prod-profile-post-main small { display:block; margin-top:4px; color:var(--prod-muted); font-size:9.5px; }
+.prod-profile-post-metrics { display:flex; flex-wrap:wrap; gap:8px; color:var(--prod-muted); font-size:9.5px; flex:none; }
+.prod-profile-post-metrics span { display:inline-flex; align-items:center; gap:3px; white-space:nowrap; }
+@media (max-width:720px) { .prod-profile-stats { grid-template-columns:1fr 1fr; } .prod-profile-stats > div:nth-child(3) { border-left:0; border-top:1px solid var(--prod-line); } .prod-profile-stats > div:nth-child(4) { border-top:1px solid var(--prod-line); } .prod-profile-post-row { flex-direction:column; } .prod-profile-post-metrics { gap:12px; } }
