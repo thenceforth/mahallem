@@ -14,7 +14,7 @@
     user: null,
     profile: null,
     accountContext: (function () { try { return localStorage.getItem('mh.prod.accountContext') || 'resident'; } catch (e) { return 'resident'; } })(),
-    businessContext: null,
+    businessContext: (function () { try { return localStorage.getItem('mh.prod.businessContext') || null; } catch (e) { return null; } })(),
     blockedIds: {},
     blockedUsers: [],
     view: 'feed',
@@ -29,7 +29,7 @@
     authMessage: '',
     authError: '',
     onboard: { il: '', ilce: '', q: '', results: [], ils: [], ilceler: [], mode: 'home' },
-    feed: { posts: [], loading: false, error: '', comments: {}, editId: null, stats: null, regionStats: [], scope: 'mahalle', switching: false, guestMode: false, viewHoodId: null, search: '', sort: 'recent', scopeLoading: false, scopeError: '', wide: null, nextCursor: null, hasMore: true, loadingMore: false, loadMoreError: '' },
+    feed: { posts: [], loading: false, error: '', comments: {}, editId: null, stats: null, regionStats: [], scope: 'mahalle', switching: false, guestMode: false, viewHoodId: null, baseHoodId: null, contextKey: null, search: '', sort: 'recent', scopeLoading: false, scopeError: '', wide: null, nextCursor: null, hasMore: true, loadingMore: false, loadMoreError: '' },
     instProfile: { loading: false, row: null, error: '', data: null },
     businesses: { rows: [], owned: [], loading: false, error: '', panel: null, panelLoading: false, panelError: '', site: null, siteLoading: false, siteError: '' },
     admin: { rows: [], institutions: [], loading: false, error: '' },
@@ -906,7 +906,7 @@ function toast(text) {
       state.profile.digest_enabled = false;
     }
     try {
-      var im = await api('/rest/v1/institution_members?select=role,status,can_publish,institution:institutions(id,kind,name,il,ilce,alert_scope,alert_ilce,status,verified,avatar_url,contact_phone,contact_email,contact_website)&profile_id=eq.' + encodeURIComponent(state.session.user_id) + '&status=eq.active');
+      var im = await api('/rest/v1/institution_members?select=role,status,can_publish,institution:institutions(id,kind,name,il,ilce,hood_id,alert_scope,alert_ilce,status,verified,avatar_url,contact_phone,contact_email,contact_website)&profile_id=eq.' + encodeURIComponent(state.session.user_id) + '&status=eq.active');
       state.profile.institutions = (im || []).map(function (x) {
         var inst = x.institution;
         if (!inst) return null;
@@ -918,7 +918,7 @@ function toast(text) {
       state.profile.institutions = [];
     }
     try {
-      var bm = await api('/rest/v1/business_members?select=role,status,business:businesses(id,name,kind,address_public,avatar_url,status,verified)&profile_id=eq.' + encodeURIComponent(state.session.user_id) + '&status=eq.active&order=created_at.desc');
+      var bm = await api('/rest/v1/business_members?select=role,status,business:businesses(id,name,kind,address_public,hood_id,avatar_url,status,verified)&profile_id=eq.' + encodeURIComponent(state.session.user_id) + '&status=eq.active&order=created_at.desc');
       state.profile.businesses = (bm || []).map(function (x) {
         var biz = x.business;
         if (!biz || biz.status !== 'active') return null;
@@ -927,6 +927,10 @@ function toast(text) {
       }).filter(Boolean);
     } catch (e) {
       state.profile.businesses = [];
+    }
+    if (state.businessContext && !businessContexts().some(function (b) { return b.id === state.businessContext; })) {
+      state.businessContext = null;
+      try { localStorage.removeItem('mh.prod.businessContext'); } catch (e2) {}
     }
     if (state.accountContext !== 'resident') {
       var ctxValid = (state.profile.institutions || []).some(function (x) {
@@ -2155,6 +2159,7 @@ function toast(text) {
       return;
     }
     state.view = 'feed';
+    state.feed.scope = defaultFeedScope();
     await loadFeed();
     await refreshUnreadNotifications();
     renderApp();
@@ -2664,13 +2669,53 @@ function toast(text) {
     new MutationObserver(function () { updatePwaUi(); }).observe(document.getElementById('app'), { childList: true });
   }
 
+  function defaultFeedScope() {
+    if (activeInstitutionAccount() || currentBusinessAccount()) return 'il';
+    return 'mahalle';
+  }
+  async function hoodInfoById(id) {
+    if (!id) return null;
+    var rows = await api('/rest/v1/hoods?select=id,name,il,ilce&status=eq.active&id=eq.' + encodeURIComponent(id));
+    return rows && rows[0] ? rows[0] : null;
+  }
+  async function resolveAccountFeedHood() {
+    var inst = activeInstitutionAccount();
+    if (inst) {
+      if (inst._feedHood) return inst._feedHood;
+      if (inst.hood_id) {
+        inst._feedHood = await hoodInfoById(inst.hood_id);
+        if (inst._feedHood) return inst._feedHood;
+      }
+      var byIlce = await api('/rest/v1/hoods?select=id,name,il,ilce&status=eq.active&il=eq.' + encodeURIComponent(inst.il || '') + (inst.ilce ? '&ilce=eq.' + encodeURIComponent(inst.ilce) : '') + '&order=name.asc&limit=1');
+      if (!byIlce || !byIlce.length) byIlce = await api('/rest/v1/hoods?select=id,name,il,ilce&status=eq.active&il=eq.' + encodeURIComponent(inst.il || '') + '&order=name.asc&limit=1');
+      inst._feedHood = byIlce && byIlce[0] ? byIlce[0] : null;
+      if (inst._feedHood) return inst._feedHood;
+    }
+    var biz = currentBusinessAccount();
+    if (biz) {
+      if (biz._hood) return biz._hood;
+      if (biz.hood_id) {
+        biz._hood = await hoodInfoById(biz.hood_id);
+        if (biz._hood) return biz._hood;
+      }
+    }
+    var p = state.profile || {};
+    var viewHoodId = state.feed.guestMode && p.guest_hood_id ? p.guest_hood_id : p.active_hood_id;
+    if (!viewHoodId) throw new Error('Akış için mahalle bulunamadı.');
+    var hood = await hoodInfoById(viewHoodId);
+    if (!hood) throw new Error('Akış konumu bulunamadı.');
+    return hood;
+  }
   function activeAccountVisual() {
     var p = state.profile || {};
     var hood = state.feed.hoodName || (p.active_hood_name || 'Mahalle');
     var inst = activeInstitutionAccount();
     if (inst) return { type: 'institution', icon: 'bank', title: inst.name, subtitle: 'Kurum hesabı · ' + [inst.il, inst.ilce].filter(Boolean).join(' / ') };
-    var biz = activeBusinessAccount();
-    if (biz) return { type: 'business', icon: 'store', title: biz.name, subtitle: 'İşletme hesabı · ' + (biz.address_public || hood) };
+    var biz = currentBusinessAccount();
+    if (biz) {
+      var bizLoc = biz._hood ? [biz._hood.il, biz._hood.ilce].filter(Boolean).join(' / ') : (biz.address_public || hood);
+      return { type: 'business', icon: 'store', title: biz.name, subtitle: 'İşletme hesabı · ' + bizLoc };
+    }
     if (state.feed.guestMode) return { type: 'guest', icon: 'eye', title: p.guest_hood_name || hood, subtitle: 'Misafir görünümü · yalnızca okuma' };
     return { type: 'resident', icon: 'home', title: publicName(p.display_name), subtitle: 'Sakin hesabı · ' + hood };
   }
@@ -2747,12 +2792,17 @@ function toast(text) {
     var railContextSwitcher = document.getElementById('rail-context-switcher');
     if (railContextSwitcher) railContextSwitcher.onclick = function () { openContextSwitcher(railContextSwitcher); };
     document.querySelectorAll('[data-rail-biz]').forEach(function (b) {
-      b.onclick = function () {
+      b.onclick = async function () {
         state.businessContext = b.dataset.railBiz;
-        state.view = 'businessPanel';
-        state.businesses.panelLoading = true;
+        try { localStorage.setItem('mh.prod.businessContext', b.dataset.railBiz); } catch (e2) {}
+        state.accountContext = 'resident';
+        try { localStorage.removeItem('mh.prod.accountContext'); } catch (e) {}
+        state.feed.guestMode = false;
+        state.feed.scope = 'il';
+        state.view = 'feed';
+        await loadFeed();
         renderApp();
-        loadBusinessPanel(b.dataset.railBiz).then(renderApp);
+        toast('İşletme bağlamına geçildi.');
       };
     });
     document.querySelectorAll('[data-view]').forEach(function (b) {
@@ -2925,7 +2975,7 @@ function toast(text) {
     state.view = view;
     state.tabMenu = null;
     state.navOpen = navGroupOfView(view);
-    if (view === 'feed') { state.feed.scope = 'mahalle'; loadFeed().then(renderApp); return; }
+    if (view === 'feed') { state.feed.scope = defaultFeedScope(); loadFeed().then(renderApp); return; }
     if (view === 'businesses') { loadBusinesses().then(renderApp); return; }
     if (view === 'businessApply') { renderApp(); return; }
     if (view === 'businessPanel') { renderApp(); return; }
@@ -3110,8 +3160,7 @@ function toast(text) {
   }
 
   async function fetchFeedPage(cursor, limit) {
-    var p = state.profile;
-    var viewHoodId = state.feed.guestMode && p.guest_hood_id ? p.guest_hood_id : p.active_hood_id;
+    var viewHoodId = state.feed.baseHoodId;
     if (!viewHoodId) throw new Error('Mahalle seçilmedi.');
     var body = {
       p_hood_id: viewHoodId,
@@ -3162,22 +3211,28 @@ function toast(text) {
     state.feed.error = '';
     try {
       var p = state.profile;
-      var viewHoodId = state.feed.guestMode && p.guest_hood_id ? p.guest_hood_id : p.active_hood_id;
-      if (!viewHoodId) throw new Error('Mahalle seçilmedi.');
-      if (state.feed.viewHoodId !== viewHoodId || !state.feed.hoodName) {
-        var h = await api('/rest/v1/hoods?select=id,il,ilce,name&id=eq.' + encodeURIComponent(viewHoodId));
-        state.feed.hoodName = h && h[0] ? h[0].name : '';
-        state.feed.hoodIl = h && h[0] ? h[0].il : '';
-        state.feed.hoodIlce = h && h[0] ? h[0].ilce : '';
-        state.feed.viewHoodId = viewHoodId;
+      var feedCtx = activeInstitutionAccount();
+      var feedBiz = currentBusinessAccount();
+      var contextKey = feedCtx ? 'inst:' + feedCtx.id : feedBiz ? 'biz:' + feedBiz.id : state.feed.guestMode ? 'guest' : 'home';
+      if (state.feed.contextKey !== contextKey) {
+        state.feed.contextKey = contextKey;
+        state.feed.scope = defaultFeedScope();
+        state.feed.baseHoodId = null;
       }
+      var baseHood = await resolveAccountFeedHood();
+      var viewHoodId = baseHood.id;
+      state.feed.baseHoodId = viewHoodId;
+      state.feed.hoodName = baseHood.name || '';
+      state.feed.hoodIl = baseHood.il || '';
+      state.feed.hoodIlce = baseHood.ilce || '';
+      state.feed.viewHoodId = viewHoodId;
       var feedRows = await fetchFeedPage(null, FEED_PAGE_SIZE);
       state.feed.posts = feedRows;
       state.feed.hasMore = feedRows.length >= FEED_PAGE_SIZE;
       state.feed.nextCursor = feedRows.length ? feedCursor(feedRows[feedRows.length - 1]) : null;
       state.feed.loadingMore = false;
       state.feed.loadMoreError = '';
-    if (withStats && !state.feed.guestMode) {
+    if (withStats && !state.feed.guestMode && !activeInstitutionAccount() && !currentBusinessAccount()) {
       try {
         var st = await api('/rest/v1/rpc/hood_stats', { method: 'POST', body: JSON.stringify({ p_hood_id: p.active_hood_id }) });
         state.feed.stats = st && st[0] ? st[0] : null;
@@ -3310,10 +3365,29 @@ function toast(text) {
     });
   }
 
-  function activeBusinessAccount() {
+  function currentBusinessAccount() {
     if (!state.businessContext) return null;
-    if (state.view !== 'businessPanel' && state.view !== 'businessSite') return null;
     return businessContexts().filter(function (b) { return b.id === state.businessContext; })[0] || null;
+  }
+  function activeBusinessAccount() {
+    var b = currentBusinessAccount();
+    if (!b) return null;
+    if (state.view !== 'businessPanel' && state.view !== 'businessSite') return null;
+    return b;
+  }
+  function activeGroupContext() {
+    var inst = activeInstitutionAccount();
+    if (inst) return { kind: 'institution', id: inst.id, label: inst.name, hoodId: inst.hood_id || null };
+    var biz = currentBusinessAccount();
+    if (biz) return { kind: 'business', id: biz.id, label: biz.name, hoodId: biz.hood_id || null };
+    if (state.feed.guestMode) return { kind: 'guest', id: null, label: 'Misafir mahalle', hoodId: state.profile && state.profile.guest_hood_id || null };
+    return { kind: 'resident', id: null, label: 'Sakin hesabı', hoodId: state.profile && state.profile.active_hood_id || null };
+  }
+  function groupBelongsToContext(g, ctx) {
+    if (!g || !ctx) return false;
+    if (ctx.kind === 'institution') return g.institution_id === ctx.id;
+    if (ctx.kind === 'business') return g.business_id === ctx.id;
+    return !g.institution_id && !g.business_id && (!ctx.hoodId || g.hood_id === ctx.hoodId);
   }
 
   function contextInfoForTarget(targetId) {
@@ -3361,7 +3435,7 @@ function toast(text) {
   function currentContextInfo() {
     var inst = activeInstitutionAccount();
     if (inst) return contextInfoForTarget('inst:' + inst.id);
-    var biz = activeBusinessAccount();
+    var biz = currentBusinessAccount();
     if (biz) return contextInfoForTarget('biz:' + biz.id);
     if (state.feed.guestMode) return contextInfoForTarget('guest');
     return contextInfoForTarget('home');
@@ -3497,7 +3571,9 @@ function toast(text) {
         state.accountContext = 'resident';
         try { localStorage.removeItem('mh.prod.accountContext'); } catch (e) {}
         state.businessContext = null;
+        try { localStorage.removeItem('mh.prod.businessContext'); } catch (e) {}
         state.feed.guestMode = false;
+        state.feed.scope = 'mahalle';
         state.view = 'feed';
         await loadFeed();
         renderApp();
@@ -3506,7 +3582,9 @@ function toast(text) {
         state.accountContext = 'resident';
         try { localStorage.removeItem('mh.prod.accountContext'); } catch (e) {}
         state.businessContext = null;
+        try { localStorage.removeItem('mh.prod.businessContext'); } catch (e) {}
         state.feed.guestMode = true;
+        state.feed.scope = 'mahalle';
         state.view = 'feed';
         await loadFeed();
         renderApp();
@@ -3514,7 +3592,9 @@ function toast(text) {
         var instId = targetId.slice(5);
         if (!setAccountContext(instId)) throw new Error('Kurum bağlamına geçilemedi.');
         state.businessContext = null;
+        try { localStorage.removeItem('mh.prod.businessContext'); } catch (e) {}
         state.feed.guestMode = false;
+        state.feed.scope = 'il';
         state.view = 'feed';
         await loadFeed();
         renderApp();
@@ -3524,12 +3604,11 @@ function toast(text) {
         state.accountContext = 'resident';
         try { localStorage.removeItem('mh.prod.accountContext'); } catch (e) {}
         state.businessContext = bizId;
+        try { localStorage.setItem('mh.prod.businessContext', bizId); } catch (e) {}
         state.feed.guestMode = false;
-        state.view = 'businessPanel';
-        state.businesses.panelLoading = true;
-        state.businesses.panelError = '';
-        renderApp();
-        await loadBusinessPanel(bizId);
+        state.feed.scope = 'il';
+        state.view = 'feed';
+        await loadFeed();
         renderApp();
       }
       var elapsed = Date.now() - started;
@@ -3537,7 +3616,7 @@ function toast(text) {
       overlay.remove();
       state.contextSwitching = false;
       if (!silent) {
-        if (to.type === 'business') toast(to.title + ' işletme paneline geçildi.');
+        if (to.type === 'business') toast(to.title + ' işletme hesabına geçildi.');
         else if (to.type === 'institution') toast(to.title + ' kurum bağlamına geçildi.');
         else if (to.id === 'guest') toast('Misafir mahalleye geçildi. Burada yalnızca okuyabilirsin.');
         else toast('Ana mahalleye dönüldü.');
@@ -5923,8 +6002,9 @@ function toast(text) {
     state.messages.error = '';
     renderApp();
     try {
-      var gm = await api('/rest/v1/group_members?select=group_id,role,group:groups(id,name,kind)&profile_id=eq.' + encodeURIComponent(state.session.user_id) + '&status=eq.active');
-      var convos = (gm || []).filter(function (x) { return x.group; }).map(function (x) {
+      var gm = await api('/rest/v1/group_members?select=group_id,role,group:groups(id,name,kind,institution_id,business_id,hood_id)&profile_id=eq.' + encodeURIComponent(state.session.user_id) + '&status=eq.active');
+      var msgCtx = activeGroupContext();
+      var convos = (gm || []).filter(function (x) { return x.group && groupBelongsToContext(x.group, msgCtx); }).map(function (x) {
         return { group_id: x.group_id, name: x.group.name, kind: x.group.kind, role: x.role, last: null };
       });
       var ids = convos.map(function (x) { return x.group_id; });
@@ -6267,15 +6347,21 @@ function toast(text) {
     state.groups.loading = true;
     state.groups.error = '';
     try {
-      var hood = state.profile.active_hood_id;
-      var all = await api('/rest/v1/groups?select=id,name,description,kind,visibility,owner_id,created_at&hood_id=eq.' + encodeURIComponent(hood) + '&order=created_at.desc');
+      var ctx = activeGroupContext();
+      var base = '/rest/v1/groups?select=id,name,description,kind,visibility,owner_id,created_at,institution_id,business_id,hood_id&order=created_at.desc';
+      if (ctx.kind === 'institution') base += '&institution_id=eq.' + encodeURIComponent(ctx.id);
+      else if (ctx.kind === 'business') base += '&business_id=eq.' + encodeURIComponent(ctx.id);
+      else base += '&institution_id=is.null&business_id=is.null&hood_id=eq.' + encodeURIComponent(ctx.hoodId || 0);
+      var all = await api(base);
       var mem = await api('/rest/v1/group_members?select=group_id,role,status&profile_id=eq.' + encodeURIComponent(state.session.user_id) + '&status=eq.active');
       var roles = {};
       (mem || []).forEach(function (x) { roles[x.group_id] = x.role; });
+      all = (all || []).filter(function (g) { return groupBelongsToContext(g, ctx); });
       state.groups.roles = roles;
-      state.groups.all = all || [];
-      state.groups.mine = (all || []).filter(function (g) { return !!roles[g.id]; });
-      state.groups.discover = (all || []).filter(function (g) { return g.visibility === 'hood' && !roles[g.id]; });
+      state.groups.context = ctx;
+      state.groups.all = all;
+      state.groups.mine = all.filter(function (g) { return !!roles[g.id] || (ctx.kind !== 'resident' && ctx.kind !== 'guest'); });
+      state.groups.discover = all.filter(function (g) { return (ctx.kind === 'resident' || ctx.kind === 'guest') && g.visibility === 'hood' && !roles[g.id]; });
       try {
         var inv = await api('/rest/v1/rpc/group_pending_invitations', { method: 'POST', body: '{}' });
         state.groups.invites = inv || [];
@@ -6292,6 +6378,11 @@ function toast(text) {
         var joinRequests = await api('/rest/v1/rpc/group_my_join_requests', { method: 'POST', body: '{}' });
         state.groups.requests = joinRequests || [];
       } catch (e) {
+        state.groups.requests = [];
+      }
+      if (ctx.kind !== 'resident') {
+        state.groups.invites = [];
+        state.groups.deleted = [];
         state.groups.requests = [];
       }
     } catch (e) {
@@ -6373,24 +6464,19 @@ function toast(text) {
     btn.disabled = true; btn.textContent = 'Oluşturuluyor…';
     state.groups.error = '';
     try {
-      var rows = await api('/rest/v1/groups', {
+      var gctx = activeGroupContext();
+      var groupId = await api('/rest/v1/rpc/create_context_group', {
         method: 'POST',
-        headers: { Prefer: 'return=representation' },
         body: JSON.stringify({
-          hood_id: state.profile.active_hood_id,
-          owner_id: state.session.user_id,
-          name: name,
-          description: document.getElementById('group-desc').value.trim() || null,
-          kind: groupKind,
-          visibility: visibility
+          p_context_kind: gctx.kind,
+          p_context_id: gctx.id,
+          p_name: name,
+          p_description: document.getElementById('group-desc').value.trim() || null,
+          p_kind: groupKind,
+          p_visibility: visibility
         })
       });
-      if (!rows || !rows[0]) throw new Error('Grup oluşturulamadı.');
-      await api('/rest/v1/group_members', {
-        method: 'POST',
-        headers: { Prefer: 'resolution=ignore-duplicates,return=minimal' },
-        body: JSON.stringify({ group_id: rows[0].id, profile_id: state.session.user_id, role: 'kurucu', status: 'active' })
-      });
+      if (!groupId) throw new Error('Grup oluşturulamadı.');
       state.groups.formOpen = false;
       await loadGroups();
       renderApp();
