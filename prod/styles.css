@@ -3570,7 +3570,31 @@ html[data-theme="dark"] .site-appt-row.booked { background:#1A3024; border-color
 html[data-theme="dark"] .appt-slot { background:#122018; }
 #appt-modal[hidden] { display:none !important; }
 
-/* Eczane ve pazar bilgisi */
-.site-local-card .site-type-pill { margin-bottom:4px; }
-.site-local-card h2 { margin:2px 0 4px; }
-html[data-theme="dark"] .site-local-card { background:var(--prod-card); }
+
+/* Nöbetçi eczaneler */
+.pharm-section { margin-bottom:14px; }
+.pharm-title { display:flex; align-items:flex-start; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-bottom:10px; }
+.pharm-title h2 { margin:2px 0 2px; }
+.pharm-title .prod-eyebrow { margin-bottom:2px; }
+.pharm-switch { display:inline-flex; padding:3px; gap:2px; border:1px solid var(--prod-line); border-radius:9px; background:#FBF8F1; }
+.pharm-switch button { border:0; background:transparent; color:var(--prod-muted); border-radius:7px; padding:7px 10px; font:inherit; font-size:10px; font-weight:750; cursor:pointer; }
+.pharm-switch button.on { background:#fff; color:var(--prod-brand); box-shadow:0 1px 4px rgba(21,32,25,.12); }
+.pharm-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.pharm-card { border:1px solid var(--prod-line); border-radius:10px; padding:10px; background:#FCFAF6; }
+.pharm-head { display:flex; align-items:flex-start; gap:8px; }
+.pharm-ic { display:inline-flex; width:32px; height:32px; align-items:center; justify-content:center; flex:none; border-radius:9px; background:#EAF4EC; color:#16694C; }
+.pharm-head h3 { margin:0; font-size:12px; line-height:1.25; }
+.pharm-head small { display:block; margin-top:2px; color:var(--prod-muted); font-size:9px; }
+.pharm-duty { margin-left:auto; flex:none; border:1px solid #BFDDC8; background:#EFF8F1; color:#16694C; border-radius:999px; padding:2px 6px; font-size:8.5px; font-weight:800; }
+.pharm-addr { margin:7px 0 5px; color:var(--prod-muted); font-size:10px; line-height:1.4; }
+.pharm-meta { display:flex; flex-wrap:wrap; gap:6px; color:var(--prod-muted); font-size:9px; }
+.pharm-meta span { display:inline-flex; align-items:center; gap:3px; }
+.pharm-actions { display:flex; gap:5px; margin-top:8px; }
+.pharm-source { margin:9px 0 0; color:var(--prod-muted); font-size:8.5px; line-height:1.4; }
+.pharm-source a { color:var(--prod-brand); }
+html[data-theme="dark"] .pharm-card { background:#122018; }
+html[data-theme="dark"] .pharm-switch { background:#122018; }
+html[data-theme="dark"] .pharm-switch button.on { background:#1D3B2B; }
+html[data-theme="dark"] .pharm-ic { background:#1A3024; color:var(--prod-brand); }
+html[data-theme="dark"] .pharm-duty { background:#1D3B2B; border-color:#35634A; color:var(--prod-brand); }
+@media (max-width:700px) { .pharm-grid { grid-template-columns:1fr; } .pharm-switch { width:100%; } .pharm-switch button { flex:1; } }

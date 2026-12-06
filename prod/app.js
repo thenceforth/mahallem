@@ -2875,7 +2875,7 @@ function toast(text) {
   // işletmeler
   // ------------------------------------------------------------------
   var bizlistMod = window.MHMods.bizlist({ api: function () { return api.apply(this, arguments); }, activeInstitutionAccount: function () { return activeInstitutionAccount.apply(this, arguments); }, currentBusinessAccount: function () { return currentBusinessAccount.apply(this, arguments); }, state: state });
-  var loadBusinesses = bizlistMod.loadBusinesses;
+  var loadBusinesses = bizlistMod.loadBusinesses, loadDutyPharmacies = bizlistMod.loadDutyPharmacies, loadNearbyPharmacies = bizlistMod.loadNearbyPharmacies;
 
   function openImageCrop(file, opts) {
     opts = opts || {};
@@ -3039,6 +3039,30 @@ function toast(text) {
     return current + ownedSection + '<section class="prod-rail-card"><h3>Bağlam notu</h3><p class="prod-sub" style="margin:0">İşletme bağlamında yalnızca bu işletme için yetkilerin görünür. Diğer bağlamlara geçmek için yukarıdaki düğmeyi kullan.</p></section>';
   }
 
+  function pharmTime(iso) {
+    if (!iso) return '';
+    try { return new Intl.DateTimeFormat('tr-TR', { timeZone: 'Europe/Istanbul', hour: '2-digit', minute: '2-digit' }).format(new Date(iso)); } catch (e) { return ''; }
+  }
+  function pharmHours(x) { var a = pharmTime(x.dutyStart), b = pharmTime(x.dutyEnd); return a && b ? a + '–' + b : 'Gece boyunca'; }
+  function pharmLocal(x) {
+    var hood = (state.profile && state.profile.active_hood_name) || state.feed.hoodName || '';
+    return hood && String(x.address || '').toLocaleLowerCase('tr-TR').indexOf(hood.toLocaleLowerCase('tr-TR')) > -1;
+  }
+  function pharmacySectionHtml() {
+    var ph = state.businesses.pharmacies || {};
+    var rows = ph.rows || [];
+    var mode = state.businesses.pharmacyMode || 'duty';
+    var body;
+    if (ph.loading) body = '<div class="prod-empty">Eczane listesi alınıyor…</div>';
+    else if (ph.error) body = '<div class="prod-empty"><b>Liste alınamadı</b>' + esc(ph.error) + '<div class="prod-row" style="justify-content:center;margin-top:8px"><button class="prod-btn sm" type="button" data-pharm-mode="' + (ph.nearby ? 'nearby' : 'duty') + '">Tekrar dene</button><button class="prod-linkbtn" type="button" data-pharm-mode="' + (ph.nearby ? 'duty' : 'nearby') + '">' + (ph.nearby ? 'İlçemdeki nöbetçiler' : 'Yakınımdakiler') + '</button></div></div>';
+    else if (!rows.length) body = '<div class="prod-empty"><b>Bugün için nöbetçi eczane bulunamadı</b>Liste gün içinde yayınlanabilir; biraz sonra tekrar deneyin.</div>';
+    else body = '<div class="pharm-grid">' + rows.map(function (x) {
+      var name = String(x.name || 'Eczane');
+      if (name.slice(-8).toLocaleLowerCase('tr-TR') !== 'eczanesi') name += ' Eczanesi';
+      return '<article class="pharm-card"><div class="pharm-head"><span class="pharm-ic">' + icon('plus', 18) + '</span><div><h3>' + esc(name) + '</h3><small>' + esc(x.district || '') + (x.city ? ' / ' + esc(x.city) : '') + '</small></div><span class="pharm-duty">' + (pharmLocal(x) ? 'Mahallende' : 'Nöbetçi') + '</span></div><p class="pharm-addr">' + esc(x.address || 'Adres bilgisi yok') + '</p><div class="pharm-meta"><span>' + icon('clock', 12) + ' ' + esc(pharmHours(x)) + '</span>' + (x.phoneE164 || x.phone ? '<span>' + icon('phone', 12) + ' ' + esc(x.phone || x.phoneE164) + '</span>' : '') + '</div><div class="pharm-actions">' + (x.phoneE164 ? '<a class="prod-btn sm" href="tel:' + esc(x.phoneE164) + '">Ara</a>' : '') + (x.mapsUrl ? '<a class="prod-btn ghost sm" href="' + esc(x.mapsUrl) + '" target="_blank" rel="noopener">Yol tarifi</a>' : '') + '</div></article>';
+    }).join('') + '</div>';
+    return '<section class="prod-card pharm-section"><div class="pharm-title"><div><span class="prod-eyebrow">Sağlık</span><h2>Nöbetçi eczaneler</h2><p class="prod-sub">' + (mode === 'nearby' ? 'Konumuna en yakın nöbetçi eczaneler.' : 'İlçendeki bugünkü nöbetçi eczaneler.') + '</p></div><div class="pharm-switch"><button type="button" class="' + (mode === 'duty' ? 'on' : '') + '" data-pharm-mode="duty">İlçemdekiler</button><button type="button" class="' + (mode === 'nearby' ? 'on' : '') + '" data-pharm-mode="nearby">Yakınımdakiler</button></div></div>' + body + '<p class="pharm-source">Kaynak: <a href="https://eczaneadresi.com" target="_blank" rel="noopener">Eczane Adresi</a> · e-Devlet/TİTCK nöbet verisi. Gitmeden önce eczaneyi arayıp teyit edin. Acil durumda 112.</p></section>';
+  }
   function renderBusinesses() {
     var b = state.businesses;
     var owned = b.owned || [];
@@ -3048,6 +3072,7 @@ function toast(text) {
     return '<div class="prod-grid"><div class="prod-stack">' +
       '<div class="prod-page-h"><div><p class="prod-eyebrow">' + esc(state.feed.hoodName || 'Mahallen') + '</p><h1 class="prod-title">İşletmeler</h1>' +
         '<p class="prod-sub">' + (canApplyBusiness ? 'Mahallendeki gerçek işletmeler. İşletme açmak için önce sakin hesabınla giriş yapmalı; vergi levhanı yükleyerek başvurmalısın.' : 'Mahallendeki gerçek işletmeler.') + '</p></div>' + contextTriggerHtml(true, 'business-context-switcher') + '</div>' +
+      pharmacySectionHtml() +
       (owned.length ? '<section class="prod-card"><h2>Benim işletmelerim</h2>' + owned.map(function (x) {
         var biz = x.business;
         if (!biz) return '';
@@ -4278,6 +4303,13 @@ function toast(text) {
   }
 
   function bindBusinessList() {
+    document.querySelectorAll('[data-pharm-mode]').forEach(function (button) {
+      button.onclick = async function () {
+        if (button.dataset.pharmMode === 'nearby') await loadNearbyPharmacies();
+        else await loadDutyPharmacies();
+        renderApp();
+      };
+    });
     document.querySelectorAll('[data-biz-apply]').forEach(function (b) {
       b.onclick = function () { state.view = 'businessApply'; state.businesses.error = ''; renderApp(); };
     });

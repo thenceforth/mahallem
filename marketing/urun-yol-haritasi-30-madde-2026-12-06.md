@@ -25,7 +25,7 @@ deploy ve WORKLOG kaydı yapılır.
 ### Parti 3 — profil ve içerik
 - [x] 6. Profil özet + Paylaşımlarım / Yorumlarım sekmeleri
 - [x] 5. Rol renkleri ve rozetleri (belediye / muhtar / işletme / sakin)
-- [x] 11. Nöbetçi eczane / pazar takvimi (site/veli panelinde eczane ve pazar bilgisi)
+- [x] 11. Nöbetçi eczane (işletmeler bölümünde canlı TİTCK/e-Devlet API; ilçe ve yakınımdaki nöbetçi eczaneler)
 - [x] 12. Kayıp/yardım ilanını “Bulundu” olarak kapatma
 - [x] 13. Yardım talebi + gönüllü akışı (yardım ilanında gönüllü sayısı, teklif verme/geri alma)
 - [x] 14. Anket sonuçlarını resmî rapor olarak yayınlama (yazdırılabilir /anket-rapor sayfası)

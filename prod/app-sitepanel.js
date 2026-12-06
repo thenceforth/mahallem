@@ -54,8 +54,6 @@
         } catch (e) {
           sp.announcements = []; sp.tasks = []; sp.rsvps = [];
         }
-        try { sp.localInfo = await api('/rest/v1/rpc/group_local_info_get', { method: 'POST', body: JSON.stringify({ p_group_id: gid }) }); }
-        catch (e) { sp.localInfo = null; }
         sp.buildings = []; sp.units = []; sp.unitNotices = [];
         if (sp.group && sp.group.kind === 'site') {
           try {
@@ -113,11 +111,11 @@
       var G = isVeli ? [
         ['', [['ozet', 'Özet', 'home']]],
         ['Sınıf', [['sinif', 'Sınıf listesi', 'users'], ['gorusme', 'Veli Görüşmeleri', 'calendar'], ['kasa', 'Sınıf Kasası', 'bank']]],
-        ['İletişim', [['duyuru', 'Duyurular', 'bell'], ['gorev', 'Ödev & Görevler', 'check'], ['anket', 'Anketler', 'chart'], ['gorus', 'Öneri & Şikayet', 'message'], ['toplanti', 'Toplantı & Etkinlik', 'calendar'], ['yerel', 'Eczane & Pazar', 'pin']]]
+        ['İletişim', [['duyuru', 'Duyurular', 'bell'], ['gorev', 'Ödev & Görevler', 'check'], ['anket', 'Anketler', 'chart'], ['gorus', 'Öneri & Şikayet', 'message'], ['toplanti', 'Toplantı & Etkinlik', 'calendar']]]
       ] : [
         ['', [['ozet', 'Özet', 'home']]],
         ['Site', [['birim', 'Bina & Daire', 'home'], ['hizmet', 'Aidat & Talepler', 'wallet'], ['kasa', 'Kasa ve Harcamalar', 'bank']]],
-        ['İletişim', [['duyuru', 'Duyurular', 'bell'], ['anket', 'Anketler', 'chart'], ['gorus', 'Öneri & Şikayet', 'message'], ['toplanti', 'Toplantı & Etkinlik', 'calendar'], ['yerel', 'Eczane & Pazar', 'pin']]],
+        ['İletişim', [['duyuru', 'Duyurular', 'bell'], ['anket', 'Anketler', 'chart'], ['gorus', 'Öneri & Şikayet', 'message'], ['toplanti', 'Toplantı & Etkinlik', 'calendar']]],
         ['Operasyon', [['gorev', 'Görevler', 'check'], ['vardiya', 'Güvenlik Vardiyası', 'clock']].concat(sp.canManage ? [['plaka', 'Plaka Defteri', 'shield']] : [])]
       ];
       var tabHtml = '<nav class="site-nav" aria-label="Panel bölümleri">' + G.map(function (grp) {
@@ -140,7 +138,6 @@
       else if (sp.tab === 'gorus') content = renderSiteFeedback();
       else if (sp.tab === 'vardiya') content = renderSiteShifts();
       else if (sp.tab === 'plaka') content = renderSitePlates();
-      else if (sp.tab === 'yerel') content = renderSiteLocalInfo();
       else if (sp.tab === 'gorusme') content = renderVeliMeetings();
       else if (sp.tab === 'sinif') content = renderVeliClass();
       else content = renderSiteEvents();
@@ -376,26 +373,6 @@
         '<label class="prod-field"><span>Yayın zamanı <small>boş bırakırsan hemen yayınlanır</small></span><input class="prod-input" type="datetime-local" id="ann-schedule"></label>' +
         '<label class="prod-consent"><input type="checkbox" id="ann-pinned"><span>Önemli — panonun üstüne sabitle</span></label><button class="prod-btn" type="submit">Duyuruyu yayınla / planla</button></form></section>' : '';
       return '<div class="site-admin-grid"><div class="prod-feed-list">' + cards + '</div>' + form + '</div>';
-    }
-
-    function renderSiteLocalInfo() {
-      var sp = state.sitePanel;
-      var x = sp.localInfo || {};
-      var can = sp.canManage || sp.isTeacher;
-      var pharmacy = x.pharmacy_name ? '<section class="prod-card site-local-card"><span class="site-type-pill">Nöbetçi eczane</span><h2>' + esc(x.pharmacy_name) + '</h2>' +
-        (x.pharmacy_date ? '<p class="prod-sub" style="margin:4px 0">' + esc(siteDate(x.pharmacy_date)) + '</p>' : '') +
-        (x.pharmacy_address ? '<p class="prod-sub" style="margin:4px 0">' + esc(x.pharmacy_address) + '</p>' : '') +
-        (x.pharmacy_phone ? '<a class="prod-btn ghost sm" href="tel:' + esc(x.pharmacy_phone.replace(/[^0-9+]/g, '')) + '">' + esc(x.pharmacy_phone) + '</a>' : '') + '</section>' : '<section class="prod-card"><div class="prod-empty"><b>Nöbetçi eczane bilgisi yok</b>Yönetici bilgi girince burada görünecek.</div></section>';
-      var market = x.market_day || x.market_place ? '<section class="prod-card site-local-card"><span class="site-type-pill">Pazar takvimi</span><h2>' + esc(x.market_day || 'Pazar günü') + '</h2>' + (x.market_place ? '<p class="prod-sub" style="margin:4px 0">' + esc(x.market_place) + '</p>' : '') + '</section>' : '<section class="prod-card"><div class="prod-empty"><b>Pazar bilgisi yok</b>Yönetici pazar gününü ve yerini ekleyebilir.</div></section>';
-      var form = can ? '<section class="prod-card site-form-card"><h2>Eczane ve pazar bilgisi</h2><p class="prod-sub site-sub-tight">Mahalle sakinlerinin panelde göreceği güncel bilgiler.</p><form id="site-local-form">' +
-        '<label class="prod-field"><span>Nöbetçi eczane adı</span><input class="prod-input" id="local-pharmacy-name" maxlength="120" value="' + esc(x.pharmacy_name || '') + '" placeholder="Örn. Yalova Eczanesi"></label>' +
-        '<label class="prod-field"><span>Telefon</span><input class="prod-input" id="local-pharmacy-phone" maxlength="30" value="' + esc(x.pharmacy_phone || '') + '" placeholder="0226 000 00 00"></label>' +
-        '<label class="prod-field"><span>Adres</span><input class="prod-input" id="local-pharmacy-address" maxlength="200" value="' + esc(x.pharmacy_address || '') + '"></label>' +
-        '<label class="prod-field"><span>Nöbet tarihi</span><input class="prod-input" type="date" id="local-pharmacy-date" value="' + esc(x.pharmacy_date || '') + '"></label>' +
-        '<label class="prod-field"><span>Pazar günü</span><input class="prod-input" id="local-market-day" maxlength="80" value="' + esc(x.market_day || '') + '" placeholder="Örn. Cumartesi"></label>' +
-        '<label class="prod-field"><span>Pazar yeri</span><input class="prod-input" id="local-market-place" maxlength="160" value="' + esc(x.market_place || '') + '" placeholder="Örn. Mahalle meydanı"></label>' +
-        '<button class="prod-btn" type="submit">Bilgileri kaydet</button></form></section>' : '';
-      return '<div class="site-admin-grid"><div class="prod-feed-list">' + pharmacy + market + '</div>' + form + '</div>';
     }
 
     function renderSiteTasks() {
@@ -953,22 +930,6 @@
       document.querySelectorAll('[data-veli-close-slot]').forEach(function (b) {
         b.onclick = function () { closeVeliSlot(b.dataset.veliCloseSlot); };
       });
-      var localForm = document.getElementById('site-local-form');
-      if (localForm) localForm.onsubmit = async function (e) {
-        e.preventDefault();
-        try {
-          await api('/rest/v1/rpc/group_local_info_save', { method: 'POST', body: JSON.stringify({
-            p_group_id: state.sitePanel.groupId,
-            p_pharmacy_name: document.getElementById('local-pharmacy-name').value,
-            p_pharmacy_phone: document.getElementById('local-pharmacy-phone').value,
-            p_pharmacy_address: document.getElementById('local-pharmacy-address').value,
-            p_pharmacy_date: document.getElementById('local-pharmacy-date').value || null,
-            p_market_day: document.getElementById('local-market-day').value,
-            p_market_place: document.getElementById('local-market-place').value
-          }) });
-          await loadSitePanel(); toast('Eczane ve pazar bilgileri kaydedildi.');
-        } catch (err) { toast(err.message || 'Bilgiler kaydedilemedi.'); }
-      };
       var annTemplate = document.getElementById('ann-template');
       var annTemplateData = {
         aidat: ['Aidat ödeme hatırlatması', 'Sayın sakinler, bu dönem aidat ödemelerinizi son ödeme tarihine kadar yapmanızı rica ederiz. Ödeme yaptıysanız bu mesajı dikkate almayınız.'],
