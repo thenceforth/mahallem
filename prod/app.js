@@ -32,6 +32,7 @@
     feed: { posts: [], loading: false, error: '', comments: {}, editId: null, stats: null, regionStats: [], scope: 'mahalle', switching: false, guestMode: false, viewHoodId: null, baseHoodId: null, contextKey: null, search: '', sort: 'recent', scopeLoading: false, scopeError: '', wide: null, nextCursor: null, hasMore: true, loadingMore: false, loadMoreError: '' },
     instProfile: { loading: false, row: null, error: '', data: null },
     profilePosts: { loading: false, rows: [], error: '' },
+    profileMode: 'activity',
     businesses: { rows: [], owned: [], loading: false, error: '', panel: null, panelLoading: false, panelError: '', site: null, siteLoading: false, siteError: '' },
     admin: { rows: [], institutions: [], loading: false, error: '' },
     pendingAccount: '',
@@ -3002,7 +3003,7 @@ function toast(text) {
     if (view === 'kurumlarDiger') { loadOtherInstitutions(); return; }
     if (view === 'widget') { loadWidget().then(renderApp); return; }
     if (view === 'groups') { loadGroups().then(renderApp); return; }
-    if (view === 'profile') { loadProfilePosts().then(renderApp); return; }
+    if (view === 'profile') { state.profileMode = 'activity'; loadProfilePosts().then(renderApp); return; }
     if (view === 'notifications') { loadNotifications().then(renderApp); return; }
     if (view === 'events') { loadEvents().then(renderApp); return; }
     if (view === 'messages') { loadMessages().then(renderApp); return; }
@@ -3715,7 +3716,7 @@ function toast(text) {
     }
     if (target === 'home' || target === 'guest') {
       state.view = 'profile';
-      await loadProfilePosts();
+      state.profileMode = 'settings';
       renderApp();
       return;
     }
@@ -8713,7 +8714,12 @@ function toast(text) {
         : '<section class="prod-card prod-profile-stats"><div><b>' + ppRows.length + '</b><span>Paylaşım</span></div><div><b>' + totals.views + '</b><span>Görüntülenme</span></div><div><b>' + totals.comments + '</b><span>Yorum</span></div><div><b>' + totals.clicks + '</b><span>Yorum tıklaması</span></div></section>' +
           (ppRows.length ? '<div class="prod-profile-post-list">' + ppPostHtml + '</div>' : '<section class="prod-card"><div class="prod-empty">Bu hesap adına henüz paylaşım yok.</div></section>')) +
       '</section>';
-    return '<div class="prod-profile-page">' + hero + postsSection + '<div class="prod-profile-layout"><div class="prod-profile-main">' + security + notifications + social + institutionCards + account + '</div><aside class="prod-profile-side">' + aside + '</aside></div></div>';
+    if (state.profileMode === 'settings') {
+      var settingsTitle = ppInst ? 'Kurum ayarları' : ppBiz ? 'İşletme ayarları' : state.feed.guestMode ? 'Misafir ayarları' : 'Ayarlar';
+      var settingsHead = '<div class="prod-page-h" style="margin-bottom:14px"><div><p class="prod-eyebrow">Hesap</p><h1 class="prod-title">' + esc(settingsTitle) + '</h1><p class="prod-sub">Hesap güvenliği, bildirimler, mahalle ve hesap işlemleri.</p></div><button class="prod-btn ghost sm" type="button" data-profile-back="1">← Profile dön</button></div>';
+      return '<div class="prod-profile-page">' + settingsHead + '<div class="prod-profile-layout"><div class="prod-profile-main">' + security + notifications + social + institutionCards + account + '</div><aside class="prod-profile-side">' + aside + '</aside></div></div>';
+    }
+    return '<div class="prod-profile-page">' + hero + postsSection + '</div>';
   }
 
   function bindProfile() {}
@@ -8960,6 +8966,7 @@ function toast(text) {
     var el = e.target.closest('button, [data-join]');
     if (!el) return;
     if (el.dataset && el.dataset.instOpen) { e.preventDefault(); openInstitutionInfo(el.dataset.instOpen); return; }
+    if (el.dataset && el.dataset.profileBack) { e.preventDefault(); state.profileMode = 'activity'; go('profile'); return; }
     if (el.dataset && el.dataset.accountSwitcher) { e.preventDefault(); openContextSwitcher(el); return; }
     if (el.id === 'passkey-promo-add' || el.id === 'passkey-nudge-add') { openPasskeyManager(); return; }
     if (el.id === 'passkey-nudge-dismiss') { dismissPasskeyNudge(); return; }
