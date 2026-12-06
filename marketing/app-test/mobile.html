@@ -1,0 +1,8 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><title>Mobil önizleme (390px)</title>
+<style>html,body{margin:0;background:#888}.wrap{display:flex;gap:12px}iframe{width:390px;border:0;background:#fff;flex:none}</style></head>
+<body><div class="wrap" id="wrap"></div>
+<script>
+var q=new URLSearchParams(location.search);var views=(q.get('v')||'feed').split(',');var h=q.get('h')||'844';var extra=q.get('x')||'';
+views.forEach(function(v){var f=document.createElement('iframe');f.style.height=h+'px';f.src='index.html?'+(extra?extra+'&':'')+(v==='feed'?'':'go='+v);document.getElementById('wrap').appendChild(f);});
+</script></body></html>

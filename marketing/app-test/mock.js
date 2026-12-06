@@ -1,0 +1,114 @@
+/* Ana uygulama test düzeneği: sahte oturum + sahte Supabase yanıtları.
+   Canlı veriye dokunmaz; ağ istekleri Supabase adresine gitmeden burada yanıtlanır.
+   Parametreler: ?role=sakin|admin  ?empty=1 (boş akış)  ?fail=<rpc adı> */
+(function () {
+  'use strict';
+  var Q = new URLSearchParams(location.search);
+  var NOW = Date.now();
+  function ago(min) { return new Date(NOW - min * 60000).toISOString(); }
+  function ahead(min) { return new Date(NOW + min * 60000).toISOString(); }
+  var HOOD = 31566;
+  window.__calls = [];
+  window.__unknown = [];
+
+  try {
+    localStorage.setItem('mh.prod.session.v1', JSON.stringify({
+      access_token: 'test-token', refresh_token: 'test-refresh',
+      expires_at: Math.floor(NOW / 1000) + 3600, user_id: 'p0',
+      user: { id: 'p0', email: 'alper@example.com' }
+    }));
+  } catch (e) {}
+
+  var profile = {
+    id: 'p0', display_name: 'Alper Ö.', user_no: 'MH-100001', role: Q.get('role') || 'sakin',
+    active_hood_id: HOOD, guest_hood_id: null, verified: true, trust_level: 2,
+    account_frozen_until: null, created_at: ago(60 * 24 * 40), display_name_set: true,
+    terms_accepted_at: ago(60 * 24 * 40), terms_version: '2026-12-03', kvkk_accepted_at: ago(60 * 24 * 40)
+  };
+
+  function post(o) {
+    return Object.assign({
+      id: 'x' + Math.random().toString(16).slice(2, 10), hood_id: HOOD, author_id: 'u1', body: '', category: 'sohbet', scope: 'mahalle',
+      author_display: 'Ayşe D.', author_no: 'MH-100002', author_verified: true, event_at: null, event_place: null,
+      created_at: ago(30), edited_at: null, comment_count: 0, institution_id: null, institution_name: null, institution_kind: null,
+      institution_avatar_url: null, institution_verified: null, business_id: null, business_name: null, business_kind: null,
+      business_avatar_url: null, business_verified: null, poll_options: null, poll_ends_at: null, poll_counts: null, poll_my_vote: null,
+      rsvp_going: 0, rsvp_interested: 0, rsvp_my_status: null, official_alert: false, alert_level: null, alert_until: null
+    }, o);
+  }
+
+  var feed = [
+    post({ id: 'f1', body: 'Yarın sabah 09:00-13:00 arası Sahil Mahallesi’nde planlı su kesintisi olacaktır. Lütfen su ihtiyacınızı önceden karşılayınız.', category: 'duyuru', scope: 'ilce', author_display: null, institution_id: 'i1', institution_name: 'Çiftlikköy Belediyesi', institution_kind: 'belediye', institution_verified: true, official_alert: true, alert_level: 'uyari', alert_until: ahead(60 * 20), created_at: ago(18), comment_count: 2 }),
+    post({ id: 'f2', body: 'Dün akşam parkta bir anahtarlık kaybettim, üzerinde mavi bir kedi figürü var. Bulan olursa haber verirse çok sevinirim.', category: 'kayip', created_at: ago(55), comment_count: 3 }),
+    post({ id: 'f3', body: 'Mahalle temizlik günü: Cumartesi 10:00’da sahil parkında buluşuyoruz. Eldiven ve çöp torbası bizden.', category: 'etkinlik', scope: 'mahalle', author_display: 'Mehmet K.', event_at: ahead(60 * 40), event_place: 'Sahil Parkı', rsvp_going: 14, rsvp_interested: 6, created_at: ago(120), comment_count: 5 }),
+    post({ id: 'f4', body: 'Mahallemizdeki çocuk parkına yeni bir kaydırak konulmasını destekliyor musunuz?', category: 'anket', author_display: 'Zeynep A.', poll_options: ['Evet', 'Hayır', 'Fikrim yok'], poll_counts: [31, 4, 7], poll_my_vote: null, poll_ends_at: ahead(60 * 48), created_at: ago(200), comment_count: 1 }),
+    post({ id: 'f5', body: 'Bu hafta tüm ekmek çeşitlerinde %20 indirim. Randevusuz uğrayabilirsiniz.', category: 'duyuru', scope: 'ilce', author_display: null, business_id: 'b1', business_name: 'Sahil Fırın', business_kind: 'firin', business_verified: true, created_at: ago(300), comment_count: 0 }),
+    post({ id: 'f6', body: 'Komşular merhaba, ikinci katta oturan yaşlı komşumuz için market alışverişine yardım edebilecek var mı? Haftada bir yeterli.', category: 'yardim', author_display: 'Selin T.', created_at: ago(520), comment_count: 4 }),
+    post({ id: 'f7', body: 'Akşam sahilde yürüyüş yapan var mı? Hava çok güzel.', category: 'sohbet', author_display: 'Burak Y.', created_at: ago(900), comment_count: 2, scope: 'mahalle' }),
+    post({ id: 'f8', body: 'İlimizde bu hafta sonu kitap fuarı başlıyor, giriş ücretsiz.', category: 'etkinlik', scope: 'il', author_display: null, institution_id: 'i2', institution_name: 'Yalova Belediyesi', institution_kind: 'belediye', institution_verified: true, event_at: ahead(60 * 70), event_place: 'Kültür Merkezi', rsvp_going: 40, rsvp_interested: 22, created_at: ago(1500), comment_count: 0 })
+  ];
+
+  var myPosts = [
+    { id: 'mp1', body: 'Sahil yolundaki çukur için belediyeye bildirim yaptım, aynı sorunu yaşayanlar yorumlara yazabilir.', created_at: ago(60 * 5), edited_at: null, views: 128, comments: 9, comment_clicks: 31 },
+    { id: 'mp2', body: 'Cumartesi mahalle pazarı için ortak servis düşünüyorum, ilgilenen var mı?', created_at: ago(60 * 30), edited_at: ago(60 * 29), views: 64, comments: 3, comment_clicks: 7 },
+    { id: 'mp3', body: 'Park aydınlatması bu akşam da çalışmıyor.', created_at: ago(60 * 80), edited_at: null, views: 12, comments: 0, comment_clicks: 0 }
+  ];
+  var myComments = [
+    { id: 'mc1', body: 'Ben de aynı sorunu yaşıyorum, geçen hafta bildirmiştim.', created_at: ago(120), post_id: 'f1', post_body: 'Yarın sabah planlı su kesintisi olacaktır.', post_author: 'Çiftlikköy Belediyesi' },
+    { id: 'mc2', body: 'Katılıyorum, çok güzel bir fikir olur.', created_at: ago(60 * 20), post_id: 'f4', post_body: 'Mahallemizdeki çocuk parkına yeni bir kaydırak konulmasını destekliyor musunuz?', post_author: 'Zeynep A.' }
+  ];
+  var commentStats = [{ comment_id: 'mc1', replies: 2, post_views: 240 }, { comment_id: 'mc2', replies: 0, post_views: 96 }];
+
+  var routes = {
+    'rest/profiles': function () { return [profile]; },
+    'rest/hoods': function (u) { return [{ id: HOOD, name: 'Sahil', il: 'Yalova', ilce: 'Çiftlikköy' }]; },
+    'rest/age_confirmations': function () { return [{ confirmed_at: ago(60 * 24 * 40), policy_version: '2026-12-03' }]; },
+    'rest/user_security': function () { return [{ password_set: true }]; },
+    'rpc/write_access_status': function () { return [{ write_allowed: true, reason: 'ok', session_started_at: ago(60), session_age_seconds: 3600, threshold_seconds: 600, grant_seconds: 2592000, write_until: ahead(60 * 24 * 7), absolute_expires_at: ahead(60 * 24 * 30) }]; },
+    'rpc/hood_scope_feed_page': function (u, b) { if (Q.get('empty')) return []; var s = (b && b.p_scope) || 'mahalle'; return feed.filter(function (p) { return s === 'il' || (s === 'ilce' ? p.scope !== 'il' || true : p.scope === 'mahalle' || p.official_alert); }); },
+    'rpc/hood_scope_feed': function () { return feed; },
+    'rpc/hood_stats': function () { return [{ residents: 128, verified_residents: 71, posts: 84, businesses: 6, institutions: 2 }]; },
+    'rpc/hood_region_stats': function () { return [{ scope: 'mahalle', label: 'Sahil', residents: 128, verified_residents: 71, posts: 84, businesses: 6, institutions: 2 }, { scope: 'ilce', label: 'Çiftlikköy', residents: 940, verified_residents: 420, posts: 612, businesses: 58, institutions: 4 }, { scope: 'il', label: 'Yalova', residents: 3100, verified_residents: 1400, posts: 2200, businesses: 190, institutions: 11 }]; },
+    'rpc/account_profile_posts': function () { return myPosts; },
+    'rpc/account_profile_comments': function () { return myComments; },
+    'rpc/my_comment_stats': function () { return commentStats; },
+    'rpc/my_referral_count': function () { return 3; },
+    'rpc/my_blocked_users': function () { return []; },
+    'rpc/record_post_views': function () { return null; },
+    'rpc/record_post_comment_click': function () { return null; }
+  };
+
+  var realFetch = window.fetch.bind(window);
+  window.fetch = function (input, init) {
+    var url = typeof input === 'string' ? input : (input && input.url) || '';
+    if (url.indexOf('supabase.co') === -1) return realFetch(input, init);
+    var path = url.replace(/^https?:\/\/[^/]+/, '');
+    var key = null, body = null;
+    try { body = init && init.body ? JSON.parse(init.body) : null; } catch (e) {}
+    var m = path.match(/^\/rest\/v1\/rpc\/([a-z0-9_]+)/);
+    if (m) key = 'rpc/' + m[1];
+    else { m = path.match(/^\/rest\/v1\/([a-z0-9_]+)/); if (m) key = 'rest/' + m[1]; }
+    window.__calls.push(key || path);
+    function reply(status, data) { return Promise.resolve(new Response(data == null ? '' : JSON.stringify(data), { status: status, headers: { 'Content-Type': 'application/json' } })); }
+    if (path.indexOf('/auth/v1/') === 0) {
+      if (path.indexOf('/auth/v1/user') === 0) return reply(200, { id: 'p0', email: 'alper@example.com' });
+      return reply(200, []);
+    }
+    if (Q.get('fail') && key === Q.get('fail')) return reply(500, { message: 'Sahte sunucu hatası' });
+    if (key && routes[key]) return reply(200, routes[key](path, body));
+    window.__unknown.push(key || path);
+    return reply(200, key && key.indexOf('rpc/') === 0 ? null : []);
+  };
+
+  // ?go=<görünüm> : yüklenince ilgili menü düğmesine bir kez tıkla (örn. profile, groups, businesses)
+  var goView = Q.get('go');
+  if (goView) {
+    var tries = 0;
+    var timer = setInterval(function () {
+      tries++;
+      var btn = document.querySelector('[data-nav-view="' + goView + '"]');
+      if (btn) { clearInterval(timer); btn.click(); }
+      else if (tries > 80) clearInterval(timer);
+    }, 150);
+  }
+})();

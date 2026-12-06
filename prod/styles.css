@@ -3167,6 +3167,24 @@ button.prod-shell-hood:hover { border-color:#CBDCCF; background:#FFFEFA; }
 
 /* Profil istatistikleri: etiketli anonim sayılar dar ekranda sarsın */
 .prod-profile-post-metrics { gap:4px 12px; }
-.prod-profile-post-row { flex-wrap:wrap; }
-.prod-profile-post-main { flex:1 1 220px; min-width:0; }
 .prod-profile-comment-row .prod-profile-post-metrics { flex:none; }
+@media (min-width:721px) { .prod-profile-post-row { flex-wrap:wrap; } .prod-profile-post-main { flex:1 1 260px; } }
+
+/* Okunabilirlik tabanı (akış ve profil): küçük metinler 10.5px altına inmesin */
+.prod-h4-scope-copy b { font-size:12px; }
+.prod-h4-scope-badge { font-size:10px; padding:3px 8px; }
+.prod-region-table { font-size:11.5px; }
+.prod-region-table thead th { font-size:9.5px; }
+.prod-region-table thead th:first-child, .prod-region-table tbody th { width:27%; }
+.prod-region-table tbody th b { font-size:11.5px; }
+.prod-region-table tbody th small { font-size:10px; }
+.prod-region-table tbody td { padding:9px 0 9px 3px; }
+.prod-feed-filter-head b { font-size:11px; }
+.prod-feed-filter-badge { font-size:10.5px; }
+.prod-feed-filter-tab b { font-size:12px; }
+.prod-feed-filter-tab small { font-size:10.5px; }
+.prod-feed-filter-hint { font-size:11px; }
+.prod-profile-stats span { font-size:11px; }
+.prod-profile-post-metrics { font-size:11px; }
+.prod-profile-comment-row small { font-size:11px; }
+.prod-profile-comment-row time { font-size:10.5px; }
