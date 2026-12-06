@@ -3198,3 +3198,7 @@ button.prod-shell-hood:hover { border-color:#CBDCCF; background:#FFFEFA; }
 .site-log-row:first-child{border-top:0}
 .site-log-row small{display:block;margin-top:2px;font-size:12px;color:var(--prod-muted,#6b7280)}
 
+
+/* Site paneli sekmeleri: masaüstünde sar, yeni sekmeler görünür kalsın */
+@media (min-width:721px){.site-admin-tabs{flex-wrap:wrap;overflow:visible}}
+

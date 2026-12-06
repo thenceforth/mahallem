@@ -76,7 +76,20 @@
     'rpc/my_referral_count': function () { return 3; },
     'rpc/my_blocked_users': function () { return []; },
     'rpc/record_post_views': function () { return null; },
-    'rpc/record_post_comment_click': function () { return null; }
+    'rpc/record_post_comment_click': function () { return null; },
+    'rest/business_members': function () { return [{ business_id: 'b1', role: 'sahip', status: 'active', business: { id: 'b1', name: 'Kafe Mola', kind: 'Kafe', address_public: 'Sahil Mah.', avatar_url: null, status: 'active', verified: true, hood_id: HOOD } }]; },
+    'rest/businesses': function () { return [{ id: 'b1', name: 'Kafe Mola', kind: 'Kafe', address_public: 'Sahil Mah.', avatar_url: null, status: 'active', verified: true }]; },
+    'rest/modules': function () { return [{ id: 'sayfa', name: 'Tek sayfa web sitesi', description: 'Vitrin', status: 'active' }, { id: 'satis', name: 'Ürün ve fiyat listesi', description: 'Fiyatlı katalog', status: 'active' }, { id: 'promosyon', name: 'Promosyon ve kampanya', description: 'Kampanya', status: 'active' }]; },
+    'rest/business_modules': function () { return [{ module_id: 'sayfa' }, { module_id: 'satis' }, { module_id: 'promosyon' }]; },
+    'rest/business_documents': function () { return [{ kind: 'vergi', status: 'approved', created_at: ago(60 * 24 * 3) }]; },
+    'rpc/business_products_list': function () { return [{ id: 'p1', name: 'Filtre kahve', description: 'Günün çekirdeği', price_cents: 8500, available: true }, { id: 'p2', name: 'Cheesecake', description: null, price_cents: null, available: false }]; },
+    'rest/groups': function () { return [{ id: 'g1', name: 'Güneş Sitesi', description: 'A ve B blok', kind: 'site', visibility: 'private', owner_id: 'p0', created_at: ago(60 * 24 * 90), hood_id: HOOD }]; },
+    'rest/group_members': function () { return [{ group_id: 'g1', role: 'kurucu', status: 'active', group: { id: 'g1', name: 'Güneş Sitesi', kind: 'site', hood_id: HOOD } }]; },
+    'rest/group_modules': function () { return [{ module_id: 'site_yonetimi' }, { module_id: 'kasa' }, { module_id: 'plaka_defteri' }, { module_id: 'guvenlik_vardiya' }]; },
+    'rpc/group_members_detail': function () { return [{ profile_id: 'p0', display_name: 'Alper Ö.', role: 'kurucu', status: 'active', is_teacher: false }]; },
+    'rpc/group_shift_list': function () { return [{ id: 's1', shift_date: new Date().toISOString().slice(0, 10), start_time: '08:00:00', end_time: '16:00:00', person_name: 'Ahmet Bey', note: 'Ana kapı' }]; },
+    'rpc/group_plate_list': function () { return [{ id: 'l1', plate: '77ABC123', person_name: 'Misafir', direction: 'giris', note: 'B Blok 4', created_at: ago(30) }, { id: 'l2', plate: '34XYZ987', person_name: null, direction: 'cikis', note: null, created_at: ago(90) }]; },
+    'rpc/business_promos_list': function () { return [{ id: 'q1', title: 'Hafta sonu 2 al 1 öde', description: 'Tüm içeceklerde', valid_until: '2026-12-20', active: true }]; }
   };
 
   var realFetch = window.fetch.bind(window);
@@ -108,7 +121,7 @@
     var timer = setInterval(function () {
       tries++;
       var btn = (document.querySelector('[data-nav-view="' + goView + '"]') || document.querySelector('[data-view="' + goView + '"]'));
-      if (btn) { clearInterval(timer); btn.click(); }
+      if (btn) { clearInterval(timer); btn.click(); var sels = (Q.get('click') || '').split('|').filter(Boolean); (function next(i) { if (i >= sels.length) return; var t2 = 0, h2 = setInterval(function () { t2++; var el = document.querySelector(sels[i]); if (el) { clearInterval(h2); el.click(); next(i + 1); } else if (t2 > 60) clearInterval(h2); }, 200); })(0); }
       else if (tries > 80) clearInterval(timer);
     }, 150);
   }

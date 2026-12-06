@@ -266,3 +266,4 @@ Sınırlar:
 - Ayrılan: pp-events.js (etkinlik takvimi ve çevre il etkinlikleri). Sıradaki adaylar: işletme paneli, site/veli grup paneli.
 - Test harness (marketing/app-test/index.html) de modül dosyalarını app.js'ten önce yüklemelidir.
 
+- Ayrılan modüller: app-events.js, app-business.js (işletme paneli ve ürün/promosyon), app-sitepanel.js (site/veli grup paneli). Test: marketing/app-test/mock.js içinde ?go=<görünüm>&click=<seçici>|<seçici> ile ekranlara gidilir.

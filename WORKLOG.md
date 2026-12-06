@@ -74,3 +74,10 @@ Buraya parola, API anahtarı, servis anahtarı veya kişisel veri yazılmaz.
 - **Deploy:** app.js v=269, styles.css v=161, isletme.js v=6, admin-views-orgs.js v=38
 - **Not:** Belde: hoods.belde, institutions.belde; duyuru ve resmi uyarı yalnızca eşleşen belde mahallelerinde; yönetim panelinde Belde ve Mahalle ata düğmeleri. Veri girilmedi, Yalova'da belde yok. Satış: katalog ve kampanya, sipariş/ödeme yok, ücretli-hazır (business_module_entitled). Rollback notları migration başlıklarında. styles.css'te 60 sabit renk var(--prod-*) oldu, görünüm aynı.
 
+## 06.12.2026 19:42:47
+- **Aktör:** Claude
+- **Özet:** app.js bölme başladı: etkinlik takvimi prod/app-events.js modülüne taşındı (modül kalıbı CLAUDE.md'de)
+- **Dosyalar:** prod/app.js, prod/app-events.js, prod/index.html, prod/sw.js, marketing/app-test/index.html, CLAUDE.md
+- **Deploy:** app.js v=270, app-events.js v=1, sw cache v5
+- **Not:** Davranış değişmedi, harness ekran görüntüsü aynı. Yedek geçici dizindeydi. styles.css'te !important temizliği yapılmadı (görsel kayma riski).
+
