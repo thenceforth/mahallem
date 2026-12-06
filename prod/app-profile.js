@@ -177,6 +177,8 @@
             (ppRows.length ? '<div class="prod-profile-post-list">' + ppPostHtml + '</div>' : '<section class="prod-card"><div class="prod-empty">Bu hesap adına henüz paylaşım yok.</div></section>')) +
         '</section>';
       var ppComments = pp.comments || [];
+      var profileTab = state.profileTab === 'comments' ? 'comments' : 'posts';
+      var profileTabsHtml = '<div class="prod-profile-tabs" role="tablist"><button type="button" role="tab" aria-selected="' + (profileTab === 'posts') + '" class="' + (profileTab === 'posts' ? 'on' : '') + '" data-profile-tab="posts">Paylaşımlarım <b>' + ppRows.length + '</b></button><button type="button" role="tab" aria-selected="' + (profileTab === 'comments') + '" class="' + (profileTab === 'comments' ? 'on' : '') + '" data-profile-tab="comments">Yorumlarım <b>' + ppComments.length + '</b></button></div>';
       var commentsHtml = ppComments.length ? ppComments.map(function (c) {
         var targetAuthor = c.post_author || 'Komşu';
         var targetPreview = String(c.post_body || '').slice(0, 120);
@@ -188,7 +190,7 @@
         var settingsHead = '<div class="prod-page-h" style="margin-bottom:14px"><div><p class="prod-eyebrow">Hesap</p><h1 class="prod-title">' + esc(settingsTitle) + '</h1><p class="prod-sub">Hesap güvenliği, bildirimler, mahalle ve hesap işlemleri.</p></div><button class="prod-btn ghost sm" type="button" data-profile-back="1">← Profile dön</button></div>';
         return '<div class="prod-profile-page">' + settingsHead + '<div class="prod-profile-layout"><div class="prod-profile-main">' + security + notifications + social + institutionCards + account + '</div><aside class="prod-profile-side">' + aside + '</aside></div></div>';
       }
-      return '<div class="prod-profile-page">' + hero + postsSection + commentsSection + '</div>';
+      return '<div class="prod-profile-page">' + hero + profileTabsHtml + (profileTab === 'comments' ? commentsSection : postsSection) + '</div>';
     }
 
     function bindProfile() {}

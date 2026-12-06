@@ -14,16 +14,16 @@ deploy ve WORKLOG kaydı yapılır.
 ## Sıradaki partiler
 
 ### Parti 2 — büyüme ve güven
-- [ ] 9. Haftalık özet e-postası/bildirimi
+- [x] 9. Haftalık özet e-postası/bildirimi (worker cron + digest tercihleri mevcut)
 - [ ] 15. Şikâyet takibi (inceleniyor / çözüldü)
 - [x] 8. Aidat tablosu renkli durumlar (ödendi / bekliyor / yaklaşıyor / geciken) + mobil kart görünümü
 - [x] 7. Yükleme iskeletleri (akış ve profil)
 - [x] 28. Gizlilik merkezi (veri kategorileri, JSON veri indirme, hesap ayarları bağlantısı)
 - [x] 29. Şeffaflık / moderasyon sayfası
-- [ ] 30. Admin moderasyon kuyruğu
+- [x] 30. Admin moderasyon kuyruğu (şikâyetler + otomatik engeller + filtre kelimeleri mevcut)
 
 ### Parti 3 — profil ve içerik
-- [ ] 6. Profil özet + Paylaşımlarım / Yorumlarım sekmeleri
+- [x] 6. Profil özet + Paylaşımlarım / Yorumlarım sekmeleri
 - [x] 5. Rol renkleri ve rozetleri (belediye / muhtar / işletme / sakin)
 - [ ] 11. Nöbetçi eczane / pazar takvimi
 - [ ] 12. Kayıp ilanını “bulundu” olarak kapatma

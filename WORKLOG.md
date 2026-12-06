@@ -138,3 +138,10 @@ Buraya parola, API anahtarı, servis anahtarı veya kişisel veri yazılmaz.
 - **Deploy:** Cloudflare Pages; gizlilik veri indirme testte “İndirme tamamlandı”.
 - **Not:** Kalan maddeler devam ediyor.
 
+## 2026-12-06 18:31 (Europe/Istanbul)
+- **Aktör:** DSH
+- **Özet:** Profil sayfasına Paylaşımlarım / Yorumlarım sekmeleri ve sayaçları eklendi. Haftalık özet worker/cron altyapısı ile admin moderasyon kuyruğu mevcut durumda doğrulandı; roadmap’te tamamlandı olarak işaretlendi.
+- **Dosyalar:** prod/app.js, prod/app-profile.js, prod/styles.css, prod/index.html, marketing/urun-yol-haritasi-30-madde-2026-12-06.md
+- **Deploy:** Cloudflare Pages; app.js v280, app-profile v4, styles v167
+- **Not:** Profil sekmeleri canlıda test edildi (Paylaşımlarım 3, Yorumlarım 7).
+

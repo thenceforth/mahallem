@@ -3329,3 +3329,11 @@ button.site-kpi.hot b { color: var(--prod-brand); }
 .site-due-row--pending { border-left-color:#F0D48A; }
 .site-due-row--soon { border-left-color:#E8A45C; }
 .site-due-row--overdue { border-left-color:#D77A7A; }
+
+/* profil sekmeleri */
+.prod-profile-tabs { display:flex; gap:4px; margin:16px 0 12px; padding:4px; border:1px solid var(--prod-line); border-radius:12px; background:#FBF8F1; width:fit-content; max-width:100%; }
+.prod-profile-tabs button { border:0; background:transparent; color:var(--prod-muted); border-radius:9px; padding:8px 14px; font:inherit; font-size:12px; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; gap:6px; white-space:nowrap; }
+.prod-profile-tabs button b { display:inline-flex; min-width:19px; justify-content:center; padding:2px 5px; border-radius:999px; background:#fff; border:1px solid var(--prod-line); font-size:9.5px; }
+.prod-profile-tabs button.on { background:#fff; color:var(--prod-brand); box-shadow:0 2px 7px -3px rgba(22,105,76,.25); }
+.prod-profile-tabs button.on b { background:var(--prod-brand-soft); border-color:var(--prod-brand-soft); color:var(--prod-brand); }
+@media (max-width:520px) { .prod-profile-tabs { width:100%; } .prod-profile-tabs button { flex:1; justify-content:center; } }
