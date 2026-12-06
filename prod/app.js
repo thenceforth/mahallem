@@ -5005,7 +5005,12 @@ function toast(text) {
       }
       try {
         var own = await api('/rest/v1/business_members?select=business_id,role,status,business:businesses(id,name,kind,address_public,avatar_url,status,verified,review_note,applied_at)&profile_id=eq.' + encodeURIComponent(uid) + '&status=eq.active&order=created_at.desc');
-        state.businesses.owned = own || [];
+        var ownedRows = own || [];
+        var activeInst = activeInstitutionAccount();
+        var activeBiz = currentBusinessAccount();
+        if (activeInst) ownedRows = [];
+        else if (activeBiz) ownedRows = ownedRows.filter(function (x) { return x.business && x.business.id === activeBiz.id; });
+        state.businesses.owned = ownedRows;
       } catch (e) {
         state.businesses.owned = [];
         state.businesses.error = e.message;
@@ -5161,24 +5166,22 @@ function toast(text) {
   }
 
   function renderBusinessRail() {
-    var owned = businessContexts();
-    var active = activeBusinessAccount();
-    if (!active && state.businessContext) {
-      active = owned.filter(function (b) { return b.id === state.businessContext; })[0] || null;
-    }
+    var activeInst = activeInstitutionAccount();
+    var activeBiz = currentBusinessAccount();
+    var owned = activeInst ? [] : activeBiz ? [activeBiz] : businessContexts();
+    var active = activeBusinessAccount() || activeBiz;
     if (!active && state.businesses.panel && state.businesses.panel.biz) active = state.businesses.panel.biz;
     var current = active
       ? '<section class="prod-rail-card"><div class="prod-biz-rail-head"><span class="prod-biz-ic">' + bizAvatar(active) + '</span><div><h3>' + esc(active.name) + '</h3><small>' + esc(active.kind || 'İşletme') + ' · ' + esc(bizStatus(active)) + '</small></div></div>' +
         '<p class="prod-note">' + esc(businessRoleLabel(active.member_role)) + ' · İşletme bağlamındasın.</p>' +
         '<button class="prod-btn ghost sm" type="button" id="rail-context-switcher">Bağlam değiştir</button></section>'
       : '<section class="prod-rail-card"><h3>İşletme bağlamı</h3><p class="prod-sub" style="margin:0 0 9px">Yetkili olduğun işletmeye geçerek panelini yönetebilirsin.</p><button class="prod-btn ghost sm" type="button" id="rail-context-switcher">Bağlam değiştir</button></section>';
-    return current +
-      '<section class="prod-rail-card"><h3>İşletmelerim</h3><p class="prod-rail-sub">' + owned.length + ' yetkili işletme</p>' +
+    var ownedSection = activeInst ? '' : '<section class="prod-rail-card"><h3>İşletmelerim</h3><p class="prod-rail-sub">' + owned.length + ' yetkili işletme</p>' +
       (owned.length ? '<div class="prod-rail-biz-list">' + owned.slice(0, 4).map(function (b) {
         return '<button type="button" class="prod-rail-biz-row" data-rail-biz="' + b.id + '"><span class="prod-biz-ic">' + bizAvatar(b) + '</span><span><b>' + esc(b.name) + '</b><small>' + esc(businessRoleLabel(b.member_role)) + '</small></span></button>';
       }).join('') + '</div>' : '<p class="prod-sub" style="margin:0">Henüz yetkili olduğun bir işletme yok.</p>') +
-      '<button class="prod-btn ghost sm" type="button" data-view="businesses" style="margin-top:9px">İşletmeleri gör</button></section>' +
-      '<section class="prod-rail-card"><h3>Bağlam notu</h3><p class="prod-sub" style="margin:0">İşletme bağlamında yalnızca bu işletme için yetkilerin görünür. Diğer bağlamlara geçmek için yukarıdaki düğmeyi kullan.</p></section>';
+      '<button class="prod-btn ghost sm" type="button" data-view="businesses" style="margin-top:9px">İşletmeleri gör</button></section>';
+    return current + ownedSection + '<section class="prod-rail-card"><h3>Bağlam notu</h3><p class="prod-sub" style="margin:0">İşletme bağlamında yalnızca bu işletme için yetkilerin görünür. Diğer bağlamlara geçmek için yukarıdaki düğmeyi kullan.</p></section>';
   }
 
   function renderBusinesses() {
