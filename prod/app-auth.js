@@ -1195,6 +1195,7 @@
       window.location.replace(location.pathname + (location.search || ''));
     }
     async function routeAfterProfile() {
+      logTrafficEvent('app_open');
       if (needsConsent()) { renderConsent(); return; }
       if (!state.profile.active_hood_id) { await openOnboarding(); return; }
       var pending = getPendingAccount();

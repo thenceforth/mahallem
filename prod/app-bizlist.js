@@ -28,7 +28,7 @@
       try {
         var region = await activeHoodRegion();
         var city = trSlug(region.il), district = trSlug(region.ilce);
-        if (!city) throw new Error('Mahalle bölgesi bulunamadı.');
+        if (!city) throw new Error('Bölge bulunamadı.');
         var key = 'mh.pharm.duty.' + city + '.' + district;
         var cached = force ? null : pharmCache(key, 15 * 60 * 1000);
         var data = cached;

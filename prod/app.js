@@ -122,7 +122,7 @@
     var body = '';
     if (k.loading && !rows.length) body = '<div class="prod-tabmenu-empty">Kurumlar yükleniyor…</div>';
     else if (k.error) body = '<div class="prod-tabmenu-empty">' + esc(k.error) + '</div>';
-    else if (!rows.length) body = '<div class="prod-tabmenu-empty">Bu mahallede aktif kurum hesabı yok.</div>';
+    else if (!rows.length) body = '<div class="prod-tabmenu-empty">' + (isBel() ? 'Belediye sınırlarında aktif kurum hesabı yok.' : 'Bu mahallede aktif kurum hesabı yok.') + '</div>';
     else body = rows.map(function (x) {
       return '<button type="button" class="prod-tabmenu-item" data-mobile-inst="' + esc(x.id) + '"><span class="prod-tabmenu-ic">' + icon(x.kind === 'belediye' ? 'bank' : 'pin', 16) + '</span><span class="prod-tabmenu-txt"><b>' + esc(x.name) + '</b><small>' + (x.kind === 'belediye' ? 'Belediye' : 'Muhtar') + ' · ' + esc(x.il) + ' / ' + esc(x.ilce) + '</small></span>' + icon('arrow', 14) + '</button>';
     }).join('');
@@ -145,15 +145,15 @@
     } else {
       if (!state.feed.guestMode && !activeInstitutionAccount() && !currentBusinessAccount()) body += '<button type="button" class="prod-tabmenu-item prod-tabmenu-item--cta" data-mobile-biz-apply="1"><span class="prod-tabmenu-ic">' + icon('plus', 16) + '</span><span class="prod-tabmenu-txt"><b>İşletme başvurusu yap</b><small>İşletmeni mahallene ekle</small></span>' + icon('arrow', 14) + '</button>';
     }
-    body += '<div class="prod-tabmenu-section">Mahallemdeki işletmeler</div>';
+    body += '<div class="prod-tabmenu-section">' + (isBel() ? 'Belediye sınırlarındaki işletmeler' : 'Mahallemdeki işletmeler') + '</div>';
     if (b.loading && !rows.length) body += '<div class="prod-tabmenu-empty">İşletmeler yükleniyor…</div>';
     else if (b.error) body += '<div class="prod-tabmenu-empty">' + esc(b.error) + '</div>';
-    else if (!rows.length) body += '<div class="prod-tabmenu-empty">Mahallende henüz yayında işletme yok.</div>';
+    else if (!rows.length) body += '<div class="prod-tabmenu-empty">' + (isBel() ? 'Belediye sınırlarında henüz yayında işletme yok.' : 'Mahallende henüz yayında işletme yok.') + '</div>';
     else body += rows.slice(0, 6).map(function (x) {
       return '<button type="button" class="prod-tabmenu-item" data-mobile-biz-all="1"><span class="prod-tabmenu-ic">' + icon('store', 16) + '</span><span class="prod-tabmenu-txt"><b>' + esc(x.name) + '</b><small>' + esc(x.kind || 'İşletme') + (x.address_public ? ' · ' + esc(x.address_public) : '') + '</small></span>' + icon('arrow', 14) + '</button>';
     }).join('');
     body += '<div class="prod-tabmenu-sep"></div><button type="button" class="prod-tabmenu-item" data-mobile-biz-all="1"><span class="prod-tabmenu-ic">' + icon('globe', 16) + '</span><span class="prod-tabmenu-txt"><b>Diğer işletmeler</b><small>İlçe ve il kırılımı yakında ayrıca gösterilecek</small></span>' + icon('arrow', 14) + '</button>';
-    return tabmenuShell('İşletmeler', 'Mahallemdeki işletmeler ve başvurular', body);
+    return tabmenuShell('İşletmeler', isBel() ? 'Belediye sınırlarındaki işletmeler' : 'Mahallemdeki işletmeler ve başvurular', body);
   }
   function mobileMessagesSheet() {
     var m = state.messages;
@@ -188,9 +188,9 @@
     else if (w.items && w.items.length) body = w.items.slice(0, 8).map(function (x) {
       return '<button type="button" class="prod-tabmenu-item" data-mobile-more="widget"><span class="prod-tabmenu-ic">' + icon('layers', 16) + '</span><span class="prod-tabmenu-txt"><b>' + esc(x.module.name) + '</b><small>' + esc(x.business.name) + ' · işletme modülü</small></span>' + icon('arrow', 14) + '</button>';
     }).join("");
-    else body = '<div class="prod-tabmenu-empty">Mahallende açık işletme modülü yok.</div>';
+    else body = '<div class="prod-tabmenu-empty">' + (isBel() ? 'Belediye sınırlarında açık işletme modülü yok.' : 'Mahallende açık işletme modülü yok.') + '</div>';
     body += '<div class="prod-tabmenu-sep"></div><button type="button" class="prod-tabmenu-item" data-mobile-more="widget"><span class="prod-tabmenu-ic">' + icon('layers', 16) + '</span><span class="prod-tabmenu-txt"><b>Widget sayfasını aç</b><small>Tüm mahalle araçlarını gör</small></span>' + icon('arrow', 14) + '</button>';
-    return tabmenuShell('Widget', 'Mahalle araçları ve işletme modülleri', body);
+    return tabmenuShell('Widget', isBel() ? 'Belediye sınırındaki işletme modülleri' : 'Mahalle araçları ve işletme modülleri', body);
   }
   function mobileWaPopHtml() {
     if (!state.mobileWaOpen) return '';
@@ -1142,6 +1142,7 @@ function toast(text) {
     new MutationObserver(function () { updatePwaUi(); }).observe(document.getElementById('app'), { childList: true });
   }
 
+  function isBel() { var i = activeInstitutionAccount(); return !!(i && i.kind === 'belediye'); }
   function belediyeScopes() {
     var i = activeInstitutionAccount();
     if (!i || i.kind !== 'belediye') return null;
@@ -3145,7 +3146,7 @@ function toast(text) {
     var activeOwned = owned.filter(function (x) { return x.business && x.business.status === 'active'; });
     return '<div class="prod-grid"><div class="prod-stack">' +
       '<div class="prod-page-h"><div><p class="prod-eyebrow">' + esc(state.feed.hoodName || 'Mahallen') + '</p><h1 class="prod-title">İşletmeler</h1>' +
-        '<p class="prod-sub">' + (canApplyBusiness ? 'Mahallendeki gerçek işletmeler. İşletme açmak için önce sakin hesabınla giriş yapmalı; vergi levhanı yükleyerek başvurmalısın.' : 'Mahallendeki gerçek işletmeler.') + '</p></div></div>' +
+        '<p class="prod-sub">' + (canApplyBusiness ? 'Mahallendeki gerçek işletmeler. İşletme açmak için önce sakin hesabınla giriş yapmalı; vergi levhanı yükleyerek başvurmalısın.' : (isBel() ? 'Belediye sınırlarındaki gerçek işletmeler.' : 'Mahallendeki gerçek işletmeler.')) + '</p></div></div>' +
       '<div class="jb-seg jb-tabs" role="group" aria-label="İşletmeler ve iş ilanları"><button type="button" data-view="businesses" aria-pressed="true">İşletmeler</button><button type="button" data-view="ilanlar" aria-pressed="false">İş ilanları</button></div>' +
       pharmacySectionHtml() +
       (owned.length ? '<section class="prod-card"><h2>Benim işletmelerim</h2>' + owned.map(function (x) {
@@ -3159,7 +3160,7 @@ function toast(text) {
       (pending.length ? '<p class="prod-note">Vergi levhası incelemesi tamamlanınca işletmen yayına alınır. Durumu işletme panelinden takip edebilirsin.</p>' : '') +
       '</section>' : '') +
       (canApplyBusiness ? '<div class="prod-row"><button class="prod-btn" data-biz-apply="1">' + icon('store', 14) + ' Yeni işletme başvurusu</button></div>' : '') +
-      '<section class="prod-card"><h2>Mahalle işletmeleri</h2>' +
+      '<section class="prod-card"><h2>' + (isBel() ? 'Belediye sınırlarındaki işletmeler' : 'Mahalle işletmeleri') + '</h2>' +
         (b.error ? '<p class="prod-error">' + esc(b.error) + '</p>' : '') +
         (b.loading ? '<div class="prod-empty">Yükleniyor…</div>' :
           b.rows.length ? b.rows.map(function (x) {
@@ -3452,10 +3453,10 @@ function toast(text) {
     var k = state.kurumlar;
     var empty = !k.loading && !k.error && !k.rows.length;
     return '<div class="prod-page-h"><div><p class="prod-eyebrow">' + esc(state.feed.hoodName || 'Mahallen') + ' · ' + esc(state.feed.hoodIlce || '') + '</p>' +
-      '<h1 class="prod-title">Kurumlar</h1><p class="prod-sub">Mahallenizin bağlı olduğu belediye ve muhtarlık hesapları.</p></div></div>' +
+      '<h1 class="prod-title">Kurumlar</h1><p class="prod-sub">' + (isBel() ? 'Belediye sınırlarınızdaki belediye ve muhtarlık hesapları.' : 'Mahallenizin bağlı olduğu belediye ve muhtarlık hesapları.') + '</p></div></div>' +
       (k.loading ? '<div class="prod-card"><div class="prod-empty">Kurumlar yükleniyor…</div></div>' :
         k.error ? '<div class="prod-card"><div class="prod-empty" style="color:#A33A2A">' + esc(k.error) + '</div></div>' :
-        empty ? '<section class="prod-card"><div class="prod-empty"><b>Mahallenizin bağlı olduğu kurumların hesapları henüz aktif olmamıştır</b>' +
+        empty ? '<section class="prod-card"><div class="prod-empty"><b>' + (isBel() ? 'Belediye sınırlarınızdaki kurum hesapları henüz aktif olmamıştır' : 'Mahallenizin bağlı olduğu kurumların hesapları henüz aktif olmamıştır') + '</b>' +
           'Belediye veya muhtarlık henüz Mahallemiz’de resmî hesap açmamış. Kurum yetkilisiysen ücretsiz hesap başvurusu yapabilirsin.' +
           '<div class="prod-row" style="justify-content:center;margin-top:12px"><button class="prod-btn sm" data-kurum-account="belediye">Belediye hesabı aç</button>' +
           '<button class="prod-btn ghost sm" data-kurum-account="muhtar">Muhtar hesabı aç</button></div></div></section>' :
@@ -3768,7 +3769,7 @@ function toast(text) {
 
   function renderWidget() {
     var w = state.widget;
-    return '<div class="prod-page-h"><div><p class="prod-eyebrow">Mahalle araçları</p><h1 class="prod-title">Widget</h1>' +
+    return '<div class="prod-page-h"><div><p class="prod-eyebrow">' + (isBel() ? 'Belediye sınırı araçları' : 'Mahalle araçları') + '</p><h1 class="prod-title">Widget</h1>' +
       '<p class="prod-sub">Mahallendeki işletmelerin açık modülleri ve hızlı mahalle erişimleri.</p></div></div>' +
       (w.loading ? '<div class="prod-card"><div class="prod-empty">Widget’lar yükleniyor…</div></div>' :
         w.error ? '<div class="prod-card"><div class="prod-error">' + esc(w.error) + '</div></div>' :
