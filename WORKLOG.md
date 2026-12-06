@@ -81,3 +81,10 @@ Buraya parola, API anahtarı, servis anahtarı veya kişisel veri yazılmaz.
 - **Deploy:** app.js v=270, app-events.js v=1, sw cache v5
 - **Not:** Davranış değişmedi, harness ekran görüntüsü aynı. Yedek geçici dizindeydi. styles.css'te !important temizliği yapılmadı (görsel kayma riski).
 
+## 06.12.2026 19:47:25
+- **Aktör:** Claude
+- **Özet:** app.js bölmesi: işletme paneli (app-business.js) ve site/veli grup paneli (app-sitepanel.js) modüllere taşındı; site sekme şeridi masaüstünde sarıyor
+- **Dosyalar:** prod/app.js, prod/app-business.js, prod/app-sitepanel.js, prod/index.html, prod/sw.js, prod/styles.css, marketing/app-test/mock.js, marketing/app-test/index.html, CLAUDE.md
+- **Deploy:** app.js v=272, app-business.js v=2, app-sitepanel.js v=1, styles.css v=162, sw cache v6
+- **Not:** Bölme aracı (geçici) bağımlılıkları otomatik buldu; ilk sürüm sütun-0 fonksiyonları (toast) kaçırdığı için işletme modülü yeniden üretildi, canlıya o hâli çıktı. Harness: işletme paneli, site paneli vardiya ve plaka sekmeleri ekranda doğrulandı. !important temizliği yapılmadı.
+
