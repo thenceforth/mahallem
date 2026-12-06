@@ -139,7 +139,7 @@
         return '<button type="button" class="prod-tabmenu-item" data-mobile-more="businesses"><span class="prod-tabmenu-ic">' + icon('store', 16) + '</span><span class="prod-tabmenu-txt"><b>' + esc(biz.name) + '</b><small>' + esc(biz.kind || 'İşletme') + ' · ' + status + '</small></span>' + icon('arrow', 14) + '</button>';
       }).join('');
     } else {
-      body += '<button type="button" class="prod-tabmenu-item prod-tabmenu-item--cta" data-mobile-biz-apply="1"><span class="prod-tabmenu-ic">' + icon('plus', 16) + '</span><span class="prod-tabmenu-txt"><b>İşletme başvurusu yap</b><small>İşletmeni mahallene ekle</small></span>' + icon('arrow', 14) + '</button>';
+      if (!activeInstitutionAccount() && !currentBusinessAccount()) body += '<button type="button" class="prod-tabmenu-item prod-tabmenu-item--cta" data-mobile-biz-apply="1"><span class="prod-tabmenu-ic">' + icon('plus', 16) + '</span><span class="prod-tabmenu-txt"><b>İşletme başvurusu yap</b><small>İşletmeni mahallene ekle</small></span>' + icon('arrow', 14) + '</button>';
     }
     body += '<div class="prod-tabmenu-section">Mahallemdeki işletmeler</div>';
     if (b.loading && !rows.length) body += '<div class="prod-tabmenu-empty">İşletmeler yükleniyor…</div>';
@@ -2991,6 +2991,7 @@ function toast(text) {
   }
 
   function go(view) {
+    if (view === 'businessApply' && (activeInstitutionAccount() || currentBusinessAccount())) view = 'businesses';
     state.view = view;
     state.tabMenu = null;
     state.navOpen = navGroupOfView(view);
@@ -5187,11 +5188,12 @@ function toast(text) {
   function renderBusinesses() {
     var b = state.businesses;
     var owned = b.owned || [];
+    var canApplyBusiness = !activeInstitutionAccount() && !currentBusinessAccount();
     var pending = owned.filter(function (x) { return x.business && x.business.status === 'pending'; });
     var activeOwned = owned.filter(function (x) { return x.business && x.business.status === 'active'; });
     return '<div class="prod-grid"><div class="prod-stack">' +
       '<div class="prod-page-h"><div><p class="prod-eyebrow">' + esc(state.feed.hoodName || 'Mahallen') + '</p><h1 class="prod-title">İşletmeler</h1>' +
-        '<p class="prod-sub">Mahallendeki gerçek işletmeler. İşletme açmak için önce sakin hesabınla giriş yapmalı; vergi levhanı yükleyerek başvurmalısın.</p></div>' + contextTriggerHtml(true, 'business-context-switcher') + '</div>' +
+        '<p class="prod-sub">' + (canApplyBusiness ? 'Mahallendeki gerçek işletmeler. İşletme açmak için önce sakin hesabınla giriş yapmalı; vergi levhanı yükleyerek başvurmalısın.' : 'Mahallendeki gerçek işletmeler.') + '</p></div>' + contextTriggerHtml(true, 'business-context-switcher') + '</div>' +
       (owned.length ? '<section class="prod-card"><h2>Benim işletmelerim</h2>' + owned.map(function (x) {
         var biz = x.business;
         if (!biz) return '';
@@ -5202,7 +5204,7 @@ function toast(text) {
       }).join('') +
       (pending.length ? '<p class="prod-note">Vergi levhası incelemesi tamamlanınca işletmen yayına alınır. Durumu işletme panelinden takip edebilirsin.</p>' : '') +
       '</section>' : '') +
-      '<div class="prod-row"><button class="prod-btn" data-biz-apply="1">' + icon('store', 14) + ' Yeni işletme başvurusu</button></div>' +
+      (canApplyBusiness ? '<div class="prod-row"><button class="prod-btn" data-biz-apply="1">' + icon('store', 14) + ' Yeni işletme başvurusu</button></div>' : '') +
       '<section class="prod-card"><h2>Mahalle işletmeleri</h2>' +
         (b.error ? '<p class="prod-error">' + esc(b.error) + '</p>' : '') +
         (b.loading ? '<div class="prod-empty">Yükleniyor…</div>' :
@@ -5213,11 +5215,11 @@ function toast(text) {
             return x.site_slug
               ? '<a class="prod-biz prod-biz-link" href="https://' + esc(x.site_slug) + '.mahallemiz.net/" target="_blank" rel="noopener">' + inner + '</a>'
               : '<div class="prod-biz">' + inner + '</div>';
-          }).join('') : '<div class="prod-empty"><b>Henüz yayında işletme yok</b>İlk gerçek işletme başvurusunu sen yapabilirsin.</div>') +
+          }).join('') : '<div class="prod-empty"><b>Henüz yayında işletme yok</b>' + (canApplyBusiness ? 'İlk gerçek işletme başvurusunu sen yapabilirsin.' : 'Bu bölgede henüz yayında işletme yok.') + '</div>') +
       '</section></div>' +
       '<aside class="prod-side">' +
-        '<section class="prod-card"><h2>İşletme açmak</h2><p class="prod-sub" style="margin:0 0 8px">Önce sakin olarak kayıtlı olmalısın. Ardından işletme bilgilerini ve vergi levhanı yükle.</p>' +
-          '<p class="prod-note">Belge herkese açık değildir; yalnızca platform incelemesinde kullanılır.</p></section>' +
+        (canApplyBusiness ? '<section class="prod-card"><h2>İşletme açmak</h2><p class="prod-sub" style="margin:0 0 8px">Önce sakin olarak kayıtlı olmalısın. Ardından işletme bilgilerini ve vergi levhanı yükle.</p>' +
+          '<p class="prod-note">Belge herkese açık değildir; yalnızca platform incelemesinde kullanılır.</p></section>' : '') +
         '<section class="prod-card"><h2>Ücretsiz</h2><p class="prod-sub" style="margin:0">İşletme hesabı, vitrin ve tüm modüller ücretsizdir. Reklam veya komisyon alınmaz.</p></section>' +
       '</aside></div>';
   }
