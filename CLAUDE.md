@@ -1,4 +1,4 @@
-# Mahallemiz — Claude İçin Site Rehberi
+﻿# Mahallemiz — Claude İçin Site Rehberi
 
 Bu dosya Claude Desktop'un Mahallemiz MCP sunucusu üzerinden okuyacağı operasyon rehberidir.
 Burada **hiçbir gizli anahtar, parola veya servis anahtarı yoktur**. Gizli bilgiler yerel
@@ -267,4 +267,5 @@ Sınırlar:
 - Test harness (marketing/app-test/index.html) de modül dosyalarını app.js'ten önce yüklemelidir.
 
 - Ayrılan modüller: app-events.js, app-business.js (işletme paneli ve ürün/promosyon), app-sitepanel.js (site/veli grup paneli). Test: marketing/app-test/mock.js içinde ?go=<görünüm>&click=<seçici>|<seçici> ile ekranlara gidilir.
-- Ayrılan (devam): app-institution.js (kurum profili), app-profile.js (profil, hesap, bildirim tercihleri), app-messages.js (mesajlar ve grup sohbeti). app.js'te kalan büyük parçalar: akış/gönderiler, kimlik doğrulama/onboarding, mahalle ve gruplar listesi.
+- Ayrılan (devam): app-institution.js (kurum profili), app-profile.js (profil, hesap, bildirim tercihleri), app-messages.js (mesajlar ve grup sohbeti). Ayrılan (3. parti): app-auth.js (giriş/kayıt/onboarding/2FA/passkey), app-feed.js (akış ve gönderiler), app-bizsite.js, app-applies.js (başvurular), app-bizlist.js. app.js'te kalan: mahalle/gruplar görünümleri, bildirimler, çekirdek yardımcılar. Modül ctx bağımlılıkları sıralama hatasına açıktır; sonradan tanımlanan fonksiyonları lazy sarmalayıcıyla ver.
+

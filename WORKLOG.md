@@ -88,3 +88,10 @@ Buraya parola, API anahtarı, servis anahtarı veya kişisel veri yazılmaz.
 - **Deploy:** app.js v=272, app-business.js v=2, app-sitepanel.js v=1, styles.css v=162, sw cache v6
 - **Not:** Bölme aracı (geçici) bağımlılıkları otomatik buldu; ilk sürüm sütun-0 fonksiyonları (toast) kaçırdığı için işletme modülü yeniden üretildi, canlıya o hâli çıktı. Harness: işletme paneli, site paneli vardiya ve plaka sekmeleri ekranda doğrulandı. !important temizliği yapılmadı.
 
+## 06.12.2026 19:49:23
+- **Aktör:** Claude
+- **Özet:** app.js bölmesi: kurum profili, profil/hesap, mesajlar ve grup sohbeti modüllere taşındı (app.js ≈7.180 satır)
+- **Dosyalar:** prod/app.js, prod/app-institution.js, prod/app-profile.js, prod/app-messages.js, prod/index.html, prod/sw.js, marketing/app-test/index.html, CLAUDE.md
+- **Deploy:** app.js v=273; app-institution, app-profile, app-messages v=1; sw cache v7
+- **Not:** Geçici bölme aracı silindi. Harness: profil ve mesajlar ekranları doğrulandı; kurum profili ve grup sohbeti ekranları harness'te açılmadı.
+
