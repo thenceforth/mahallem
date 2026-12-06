@@ -49,7 +49,7 @@ deploy ve WORKLOG kaydı yapılır.
 - [ ] 27. Veli görüşmesi takvim görünümü
 - [ ] 1. (landing) Açılışta canlı akış ve gerçek sayaçlar
 - [x] 4. Koyu tema + büyük yazı modu
-- [ ] 5. (landing) ilk 100 mahalle sayacı
+- [x] 5. (landing) gerçek kayıtlı komşu/mahalle/paylaşım sayacı eklendi (ilk 100 hedefi için hazır)
 
 ## Kural
 

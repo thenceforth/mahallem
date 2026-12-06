@@ -4510,7 +4510,26 @@ function toast(text) {
   });
 
   var _renderApp = renderApp;
-  renderApp = function () { _renderApp(); updateNavBadges(); updatePwaUi(); if (state.view === 'profile') { var s = document.getElementById('signout'); if (s) s.onclick = signOut; var c = document.getElementById('change-hood'); if (c) c.onclick = function () { openOnboarding('change'); }; } };
+  var _renderLanding = renderLanding;
+  renderLanding = function () { _renderLanding.apply(this, arguments); setTimeout(loadLandingStats, 0); };
+  try {
+    new MutationObserver(function () {
+      if (document.getElementById('landing-real-counter')) loadLandingStats();
+    }).observe(document.body, { childList: true, subtree: true });
+  } catch (e) {}
+  setTimeout(loadLandingStats, 0);
+  async function loadLandingStats() {
+    var el = document.getElementById('landing-real-counter');
+    if (!el || el.dataset.loading === '1') return;
+    el.dataset.loading = '1';
+    try {
+      var r = await fetch(CFG.supabaseUrl.replace(/\/$/, '') + '/rest/v1/rpc/public_platform_stats', { method: 'POST', headers: { apikey: CFG.supabaseKey, 'Content-Type': 'application/json' }, body: '{}' });
+      if (!r.ok) throw new Error('stats');
+      var x = await r.json();
+      el.innerHTML = '<span class="prod-real-dot"></span><b>' + Number(x.profiles || 0).toLocaleString('tr-TR') + '</b> kayıtlı komşu · <b>' + Number(x.neighborhoods || 0).toLocaleString('tr-TR') + '</b> mahallede · <b>' + Number(x.posts || 0).toLocaleString('tr-TR') + '</b> paylaşım';
+    } catch (e) { el.hidden = true; }
+  }
+  renderApp = function () { _renderApp(); updateNavBadges(); updatePwaUi(); if (document.getElementById('landing-real-counter')) setTimeout(loadLandingStats, 0); if (state.view === 'profile') { var s = document.getElementById('signout'); if (s) s.onclick = signOut; var c = document.getElementById('change-hood'); if (c) c.onclick = function () { openOnboarding('change'); }; } };
 
   function applyUiPrefs() {
     var theme = 'light';

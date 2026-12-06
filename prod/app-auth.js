@@ -828,6 +828,7 @@
             '<button class="prod-btn ghost sm" data-account="muhtar">Muhtar</button></div>' +
           '<div class="prod-stats"><div><b>81</b><span>il</span></div><div><b>1.010</b><span>ilçe</span></div>' +
           '<div><b>32.000</b><span>mahalle</span></div><div><b>%100</b><span>ücretsiz</span></div></div>' +
+          '<div class="prod-real-counter" id="landing-real-counter"><span class="prod-real-dot"></span> Gerçek mahalle verisi yükleniyor…</div>' +
           '<div class="prod-hero-note">' + icon('check', 13) + ' Sadece e-posta + mahalle · reklamsız · takip yok</div>' +
           '<a class="prod-directory-link" href="./mahalleler">Türkiye’nin mahalle rehberini keşfet ' + icon('arrow', 12) + '</a>' +
         '</div>' +

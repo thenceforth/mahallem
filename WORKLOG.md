@@ -187,3 +187,10 @@ Buraya parola, API anahtarı, servis anahtarı veya kişisel veri yazılmaz.
 - **Deploy:** Cloudflare Pages; app.js v284, app-institution v2, styles v174
 - **Not:** Canlıda Test Belediyesi panosu doğrulandı; konsol hatası yok.
 
+## 2026-12-06 18:47 (Europe/Istanbul)
+- **Aktör:** DSH
+- **Özet:** Landing sayfasına gerçek platform sayacı eklendi: kayıtlı komşu, mahalle ve yayınlanmış paylaşım sayıları public_platform_stats RPC’sinden anonim olarak geliyor. Kurum panosu ve anket raporu önceki partilerde tamamlandı.
+- **Dosyalar:** backend/supabase/migrations/131_public_platform_stats.sql, prod/app-auth.js, prod/app.js, prod/styles.css, prod/index.html
+- **Deploy:** Cloudflare Pages; app.js v287, app-auth v2, styles v175
+- **Not:** Landing sayacı canlıda doğrulandı; 30 maddelik hedefte kalanlar devam ediyor.
+
