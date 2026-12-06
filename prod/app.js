@@ -2695,26 +2695,24 @@ function toast(text) {
     new MutationObserver(function () { updatePwaUi(); }).observe(document.getElementById('app'), { childList: true });
   }
 
-  function activeAccountCard() {
+  function activeAccountVisual() {
     var p = state.profile || {};
     var hood = state.feed.hoodName || (p.active_hood_name || 'Mahalle');
     var inst = activeInstitutionAccount();
-    if (inst) {
-      return '<button type="button" class="prod-shell-hood" id="context-switcher" aria-haspopup="dialog" aria-label="Aktif hesap: ' + esc(inst.name) + '. Bağlam değiştir"><span class="prod-shell-hood-ic">' + icon('bank', 16) + '</span>' +
-        '<div><b>' + esc(inst.name) + '</b><small>Kurum hesabı · ' + esc([inst.il, inst.ilce].filter(Boolean).join(' / ')) + '</small></div></button>';
-    }
+    if (inst) return { type: 'institution', icon: 'bank', title: inst.name, subtitle: 'Kurum hesabı · ' + [inst.il, inst.ilce].filter(Boolean).join(' / ') };
     var biz = activeBusinessAccount();
-    if (biz) {
-      var bizLoc = biz.address_public || hood;
-      return '<button type="button" class="prod-shell-hood" id="context-switcher" aria-haspopup="dialog" aria-label="Aktif hesap: ' + esc(biz.name) + '. Bağlam değiştir"><span class="prod-shell-hood-ic">' + icon('store', 16) + '</span>' +
-        '<div><b>' + esc(biz.name) + '</b><small>İşletme hesabı · ' + esc(bizLoc) + '</small></div></button>';
-    }
-    if (state.feed.guestMode) {
-      return '<button type="button" class="prod-shell-hood" id="context-switcher" aria-haspopup="dialog" aria-label="Aktif görünüm: misafir. Bağlam değiştir"><span class="prod-shell-hood-ic">' + icon('eye', 16) + '</span>' +
-        '<div><b>' + esc(p.guest_hood_name || hood) + '</b><small>Misafir görünümü · yalnızca okuma</small></div></button>';
-    }
-    return '<button type="button" class="prod-shell-hood" id="context-switcher" aria-haspopup="dialog" aria-label="Aktif hesap: ' + esc(publicName(p.display_name)) + '. Bağlam değiştir"><span class="prod-shell-hood-ic">' + icon('home', 16) + '</span>' +
-      '<div><b>' + esc(publicName(p.display_name)) + '</b><small>Sakin hesabı · ' + esc(hood) + '</small></div></button>';
+    if (biz) return { type: 'business', icon: 'store', title: biz.name, subtitle: 'İşletme hesabı · ' + (biz.address_public || hood) };
+    if (state.feed.guestMode) return { type: 'guest', icon: 'eye', title: p.guest_hood_name || hood, subtitle: 'Misafir görünümü · yalnızca okuma' };
+    return { type: 'resident', icon: 'home', title: publicName(p.display_name), subtitle: 'Sakin hesabı · ' + hood };
+  }
+  function activeAccountCard() {
+    var a = activeAccountVisual();
+    return '<button type="button" class="prod-shell-hood" id="context-switcher" aria-haspopup="dialog" aria-label="Aktif hesap: ' + esc(a.title) + '. Bağlam değiştir"><span class="prod-shell-hood-ic">' + icon(a.icon, 16) + '</span>' +
+      '<div><b>' + esc(a.title) + '</b><small>' + esc(a.subtitle) + '</small></div></button>';
+  }
+  function mobileActiveAccountCard() {
+    var a = activeAccountVisual();
+    return '<div class="prod-ctx-active-card"><span class="prod-ctx-active-ic">' + icon(a.icon, 16) + '</span><div class="prod-ctx-active-txt"><b>' + esc(a.title) + '</b><small>' + esc(a.subtitle) + '</small></div><span class="prod-ctx-active-badge">Aktif</span></div>';
   }
 
   function renderApp() {
@@ -3452,10 +3450,11 @@ function toast(text) {
       groups += '<div class="prod-ctx-group"><div class="prod-ctx-group-head"><b>Kurumlarım</b><span>' + instList.length + ' bağlam</span></div>' +
         instList.map(function (x) { var info = contextInfoForTarget('inst:' + x.id); return contextRowHtml(info, cur.id === info.id); }).join('') + '</div>';
     }
+    var mobileActiveCard = window.matchMedia('(max-width: 1040px)').matches ? mobileActiveAccountCard() : '';
     var wrap = document.createElement('div');
     wrap.className = 'prod-ctx-backdrop';
     wrap.id = 'context-switch-modal';
-    wrap.innerHTML = '<section class="prod-ctx-panel" role="dialog" aria-modal="true" aria-labelledby="context-switch-title"><div class="prod-ctx-panel-head"><div><p class="prod-eyebrow">Bağlam değiştir</p><h2 id="context-switch-title">Hangi bağlama geçiyorsun?</h2><p>Kişisel mahalle, işletme ve kurum bağlamların. Seçimden sonra el değiştirme ekranı açılır.</p></div><button type="button" class="prod-ctx-x" data-ctx-close="1" aria-label="Kapat">' + icon('x', 15) + '</button></div><div class="prod-ctx-groups">' + groups + '</div><div class="prod-ctx-panel-foot">' + icon('shield', 13) + '<span>Yalnızca bu hesabın yetkili olduğu bağlamlar gösterilir. Seçim yaptığında rolüne göre yazma/okuma yetkileri değişir.</span></div></section>';
+    wrap.innerHTML = '<section class="prod-ctx-panel" role="dialog" aria-modal="true" aria-labelledby="context-switch-title"><div class="prod-ctx-panel-head"><div><p class="prod-eyebrow">Bağlam değiştir</p><h2 id="context-switch-title">Hangi bağlama geçiyorsun?</h2><p>Kişisel mahalle, işletme ve kurum bağlamların. Seçimden sonra el değiştirme ekranı açılır.</p></div><button type="button" class="prod-ctx-x" data-ctx-close="1" aria-label="Kapat">' + icon('x', 15) + '</button></div>' + mobileActiveCard + '<div class="prod-ctx-groups">' + groups + '</div><div class="prod-ctx-panel-foot">' + icon('shield', 13) + '<span>Yalnızca bu hesabın yetkili olduğu bağlamlar gösterilir. Seçim yaptığında rolüne göre yazma/okuma yetkileri değişir.</span></div></section>';
     document.body.appendChild(wrap);
     function positionPanel() {
       var panel = wrap.querySelector('.prod-ctx-panel');
