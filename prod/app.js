@@ -1265,6 +1265,7 @@ function toast(text) {
             '<button type="button" class="prod-mobile-menu-item" data-view="talep">' + icon('message', 16) + '<span>Talepler</span></button>' +
             '<button type="button" class="prod-mobile-menu-item" data-view="events">' + icon('calendar', 16) + '<span>Etkinlikler</span></button>' +
             '<button type="button" class="prod-mobile-menu-item" data-view="mahalle">' + icon('pin', 16) + '<span>Mahallem</span></button>' +
+            '<button type="button" class="prod-mobile-menu-item" data-view="widget">' + icon('layers', 16) + '<span>Widget</span></button>' +
             '<button type="button" class="prod-mobile-menu-item" data-view="groups">' + icon('users', 16) + '<span>Gruplarım</span></button>' +
             '<button type="button" class="prod-mobile-menu-item" data-view="messages">' + icon('message', 16) + '<span>Mesajlar</span></button>' +
             '<button type="button" class="prod-mobile-menu-item" data-theme-toggle="1"><span>Açık / koyu görünüm</span></button>' +
@@ -1282,7 +1283,7 @@ function toast(text) {
           ? '<button type="button" data-tab-feed="1" class="' + (state.view === 'feed' ? 'on' : '') + '">' + icon('home', 19) + '<span>Akış</span></button>'
           : '<button type="button" data-tab-account="1">' + icon('refresh', 19) + '<span>Hesap</span></button>') +
         '<button type="button" data-tab-menu="kurumlar" class="' + (state.view === 'kurumlar' || state.view === 'kurumlarDiger' ? 'on' : '') + '">' + icon('bank', 19) + '<span>Kurumlar</span></button>' +
-        '<button type="button" data-tab-menu="widget" class="' + (state.view === 'widget' ? 'on' : '') + '">' + icon('layers', 19) + '<span>Widget</span></button>' +
+        '<button type="button" data-tab-compose="1" class="prod-tabbar-compose" aria-label="Paylaşım yaz">' + icon('plus', 24) + '<span>Yaz</span></button>' +
         '<button type="button" data-tab-menu="businesses" class="' + (state.view.indexOf('business') === 0 ? 'on' : '') + '">' + icon('store', 19) + '<span>İşletmeler</span></button>' +
         '<button type="button" data-tab-menu="messages" class="' + (state.view === 'messages' || state.view === 'groupChat' || state.view === 'groups' ? 'on' : '') + '">' + icon('message', 19) + '<span>Mesajlar</span><small class="prod-tabbar-sub">Gruplar</small></button>' +
       '</nav>' +
