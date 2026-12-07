@@ -1,4 +1,5 @@
 import { securityGuard, withinRateLimit, clientIp, rateLimitedResponse } from '../../_lib/security.js';
+import { socialFollowHtml } from '../../_lib/email-social.js';
 function esc(v) {
   return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
@@ -40,6 +41,7 @@ function securityEmailHtml(userName, when, device, ip) {
     '<p style="margin:0 0 18px;color:#526057;font-size:13px;line-height:1.65">Bu girişi sen yaptıysan işlem yapmana gerek yok. Tanımadığın bir girişse hesabına girip oturumu kapatabilir ve destek ekibimize yazabilirsin.</p>' +
     '<a href="https://mahallemiz.net/" style="display:inline-block;background:#16694C;color:#FFFFFF;text-decoration:none;border-radius:10px;padding:11px 18px;font-size:13px;font-weight:700">Mahallemiz’e git</a>' +
     '<p style="margin:20px 0 0;color:#8A948E;font-size:11px;line-height:1.6">Bu e-posta hesabının güvenliği için gönderildi. Soruların için destek@mahallemiz.net adresine yazabilirsin.</p>' +
+    socialFollowHtml() +
     '</td></tr><tr><td style="padding:16px 28px;background:#FBF9F3;color:#8A948E;font-size:10.5px;line-height:1.5">Mahallemiz · mahallemiz.net</td></tr>' +
     '</table></td></tr></table></body></html>';
 }

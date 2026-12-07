@@ -484,3 +484,10 @@ Buraya parola, API anahtarı, servis anahtarı veya kişisel veri yazılmaz.
 - **Deploy:** Cloudflare Pages Functions bundle; e-posta önizlemesi marketing/audit/email-social-preview.png
 - **Test:** Masaüstü 720px ve mobil 390px önizlemede yatay taşma yok; tüm bağlantılar doğru.
 
+## 2026-12-07 10:18 (Europe/Istanbul)
+- **Aktör:** DSH
+- **Özet:** Sistemin otomatik gönderdiği 9 e-posta şablonunun tamamı için örnek galeri hazırlandı (marketing/eposta-ornekleri.html). Yeni cihaz ve hesap kurtarma e-postalarına da ortak sosyal medya footer’ı eklendi; ekip içi bildirimler sade operasyonel düzende bırakıldı.
+- **Dosyalar:** functions/_lib/email-social.js, functions/api/security/device.js, functions/api/account-recovery.js, marketing/eposta-ornekleri.html
+- **Deploy:** Cloudflare Pages Functions bundle
+- **Test:** Galeri 9 kart; kullanıcı e-postalarında X/Instagram/Facebook/TikTok/YouTube footer’ı; 720px ve 390px önizlemelerde taşma yok.
+

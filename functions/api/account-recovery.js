@@ -1,4 +1,5 @@
 import { securityGuard, withinRateLimit, clientIp, rateLimitedResponse, verifyTurnstile } from '../_lib/security.js';
+import { socialFollowHtml } from '../_lib/email-social.js';
 function esc(v) {
   return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
@@ -17,7 +18,8 @@ function ackHtml(reference, contactName) {
     '<div style="margin:16px 0;padding:13px 15px;border-radius:11px;background:#F8FAF8;border:1px solid #E2ECE5;font-size:19px;font-weight:800;letter-spacing:.06em;color:#16694C;text-align:center">' + esc(reference) + '</div>' +
     '<p style="margin:0 0 10px;color:#526057;font-size:13px;line-height:1.65">Talebin güvenlik ekibimiz tarafından incelenecek. Kimlik doğrulaması için kayıtlı e-posta hesabına erişim, hesap bilgileri ve son cihaz hareketleri kontrol edilecek.</p>' +
     '<p style="margin:0;color:#526057;font-size:13px;line-height:1.65">Bu talebi sen başlatmadıysan bu e-postayı yok sayabilirsin. Destek ekibimiz senden asla parola, doğrulama kodu veya kimlik belgesi fotoğrafı istemez.</p>' +
-    '<p style="margin:20px 0 0"><a href="https://mahallemiz.net/hesap-kurtarma" style="display:inline-block;background:#16694C;color:#fff;text-decoration:none;border-radius:9px;padding:11px 17px;font-size:13px;font-weight:700">Kurtarma sayfası</a></p></div>' +
+    '<p style="margin:20px 0 0"><a href="https://mahallemiz.net/hesap-kurtarma" style="display:inline-block;background:#16694C;color:#fff;text-decoration:none;border-radius:9px;padding:11px 17px;font-size:13px;font-weight:700">Kurtarma sayfası</a></p>' +
+    socialFollowHtml() + '</div>' +
     '<div style="padding:15px 26px;background:#FBF9F3;color:#8A948E;font-size:10.5px;line-height:1.5">Mahallemiz · mahallemiz.net · destek@mahallemiz.net</div>' +
     '</div></div></body></html>';
 }
