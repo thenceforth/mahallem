@@ -1,4 +1,5 @@
 import { securityGuard, withinRateLimit, clientIp, rateLimitedResponse, verifyTurnstile } from '../../_lib/security.js';
+import { socialFollowHtml, socialFollowText } from '../../_lib/email-social.js';
 export async function onRequestPost(context) {
   const { request, env } = context;
   try {
@@ -57,7 +58,8 @@ export async function onRequestPost(context) {
       '<p style="margin:0;font-size:13px;color:#68746D;">This link is single-use and expires shortly. If you did not request it, you can ignore this email.</p></div></div>' +
       '<div style="padding:16px 28px;background:#F7FBF9;border-top:1px solid #E4DDCF;color:#68746D;font-size:12px;line-height:1.6;">' +
       '<p style="margin:0;">Mahallemiz · mahallemiz.net · <a href="mailto:destek@mahallemiz.net" style="color:#1B5E4A;text-decoration:none;">destek@mahallemiz.net</a></p>' +
-      '<p style="margin:6px 0 0;color:#8A948E;">Bu e-posta noreply@mahallemiz.net adresinden gönderilmiştir.</p></div></div></div>';
+      socialFollowHtml() +
+      '<p style="margin:12px 0 0;color:#8A948E;">Bu e-posta noreply@mahallemiz.net adresinden gönderilmiştir.</p></div></div></div>';
     const resend = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: { Authorization: 'Bearer ' + env.RESEND_API_KEY, 'Content-Type': 'application/json' },
@@ -67,7 +69,7 @@ export async function onRequestPost(context) {
         reply_to: 'destek@mahallemiz.net',
         subject: 'Mahallemiz parola sıfırlama · Reset your password',
         html: html,
-        text: 'Mahallemiz parola sıfırlama bağlantın: ' + verifyUrl + '\n\nBu bağlantı tek kullanımlıktır. Talebi sen yapmadıysan yok sayabilirsin.'
+        text: 'Mahallemiz parola sıfırlama bağlantın: ' + verifyUrl + '\n\nBu bağlantı tek kullanımlıktır. Talebi sen yapmadıysan yok sayabilirsin.\n\n' + socialFollowText()
       })
     });
     if (!resend.ok) return json({ error: 'E-posta gönderilemedi.' }, 502);

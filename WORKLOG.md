@@ -477,3 +477,10 @@ Buraya parola, API anahtarı, servis anahtarı veya kişisel veri yazılmaz.
 - **Deploy:** app.js v317, app-auth.js v8, sw shell-v57
 - **Test:** TikTok profili HTTP 200; landing kısayolu doğru URL’yi açıyor; konsol hatası yok.
 
+## 2026-12-07 10:14 (Europe/Istanbul)
+- **Aktör:** DSH
+- **Özet:** İşlem e-postalarına ortak sosyal medya footer’ı eklendi. X, Instagram, Facebook, TikTok ve YouTube bağlantıları; mobilde taşmayan iki satırlık pill düzeni; marka renkleri ve erişilebilir etiketler. `send-link`, kurum/işletme onayı ve parola sıfırlama e-postalarına uygulandı; düz metin sürümlerine de sosyal bağlantılar eklendi.
+- **Dosyalar:** functions/_lib/email-social.js, functions/api/auth/send-link.js, functions/api/admin/approval-email.js, functions/api/auth/recovery.js
+- **Deploy:** Cloudflare Pages Functions bundle; e-posta önizlemesi marketing/audit/email-social-preview.png
+- **Test:** Masaüstü 720px ve mobil 390px önizlemede yatay taşma yok; tüm bağlantılar doğru.
+

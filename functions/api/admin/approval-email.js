@@ -1,4 +1,5 @@
 import { securityGuard, withinRateLimit, clientIp, rateLimitedResponse } from '../../_lib/security.js';
+import { socialFollowHtml, socialFollowText } from '../../_lib/email-social.js';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -27,7 +28,8 @@ function emailShell(title, eyebrow, intro, bodyHtml, buttonLabel, buttonUrl) {
     '</div>' +
     '<div style="padding:16px 28px;background:#F7FBF9;border-top:1px solid #E4DDCF;color:#68746D;font-size:12px;line-height:1.6;">' +
     '<p style="margin:0;">Mahallemiz — mahallenin komşuluk ağı<br><a href="https://mahallemiz.net" style="color:#1B5E4A;text-decoration:none;">mahallemiz.net</a> · <a href="mailto:destek@mahallemiz.net" style="color:#1B5E4A;text-decoration:none;">destek@mahallemiz.net</a></p>' +
-    '<p style="margin:8px 0 0;color:#8A948E;">Bu e-posta noreply@mahallemiz.net adresinden gönderilmiştir.</p></div>' +
+    socialFollowHtml() +
+    '<p style="margin:12px 0 0;color:#8A948E;">Bu e-posta noreply@mahallemiz.net adresinden gönderilmiştir.</p></div>' +
     '</div></div>';
 }
 
@@ -140,7 +142,7 @@ export async function onRequestPost(context) {
     if (!email) return json({ error: 'Kullanıcının e-posta adresi bulunamadı.' }, 422);
 
     const html = emailShell(title, eyebrow, intro, detailHtml, label, url);
-    const text = title + '\n\n' + intro + '\n\n' + label + ': ' + url + '\n\nMahallemiz — mahallemiz.net';
+    const text = title + '\n\n' + intro + '\n\n' + label + ': ' + url + '\n\nMahallemiz — mahallemiz.net\n\n' + socialFollowText();
     const resend = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: { Authorization: 'Bearer ' + env.RESEND_API_KEY, 'Content-Type': 'application/json' },
