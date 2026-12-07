@@ -524,3 +524,10 @@ Buraya parola, API anahtarı, servis anahtarı veya kişisel veri yazılmaz.
 - **Dosyalar:** prod/brand/*, prod/icons/*, prod/favicon.ico, prod/og-image.png, prod/manifest.json, prod/sw.js, tüm prod HTML referansları, functions/_lib/email-layout.js
 - **Deploy:** statik + Functions; cache v3.
 
+## 2026-12-07 12:13 (Europe/Istanbul)
+- **Aktör:** DSH
+- **Özet:** 6 sahnelik sinematik Mahallemiz animasyonu üretildi. 1920×1080, 24 fps, 1:45; Türkçe seslendirme, sentetik sinematik müzik ve bildirim SFX’i; her sahnede mahalle karakterleri ve Mahallemiz bildirim/duyuru arayüzleri kullanıldı.
+- **Sahneler:** (01) kayıp anahtar + mahalle duvarı paylaşımı, (02) fırından sıcak simit bildirimi, (03) park etkinliği ve evdeki sakin, (04) belediye resmî uyarı bandı, (05) muhtar duyurusu, (06) gece polis ışıkları ve açıklayıcı bildirim.
+- **Dosyalar:** marketing/video/mahallemiz-animasyon.mp4, mahallemiz-animasyon-kapak.jpg, mahallemiz-animasyon.srt, marketing/video/animasyon/build_cinematic.py ve audio/
+- **Not:** Video kurgusal tanıtım amaçlıdır; duyurular temsilîdir.
+

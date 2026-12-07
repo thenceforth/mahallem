@@ -1,0 +1,44 @@
+[
+  {
+    "id": "01",
+    "text": "Akşamüstü. Kapının önünde anahtarlarını arayan bir komşu. Ceplerinde yok. Ama mahallede kimse yalnız değil. Anahtarları bulan komşu, onları mahalle duvarında paylaşıyor. Bir bildirim... ve yüzünde bir gülümseme.",
+    "duration": 21.12,
+    "file": "marketing/video/animasyon/audio/01.mp3"
+  },
+  {
+    "id": "02",
+    "text": "Mahallenin fırınından sıcak simit kokusu yükseliyor. Fırıncı, taze simidi mahalle duvarında paylaşıyor. Komşuların telefonları aynı anda çalıyor.",
+    "duration": 12.912,
+    "file": "marketing/video/animasyon/audio/02.mp3"
+  },
+  {
+    "id": "03",
+    "text": "Parkta mahalle etkinliği başlamış. Evde canı sıkılan bir komşu... Bir bildirim: Parkta mahalle buluşması başladı. Ve o akşam, evde kalmıyor.",
+    "duration": 14.616,
+    "file": "marketing/video/animasyon/audio/03.mp3"
+  },
+  {
+    "id": "04",
+    "text": "Belediyeden resmî bir uyarı geliyor. Mahalle duvarında uyarı bandı... ve bütün mahalle aynı anda haberdar.",
+    "duration": 9.312,
+    "file": "marketing/video/animasyon/audio/04.mp3"
+  },
+  {
+    "id": "05",
+    "text": "Mahallenin muhtarı yeni bir duyuru yayınlıyor. Sakinlerin telefonlarına aynı anda düşüyor.",
+    "duration": 8.016,
+    "file": "marketing/video/animasyon/audio/05.mp3"
+  },
+  {
+    "id": "06",
+    "text": "Gece, polis ışıkları mahalleyi tarıyor. Pencereden bakan komşu tedirgin... Cebinden gelen bildirim her şeyi açıklıyor: rutin bir güvenlik denetimi. Derin bir nefes... sıcak bir çay.",
+    "duration": 16.608,
+    "file": "marketing/video/animasyon/audio/06.mp3"
+  },
+  {
+    "id": "outro",
+    "text": "Mahallemiz. Mahalle, yeniden komşuluk. Komşunu bul, mahalle gündemini takip et. mahallemiz dot net.",
+    "duration": 12.048,
+    "file": "marketing/video/animasyon/audio/outro.mp3"
+  }
+]
