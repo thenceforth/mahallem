@@ -59,6 +59,8 @@ Tek kaynak logo: `prod/brand/logo-mark.svg`
 
 Ortak global yardımcı: `prod/brand/brand.js`
 
+ES module (Claude / modern modüller): `prod/brand/brand.mjs`
+
 ```html
 <script src="/brand/brand.js?v=1"></script>
 ```
@@ -75,3 +77,14 @@ MHBrand.logoPngUrl()
 ```
 
 Yeni bir modül veya sayfa eklerken logo yolunu elle yazmak yerine `MHBrand.logoImg()` kullanılmalı. E-posta şablonlarında `functions/_lib/email-layout.js` içindeki başlık logosu kullanılır; ayrıca logo kopyalanmamalı.
+
+
+### ES module kullanımı
+
+```js
+import { BRAND, logoImg, logoUrl } from '/brand/brand.mjs';
+
+logoImg(22);
+logoUrl();
+BRAND.colors.green;
+```
