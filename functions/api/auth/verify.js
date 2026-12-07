@@ -40,10 +40,29 @@ function validToken(tokenHash, type) {
   return !!tokenHash && /^[A-Za-z0-9_-]{20,}$/.test(tokenHash) && allowed.indexOf(type) >= 0;
 }
 
+// Tarayıcı formu Supabase'e doğrudan yönlendirilirse sitenin CSP'si (form-action 'self')
+// Chrome'da bunu sessizce engelliyordu. Bu yüzden doğrulamayı sunucuda yapıp,
+// tarayıcıyı yalnızca kendi alan adımıza (oturum bilgisi URL parçasında) yönlendiriyoruz.
 async function completeVerification(env, tokenHash, type) {
-  const redirect = type === 'recovery' ? 'https://mahallemiz.net/sifre-sifirla' : 'https://mahallemiz.net/';
+  const site = 'https://mahallemiz.net';
+  const redirect = type === 'recovery' ? site + '/sifre-sifirla' : site + '/';
   const target = env.SUPABASE_URL.replace(/\/$/, '') + '/auth/v1/verify?token=' + encodeURIComponent(tokenHash) + '&type=' + encodeURIComponent(type) + '&redirect_to=' + encodeURIComponent(redirect);
-  return Response.redirect(target, 302);
+  const noStore = { 'Cache-Control': 'no-store, max-age=0', 'Referrer-Policy': 'no-referrer' };
+  let res;
+  try {
+    res = await fetch(target, { redirect: 'manual' });
+  } catch (e) {
+    return new Response(null, { status: 303, headers: Object.assign({ Location: site + '/?giris=hata' }, noStore) });
+  }
+  const loc = res.headers.get('Location') || '';
+  if (res.status >= 300 && res.status < 400 && loc) {
+    let u = null;
+    try { u = new URL(loc, site + '/'); } catch (e) { u = null; }
+    if (u && u.origin === site) {
+      return new Response(null, { status: 303, headers: Object.assign({ Location: u.toString() }, noStore) });
+    }
+  }
+  return new Response(null, { status: 303, headers: Object.assign({ Location: site + '/?giris=hata' }, noStore) });
 }
 
 export async function onRequestGet(context) {
@@ -77,7 +96,7 @@ export async function onRequestPost(context) {
     if (!validToken(tokenHash, type)) {
       return new Response('Geçersiz veya süresi dolmuş bağlantı.', { status: 400, headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' } });
     }
-    return completeVerification(env, tokenHash, type);
+    return await completeVerification(env, tokenHash, type);
   } catch (e) {
     return new Response('Bağlantı işlenemedi.', { status: 500, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
   }
