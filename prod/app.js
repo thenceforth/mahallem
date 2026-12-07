@@ -685,9 +685,12 @@ function toast(text) {
   }
 
   async function exchangeWriteGrant(stepupToken) {
+    var cur = (state.session && state.session.access_token) || (loadStoredSession() || {}).access_token || '';
+    if (!cur) throw new Error('Oturum bulunamadı. Lütfen yeniden giriş yap.');
+    if (!stepupToken) throw new Error('Doğrulama anahtarı alınamadı. Lütfen tekrar dene.');
     var res = await fetch('/api/write-grant', {
       method: 'POST',
-      headers: { Authorization: 'Bearer ' + state.session.access_token, 'Content-Type': 'application/json' },
+      headers: { Authorization: 'Bearer ' + cur, 'X-Stepup-Token': stepupToken, 'Content-Type': 'application/json' },
       body: JSON.stringify({ stepup_access_token: stepupToken })
     });
     var data = null;

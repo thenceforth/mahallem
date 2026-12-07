@@ -29,9 +29,11 @@ export async function onRequestPost(context) {
 
     const auth = request.headers.get('Authorization') || '';
     const currentToken = auth.replace(/^Bearer\s+/i, '').trim();
-    const body = await request.json().catch(function () { return {}; });
-    const stepupToken = String(body.stepup_access_token || '').trim();
-    if (!currentToken || !stepupToken) return json({ error: 'Doğrulama oturumu eksik.' }, 400);
+    let body = {};
+    try { const raw = await request.text(); body = raw ? JSON.parse(raw) : {}; } catch (e) { body = {}; }
+    const stepupToken = String((body && body.stepup_access_token) || request.headers.get('X-Stepup-Token') || '').trim();
+    if (!currentToken || currentToken === 'undefined' || currentToken === 'null') return json({ error: 'Mevcut oturum anahtarı eksik. Lütfen yeniden giriş yap.', missing: 'current' }, 400);
+    if (!stepupToken || stepupToken === 'undefined' || stepupToken === 'null') return json({ error: 'Doğrulama anahtarı sunucuya ulaşmadı. Lütfen tekrar dene.', missing: 'stepup' }, 400);
 
     const base = env.SUPABASE_URL.replace(/\/$/, '');
     const anonHeaders = { apikey: env.SUPABASE_ANON_KEY, 'Content-Type': 'application/json' };
