@@ -95,3 +95,11 @@ Hesap şifreleri ve oturum bilgileri repoya eklenmedi; yerel `.secrets/social.en
 - Kanal ID: `UCEO0P6bEo4M5SGo8I4UjuDg`
 - Kişisel `@Thenceforth` kanalından ayrı Marka Hesabı olarak açıldı.
 - Kanal açıklaması eklendi; profil resmi/banner Studio üzerinden tamamlanacak.
+
+
+### TikTok — 7 Aralık 2026
+
+- E-posta doğrulama koduyla giriş denendi.
+- TikTok: **“Hesabın askıya alındı.”**
+- Profil düzenleme ve paylaşım yapılamıyor; itiraz gönderilmesi veya telefonla doğrulanmış yeni hesap açılması gerekiyor.
+- Site kısayolu şimdilik mevcut TikTok hesabına işaret ediyor; hesap geri açılınca güncellenecek.

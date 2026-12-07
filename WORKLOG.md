@@ -458,3 +458,9 @@ Buraya parola, API anahtarı, servis anahtarı veya kişisel veri yazılmaz.
 - **Deploy:** app.js v315, app-auth.js v6, styles.css v202, sw shell-v55
 - **Not:** Kanal profil resmi/banner varsayılan; YouTube Studio > Özelleştirme’den tamamlanabilir. Kişisel @Thenceforth kanalı korunuyor.
 
+## 2026-12-07 07:27 (Europe/Istanbul)
+- **Aktör:** DSH
+- **Özet:** TikTok oturumu e-posta doğrulama koduyla açıldı; TikTok hesabın askıya alındığını bildirdi. Profil/paylaşım yapılamadı. Diğer platformlar tamam; TikTok için itiraz veya telefonla doğrulanmış yeni hesap gerekiyor.
+- **Dosyalar:** marketing/sosyal-medya-hesap-durumu.md
+- **Not:** TikTok kısayolu hesap geri açılınca güncellenecek.
+
