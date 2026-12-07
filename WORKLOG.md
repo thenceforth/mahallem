@@ -511,3 +511,10 @@ Buraya parola, API anahtarı, servis anahtarı veya kişisel veri yazılmaz.
 - **Deploy:** app.js v319, app-auth.js v10, sw shell-v59
 - **Test:** Canlı site başlık logosu 22px yüklendi; `MHBrand` yardımcısı çalışıyor; favicon/OG/brand dosyaları HTTP 200.
 
+## 2026-12-07 10:52 (Europe/Istanbul)
+- **Aktör:** DSH
+- **Özet:** İlk açılış ekranındaki eski ev ikonu kurumsal logoyla değiştirildi (`prod-loader-mark`). 404 sayfasındaki eski mark da yeni logoya geçirildi; 404 stylesheet sürümü güncellendi.
+- **Dosyalar:** prod/index.html, prod/styles.css, prod/404.html, prod/sw.js
+- **Deploy:** styles.css v204, sw shell-v60
+- **Test:** JavaScript kapalıyken canlı yükleme ekranı kontrol edildi; 40 px logo `/brand/logo-mark.svg` yükleniyor, başlık “Mahallemiz”, alt metin “Mahallen yükleniyor…”.
+

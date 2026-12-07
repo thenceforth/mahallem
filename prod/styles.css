@@ -2049,17 +2049,20 @@ a.prod-btn.ghost, a.prod-btn.ghost:hover { color: var(--prod-ink); }
   will-change: transform;
 }
 .prod-loader-mark {
-  width: 36px;
-  height: 36px;
+  width: 42px;
+  height: 42px;
   display: grid;
   place-items: center;
-  border-radius: 11px;
-  background: var(--prod-brand, #16694C);
+  border-radius: 12px;
+  background: transparent;
   color: #fff;
-  font-size: 17px;
-  font-weight: 800;
-  letter-spacing: -.05em;
-  box-shadow: 0 5px 16px -8px rgba(22,105,76,.55);
+  box-shadow: 0 6px 18px -8px rgba(22,105,76,.45);
+}
+.prod-loader-mark img {
+  display: block;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
 }
 .prod-loading-title {
   margin: 0;
