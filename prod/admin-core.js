@@ -37,9 +37,8 @@
   U.publicName = function (name) {
     var n = String(name == null ? '' : name).trim().replace(/\s+/g, ' ');
     if (!n) return 'Komşu';
-    var parts = n.split(' ');
-    if (parts.length === 1) return parts[0];
-    return parts[0] + ' ' + parts[parts.length - 1].replace(/\./g, '').charAt(0).toLocaleUpperCase('tr') + '.';
+    // Yönetim paneli: tam ad gösterilir (sitede sakinler için ad + soyad baş harfi kuralı geçerli; burada değil).
+    return n;
   };
   U.initials = function (name) {
     return String(name || '?').trim().split(/\s+/).slice(0, 2).map(function (x) { return x.charAt(0); }).join('').toLocaleUpperCase('tr') || '?';
