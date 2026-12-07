@@ -444,3 +444,10 @@ Buraya parola, API anahtarı, servis anahtarı veya kişisel veri yazılmaz.
 - **Deploy:** app.js v314, app-auth.js v4, sw shell-v53
 - **Site testi:** dört sosyal URL HTTP 200; konsol hatası yok.
 
+## 2026-12-07 06:53 (Europe/Istanbul)
+- **Aktör:** DSH
+- **Özet:** Giriş öncesi ana sayfaya sosyal medya kısayolları eklendi. Hero alanında “Bizi takip et” satırı: X, Instagram, Facebook, TikTok. Footer’a Facebook ve TikTok eklendi. Masaüstü ve 390px mobil görünümde test edildi; konsol hatası yok.
+- **Dosyalar:** prod/app-auth.js, prod/styles.css, prod/index.html, prod/sw.js
+- **Deploy:** app-auth.js v5, styles.css v201, sw shell-v54
+- **Not:** Kısayollar giriş öncesi landing sayfasında; sağ menüdeki kısayollar giriş sonrası için ayrıca duruyor.
+

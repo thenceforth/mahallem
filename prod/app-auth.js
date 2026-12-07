@@ -805,6 +805,14 @@
       } else { fallbackCopy(); }
     }
 
+    function landingSocialHtml() {
+      return '<div class="prod-landing-social"><span class="prod-landing-social-label">Bizi takip et</span>' +
+        '<a href="https://x.com/mahallemiznet" target="_blank" rel="me noopener" aria-label="Mahallemiz X hesabı"><span class="prod-landing-social-ic x">' + icon('x', 14) + '</span>X</a>' +
+        '<a href="https://www.instagram.com/mahallemiz_net/" target="_blank" rel="me noopener" aria-label="Mahallemiz Instagram hesabı"><span class="prod-landing-social-ic instagram">' + icon('instagram', 14) + '</span>Instagram</a>' +
+        '<a href="https://www.facebook.com/mahallemiznet/" target="_blank" rel="me noopener" aria-label="Mahallemiz Facebook sayfası"><span class="prod-landing-social-ic facebook">' + icon('facebook', 14) + '</span>Facebook</a>' +
+        '<a href="https://www.tiktok.com/@user8045543120149" target="_blank" rel="me noopener" aria-label="Mahallemiz TikTok hesabı"><span class="prod-landing-social-ic tiktok">' + icon('tiktok', 14) + '</span>TikTok</a></div>';
+    }
+
     function renderLanding() {
     APP.innerHTML =
       '<div class="prod-landing">' +
@@ -830,6 +838,7 @@
           '<div><b>32.000</b><span>mahalle</span></div><div><b>%100</b><span>ücretsiz</span></div></div>' +
           '<div class="prod-real-counter" id="landing-real-counter"><span class="prod-real-dot"></span> Gerçek mahalle verisi yükleniyor…</div>' +
           '<div class="prod-hero-note">' + icon('check', 13) + ' Sadece e-posta + mahalle · reklamsız · takip yok</div>' +
+          landingSocialHtml() +
           '<a class="prod-directory-link" href="./mahalleler">Türkiye’nin mahalle rehberini keşfet ' + icon('arrow', 12) + '</a>' +
         '</div>' +
         '<div class="prod-hero-r">' +
@@ -918,7 +927,7 @@
       '<section class="prod-newsletter" id="bulten"><div class="prod-newsletter-copy"><span class="prod-kicker">Mahallemiz bülteni</span><h2>Mahalledeki yenilikler e-postanda.</h2><p>Yeni özellikler, yerel rehber ve tanıtım haberleri için abone ol. Yalnızca onay verdiğin adrese göndeririz.</p></div>' +
       '<form id="newsletter-form" class="prod-newsletter-form" novalidate><label>E-posta adresin<input id="newsletter-email" type="email" autocomplete="email" placeholder="ornek@eposta.com" required></label><label class="prod-newsletter-consent"><input id="newsletter-consent" type="checkbox" required> <span><a href="legal#kvkk" target="_blank" rel="noopener">KVKK aydınlatma metnini</a> okudum; tanıtım e-postası almak istiyorum.</span></label><span id="newsletter-status" class="prod-newsletter-status" role="status" aria-live="polite"></span><button class="prod-btn" type="submit">Bültene abone ol</button></form></section>' +
       '<footer class="prod-landing-footer"><a class="prod-brand" href="./">' + icon('home', 18) + ' Mahallemiz</a>' +
-        '<div class="prod-row"><a href="https://x.com/mahallemiznet" target="_blank" rel="me noopener">X</a><a href="https://www.instagram.com/mahallemiz_net/" target="_blank" rel="me noopener">Instagram</a><a href="kurumsal">Kurumsal</a><a href="hakkinda">Hakkımızda</a><a href="destek">Destek</a><a href="iletisim">İletişim</a><a href="guvenlik">Güvenlik</a><a href="durum">Durum</a><a href="belediyeler">Belediyeler</a><a href="mahalleler">Mahalle rehberi</a><a href="#bulten">Bülten</a><a href="basin">Basın</a><a href="#sss">SSS</a><a href="legal#kvkk">KVKK</a><a href="legal#gizlilik">Gizlilik</a><a href="legal#kullanim">Kullanım koşulları</a></div>' +
+        '<div class="prod-row"><a href="https://x.com/mahallemiznet" target="_blank" rel="me noopener">X</a><a href="https://www.instagram.com/mahallemiz_net/" target="_blank" rel="me noopener">Instagram</a><a href="https://www.facebook.com/mahallemiznet/" target="_blank" rel="me noopener">Facebook</a><a href="https://www.tiktok.com/@user8045543120149" target="_blank" rel="me noopener">TikTok</a><a href="kurumsal">Kurumsal</a><a href="hakkinda">Hakkımızda</a><a href="destek">Destek</a><a href="iletisim">İletişim</a><a href="guvenlik">Güvenlik</a><a href="durum">Durum</a><a href="belediyeler">Belediyeler</a><a href="mahalleler">Mahalle rehberi</a><a href="#bulten">Bülten</a><a href="basin">Basın</a><a href="#sss">SSS</a><a href="legal#kvkk">KVKK</a><a href="legal#gizlilik">Gizlilik</a><a href="legal#kullanim">Kullanım koşulları</a></div>' +
         '<span>© 2026 Mahallemiz · Tüm hesaplar ve modüller ücretsiz</span></footer>' +
       '<div id="landing-live-popups" class="landing-bubble-layer" aria-hidden="true"></div>' +
       '</div>';
