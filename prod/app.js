@@ -104,10 +104,10 @@
     return NAV_TREE.map(function (group) {
       var active = navGroupOfView(state.view) === group.id;
       if (group.view) {
-        return '<div class="prod-nav-group"><button type="button" class="prod-nav-toggle prod-nav-toggle--direct' + (active ? ' on' : '') + '" data-nav-item data-nav-view="' + group.view + '"' + (active ? ' aria-current="page"' : '') + '>' + icon(group.icon, 19) + '<span class="prod-nav-label">' + esc(group.label) + '</span>' + (group.id === 'notifications' ? '<span class="prod-nav-badge" data-nav-notif-badge style="display:none"></span>' : '') + '</button></div>';
+        return '<div class="prod-nav-group"><button type="button" class="prod-nav-toggle prod-nav-toggle--direct' + (active ? ' on' : '') + '" data-nav-item data-nav-view="' + group.view + '"' + (active ? ' aria-current="page"' : '') + '>' + icon(group.icon, 19) + '<span class="prod-nav-label">' + esc(group.label) + '</span>' + (group.id === 'notifications' ? '<span class="prod-nav-badge" data-nav-notif-badge style="display:none"></span>' : '') + (group.id === 'talep' ? '<span class="prod-nav-badge" data-nav-talep-badge style="display:none"></span>' : '') + '</button></div>';
       }
       var open = state.navOpen === group.id;
-      return '<div class="prod-nav-group' + (open ? ' open' : '') + '"><button type="button" class="prod-nav-toggle' + (active ? ' on' : '') + '" data-nav-toggle="' + group.id + '" aria-expanded="' + open + '">' + icon(group.icon, 19) + '<span class="prod-nav-label">' + esc(group.label) + '</span>' + (group.id === 'notifications' ? '<span class="prod-nav-badge" data-nav-notif-badge style="display:none"></span>' : '') + '<span class="prod-nav-caret" aria-hidden="true">›</span></button>' + (open ? navSubHtml(group) : '') + '</div>';
+      return '<div class="prod-nav-group' + (open ? ' open' : '') + '"><button type="button" class="prod-nav-toggle' + (active ? ' on' : '') + '" data-nav-toggle="' + group.id + '" aria-expanded="' + open + '">' + icon(group.icon, 19) + '<span class="prod-nav-label">' + esc(group.label) + '</span>' + (group.id === 'notifications' ? '<span class="prod-nav-badge" data-nav-notif-badge style="display:none"></span>' : '') + (group.id === 'talep' ? '<span class="prod-nav-badge" data-nav-talep-badge style="display:none"></span>' : '') + '<span class="prod-nav-caret" aria-hidden="true">›</span></button>' + (open ? navSubHtml(group) : '') + '</div>';
     }).join('');
   }
   function tabmenuShell(title, subtitle, body) {
@@ -1021,7 +1021,27 @@ function toast(text) {
   var authMod = window.MHMods.auth({ needsConsent: function () { return needsConsent.apply(this, arguments); }, accountTypeLabel: function () { return accountTypeLabel.apply(this, arguments); }, getPendingAccount: function () { return getPendingAccount.apply(this, arguments); }, clearPendingAccount: function () { return clearPendingAccount.apply(this, arguments); }, startAccount: function () { return startAccount.apply(this, arguments); }, esc: function () { return esc.apply(this, arguments); }, icon: function () { return icon.apply(this, arguments); }, siteConfirm: function () { return siteConfirm.apply(this, arguments); }, toast: function () { return toast.apply(this, arguments); }, timeAgo: function () { return timeAgo.apply(this, arguments); }, publicName: function () { return publicName.apply(this, arguments); }, decodeJwt: function () { return decodeJwt.apply(this, arguments); }, saveSession: function () { return saveSession.apply(this, arguments); }, clearSession: function () { return clearSession.apply(this, arguments); }, loadStoredSession: function () { return loadStoredSession.apply(this, arguments); }, sessionExpired: function () { return sessionExpired.apply(this, arguments); }, authFetch: function () { return authFetch.apply(this, arguments); }, refreshSession: function () { return refreshSession.apply(this, arguments); }, api: function () { return api.apply(this, arguments); }, loadWriteAccess: function () { return loadWriteAccess.apply(this, arguments); }, normalizeSession: function () { return normalizeSession.apply(this, arguments); }, loadUser: function () { return loadUser.apply(this, arguments); }, loadProfile: function () { return loadProfile.apply(this, arguments); }, refreshUnreadNotifications: function () { return refreshUnreadNotifications.apply(this, arguments); }, startUnreadPolling: function () { return startUnreadPolling.apply(this, arguments); }, defaultFeedScope: function () { return defaultFeedScope.apply(this, arguments); }, renderApp: function () { return renderApp.apply(this, arguments); }, ensureDeviceGate: function () { return ensureDeviceGate.apply(this, arguments); }, loadBlockedUsers: function () { return loadBlockedUsers.apply(this, arguments); }, loadFeed: function () { return loadFeed.apply(this, arguments); }, openInstitutionApply: function () { return openInstitutionApply.apply(this, arguments); }, loadGroups: function () { return loadGroups.apply(this, arguments); }, signOut: function () { return signOut.apply(this, arguments); }, CFG: CFG, APP: APP, state: state, isAccountFrozen: function () { return isAccountFrozen.apply(this, arguments); }, renderFrozenAccount: function () { return renderFrozenAccount.apply(this, arguments); } });
   var startMfaEnrollment = authMod.startMfaEnrollment, dismissPasskeyNudge = authMod.dismissPasskeyNudge, shouldShowPasskeyNudge = authMod.shouldShowPasskeyNudge, renderPasskeyNudge = authMod.renderPasskeyNudge, openPasskeyManager = authMod.openPasskeyManager, openPasswordModal = authMod.openPasswordModal, disableMfa = authMod.disableMfa, boot = authMod.boot, authRequested = authMod.authRequested, showAuth = authMod.showAuth, stopLandingPopups = authMod.stopLandingPopups, renderLanding = authMod.renderLanding, passkeySupported = authMod.passkeySupported, loadPasskeyLibrary = authMod.loadPasskeyLibrary, passkeyRequestOptions = authMod.passkeyRequestOptions, passkeyCredentialJson = authMod.passkeyCredentialJson, newPasskeyClient = authMod.newPasskeyClient, renderAuth = authMod.renderAuth, openOnboarding = authMod.openOnboarding;
 
+  async function markTalepNotificationsRead() {
+    if (!state.session || !state.notifications || !state.notifications.unreadTalep) return;
+    var now = new Date().toISOString();
+    try {
+      await api('/rest/v1/notifications?profile_id=eq.' + encodeURIComponent(state.session.user_id) + '&kind=eq.complaint&read_at=is.null', {
+        method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ read_at: now })
+      });
+      (state.notifications.items || []).forEach(function (x) { if (!x.read_at && x.kind === 'complaint') x.read_at = now; });
+      state.notifications.unread = Math.max(0, (state.notifications.unread || 0) - state.notifications.unreadTalep);
+      state.notifications.unreadTalep = 0;
+      updateNavBadges();
+    } catch (e) {}
+  }
+
   function updateNavBadges() {
+    var tn = state.notifications.unreadTalep || 0;
+    document.querySelectorAll('[data-nav-talep-badge]').forEach(function (el) {
+      el.textContent = tn > 99 ? '99+' : String(tn);
+      el.style.display = tn > 0 ? 'inline-flex' : 'none';
+      el.setAttribute('aria-label', tn + ' okunmamış talep bildirimi');
+    });
     var n = state.notifications.unread || 0;
     document.querySelectorAll('[data-nav-notif-badge]').forEach(function (el) {
       el.textContent = n > 99 ? '99+' : String(n);
@@ -1032,8 +1052,9 @@ function toast(text) {
   async function refreshUnreadNotifications() {
     if (!state.session || !state.profile) return;
     try {
-      var rows = await api('/rest/v1/notifications?select=id&profile_id=eq.' + encodeURIComponent(state.session.user_id) + '&read_at=is.null&limit=100');
+      var rows = await api('/rest/v1/notifications?select=id,kind&profile_id=eq.' + encodeURIComponent(state.session.user_id) + '&read_at=is.null&limit=100');
       state.notifications.unread = (rows || []).length;
+      state.notifications.unreadTalep = (rows || []).filter(function (x) { return x.kind === 'complaint'; }).length;
       updateNavBadges();
     } catch (e) {}
   }
@@ -1282,7 +1303,7 @@ function toast(text) {
             '<button type="button" class="prod-mobile-menu-item" data-view="profile">' + icon('user', 16) + '<span>Profilim</span></button>' +
             '<button type="button" class="prod-mobile-menu-item" id="mobile-context-switcher">' + icon('refresh', 16) + '<span>Bağlam: ' + esc(currentContextInfo().title) + '</span></button>' +
             '<div class="prod-mobile-menu-label">Keşfet</div>' +
-            '<button type="button" class="prod-mobile-menu-item" data-view="talep">' + icon('message', 16) + '<span>Talepler</span></button>' +
+            '<button type="button" class="prod-mobile-menu-item" data-view="talep">' + icon('message', 16) + '<span>Talepler</span><span class="prod-nav-badge" data-nav-talep-badge style="display:none"></span></button>' +
             '<button type="button" class="prod-mobile-menu-item" data-view="events">' + icon('calendar', 16) + '<span>Etkinlikler</span></button>' +
             '<button type="button" class="prod-mobile-menu-item" data-view="mahalle">' + icon('pin', 16) + '<span>Mahallem</span></button>' +
             '<button type="button" class="prod-mobile-menu-item" data-view="widget">' + icon('layers', 16) + '<span>Widget</span></button>' +
@@ -1566,7 +1587,7 @@ function toast(text) {
     if (view === 'profile') { state.profileMode = 'activity'; loadProfilePosts().then(renderApp); return; }
     if (view === 'notifications') { loadNotifications().then(renderApp); return; }
     if (view === 'events') { loadEvents().then(renderApp); return; }
-    if (view === 'talep') { renderApp(); complaintsMod.load().then(renderApp); return; }
+    if (view === 'talep') { renderApp(); complaintsMod.load().then(renderApp); markTalepNotificationsRead(); return; }
     if (view === 'ilanlar') {
       renderApp();
       jobsMod.load().then(function () { renderApp(); restoreTabScroll(); });
@@ -3579,6 +3600,7 @@ function toast(text) {
       } catch (e) { noteItems = []; }
       state.notifications.items = noteItems.concat(accountItems);
       state.notifications.unread = noteItems.filter(function (x) { return !x.read_at; }).length;
+      state.notifications.unreadTalep = noteItems.filter(function (x) { return !x.read_at && x.kind === 'complaint'; }).length;
       updateNavBadges();
     } catch (e) {
       state.notifications.error = e.message || 'Bildirimler yüklenemedi.';
@@ -3706,7 +3728,7 @@ function toast(text) {
               method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ read_at: new Date().toISOString() })
             });
             var item = (state.notifications.items || []).filter(function (x) { return x.id === id; })[0];
-            if (item && !item.read_at) { item.read_at = new Date().toISOString(); state.notifications.unread = Math.max(0, (state.notifications.unread || 1) - 1); updateNavBadges(); }
+            if (item && !item.read_at) { item.read_at = new Date().toISOString(); state.notifications.unread = Math.max(0, (state.notifications.unread || 1) - 1); if (item.kind === 'complaint') state.notifications.unreadTalep = Math.max(0, (state.notifications.unreadTalep || 1) - 1); updateNavBadges(); }
           } catch (e) {}
         }
         if (view) go(view); else renderApp();
