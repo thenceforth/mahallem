@@ -470,3 +470,10 @@ Buraya parola, API anahtarı, servis anahtarı veya kişisel veri yazılmaz.
 - **Dosyalar:** prod/app.js, prod/app-auth.js, prod/index.html, prod/sw.js, marketing/sosyal-medya-hesap-durumu.md
 - **Deploy:** app.js v316, app-auth.js v7, sw shell-v56
 
+## 2026-12-07 10:10 (Europe/Istanbul)
+- **Aktör:** DSH
+- **Özet:** TikTok kullanıcı adı kullanıcı tarafından **@mahallemiz.net** olarak, görünen ad **Mahallemiz** olarak düzeltildi. Site sosyal medya kısayolları yeni TikTok adresine bağlandı ve test edildi.
+- **Dosyalar:** prod/app.js, prod/app-auth.js, prod/index.html, prod/sw.js, marketing/sosyal-medya-hesap-durumu.md
+- **Deploy:** app.js v317, app-auth.js v8, sw shell-v57
+- **Test:** TikTok profili HTTP 200; landing kısayolu doğru URL’yi açıyor; konsol hatası yok.
+

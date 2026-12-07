@@ -108,8 +108,10 @@ Hesap şifreleri ve oturum bilgileri repoya eklenmedi; yerel `.secrets/social.en
 ### TikTok — yeni hesap (7 Aralık 2026)
 
 - Yeni hesap `sosyal@mahallemiz.net` ile açıldı.
-- Geçici kullanıcı adı: **@user6169109540625**
+- Kullanıcı adı: **@mahallemiz.net** (7 Aralık 2026 itibarıyla değiştirildi)
 - Profil biyografisi kaydedildi: “Mahallenin komşuluk ağı 🏘️ / Komşuluk, yerel hayat, dayanışma. / mahallemiz.net”
 - Görünen ad **Mahallemiz** olarak değiştirildi ve biyografi kaydedildi.
 - Kullanıcı adı değiştirilemedi: TikTok `mahallemiznet`, `mahallemiz_net`, `mahallemiztr`, `mahallemiznet2026` ve `mahallemiznet.tr` için “Bu kullanıcı adı kullanılamıyor” döndürdü. Telefon doğrulaması gerekiyor olabilir.
 - Site kısayolu geçici olarak yeni hesabın otomatik adresine bağlandı.
+
+- Profil: https://www.tiktok.com/@mahallemiz.net
