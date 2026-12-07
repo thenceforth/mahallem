@@ -23,7 +23,7 @@
   window.addEventListener('hashchange', function () { if (S.profile && S.profile.role === 'admin') enter(parseHash()); });
 
   /* ── Açılış ekranları ──────────────────────────── */
-  var MARK = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V21a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg>';
+  var MARK = '<img src="/brand/logo-mark.svg" width="22" height="22" alt="" style="display:block;border-radius:6px;">';
   function gate(title, text, kind) {
     ROOT.innerHTML = '<div class="adm-gate"><span class="adm-brand-mark">' + MARK + '</span><h1>' + esc(title) + '</h1><p>' + esc(text) + '</p>' +
       (kind === 'login' ? '<a class="adm-btn" href="/?giris=1">Yönetici girişi yap</a><p class="adm-note" style="margin-top:12px">Giriş yaptıktan sonra bu sayfaya dön.</p>'

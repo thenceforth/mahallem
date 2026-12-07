@@ -39,6 +39,8 @@ body.prod-body {
   color: var(--prod-brand); font-weight: 750; font-size: 17px; text-decoration: none;
 }
 .prod-brand svg { width: 22px; height: 22px; }
+.prod-brand-logo { width:22px; height:22px; border-radius:6px; flex:none; object-fit:contain; display:inline-block; vertical-align:middle; }
+.prod-landing-footer .prod-brand-logo { width:18px; height:18px; }
 .prod-hood {
   margin-left: 4px; padding: 4px 9px; border-radius: 999px;
   background: var(--prod-brand-soft); color: var(--prod-brand);

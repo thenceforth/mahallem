@@ -1,5 +1,5 @@
 /* Mahallemiz — uygulama kabuğu önbelleği */
-const CACHE = 'mahallemiz-shell-v57';
+const CACHE = 'mahallemiz-shell-v58';
 const SHELL = [
   '/',
   '/index.html',
@@ -10,11 +10,13 @@ const SHELL = [
   '/config.js',
   '/qr.js',
   '/manifest.json',
-  '/icons/icon-192.png',
-  '/icons/icon-512.png',
-  '/icons/icon-maskable-512.png',
-  '/icons/apple-touch-icon.png',
-  '/favicon.svg'
+  '/icons/icon-192.png?v=2',
+  '/icons/icon-512.png?v=2',
+  '/icons/icon-maskable-512.png?v=2',
+  '/icons/apple-touch-icon.png?v=2',
+  '/favicon.svg?v=2',
+  '/brand/logo-mark.svg',
+  '/brand/logo-mark-64.png'
 ];
 
 self.addEventListener('install', function (event) {
@@ -74,8 +76,8 @@ self.addEventListener('push', function (event) {
   try { payload = event.data ? event.data.json() : {}; } catch (e) { payload = { title: 'Mahallemiz', body: event.data ? event.data.text() : '' }; }
   event.waitUntil(self.registration.showNotification(payload.title || 'Mahallemiz', {
     body: payload.body || '',
-    icon: '/icons/icon-192.png',
-    badge: '/icons/icon-192.png',
+    icon: '/icons/icon-192.png?v=2',
+    badge: '/icons/icon-192.png?v=2',
     data: { url: payload.url || 'https://mahallemiz.net/' },
     tag: payload.tag || 'mahallemiz'
   }));

@@ -491,3 +491,15 @@ Buraya parola, API anahtarı, servis anahtarı veya kişisel veri yazılmaz.
 - **Deploy:** Cloudflare Pages Functions bundle
 - **Test:** Galeri 9 kart; kullanıcı e-postalarında X/Instagram/Facebook/TikTok/YouTube footer’ı; 720px ve 390px önizlemelerde taşma yok.
 
+## 07.12.2026 12:22:00
+- **Aktör:** Claude
+- **Özet:** DSH'nin e-posta şablonları teslim notu okundu (marketing/eposta-sablonlari-claude-notu.md, commit fd17ab8). Kurallar benimsendi: sosyal footer tek kaynak functions/_lib/email-social.js (socialFollowHtml/Text), kullanıcı e-postalarında footer zorunlu, ekip içi bildirimler sade, adres değişirse yalnızca SOCIAL_LINKS; yeni şablonda helper kullan, elle kopyalama yok. Yerel kopya origin/main ile aynı, pull gerekmedi.
+- **Not:** Not kökte değil marketing/ altında. Kod değişikliği yapılmadı.
+
+## 2026-12-07 10:37 (Europe/Istanbul)
+- **Aktör:** DSH
+- **Özet:** Kurumsal logo kiti oluşturuldu. Tek kaynak `prod/brand/logo-mark.svg`; 16–1024 px PNG, 16/24/32/48/64 favicon.ico, PWA 192/512, maskable 512, Apple Touch 180 ve 1200×630 OG görseli üretildi. Eski krem hale/altın nokta kaldırıldı.
+- **Yüzeyler:** Site başlıkları (JS + statik HTML), admin panel markı, e-posta başlığı, favicon/manifest/SW ve OG meta görselleri aynı logoya geçirildi. İkon URL'lerine `?v=2` cache-bust eklendi.
+- **Dosyalar:** prod/brand/*, prod/icons/*, prod/favicon.svg/ico, prod/og-image.png, prod/app.js, prod/app-auth.js, prod/*.html, prod/styles.css, prod/manifest.json, prod/sw.js, functions/_lib/email-layout.js
+- **Deploy:** app.js v318, app-auth.js v9, styles.css v203, sw shell-v58; Functions bundle yeniden yüklendi.
+- **Not:** Claude'un e-posta yerleşimi (`email-layout.js`) korunarak logo başlığa eklendi.

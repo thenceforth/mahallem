@@ -1,5 +1,5 @@
 import { securityGuard, withinRateLimit, clientIp, rateLimitedResponse } from '../../_lib/security.js';
-import { socialFollowHtml } from '../../_lib/email-social.js';
+import { newDeviceEmail } from '../../_lib/email-templates.js';
 function esc(v) {
   return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
@@ -21,29 +21,6 @@ function jwtPayload(token) {
     while (part.length % 4) part += '=';
     return JSON.parse(atob(part));
   } catch (e) { return {}; }
-}
-
-function securityEmailHtml(userName, when, device, ip) {
-  return '<!doctype html><html lang="tr"><body style="margin:0;padding:0;background:#F6F4EE;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Arial,sans-serif;color:#152019">' +
-    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F6F4EE;padding:28px 12px"><tr><td align="center">' +
-    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#FFFFFF;border:1px solid #E6E1D6;border-radius:18px;overflow:hidden">' +
-    '<tr><td style="padding:25px 28px 18px;border-bottom:1px solid #EFEBE1">' +
-    '<div style="font-size:20px;font-weight:800;letter-spacing:-.03em;color:#16694C">Mahallemiz</div>' +
-    '<div style="font-size:11px;color:#7A857E;margin-top:3px">Komşuluk ağı</div></td></tr>' +
-    '<tr><td style="padding:26px 28px 8px">' +
-    '<div style="display:inline-block;background:#FBF1DE;color:#8A5A2B;border-radius:999px;padding:5px 11px;font-size:11px;font-weight:700">Güvenlik bildirimi</div>' +
-    '<h1 style="margin:15px 0 8px;font-size:22px;line-height:1.25;letter-spacing:-.03em">Yeni cihazdan giriş yapıldı</h1>' +
-    '<p style="margin:0;color:#526057;font-size:13.5px;line-height:1.65">Merhaba ' + esc(userName || 'komşu') + ', Mahallemiz hesabına yeni bir cihazdan giriş yapıldı.</p>' +
-    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:18px 0;background:#F8FAF8;border:1px solid #E2ECE5;border-radius:12px"><tr><td style="padding:13px 15px;font-size:12.5px;line-height:1.9;color:#526057">' +
-    '<b style="color:#152019">Cihaz:</b> ' + esc(device) + '<br>' +
-    '<b style="color:#152019">IP:</b> ' + esc(ip || '—') + '<br>' +
-    '<b style="color:#152019">Zaman:</b> ' + esc(when) + '</td></tr></table>' +
-    '<p style="margin:0 0 18px;color:#526057;font-size:13px;line-height:1.65">Bu girişi sen yaptıysan işlem yapmana gerek yok. Tanımadığın bir girişse hesabına girip oturumu kapatabilir ve destek ekibimize yazabilirsin.</p>' +
-    '<a href="https://mahallemiz.net/" style="display:inline-block;background:#16694C;color:#FFFFFF;text-decoration:none;border-radius:10px;padding:11px 18px;font-size:13px;font-weight:700">Mahallemiz’e git</a>' +
-    '<p style="margin:20px 0 0;color:#8A948E;font-size:11px;line-height:1.6">Bu e-posta hesabının güvenliği için gönderildi. Soruların için destek@mahallemiz.net adresine yazabilirsin.</p>' +
-    socialFollowHtml() +
-    '</td></tr><tr><td style="padding:16px 28px;background:#FBF9F3;color:#8A948E;font-size:10.5px;line-height:1.5">Mahallemiz · mahallemiz.net</td></tr>' +
-    '</table></td></tr></table></body></html>';
 }
 
 export async function onRequestPost(context) {
@@ -162,6 +139,7 @@ export async function onRequestPost(context) {
 
     let emailSent = false;
     if (user.email && env.RESEND_API_KEY) {
+      const mail = newDeviceEmail({ userName: displayName, when: when, device: device, ip: ip });
       const resend = await fetch('https://api.resend.com/emails', {
         method: 'POST',
         headers: { Authorization: 'Bearer ' + env.RESEND_API_KEY, 'Content-Type': 'application/json' },
@@ -169,8 +147,9 @@ export async function onRequestPost(context) {
           from: 'Mahallemiz <noreply@mahallemiz.net>',
           to: [user.email],
           reply_to: 'destek@mahallemiz.net',
-          subject: 'Yeni cihazdan giriş yapıldı · Mahallemiz',
-          html: securityEmailHtml(displayName, when, device, ip)
+          subject: mail.subject,
+          html: mail.html,
+          text: mail.text
         })
       });
       emailSent = resend.ok;

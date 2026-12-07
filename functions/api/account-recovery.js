@@ -1,43 +1,11 @@
 import { securityGuard, withinRateLimit, clientIp, rateLimitedResponse, verifyTurnstile } from '../_lib/security.js';
-import { socialFollowHtml } from '../_lib/email-social.js';
+import { recoveryAckEmail, recoverySupportEmail } from '../_lib/email-templates.js';
 function esc(v) {
   return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
 function validEmail(value) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/i.test(String(value || '').trim());
-}
-
-function ackHtml(reference, contactName) {
-  return '<!doctype html><html lang="tr"><body style="margin:0;padding:0;background:#F6F4EE;font-family:Arial,Helvetica,sans-serif;color:#152019">' +
-    '<div style="padding:28px 12px"><div style="max-width:580px;margin:0 auto;background:#fff;border:1px solid #E6E1D6;border-radius:18px;overflow:hidden">' +
-    '<div style="padding:22px 26px;border-bottom:1px solid #EFEBE1"><div style="font-size:20px;font-weight:800;color:#16694C;letter-spacing:-.03em">Mahallemiz</div><div style="font-size:11px;color:#7A857E;margin-top:3px">Hesap güvenliği</div></div>' +
-    '<div style="padding:25px 26px"><div style="display:inline-block;background:#FBF1DE;color:#8A5A2B;border-radius:999px;padding:5px 11px;font-size:11px;font-weight:700">Talep alındı</div>' +
-    '<h1 style="margin:14px 0 8px;font-size:22px;line-height:1.3">Hesap kurtarma talebin</h1>' +
-    '<p style="margin:0 0 12px;color:#526057;font-size:13.5px;line-height:1.65">Merhaba ' + esc(contactName || 'komşu') + ', hesabına erişim sorunu için talebini aldık. Referans numaran:</p>' +
-    '<div style="margin:16px 0;padding:13px 15px;border-radius:11px;background:#F8FAF8;border:1px solid #E2ECE5;font-size:19px;font-weight:800;letter-spacing:.06em;color:#16694C;text-align:center">' + esc(reference) + '</div>' +
-    '<p style="margin:0 0 10px;color:#526057;font-size:13px;line-height:1.65">Talebin güvenlik ekibimiz tarafından incelenecek. Kimlik doğrulaması için kayıtlı e-posta hesabına erişim, hesap bilgileri ve son cihaz hareketleri kontrol edilecek.</p>' +
-    '<p style="margin:0;color:#526057;font-size:13px;line-height:1.65">Bu talebi sen başlatmadıysan bu e-postayı yok sayabilirsin. Destek ekibimiz senden asla parola, doğrulama kodu veya kimlik belgesi fotoğrafı istemez.</p>' +
-    '<p style="margin:20px 0 0"><a href="https://mahallemiz.net/hesap-kurtarma" style="display:inline-block;background:#16694C;color:#fff;text-decoration:none;border-radius:9px;padding:11px 17px;font-size:13px;font-weight:700">Kurtarma sayfası</a></p>' +
-    socialFollowHtml() + '</div>' +
-    '<div style="padding:15px 26px;background:#FBF9F3;color:#8A948E;font-size:10.5px;line-height:1.5">Mahallemiz · mahallemiz.net · destek@mahallemiz.net</div>' +
-    '</div></div></body></html>';
-}
-
-function supportHtml(row) {
-  return '<div style="font-family:Arial,sans-serif;color:#1B2A22;line-height:1.6">' +
-    '<h2 style="color:#16694C">Hesap kurtarma talebi · ' + esc(row.reference) + '</h2>' +
-    '<table cellpadding="6" style="border-collapse:collapse;font-size:13px">' +
-    '<tr><td><b>Kayıtlı e-posta</b></td><td>' + esc(row.email) + '</td></tr>' +
-    '<tr><td><b>İletişim e-postası</b></td><td>' + esc(row.contact_email || '—') + '</td></tr>' +
-    '<tr><td><b>Profil eşleşmesi</b></td><td>' + esc(row.profile_id || 'Bulunamadı') + '</td></tr>' +
-    '<tr><td><b>MH no</b></td><td>' + esc(row.user_no || '—') + '</td></tr>' +
-    '<tr><td><b>Görünen ad</b></td><td>' + esc(row.display_name || '—') + '</td></tr>' +
-    '<tr><td><b>Mahalle</b></td><td>' + esc(row.hood || '—') + '</td></tr>' +
-    '<tr><td><b>Talep türü</b></td><td>' + esc(row.issue) + '</td></tr>' +
-    '<tr><td><b>IP</b></td><td>' + esc(row.ip || '—') + '</td></tr></table>' +
-    '<h3>Açıklama</h3><p style="white-space:pre-wrap;background:#F8FAF8;border:1px solid #E2ECE5;border-radius:9px;padding:12px">' + esc(row.details || '—') + '</p>' +
-    '<p style="color:#8A5A2B"><b>Not:</b> Talep otomatik olarak hesabı kilitlemez. Kimlik doğrulaması yapılmadan oturum veya 2FA sıfırlanmamalıdır.</p></div>';
 }
 
 export async function onRequestPost(context) {
@@ -93,6 +61,8 @@ export async function onRequestPost(context) {
     const reference = rows && rows[0] ? rows[0].reference : '';
     const row = { reference, email, contact_email: contactEmail, profile_id: profileId, user_no: body.user_no, display_name: body.display_name, hood: body.hood, issue, details, ip };
 
+    const ack = recoveryAckEmail({ reference: reference, contactName: body.display_name });
+    const sup = recoverySupportEmail(row);
     const mails = [];
     const dests = [contactEmail];
     if (email !== contactEmail) dests.push(email);
@@ -100,13 +70,13 @@ export async function onRequestPost(context) {
       mails.push(fetch('https://api.resend.com/emails', {
         method: 'POST',
         headers: { Authorization: 'Bearer ' + env.RESEND_API_KEY, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ from: 'Mahallemiz <noreply@mahallemiz.net>', to: [to], reply_to: 'destek@mahallemiz.net', subject: 'Hesap kurtarma talebin alındı · ' + reference, html: ackHtml(reference, body.display_name) })
+        body: JSON.stringify({ from: 'Mahallemiz <noreply@mahallemiz.net>', to: [to], reply_to: 'destek@mahallemiz.net', subject: ack.subject, html: ack.html, text: ack.text })
       }));
     }
     mails.push(fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: { Authorization: 'Bearer ' + env.RESEND_API_KEY, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ from: 'Mahallemiz Güvenlik <noreply@mahallemiz.net>', to: ['destek@mahallemiz.net'], reply_to: contactEmail, subject: '[KURTARMA] ' + reference + ' · ' + email, html: supportHtml(row) })
+      body: JSON.stringify({ from: 'Mahallemiz Güvenlik <noreply@mahallemiz.net>', to: ['destek@mahallemiz.net'], reply_to: contactEmail, subject: sup.subject, html: sup.html, text: sup.text })
     }));
     await Promise.allSettled(mails);
     return json({ ok: true, reference });

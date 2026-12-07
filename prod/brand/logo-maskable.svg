@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-labelledby="mh-maskable-title">
+  <title id="mh-maskable-title">Mahallemiz logosu</title>
+  <rect width="512" height="512" fill="#16694C"/>
+  <g transform="translate(64 58) scale(.75)">
+    <path d="M72 404V236L200 124L328 236V404M328 404V292L384 244L440 292V404" fill="none" stroke="#F7F3EC" stroke-width="32" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

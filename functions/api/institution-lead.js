@@ -1,4 +1,5 @@
 import { securityGuard, withinRateLimit, clientIp, rateLimitedResponse, verifyTurnstile } from '../_lib/security.js';
+import { institutionLeadEmail } from '../_lib/email-templates.js';
 export async function onRequestPost(context) {
   const { request, env } = context;
   try {
@@ -45,12 +46,11 @@ export async function onRequestPost(context) {
     });
     if (!ins.ok) return json({ error: 'Başvuru kaydedilemedi.' }, 502);
     if (env.RESEND_API_KEY) {
-      const text = 'Yeni kurum başvurusu\n\nTür: ' + kind + '\nKurum: ' + name + '\nİl / İlçe: ' + il + ' / ' + ilce + '\nYetkili: ' + contactName + '\nE-posta: ' + email + '\nTelefon: ' + (phone || '-') + '\n\nNot:\n' + (note || '-');
-      const html = '<div style="font-family:Arial,sans-serif;font-size:14px;line-height:1.6;color:#222"><h2>Yeni kurum başvurusu</h2><p><b>Tür:</b> ' + esc(kind) + '<br><b>Kurum:</b> ' + esc(name) + '<br><b>İl / İlçe:</b> ' + esc(il) + ' / ' + esc(ilce) + '<br><b>Yetkili:</b> ' + esc(contactName) + '<br><b>E-posta:</b> ' + esc(email) + '<br><b>Telefon:</b> ' + esc(phone || '-') + '</p><p><b>Not:</b><br>' + esc(note || '-') + '</p></div>';
+      const mail = institutionLeadEmail({ kind: kind, name: name, il: il, ilce: ilce, contactName: contactName, email: email, phone: phone, note: note });
       await fetch('https://api.resend.com/emails', {
         method: 'POST',
         headers: { Authorization: 'Bearer ' + env.RESEND_API_KEY, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ from: 'Mahallemiz <noreply@mahallemiz.net>', to: ['basin@mahallemiz.net'], reply_to: email, subject: 'Yeni kurum başvurusu: ' + name, html: html, text: text })
+        body: JSON.stringify({ from: 'Mahallemiz <noreply@mahallemiz.net>', to: ['basin@mahallemiz.net'], reply_to: email, subject: mail.subject, html: mail.html, text: mail.text })
       }).catch(function () {});
     }
     return json({ ok: true }, 200);
