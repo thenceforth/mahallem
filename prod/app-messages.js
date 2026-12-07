@@ -36,6 +36,8 @@
       }
     }
 
+    function unreadOf(gid) { return Number((state.groupUnread || {})[gid]) || 0; }
+
     function renderMessages() {
       var m = state.messages;
       var list = m.conversations.length ? m.conversations.map(function (c) {
@@ -44,7 +46,7 @@
         return '<button type="button" class="chat-convo" data-chat-open="' + c.group_id + '" data-chat-name="' + esc(c.name) + '" data-chat-kind="' + esc(c.kind || '') + '">' +
           '<span class="chat-convo-ic ' + (c.kind === 'site' ? 'site' : '') + '">' + (c.kind === 'site' ? '🏢' : '👥') + '</span>' +
           '<span class="chat-convo-b"><b>' + esc(c.name) + (role ? ' <i>' + role + '</i>' : '') + '</b><small>' + esc(preview) + '</small></span>' +
-          '<span class="chat-convo-side"><small>' + (c.last ? timeAgo(c.last.created_at) : 'Yeni') + '</small>' + icon('arrow', 14) + '</span></button>';
+          '<span class="chat-convo-side"><small>' + (c.last ? timeAgo(c.last.created_at) : 'Yeni') + '</small>' + (unreadOf(c.group_id) ? '<span class="prod-nav-badge" aria-label="' + unreadOf(c.group_id) + ' okunmamış mesaj">' + (unreadOf(c.group_id) > 99 ? '99+' : unreadOf(c.group_id)) + '</span>' : '') + icon('arrow', 14) + '</span></button>';
       }).join('') : '<section class="prod-card"><div class="prod-empty"><b>Henüz grup sohbetin yok</b>Bir gruba katıldığında grup sohbeti burada görünecek.<div class="prod-row" style="justify-content:center;margin-top:12px"><button class="prod-btn sm" data-view="groups">Gruplarım</button></div></div></section>';
       return '<div class="prod-page-h"><div><p class="prod-eyebrow">İletişim</p><h1 class="prod-title">Mesajlar</h1>' +
         '<p class="prod-sub">Grup içi sohbetlerin. Mesajlar yalnızca ilgili grubun üyelerine görünür.</p></div>' + (m.conversations.length ? '<span class="prod-badge">' + m.conversations.length + ' sohbet</span>' : '') + '</div>' +
@@ -80,6 +82,12 @@
       } finally {
         c.loading = false;
         renderApp();
+      }
+      if (!c.error) {
+        try { await api('/rest/v1/rpc/mark_group_read', { method: 'POST', body: JSON.stringify({ p_group_id: c.groupId }) }); } catch (e2) {}
+        state.groupUnread = state.groupUnread || {};
+        state.groupUnread[c.groupId] = 0;
+        if (window.MHBadges) window.MHBadges();
       }
     }
 

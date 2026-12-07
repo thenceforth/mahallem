@@ -104,10 +104,10 @@
     return NAV_TREE.map(function (group) {
       var active = navGroupOfView(state.view) === group.id;
       if (group.view) {
-        return '<div class="prod-nav-group"><button type="button" class="prod-nav-toggle prod-nav-toggle--direct' + (active ? ' on' : '') + '" data-nav-item data-nav-view="' + group.view + '"' + (active ? ' aria-current="page"' : '') + '>' + icon(group.icon, 19) + '<span class="prod-nav-label">' + esc(group.label) + '</span>' + (group.id === 'notifications' ? '<span class="prod-nav-badge" data-nav-notif-badge style="display:none"></span>' : '') + (group.id === 'talep' ? '<span class="prod-nav-badge" data-nav-talep-badge style="display:none"></span>' : '') + '</button></div>';
+        return '<div class="prod-nav-group"><button type="button" class="prod-nav-toggle prod-nav-toggle--direct' + (active ? ' on' : '') + '" data-nav-item data-nav-view="' + group.view + '"' + (active ? ' aria-current="page"' : '') + '>' + icon(group.icon, 19) + '<span class="prod-nav-label">' + esc(group.label) + '</span>' + (group.id === 'notifications' ? '<span class="prod-nav-badge" data-nav-notif-badge style="display:none"></span>' : '') + (group.id === 'talep' ? '<span class="prod-nav-badge" data-nav-talep-badge style="display:none"></span>' : '') + (group.id === 'messages' ? '<span class="prod-nav-badge" data-nav-msg-badge style="display:none"></span>' : '') + (group.id === 'groups' ? '<span class="prod-nav-badge" data-nav-group-badge style="display:none"></span>' : '') + '</button></div>';
       }
       var open = state.navOpen === group.id;
-      return '<div class="prod-nav-group' + (open ? ' open' : '') + '"><button type="button" class="prod-nav-toggle' + (active ? ' on' : '') + '" data-nav-toggle="' + group.id + '" aria-expanded="' + open + '">' + icon(group.icon, 19) + '<span class="prod-nav-label">' + esc(group.label) + '</span>' + (group.id === 'notifications' ? '<span class="prod-nav-badge" data-nav-notif-badge style="display:none"></span>' : '') + (group.id === 'talep' ? '<span class="prod-nav-badge" data-nav-talep-badge style="display:none"></span>' : '') + '<span class="prod-nav-caret" aria-hidden="true">›</span></button>' + (open ? navSubHtml(group) : '') + '</div>';
+      return '<div class="prod-nav-group' + (open ? ' open' : '') + '"><button type="button" class="prod-nav-toggle' + (active ? ' on' : '') + '" data-nav-toggle="' + group.id + '" aria-expanded="' + open + '">' + icon(group.icon, 19) + '<span class="prod-nav-label">' + esc(group.label) + '</span>' + (group.id === 'notifications' ? '<span class="prod-nav-badge" data-nav-notif-badge style="display:none"></span>' : '') + (group.id === 'talep' ? '<span class="prod-nav-badge" data-nav-talep-badge style="display:none"></span>' : '') + (group.id === 'messages' ? '<span class="prod-nav-badge" data-nav-msg-badge style="display:none"></span>' : '') + (group.id === 'groups' ? '<span class="prod-nav-badge" data-nav-group-badge style="display:none"></span>' : '') + '<span class="prod-nav-caret" aria-hidden="true">›</span></button>' + (open ? navSubHtml(group) : '') + '</div>';
     }).join('');
   }
   function tabmenuShell(title, subtitle, body) {
@@ -1021,6 +1021,21 @@ function toast(text) {
   var authMod = window.MHMods.auth({ needsConsent: function () { return needsConsent.apply(this, arguments); }, accountTypeLabel: function () { return accountTypeLabel.apply(this, arguments); }, getPendingAccount: function () { return getPendingAccount.apply(this, arguments); }, clearPendingAccount: function () { return clearPendingAccount.apply(this, arguments); }, startAccount: function () { return startAccount.apply(this, arguments); }, esc: function () { return esc.apply(this, arguments); }, icon: function () { return icon.apply(this, arguments); }, siteConfirm: function () { return siteConfirm.apply(this, arguments); }, toast: function () { return toast.apply(this, arguments); }, timeAgo: function () { return timeAgo.apply(this, arguments); }, publicName: function () { return publicName.apply(this, arguments); }, decodeJwt: function () { return decodeJwt.apply(this, arguments); }, saveSession: function () { return saveSession.apply(this, arguments); }, clearSession: function () { return clearSession.apply(this, arguments); }, loadStoredSession: function () { return loadStoredSession.apply(this, arguments); }, sessionExpired: function () { return sessionExpired.apply(this, arguments); }, authFetch: function () { return authFetch.apply(this, arguments); }, refreshSession: function () { return refreshSession.apply(this, arguments); }, api: function () { return api.apply(this, arguments); }, loadWriteAccess: function () { return loadWriteAccess.apply(this, arguments); }, normalizeSession: function () { return normalizeSession.apply(this, arguments); }, loadUser: function () { return loadUser.apply(this, arguments); }, loadProfile: function () { return loadProfile.apply(this, arguments); }, refreshUnreadNotifications: function () { return refreshUnreadNotifications.apply(this, arguments); }, startUnreadPolling: function () { return startUnreadPolling.apply(this, arguments); }, defaultFeedScope: function () { return defaultFeedScope.apply(this, arguments); }, renderApp: function () { return renderApp.apply(this, arguments); }, ensureDeviceGate: function () { return ensureDeviceGate.apply(this, arguments); }, loadBlockedUsers: function () { return loadBlockedUsers.apply(this, arguments); }, loadFeed: function () { return loadFeed.apply(this, arguments); }, openInstitutionApply: function () { return openInstitutionApply.apply(this, arguments); }, loadGroups: function () { return loadGroups.apply(this, arguments); }, signOut: function () { return signOut.apply(this, arguments); }, CFG: CFG, APP: APP, state: state, isAccountFrozen: function () { return isAccountFrozen.apply(this, arguments); }, renderFrozenAccount: function () { return renderFrozenAccount.apply(this, arguments); } });
   var startMfaEnrollment = authMod.startMfaEnrollment, dismissPasskeyNudge = authMod.dismissPasskeyNudge, shouldShowPasskeyNudge = authMod.shouldShowPasskeyNudge, renderPasskeyNudge = authMod.renderPasskeyNudge, openPasskeyManager = authMod.openPasskeyManager, openPasswordModal = authMod.openPasswordModal, disableMfa = authMod.disableMfa, boot = authMod.boot, authRequested = authMod.authRequested, showAuth = authMod.showAuth, stopLandingPopups = authMod.stopLandingPopups, renderLanding = authMod.renderLanding, passkeySupported = authMod.passkeySupported, loadPasskeyLibrary = authMod.loadPasskeyLibrary, passkeyRequestOptions = authMod.passkeyRequestOptions, passkeyCredentialJson = authMod.passkeyCredentialJson, newPasskeyClient = authMod.newPasskeyClient, renderAuth = authMod.renderAuth, openOnboarding = authMod.openOnboarding;
 
+  async function markGroupNotificationsRead() {
+    if (!state.session || !state.notifications || !state.notifications.unreadGroup) return;
+    var now = new Date().toISOString();
+    try {
+      await api('/rest/v1/notifications?profile_id=eq.' + encodeURIComponent(state.session.user_id) + '&kind=like.group_*&read_at=is.null', {
+        method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ read_at: now })
+      });
+      (state.notifications.items || []).forEach(function (x) { if (!x.read_at && String(x.kind || '').indexOf('group_') === 0) x.read_at = now; });
+      state.notifications.unread = Math.max(0, (state.notifications.unread || 0) - state.notifications.unreadGroup);
+      state.notifications.unreadGroup = 0;
+      updateNavBadges();
+    } catch (e) {}
+  }
+  window.MHBadges = function () { updateNavBadges(); };
+
   async function markTalepNotificationsRead() {
     if (!state.session || !state.notifications || !state.notifications.unreadTalep) return;
     var now = new Date().toISOString();
@@ -1035,7 +1050,23 @@ function toast(text) {
     } catch (e) {}
   }
 
+  function setBadge(sel, n, label) {
+    document.querySelectorAll(sel).forEach(function (el) {
+      el.textContent = n > 99 ? '99+' : String(n);
+      el.style.display = n > 0 ? 'inline-flex' : 'none';
+      el.setAttribute('aria-label', n + ' ' + label);
+    });
+  }
+
   function updateNavBadges() {
+    var gu = state.groupUnread || {};
+    var chatN = Object.keys(gu).reduce(function (s, k) { return s + (Number(gu[k]) || 0); }, 0);
+    var groupN = state.notifications.unreadGroup || 0;
+    setBadge('[data-nav-msg-badge]', chatN, 'okunmamış mesaj');
+    setBadge('[data-nav-group-badge]', groupN, 'okunmamış grup bildirimi');
+    setBadge('[data-nav-tab-msg-badge]', chatN + groupN, 'okunmamış mesaj ve grup bildirimi');
+    var anyMenu = chatN + groupN + (state.notifications.unreadTalep || 0) > 0;
+    document.querySelectorAll('[data-nav-menu-dot]').forEach(function (el) { el.hidden = !anyMenu; });
     var tn = state.notifications.unreadTalep || 0;
     document.querySelectorAll('[data-nav-talep-badge]').forEach(function (el) {
       el.textContent = tn > 99 ? '99+' : String(tn);
@@ -1055,6 +1086,14 @@ function toast(text) {
       var rows = await api('/rest/v1/notifications?select=id,kind&profile_id=eq.' + encodeURIComponent(state.session.user_id) + '&read_at=is.null&limit=100');
       state.notifications.unread = (rows || []).length;
       state.notifications.unreadTalep = (rows || []).filter(function (x) { return x.kind === 'complaint'; }).length;
+      state.notifications.unreadGroup = (rows || []).filter(function (x) { return String(x.kind || '').indexOf('group_') === 0; }).length;
+      try {
+        var gc = await api('/rest/v1/rpc/group_unread_counts', { method: 'POST', body: '{}' });
+        var map = {};
+        (gc || []).forEach(function (x) { map[x.group_id] = Number(x.unread) || 0; });
+        if (state.messages && state.messages.chat && state.view === 'groupChat') map[state.messages.chat.groupId] = 0;
+        state.groupUnread = map;
+      } catch (e2) {}
       updateNavBadges();
     } catch (e) {}
   }
@@ -1294,7 +1333,7 @@ function toast(text) {
           '<button type="button" class="prod-mobile-wa" id="mobile-wa-btn" aria-label="WhatsApp ile davet et" aria-haspopup="dialog">' + icon('whatsapp', 19) + '</button>' +
           '<button type="button" class="prod-mobile-notif" id="mobile-notif-btn" aria-label="Bildirimler" aria-haspopup="dialog">' + icon('bell', 19) + '<span class="prod-nav-badge" data-nav-notif-badge style="display:none"></span></button>' +
           '<button type="button" class="prod-mobile-menu" id="mobile-menu-btn" aria-label="Hesap menüsü" aria-expanded="false">' +
-            '<span class="prod-mobile-menu-lines" aria-hidden="true"><i></i><i></i><i></i></span>' +
+            '<span class="prod-mobile-menu-lines" aria-hidden="true"><i></i><i></i><i></i></span><span class="prod-menu-dot" data-nav-menu-dot hidden></span>' +
             '<span class="prod-mobile-menu-initials">' + esc(initials(p.display_name)) + '</span>' +
           '</button>' +
           '<div class="prod-mobile-menu-pop" id="mobile-menu-pop" hidden>' +
@@ -1307,8 +1346,8 @@ function toast(text) {
             '<button type="button" class="prod-mobile-menu-item" data-view="events">' + icon('calendar', 16) + '<span>Etkinlikler</span></button>' +
             '<button type="button" class="prod-mobile-menu-item" data-view="mahalle">' + icon('pin', 16) + '<span>Mahallem</span></button>' +
             '<button type="button" class="prod-mobile-menu-item" data-view="widget">' + icon('layers', 16) + '<span>Widget</span></button>' +
-            '<button type="button" class="prod-mobile-menu-item" data-view="groups">' + icon('users', 16) + '<span>Gruplarım</span></button>' +
-            '<button type="button" class="prod-mobile-menu-item" data-view="messages">' + icon('message', 16) + '<span>Mesajlar</span></button>' +
+            '<button type="button" class="prod-mobile-menu-item" data-view="groups">' + icon('users', 16) + '<span>Gruplarım</span><span class="prod-nav-badge" data-nav-group-badge style="display:none"></span></button>' +
+            '<button type="button" class="prod-mobile-menu-item" data-view="messages">' + icon('message', 16) + '<span>Mesajlar</span><span class="prod-nav-badge" data-nav-msg-badge style="display:none"></span></button>' +
             '<button type="button" class="prod-mobile-menu-item" data-theme-toggle="1"><span>Açık / koyu görünüm</span></button>' +
             '<button type="button" class="prod-mobile-menu-item prod-mobile-menu-signout" id="mobile-signout">' + icon('out', 16) + '<span>Çıkış yap</span></button>' +
           '</div>' +
@@ -1326,7 +1365,7 @@ function toast(text) {
         '<button type="button" data-tab-menu="kurumlar" class="' + (state.view === 'kurumlar' || state.view === 'kurumlarDiger' ? 'on' : '') + '">' + icon('bank', 19) + '<span>Kurumlar</span></button>' +
         ((!hasOnlyResidentAccount() && state.view !== 'feed') ? '<button type="button" data-tab-feed="1" class="prod-tabbar-compose" aria-label="Akışa dön">' + icon('home', 24) + '<span>Akış</span></button>' : '<button type="button" data-tab-compose="1" class="prod-tabbar-compose" aria-label="Paylaşım yaz">' + icon('plus', 24) + '<span>Yaz</span></button>') +
         '<button type="button" data-tab-menu="businesses" class="' + (state.view.indexOf('business') === 0 ? 'on' : '') + '">' + icon('store', 19) + '<span>İşletmeler</span></button>' +
-        '<button type="button" data-tab-menu="messages" class="' + (state.view === 'messages' || state.view === 'groupChat' || state.view === 'groups' ? 'on' : '') + '">' + icon('message', 19) + '<span>Mesajlar</span><small class="prod-tabbar-sub">Gruplar</small></button>' +
+        '<button type="button" data-tab-menu="messages" class="' + (state.view === 'messages' || state.view === 'groupChat' || state.view === 'groups' ? 'on' : '') + '">' + icon('message', 19) + '<span class="prod-nav-badge" data-nav-tab-msg-badge style="display:none"></span><span>Mesajlar</span><small class="prod-tabbar-sub">Gruplar</small></button>' +
       '</nav>' +
       '<div class="prod-install-chip" id="pwa-install-chip"><button type="button" class="prod-install-chip-main" data-pwa-install="1">' + icon('download', 16) + '<span>Uygulamayı yükle</span></button><button type="button" class="prod-install-chip-x" data-pwa-dismiss="1" aria-label="Kapat">' + icon('x', 12) + '</button></div>';
     document.getElementById('go-profile').onclick = function () { go('profile'); };
@@ -1583,7 +1622,7 @@ function toast(text) {
     if (view === 'kurumlar') { loadKurumlar().then(renderApp); return; }
     if (view === 'kurumlarDiger') { loadOtherInstitutions(); return; }
     if (view === 'widget') { loadWidget().then(renderApp); return; }
-    if (view === 'groups') { loadGroups().then(renderApp); return; }
+    if (view === 'groups') { loadGroups().then(renderApp); markGroupNotificationsRead(); return; }
     if (view === 'profile') { state.profileMode = 'activity'; loadProfilePosts().then(renderApp); return; }
     if (view === 'notifications') { loadNotifications().then(renderApp); return; }
     if (view === 'events') { loadEvents().then(renderApp); return; }
@@ -3601,6 +3640,7 @@ function toast(text) {
       state.notifications.items = noteItems.concat(accountItems);
       state.notifications.unread = noteItems.filter(function (x) { return !x.read_at; }).length;
       state.notifications.unreadTalep = noteItems.filter(function (x) { return !x.read_at && x.kind === 'complaint'; }).length;
+      state.notifications.unreadGroup = noteItems.filter(function (x) { return !x.read_at && String(x.kind || '').indexOf('group_') === 0; }).length;
       updateNavBadges();
     } catch (e) {
       state.notifications.error = e.message || 'Bildirimler yüklenemedi.';
@@ -3728,7 +3768,7 @@ function toast(text) {
               method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ read_at: new Date().toISOString() })
             });
             var item = (state.notifications.items || []).filter(function (x) { return x.id === id; })[0];
-            if (item && !item.read_at) { item.read_at = new Date().toISOString(); state.notifications.unread = Math.max(0, (state.notifications.unread || 1) - 1); if (item.kind === 'complaint') state.notifications.unreadTalep = Math.max(0, (state.notifications.unreadTalep || 1) - 1); updateNavBadges(); }
+            if (item && !item.read_at) { item.read_at = new Date().toISOString(); state.notifications.unread = Math.max(0, (state.notifications.unread || 1) - 1); if (item.kind === 'complaint') state.notifications.unreadTalep = Math.max(0, (state.notifications.unreadTalep || 1) - 1); if (String(item.kind || '').indexOf('group_') === 0) state.notifications.unreadGroup = Math.max(0, (state.notifications.unreadGroup || 1) - 1); updateNavBadges(); }
           } catch (e) {}
         }
         if (view) go(view); else renderApp();
