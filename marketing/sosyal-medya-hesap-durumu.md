@@ -85,3 +85,13 @@ Hesap şifreleri ve oturum bilgileri repoya eklenmedi; yerel `.secrets/social.en
 - **TikTok:** Bu oturumda giriş yapılmadı; profil/paylaşım yapılamadı.
 - **YouTube:** Kanal durumu bu oturumda doğrulanamadı; paylaşım yapılmadı.
 - **Site kısayolları:** X, Instagram, Facebook ve TikTok bağlantıları test edildi; dört URL de HTTP 200 döndü. Instagram bağlantısı gerçek hesap olan @mahallemiz_net adresine düzeltildi.
+
+
+### YouTube
+
+- Marka kanalı: **Mahallemiz**
+- Kullanıcı adı: **@mahallemiznet**
+- Kanal: https://www.youtube.com/@mahallemiznet
+- Kanal ID: `UCEO0P6bEo4M5SGo8I4UjuDg`
+- Kişisel `@Thenceforth` kanalından ayrı Marka Hesabı olarak açıldı.
+- Kanal açıklaması eklendi; profil resmi/banner Studio üzerinden tamamlanacak.

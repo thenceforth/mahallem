@@ -451,3 +451,10 @@ Buraya parola, API anahtarı, servis anahtarı veya kişisel veri yazılmaz.
 - **Deploy:** app-auth.js v5, styles.css v201, sw shell-v54
 - **Not:** Kısayollar giriş öncesi landing sayfasında; sağ menüdeki kısayollar giriş sonrası için ayrıca duruyor.
 
+## 2026-12-07 07:25 (Europe/Istanbul)
+- **Aktör:** DSH
+- **Özet:** Kişisel Google hesabının üzerine YouTube Marka Hesabı olarak “Mahallemiz” kanalı açıldı. Kullanıcı adı @mahallemiznet, kanal ID UCEO0P6bEo4M5SGo8I4UjuDg. Kanal açıklaması eklendi. Site sağ menüsüne, giriş öncesi ana sayfaya ve footer’a YouTube kısayolu eklendi. Kanal URL’si HTTP 200.
+- **Dosyalar:** prod/app.js, prod/app-auth.js, prod/styles.css, prod/index.html, prod/sw.js, marketing/sosyal-medya-hesap-durumu.md
+- **Deploy:** app.js v315, app-auth.js v6, styles.css v202, sw shell-v55
+- **Not:** Kanal profil resmi/banner varsayılan; YouTube Studio > Özelleştirme’den tamamlanabilir. Kişisel @Thenceforth kanalı korunuyor.
+

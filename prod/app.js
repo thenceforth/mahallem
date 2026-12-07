@@ -359,6 +359,7 @@
       x: '<path d="M18 6 6 18M6 6l12 12"/>',
   instagram: '<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/>',
   facebook: '<path d="M14 8h3V5h-3c-2.2 0-4 1.8-4 4v2H7v3h3v7h3v-7h3l1-3h-4V9c0-.6.4-1 1-1z"/>',
+  youtube: '<path d="M21.6 7.2a2.8 2.8 0 0 0-2-2C17.9 4.7 12 4.7 12 4.7s-5.9 0-7.6.5a2.8 2.8 0 0 0-2 2C1.9 8.9 1.9 12 1.9 12s0 3.1.5 4.8a2.8 2.8 0 0 0 2 2c1.7.5 7.6.5 7.6.5s5.9 0 7.6-.5a2.8 2.8 0 0 0 2-2c.5-1.7.5-4.8.5-4.8s0-3.1-.5-4.8ZM9.8 15.2V8.8L15.4 12l-5.6 3.2Z"/>',
   tiktok: '<path d="M15 3c.5 3.2 2.4 4.8 5 5v4c-2 0-3.6-.6-5-1.7V15a5 5 0 1 1-5-5c.3 0 .7 0 1 .1v4.2a1.4 1.4 0 1 0 1.4 1.4V3H15z"/>',
       plus: '<path d="M12 5v14M5 12h14"/>',
       whatsapp: '<path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 21l2.1-5.4A8.5 8.5 0 1 1 21 11.5Z"/><path d="M8.5 8.2c.2-.4.4-.4.6-.4h.5c.2 0 .4 0 .6.4l.8 1.8c.1.2 0 .4-.1.6l-.5.6c-.1.2-.2.3 0 .6.3.5.7 1.1 1.2 1.5.5.4 1 .7 1.4.9.3.1.5.1.7-.1l.6-.7c.2-.2.4-.3.6-.2l1.7.8c.2.1.4.2.4.4v.5c0 .5-.3 1.2-.7 1.5-.4.3-1.1.5-1.8.4-1.5-.3-2.9-1-4-2.2-1.1-1.1-1.9-2.6-2.1-4-.1-.8 0-1.5.4-1.9Z"/>',
@@ -1451,6 +1452,7 @@ function toast(text) {
         '<a class="prod-rail-social-link" href="https://www.instagram.com/mahallemiz_net/" target="_blank" rel="me noopener" aria-label="Mahallemiz Instagram hesabı"><span class="prod-rail-social-ic instagram">' + icon('instagram', 15) + '</span><span><b>Instagram</b><small>@mahallemiz_net</small></span>' + icon('arrow', 13) + '</a>' +
         '<a class="prod-rail-social-link" href="https://www.facebook.com/mahallemiznet/" target="_blank" rel="me noopener" aria-label="Mahallemiz Facebook sayfası"><span class="prod-rail-social-ic facebook">' + icon('facebook', 15) + '</span><span><b>Facebook</b><small>Mahallemiz</small></span>' + icon('arrow', 13) + '</a>' +
         '<a class="prod-rail-social-link" href="https://www.tiktok.com/@user8045543120149" target="_blank" rel="me noopener" aria-label="Mahallemiz TikTok hesabı"><span class="prod-rail-social-ic tiktok">' + icon('tiktok', 15) + '</span><span><b>TikTok</b><small>Mahallemiz</small></span>' + icon('arrow', 13) + '</a>' +
+        '<a class="prod-rail-social-link" href="https://www.youtube.com/@mahallemiznet" target="_blank" rel="me noopener" aria-label="Mahallemiz YouTube kanalı"><span class="prod-rail-social-ic youtube">' + icon('youtube', 15) + '</span><span><b>YouTube</b><small>@mahallemiznet</small></span>' + icon('arrow', 13) + '</a>' +
       '</div></section>';
   }
 

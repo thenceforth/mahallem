@@ -4712,11 +4712,13 @@ html[data-theme="dark"] .prod-feed-filter-tab.on b, html[data-theme="dark"] .pro
 .prod-rail-social-ic.instagram { background:#F7ECF0; color:#A33A6A; }
 .prod-rail-social-ic.facebook { background:#E8F0FE; color:#1877F2; }
 .prod-rail-social-ic.tiktok { background:#EFF2F2; color:#1D2A2A; }
+.prod-rail-social-ic.youtube { background:#FDECEC; color:#C4302B; }
 html[data-theme="dark"] .prod-rail-social-link { background:#122018; }
 html[data-theme="dark"] .prod-rail-social-link:hover { background:#1A3024; }
 html[data-theme="dark"] .prod-rail-social-ic.instagram { background:#33202A; color:#E39AB8; }
 html[data-theme="dark"] .prod-rail-social-ic.facebook { background:#1C2A3B; color:#8AB4F8; }
 html[data-theme="dark"] .prod-rail-social-ic.tiktok { background:#222C2A; color:#E7EFEA; }
+html[data-theme="dark"] .prod-rail-social-ic.youtube { background:#3A1E1D; color:#FF8A80; }
 
 /* Giriş öncesi ana sayfa sosyal medya kısayolları */
 .prod-landing-social { display:flex; align-items:center; flex-wrap:wrap; gap:7px; margin:13px 0 0; }
@@ -4727,7 +4729,9 @@ html[data-theme="dark"] .prod-rail-social-ic.tiktok { background:#222C2A; color:
 .prod-landing-social-ic.instagram { background:#F7ECF0; color:#A33A6A; }
 .prod-landing-social-ic.facebook { background:#E8F0FE; color:#1877F2; }
 .prod-landing-social-ic.tiktok { background:#EFF2F2; color:#1D2A2A; }
+.prod-landing-social-ic.youtube { background:#FDECEC; color:#C4302B; }
 html[data-theme="dark"] .prod-landing-social-ic.instagram { background:#33202A; color:#E39AB8; }
 html[data-theme="dark"] .prod-landing-social-ic.facebook { background:#1C2A3B; color:#8AB4F8; }
 html[data-theme="dark"] .prod-landing-social-ic.tiktok { background:#222C2A; color:#E7EFEA; }
+html[data-theme="dark"] .prod-landing-social-ic.youtube { background:#3A1E1D; color:#FF8A80; }
 @media (max-width:620px) { .prod-landing-social { gap:6px; } .prod-landing-social-label { flex:1 0 100%; } .prod-landing-social a { padding:6px 9px 6px 6px; font-size:11px; } }
