@@ -503,3 +503,11 @@ Buraya parola, API anahtarı, servis anahtarı veya kişisel veri yazılmaz.
 - **Dosyalar:** prod/brand/*, prod/icons/*, prod/favicon.svg/ico, prod/og-image.png, prod/app.js, prod/app-auth.js, prod/*.html, prod/styles.css, prod/manifest.json, prod/sw.js, functions/_lib/email-layout.js
 - **Deploy:** app.js v318, app-auth.js v9, styles.css v203, sw shell-v58; Functions bundle yeniden yüklendi.
 - **Not:** Claude'un e-posta yerleşimi (`email-layout.js`) korunarak logo başlığa eklendi.
+
+## 2026-12-07 10:40 (Europe/Istanbul)
+- **Aktör:** DSH
+- **Özet:** Logo tüm sitede tek kaynağa bağlandı. `prod/brand/brand.js` ortak yardımcısı eklendi; `MHBrand.logoImg()`, `logoUrl()` ve `logoPngUrl()` ile hem site modülleri hem Claude tarafından kullanılabilir. Site başlıklarındaki ev ikonları ve metin marklar marka görseline dönüştürüldü; admin, güvenlik sayfası, favicon/PWA, OG ve e-posta başlığı aynı logoyu kullanıyor.
+- **Dosyalar:** prod/brand/brand.js, prod/app.js, prod/app-auth.js, prod/index.html, prod/sw.js, prod/guvenlik.html, marketing/logo-kiti.md
+- **Deploy:** app.js v319, app-auth.js v10, sw shell-v59
+- **Test:** Canlı site başlık logosu 22px yüklendi; `MHBrand` yardımcısı çalışıyor; favicon/OG/brand dosyaları HTTP 200.
+

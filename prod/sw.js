@@ -1,5 +1,5 @@
 /* Mahallemiz — uygulama kabuğu önbelleği */
-const CACHE = 'mahallemiz-shell-v58';
+const CACHE = 'mahallemiz-shell-v59';
 const SHELL = [
   '/',
   '/index.html',
@@ -16,7 +16,8 @@ const SHELL = [
   '/icons/apple-touch-icon.png?v=2',
   '/favicon.svg?v=2',
   '/brand/logo-mark.svg',
-  '/brand/logo-mark-64.png'
+  '/brand/logo-mark-64.png',
+  '/brand/brand.js?v=1'
 ];
 
 self.addEventListener('install', function (event) {

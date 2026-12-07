@@ -53,3 +53,25 @@ Tek kaynak logo: `prod/brand/logo-mark.svg`
 - Eski `icon-512.png` dosyasındaki krem hale/altın nokta kullanılmamalı.
 - Statik varlıklar güncellendiğinde `sw.js` cache sürümü ve ikon URL'lerindeki `?v=` parametresi artırılmalı.
 - Sosyal medya profil görselleri için `prod/icons/icon-512.png` kullanılabilir.
+
+
+## Kodda kullanım (Claude / DSH)
+
+Ortak global yardımcı: `prod/brand/brand.js`
+
+```html
+<script src="/brand/brand.js?v=1"></script>
+```
+
+```js
+// 22 px başlık logosu
+MHBrand.logoImg(22)
+
+// sadece SVG yolu
+MHBrand.logoUrl()
+
+// 512 px PWA/sosyal profil PNG'si
+MHBrand.logoPngUrl()
+```
+
+Yeni bir modül veya sayfa eklerken logo yolunu elle yazmak yerine `MHBrand.logoImg()` kullanılmalı. E-posta şablonlarında `functions/_lib/email-layout.js` içindeki başlık logosu kullanılır; ayrıca logo kopyalanmamalı.

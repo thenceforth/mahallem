@@ -1257,7 +1257,7 @@ function toast(text) {
     APP.innerHTML =
       '<div class="prod-shell' + (shellHasRail ? '' : ' no-rail') + '">' +
         '<aside class="prod-shell-side">' +
-          '<a class="prod-brand" href="./">' + '<img class="prod-brand-logo" src="/brand/logo-mark.svg" width="22" height="22" alt="">' + ' Mahallemiz</a>' +
+          '<a class="prod-brand" href="./">' + (window.MHBrand ? window.MHBrand.logoImg(22) : '<img class="prod-brand-logo" src="/brand/logo-mark.svg" width="22" height="22" alt="">') + ' Mahallemiz</a>' +
           (window.MHTheme ? window.MHTheme.html() : '') +
           activeAccountCard() +
           '<nav class="prod-shell-nav">' + renderNavGroups() + '</nav>' +
@@ -1622,7 +1622,7 @@ function toast(text) {
 
   function renderPasswordGate(errorText) {
     APP.innerHTML =
-      '<div class="prod-top"><div class="prod-top-in"><a class="prod-brand" href="./">' + '<img class="prod-brand-logo" src="/brand/logo-mark.svg" width="22" height="22" alt="">' + ' Mahallemiz</a>' +
+      '<div class="prod-top"><div class="prod-top-in"><a class="prod-brand" href="./">' + (window.MHBrand ? window.MHBrand.logoImg(22) : '<img class="prod-brand-logo" src="/brand/logo-mark.svg" width="22" height="22" alt="">') + ' Mahallemiz</a>' +
         '<div class="prod-top-actions"><button class="prod-btn ghost sm" id="device-signout" type="button">Çıkış</button></div></div></div>' +
       '<main class="prod-main"><div class="prod-auth-wrap mfa-gate-wrap password-gate-wrap">' +
         '<span class="mfa-gate-icon">' + icon('lock', 27) + '</span>' +
