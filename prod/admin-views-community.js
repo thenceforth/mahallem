@@ -221,7 +221,7 @@
         var st = POST_STATE[p.status] || [p.status, 'info'];
         var acts = (p.status === 'published' ? UI.btn('Gizle', 'post-mod', { m: 'hide', id: p.post_id }, { tone: 'ghost' }) + UI.btn('Kaldır', 'post-mod', { m: 'remove', id: p.post_id }, { tone: 'ghost danger' }) : UI.btn('Geri yükle', 'post-mod', { m: 'restore', id: p.post_id })) +
           UI.btn('Yazarı gör', 'open-profile', { id: p.author_id }, { tone: 'ghost' });
-        return '<article class="adm-item"><div class="adm-itemtop">' + UI.person(p.author_display, p.author_no, p.hood_name || 'Mahalle yok') +
+        return '<article class="adm-item"><div class="adm-itemtop">' + (String(p.author_no || '').indexOf('Kurum') === 0 ? '<div class="adm-cell"><span class="adm-av">' + esc(U.initials(p.author_display)) + '</span><div><b>' + esc(p.author_display) + '</b><small>' + esc(p.author_no) + ' · ' + esc(p.hood_name || '') + '</small></div></div>' : UI.person(p.author_display, p.author_no, p.hood_name || 'Mahalle yok')) +
           '<div class="adm-badges">' + UI.badge(st[0], st[1]) + UI.badge(MHA.labels.category[p.category] || 'Sohbet', 'mute') + UI.badge(MHA.labels.scope[p.scope] || 'Mahalle', 'mute') + '</div></div>' +
           '<p class="adm-body">' + esc(p.body) + '</p>' +
           '<div class="adm-meta">' + esc(U.dateTime(p.created_at)) + ' · ' + U.nf(p.comment_count) + ' yorum' + (U.num(p.report_count) ? ' · <b style="color:var(--red)">' + U.nf(p.report_count) + ' şikâyet</b>' : '') + (p.event_at || p.event_place ? ' · Etkinlik: ' + esc(U.dateTime(p.event_at)) + (p.event_place ? ', ' + esc(p.event_place) : '') : '') + '</div>' +
