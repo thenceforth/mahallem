@@ -357,6 +357,9 @@
       globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/>',
       check: '<path d="m5 12 4 4L19 6"/>',
       x: '<path d="M18 6 6 18M6 6l12 12"/>',
+  instagram: '<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/>',
+  facebook: '<path d="M14 8h3V5h-3c-2.2 0-4 1.8-4 4v2H7v3h3v7h3v-7h3l1-3h-4V9c0-.6.4-1 1-1z"/>',
+  tiktok: '<path d="M15 3c.5 3.2 2.4 4.8 5 5v4c-2 0-3.6-.6-5-1.7V15a5 5 0 1 1-5-5c.3 0 .7 0 1 .1v4.2a1.4 1.4 0 1 0 1.4 1.4V3H15z"/>',
       plus: '<path d="M12 5v14M5 12h14"/>',
       whatsapp: '<path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 21l2.1-5.4A8.5 8.5 0 1 1 21 11.5Z"/><path d="M8.5 8.2c.2-.4.4-.4.6-.4h.5c.2 0 .4 0 .6.4l.8 1.8c.1.2 0 .4-.1.6l-.5.6c-.1.2-.2.3 0 .6.3.5.7 1.1 1.2 1.5.5.4 1 .7 1.4.9.3.1.5.1.7-.1l.6-.7c.2-.2.4-.3.6-.2l1.7.8c.2.1.4.2.4.4v.5c0 .5-.3 1.2-.7 1.5-.4.3-1.1.5-1.8.4-1.5-.3-2.9-1-4-2.2-1.1-1.1-1.9-2.6-2.1-4-.1-.8 0-1.5.4-1.9Z"/>',
       message: '<path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4z"/>',
@@ -1440,10 +1443,21 @@ function toast(text) {
       '<a class="prod-btn sm" href="' + whatsappInviteUrl() + '" target="_blank" rel="noopener">WhatsApp’tan davet et</a></section>';
   }
 
+  function railSocialCard() {
+    return '<section class="prod-rail-card prod-rail-social"><h3>Bizi takip et</h3>' +
+      '<p class="prod-rail-sub">Mahallemiz’den haberler, yeni mahalleler ve etkinlikler.</p>' +
+      '<div class="prod-rail-social-links">' +
+        '<a class="prod-rail-social-link" href="https://x.com/mahallemiznet" target="_blank" rel="me noopener" aria-label="Mahallemiz X hesabı"><span class="prod-rail-social-ic x">' + icon('x', 15) + '</span><span><b>X</b><small>@mahallemiznet</small></span>' + icon('arrow', 13) + '</a>' +
+        '<a class="prod-rail-social-link" href="https://www.instagram.com/mahallemiznet/" target="_blank" rel="me noopener" aria-label="Mahallemiz Instagram hesabı"><span class="prod-rail-social-ic instagram">' + icon('instagram', 15) + '</span><span><b>Instagram</b><small>@mahallemiznet</small></span>' + icon('arrow', 13) + '</a>' +
+        '<a class="prod-rail-social-link" href="https://www.facebook.com/mahallemiznet/" target="_blank" rel="me noopener" aria-label="Mahallemiz Facebook sayfası"><span class="prod-rail-social-ic facebook">' + icon('facebook', 15) + '</span><span><b>Facebook</b><small>Mahallemiz</small></span>' + icon('arrow', 13) + '</a>' +
+        '<a class="prod-rail-social-link" href="https://www.tiktok.com/@user8045543120149" target="_blank" rel="me noopener" aria-label="Mahallemiz TikTok hesabı"><span class="prod-rail-social-ic tiktok">' + icon('tiktok', 15) + '</span><span><b>TikTok</b><small>Mahallemiz</small></span>' + icon('arrow', 13) + '</a>' +
+      '</div></section>';
+  }
+
   function renderRail() {
     if (state.feed.guestMode) {
       return '<section class="prod-rail-card"><h3>Misafir mahalle</h3><p class="prod-rail-sub">' + esc(state.feed.hoodName || 'Mahalle') + '</p><p class="prod-sub" style="margin:0 0 10px">Misafir görünümde yalnızca okuyabilirsin; paylaşım ve yorum yapılamaz.</p><button class="prod-btn ghost sm" id="leave-guest-rail" type="button">Ana mahalleme dön</button></section>' +
-        railInviteCard();
+        railInviteCard() + railSocialCard();
     }
     var s = state.feed.stats;
     var rs = state.feed.regionStats || [];
@@ -1469,6 +1483,7 @@ function toast(text) {
       regionTable +
       '</section>' +
       railInviteCard() +
+      railSocialCard() +
       '<section class="prod-rail-card"><h3>Mahalle işletmeleri</h3>' +
       '<p>Gerçek esnafı bul; işletme sahibiysen sakin hesabınla vergi levhanı yükleyerek başvur.</p>' +
       '<button class="prod-btn ghost sm" data-view="businesses">İşletmelere git</button></section>' +
@@ -1486,7 +1501,7 @@ function toast(text) {
         '<div class="prod-rail-inst-meta"><span><b>' + members + '</b><small>Ekip üyesi</small></span><span><b>' + esc(x.kind === 'belediye' ? 'Belediye' : 'Muhtar') + '</b><small>Hesap türü</small></span></div>';
     return '<section class="prod-rail-card"><h3>Kurum hesabı</h3><p class="prod-rail-sub">Yönetim merkezi</p>' + body +
       '<div class="prod-row" style="margin-top:9px"><button class="prod-btn ghost sm" type="button" data-inst-back="1">Profile dön</button><button class="prod-btn ghost sm" type="button" data-view="kurumlar">Kurumlar</button></div></section>' +
-      railInviteCard() +
+      railInviteCard() + railSocialCard() +
       '<section class="prod-rail-card"><h3>Kurum yönetimi</h3><p>Kurum adına paylaşım yap, ekibini yönet ve paylaşım kayıtlarını görüntüle.</p></section>';
   }
 
@@ -3102,7 +3117,7 @@ function toast(text) {
         return '<button type="button" class="prod-rail-biz-row" data-rail-biz="' + b.id + '"><span class="prod-biz-ic">' + bizAvatar(b) + '</span><span><b>' + esc(b.name) + '</b><small>' + esc(businessRoleLabel(b.member_role)) + '</small></span></button>';
       }).join('') + '</div>' : '<p class="prod-sub" style="margin:0">Henüz yetkili olduğun bir işletme yok.</p>') +
       '<button class="prod-btn ghost sm" type="button" data-view="businesses" style="margin-top:9px">İşletmeleri gör</button></section>';
-    return current + ownedSection + '<section class="prod-rail-card"><h3>Bağlam notu</h3><p class="prod-sub" style="margin:0">İşletme bağlamında yalnızca bu işletme için yetkilerin görünür. Diğer bağlamlara geçmek için yukarıdaki düğmeyi kullan.</p></section>';
+    return current + ownedSection + railSocialCard() + '<section class="prod-rail-card"><h3>Bağlam notu</h3><p class="prod-sub" style="margin:0">İşletme bağlamında yalnızca bu işletme için yetkilerin görünür. Diğer bağlamlara geçmek için yukarıdaki düğmeyi kullan.</p></section>';
   }
 
   function pharmTime(iso) {

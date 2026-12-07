@@ -358,3 +358,82 @@ Buraya parola, API anahtarı, servis anahtarı veya kişisel veri yazılmaz.
 - **Deploy:** Cloudflare Pages; app-sitepanel v13, sw shell-v34
 - **Not:** Canlıda 3A veli grubu panelinde Sil düğmesi doğrulandı; RPC rollback testi başarılı.
 
+## 06.12.2026 23:18:18
+- **Aktör:** Claude
+- **Özet:** Site ve işletme personeli: üye numarasıyla (başka ilde yaşayan da olabilir) personel ekleme, yönetim yetkisi vermez; sakinler/müşteriler göremez. Site: Operasyon (görev, vardiya, plaka defteri, olay & arıza) yalnızca yönetim + personele; Gruplarım'da personele özel panel. İşletme: tek 'Ekip & işleyiş' modülü (ekip, görev, vardiya, izin talebi/onayı, günlük defter); çalışmayan 9 yer tutucu modül silindi.
+- **Dosyalar:** backend/supabase/migrations/143_site_staff_operations.sql, backend/supabase/migrations/144_business_team_ops.sql, prod/app-ops.js, prod/app-bizops.js, prod/app-sitepanel.js, prod/app-business.js, prod/app.js, prod/styles.css
+- **Commit:** ce5f729, 0c766e7
+- **Deploy:** https://741703c3.mahallemiz.pages.dev
+- **Not:** Rollback testleri TEST-OK 143 ve 144. Harness ile yönetici/personel/mobil görünümler denendi; gerçek hesapla uçtan uca denenmedi. Eski site group_tasks verisi site gruplarında artık gösterilmiyor (veli grupları etkilenmedi). prod/app-jobs.js başkasının değişikliği, commit'e alınmadı.
+
+## 06.12.2026 23:39:33
+- **Aktör:** Claude
+- **Özet:** Mobil alt çubuk açılır menülü eski düzene döndürüldü: Akış (veya Hesap), Kurumlar, Widget, İşletmeler, Mesajlar+Gruplar; her biri açılır sekme. 5426eea (İlk UX partisi) bunu Akış/Mahalle/Yaz/Mesaj/Ben ile değiştirmişti; Gruplar ve açılır menüler o yüzden kaybolmuştu.
+- **Dosyalar:** prod/app.js, prod/index.html, prod/sw.js
+- **Commit:** 44d9dfe
+- **Deploy:** https://55a3f0a6.mahallemiz.pages.dev; app.js v303, sw shell-v42
+- **Not:** Mobilde canlı denenmedi. 'Yaz' ve 'Mahalle' alt çubuktan çıktı; Mahalle ve Profil mobil yan menüde (Hesap/Keşfet) duruyor.
+
+## 06.12.2026 23:43:01
+- **Aktör:** Claude
+- **Özet:** Mobil alt çubuk düzenlendi: Akış (çok hesapta Hesap) | Kurumlar ▾ | ortada yükseltilmiş Yaz | İşletmeler ▾ | Mesajlar+Gruplar ▾. Açılır sekmeler geri geldi. Widget mobil yan menüye (Keşfet) taşındı. Yaz düğmesi composer'a kaydırıp odaklıyor. UYARI DSH: alt çubuğu 5426eea gibi değiştirmeden önce sahibine sor; Gruplar ve açılır menüler sahibin isteği.
+- **Dosyalar:** prod/app.js, prod/index.html, prod/sw.js
+- **Commit:** 20ec942
+- **Deploy:** https://18725b1e.mahallemiz.pages.dev; app.js v304, sw shell-v43
+- **Not:** Harness 390px: 5 düğme, 3 açılır sekme açılıp kapanıyor, Yaz çalışıyor, konsol hatası yok. Gerçek telefonda denenmedi.
+
+## 06.12.2026 23:48:25
+- **Aktör:** Claude
+- **Özet:** Misafir mahalle modunda Kurumlar, İşletmeler (ve nöbetçi eczane bölgesi) ve Widget artık görüntülenen (misafir) mahallenin verisini yüklüyor; kendi işletmelerim bölümü, işletme başvurusu düğmeleri ve mobil 'İşletmem' bölümü misafirde gizli. Ayrıca mobil alt çubuk: Akış | Kurumlar | Yaz | İşletmeler | Mesajlar+Gruplar (20ec942).
+- **Dosyalar:** prod/app.js, prod/app-bizlist.js, prod/index.html, prod/sw.js
+- **Commit:** 7d198ea
+- **Deploy:** https://e5530d98.mahallemiz.pages.dev; app.js v305, app-bizlist v3, sw shell-v44
+- **Not:** Misafir modu test harness'ında modellenmiyor (guest_hood_id null); yalnızca normal mod gerilemesi ve sözdizimi doğrulandı. Gerçek hesapla misafir mahalle denenmeli.
+
+## 06.12.2026 23:51:12
+- **Aktör:** Claude
+- **Özet:** İşletme ve kurum hesabında Kurumlar, İşletmeler (nöbetçi eczane bölgesi dahil) ve Widget sayfaları artık hesabın bağlı olduğu mahalleye göre yükleniyor (resolveAccountFeedHood: kurumun hood_id'si, belediyede ilçenin ilk mahallesi, işletmenin hood_id'si, misafirde misafir mahalle, aksi halde sakin mahallesi). Akışla aynı mahalle çözümü kullanılıyor.
+- **Dosyalar:** prod/app.js, prod/app-bizlist.js, prod/index.html, prod/sw.js
+- **Commit:** 0e8c74c
+- **Deploy:** https://fd3a3b84.mahallemiz.pages.dev; app.js v306, app-bizlist v4, sw shell-v45
+- **Not:** Harness: sakin ve işletme bağlamında kurumlar/işletmeler sekmeleri hatasız. Farklı mahalledeki gerçek işletme/kurum hesabıyla denenmedi (harness tek mahalle). Belediye hesabında işletme listesi ilçenin ilk mahallesi (akışla aynı kural).
+
+## 06.12.2026 23:58:06
+- **Aktör:** Claude
+- **Özet:** Belediye hesabında mahalle yerine belediye sınırları: akış kapsamları belde belediyesinde Belde > İlçe > İl, ilçe belediyesinde Belediye sınırları (ilçe) > İl; 'Mahallem' sekmesi belediyede yok. Migration 145: hood_scope_feed_page 'belde' kapsamını tanıyor (hoods.belde eşleşmesi). Kurumlar/İşletmeler/Widget belediyede sınırdaki tüm mahalleleri kapsıyor (areaHoodFilter); kurum sorgusuna belde alanı eklendi.
+- **Dosyalar:** backend/supabase/migrations/145_feed_scope_belde.sql, marketing/test-145-rollback.sql, prod/app.js, prod/app-feed.js, prod/app-bizlist.js, prod/index.html, prod/sw.js, marketing/app-test/mock.js
+- **Commit:** 1c5e606
+- **Deploy:** https://b8373df7.mahallemiz.pages.dev; app.js v307, app-feed v12, app-bizlist v5, sw shell-v46
+- **Not:** TEST-OK 145. Harness: belediye (belde'siz/belde'li), sakin, işletme akış sekmeleri ve kurum/işletme sekmeleri doğrulandı. Canlıda hoods.belde ve institutions.belde şu an boş; belde verisi girilmeden belde akışı çalışmaz (admin tarafında belde atama arayüzü yok). Belediye hesabında bazı metinler hâlâ 'mahalle' diyor (Mahallemdeki işletmeler vb.).
+
+## 07.12.2026 00:04:08
+- **Aktör:** Claude
+- **Özet:** Belediye hesabında kalan 'mahalle' metinleri belediye sınırına uyarlandı (Kurumlar, İşletmeler, Widget, mobil açılır sekmeler). Trafik hatası: parmak izi (ve diğer uygulama içi) girişlerinde app_open kaydı yazılmıyordu, yalnızca sayfa yenilenince yazılıyordu; routeAfterProfile başına logTrafficEvent('app_open') eklendi. Admin'de belde atama zaten varmış (Kurumlar > Belde / Mahalle ata).
+- **Dosyalar:** prod/app.js, prod/app-bizlist.js, prod/app-auth.js, prod/index.html, prod/sw.js
+- **Commit:** e4ec27e
+- **Deploy:** https://b66b046d.mahallemiz.pages.dev; app.js v308, app-auth v4, app-bizlist v6, sw shell-v47
+- **Not:** Geçmiş kayıt düzeltilemez: parmak izi girişi yapıp sayfayı yenilemeyen kullanıcılar (ör. MH-453115 bugün 12:43 girişi) trafik listesinde yok. DNT/GPC açık tarayıcılar (Brave vb.) ve /api/traffic'i engelleyen reklam engelleyiciler de kayda geçmez.</notes>
+
+## 07.12.2026 00:11:48
+- **Aktör:** Claude
+- **Özet:** Tutarlılık kontrolü + mobil alt çubuk: çok hesaplı kullanıcıda akış dışındaki sayfalarda ortadaki Yaz düğmesi Akış'e dönüyor (akışta Yaz). Yerel confirm/prompt çağrıları (yeniden giriş, işletme/kurum onayı, red gerekçesi) site diyaloglarına çevrildi; kurulum düğmesine aria-label. Kontrol bulguları: 0 JS hatası, 0 yatay taşma, 0 'undefined/null' metin, RPC'lerin tamamı DB'de var, sw precache tutarlı. Açık kalanlar: kontrast (açık temada küçük/soluk metinler, koyu temada prod-btn), app-jobs.js ve randevu.js'te yerel confirm/alert, tarih biçimi çeşitliliği.
+- **Dosyalar:** prod/app.js, prod/index.html, prod/sw.js
+- **Commit:** 2265122
+- **Deploy:** https://39dd5522.mahallemiz.pages.dev; app.js v309, sw shell-v48
+- **Not:** DİKKAT: d2d2d7e commit'inde index.html yanlış toplu Replace ile bozulmuştu (her 'a' → 'p'); yayına çıkmadan 2265122 ile geri alındı. Canlı sayfa doğrulandı. prod/app-jobs.js başkasının değişikliği, commit'lenmedi.
+
+## 07.12.2026 00:24:25
+- **Aktör:** Claude
+- **Özet:** Kontrast düzeltildi (açık temada sol menü başlıkları, muted metinler, küçük gri yazılar; koyu temada ghost düğmeler ve filtre sekmeleri) — harness taramasında açık ve koyu temada kalan ihlal yok. Paylaşım/yorum/mesaj/bildirim zamanı tek kurala bağlandı: <1 sa 'X dk önce', <24 sa 'X saat önce', 1–6 gün 'N gün önce', ≥1 hafta '12 Kasım 14:30', ≥1 yıl '12 Kasım 2025 14:30'. İş ilanı silme onayı site diyaloğuna çevrildi.
+- **Dosyalar:** prod/app.js, prod/app-jobs.js, prod/styles.css, prod/index.html, prod/sw.js
+- **Commit:** db6e091
+- **Deploy:** https://85cd8bf1.mahallemiz.pages.dev; app.js v310, app-jobs v7, styles v198, sw shell-v49
+- **Not:** app-jobs.js'teki başkasının (DSH) 'İş ilanları' sayfa başlığı değişikliği de bu commit'e girdi (harness'ta hatasız). Kalan: randevu.js yerel alert, admin panelindeki tarih biçimleri, profil avatarı kontrast taraması yanlış pozitif.
+
+## 2026-12-07 06:39 (Europe/Istanbul)
+- **Aktör:** DSH
+- **Özet:** Facebook’ta Mahallemiz işletme sayfası açıldı. Sayfa adı Mahallemiz, kullanıcı adı @mahallemiznet, kategori Yazılım Şirketi; web sitesi mahallemiz.net, e-posta sosyal@mahallemiz.net. Profil ve kapak görselleri yüklendi. Site sağ menüsündeki sosyal kısayollara Facebook eklendi.
+- **Dosyalar:** prod/app.js, prod/index.html, prod/styles.css, prod/sw.js, marketing/sosyal-medya-hesap-durumu.md
+- **Deploy:** Cloudflare Pages; app.js v313, styles v200, sw shell-v52
+- **Not:** Facebook sayfası: https://www.facebook.com/mahallemiznet/ · WhatsApp bağlama, arkadaş daveti ve eylem düğmesi adımları atlandı.
+

@@ -51,3 +51,14 @@ Tarih: 3 Aralık 2026
 ## Not
 
 Hesap şifreleri ve oturum bilgileri repoya eklenmedi; yerel `.secrets/social.env` dosyasında tutuluyor.
+
+
+### Facebook
+
+- Sayfa: **Mahallemiz**
+- URL: https://www.facebook.com/mahallemiznet/
+- Kullanıcı adı: @mahallemiznet
+- Kategori: Yazılım Şirketi
+- E-posta: sosyal@mahallemiz.net
+- Web: https://mahallemiz.net
+- Profil ve kapak görseli yüklendi.

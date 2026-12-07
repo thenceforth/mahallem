@@ -4700,3 +4700,20 @@ html[data-theme="dark"] .prod-tabbar-sub { color: #9FB3A6; }
 html[data-theme="dark"] .prod-feed-filter-tab:not(.on) b { color: var(--prod-ink); }
 html[data-theme="dark"] .prod-feed-filter-tab:not(.on) small { color: var(--prod-muted); }
 html[data-theme="dark"] .prod-feed-filter-tab.on b, html[data-theme="dark"] .prod-feed-filter-tab.on small { color: #fff; }
+/* Sağ menü sosyal medya kısayolları */
+.prod-rail-social-links { display:flex; flex-direction:column; gap:6px; margin-top:10px; }
+.prod-rail-social-link { display:flex; align-items:center; gap:8px; padding:8px 9px; border:1px solid var(--prod-line); border-radius:10px; background:#FCFAF6; color:var(--prod-ink); text-decoration:none; font:inherit; transition:border-color .15s, background .15s; }
+.prod-rail-social-link:hover { background:var(--prod-brand-soft); border-color:var(--l-bbd6c5); }
+.prod-rail-social-link > span:nth-child(2) { flex:1; min-width:0; }
+.prod-rail-social-link b { display:block; font-size:11px; line-height:1.25; }
+.prod-rail-social-link small { display:block; margin-top:1px; color:var(--prod-muted); font-size:9px; line-height:1.3; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.prod-rail-social-link > svg { color:var(--prod-muted); flex:none; }
+.prod-rail-social-ic { width:28px; height:28px; flex:none; display:flex; align-items:center; justify-content:center; border-radius:8px; background:var(--prod-brand-soft); color:var(--prod-brand); }
+.prod-rail-social-ic.instagram { background:#F7ECF0; color:#A33A6A; }
+.prod-rail-social-ic.facebook { background:#E8F0FE; color:#1877F2; }
+.prod-rail-social-ic.tiktok { background:#EFF2F2; color:#1D2A2A; }
+html[data-theme="dark"] .prod-rail-social-link { background:#122018; }
+html[data-theme="dark"] .prod-rail-social-link:hover { background:#1A3024; }
+html[data-theme="dark"] .prod-rail-social-ic.instagram { background:#33202A; color:#E39AB8; }
+html[data-theme="dark"] .prod-rail-social-ic.facebook { background:#1C2A3B; color:#8AB4F8; }
+html[data-theme="dark"] .prod-rail-social-ic.tiktok { background:#222C2A; color:#E7EFEA; }
