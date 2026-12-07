@@ -99,7 +99,7 @@ export function renderEmail(opts) {
   const pre = o.preheader ? '<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent;font-size:1px;line-height:1px;">' + esc(o.preheader) + '&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;</div>' : '';
   const header = '<tr><td class="mm-px" style="background:' + C.deep + ';padding:22px 32px;">' +
     '<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>' +
-    '<td width="38" height="38" align="center" valign="middle" bgcolor="#F1F5F2" style="width:38px;height:38px;border-radius:10px;background:#F1F5F2;"><img src="https://mahallemiz.net/brand/logo-mark-64.png" width="34" height="34" alt="" style="display:block;border:0;border-radius:8px;"></td>' +
+    '<td width="38" height="38" align="center" valign="middle" bgcolor="#F1F5F2" style="width:38px;height:38px;border-radius:10px;background:#F1F5F2;"><img src="https://mahallemiz.net/brand/logo-mark-64.png?v=3" width="34" height="34" alt="" style="display:block;border:0;border-radius:8px;"></td>' +
     '<td style="padding-left:12px;font-family:' + SANS + ';">' +
     '<div style="font-size:19px;font-weight:800;letter-spacing:-.02em;color:#FFFFFF;line-height:1.1;">Mahallemiz</div>' +
     '<div style="font-size:12px;color:#A9CDBB;margin-top:3px;">' + (internal ? 'Dahili bildirim' : 'Mahallenin komşuluk ağı') + '</div></td>' +

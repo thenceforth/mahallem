@@ -518,3 +518,9 @@ Buraya parola, API anahtarı, servis anahtarı veya kişisel veri yazılmaz.
 - **Deploy:** styles.css v204, sw shell-v60
 - **Test:** JavaScript kapalıyken canlı yükleme ekranı kontrol edildi; 40 px logo `/brand/logo-mark.svg` yükleniyor, başlık “Mahallemiz”, alt metin “Mahallen yükleniyor…”.
 
+## 2026-12-07 11:51 (Europe/Istanbul)
+- **Aktör:** DSH
+- **Özet:** Logo PNG/ICO varlıkları saydam köşelerle yeniden üretildi; koyu zeminlerde beyaz köşe artefaktı giderildi. OG görseli yeniden üretildi. Tüm favicon/PWA/OG/e-posta referansları `?v=3` cache-bust ve `sw shell-v61` ile güncellendi.
+- **Dosyalar:** prod/brand/*, prod/icons/*, prod/favicon.ico, prod/og-image.png, prod/manifest.json, prod/sw.js, tüm prod HTML referansları, functions/_lib/email-layout.js
+- **Deploy:** statik + Functions; cache v3.
+
