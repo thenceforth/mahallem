@@ -464,3 +464,9 @@ Buraya parola, API anahtarı, servis anahtarı veya kişisel veri yazılmaz.
 - **Dosyalar:** marketing/sosyal-medya-hesap-durumu.md
 - **Not:** TikTok kısayolu hesap geri açılınca güncellenecek.
 
+## 2026-12-07 10:08 (Europe/Istanbul)
+- **Aktör:** DSH
+- **Özet:** Yeni TikTok hesabına giriş yapıldı; görünen ad “Mahallemiz” ve biyografi kaydedildi. Kullanıcı adı değişikliği TikTok tarafından reddedildi (tüm denemeler “kullanılamıyor”). Site TikTok kısayolu yeni hesaba (`@user6169109540625`) bağlandı.
+- **Dosyalar:** prod/app.js, prod/app-auth.js, prod/index.html, prod/sw.js, marketing/sosyal-medya-hesap-durumu.md
+- **Deploy:** app.js v316, app-auth.js v7, sw shell-v56
+
