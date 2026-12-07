@@ -437,3 +437,10 @@ Buraya parola, API anahtarı, servis anahtarı veya kişisel veri yazılmaz.
 - **Deploy:** Cloudflare Pages; app.js v313, styles v200, sw shell-v52
 - **Not:** Facebook sayfası: https://www.facebook.com/mahallemiznet/ · WhatsApp bağlama, arkadaş daveti ve eylem düğmesi adımları atlandı.
 
+## 2026-12-07 06:51 (Europe/Istanbul)
+- **Aktör:** DSH
+- **Özet:** Sosyal medya hesapları incelendi; X ve Instagram’da tanıtım gönderisi yayınlandı. Instagram gerçek kullanıcı adı @mahallemiz_net olarak tespit edilip site kısayolu düzeltildi. Facebook sayfası hazır; biyografi/eylem düğmesi/ilk gönderi eksik. TikTok oturumu yok, LinkedIn kişisel profil, YouTube kanalı doğrulanamadı.
+- **Dosyalar:** prod/app.js, prod/app-auth.js, prod/index.html, prod/sw.js, marketing/sosyal-medya-hesap-durumu.md
+- **Deploy:** app.js v314, app-auth.js v4, sw shell-v53
+- **Site testi:** dört sosyal URL HTTP 200; konsol hatası yok.
+

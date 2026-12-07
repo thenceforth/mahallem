@@ -6,7 +6,7 @@ Tarih: 3 Aralık 2026
 
 ### X (Twitter)
 - Görünen ad: **Mahallemiz**
-- Kullanıcı adı: **@mahallemiznet** (3 Aralık 2026 itibarıyla değiştirildi)
+- Kullanıcı adı: **@mahallemiz_net** (3 Aralık 2026 itibarıyla değiştirildi)
 - Bio, konum, web sitesi, profil ve banner güncellendi.
 - Paylaşımlar:
   - “Mahalle, yeniden komşuluk.”
@@ -14,12 +14,12 @@ Tarih: 3 Aralık 2026
 - Profil: https://x.com/mahallemiznet
 
 ### Instagram
-- Kullanıcı adı: **@mahallemiznet**
+- Kullanıcı adı: **@mahallemiz_net**
 - Görünen ad: **Mahallemiz**
 - Hesap **geri açıldı**; 3 Aralık 2026 itibarıyla aktif.
 - **5 gönderi** yayında.
 - Bio’da `mahallemiz.net` yer alıyor.
-- Profil: https://www.instagram.com/mahallemiznet/
+- Profil: https://www.instagram.com/mahallemiz_net/
 
 ## TikTok
 
@@ -62,3 +62,26 @@ Hesap şifreleri ve oturum bilgileri repoya eklenmedi; yerel `.secrets/social.en
 - E-posta: sosyal@mahallemiz.net
 - Web: https://mahallemiz.net
 - Profil ve kapak görseli yüklendi.
+
+
+### Instagram — son durum (7 Aralık 2026)
+
+- Giriş yapılan hesap: **@mahallemiz_net** (0 gönderi, 0 takipçi)
+- Profil adı: Mahallemiz.net
+- Profil fotoğrafı: yüklenemedi (Instagram doğrulama/hesap kısıtı)
+- Biyografi: “Biyografi girişi geçersiz.” hatası verdi; kaydedilemedi.
+- İnternet sitesi: Yalnızca mobil uygulamadan düzenlenebiliyor.
+- İlk gönderi: **yayınlandı** (post-01 görseli + tanıtım metni).
+- TikTok: bu oturumda giriş yapılmadı; paylaşım yapılamadı.
+- LinkedIn: kişisel profil “Mahallemiz Net” olarak açık; web sitesi `uzunvade.net` görünüyor, şirket sayfası yok.
+
+
+## 7 Aralık 2026 — inceleme ve paylaşım
+
+- **X:** Profil bilgileri tamam (ad, bio, web sitesi, konum, 6→7 gönderi). Yeni tanıtım gönderisi yayınlandı.
+- **Instagram:** @mahallemiz_net hesabında ilk gönderi yayınlandı. Biyografi “Biyografi girişi geçersiz.” hatası verdi; internet sitesi masaüstünden düzenlenemiyor (yalnızca mobil uygulama). Profil fotoğrafı eklenemedi.
+- **Facebook:** @mahallemiznet sayfası hazır; profil/kapak, iletişim e-postası, web sitesi ve kullanıcı adı tamam. Biyografi, eylem düğmesi ve ilk gönderi henüz yok.
+- **LinkedIn:** Kişisel profil “Mahallemiz Net” olarak açık; web sitesi `uzunvade.net` görünüyor, şirket sayfası yok.
+- **TikTok:** Bu oturumda giriş yapılmadı; profil/paylaşım yapılamadı.
+- **YouTube:** Kanal durumu bu oturumda doğrulanamadı; paylaşım yapılmadı.
+- **Site kısayolları:** X, Instagram, Facebook ve TikTok bağlantıları test edildi; dört URL de HTTP 200 döndü. Instagram bağlantısı gerçek hesap olan @mahallemiz_net adresine düzeltildi.
