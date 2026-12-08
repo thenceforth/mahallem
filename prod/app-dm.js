@@ -144,7 +144,7 @@
 
     function renderThread() {
       var th = state.dm.thread;
-      var back = '<div class="acct-topbar"><button type="button" class="prod-linkbtn" data-dm-back="1">‹ Mesajlar</button></div>';
+      var back = '<div class="acct-topbar"><button type="button" class="prod-back" data-nav-back="1" data-dm-back="1"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg><span>Geri</span></button></div>';
       if (!th) return back + '<section class="prod-card"><div class="prod-empty">Sohbet bulunamadı.</div></section>';
       if (th.loading) return back + '<section class="prod-card"><div class="prod-empty">Sohbet yükleniyor…</div></section>';
       if (th.error && !th.data) return back + '<p class="prod-error">' + esc(th.error) + '</p>';

@@ -587,7 +587,7 @@
         var resetRequested = false;
         try { resetRequested = localStorage.getItem('mh.reset.pending.v1') === '1'; localStorage.removeItem('mh.reset.pending.v1'); } catch (e) {}
         if (!resetRequested && new URLSearchParams(location.search).get('sifre') === 'sifirla') resetRequested = true;
-        history.replaceState(null, '', location.pathname);
+        history.replaceState(history.state, '', location.pathname);
         await loadUser();
         if (resetRequested) { renderPasswordReset(); return; }
         if (!(await ensureDeviceGate())) return;
@@ -1357,7 +1357,7 @@
       var pendingLabel = accountTypeLabel(pending);
       APP.innerHTML =
         '<div class="prod-auth-wrap">' +
-          '<div class="prod-auth-brand"><button class="prod-linkbtn" id="auth-back" type="button">← Ana sayfa</button><br><a class="prod-brand" href="./">' + (window.MHBrand ? window.MHBrand.logoImg(22) : '<img class="prod-brand-logo" src="/brand/logo-mark.svg" width="22" height="22" alt="">') + ' Mahallemiz</a>' +
+          '<div class="prod-auth-brand"><button class="prod-back" id="auth-back" type="button"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg><span>Ana sayfa</span></button><br><a class="prod-brand" href="./">' + (window.MHBrand ? window.MHBrand.logoImg(22) : '<img class="prod-brand-logo" src="/brand/logo-mark.svg" width="22" height="22" alt="">') + ' Mahallemiz</a>' +
             '<p class="prod-sub">Mahallenin gerçek komşuluk ağı. E-posta ile giriş yap, mahalleni seç, komşularınla buluş.</p></div>' +
           '<section class="prod-card">' +
             '<h2>' + (pending ? 'Önce sakin girişi' : 'Hızlı giriş') + '</h2>' +

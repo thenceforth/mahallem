@@ -104,14 +104,14 @@
       var p = state.businesses.panel;
       var biz = p && p.biz ? p.biz : null;
       if (state.businesses.siteLoading) return '<div class="prod-card"><div class="prod-empty">Site yükleniyor…</div></div>';
-      if (!biz) return '<div class="prod-card"><p class="prod-error">İşletme bulunamadı.</p><button class="prod-btn ghost" data-site-back="1">Geri</button></div>';
+      if (!biz) return '<div class="prod-card"><p class="prod-error">İşletme bulunamadı.</p><button class="prod-btn ghost" data-site-back="1">İşletme paneline dön</button></div>';
       var s = state.businesses.site || {};
       var slug = s.slug || slugify(biz.name);
       var headline = s.headline || biz.name;
       var gallery = Array.isArray(s.gallery) ? s.gallery : [];
       var cover = s.cover_url || '';
       var publicUrl = slug ? ('https://' + slug + '.mahallemiz.net/') : '';
-      return '<div class="prod-site-editor"><button class="prod-linkbtn" data-site-back="1">← İşletme paneline dön</button>' +
+      return '<div class="prod-site-editor"><button type="button" class="prod-back" data-nav-back="1" data-site-back="1"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg><span>Geri</span></button>' +
         '<div class="site-editor-head"><div><p class="prod-eyebrow" style="margin-top:16px">Tek sayfa web sitesi</p><h1 class="prod-title">' + esc(biz.name) + '</h1>' +
         '<p class="prod-sub">Bilgileri yazdıkça sağdaki canlı önizleme güncellenir. Fotoğraf ekleyebilir, kapak seçebilirsin.</p></div>' +
         (publicUrl ? '<a class="prod-btn ghost sm" href="' + esc(publicUrl) + '" target="_blank" rel="noopener">Siteyi aç</a>' : '') + '</div>' +

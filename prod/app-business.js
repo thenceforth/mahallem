@@ -35,7 +35,7 @@
     function renderBusinessPanel() {
       var p = state.businesses.panel;
       if (state.businesses.panelLoading) return '<div class="prod-empty">İşletme paneli yükleniyor…</div>';
-      if (!p) return '<section class="prod-card"><p class="prod-error">' + esc(state.businesses.panelError || 'İşletme bulunamadı.') + '</p><button class="prod-btn ghost" data-biz-back="1">Geri</button></section>';
+      if (!p) return '<section class="prod-card"><p class="prod-error">' + esc(state.businesses.panelError || 'İşletme bulunamadı.') + '</p><button class="prod-btn ghost" data-biz-back="1">İşletmelere dön</button></section>';
       var biz = p.biz;
       var canManage = biz.status === 'active';
       var usage = (p.plan && p.plan.usage) || {};
@@ -66,7 +66,7 @@
           (biz.avatar_url ? '<button class="jb-flag jp-del" type="button" data-biz-avatar-remove="1" style="margin-left:0">Kaldır</button>' : '') + '</div></div></div></div>' : '') +
         '<div class="bz-acc-col"><h3>Belge durumu</h3>' + docs + '<p class="bz-fine">Belge herkese açık değildir; işletme sayfasında gösterilmez.</p></div></div>' +
         (canManage && p.plan ? '<div class="bz-plan"><div class="bz-plan-feat">' + (p.plan.features || []).map(function (f) { return '<span>' + esc(f) + '</span>'; }).join('') + '</div><p class="bz-fine">Şu anda tüm modüller ücretsizdir. Ücretli plan altyapısı hazır; ödeme açıldığında plan yükseltmesi burada görünecek.</p></div>' : '') + '</section>';
-      return '<div class="prod-business-apply bz"><div class="prod-page-h"><button class="prod-linkbtn" data-biz-back="1">← İşletmeler</button></div>' +
+      return '<div class="prod-business-apply bz"><div class="prod-page-h"><button type="button" class="prod-back" data-nav-back="1" data-biz-back="1"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg><span>Geri</span></button></div>' +
         hero + stats + pending + renderBizCatalog(p) + modules + account + '</div>';
     }
 

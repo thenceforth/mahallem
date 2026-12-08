@@ -55,6 +55,13 @@
     groups: { mine: [], all: [], discover: [], deleted: [], invites: [], requests: [], loading: false, error: '', formOpen: false, detail: null, detailLoading: false, detailError: '', members: [], candidateQuery: '', inviteLink: null, inviteLoading: false },
   };
 
+  document.addEventListener('click', function (e) {
+    var nb = e.target && e.target.closest && e.target.closest('[data-nav-back]');
+    if (!nb || !window.MHNav || !window.MHNav.canBack()) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    try { history.back(); } catch (x) {}
+  }, true);
+
   var NAV_TREE = [
     { id: 'feed', label: 'Akış', icon: 'home', view: 'feed' },
     { id: 'mahalle', label: 'Mahalle', icon: 'pin', view: 'mahalle' },
@@ -3296,7 +3303,7 @@ function toast(text) {
     var f = state.businesses.form;
     var kinds = ['Kafe', 'Restoran', 'Berber', 'Kuaför', 'Güzellik salonu', 'Terzi', 'Fırın', 'Bakkal', 'Veteriner', 'Klinik', 'Ayakkabı tamircisi', 'Diğer'];
     return '<div class="prod-business-apply">' +
-      '<button class="prod-linkbtn" data-biz-back="1">← İşletmelere dön</button>' +
+      '<button type="button" class="prod-back" data-nav-back="1" data-biz-back="1"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg><span>Geri</span></button>' +
       '<p class="prod-eyebrow" style="margin-top:16px">Sakin hesabıyla başvuru</p><h1 class="prod-title">İşletme başvurusu</h1>' +
       '<p class="prod-sub">Önce sakin olarak kayıtlı olduğun doğrulanır. İşletmen, vergi levhası incelendikten sonra yayına alınır.</p>' +
       (state.businesses.error ? '<p class="prod-error" style="margin-top:12px">' + esc(state.businesses.error) + '</p>' : '') +
@@ -3472,7 +3479,7 @@ function toast(text) {
           (bizRows || '<div class="prod-empty"><b>Bekleyen işletme başvurusu yok</b>Yeni başvurular burada görünür.</div>') + '</section>' +
         '<section class="prod-card" style="margin-top:14px"><h2>Belediye ve muhtar başvuruları</h2>' +
           (instRows || '<div class="prod-empty"><b>Bekleyen kurum başvurusu yok</b>Yeni başvurular burada görünür.</div>') + '</section>') +
-      '<div class="prod-row" style="margin-top:14px"><button class="prod-btn ghost" data-admin-back="1">← Profil</button></div></div>';
+      '<div class="prod-row" style="margin-top:14px"><button type="button" class="prod-back" data-nav-back="1" data-admin-back="1"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg><span>Geri</span></button></div></div>';
   }
 
   function bindAdmin() {
@@ -3842,7 +3849,7 @@ function toast(text) {
   function renderOtherInstitutions() {
     var o = state.otherInstitutions;
     var rows = o.rows || [];
-    return '<div class="prod-page-h"><div><button class="prod-linkbtn" type="button" data-view="kurumlar">← Kurumlar</button><p class="prod-eyebrow" style="margin-top:8px">İl geneli</p><h1 class="prod-title">Diğer kurumlar</h1><p class="prod-sub">İldeki ve diğer ilçelerdeki belediye ve muhtarlık hesapları.</p></div></div>' +
+    return '<div class="prod-page-h"><div><button type="button" class="prod-back" data-nav-back="1" data-view="kurumlar"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg><span>Geri</span></button><p class="prod-eyebrow" style="margin-top:8px">İl geneli</p><h1 class="prod-title">Diğer kurumlar</h1><p class="prod-sub">İldeki ve diğer ilçelerdeki belediye ve muhtarlık hesapları.</p></div></div>' +
       (o.loading ? '<div class="prod-card"><div class="prod-empty">Kurumlar yükleniyor…</div></div>' :
         o.error ? '<div class="prod-card"><div class="prod-empty" style="color:#A33A2A">' + esc(o.error) + '</div></div>' :
         rows.length ? '<div class="prod-feed-list">' + rows.map(function (x) {
@@ -4266,7 +4273,7 @@ function toast(text) {
     var adminTitle = isVeli ? 'Veli Grubu Yönetimi' : 'Site Yönetimi';
     var adminDesc = isVeli ? 'Veli grubu olarak oluşturuldu. Kurucu veli grubu yöneticisidir; yönetim aktif bir üyeye devredilebilir.' : 'Site yönetimi grubu olarak oluşturuldu. Kurucu site yöneticisidir; yönetim aktif bir üyeye devredilebilir.';
     var adminPanelLabel = isVeli ? 'Veli grubu panelini aç' : 'Site yönetimi panelini aç';
-    var pHead = '<div class="prod-business-apply"><button class="prod-linkbtn" data-group-back="1">← Gruplarım</button>' +
+    var pHead = '<div class="prod-business-apply"><button type="button" class="prod-back" data-nav-back="1" data-group-back="1"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg><span>Geri</span></button>' +
       '<div class="prod-page-h" style="margin-top:16px"><div><p class="prod-eyebrow">' + esc(groupVisibility(g.visibility)) + ' grup · ' + esc(groupKindLabel(g.kind)) + '</p>' +
       '<h1 class="prod-title">' + esc(g.name) + '</h1><p class="prod-sub">' + (g.description ? esc(g.description) : 'Bu grubun henüz açıklaması yok.') + '</p></div></div>';
     var pTransfer =
@@ -4899,8 +4906,21 @@ function toast(text) {
     try { r = JSON.parse(sessionStorage.getItem(ROUTE_KEY) || 'null'); } catch (e) { r = null; }
     if (!r || !r.v || r.v === 'feed' || r.guest) return false;
     if (Date.now() - (Number(r.at) || 0) > 12 * 3600 * 1000) return false;
+    return applyRoute(r, false);
+  }
+  async function applyRoute(r, fromPop) {
+    if (!r || !r.v) return false;
     if ((r.ctx || 'resident') !== (state.accountContext || 'resident') || (r.biz || null) !== (state.businessContext || null)) return false;
+    if (!!r.guest !== !!(state.feed && state.feed.guestMode)) return false;
     try {
+      if (r.v === 'feed') {
+        if (!fromPop) return false;
+        if (state.feed.posts && state.feed.posts.length) { state.view = 'feed'; state.navOpen = navGroupOfView('feed'); renderApp(); }
+        else go('feed');
+        return true;
+      }
+      if (r.v === 'groupSite' && state.view === 'groupSite' && state.sitePanel && state.sitePanel.groupId === r.id && r.tab) { state.sitePanel.tab = r.tab; state.sitePanel.navSheet = false; renderApp(); return true; }
+      if (r.v === 'account' && state.view === 'account' && state.account && state.account.kind === r.kind && state.account.id === r.id) return true;
       if (ROUTE_SIMPLE[r.v]) {
         if (r.v === 'notifications' && r.filter) state.notifications.filter = r.filter;
         go(r.v);
@@ -4926,14 +4946,50 @@ function toast(text) {
     return false;
   }
   window.MHRoute = { restore: restoreRoute };
+  var NEEDS_ID = { groupDetail: 1, groupSite: 1, groupChat: 1, dmThread: 1, account: 1 };
+  var navLastKey = null, navDepth = 0, navApplying = false, navScrollY = 0;
+  window.addEventListener('scroll', function () { navScrollY = window.scrollY || 0; }, { passive: true });
+  try { if (history.state && history.state.mh) navDepth = Number(history.state.mh.depth) || 0; } catch (e) {}
+  function routeKey(r) { return [r.v, r.id || '', r.tab || '', r.kind || '', r.mode || '', r.ctx || '', r.biz || '', r.guest ? 'g' : ''].join('|'); }
+  function syncHistory() {
+    if (!state.session || !state.profile || !state.view || state.view === 'onboarding') return;
+    var r = routeSnapshot();
+    if (NEEDS_ID[r.v] && !r.id) return;
+    var k = routeKey(r);
+    if (k === navLastKey) return;
+    try {
+      if (navLastKey === null || navApplying) { r.depth = navDepth; history.replaceState({ mh: r }, ''); }
+      else {
+        var cs = history.state;
+        if (cs && cs.mh) { cs.mh.sy = navScrollY; history.replaceState(cs, ''); }
+        navDepth += 1; r.depth = navDepth; history.pushState({ mh: r }, '');
+      }
+    } catch (e) {}
+    navLastKey = k;
+  }
+  window.addEventListener('popstate', function (e) {
+    if (!state.session || !e.state || !e.state.mh) return;
+    var r = e.state.mh;
+    navDepth = Number(r.depth) || 0;
+    navApplying = true;
+    state.tabMenu = null; state.mobileNotifOpen = false;
+    function done() { setTimeout(function () { navApplying = false; var cur = routeSnapshot(); if (!(NEEDS_ID[cur.v] && !cur.id)) navLastKey = routeKey(cur); }, 0); }
+    applyRoute(r, true).then(function (ok) {
+      if (!ok) go('feed');
+      done();
+      var y = Number(r.sy) || 0;
+      if (ok && y) { setTimeout(function () { window.scrollTo(0, y); }, 60); setTimeout(function () { if (Math.abs((window.scrollY || 0) - y) > 40) window.scrollTo(0, y); }, 500); }
+    }, function () { go('feed'); done(); });
+  });
+  window.MHNav = { canBack: function () { return navDepth > 0; } };
   var _talepOpened = false;
   function maybeOpenTalep() {
     if (_talepOpened || !state.session || !state.profile || !/[?&]v=(talep|ilanlar)(&|$)/.test(location.search)) return;
     _talepOpened = true; var _vw = /[?&]v=ilanlar(&|$)/.test(location.search) ? 'ilanlar' : 'talep';
-    try { history.replaceState(null, '', location.pathname); } catch (e) {}
+    try { history.replaceState(history.state, '', location.pathname); } catch (e) {}
     setTimeout(function () { go(_vw); }, 0);
   }
-  renderApp = function () { _renderApp(); saveRoute(); maybeOpenTalep(); var _js = document.getElementById('biz-jobs-slot'); if (_js) jobsMod.mountPanel(_js); var _bo = document.getElementById('bizops-slot'); if (_bo) bizopsMod.mount(_bo, _bo.dataset.biz, _bo.dataset.mode || 'manager'); updateNavBadges(); updatePwaUi(); if (document.getElementById('landing-real-counter')) setTimeout(loadLandingStats, 0); if (state.view === 'profile') { var s = document.getElementById('signout'); if (s) s.onclick = signOut; var c = document.getElementById('change-hood'); if (c) c.onclick = function () { openOnboarding('change'); }; } };
+  renderApp = function () { _renderApp(); saveRoute(); syncHistory(); maybeOpenTalep(); var _js = document.getElementById('biz-jobs-slot'); if (_js) jobsMod.mountPanel(_js); var _bo = document.getElementById('bizops-slot'); if (_bo) bizopsMod.mount(_bo, _bo.dataset.biz, _bo.dataset.mode || 'manager'); updateNavBadges(); updatePwaUi(); if (document.getElementById('landing-real-counter')) setTimeout(loadLandingStats, 0); if (state.view === 'profile') { var s = document.getElementById('signout'); if (s) s.onclick = signOut; var c = document.getElementById('change-hood'); if (c) c.onclick = function () { openOnboarding('change'); }; } };
 
   function applyUiPrefs() {
     var theme = 'light';

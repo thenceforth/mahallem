@@ -243,7 +243,7 @@
 
     function render() {
       var a = state.account || {};
-      var head = '<div class="acct-topbar"><button type="button" class="prod-linkbtn" data-acct-back="1">‹ Geri</button></div>';
+      var head = '<div class="acct-topbar"><button type="button" class="prod-back" data-nav-back="1" data-acct-back="1"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg><span>Geri</span></button></div>';
       if (a.loading) return head + '<section class="prod-card"><div class="prod-empty">Profil yükleniyor…</div></section>';
       if (a.error) return head + '<p class="prod-error">' + esc(a.error) + '</p>';
       var d = a.data;

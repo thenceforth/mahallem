@@ -5239,3 +5239,14 @@ body:has(.site-admin) .site-admin { max-width: 1380px; margin-left: auto; margin
 .fin-create[open] > summary { margin-bottom: 14px; }
 .fin-create[open] .fin-create-plus { transform: rotate(45deg); }
 .fin-danger-zone .fin-create-plus, .fin-danger-zone[open] .fin-create-plus { transform: none; background: rgba(192, 83, 63, .14); color: #C0533F; }
+
+/* Geri düğmesi */
+.prod-back { display: inline-flex; align-items: center; gap: 4px; height: 36px; margin: 0 0 12px; padding: 0 14px 0 9px; border: 1px solid var(--prod-line); border-radius: 999px; background: var(--prod-card); color: var(--prod-ink); font: inherit; font-size: 14px; font-weight: 650; line-height: 1; cursor: pointer; transition: border-color .15s ease, color .15s ease; -webkit-tap-highlight-color: transparent; }
+.prod-back:hover { border-color: var(--prod-brand); color: var(--prod-brand); }
+.prod-back:focus-visible { outline: 2px solid var(--prod-brand); outline-offset: 2px; }
+.prod-back svg { flex-shrink: 0; }
+.acct-topbar .prod-back { margin-bottom: 10px; }
+.prod-page-h > .prod-back { margin-bottom: 0; }
+.site-admin-head { flex-wrap: wrap; }
+.site-admin-head > .prod-back { flex-basis: auto; margin: 0 100% 2px 0; }
+.chat-back svg { display: block; }

@@ -138,7 +138,7 @@
       var backLabel = (c.returnView === 'groupDetail' || c.returnView === 'groupSite') ? 'Gruba dön' : 'Mesajlar';
       var headIcon = c.groupKind === 'site' ? '🏢' : '👥';
       return '<div class="chat-screen"><div class="chat-head">' +
-        '<button class="chat-back" data-chat-back="1" aria-label="' + backLabel + '">' + icon('arrow', 18) + '</button>' +
+        '<button type="button" class="chat-back" data-nav-back="1" data-chat-back="1" aria-label="Geri">' + icon('chevron-left', 20) + '</button>' +
         '<span class="chat-head-avatar">' + headIcon + '</span>' +
         '<div class="chat-head-b"><h1>' + esc(c.groupName) + '</h1><small>Grup sohbeti · yalnızca üyeler</small></div>' +
         '<button class="chat-refresh" type="button" data-chat-refresh="1" aria-label="Yenile">↻</button></div>' +

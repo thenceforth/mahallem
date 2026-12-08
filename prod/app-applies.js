@@ -55,7 +55,7 @@
       }
       var hood = i.hood || {};
       return '<div class="prod-business-apply">' +
-        '<button class="prod-linkbtn" data-inst-back="1">← Vazgeç</button>' +
+        '<button type="button" class="prod-back" data-nav-back="1" data-inst-back="1"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg><span>Geri</span></button>' +
         '<p class="prod-eyebrow" style="margin-top:16px">Sakin hesabı doğrulandı</p>' +
         '<h1 class="prod-title">' + esc(label) + ' hesabı açılışı</h1>' +
         '<p class="prod-sub">Bu hesap yalnızca resmî kanal için kullanılır. ' + (i.auto ? 'Resmî belediye e-posta alan adın algılandı; yetki belgesi istemiyoruz. Başvurun otomatik onaylanacak.' : 'Önce sakin olarak kayıtlı olduğun kontrol edildi; şimdi kurum bilgilerini ve yetki belgeni yükle.') + '</p>' +
@@ -137,7 +137,7 @@
     }
 
     function renderVerificationApply() {
-      return '<div class="prod-business-apply"><button class="prod-linkbtn" data-verify-back="1">← Profile dön</button>' +
+      return '<div class="prod-business-apply"><button type="button" class="prod-back" data-nav-back="1" data-verify-back="1"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg><span>Geri</span></button>' +
         '<p class="prod-eyebrow" style="margin-top:16px">Onaylı sakin</p><h1 class="prod-title">Onaylı sakin başvurusu</h1>' +
         '<p class="prod-sub">Onaylı sakinler mahalle akışına gönderi ve yorum yazabilir. Başvurunda adres, telefon veya belge istemiyoruz; mahallede yaşadığını kısaca beyan etmen yeterli.</p>' +
         (state.verify.error ? '<p class="prod-error" style="margin-top:12px">' + esc(state.verify.error) + '</p>' : '') +
