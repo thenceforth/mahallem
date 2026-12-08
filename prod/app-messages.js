@@ -130,7 +130,7 @@
         return sep + '<div class="chat-row ' + (mine ? 'mine' : '') + '">' +
           (mine ? '' : '<span class="chat-avatar">' + esc(initials(m.sender_display)) + '</span>') +
           '<div class="chat-bubble">' +
-          (mine ? '' : '<div class="chat-sender">' + esc(publicName(m.sender_display || 'Komşu')) + '</div>') +
+          (mine ? '' : '<div class="chat-sender"><button type="button" class="acct-link" data-acct="resident:' + esc(m.sender_id) + '">' + esc(publicName(m.sender_display || 'Komşu')) + '</button></div>') +
           bodyHtml + '</div></div>';
       }).join('') : '<div class="chat-empty-wrap"><div class="chat-empty-ic">' + icon('message', 26) + '</div><b>Henüz mesaj yok</b><p>Grubun ilk mesajını sen yaz. Mesajlar yalnızca bu grubun üyelerine görünür.</p></div>';
       var backLabel = (c.returnView === 'groupDetail' || c.returnView === 'groupSite') ? 'Gruba dön' : 'Mesajlar';

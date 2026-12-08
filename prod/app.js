@@ -101,7 +101,7 @@
     }).join('') + '</div>';
   }
   function renderNavGroups() {
-    return NAV_TREE.map(function (group) {
+    return NAV_TREE.filter(function (g) { return !(g.id === 'talep' && currentBusinessAccount()); }).map(function (group) {
       var active = navGroupOfView(state.view) === group.id;
       if (group.view) {
         return '<div class="prod-nav-group"><button type="button" class="prod-nav-toggle prod-nav-toggle--direct' + (active ? ' on' : '') + '" data-nav-item data-nav-view="' + group.view + '"' + (active ? ' aria-current="page"' : '') + '>' + icon(group.icon, 19) + '<span class="prod-nav-label">' + esc(group.label) + '</span>' + (group.id === 'notifications' ? '<span class="prod-nav-badge" data-nav-notif-badge style="display:none"></span>' : '') + (group.id === 'talep' ? '<span class="prod-nav-badge" data-nav-talep-badge style="display:none"></span>' : '') + (group.id === 'messages' ? '<span class="prod-nav-badge" data-nav-msg-badge style="display:none"></span>' : '') + (group.id === 'groups' ? '<span class="prod-nav-badge" data-nav-group-badge style="display:none"></span>' : '') + '</button></div>';
@@ -1356,7 +1356,7 @@ function toast(text) {
             '<button type="button" class="prod-mobile-menu-item" data-view="profile">' + icon('user', 16) + '<span>Profilim</span></button>' +
             '<button type="button" class="prod-mobile-menu-item" id="mobile-context-switcher">' + icon('refresh', 16) + '<span>Bağlam: ' + esc(currentContextInfo().title) + '</span></button>' +
             '<div class="prod-mobile-menu-label">Keşfet</div>' +
-            '<button type="button" class="prod-mobile-menu-item" data-view="talep">' + icon('message', 16) + '<span>Talepler</span><span class="prod-nav-badge" data-nav-talep-badge style="display:none"></span></button>' +
+            (currentBusinessAccount() ? '' : '<button type="button" class="prod-mobile-menu-item" data-view="talep">' + icon('message', 16) + '<span>Talepler</span><span class="prod-nav-badge" data-nav-talep-badge style="display:none"></span></button>') +
             '<button type="button" class="prod-mobile-menu-item" data-view="events">' + icon('calendar', 16) + '<span>Etkinlikler</span></button>' +
             '<button type="button" class="prod-mobile-menu-item" data-view="mahalle">' + icon('pin', 16) + '<span>Mahallem</span></button>' +
             '<button type="button" class="prod-mobile-menu-item" data-view="widget">' + icon('layers', 16) + '<span>Widget</span></button>' +
@@ -4254,7 +4254,7 @@ function toast(text) {
           var isMe = m.profile_id === state.session.user_id;
           var roleText = groupRoleLabel(m.role, g.kind) + (m.is_teacher ? ' · Öğretmen' : '');
           return '<div class="group-member-row"><span class="prod-avatar">' + esc(initials(m.display_name)) + '</span>' +
-            '<div class="group-member-b"><b>' + esc(publicName(m.display_name)) + (isMe ? ' <small>(sen)</small>' : '') + (m.verified ? ' ' + verifyBadge('✓', 'Onaylı sakin') : '') + '</b>' +
+            '<div class="group-member-b"><b><button type="button" class="acct-link" data-acct="resident:' + esc(m.profile_id) + '">' + esc(d.canManage || isMe ? (m.display_name || 'Komşu') : publicName(m.display_name)) + '</button>' + (isMe ? ' <small>(sen)</small>' : '') + (m.verified ? ' ' + verifyBadge('✓', 'Onaylı sakin') : '') + '</b>' +
             '<small>' + esc(m.user_no || 'sakin') + ' · ' + esc(roleText) + (m.status === 'invited' ? ' · Davetli' : '') + (m.status === 'requested' ? ' · Katılım isteği' : '') + '</small></div>' +
             '<div class="group-member-actions">' +
             (d.canManage && m.status === 'requested' ? '<button class="prod-btn sm" data-group-request-approve="' + m.profile_id + '">Onayla</button><button class="prod-btn ghost sm" data-group-request-reject="' + m.profile_id + '">Reddet</button>' :

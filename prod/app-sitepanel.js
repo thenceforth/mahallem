@@ -3,7 +3,7 @@
   // sitepanel modülü. app.js içinden window.MHMods.sitepanel(ctx) ile kurulur.
   window.MHMods = window.MHMods || {};
   window.MHMods.sitepanel = function (ctx) {
-    var esc = ctx.esc, icon = ctx.icon, siteConfirm = ctx.siteConfirm, toast = ctx.toast, publicName = ctx.publicName, api = ctx.api, refreshUnreadNotifications = ctx.refreshUnreadNotifications, renderApp = ctx.renderApp, openGroupDetail = ctx.openGroupDetail, groupParts = ctx.groupParts, bindGroupDetail = ctx.bindGroupDetail, openGroupChat = ctx.openGroupChat, siteMoney = ctx.siteMoney, siteDate = ctx.siteDate, siteDateTime = ctx.siteDateTime, pollOptions = ctx.pollOptions, state = ctx.state;
+    var esc = ctx.esc, icon = ctx.icon, siteConfirm = ctx.siteConfirm, toast = ctx.toast, publicName = function (n) { return String(n || '').trim() || 'Komşu'; } /* adlar sunucuda kurala göre gelir */, api = ctx.api, refreshUnreadNotifications = ctx.refreshUnreadNotifications, renderApp = ctx.renderApp, openGroupDetail = ctx.openGroupDetail, groupParts = ctx.groupParts, bindGroupDetail = ctx.bindGroupDetail, openGroupChat = ctx.openGroupChat, siteMoney = ctx.siteMoney, siteDate = ctx.siteDate, siteDateTime = ctx.siteDateTime, pollOptions = ctx.pollOptions, state = ctx.state;
     var ops = window.MHMods.ops({ esc: esc, api: api, toast: toast, siteConfirm: siteConfirm, siteDate: siteDate, siteDateTime: siteDateTime, publicName: publicName, state: state, reload: function () { return state.sitePanel && state.sitePanel.staffOnly ? loadStaffData() : loadSitePanel(); } });
 
     function openBizStaffPanel(bizId, name, title) {

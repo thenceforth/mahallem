@@ -5,7 +5,7 @@
   // app.js içinden window.MHMods.bizops(ctx) ile kurulur.
   window.MHMods = window.MHMods || {};
   window.MHMods.bizops = function (ctx) {
-    var esc = ctx.esc, api = ctx.api, toast = ctx.toast, siteConfirm = ctx.siteConfirm, siteDate = ctx.siteDate, siteDateTime = ctx.siteDateTime, publicName = ctx.publicName;
+    var esc = ctx.esc, api = ctx.api, toast = ctx.toast, siteConfirm = ctx.siteConfirm, siteDate = ctx.siteDate, siteDateTime = ctx.siteDateTime, publicName = function (n) { return String(n || '').trim() || 'Komşu'; } /* adlar sunucuda kurala göre gelir */;
     var LOG_KINDS = { devir: 'Vardiya devri', eksik: 'Eksik malzeme', ariza: 'Arıza', diger: 'Not' };
     var TITLES = ['Kasiyer', 'Garson', 'Usta', 'Satış danışmanı', 'Kurye', 'Temizlik', 'Mutfak', 'Depo'];
     var S = null; // { bizId, mode, tab, loading, loaded, error, staff, tasks, shifts, leaves, log }

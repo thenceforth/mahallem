@@ -4,7 +4,7 @@
   // sitepanel modülü içinden window.MHMods.ops(ctx) ile kurulur.
   window.MHMods = window.MHMods || {};
   window.MHMods.ops = function (ctx) {
-    var esc = ctx.esc, api = ctx.api, toast = ctx.toast, siteConfirm = ctx.siteConfirm, siteDate = ctx.siteDate, siteDateTime = ctx.siteDateTime, publicName = ctx.publicName, state = ctx.state;
+    var esc = ctx.esc, api = ctx.api, toast = ctx.toast, siteConfirm = ctx.siteConfirm, siteDate = ctx.siteDate, siteDateTime = ctx.siteDateTime, publicName = function (n) { return String(n || '').trim() || 'Komşu'; } /* adlar sunucuda kurala göre gelir */, state = ctx.state;
     var KINDS = { ariza: 'Arıza', guvenlik: 'Güvenlik', temizlik: 'Temizlik', diger: 'Diğer' };
     var TITLES = ['Güvenlik', 'Kapıcı', 'Temizlik', 'Teknik / bakım', 'Bahçe', 'Yönetim ofisi'];
 
