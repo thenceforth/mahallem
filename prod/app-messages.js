@@ -50,6 +50,7 @@
       }).join('') : '<section class="prod-card"><div class="prod-empty"><b>Henüz grup sohbetin yok</b>Bir gruba katıldığında grup sohbeti burada görünecek.<div class="prod-row" style="justify-content:center;margin-top:12px"><button class="prod-btn sm" data-view="groups">Gruplarım</button></div></div></section>';
       return '<div class="prod-page-h"><div><p class="prod-eyebrow">İletişim</p><h1 class="prod-title">Mesajlar</h1>' +
         '<p class="prod-sub">Grup içi sohbetlerin. Mesajlar yalnızca ilgili grubun üyelerine görünür.</p></div>' + (m.conversations.length ? '<span class="prod-badge">' + m.conversations.length + ' sohbet</span>' : '') + '</div>' +
+        (window.MHDM ? window.MHDM.tabsHtml('groups') : '') +
         (m.error ? '<p class="prod-error">' + esc(m.error) + '</p>' : '') +
         (m.loading ? '<div class="prod-card"><div class="prod-empty">Sohbetler yükleniyor…</div></div>' : '<div class="prod-feed-list">' + list + '</div>');
     }

@@ -77,7 +77,7 @@
     if (view === 'widget') return 'widget';
     if (view === 'businesses' || view === 'businessApply' || view === 'businessPanel' || view === 'businessSite') return 'businesses';
     if (view === 'groups' || view === 'groupDetail' || view === 'groupSite' || view === 'groupChat') return 'groups';
-    if (view === 'messages') return 'messages';
+    if (view === 'messages' || view === 'dmThread') return 'messages';
     if (view === 'notifications') return 'notifications';
     if (view === 'profile' || view === 'admin') return 'profile';
     return '';
@@ -1062,6 +1062,7 @@ function toast(text) {
     var gu = state.groupUnread || {};
     var chatN = Object.keys(gu).reduce(function (s, k) { return s + (Number(gu[k]) || 0); }, 0);
     var groupN = state.notifications.unreadGroup || 0;
+    chatN += (window.MHDM ? window.MHDM.unreadForContext() : 0);
     setBadge('[data-nav-msg-badge]', chatN, 'okunmamış mesaj');
     setBadge('[data-nav-group-badge]', groupN, 'okunmamış grup bildirimi');
     setBadge('[data-nav-tab-msg-badge]', chatN + groupN, 'okunmamış mesaj ve grup bildirimi');
@@ -1094,6 +1095,7 @@ function toast(text) {
         if (state.messages && state.messages.chat && state.view === 'groupChat') map[state.messages.chat.groupId] = 0;
         state.groupUnread = map;
       } catch (e2) {}
+      if (window.MHDM) { try { await window.MHDM.refreshUnread(); } catch (e3) {} }
       updateNavBadges();
     } catch (e) {}
   }
@@ -1365,7 +1367,7 @@ function toast(text) {
         '<button type="button" data-tab-menu="kurumlar" class="' + (state.view === 'kurumlar' || state.view === 'kurumlarDiger' ? 'on' : '') + '">' + icon('bank', 19) + '<span>Kurumlar</span></button>' +
         ((!hasOnlyResidentAccount() && state.view !== 'feed') ? '<button type="button" data-tab-feed="1" class="prod-tabbar-compose" aria-label="Akışa dön">' + icon('home', 24) + '<span>Akış</span></button>' : '<button type="button" data-tab-compose="1" class="prod-tabbar-compose" aria-label="Paylaşım yaz">' + icon('plus', 24) + '<span>Yaz</span></button>') +
         '<button type="button" data-tab-menu="businesses" class="' + (state.view.indexOf('business') === 0 ? 'on' : '') + '">' + icon('store', 19) + '<span>İşletmeler</span></button>' +
-        '<button type="button" data-tab-menu="messages" class="' + (state.view === 'messages' || state.view === 'groupChat' || state.view === 'groups' ? 'on' : '') + '">' + icon('message', 19) + '<span class="prod-nav-badge" data-nav-tab-msg-badge style="display:none"></span><span>Mesajlar</span><small class="prod-tabbar-sub">Gruplar</small></button>' +
+        '<button type="button" data-tab-menu="messages" class="' + (state.view === 'messages' || state.view === 'dmThread' || state.view === 'groupChat' || state.view === 'groups' ? 'on' : '') + '">' + icon('message', 19) + '<span class="prod-nav-badge" data-nav-tab-msg-badge style="display:none"></span><span>Mesajlar</span><small class="prod-tabbar-sub">Gruplar</small></button>' +
       '</nav>' +
       '<div class="prod-install-chip" id="pwa-install-chip"><button type="button" class="prod-install-chip-main" data-pwa-install="1">' + icon('download', 16) + '<span>Uygulamayı yükle</span></button><button type="button" class="prod-install-chip-x" data-pwa-dismiss="1" aria-label="Kapat">' + icon('x', 12) + '</button></div>';
     document.getElementById('go-profile').onclick = function () { go('profile'); };
@@ -1586,7 +1588,8 @@ function toast(text) {
     if (state.view === 'groups') return renderGroups();
     if (state.view === 'groupDetail') return renderGroupDetail();
     if (state.view === 'groupSite') return renderGroupSite();
-    if (state.view === 'messages') return renderMessages();
+    if (state.view === 'messages') return (state.dm && state.dm.tab === 'groups') ? renderMessages() : dmMod.renderInbox();
+    if (state.view === 'dmThread') return dmMod.renderThread();
     if (state.view === 'groupChat') return renderGroupChat();
     if (state.view === 'notifications') return renderNotifications();
     if (state.view === 'events') return renderEvents();
@@ -1633,7 +1636,7 @@ function toast(text) {
       jobsMod.load().then(function () { renderApp(); restoreTabScroll(); });
       return;
     }
-    if (view === 'messages') { loadMessages().then(renderApp); return; }
+    if (view === 'messages') { dmMod.stopPoll(); loadMessages().then(renderApp); dmMod.loadInbox().then(renderApp); return; }
     if (view === 'admin') { loadAdmin().then(renderApp); return; }
     renderApp();
   }
@@ -4612,6 +4615,7 @@ function toast(text) {
   // ------------------------------------------------------------------
   var institutionMod = window.MHMods.institution({ esc: function () { return esc.apply(this, arguments); }, icon: function () { return icon.apply(this, arguments); }, verifyBadge: function () { return verifyBadge.apply(this, arguments); }, siteConfirm: function () { return siteConfirm.apply(this, arguments); }, toast: function () { return toast.apply(this, arguments); }, initials: function () { return initials.apply(this, arguments); }, api: function () { return api.apply(this, arguments); }, renderApp: function () { return renderApp.apply(this, arguments); }, openImageCrop: function () { return openImageCrop.apply(this, arguments); }, uploadProfileImage: function () { return uploadProfileImage.apply(this, arguments); }, instAvatar: function () { return instAvatar.apply(this, arguments); }, state: state });
   var accountMod = window.MHMods.account({ state: state, esc: function () { return esc.apply(this, arguments); }, icon: function () { return icon.apply(this, arguments); }, api: function () { return api.apply(this, arguments); }, toast: function () { return toast.apply(this, arguments); }, initials: function () { return initials.apply(this, arguments); }, verifyBadge: function () { return verifyBadge.apply(this, arguments); }, timeAgo: function () { return timeAgo.apply(this, arguments); }, currentBusinessAccount: function () { return currentBusinessAccount.apply(this, arguments); }, activeInstitutionAccount: function () { return activeInstitutionAccount.apply(this, arguments); }, renderApp: function () { return renderApp.apply(this, arguments); }, go: function () { return go.apply(this, arguments); }, openInstitutionProfile: function () { return openInstitutionProfile.apply(this, arguments); }, siteConfirm: function () { return siteConfirm.apply(this, arguments); }, sitePrompt: function () { return sitePrompt.apply(this, arguments); }, loadBlockedUsers: function () { return loadBlockedUsers.apply(this, arguments); } });
+  var dmMod = window.MHMods.dm({ state: state, esc: function () { return esc.apply(this, arguments); }, icon: function () { return icon.apply(this, arguments); }, api: function () { return api.apply(this, arguments); }, toast: function () { return toast.apply(this, arguments); }, initials: function () { return initials.apply(this, arguments); }, timeAgo: function () { return timeAgo.apply(this, arguments); }, currentBusinessAccount: function () { return currentBusinessAccount.apply(this, arguments); }, activeInstitutionAccount: function () { return activeInstitutionAccount.apply(this, arguments); }, renderApp: function () { return renderApp.apply(this, arguments); }, go: function () { return go.apply(this, arguments); }, siteConfirm: function () { return siteConfirm.apply(this, arguments); }, sitePrompt: function () { return sitePrompt.apply(this, arguments); } });
   var openInstitutionInfo = function (id) { return accountMod.open('institution', id); }, openInstitutionProfile = institutionMod.openInstitutionProfile, renderInstitutionProfile = institutionMod.renderInstitutionProfile, bindInstitutionProfile = institutionMod.bindInstitutionProfile;
 
   var profileMod = window.MHMods.profile({ isVerifiedResident: function () { return isVerifiedResident.apply(this, arguments); }, clearPendingAccount: function () { return clearPendingAccount.apply(this, arguments); }, esc: function () { return esc.apply(this, arguments); }, icon: function () { return icon.apply(this, arguments); }, verifyBadge: function () { return verifyBadge.apply(this, arguments); }, siteConfirm: function () { return siteConfirm.apply(this, arguments); }, toast: function () { return toast.apply(this, arguments); }, timeAgo: function () { return timeAgo.apply(this, arguments); }, initials: function () { return initials.apply(this, arguments); }, publicName: function () { return publicName.apply(this, arguments); }, clearSession: function () { return clearSession.apply(this, arguments); }, api: function () { return api.apply(this, arguments); }, loadProfile: function () { return loadProfile.apply(this, arguments); }, stopLandingPopups: function () { return stopLandingPopups.apply(this, arguments); }, renderLanding: function () { return renderLanding.apply(this, arguments); }, passkeySupported: function () { return passkeySupported.apply(this, arguments); }, renderApp: function () { return renderApp.apply(this, arguments); }, getDeviceId: function () { return getDeviceId.apply(this, arguments); }, deviceLabel: function () { return deviceLabel.apply(this, arguments); }, activeInstitutionAccount: function () { return activeInstitutionAccount.apply(this, arguments); }, currentBusinessAccount: function () { return currentBusinessAccount.apply(this, arguments); }, instAvatar: function () { return instAvatar.apply(this, arguments); }, CFG: CFG, state: state });
