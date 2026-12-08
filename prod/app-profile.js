@@ -132,7 +132,7 @@
           var canEditInfo = isOwner || x.member_role === 'yonetici';
           var roleBadge = isOwner ? 'Sahip' : x.member_role === 'personel' ? 'Personel' : 'Yetkili';
           return '<div class="prod-biz"><span class="prod-biz-ic">' + instAvatar(x) + '</span><div class="prod-biz-b"><b>' + esc(x.name) + ' <span class="prod-badge">' + roleBadge + '</span></b><small>' + (x.kind === 'belediye' ? 'Belediye' : 'Muhtar') + ' · ' + esc(x.status === 'active' ? 'Onaylı' : 'İnceleniyor') + (x.can_publish ? ' · Paylaşım yetkisi var' : '') + '</small></div>' +
-            (x.status === 'active' ? (canEditInfo ? '<button class="prod-btn ghost sm" data-inst-photo="' + x.id + '">' + (isOwner ? 'Yönet' : 'Bilgileri düzenle') + '</button>' : '<button class="prod-btn ghost sm" data-inst-open="' + x.id + '">Bilgileri gör</button>') : '') + '</div>';
+            (x.status === 'active' ? '<div class="prod-row" style="gap:6px;flex-wrap:wrap;justify-content:flex-end"><button class="prod-btn ghost sm" type="button" data-acct="institution:' + esc(x.id) + '">Profili gör</button><button class="prod-btn sm" type="button" data-switch-ctx="inst:' + esc(x.id) + '">Hesaba geç</button></div>' : '') + '</div>';
         }).join('') + '</section></section>' : '');
 
       var bizList = (p.businesses || []).filter(function (x) { return x && x.status === 'active'; });
@@ -143,7 +143,7 @@
           return '<div class="prod-biz"><span class="prod-biz-ic">' + av + '</span><div class="prod-biz-b"><b>' + esc(x.name) + ' <span class="prod-badge">' + role + '</span></b><small>' + esc(x.kind || 'İşletme') + ' · ' + (x.verified ? 'Onaylı işletme' : 'Yayında') + '</small></div>' +
             '<div class="prod-row" style="gap:6px;flex-wrap:wrap;justify-content:flex-end">' +
               '<button class="prod-btn ghost sm" type="button" data-acct="business:' + esc(x.id) + '">Profili gör</button>' +
-              (currentBusinessAccount() && currentBusinessAccount().id === x.id ? '<span class="prod-badge">Şu an bu hesaptasın</span>' : '<button class="prod-btn sm" type="button" data-rail-biz="' + esc(x.id) + '">Hesaba geç</button>') +
+              (currentBusinessAccount() && currentBusinessAccount().id === x.id ? '<span class="prod-badge">Şu an bu hesaptasın</span>' : '<button class="prod-btn sm" type="button" data-switch-ctx="biz:' + esc(x.id) + '">Hesaba geç</button>') +
             '</div></div>';
         }).join('') + '</section></section>' : '';
 
@@ -207,7 +207,23 @@
             [['normal','Normal'],['large','Büyük']].map(function (x) { return '<button type="button" class="prod-appearance-btn' + ((x[0] === 'large') === uiLarge ? ' on' : '') + '" data-ui-font="' + x[0] + '">' + x[1] + '</button>'; }).join('') +
           '</div></section></section>';
         var settingsTitle = ppInst ? 'Kurum ayarları' : ppBiz ? 'İşletme ayarları' : state.feed.guestMode ? 'Misafir ayarları' : 'Ayarlar';
-        var settingsHead = '<div class="prod-page-h" style="margin-bottom:14px"><div><p class="prod-eyebrow">Hesap</p><h1 class="prod-title">' + esc(settingsTitle) + '</h1><p class="prod-sub">Hesap güvenliği, bildirimler, mahalle ve hesap işlemleri.</p></div><button class="prod-btn ghost sm" type="button" data-profile-back="1">← Profile dön</button></div>';
+        var settingsHead = '<div class="prod-page-h" style="margin-bottom:14px"><div><p class="prod-eyebrow">Hesap</p><h1 class="prod-title">' + esc(settingsTitle) + '</h1><p class="prod-sub">' + ((ppInst || ppBiz) ? 'Bu hesabın yönetimi. Kişisel ayarların sakin hesabında.' : 'Hesap güvenliği, bildirimler, mahalle ve hesap işlemleri.') + '</p></div><button class="prod-btn ghost sm" type="button" data-profile-back="1">← Profile dön</button></div>';
+        if (ppInst || ppBiz) {
+          var orgName = ppInst ? ppInst.name : ppBiz.name;
+          var orgRole = ppInst ? (((p.institutions || []).filter(function (x) { return x.id === ppInst.id; })[0] || {}).member_role || ppInst.member_role) : ppBiz.member_role;
+          var orgCanManage = ppInst ? (orgRole === 'sahip' || orgRole === 'yonetici' || ppInst.can_publish) : true;
+          var orgButtons = (ppInst
+            ? (orgCanManage ? '<button class="prod-btn sm" type="button" data-ctx-open-settings="inst:' + esc(ppInst.id) + '">' + icon('gear', 14) + ' Kurumu yönet</button>' : '') +
+              '<button class="prod-btn ghost sm" type="button" data-acct="institution:' + esc(ppInst.id) + '">Kurum profili</button>' +
+              '<button class="prod-btn ghost sm" type="button" data-view="talep">Talepler</button>'
+            : '<button class="prod-btn sm" type="button" data-ctx-open-settings="biz:' + esc(ppBiz.id) + '">' + icon('gear', 14) + ' İşletme paneli</button>' +
+              '<button class="prod-btn ghost sm" type="button" data-acct="business:' + esc(ppBiz.id) + '">İşletme profili</button>') +
+            '<button class="prod-btn ghost sm" type="button" data-view="messages">Mesajlar</button>';
+          var orgSection = '<section class="prod-profile-section">' + sectionHead(ppInst ? 'Kurum yönetimi' : 'İşletme yönetimi', orgName, ppInst ? 'bank' : 'store') +
+            '<section class="prod-card prod-profile-account-card"><div class="prod-profile-card-head"><div><h2>' + esc(orgName) + '</h2><p>' + (ppInst ? 'Kurum bilgileri, personel, yetkiler ve duyurular kurum yönetim sayfasından düzenlenir.' : 'İşletme bilgileri, ekip, randevular ve web sayfası işletme panelinden düzenlenir.') + '</p></div></div><div class="prod-row" style="gap:8px;flex-wrap:wrap">' + orgButtons + '</div></section>' +
+            '<section class="prod-card prod-profile-account-card"><div class="prod-profile-card-head"><div><h2>Kişisel ayarlar</h2><p>Güvenlik, bildirimler, profil gizliliği, mahalle ve hesap işlemlerin sakin hesabından yönetilir. ' + (ppInst ? 'Kurum' : 'İşletme') + ' hesabındayken kişisel ayarların değiştirilemez.</p></div></div><button class="prod-btn ghost sm" type="button" data-switch-ctx="home">Sakin hesabına geç</button></section></section>';
+          return '<div class="prod-profile-page">' + settingsHead + '<div class="prod-profile-layout"><div class="prod-profile-main">' + orgSection + appearance + '</div></div></div>';
+        }
         return '<div class="prod-profile-page">' + settingsHead + '<div class="prod-profile-layout"><div class="prod-profile-main">' + appearance + security + notifications + social + institutionCards + businessCards + account + '</div><aside class="prod-profile-side">' + aside + '</aside></div></div>';
       }
       return '<div class="prod-profile-page">' + hero + profileTabsHtml + (profileTab === 'comments' ? commentsSection : postsSection) + '</div>';

@@ -234,7 +234,7 @@
       } else if (d.kind === 'institution') {
         if (window.MHDM && resident && !d.can_manage) b.push('<button type="button" class="prod-btn sm" data-dm-start="institution:' + esc(d.id) + '">' + icon('message', 14) + ' Mesaj gönder</button>');
         if (resident) b.push('<button type="button" class="prod-btn sm ghost" data-view="talep">' + icon('message', 14) + ' Talep oluştur</button>');
-        if (d.can_manage) b.push('<button type="button" class="prod-btn sm ghost" data-acct-manage="' + esc(d.id) + '">' + icon('gear', 14) + ' Kurumu yönet</button>');
+        if (d.can_manage && ctxIds().inst === d.id) b.push('<button type="button" class="prod-btn sm ghost" data-acct-manage="' + esc(d.id) + '">' + icon('gear', 14) + ' Kurumu yönet</button>');
       }
       return b.length ? '<div class="acct-actions">' + b.join('') + '</div>' : '';
     }
