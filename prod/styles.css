@@ -5017,6 +5017,6 @@ body.site-admin-fs { overflow: hidden; }
 body.site-admin-fs .prod-shell { grid-template-columns: minmax(0, 1fr); }
 body.site-admin-fs .prod-shell-side, body.site-admin-fs .prod-shell-rail { display: none !important; }
 body.site-admin-fs .prod-shell-main { max-width: none; min-width: 0; }
-body.site-admin-fs .site-admin { max-width: none; margin: 0; padding: 22px clamp(18px, 3.4vw, 52px) 46px; min-height: 100vh; background: var(--prod-bg, #F7F4ED); }
+body.site-admin-fs .site-admin { max-width: none; margin: 0; padding: 22px clamp(18px, 3.4vw, 52px) 46px; height: 100vh; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; background: var(--prod-bg, #F7F4ED); }
 body.site-admin-fs .site-admin-head { position: sticky; top: 0; z-index: 30; margin: 0 0 16px; padding: 10px 0 13px; background: var(--prod-bg, #F7F4ED); border-bottom: 1px solid var(--prod-line, #E4DDCF); }
 body.site-admin-fs .site-admin-content, body.site-admin-fs .site-kpis, body.site-admin-fs .site-nav { max-width: 1680px; margin-left: auto; margin-right: auto; }
