@@ -99,16 +99,17 @@
     }
 
     function tabs(sp) {
+      if (sp.finEmbedded) return '';
       var manager = !!sp.canManage;
       var f = D(sp);
       var list = [
         ['ozet', 'Özet', 'chart'],
-        ['daireler', 'Daireler & Sakinler', 'home'],
+        ['daireler', 'Daire sakinleri', 'home'],
         ['borclar', 'Borçlar', 'wallet'],
-        ['kalip', 'Maliyet Kalıpları', 'repeat'],
-        ['hesaplar', 'Ödeme Hesapları', 'card'],
-        ['odemeler', 'Ödemeler & İtirazlar', 'check'],
-        ['gecmis', 'İşlem Geçmişi', 'clock']
+        ['kalip', 'Maliyet kalıpları', 'repeat'],
+        ['hesaplar', 'Ödeme hesapları', 'card'],
+        ['odemeler', 'Ödemeler ve itirazlar', 'check'],
+        ['gecmis', 'İşlem geçmişi', 'clock']
       ];
       if (!manager) list = list.filter(function (x) { return x[0] !== 'kalip' && x[0] !== 'gecmis'; });
       return '<div class="fin-subnav" role="tablist">' + list.map(function (t) {
@@ -157,12 +158,12 @@
       var rows = unitRows(f);
       var html = '';
       if (m) {
-        html += '<section class="prod-card fin-card"><div class="fin-card-head"><div><h2>Daireye sakin ekle</h2><p class="prod-sub">Bir dairede birden fazla malik ve kiracı olabilir. Yalnızca aktif grup üyeleri atanabilir.</p></div></div>' +
+        html += '<details class="prod-card fin-card fin-create"><summary><span class="fin-create-plus" aria-hidden="true">+</span><span><b>Daireye sakin ekle</b><small>Bir dairede birden fazla malik ve kiracı olabilir. Yalnızca grup üyeleri eklenebilir.</small></span></summary>' +
           '<form id="fin-person-form" class="fin-form-grid">' +
           '<label>Daire<select id="fin-person-unit" class="prod-select" required><option value="">Seç</option>' + rows.map(function (u) { return '<option value="' + esc(u.unit_id) + '">' + esc(u.building_name) + ' · ' + esc(u.unit_no) + '</option>'; }).join('') + '</select></label>' +
           '<label>Sakin<select id="fin-person-profile" class="prod-select" required><option value="">Seç</option>' + memberOptions() + '</select></label>' +
           '<label>Rol<select id="fin-person-role" class="prod-select"><option value="malik">Malik</option><option value="kiraci">Kiracı</option><option value="oturan">Oturan</option></select></label>' +
-          '<button class="prod-btn" type="submit">Daireye ekle</button></form></section>';
+          '<button class="prod-btn" type="submit">Daireye ekle</button></form></details>';
       }
       html += '<div class="fin-unit-list">';
       if (!rows.length) html += '<section class="prod-card"><div class="prod-empty">Henüz daire kaydı yok.</div></section>';
@@ -179,14 +180,14 @@
       });
       html += '</div>';
       if (m) {
-        html += '<section class="prod-card fin-card"><div class="fin-card-head"><div><h2>Gruptan çıkar</h2><p class="prod-sub">Üyelik ve açık daire ilişkileri kapatılır. 30 gün içinde yalnızca üyelik geri alınabilir.</p></div></div>' +
+        html += '<details class="prod-card fin-card fin-create fin-danger-zone"' + ((f.removed || []).length ? ' open' : '') + '><summary><span class="fin-create-plus" aria-hidden="true">−</span><span><b>Üyeyi gruptan çıkar</b><small>Üyelik ve daire ilişkileri kapanır. Üyelik 30 gün içinde geri alınabilir.</small></span></summary>' +
           '<form id="fin-remove-member-form" class="fin-form-grid"><label>Üye<select id="fin-remove-profile" class="prod-select" required><option value="">Seç</option>' + memberOptions() + '</select></label><button class="prod-btn danger" type="submit">Gruptan çıkar</button></form>';
         if ((f.removed || []).length) {
           html += '<div class="fin-removed-list"><h3>30 gün içinde geri alınabilir</h3>' + f.removed.map(function (r) {
             return '<div class="fin-removed"><b>' + esc(r.display_name || 'Üye') + '</b><small>' + esc(date(r.removed_at)) + ' · ' + (r.days_left || 0) + ' gün</small><button class="prod-btn ghost sm" type="button" data-fin-member-restore="' + esc(r.profile_id) + '">Üyeliği geri al</button></div>';
           }).join('') + '</div>';
         }
-        html += '</section>';
+        html += '</details>';
       }
       return html;
     }
@@ -218,7 +219,7 @@
       var f = D(sp), m = !!sp.canManage;
       var html = '';
       if (m) {
-        html += '<section class="prod-card fin-card"><div class="fin-card-head"><div><h2>Toplu borç oluştur</h2><p class="prod-sub">Toplam tutar, seçilen kapsamdaki dairelere eşit dağıtılır. Kalan kuruş dönüşümlü dağıtılır.</p></div></div>' +
+        html += '<details class="prod-card fin-card fin-create"' + (f.preview ? ' open' : '') + '><summary><span class="fin-create-plus" aria-hidden="true">+</span><span><b>Yeni borç veya aidat oluştur</b><small>Toplam tutar seçtiğin dairelere eşit bölünür; kuruş farkı daireler arasında adil paylaştırılır.</small></span></summary>' +
           '<form id="fin-manual-form" class="fin-form-grid">' +
           '<label>Başlık<input id="fin-charge-title" class="prod-input" required maxlength="120" placeholder="Örn. Asansör bakımı"></label>' +
           '<label>Açıklama<input id="fin-charge-desc" class="prod-input" maxlength="400" placeholder="İsteğe bağlı"></label>' +
@@ -232,7 +233,7 @@
           '<label class="fin-scope-units" style="display:none">Daire<select id="fin-charge-units" class="prod-select" multiple>' + unitOptions(f) + '</select><small>Birden fazla seçebilirsin.</small></label>' +
           '<label class="fin-check"><input id="fin-charge-now" type="checkbox"> Bildirimi hemen gönder</label>' +
           '<div class="fin-form-actions"><button class="prod-btn ghost" type="button" id="fin-preview-btn">Önizle</button><button class="prod-btn" type="submit">Borçları oluştur</button></div>' +
-          '</form><div id="fin-preview-slot">' + renderPreview(f) + '</div></section>';
+          '</form><div id="fin-preview-slot">' + renderPreview(f) + '</div></details>';
       }
       html += '<section class="prod-card fin-card"><div class="fin-card-head"><div><h2>Borçlar</h2><p class="prod-sub">' + (m ? 'Tüm dairelerin cari hesabı.' : 'Yalnızca size ait sorumluluklar gösterilir.') + '</p></div><span class="fin-count">' + (f.charges || []).length + ' kayıt</span></div>';
       if (!(f.charges || []).length) html += '<div class="prod-empty">Henüz borç kaydı yok.</div>';
@@ -269,7 +270,7 @@
       if (!m) return '<section class="prod-card"><div class="prod-empty">Maliyet kalıplarını yalnızca yönetici yönetebilir.</div></section>';
       var edit = f.editTemplateId ? (f.templates || []).filter(function (x) { return x.id === f.editTemplateId; })[0] : null;
       var catOptions = (f.categories || []).map(function (c) { return '<option value="' + esc(c.id) + '"' + (edit && edit.category_id === c.id ? ' selected' : '') + '>' + esc(c.name) + '</option>'; }).join('');
-      var html = '<section class="prod-card fin-card"><div class="fin-card-head"><div><h2>' + (edit ? 'Kalıbı düzenle' : 'Yeni maliyet kalıbı') + '</h2><p class="prod-sub">Aidat, asansör, temizlik gibi tekrarlayan maliyetleri bir kez tanımla; her dönem yalnızca tutarı gir.</p></div></div>' +
+      var html = '<details class="prod-card fin-card fin-create"' + (edit || !(f.templates || []).length ? ' open' : '') + '><summary><span class="fin-create-plus" aria-hidden="true">+</span><span><b>' + (edit ? 'Kalıbı düzenle' : 'Yeni maliyet kalıbı') + '</b><small>Aidat, asansör, temizlik gibi tekrarlayan giderleri bir kez tanımla; her dönem yalnızca tutarı gir.</small></span></summary>' +
         '<form id="fin-template-form" class="fin-form-grid">' +
         '<input type="hidden" id="fin-template-id" value="' + esc(edit ? edit.id : '') + '">' +
         '<label>Kalıp adı<input id="fin-template-name" class="prod-input" required maxlength="120" value="' + esc(edit ? edit.name : '') + '" placeholder="Örn. Asansör bakımı — A Blok"></label>' +
@@ -285,7 +286,7 @@
         '<label class="fin-template-buildings" style="display:' + (edit && edit.scope_type === 'buildings' ? '' : 'none') + '">Binalar<select id="fin-template-building-ids" class="prod-select" multiple>' + buildingOptions(f) + '</select></label>' +
         '<label class="fin-template-units" style="display:' + (edit && edit.scope_type === 'units' ? '' : 'none') + '">Daireler<select id="fin-template-unit-ids" class="prod-select" multiple>' + unitOptions(f) + '</select></label>' +
         '<div class="fin-form-actions"><button class="prod-btn" type="submit">' + (edit ? 'Kalıbı güncelle' : 'Kalıbı oluştur') + '</button>' + (edit ? '<button class="prod-btn ghost" type="button" data-fin-template-cancel>Vazgeç</button>' : '') + '</div>' +
-        '</form></section>';
+        '</form></details>';
       html += '<section class="prod-card fin-card"><div class="fin-card-head"><div><h2>Kategoriler</h2><p class="prod-sub">Asansör, temizlik, bahçe gibi başlıklarda grupla.</p></div></div>' +
         '<div class="fin-chip-row">' + (f.categories || []).map(function (c) { return '<span class="fin-chip">' + esc(c.name) + '</span>'; }).join('') + '</div>' +
         '<form id="fin-category-form" class="fin-inline-form"><input id="fin-category-name" class="prod-input" placeholder="Yeni kategori adı" maxlength="60" required><button class="prod-btn ghost sm" type="submit">Ekle</button></form></section>';
@@ -293,7 +294,7 @@
       if (!(f.templates || []).length) html += '<section class="prod-card"><div class="prod-empty">Henüz maliyet kalıbı yok.</div></section>';
       (f.templates || []).forEach(function (t) {
         var selected = f.runTemplateId === t.id;
-        html += '<section class="prod-card fin-template"><div class="fin-template-head"><div><p class="prod-eyebrow">' + esc(t.category_name || 'Kategori yok') + '</p><h3>' + esc(t.name) + '</h3><p class="fin-muted">' + esc(scopeLabel(t.scope_type)) + ' · ' + (t.template_kind === 'expense' ? 'Grup gideri' : (roleLabel(t.responsible_role) + ' sorumluluğunda')) + ' · vade günü ' + esc(t.due_day) + ' · bildirim +' + esc(t.notify_delay_minutes) + ' dk' + (t.active ? '' : ' · PASİF') + '</p></div><div class="fin-template-actions"><button class="prod-linkbtn" type="button" data-fin-template-edit="' + esc(t.id) + '">Düzenle</button><button class="prod-btn sm" type="button" data-fin-template-run="' + esc(t.id) + '">Dönem oluştur</button></div></div>';
+        html += '<section class="prod-card fin-template"><div class="fin-template-head"><div><p class="prod-eyebrow">' + esc(t.category_name || 'Kategori yok') + '</p><h3>' + esc(t.name) + '</h3><p class="fin-muted">' + esc(scopeLabel(t.scope_type)) + ' · ' + (t.template_kind === 'expense' ? 'Grup gideri' : (roleLabel(t.responsible_role) + ' sorumluluğunda')) + ' · vade günü ' + esc(t.due_day) + ' · bildirim +' + esc(t.notify_delay_minutes) + ' dk' + (t.active ? '' : ' · Pasif') + '</p></div><div class="fin-template-actions"><button class="prod-linkbtn" type="button" data-fin-template-edit="' + esc(t.id) + '">Düzenle</button><button class="prod-btn sm" type="button" data-fin-template-run="' + esc(t.id) + '">Dönem oluştur</button></div></div>';
         if (selected) {
           html += '<form class="fin-run-form" data-fin-run-form="' + esc(t.id) + '"><label>Dönem<input id="fin-run-period" class="prod-input" type="month" required value="' + esc(new Date().toISOString().slice(0, 7)) + '"></label><label>Tutar (₺)<input id="fin-run-total" class="prod-input" type="number" min="0.01" step="0.01" required value="' + esc(t.default_amount || '') + '"></label><label>Vade<input id="fin-run-due" class="prod-input" type="date"></label><label class="fin-check"><input id="fin-run-now" type="checkbox"> Bildirimi hemen gönder</label><div class="fin-form-actions">' + (t.template_kind === 'unit' ? '<button class="prod-btn ghost" type="button" data-fin-run-preview="' + esc(t.id) + '">Önizle</button>' : '') + '<button class="prod-btn" type="submit">' + (t.template_kind === 'expense' ? 'Gideri işle' : 'Borçları oluştur') + '</button><button class="prod-linkbtn" type="button" data-fin-run-cancel>Kapat</button></div></form>';
           if (f.templatePreview && f.templatePreview.templateId === t.id) html += renderPreview({ preview: { rows: f.templatePreview.rows } });
@@ -319,7 +320,7 @@
           '<div class="fin-form-actions"><button class="prod-btn" type="submit">' + (edit ? 'Hesabı güncelle' : 'Hesap ekle') + '</button>' + (edit ? '<button class="prod-btn ghost" type="button" data-fin-account-cancel>Vazgeç</button>' : '') + '</div></form>';
       }
       html += '<div class="fin-account-list">' + (f.accounts || []).map(function (a) {
-        return '<div class="fin-account"><div><span class="fin-role">' + esc(a.label) + '</span><b>' + esc(a.account_holder) + '</b><small>' + esc(a.bank_name || '') + '</small></div><div class="fin-iban"><code>' + esc(String(a.iban || '').replace(/(.{4})/g, '$1 ').trim()) + '</code>' + (a.description ? '<small>' + esc(a.description) + '</small>' : '') + (a.is_active ? '' : '<small>PASİF</small>') + '</div>' + (m ? '<button class="prod-linkbtn" type="button" data-fin-account-edit="' + esc(a.id) + '">Düzenle</button>' : '') + '</div>';
+        return '<div class="fin-account"><div><span class="fin-role">' + esc(a.label) + '</span><b>' + esc(a.account_holder) + '</b><small>' + esc(a.bank_name || '') + '</small></div><div class="fin-iban"><code>' + esc(String(a.iban || '').replace(/(.{4})/g, '$1 ').trim()) + '</code>' + (a.description ? '<small>' + esc(a.description) + '</small>' : '') + (a.is_active ? '' : '<small>Pasif</small>') + '</div>' + (m ? '<button class="prod-linkbtn" type="button" data-fin-account-edit="' + esc(a.id) + '">Düzenle</button>' : '') + '</div>';
       }).join('') + '</div></section>';
       return html;
     }
@@ -460,9 +461,9 @@
     }
 
     function bind(sp) {
-      if (!sp || sp.tab !== 'finans') return;
+      if (!sp || String(sp.tab || '').indexOf('fin') !== 0) return;
       var f = D(sp);
-      document.querySelectorAll('[data-fin-tab]').forEach(function (b) { b.onclick = function () { f.tab = b.dataset.finTab; renderApp(); }; });
+      document.querySelectorAll('[data-fin-tab]').forEach(function (b) { b.onclick = function () { f.tab = b.dataset.finTab; if (sp.finEmbedded) { var R = { ozet: 'finborc', daireler: 'finsakin', borclar: 'finborc', kalip: 'finkalip', hesaplar: 'finhesap', odemeler: 'finodeme', gecmis: 'fingecmis' }; sp.tab = R[f.tab] || sp.tab; } renderApp(); }; });
       document.querySelectorAll('[data-fin-outbox-send]').forEach(function (b) { b.onclick = async function () { try { await rpc('site_fin_outbox_send_now', { p_group_id: sp.groupId }); toast('Bildirimler hemen gönderime alındı.'); await refresh(sp); } catch (e) { toast(e.message || 'Gönderilemedi.'); } }; });
       var personForm = document.getElementById('fin-person-form');
       if (personForm) personForm.onsubmit = async function (e) {

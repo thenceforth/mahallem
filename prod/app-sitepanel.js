@@ -343,40 +343,46 @@
       sp.ledger.forEach(function (x) { balance += x.kind === 'income' ? Number(x.amount) || 0 : -(Number(x.amount) || 0); });
       var openPolls = sp.polls.filter(function (p) { return !p.closed; }).length;
       var pendingFeedback = sp.feedback.filter(function (f) { return f.status === 'new'; }).length;
-      var GRP = ['Genel', [['ozet', 'Özet', 'home'], ['uyeler', 'Üyeler', 'users'], ['sohbet', 'Sohbet', 'message']].concat(sp.canManage ? [['davet', 'Davet', 'plus'], ['ayar', 'Ayarlar', 'gear']] : [])];
+      var mgr = !!sp.canManage;
+      if (sp.tab === 'finans') sp.tab = 'finborc';
+      if (sp.tab === 'hizmet') sp.tab = 'talep';
+      var FIN_TABS = { finsakin: 'daireler', finborc: 'borclar', finkalip: 'kalip', finhesap: 'hesaplar', finodeme: 'odemeler', fingecmis: 'gecmis' };
+      var fin = sp.fin || {};
+      var openRequests = (sp.requests || []).filter(function (r) { return r.status === 'open' || r.status === 'in_progress'; }).length;
+      var pendingPayments = (fin.payments || []).filter(function (p) { return p.status === 'pending'; }).length;
       var G = isVeli ? [
-        GRP,
-        ['Sınıf', [['sinif', 'Sınıf listesi', 'users'], ['gorusme', 'Veli Görüşmeleri', 'calendar'], ['kasa', 'Sınıf Kasası', 'bank']]],
-        ['İletişim', [['duyuru', 'Duyurular', 'bell'], ['gorev', 'Ödev & Görevler', 'check'], ['anket', 'Anketler', 'chart'], ['gorus', 'Öneri & Şikayet', 'message'], ['toplanti', 'Toplantı & Etkinlik', 'calendar']]]
+        ['Genel', [['ozet', 'Özet', 'home'], ['duyuru', 'Duyurular', 'bell'], ['sohbet', 'Sohbet', 'message']]],
+        ['Sınıf', [['sinif', 'Sınıf listesi', 'users'], ['gorusme', 'Veli görüşmeleri', 'calendar'], ['gorev', 'Ödev ve görevler', 'check'], ['kasa', 'Sınıf kasası', 'bank']]],
+        ['Katılım', [['anket', 'Anketler', 'chart'], ['gorus', 'Öneri ve şikâyet', 'message'], ['toplanti', 'Toplantı ve etkinlik', 'calendar']]],
+        ['Grup', [['uyeler', 'Üyeler', 'users']].concat(mgr ? [['davet', 'Davet', 'plus'], ['ayar', 'Ayarlar', 'gear']] : [])]
       ] : [
-        GRP,
-        ['Yapı & Finans', [['birim', 'Bina & Daire', 'home'], ['finans', 'Mali İşler', 'wallet'], ['hizmet', 'Aidat & Talepler', 'wallet'], ['kasa', 'Kasa ve Harcamalar', 'bank']]],
-        ['İletişim', [['duyuru', 'Duyurular', 'bell'], ['anket', 'Anketler', 'chart'], ['gorus', 'Öneri & Şikayet', 'message'], ['toplanti', 'Toplantı & Etkinlik', 'calendar']]],
-        ['Operasyon', [['ogorev', 'Görevler', 'check'], ['vardiya', 'Vardiya', 'clock'], ['plaka', 'Plaka Defteri', 'shield'], ['olay', 'Olay & Arıza', 'bell'], ['personel', 'Personel', 'users']]]
-      ];
-      if (!isVeli && !sp.canManage) G = G.filter(function (grp) { return grp[0] !== 'Operasyon'; });
-      var activeGroup = 0;
-      G.forEach(function (grp, gi) { if (grp[1].some(function (t) { return t[0] === sp.tab; })) activeGroup = gi; });
-      var tabHtml = '<nav class="site-nav" aria-label="Panel bölümleri">' + G.map(function (grp, gi) {
-        var isOpen = sp.siteNavOpen && typeof sp.siteNavOpen[gi] === 'boolean' ? sp.siteNavOpen[gi] : gi === activeGroup;
-        var navId = 'site-nav-group-' + gi;
-        return '<div class="site-nav-group' + (isOpen ? ' open' : '') + '">' +
-          '<button type="button" class="site-nav-toggle" data-site-nav-toggle="' + gi + '" aria-expanded="' + (isOpen ? 'true' : 'false') + '" aria-controls="' + navId + '">' +
-            '<span class="site-nav-toggle-label">' + esc(grp[0] || 'Genel') + '</span>' +
-            '<span class="site-nav-toggle-caret" aria-hidden="true">' + icon('chevron-right', 14) + '</span>' +
-          '</button>' +
-          '<div class="site-admin-tabs" id="' + navId + '"' + (isOpen ? '' : ' hidden') + ' role="group" aria-label="' + esc(grp[0] || 'Genel') + ' bölümleri">' + grp[1].map(function (t) {
-          return '<button type="button" class="site-admin-tab' + (sp.tab === t[0] ? ' on' : '') + '" data-site-tab="' + t[0] + '" data-site-nav-group="' + gi + '">' + icon(t[2], 15) + '<span>' + t[1] + '</span>' +
-            (t[0] === 'anket' && openPolls ? '<b>' + openPolls + '</b>' : '') +
-            (t[0] === 'gorus' && pendingFeedback ? '<b>' + pendingFeedback + '</b>' : '') + '</button>';
-        }).join('') + '</div></div>';
-      }).join('') + '</nav>';
+        ['Genel', [['ozet', 'Özet', 'home'], ['duyuru', 'Duyurular', 'bell'], ['sohbet', 'Sohbet', 'message']]],
+        ['Daireler', mgr ? [['birim', 'Bina ve daireler', 'home'], ['finsakin', 'Daire sakinleri', 'users'], ['uyeler', 'Grup üyeleri', 'users'], ['davet', 'Davet', 'plus']] : [['birim', 'Dairem', 'home'], ['uyeler', 'Grup üyeleri', 'users']]],
+        ['Finans', mgr ? [['finborc', 'Borç ve aidatlar', 'wallet'], ['finodeme', 'Ödemeler ve itirazlar', 'check'], ['kasa', 'Kasa defteri', 'bank'], ['finhesap', 'Ödeme hesapları', 'bank'], ['finkalip', 'Maliyet kalıpları', 'refresh'], ['fingecmis', 'İşlem geçmişi', 'clock']] : [['finborc', 'Borçlarım', 'wallet'], ['finodeme', 'Ödemelerim', 'check'], ['kasa', 'Kasa defteri', 'bank']]],
+        ['Talepler', [['talep', 'Arıza ve talepler', 'flag'], ['gorus', 'Öneri ve şikâyet', 'message'], ['anket', 'Anketler', 'chart'], ['toplanti', 'Toplantı ve etkinlik', 'calendar']]]
+      ].concat(mgr ? [
+        ['Operasyon', [['ogorev', 'Görevler', 'check'], ['vardiya', 'Vardiya', 'clock'], ['plaka', 'Plaka defteri', 'shield'], ['olay', 'Olay defteri', 'bell'], ['personel', 'Personel', 'users']]],
+        ['Yönetim', [['ayar', 'Grup ayarları', 'gear']]]
+      ] : []);
+      if (!finance) G = G.map(function (grp) { return [grp[0], grp[1].filter(function (t) { return !FIN_TABS[t[0]]; })]; });
+      var BADGE = { anket: openPolls, gorus: mgr ? pendingFeedback : 0, talep: mgr ? openRequests : 0, finodeme: mgr ? pendingPayments : 0 };
+      var currentTabLabel = '', currentSection = '';
+      G.forEach(function (grp) { grp[1].forEach(function (t) { if (t[0] === sp.tab) { currentTabLabel = t[1]; currentSection = grp[0]; } }); });
+      if (!currentTabLabel) { currentTabLabel = sp.tab === 'gorev' ? 'Görevler' : 'Özet'; currentSection = 'Genel'; }
+      var tabHtml = '<button type="button" class="site-nav-switch" data-site-nav-switch aria-expanded="' + (sp.navSheet ? 'true' : 'false') + '" aria-controls="site-nav">' + icon('layers', 16) + '<span>' + esc(currentSection) + '</span><b>' + esc(currentTabLabel) + '</b>' + icon('chevron-right', 14) + '</button>' +
+        '<nav class="site-nav site-nav--v2' + (sp.navSheet ? ' site-nav--open' : '') + '" id="site-nav" aria-label="Panel bölümleri">' + G.map(function (grp) {
+          return '<div class="site-nav-group open"><p class="site-nav-head">' + esc(grp[0]) + '</p><div class="site-admin-tabs" role="group" aria-label="' + esc(grp[0]) + '">' + grp[1].map(function (t) {
+            var n = BADGE[t[0]] || 0;
+            return '<button type="button" class="site-admin-tab' + (sp.tab === t[0] ? ' on' : '') + '" data-site-tab="' + t[0] + '"' + (sp.tab === t[0] ? ' aria-current="page"' : '') + '>' + icon(t[2], 16) + '<span>' + esc(t[1]) + '</span>' + (n ? '<b>' + n + '</b>' : '') + '</button>';
+          }).join('') + '</div></div>';
+        }).join('') + '</nav>';
       var content = '';
       if (sp.loading) content = '<section class="prod-card"><div class="prod-empty">' + (isVeli ? 'Veli grubu' : 'Site yönetimi') + ' verileri yükleniyor…</div></section>';
       else if (sp.error) content = '<section class="prod-card"><p class="prod-error">' + esc(sp.error) + '</p></section>';
       else if (sp.tab === 'ozet') content = renderSiteOverview(isVeli);
       else if (sp.tab === 'birim') content = renderSiteStructure();
-      else if (sp.tab === 'finans' && finance) content = finance.render(sp);
+      else if (FIN_TABS[sp.tab] && finance) { sp.finEmbedded = true; if (!sp.fin) sp.fin = { tab: 'ozet' }; sp.fin.tab = FIN_TABS[sp.tab]; content = finance.render(sp); }
+      else if (sp.tab === 'talep') content = renderSiteServices();
       else if (sp.tab === 'sohbet') content = renderSiteChat();
       else if (sp.tab === 'hizmet') content = renderSiteServices();
       else if (sp.tab === 'kasa') content = renderSiteLedger();
@@ -391,21 +397,31 @@
       else if (sp.tab === 'sinif') content = renderVeliClass();
       else if (sp.tab === 'uyeler' || sp.tab === 'davet' || sp.tab === 'ayar') content = renderGroupTab(sp.tab, sp);
       else content = renderSiteEvents();
-      var currentTabLabel = 'Site yönetimi';
-      G.forEach(function (grp) { grp[1].forEach(function (t) { if (t[0] === sp.tab) currentTabLabel = t[1]; }); });
       var showKpis = sp.tab === 'ozet';
-      return '<div class="site-admin' + (showKpis ? '' : ' site-admin--focus') + '">' +
+      var todayK = new Date().toISOString().slice(0, 10);
+      var fsum = (fin.summary && fin.summary[0]) || {};
+      var kpis;
+      if (isVeli) {
+        kpis = [['kasa', 'Sınıf kasası', siteMoney(balance), 'Gelir − gider', ''], ['sinif', 'Veli', members.length, 'Aktif veli', ''], ['anket', 'Açık anket', openPolls, sp.polls.length + ' anket', openPolls ? 'hot' : ''], ['gorus', 'Bekleyen öneri', pendingFeedback, sp.feedback.length + ' kayıt', pendingFeedback ? 'hot' : '']];
+      } else if (mgr) {
+        var openTotal = Number(fsum.open_charge_total || 0), overdueTotal = Number(fsum.overdue_charge_total || 0);
+        kpis = [['finborc', 'Açık borç', siteMoney(openTotal), Number(fsum.open_charge_count || 0) + ' açık kalem', openTotal > 0 ? 'warn' : ''], ['finborc', 'Gecikmiş borç', siteMoney(overdueTotal), 'Vadesi geçmiş', overdueTotal > 0 ? 'bad' : ''], ['talep', 'Açık arıza ve talep', openRequests, (sp.requests || []).length + ' kayıt', openRequests ? 'hot' : ''], ['kasa', 'Kasa bakiyesi', siteMoney(balance), 'Gelir − gider', '']];
+      } else {
+        var myOpen = 0, myOver = 0, myN = 0;
+        (fin.charges || []).forEach(function (c) { if (c.status === 'open' || c.status === 'partial' || c.status === 'disputed') { var rest = Number(c.amount || 0) - Number(c.paid_amount || 0); myOpen += rest; myN++; if (c.due_date && String(c.due_date).slice(0, 10) < todayK) myOver += rest; } });
+        kpis = [['finborc', 'Borcum', siteMoney(myOpen), myN + ' açık kalem', myOpen > 0 ? 'warn' : ''], ['finborc', 'Gecikmiş borcum', siteMoney(myOver), 'Vadesi geçmiş', myOver > 0 ? 'bad' : ''], ['talep', 'Açık talepler', openRequests, 'Arıza ve talepler', ''], ['anket', 'Açık anket', openPolls, sp.polls.length + ' anket', openPolls ? 'hot' : '']];
+      }
+      if (!finance && !isVeli) kpis = kpis.filter(function (k) { return k[0] !== 'finborc'; });
+      var kpiHtml = '<div class="site-kpis">' + kpis.map(function (k) {
+        return '<button type="button" class="site-kpi' + (k[4] ? ' ' + k[4] : '') + '" data-site-tab="' + k[0] + '"><span>' + esc(k[1]) + '</span><b>' + esc(String(k[2])) + '</b><small>' + esc(k[3]) + '</small></button>';
+      }).join('') + '</div>';
+      return '<div class="site-admin site-admin--v2' + (showKpis ? '' : ' site-admin--focus') + '">' +
         '<div class="site-admin-head"><div class="site-admin-logo">' + icon(isVeli ? 'users' : 'bank', 24) + '</div>' +
-          '<div class="site-admin-head-b"><p class="prod-eyebrow">' + (isVeli ? 'Veli grubu yönetimi paneli' : 'Site yönetimi paneli') + '</p><h1>' + esc(g.name) + '</h1>' +
-          '<p class="prod-sub">' + members.length + ' üye · ' + (sp.canManage ? 'Yönetici görünümü' : 'Üye görünümü') + ' · ' + esc(currentTabLabel) + '</p></div>' +
+          '<div class="site-admin-head-b"><p class="prod-eyebrow">' + (isVeli ? 'Veli grubu' : 'Site yönetimi') + '</p><h1>' + esc(g.name) + '</h1>' +
+          '<p class="prod-sub">' + members.length + ' üye <span class="site-role-chip">' + (mgr ? 'Yönetici' : 'Üye') + '</span></p></div>' +
           '<div class="site-admin-head-actions"><button type="button" class="prod-btn ghost sm site-fs-btn" data-site-fullscreen aria-pressed="false">' + siteExpandIcon(false) + '<span>Tam ekran</span></button>' +
-          '<button class="prod-btn ghost sm" data-site-back="1">← Gruplarım</button></div></div>' +
-        '<div class="site-kpis">' +
-          '<button type="button" class="site-kpi" data-site-tab="kasa"><span>' + (isVeli ? 'Sınıf kasası' : 'Kasa bakiyesi') + '</span><b>' + siteMoney(balance) + '</b><small>Gelir − gider</small></button>' +
-          '<button type="button" class="site-kpi" data-site-tab="' + (isVeli ? 'sinif' : 'birim') + '"><span>' + (isVeli ? 'Veli sayısı' : 'Grup üyesi') + '</span><b>' + members.length + '</b><small>' + (isVeli ? 'Aktif veli' : 'Aktif sakin') + '</small></button>' +
-          '<button type="button" class="site-kpi' + (openPolls ? ' hot' : '') + '" data-site-tab="anket"><span>Açık anket</span><b>' + openPolls + '</b><small>' + sp.polls.length + ' toplam anket</small></button>' +
-          '<button type="button" class="site-kpi' + (pendingFeedback ? ' hot' : '') + '" data-site-tab="gorus"><span>Bekleyen talep</span><b>' + pendingFeedback + '</b><small>' + sp.feedback.length + ' toplam kayıt</small></button>' +
-        '</div>' + tabHtml + '<div class="site-admin-content"><div class="site-breadcrumb"><span>Site yönetimi</span><i>/</i><b>' + esc(currentTabLabel) + '</b></div>' + content + '</div></div>';
+          '<button class="prod-btn ghost sm site-back-btn" data-site-back="1" aria-label="Gruplarıma dön">' + icon('chevron-left', 14) + '<span>Gruplarım</span></button></div></div>' +
+        kpiHtml + tabHtml + '<div class="site-admin-content"><div class="site-breadcrumb"><span>' + esc(currentSection) + '</span><i>/</i><b>' + esc(currentTabLabel) + '</b></div>' + content + '</div></div>';
     }
 
     function renderSiteOverview(isVeli) {
@@ -414,20 +430,29 @@
       var members = state.groups.members || [];
       var canManage = !!sp.canManage;
       var canPublish = canManage || !!sp.isTeacher;
+      var fin = sp.fin || {};
       var attn = [];
       function add(n, text, tab, tone) { if (n > 0) attn.push({ n: n, text: text, tab: tab, tone: tone || '' }); }
-      add((sp.polls || []).filter(function (p) { return !p.closed; }).length, 'açık anket', 'anket');
-      if (canManage) add((sp.feedback || []).filter(function (f) { return f.status === 'new'; }).length, 'yeni öneri / şikâyet', 'gorus', 'warn');
-      if (!isVeli && canManage) {
-        add((sp.dues || []).filter(function (d) { return d.status !== 'paid'; }).length, 'bekleyen aidat', 'hizmet');
-        add((sp.requests || []).filter(function (r) { return r.status === 'open'; }).length, 'açık arıza / talep', 'hizmet', 'warn');
+      if (!isVeli && finance) {
+        if (canManage) {
+          add((fin.payments || []).filter(function (p) { return p.status === 'pending'; }).length, 'ödeme bildirimi onay bekliyor', 'finodeme', 'warn');
+          add((fin.disputes || []).filter(function (d) { return d.status === 'pending' || d.status === 'open'; }).length, 'borç itirazı yanıt bekliyor', 'finodeme', 'warn');
+          add((fin.charges || []).filter(function (c) { return (c.status === 'open' || c.status === 'partial') && c.due_date && String(c.due_date).slice(0, 10) < today; }).length, 'vadesi geçmiş borç', 'finborc', 'bad');
+          add((fin.outbox || []).length, 'toplu bildirim gönderilmeyi bekliyor', 'fingecmis');
+          add((fin.removed || []).length, 'üyelik 30 gün içinde geri alınabilir', 'finsakin');
+        } else {
+          add((fin.charges || []).filter(function (c) { return c.status === 'open' || c.status === 'partial'; }).length, 'ödenmemiş borç kalemin var', 'finborc', 'warn');
+        }
       }
-      add((sp.tasks || []).filter(function (x) { return !x.closed_at && x.due_date && x.due_date < today; }).length, 'geciken görev', 'gorev', 'warn');
+      if (!isVeli) add((sp.requests || []).filter(function (r) { return r.status === 'open'; }).length, canManage ? 'yeni arıza / talep' : 'açık talebin var', 'talep', canManage ? 'warn' : '');
+      if (canManage) add((sp.feedback || []).filter(function (f) { return f.status === 'new'; }).length, 'yeni öneri / şikâyet', 'gorus', 'warn');
+      add((sp.polls || []).filter(function (p) { return !p.closed; }).length, 'açık anket', 'anket');
+      if (isVeli) add((sp.tasks || []).filter(function (x) { return !x.closed_at && x.due_date && x.due_date < today; }).length, 'geciken ödev / görev', 'gorev', 'warn');
       if (!isVeli && canManage) add((sp.shifts || []).filter(function (x) { return x.shift_date === today; }).length, 'bugünkü vardiya', 'vardiya');
       add((sp.events || []).filter(function (e) { return e.starts_at && String(e.starts_at).slice(0, 10) >= today; }).length, 'yaklaşan toplantı / etkinlik', 'toplanti');
       var attnHtml = attn.length ? '<div class="site-attn">' + attn.map(function (x) {
-        return '<button type="button" class="site-attn-item ' + x.tone + '" data-site-tab="' + x.tab + '"><b>' + x.n + '</b><span>' + x.text + '</span><i aria-hidden="true">›</i></button>';
-      }).join('') + '</div>' : '<p class="prod-note">Şu an bekleyen iş yok.</p>';
+        return '<button type="button" class="site-attn-item ' + x.tone + '" data-site-tab="' + x.tab + '"><b>' + x.n + '</b><span>' + esc(x.text) + '</span>' + icon('chevron-right', 14) + '</button>';
+      }).join('') + '</div>' : '<div class="site-allclear">' + icon('check', 18) + '<span>Bekleyen iş yok.</span></div>';
 
       var steps = [];
       if (canManage) {
@@ -437,41 +462,56 @@
             ['İlk duyuruyu yayınla', (sp.announcements || []).length > 0, 'duyuru'],
             ['Bir ödev veya görev ekle', (sp.tasks || []).length > 0, 'gorev'],
             ['Veli görüşme saatlerini aç', (sp.meetings || []).length > 0, 'gorusme'],
-            ['Velileri gruba davet et', members.length > 1, '']
+            ['Velileri gruba davet et', members.length > 1, 'davet']
           ];
         } else {
+          var units = sp.units || [];
           steps = [
-            ['Bina ekle', (sp.buildings || []).length > 0, 'birim'],
-            ['Daireleri sakinlere ata', (sp.units || []).some(function (u) { return u.resident_id; }), 'birim'],
-            ['İlk aidat dönemini oluştur', (sp.dues || []).length > 0, 'hizmet'],
+            ['Bina ve daireleri oluştur', units.length > 0, 'birim'],
+            finance ? ['Daire sakinlerini ekle', (fin.people || []).some(function (p) { return p.person_id; }), 'finsakin'] : ['Daireleri sakinlere ata', units.some(function (u) { return u.resident_id; }), 'birim'],
+            finance ? ['Ödeme hesabı (IBAN) ekle', (fin.accounts || []).length > 0, 'finhesap'] : null,
+            finance ? ['İlk aidatı oluştur', (fin.charges || []).length > 0 || (fin.templates || []).length > 0, 'finborc'] : null,
             ['İlk duyuruyu yayınla', (sp.announcements || []).length > 0, 'duyuru'],
-            ['Komşuları gruba davet et', members.length > 1, '']
-          ];
+            ['Komşuları gruba davet et', members.length > 1, 'davet']
+          ].filter(Boolean);
         }
       }
-      var done = steps.filter(function (s) { return s[1]; }).length;
+      var done = steps.filter(function (x) { return x[1]; }).length;
       var checkHtml = steps.length && done < steps.length ? '<section class="prod-card site-ov-card"><div class="site-section-head"><div><p class="prod-eyebrow site-eyebrow-tight">Kurulum</p><h2 class="site-h-tight">Başlangıç adımları</h2></div><span class="prod-badge">' + done + ' / ' + steps.length + '</span></div>' +
         '<div class="site-progress"><i style="width:' + Math.round(done * 100 / steps.length) + '%"></i></div>' +
-        steps.map(function (s) {
-          return '<button type="button" class="site-check-row' + (s[1] ? ' done' : '') + '" ' + (s[2] ? 'data-site-tab="' + s[2] + '"' : 'data-site-back="1"') + '><span class="site-check-dot" aria-hidden="true">' + (s[1] ? '✓' : '') + '</span><span>' + s[0] + '</span><i aria-hidden="true">›</i></button>';
+        steps.map(function (x) {
+          return '<button type="button" class="site-check-row' + (x[1] ? ' done' : '') + '" data-site-tab="' + x[2] + '"><span class="site-check-dot" aria-hidden="true">' + (x[1] ? icon('check', 12) : '') + '</span><span>' + esc(x[0]) + '</span>' + (x[1] ? '<small>Tamam</small>' : icon('chevron-right', 14)) + '</button>';
         }).join('') + '</section>' : '';
 
       var quick = [];
-      if (canPublish) { quick.push(['duyuru', 'Duyuru yayınla', 'bell']); quick.push(['anket', 'Anket aç', 'chart']); quick.push(['gorev', isVeli ? 'Ödev ekle' : 'Görev ekle', 'check']); }
-      if (canManage) quick.push(['kasa', 'Kasa hareketi', 'bank']);
-      if (canManage && !isVeli) quick.push(['birim', 'Daire bilgilendirmesi', 'home']);
+      if (isVeli) {
+        if (canPublish) { quick.push(['duyuru', 'Duyuru yayınla', 'bell']); quick.push(['anket', 'Anket aç', 'chart']); quick.push(['gorev', 'Ödev ekle', 'check']); }
+        if (canManage) quick.push(['kasa', 'Kasa hareketi', 'bank']);
+      } else if (canManage) {
+        quick.push(['duyuru', 'Duyuru yayınla', 'bell']);
+        if (finance) quick.push(['finborc', 'Aidat veya borç ekle', 'wallet']);
+        quick.push(['kasa', 'Kasa hareketi ekle', 'bank']);
+        quick.push(['anket', 'Anket aç', 'chart']);
+        quick.push(['birim', 'Daireye bilgi gönder', 'home']);
+        quick.push(['talep', 'Arıza kaydı aç', 'flag']);
+      } else {
+        quick.push(['talep', 'Arıza bildir', 'flag']);
+        if (finance) quick.push(['finborc', 'Borcumu öde', 'wallet']);
+        quick.push(['gorus', 'Öneri gönder', 'message']);
+        quick.push(['sohbet', 'Sohbete yaz', 'message']);
+      }
       var quickHtml = quick.length ? '<section class="prod-card site-ov-card"><h2 class="site-h-tight">Hızlı işlemler</h2><div class="site-quick">' + quick.map(function (q) {
-        return '<button type="button" class="site-quick-btn" data-site-tab="' + q[0] + '">' + icon(q[2], 16) + '<span>' + q[1] + '</span></button>';
+        return '<button type="button" class="site-quick-btn" data-site-tab="' + q[0] + '">' + icon(q[2], 16) + '<span>' + esc(q[1]) + '</span></button>';
       }).join('') + '</div></section>' : '';
 
       var recent = (sp.announcements || []).slice(0, 3);
-      var recentHtml = '<section class="prod-card site-ov-card"><div class="site-section-head"><h2 class="site-h-tight">Son duyurular</h2><button type="button" class="prod-linkbtn" data-site-tab="duyuru">Tümü</button></div>' +
+      var recentHtml = '<section class="prod-card site-ov-card"><div class="site-section-head"><h2 class="site-h-tight">Son duyurular</h2><button type="button" class="prod-linkbtn" data-site-tab="duyuru">Tümünü gör</button></div>' +
         (recent.length ? recent.map(function (a) {
-          return '<div class="site-log-row"><div><b>' + esc(a.title || 'Duyuru') + '</b><small>' + (a.created_at ? siteDate(String(a.created_at).slice(0, 10)) : '') + '</small></div></div>';
+          return '<div class="site-log-row"><div><b>' + (a.pinned ? '<span class="site-pin">Sabit</span> ' : '') + esc(a.title || 'Duyuru') + '</b><small>' + (a.created_at ? siteDate(String(a.created_at).slice(0, 10)) : '') + '</small></div></div>';
         }).join('') : '<p class="prod-note">Henüz duyuru yok.</p>') + '</section>';
 
-      var mine = (sp.tasks || []).filter(function (x) { return !x.closed_at && !x.completed_by_me && (!x.assigned_to || x.assigned_to === state.session.user_id); }).slice(0, 3);
-      var mineHtml = mine.length ? '<section class="prod-card site-ov-card"><div class="site-section-head"><h2 class="site-h-tight">Benim görevlerim</h2><button type="button" class="prod-linkbtn" data-site-tab="gorev">Tümü</button></div>' + mine.map(function (x) {
+      var mine = isVeli ? (sp.tasks || []).filter(function (x) { return !x.closed_at && !x.completed_by_me && (!x.assigned_to || x.assigned_to === state.session.user_id); }).slice(0, 3) : [];
+      var mineHtml = mine.length ? '<section class="prod-card site-ov-card"><div class="site-section-head"><h2 class="site-h-tight">Benim görevlerim</h2><button type="button" class="prod-linkbtn" data-site-tab="gorev">Tümünü gör</button></div>' + mine.map(function (x) {
         return '<div class="site-log-row"><div><b>' + esc(x.title) + '</b><small>' + (x.due_date ? 'Son tarih: ' + siteDate(x.due_date) : 'Son tarih yok') + '</small></div></div>';
       }).join('') + '</section>' : '';
 
@@ -557,7 +597,7 @@
 
       if (!canManage) {
         var myCards = units.length ? units.map(function (u) {
-          return '<section class="prod-card site-unit-card mine"><span class="site-unit-ic">🏠</span><div><h3>' + esc(u.building_name) + ' · Daire ' + esc(u.unit_no) + '</h3><p class="prod-sub" style="margin:3px 0 0">' + (u.floor ? esc(u.floor) + ' · ' : '') + 'Daire sorumlusu: ' + esc(publicName(u.resident_display || 'Sen')) + '</p></div></section>';
+          return '<section class="prod-card site-unit-card mine"><span class="site-unit-ic">' + icon('home', 18) + '</span><div><h3>' + esc(u.building_name) + ' · Daire ' + esc(u.unit_no) + '</h3><p class="prod-sub" style="margin:3px 0 0">' + (u.floor ? esc(u.floor) + ' · ' : '') + 'Daire sorumlusu: ' + esc(publicName(u.resident_display || 'Sen')) + '</p></div></section>';
         }).join('') : '<section class="prod-card"><div class="prod-empty"><b>Henüz bir daireye atanmadın</b>Site yöneticisi daire atamasını yaptığında burada görünecek.</div></section>';
         var noticeCards = notices.length ? notices.map(function (n) {
           return '<section class="prod-card group-ann-card"><div class="group-ann-head"><div><span class="site-type-pill">' + esc(n.target_type === 'all' ? 'Tüm site' : n.target_type === 'building' ? n.building_name || 'Bina' : n.unit_no ? 'Daire ' + n.unit_no : 'Daire') + '</span><h3>' + esc(n.title) + '</h3><small>' + esc(publicName(n.creator_display || 'Yönetici')) + ' · ' + siteDateTime(n.created_at) + '</small></div></div>' + (n.body ? '<p class="group-ann-body">' + esc(n.body) + '</p>' : '') + '</section>';
@@ -573,7 +613,7 @@
           }).join('');
           return '<div class="site-unit-row"><div><b>Daire ' + esc(u.unit_no) + '</b><small>' + (u.floor ? esc(u.floor) + ' · ' : '') + (u.resident_display ? esc(publicName(u.resident_display)) : 'Atanmamış') + '</small></div><select class="prod-select site-unit-assign" data-unit-assign="' + u.unit_id + '">' + opts + '</select></div>';
         }).join('') : '<p class="prod-note">Bu binada henüz daire yok.</p>';
-        return '<section class="prod-card site-building-card"><div class="site-building-head"><div><h3>🏢 ' + esc(b.name) + '</h3><small>' + Number(b.unit_count || 0) + ' daire · ' + Number(b.assigned_count || 0) + ' atama</small></div><button class="prod-linkbtn site-danger-link" type="button" data-building-delete="' + b.building_id + '">Binayı sil</button></div><div class="site-unit-list">' + rows + '</div></section>';
+        return '<section class="prod-card site-building-card"><div class="site-building-head"><div><h3>' + icon('home', 16) + ' ' + esc(b.name) + '</h3><small>' + Number(b.unit_count || 0) + ' daire · ' + Number(b.assigned_count || 0) + ' atama</small></div><button class="prod-linkbtn site-danger-link" type="button" data-building-delete="' + b.building_id + '">Binayı sil</button></div><div class="site-unit-list">' + rows + '</div></section>';
       }).join('') : '<section class="prod-card"><div class="prod-empty"><b>Henüz bina yok</b>Önce bina ekleyerek daireleri oluştur.</div></section>';
 
       var buildingOptions = buildings.map(function (b) { return '<option value="' + b.building_id + '">' + esc(b.name) + '</option>'; }).join('');
@@ -637,7 +677,10 @@
       var managerForms = canManage ? '<section class="prod-card site-form-card"><h2>Aidat dönemi oluştur</h2><p class="prod-sub site-sub-tight">Tüm daireler için aylık aidat borcu oluşturur.</p><form id="site-dues-form"><label class="prod-field"><span>Dönem</span><input class="prod-input" type="month" id="dues-period" value="' + new Date().toISOString().slice(0, 7) + '" required></label><div class="prod-row site-row-top"><label class="prod-field site-f1"><span>Daire aidatı (₺)</span><input class="prod-input" type="number" id="dues-amount" min="1" step="0.01" required placeholder="500"></label><label class="prod-field site-f1"><span>Son ödeme</span><input class="prod-input" type="date" id="dues-due"></label></div><button class="prod-btn" type="submit">Aidatları oluştur</button></form><button class="prod-linkbtn" type="button" data-dues-remind="1">Bekleyenlere hatırlatma gönder</button></section>' : '';
       var requestForm = '<section class="prod-card site-form-card"><h2>Arıza / talep bildir</h2><p class="prod-sub site-sub-tight">Site yönetimine ilet; durum değiştiğinde bildirim al.</p><form id="site-request-form"><label class="prod-field"><span>Başlık</span><input class="prod-input" id="request-title" maxlength="160" required></label><label class="prod-field"><span>Açıklama</span><textarea class="prod-textarea" id="request-desc" rows="3" maxlength="2000"></textarea></label><div class="prod-row site-row-top"><label class="prod-field site-f1"><span>Kategori</span><select class="prod-select" id="request-category"><option value="ariza">Arıza</option><option value="temizlik">Temizlik</option><option value="guvenlik">Güvenlik</option><option value="diger">Diğer</option></select></label><label class="prod-field site-f1"><span>Öncelik</span><select class="prod-select" id="request-priority"><option value="normal">Normal</option><option value="low">Düşük</option><option value="high">Yüksek</option><option value="urgent">Acil</option></select></label></div><label class="prod-field"><span>Daire <small>isteğe bağlı</small></span><select class="prod-select" id="request-unit"><option value="">Ortak alan / genel</option>' + selectedUnits + '</select></label><button class="prod-btn" type="submit">Talebi gönder</button></form></section>';
 
-      return '<div class="site-admin-grid"><div class="prod-feed-list">' + stats + '<section class="prod-card"><div class="prod-row" style="justify-content:space-between;align-items:center"><h2 class="site-h-tight">Aidatlar</h2><span class="prod-badge">' + dues.length + ' kayıt</span></div>' + dueRows + '</section><section class="prod-card"><h2>Arıza ve talepler</h2>' + requestCards + '</section></div>' + managerForms + requestForm + '</div>';
+      return '<div class="site-admin-grid"><div class="prod-feed-list">' +
+        '<div class="site-structure-stats"><div><b>' + requests.filter(function (r) { return r.status === 'open'; }).length + '</b><span>Yeni</span></div><div><b>' + requests.filter(function (r) { return r.status === 'in_progress'; }).length + '</b><span>İşlemde</span></div><div><b>' + requests.filter(function (r) { return r.status === 'resolved' || r.status === 'closed'; }).length + '</b><span>Çözüldü</span></div></div>' +
+        (canManage && finance ? '<p class="prod-note site-moved-note">Aidat ve borçlar <button type="button" class="prod-linkbtn" data-site-tab="finborc">Finans → Borç ve aidatlar</button> bölümünde.</p>' : '') +
+        '<section class="prod-card"><h2>Arıza ve talepler</h2>' + requestCards + '</section></div>' + requestForm + '</div>';
     }
 
     function renderSiteLedger() {
@@ -681,7 +724,7 @@
       var canPublish = sp.canManage || sp.isTeacher;
       var list = sp.announcements || [];
       var cards = list.length ? list.map(function (a) {
-        return '<section class="prod-card group-ann-card' + (a.pinned ? ' pinned' : '') + '"><div class="group-ann-head"><div><span class="site-type-pill">' + (a.pinned ? '📌 Sabit duyuru' : 'Duyuru') + '</span><h3>' + esc(a.title) + '</h3><small>' + esc(publicName(a.creator_display || 'Yönetici')) + ' · ' + siteDateTime(a.created_at) + '</small></div>' +
+        return '<section class="prod-card group-ann-card' + (a.pinned ? ' pinned' : '') + '"><div class="group-ann-head"><div><span class="site-type-pill">' + (a.pinned ? 'Sabit duyuru' : 'Duyuru') + '</span><h3>' + esc(a.title) + '</h3><small>' + esc(publicName(a.creator_display || 'Yönetici')) + ' · ' + siteDateTime(a.created_at) + '</small></div>' +
           (canPublish ? '<div class="group-ann-actions"><button class="prod-linkbtn" type="button" data-ann-pin="' + a.id + '" data-pinned="' + (a.pinned ? '1' : '0') + '">' + (a.pinned ? 'Sabit kaldır' : 'Sabitle') + '</button><button class="prod-linkbtn site-danger-link" type="button" data-ann-delete="' + a.id + '">Sil</button></div>' : '') + '</div>' +
           (a.body ? '<p class="group-ann-body">' + esc(a.body) + '</p>' : '') + '</section>';
       }).join('') : '<section class="prod-card"><div class="prod-empty"><b>Henüz duyuru yok</b>' + (canPublish ? 'İlk duyuruyu yayınlayarak grubu bilgilendir.' : 'Yönetici duyuru yayınladığında burada görünecek.') + '</div></section>';
@@ -818,22 +861,22 @@
     function renderSiteFeedback() {
       var sp = state.sitePanel;
       var isVeli = !!(sp.group && sp.group.kind === 'veli');
-      var kinds = { suggestion: 'Öneri', complaint: 'Şikayet' };
+      var kinds = { suggestion: 'Öneri', complaint: 'Şikâyet' };
       var statuses = { new: 'Yeni', reviewing: 'İnceleniyor', resolved: 'Çözüldü' };
       var list = sp.feedback.length ? sp.feedback.map(function (x) {
         var publication = x.published ? '<span class="site-status-pill resolved">Yayında</span>' : '<span class="site-status-pill new">Onay bekliyor</span>';
-        return '<section class="prod-card site-feedback-card"><div class="site-item-head"><div><div class="site-badge-line">' + publication + '<span class="site-status-pill ' + x.status + '">' + esc(statuses[x.status] || x.status) + '</span></div><h3>' + (x.kind === 'complaint' ? '⚠️ ' : '💡 ') + esc(x.title) + '</h3><small>' + esc(kinds[x.kind] || '') + ' · ' + siteDate(x.created_at) + (x.published_at ? ' · Yayın: ' + siteDate(x.published_at) : '') + '</small></div>' +
+        return '<section class="prod-card site-feedback-card"><div class="site-item-head"><div><div class="site-badge-line">' + publication + '<span class="site-status-pill ' + x.status + '">' + esc(statuses[x.status] || x.status) + '</span></div><h3>' + esc(x.title) + '</h3><small>' + esc(kinds[x.kind] || '') + ' · ' + siteDate(x.created_at) + (x.published_at ? ' · Yayın: ' + siteDate(x.published_at) : '') + '</small></div>' +
           (sp.canManage ? '<div class="site-feedback-actions">' +
             '<button class="prod-linkbtn ' + (x.published ? 'site-danger-link' : '') + '" data-feedback-publish="' + x.id + '" data-feedback-published="' + (x.published ? '1' : '0') + '">' + (x.published ? 'Yayından kaldır' : 'Yayınla') + '</button>' +
             '<select class="prod-select site-status-select" data-feedback-status="' + x.id + '"><option value="new"' + (x.status === 'new' ? ' selected' : '') + '>Yeni</option><option value="reviewing"' + (x.status === 'reviewing' ? ' selected' : '') + '>İnceleniyor</option><option value="resolved"' + (x.status === 'resolved' ? ' selected' : '') + '>Çözüldü</option></select>' +
             '<button class="prod-linkbtn site-danger-link" type="button" data-feedback-delete="' + x.id + '">Sil</button></div>' : '') + '</div>' +
           (x.body ? '<p class="prod-sub" style="margin:8px 0 0">' + esc(x.body) + '</p>' : '') + '</section>';
-      }).join('') : '<section class="prod-card"><div class="prod-empty">Henüz öneri veya şikayet yok.</div></section>';
+      }).join('') : '<section class="prod-card"><div class="prod-empty">Henüz öneri veya şikâyet yok.</div></section>';
       var feedbackIntro = isVeli
         ? 'Sınıf yönetimine veya öğretmene iletmek istediğin konuyu yaz. Gönderin öğretmen onayından sonra veli grubuna yayınlanır.'
         : 'Site yönetimine iletmek istediğin konuyu yaz. Gönderin yönetici onayından sonra gruba yayınlanır.';
-      var form = '<section class="prod-card site-form-card"><h2>' + (isVeli ? 'Öğretmene öneri / şikayet gönder' : 'Öneri / şikayet gönder') + '</h2><p class="prod-sub site-sub-tight">' + feedbackIntro + '</p><form id="site-feedback-form">' +
-        '<label class="prod-field"><span>Tür</span><select class="prod-select" id="site-feedback-kind"><option value="suggestion">Öneri</option><option value="complaint">Şikayet</option></select></label>' +
+      var form = '<section class="prod-card site-form-card"><h2>' + (isVeli ? 'Öğretmene öneri / şikâyet gönder' : 'Öneri / şikâyet gönder') + '</h2><p class="prod-sub site-sub-tight">' + feedbackIntro + '</p><form id="site-feedback-form">' +
+        '<label class="prod-field"><span>Tür</span><select class="prod-select" id="site-feedback-kind"><option value="suggestion">Öneri</option><option value="complaint">Şikâyet</option></select></label>' +
         '<label class="prod-field"><span>Başlık</span><input class="prod-input" id="site-feedback-title" maxlength="120" required></label>' +
         '<label class="prod-field"><span>Detay</span><textarea class="prod-textarea" id="site-feedback-body" rows="4" maxlength="1000"></textarea></label>' +
         '<button class="prod-btn" type="submit">Gönder</button></form>' +
@@ -1263,6 +1306,7 @@
       if (state.sitePanel && state.sitePanel.staffOnly) { bindStaffPanel(); return; }
       bindGroupDetail();
       bindSiteNav();
+      document.querySelectorAll('[data-site-nav-switch]').forEach(function (b) { b.onclick = function () { state.sitePanel.navSheet = !state.sitePanel.navSheet; renderApp(); }; });
       bindSiteFullscreen();
       document.querySelectorAll('[data-site-back]').forEach(function (b) {
         b.onclick = function () { try { document.body.classList.remove('site-admin-fs'); delete document.body.dataset.siteFsFallback; } catch (x) {} state.view = 'groups'; renderApp(); };
@@ -1270,6 +1314,8 @@
       document.querySelectorAll('[data-site-tab]').forEach(function (b) {
         b.onclick = function () {
           state.sitePanel.tab = b.dataset.siteTab;
+          state.sitePanel.navSheet = false;
+          try { if (window.matchMedia && window.matchMedia('(max-width: 900px)').matches) window.scrollTo(0, 0); } catch (x) {}
           if (b.dataset.siteNavGroup != null) {
             state.sitePanel.siteNavOpen = {};
             document.querySelectorAll('[data-site-nav-toggle]').forEach(function (x) { state.sitePanel.siteNavOpen[Number(x.dataset.siteNavToggle)] = false; });
@@ -1561,7 +1607,7 @@
       });
       document.querySelectorAll('[data-feedback-delete]').forEach(function (b) {
         b.onclick = async function () {
-          var sure = await siteConfirm({ title: 'Kaydı sil?', text: 'Bu öneri/şikayet kaydı gruptan tamamen kaldırılacak. Bu işlem geri alınamaz.', confirmLabel: 'Sil', cancelLabel: 'Vazgeç', danger: true });
+          var sure = await siteConfirm({ title: 'Kaydı sil?', text: 'Bu öneri/şikâyet kaydı gruptan tamamen kaldırılacak. Bu işlem geri alınamaz.', confirmLabel: 'Sil', cancelLabel: 'Vazgeç', danger: true });
           if (!sure) return;
           try {
             await api('/rest/v1/rpc/site_delete_feedback', { method: 'POST', body: JSON.stringify({ p_feedback_id: b.dataset.feedbackDelete }) });
