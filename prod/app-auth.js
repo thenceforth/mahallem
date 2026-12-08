@@ -618,11 +618,12 @@
           return;
         }
         state.view = 'feed';
-        await loadFeed();
-        await refreshUnreadNotifications();
+        var feedErr = null;
+        var feedP = loadFeed().catch(function (fe) { feedErr = fe; });
+        refreshUnreadNotifications();
         var restored = false;
         try { restored = !!(window.MHRoute && (await window.MHRoute.restore())); } catch (re) { restored = false; }
-        if (!restored) renderApp();
+        if (!restored) { await feedP; if (feedErr) throw feedErr; renderApp(); }
         startUnreadPolling();
       } catch (e) {
         clearSession();

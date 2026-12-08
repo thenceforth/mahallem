@@ -168,10 +168,13 @@
         f.templates = r[5] || [];
         f.payments = r[6] || [];
         f.disputes = r[7] || [];
-        f.removed = manager ? (await optional(function () { return rpc('site_fin_removed_members', { p_group_id: gid }); }, [])) : [];
-        f.outbox = manager ? (await optional(function () { return rpc('site_fin_outbox_list', { p_group_id: gid }); }, [])) : [];
-        f.audit = manager ? (await optional(function () { return rpc('site_fin_audit_list', { p_group_id: gid }); }, [])) : [];
-        f.views = manager ? (await optional(function () { return rpc('site_fin_views', { p_group_id: gid }); }, [])) : [];
+        var mx = manager ? await Promise.all([
+          optional(function () { return rpc('site_fin_removed_members', { p_group_id: gid }); }, []),
+          optional(function () { return rpc('site_fin_outbox_list', { p_group_id: gid }); }, []),
+          optional(function () { return rpc('site_fin_audit_list', { p_group_id: gid }); }, []),
+          optional(function () { return rpc('site_fin_views', { p_group_id: gid }); }, [])
+        ]) : [[], [], [], []];
+        f.removed = mx[0]; f.outbox = mx[1]; f.audit = mx[2]; f.views = mx[3];
         f.loaded = true;
       } catch (e) {
         f.error = e.message || 'Mali işler verileri yüklenemedi.';

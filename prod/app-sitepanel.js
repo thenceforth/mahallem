@@ -85,77 +85,94 @@
       try {
         var base = '/rest/v1/';
         var q = '&group_id=eq.' + encodeURIComponent(gid);
-        var res = await Promise.all([
-          api(base + 'group_ledger?select=id,created_by,kind,title,amount,entry_date,note,created_at' + q + '&order=entry_date.desc&limit=100'),
-          api(base + 'group_polls?select=id,created_by,question,options,closed,created_at' + q + '&order=created_at.desc&limit=50'),
-          api(base + 'group_poll_votes?select=poll_id,profile_id,option_index,custom_text&limit=500'),
-          api(base + 'group_feedback?select=id,created_by,kind,title,body,status,published,published_at,created_at' + q + '&order=created_at.desc&limit=100'),
-          api(base + 'group_events?select=id,created_by,kind,title,description,starts_at,place,meeting_id,created_at' + q + '&order=created_at.desc&limit=100')
+        // Birbirinden bağımsız yüklemeler aynı anda yapılır (önceden 7 ayrı tur bekleniyordu)
+        await Promise.all([
+          (async function () {
+            var res = await Promise.all([
+              api(base + 'group_ledger?select=id,created_by,kind,title,amount,entry_date,note,created_at' + q + '&order=entry_date.desc&limit=100'),
+              api(base + 'group_polls?select=id,created_by,question,options,closed,created_at' + q + '&order=created_at.desc&limit=50'),
+              api(base + 'group_poll_votes?select=poll_id,profile_id,option_index,custom_text&limit=500'),
+              api(base + 'group_feedback?select=id,created_by,kind,title,body,status,published,published_at,created_at' + q + '&order=created_at.desc&limit=100'),
+              api(base + 'group_events?select=id,created_by,kind,title,description,starts_at,place,meeting_id,created_at' + q + '&order=created_at.desc&limit=100')
+            ]);
+            sp.ledger = res[0] || [];
+            sp.polls = res[1] || [];
+            sp.votes = res[2] || [];
+            sp.feedback = res[3] || [];
+            sp.events = res[4] || [];
+          })(),
+          (async function () {
+            if (sp.group && sp.group.kind === 'veli') {
+              try { sp.meetings = await api('/rest/v1/rpc/veli_meeting_slots', { method: 'POST', body: JSON.stringify({ p_group_id: gid }) }) || []; }
+              catch (e) { sp.meetings = []; }
+            } else { sp.meetings = []; }
+          })(),
+          (async function () {
+            try {
+              var extra = await Promise.all([
+                api('/rest/v1/rpc/group_announcements_list', { method: 'POST', body: JSON.stringify({ p_group_id: gid }) }),
+                api('/rest/v1/rpc/group_tasks_list', { method: 'POST', body: JSON.stringify({ p_group_id: gid }) }),
+                api('/rest/v1/rpc/group_event_rsvps_list', { method: 'POST', body: JSON.stringify({ p_group_id: gid }) })
+              ]);
+              sp.announcements = extra[0] || [];
+              sp.tasks = extra[1] || [];
+              sp.rsvps = extra[2] || [];
+            } catch (e) {
+              sp.announcements = []; sp.tasks = []; sp.rsvps = [];
+            }
+          })(),
+          (async function () {
+            sp.buildings = []; sp.units = []; sp.unitNotices = [];
+            if (sp.group && sp.group.kind === 'site') {
+              try {
+                var structure = await Promise.all([
+                  api('/rest/v1/rpc/site_building_list', { method: 'POST', body: JSON.stringify({ p_group_id: gid }) }),
+                  api('/rest/v1/rpc/site_unit_list', { method: 'POST', body: JSON.stringify({ p_group_id: gid }) }),
+                  api('/rest/v1/rpc/site_unit_notices_list', { method: 'POST', body: JSON.stringify({ p_group_id: gid }) }),
+                  api('/rest/v1/rpc/site_dues_list', { method: 'POST', body: JSON.stringify({ p_group_id: gid }) }),
+                  api('/rest/v1/rpc/site_requests_list', { method: 'POST', body: JSON.stringify({ p_group_id: gid }) })
+                ]);
+                sp.buildings = structure[0] || [];
+                sp.units = structure[1] || [];
+                sp.unitNotices = structure[2] || [];
+                sp.dues = structure[3] || [];
+                sp.requests = structure[4] || [];
+              } catch (e) { sp.buildings = []; sp.units = []; sp.unitNotices = []; sp.dues = []; sp.requests = []; }
+            }
+          })(),
+          (async function () {
+            if (sp.group && sp.group.kind === 'site') {
+              sp.shifts = []; sp.opsTasks = []; sp.incidents = []; sp.staff = [];
+              if (sp.canManage) {
+                try { sp.shifts = await api('/rest/v1/rpc/group_shift_list', { method: 'POST', body: JSON.stringify({ p_group_id: gid }) }) || []; } catch (e) { sp.shifts = []; }
+                await ops.load(sp, true);
+              }
+              sp.plates = [];
+              if (sp.canManage) {
+                try { sp.plates = await api('/rest/v1/rpc/group_plate_list', { method: 'POST', body: JSON.stringify({ p_group_id: gid, p_q: sp.plateQ || null, p_limit: 100 }) }) || []; } catch (e) { sp.plates = []; }
+              }
+            }
+          })(),
+          (async function () {
+            if (sp.group && sp.group.kind === 'veli') {
+              try {
+                var cls = await Promise.all([
+                  api('/rest/v1/rpc/veli_students_list', { method: 'POST', body: JSON.stringify({ p_group_id: gid }) }),
+                  api('/rest/v1/rpc/veli_forms_list', { method: 'POST', body: JSON.stringify({ p_group_id: gid }) }),
+                  api('/rest/v1/rpc/veli_form_responses_list', { method: 'POST', body: JSON.stringify({ p_group_id: gid }) })
+                ]);
+                sp.students = cls[0] || [];
+                sp.forms = cls[1] || [];
+                sp.formResponses = cls[2] || [];
+              } catch (e) { sp.students = []; sp.forms = []; sp.formResponses = []; }
+            }
+          })(),
+          (async function () {
+            if (sp.group && sp.group.kind === 'site' && finance) {
+              try { await finance.load(sp); } catch (finErr) { sp.fin = sp.fin || { tab: 'ozet', error: finErr.message || 'Mali işler yüklenemedi.' }; }
+            }
+          })()
         ]);
-        sp.ledger = res[0] || [];
-        sp.polls = res[1] || [];
-        sp.votes = res[2] || [];
-        sp.feedback = res[3] || [];
-        sp.events = res[4] || [];
-        if (sp.group && sp.group.kind === 'veli') {
-          try { sp.meetings = await api('/rest/v1/rpc/veli_meeting_slots', { method: 'POST', body: JSON.stringify({ p_group_id: gid }) }) || []; }
-          catch (e) { sp.meetings = []; }
-        } else { sp.meetings = []; }
-        try {
-          var extra = await Promise.all([
-            api('/rest/v1/rpc/group_announcements_list', { method: 'POST', body: JSON.stringify({ p_group_id: gid }) }),
-            api('/rest/v1/rpc/group_tasks_list', { method: 'POST', body: JSON.stringify({ p_group_id: gid }) }),
-            api('/rest/v1/rpc/group_event_rsvps_list', { method: 'POST', body: JSON.stringify({ p_group_id: gid }) })
-          ]);
-          sp.announcements = extra[0] || [];
-          sp.tasks = extra[1] || [];
-          sp.rsvps = extra[2] || [];
-        } catch (e) {
-          sp.announcements = []; sp.tasks = []; sp.rsvps = [];
-        }
-        sp.buildings = []; sp.units = []; sp.unitNotices = [];
-        if (sp.group && sp.group.kind === 'site') {
-          try {
-            var structure = await Promise.all([
-              api('/rest/v1/rpc/site_building_list', { method: 'POST', body: JSON.stringify({ p_group_id: gid }) }),
-              api('/rest/v1/rpc/site_unit_list', { method: 'POST', body: JSON.stringify({ p_group_id: gid }) }),
-              api('/rest/v1/rpc/site_unit_notices_list', { method: 'POST', body: JSON.stringify({ p_group_id: gid }) }),
-              api('/rest/v1/rpc/site_dues_list', { method: 'POST', body: JSON.stringify({ p_group_id: gid }) }),
-              api('/rest/v1/rpc/site_requests_list', { method: 'POST', body: JSON.stringify({ p_group_id: gid }) })
-            ]);
-            sp.buildings = structure[0] || [];
-            sp.units = structure[1] || [];
-            sp.unitNotices = structure[2] || [];
-            sp.dues = structure[3] || [];
-            sp.requests = structure[4] || [];
-          } catch (e) { sp.buildings = []; sp.units = []; sp.unitNotices = []; sp.dues = []; sp.requests = []; }
-        }
-        if (sp.group && sp.group.kind === 'site') {
-          sp.shifts = []; sp.opsTasks = []; sp.incidents = []; sp.staff = [];
-          if (sp.canManage) {
-            try { sp.shifts = await api('/rest/v1/rpc/group_shift_list', { method: 'POST', body: JSON.stringify({ p_group_id: gid }) }) || []; } catch (e) { sp.shifts = []; }
-            await ops.load(sp, true);
-          }
-          sp.plates = [];
-          if (sp.canManage) {
-            try { sp.plates = await api('/rest/v1/rpc/group_plate_list', { method: 'POST', body: JSON.stringify({ p_group_id: gid, p_q: sp.plateQ || null, p_limit: 100 }) }) || []; } catch (e) { sp.plates = []; }
-          }
-        }
-        if (sp.group && sp.group.kind === 'veli') {
-          try {
-            var cls = await Promise.all([
-              api('/rest/v1/rpc/veli_students_list', { method: 'POST', body: JSON.stringify({ p_group_id: gid }) }),
-              api('/rest/v1/rpc/veli_forms_list', { method: 'POST', body: JSON.stringify({ p_group_id: gid }) }),
-              api('/rest/v1/rpc/veli_form_responses_list', { method: 'POST', body: JSON.stringify({ p_group_id: gid }) })
-            ]);
-            sp.students = cls[0] || [];
-            sp.forms = cls[1] || [];
-            sp.formResponses = cls[2] || [];
-          } catch (e) { sp.students = []; sp.forms = []; sp.formResponses = []; }
-        }
-        if (sp.group && sp.group.kind === 'site' && finance) {
-          try { await finance.load(sp); } catch (finErr) { sp.fin = sp.fin || { tab: 'ozet', error: finErr.message || 'Mali işler yüklenemedi.' }; }
-        }
       } catch (e) {
         sp.error = e.message || 'Site yönetimi verileri yüklenemedi.';
       } finally {
