@@ -3,6 +3,7 @@
   'use strict';
   window.MHMods = window.MHMods || {};
   window.MHMods.team = function (ctx) {
+    function safeUrl(u) { var s = String(u || '').trim(); if (!s) return ''; if (!/^https?:\/\//i.test(s)) s = 'https://' + s; try { var x = new URL(s); return (x.protocol === 'https:' || x.protocol === 'http:') ? x.toString() : ''; } catch (e) { return ''; } }
     var state = ctx.state, esc = ctx.esc, icon = ctx.icon, toast = ctx.toast;
     state.team = state.team || { gid: null, data: null, loading: false, error: '', open: '' };
     state.teamReq = state.teamReq || { key: '', loading: false, mine: [], inbox: [], insts: [] };
@@ -280,7 +281,7 @@
           field('Not', '<textarea class="prod-textarea" name="note" rows="2" maxlength="500">' + esc(a.note || '') + '</textarea>') + '<button class="prod-btn" type="submit">Kaydet</button></form>';
       } else {
         out += a.name || a.note ? '<div class="team-item"><b>' + esc(a.name || 'Toplanma alanı') + '</b>' + (a.note ? '<p>' + esc(a.note) + '</p>' : '') +
-          (a.map_url ? '<a class="prod-btn sm ghost" href="' + esc(a.map_url) + '" target="_blank" rel="noopener nofollow">' + icon('pin', 14) + ' Haritada aç</a>' : '') + '</div>'
+          (a.map_url && safeUrl(a.map_url) ? '<a class="prod-btn sm ghost" href="' + esc(safeUrl(a.map_url)) + '" target="_blank" rel="noopener nofollow">' + icon('pin', 14) + ' Haritada aç</a>' : '') + '</div>'
           : '<div class="prod-empty">Toplanma alanı henüz eklenmedi.</div>';
       }
 

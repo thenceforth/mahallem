@@ -3,6 +3,7 @@
   // institution modülü. app.js içinden window.MHMods.institution(ctx) ile kurulur.
   window.MHMods = window.MHMods || {};
   window.MHMods.institution = function (ctx) {
+    function safeUrl(u) { var s = String(u || '').trim(); if (!s) return ''; if (!/^https?:\/\//i.test(s)) s = 'https://' + s; try { var x = new URL(s); return (x.protocol === 'https:' || x.protocol === 'http:') ? x.toString() : ''; } catch (e) { return ''; } }
     var esc = ctx.esc, icon = ctx.icon, verifyBadge = ctx.verifyBadge, siteConfirm = ctx.siteConfirm, toast = ctx.toast, initials = ctx.initials, api = ctx.api, renderApp = ctx.renderApp, openImageCrop = ctx.openImageCrop, uploadProfileImage = ctx.uploadProfileImage, instAvatar = ctx.instAvatar, state = ctx.state;
     async function openInstitutionInfo(id) {
       var existing = document.getElementById('inst-info-modal');
@@ -27,7 +28,7 @@
         var contacts = '';
         if (x.contact_phone) contacts += '<a class="inst-info-row" href="tel:' + esc(String(x.contact_phone).replace(/[^+0-9]/g, '')) + '"><span class="inst-info-ic">' + icon('phone', 16) + '</span><span><small>Telefon</small><b>' + esc(x.contact_phone) + '</b></span></a>';
         if (x.contact_email) contacts += '<a class="inst-info-row" href="mailto:' + esc(x.contact_email) + '"><span class="inst-info-ic">' + icon('mail', 16) + '</span><span><small>E-posta</small><b>' + esc(x.contact_email) + '</b></span></a>';
-        if (x.contact_website) contacts += '<a class="inst-info-row" href="' + esc(x.contact_website) + '" target="_blank" rel="noopener"><span class="inst-info-ic">' + icon('globe', 16) + '</span><span><small>Web sitesi</small><b>' + esc(x.contact_website.replace(/^https?:\/\//i, '')) + '</b></span></a>';
+        if (x.contact_website && safeUrl(x.contact_website)) contacts += '<a class="inst-info-row" href="' + esc(safeUrl(x.contact_website)) + '" target="_blank" rel="noopener"><span class="inst-info-ic">' + icon('globe', 16) + '</span><span><small>Web sitesi</small><b>' + esc(x.contact_website.replace(/^https?:\/\//i, '')) + '</b></span></a>';
         if (x.contact_address) contacts += '<div class="inst-info-row"><span class="inst-info-ic">' + icon('pin', 16) + '</span><span><small>Adres</small><b>' + esc(x.contact_address) + '</b></span></div>';
         if (!contacts) contacts = '<div class="inst-info-empty">Kurum henüz iletişim bilgisi eklemedi.</div>';
         wrap.innerHTML = '<section class="prod-modal inst-info-modal" role="dialog" aria-modal="true" aria-labelledby="inst-info-title">' +
