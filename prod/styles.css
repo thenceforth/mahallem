@@ -5073,3 +5073,49 @@ body.site-admin-fs .site-admin-content, body.site-admin-fs .site-kpis, body.site
 .site-structure-toolbar { display: flex; align-items: center; gap: 9px; margin: 0 0 10px; color: var(--prod-muted); font-size: 11px; }
 .site-structure-toolbar .prod-btn { flex: none; }
 @media (max-width: 620px) { .site-structure-toolbar { align-items: flex-start; flex-direction: column; gap: 5px; } }
+
+/* Site yönetimi: sol gezinme + sağ içerik düzeni */
+.site-admin { display: grid; grid-template-columns: 258px minmax(0, 1fr); column-gap: 20px; align-items: start; max-width: 1360px; }
+.site-admin-head { grid-column: 1 / -1; margin-bottom: 14px; }
+.site-admin .site-nav { grid-column: 1; grid-row: 2 / span 2; position: sticky; top: 18px; display: flex; flex-direction: column; gap: 5px; align-self: start; margin: 0; max-width: none; overflow: visible; }
+.site-admin .site-note, .site-admin .site-admin-content { min-width: 0; }
+.site-kpis { grid-column: 2; grid-row: 2; margin: 0 0 14px; }
+.site-admin-content { grid-column: 2; grid-row: 3; min-width: 0; }
+.site-admin--focus .site-kpis { display: none; }
+.site-admin--focus .site-admin-content { grid-row: 2 / span 2; }
+.site-admin .site-nav .site-admin-tabs { display: flex; flex-direction: column; gap: 2px; padding: 2px 7px 8px; }
+.site-admin .site-nav .site-admin-tab { width: 100%; justify-content: flex-start; white-space: normal; min-height: 34px; }
+.site-admin .site-nav-toggle { min-height: 32px; }
+.site-breadcrumb { display: flex; align-items: center; gap: 6px; margin: 0 0 9px; color: var(--prod-muted); font-size: 10.5px; font-weight: 650; }
+.site-breadcrumb span { opacity: .8; } .site-breadcrumb i { font-style: normal; opacity: .4; } .site-breadcrumb b { color: var(--prod-ink); font-weight: 750; }
+body.site-admin-fs .site-admin .site-nav { top: 96px; }
+body.site-admin-fs .site-admin-head { margin-bottom: 14px; }
+@media (max-width: 980px) {
+  .site-admin { display: block; max-width: none; }
+  .site-admin-head { margin-bottom: 14px; }
+  .site-admin .site-nav { position: static; display: flex; margin-bottom: 14px; }
+  .site-kpis { margin-bottom: 14px; }
+  .site-admin .site-nav .site-admin-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .site-admin .site-nav .site-admin-tab { min-height: 38px; }
+  .site-admin--focus .site-admin-content { grid-row: auto; }
+}
+@media (max-width: 560px) {
+  .site-admin .site-nav .site-admin-tabs { grid-template-columns: 1fr; }
+}
+
+/* Site yönetimi açıkken uygulama kabuğunu sadeleştir: tek gezinme alanı kalsın */
+body:has(.site-admin) .prod-shell { grid-template-columns: minmax(0, 1fr); }
+body:has(.site-admin) .prod-shell-side, body:has(.site-admin) .prod-shell-rail { display: none !important; }
+body:has(.site-admin) .prod-shell-main { max-width: none; min-width: 0; width: 100%; }
+body:has(.site-admin) .site-admin { max-width: 1380px; margin-left: auto; margin-right: auto; }
+
+/* Site yönetimi sayfa başlığı ve hızlı işlemler */
+.site-page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin: 0 0 12px; }
+.site-page-head h2 { margin: 0 0 3px; font-size: 21px; letter-spacing: -.035em; }
+.site-page-head p { margin: 0; color: var(--prod-muted); font-size: 12px; line-height: 1.45; max-width: 620px; }
+.site-page-head .prod-eyebrow { margin-bottom: 4px; }
+.site-page-actions { display: flex; align-items: center; gap: 7px; flex: none; }
+.site-page-actions .prod-btn { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; }
+.site-page-actions .prod-btn svg { flex: none; }
+.site-admin--focus .site-breadcrumb { margin-top: 1px; }
+@media (max-width: 720px) { .site-page-head { align-items: flex-start; flex-direction: column; } .site-page-actions { width: 100%; } .site-page-actions .prod-btn { flex: 1; justify-content: center; } }

@@ -343,14 +343,14 @@
       sp.ledger.forEach(function (x) { balance += x.kind === 'income' ? Number(x.amount) || 0 : -(Number(x.amount) || 0); });
       var openPolls = sp.polls.filter(function (p) { return !p.closed; }).length;
       var pendingFeedback = sp.feedback.filter(function (f) { return f.status === 'new'; }).length;
-      var GRP = ['Grup', [['ozet', 'Özet', 'home'], ['uyeler', 'Üyeler', 'users'], ['sohbet', 'Sohbet', 'message']].concat(sp.canManage ? [['davet', 'Davet', 'plus'], ['ayar', 'Ayarlar', 'gear']] : [])];
+      var GRP = ['Genel', [['ozet', 'Özet', 'home'], ['uyeler', 'Üyeler', 'users'], ['sohbet', 'Sohbet', 'message']].concat(sp.canManage ? [['davet', 'Davet', 'plus'], ['ayar', 'Ayarlar', 'gear']] : [])];
       var G = isVeli ? [
         GRP,
         ['Sınıf', [['sinif', 'Sınıf listesi', 'users'], ['gorusme', 'Veli Görüşmeleri', 'calendar'], ['kasa', 'Sınıf Kasası', 'bank']]],
         ['İletişim', [['duyuru', 'Duyurular', 'bell'], ['gorev', 'Ödev & Görevler', 'check'], ['anket', 'Anketler', 'chart'], ['gorus', 'Öneri & Şikayet', 'message'], ['toplanti', 'Toplantı & Etkinlik', 'calendar']]]
       ] : [
         GRP,
-        ['Site', [['birim', 'Bina & Daire', 'home'], ['finans', 'Mali İşler', 'wallet'], ['hizmet', 'Aidat & Talepler', 'wallet'], ['kasa', 'Kasa ve Harcamalar', 'bank']]],
+        ['Yapı & Finans', [['birim', 'Bina & Daire', 'home'], ['finans', 'Mali İşler', 'wallet'], ['hizmet', 'Aidat & Talepler', 'wallet'], ['kasa', 'Kasa ve Harcamalar', 'bank']]],
         ['İletişim', [['duyuru', 'Duyurular', 'bell'], ['anket', 'Anketler', 'chart'], ['gorus', 'Öneri & Şikayet', 'message'], ['toplanti', 'Toplantı & Etkinlik', 'calendar']]],
         ['Operasyon', [['ogorev', 'Görevler', 'check'], ['vardiya', 'Vardiya', 'clock'], ['plaka', 'Plaka Defteri', 'shield'], ['olay', 'Olay & Arıza', 'bell'], ['personel', 'Personel', 'users']]]
       ];
@@ -391,10 +391,13 @@
       else if (sp.tab === 'sinif') content = renderVeliClass();
       else if (sp.tab === 'uyeler' || sp.tab === 'davet' || sp.tab === 'ayar') content = renderGroupTab(sp.tab, sp);
       else content = renderSiteEvents();
-      return '<div class="site-admin">' +
+      var currentTabLabel = 'Site yönetimi';
+      G.forEach(function (grp) { grp[1].forEach(function (t) { if (t[0] === sp.tab) currentTabLabel = t[1]; }); });
+      var showKpis = sp.tab === 'ozet';
+      return '<div class="site-admin' + (showKpis ? '' : ' site-admin--focus') + '">' +
         '<div class="site-admin-head"><div class="site-admin-logo">' + icon(isVeli ? 'users' : 'bank', 24) + '</div>' +
           '<div class="site-admin-head-b"><p class="prod-eyebrow">' + (isVeli ? 'Veli grubu yönetimi paneli' : 'Site yönetimi paneli') + '</p><h1>' + esc(g.name) + '</h1>' +
-          '<p class="prod-sub">' + members.length + ' üye · ' + (sp.canManage ? 'Yönetici görünümü' : 'Üye görünümü') + '</p></div>' +
+          '<p class="prod-sub">' + members.length + ' üye · ' + (sp.canManage ? 'Yönetici görünümü' : 'Üye görünümü') + ' · ' + esc(currentTabLabel) + '</p></div>' +
           '<div class="site-admin-head-actions"><button type="button" class="prod-btn ghost sm site-fs-btn" data-site-fullscreen aria-pressed="false">' + siteExpandIcon(false) + '<span>Tam ekran</span></button>' +
           '<button class="prod-btn ghost sm" data-site-back="1">← Gruplarım</button></div></div>' +
         '<div class="site-kpis">' +
@@ -402,7 +405,7 @@
           '<button type="button" class="site-kpi" data-site-tab="' + (isVeli ? 'sinif' : 'birim') + '"><span>' + (isVeli ? 'Veli sayısı' : 'Grup üyesi') + '</span><b>' + members.length + '</b><small>' + (isVeli ? 'Aktif veli' : 'Aktif sakin') + '</small></button>' +
           '<button type="button" class="site-kpi' + (openPolls ? ' hot' : '') + '" data-site-tab="anket"><span>Açık anket</span><b>' + openPolls + '</b><small>' + sp.polls.length + ' toplam anket</small></button>' +
           '<button type="button" class="site-kpi' + (pendingFeedback ? ' hot' : '') + '" data-site-tab="gorus"><span>Bekleyen talep</span><b>' + pendingFeedback + '</b><small>' + sp.feedback.length + ' toplam kayıt</small></button>' +
-        '</div>' + tabHtml + '<div class="site-admin-content">' + content + '</div></div>';
+        '</div>' + tabHtml + '<div class="site-admin-content"><div class="site-breadcrumb"><span>Site yönetimi</span><i>/</i><b>' + esc(currentTabLabel) + '</b></div>' + content + '</div></div>';
     }
 
     function renderSiteOverview(isVeli) {
@@ -574,9 +577,7 @@
       }).join('') : '<section class="prod-card"><div class="prod-empty"><b>Henüz bina yok</b>Önce bina ekleyerek daireleri oluştur.</div></section>';
 
       var buildingOptions = buildings.map(function (b) { return '<option value="' + b.building_id + '">' + esc(b.name) + '</option>'; }).join('');
-      var forms = '<section class="prod-card site-form-card"><h2>Bina ekle</h2><p class="prod-sub site-sub-tight">Bir sitede en fazla 30 bina kaydı olabilir.</p><form id="site-building-form"><label class="prod-field"><span>Bina adı</span><input class="prod-input" id="site-building-name" maxlength="80" required placeholder="Örn. A Blok"></label><button class="prod-btn" type="submit">Bina ekle</button></form></section>' +
-        '<section class="prod-card site-form-card"><h2>Daire ekle</h2><p class="prod-sub site-sub-tight">Toplam 500 daire sınırı vardır.</p><form id="site-units-form"><label class="prod-field"><span>Bina</span><select class="prod-select" id="site-unit-building" required>' + buildingOptions + '</select></label><div class="prod-row site-row-top"><label class="prod-field site-f1"><span>İlk daire no</span><input class="prod-input" type="number" id="site-unit-start" min="1" value="1" required><small>Numaralandırmanın başlayacağı daire.</small></label><label class="prod-field site-f1"><span>Daire adedi</span><input class="prod-input" type="number" id="site-unit-count" min="1" max="100" value="10" required><small>Kaç daire oluşturulacak.</small></label><label class="prod-field site-f1"><span>Kat</span><input class="prod-input" id="site-unit-floor" maxlength="20" placeholder="Örn. 3"><small>Tüm bu dairelere uygulanır.</small></label></div><p class="prod-note" id="site-unit-range-hint">Örnek: ilk daire no 1, adet 10 → 1–10 arası 10 daire oluşturulur.</p><button class="prod-btn" type="submit">Daireleri oluştur</button></form></section>' +
-        '<section class="prod-card site-form-card"><h2>Daire bilgilendirmesi gönder</h2><p class="prod-sub site-sub-tight">Yalnızca hedef dairelerin sorumlularına bildirim gider.</p><form id="site-unit-notice-form"><label class="prod-field"><span>Başlık</span><input class="prod-input" id="site-notice-title" maxlength="160" required></label><label class="prod-field"><span>Mesaj</span><textarea class="prod-textarea" id="site-notice-body" rows="3" maxlength="3000"></textarea></label><label class="prod-field"><span>Hedef</span><select class="prod-select" id="site-notice-target"><option value="all">Tüm site</option><option value="building">Belirli bina</option><option value="unit">Belirli daire</option></select></label><label class="prod-field" id="site-notice-building-wrap" style="display:none"><span>Bina</span><select class="prod-select" id="site-notice-building">' + buildingOptions + '</select></label><label class="prod-field" id="site-notice-unit-wrap" style="display:none"><span>Daire</span><select class="prod-select" id="site-notice-unit">' + unitOptions + '</select></label><button class="prod-btn" type="submit">Bilgilendirmeyi gönder</button></form></section>';
+      var forms = '<section class="prod-card site-form-card"><h2>Daire bilgilendirmesi gönder</h2><p class="prod-sub site-sub-tight">Yalnızca hedef dairelerin sorumlularına bildirim gider.</p><form id="site-unit-notice-form"><label class="prod-field"><span>Başlık</span><input class="prod-input" id="site-notice-title" maxlength="160" required></label><label class="prod-field"><span>Mesaj</span><textarea class="prod-textarea" id="site-notice-body" rows="3" maxlength="3000"></textarea></label><label class="prod-field"><span>Hedef</span><select class="prod-select" id="site-notice-target"><option value="all">Tüm site</option><option value="building">Belirli bina</option><option value="unit">Belirli daire</option></select></label><label class="prod-field" id="site-notice-building-wrap" style="display:none"><span>Bina</span><select class="prod-select" id="site-notice-building">' + buildingOptions + '</select></label><label class="prod-field" id="site-notice-unit-wrap" style="display:none"><span>Daire</span><select class="prod-select" id="site-notice-unit">' + unitOptions + '</select></label><button class="prod-btn" type="submit">Bilgilendirmeyi gönder</button></form></section>';
 
       var noticeCards = notices.length ? notices.map(function (n) {
         var target = n.target_type === 'all' ? 'Tüm site' : n.target_type === 'building' ? (n.building_name || 'Bina') : (n.unit_no ? 'Daire ' + n.unit_no : 'Daire');
@@ -584,7 +585,8 @@
       }).join('') : '<p class="prod-note">Henüz daire bilgilendirmesi gönderilmedi.</p>';
 
       var stats = '<div class="site-structure-stats"><div><b>' + buildings.length + '</b><span>Bina / 30</span></div><div><b>' + units.length + '</b><span>Daire / 500</span></div><div><b>' + assigned + '</b><span>Atanmış daire</span></div><div><b>' + (units.length - assigned) + '</b><span>Boş daire</span></div><div><b>' + notices.length + '</b><span>Bilgilendirme</span></div></div>';
-      return '<div class="site-structure-toolbar"><button class="prod-btn ghost sm" type="button" data-site-wizard-open>Kurulum sihirbazı</button><span>Bina ve daireleri adım adım oluştur.</span></div><div class="site-admin-grid"><div class="prod-feed-list">' + stats + buildingCards + '<section class="prod-card"><h2>Daire bilgilendirme geçmişi</h2>' + noticeCards + '</section></div>' + forms + '</div>';
+      var structureHead = '<div class="site-page-head"><div><p class="prod-eyebrow">Yapı yönetimi</p><h2>Bina & Daire</h2><p>Binaları, daireleri ve sakin atamalarını tek yerden yönet.</p></div><div class="site-page-actions"><button class="prod-btn ghost sm" type="button" data-site-wizard-new-building>' + icon('plus', 15) + '<span>Bina ekle</span></button><button class="prod-btn sm" type="button" data-site-wizard-new-units>' + icon('plus', 15) + '<span>Daire ekle</span></button></div></div>';
+      return structureHead + '<div class="site-admin-grid"><div class="prod-feed-list">' + stats + buildingCards + '<section class="prod-card"><h2>Daire bilgilendirme geçmişi</h2>' + noticeCards + '</section></div>' + forms + '</div>';
     }
 
     function sitePeriodLabel(v) {
@@ -1356,6 +1358,8 @@
       document.querySelectorAll('[data-building-delete]').forEach(function (b) {
         b.onclick = function () { deleteSiteBuilding(b.dataset.buildingDelete); };
       });
+      document.querySelectorAll('[data-site-wizard-new-building]').forEach(function (b) { b.onclick = function () { state.sitePanel.setupWizard = { active: true, step: 1, buildingId: null, createdCount: 0 }; renderApp(); }; });
+      document.querySelectorAll('[data-site-wizard-new-units]').forEach(function (b) { b.onclick = function () { var sp = state.sitePanel, bs = sp.buildings || []; sp.setupWizard = { active: true, step: 2, buildingId: bs[0] ? bs[0].building_id : null, createdCount: 0 }; renderApp(); }; });
       var wizardBuildingForm = document.getElementById('site-wizard-building-form');
       if (wizardBuildingForm) wizardBuildingForm.onsubmit = function (e) { e.preventDefault(); wizardCreateBuilding(); };
       var wizardUnitForm = document.getElementById('site-wizard-unit-form');
