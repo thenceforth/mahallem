@@ -5009,7 +5009,7 @@ function toast(text) {
     try { history.replaceState(history.state, '', location.pathname); } catch (e) {}
     setTimeout(function () { go(_vw); }, 0);
   }
-  renderApp = function () { _renderApp(); saveRoute(); syncHistory(); if (window.MHTips) { window.MHTips.hide(); if (state.view === 'groupSite') window.MHTips.apply(document.getElementById('app')); } maybeOpenTalep(); var _js = document.getElementById('biz-jobs-slot'); if (_js) jobsMod.mountPanel(_js); var _bo = document.getElementById('bizops-slot'); if (_bo) bizopsMod.mount(_bo, _bo.dataset.biz, _bo.dataset.mode || 'manager'); updateNavBadges(); updatePwaUi(); if (document.getElementById('landing-real-counter')) setTimeout(loadLandingStats, 0); if (state.view === 'profile') { var s = document.getElementById('signout'); if (s) s.onclick = signOut; var c = document.getElementById('change-hood'); if (c) c.onclick = function () { openOnboarding('change'); }; } };
+  renderApp = function () { _renderApp(); saveRoute(); syncHistory(); if (window.MHTips) { window.MHTips.hide(); window.MHTips.apply(document.getElementById('app')); } maybeOpenTalep(); var _js = document.getElementById('biz-jobs-slot'); if (_js) jobsMod.mountPanel(_js); var _bo = document.getElementById('bizops-slot'); if (_bo) bizopsMod.mount(_bo, _bo.dataset.biz, _bo.dataset.mode || 'manager'); updateNavBadges(); updatePwaUi(); if (document.getElementById('landing-real-counter')) setTimeout(loadLandingStats, 0); if (state.view === 'profile') { var s = document.getElementById('signout'); if (s) s.onclick = signOut; var c = document.getElementById('change-hood'); if (c) c.onclick = function () { openOnboarding('change'); }; } };
 
   function applyUiPrefs() {
     var theme = 'light';
