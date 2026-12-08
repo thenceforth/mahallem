@@ -7,7 +7,7 @@
 
   /* ═══ MODERASYON ═══════════════════════════════ */
   var CAT = { spam: 'Spam', fraud: 'Dolandırıcılık', illegal: 'Yasa dışı', threat: 'Tehdit', adult: 'Uygunsuz', general: 'Genel' };
-  var TYPE = { post: 'Gönderi', comment: 'Yorum', job: 'İş ilanı' };
+  var TYPE = { post: 'Gönderi', comment: 'Yorum', job: 'İş ilanı', message: 'Özel yazışma', profile: 'Sakin profili', business: 'İşletme' };
   var REP = { open: ['Açık', 'warn'], reviewing: ['İnceleniyor', 'info'], resolved: ['Çözüldü', 'ok'], rejected: ['Reddedildi', 'mute'] };
   function repBadge(s) { var r = REP[s] || [s || '—', 'info']; return UI.badge(r[0], r[1]); }
   function isOpen(r) { return r.status === 'open' || r.status === 'reviewing'; }
@@ -70,13 +70,50 @@
     if (res.ok) { UI.toast((U.num(res.value) || 0) + ' varsayılan filtre eklendi/güncellendi.', 'ok'); MHA.audit('moderation_terms_seed'); reload(['terms']); }
   });
 
+  var DM_ACTIONS = [
+    ['warn_org', 'İşletmeyi / kurumu uyar'],
+    ['restrict_7', 'İşletmeyi 7 gün mesajdan kısıtla'],
+    ['restrict_perm', 'İşletmeyi kalıcı olarak mesajdan kısıtla'],
+    ['lift', 'İşletme kısıtlamasını kaldır'],
+    ['revoke_staff', 'Kurum personelinin mesaj iznini kaldır'],
+    ['warn_resident', 'Sakini uyar'],
+    ['dismiss', 'Şikâyeti reddet (yaptırım yok)']
+  ];
+  async function dmSanction(id, el) {
+    var c = await UI.confirm({ title: 'Yazışmaya yaptırım uygula', body: 'Seçtiğin işlem ilgili hesaba bildirim olarak iletilir ve denetim günlüğüne yazılır. Kademe: uyarı → 7 gün kısıtlama → kalıcı kısıtlama → hesabı askıya alma.', ok: 'Uygula', tone: 'danger',
+      select: { label: 'İşlem', options: DM_ACTIONS, value: 'warn_org' }, reason: { label: 'Not / gerekçe', placeholder: 'Kısa gerekçe (hesap sahibine iletilir)' } });
+    if (!c.ok) return;
+    try {
+      var msg = await MHA.rpc('admin_dm_sanction', { p_report_id: id, p_action: c.select || c.value || 'warn_org', p_note: c.reason || null });
+      UI.toast(msg || 'İşlem uygulandı.', 'ok');
+      reload(['reports']);
+    } catch (e) { UI.toast(e.message || 'İşlem uygulanamadı.', 'bad'); }
+  }
+  MHA.act('dm-sanction', function (el) { return dmSanction(el.dataset.id, el); });
+  MHA.act('dm-view', async function (el) {
+    var v;
+    try { v = await MHA.rpc('admin_dm_report_view', { p_report_id: el.dataset.id }); }
+    catch (e) { UI.toast(e.message || 'Yazışma açılamadı.', 'bad'); return; }
+    var msgs = (v && v.messages) || [];
+    var html = '<div class="adm-callout">Bu görüntüleme denetim günlüğüne kaydedildi. Yalnızca şikâyet anına kadarki son 20 mesaj gösterilir.' + (v.restricted_until ? '<br><b>İşletme şu an kısıtlı:</b> ' + esc(U.dateTime(v.restricted_until)) : '') + '</div>' +
+      '<p style="margin:10px 0 6px"><b>Sakin:</b> ' + esc(v.resident_name || '—') + ' (' + esc(v.resident_no || '—') + ') · <b>' + (v.org_kind === 'institution' ? 'Kurum' : 'İşletme') + ':</b> ' + esc(v.org_name || '—') + ' · <b>Şikâyet eden taraf:</b> ' + (v.reporter_side === 'resident' ? 'sakin' : 'kurum/işletme') + '</p>' +
+      '<div style="max-height:46vh;overflow:auto;border:1px solid var(--line,#e3e3e3);border-radius:10px;padding:8px">' + (msgs.length ? msgs.map(function (m) {
+        return '<div style="margin:6px 0"><small>' + esc(U.dateTime(m.created_at)) + ' · ' + (m.side === 'resident' ? 'Sakin' : esc(v.org_name || 'Kurum') + ' (gönderen: ' + esc(m.sender || '—') + ')') + '</small><div style="white-space:pre-wrap">' + (m.deleted ? '<i>Bu mesaj gönderen tarafından silindi.</i>' : esc(m.body || '')) + '</div></div>';
+      }).join('') : '<i>Mesaj yok.</i>') + '</div>';
+    var c = await UI.confirm({ title: 'Şikâyet edilen yazışma', body: html, ok: 'Yaptırım uygula' });
+    if (c.ok) dmSanction(el.dataset.id, el);
+  });
+
   function reportItem(r) {
     var tgt = { type: r.target_type, target: r.target_id };
     return '<article class="adm-item"><div class="adm-itemtop"><div><div class="adm-eyebrow">' + esc(TYPE[r.target_type] || r.target_type) + ' · ' + U.nf(r.report_count) + ' şikâyet</div><h3>' + esc(r.reason) + '</h3>' +
       '<div class="adm-meta">Şikâyet eden: ' + esc(r.reporter_name || '—') + ' (' + esc(r.reporter_no || '—') + ') · ' + esc(U.dateTime(r.created_at)) + '</div></div><div class="adm-badges">' + repBadge(r.status) + '</div></div>' +
       (r.preview ? '<div class="adm-quote">' + esc(r.preview) + '</div>' : '') +
       '<div class="adm-meta" style="margin-top:8px">İçerik sahibi: <b>' + esc(U.publicName(r.author_name)) + '</b> · ' + esc(r.author_no || '—') + (r.note ? '<br>Not: ' + esc(r.note) : '') + '</div>' +
-      '<div class="adm-actions" style="margin-top:12px">' + UI.btn('Gizle', 'mod-content', Object.assign({ m: 'hide' }, tgt)) + UI.btn('Kaldır', 'mod-content', Object.assign({ m: 'remove' }, tgt), { tone: 'ghost danger' }) + UI.btn('Geri yükle', 'mod-content', Object.assign({ m: 'restore' }, tgt), { tone: 'ghost' }) +
+      '<div class="adm-actions" style="margin-top:12px">' + (r.target_type === 'message'
+        ? UI.btn('Yazışmayı aç', 'dm-view', { id: r.id }) + UI.btn('Yaptırım', 'dm-sanction', { id: r.id }, { tone: 'ghost danger' })
+        : (r.target_type === 'profile' || r.target_type === 'business') ? ''
+        : UI.btn('Gizle', 'mod-content', Object.assign({ m: 'hide' }, tgt)) + UI.btn('Kaldır', 'mod-content', Object.assign({ m: 'remove' }, tgt), { tone: 'ghost danger' }) + UI.btn('Geri yükle', 'mod-content', Object.assign({ m: 'restore' }, tgt), { tone: 'ghost' })) +
       (isOpen(r) ? UI.btn('Çözüldü', 'report-set', { id: r.id, s: 'resolved' }, { tone: 'ghost', icon: 'check' }) + UI.btn('Reddet', 'report-set', { id: r.id, s: 'rejected' }, { tone: 'ghost' }) : '') +
       (r.author_id ? UI.btn('Yazar profili', 'open-profile', { id: r.author_id }, { tone: 'ghost' }) : '') + '</div></article>';
   }
