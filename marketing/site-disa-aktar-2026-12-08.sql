@@ -65,9 +65,7 @@ begin
     if to_regclass('public.' || defs[i][2]) is null then continue; end if;
     execute format('select coalesce(jsonb_agg(to_jsonb(t) - ''group_id''), ''[]''::jsonb) from public.%I t where t.group_id = $1', defs[i][2])
       into v_rows using p_group_id;
-    if jsonb_array_length(v_rows) > 0 then
-      v_sheets := v_sheets || jsonb_build_array(jsonb_build_object('sheet', defs[i][1], 'rows', v_rows));
-    end if;
+    v_sheets := v_sheets || jsonb_build_array(jsonb_build_object('sheet', defs[i][1], 'rows', v_rows));
   end loop;
 
   -- Anket oyları (anket tablosu üzerinden)

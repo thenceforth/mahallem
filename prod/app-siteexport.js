@@ -128,10 +128,14 @@
     try {
       var j = await ctxApi('/rest/v1/rpc/site_export', { method: 'POST', body: JSON.stringify({ p_group_id: sp.groupId }) });
       var labels = j.labels || {};
-      var sheets = (j.sheets || []).filter(function (s) { return s.rows && s.rows.length; });
+      var isVeli = j.group && j.group.kind === 'veli';
+      var core = isVeli ? ['Üyeler', 'Öğrenciler', 'Duyurular', 'Anketler', 'Kasa', 'Toplantı ve etkinlik', 'İzin formları', 'Görüşme saatleri']
+        : ['Üyeler', 'Binalar', 'Daireler', 'Daire sakinleri', 'Borçlar', 'Ödemeler', 'Kasa', 'Duyurular', 'Anketler', 'Öneri ve şikâyet', 'Arıza ve talepler', 'Toplantı ve etkinlik'];
+      var all = j.sheets || [];
+      var sheets = all.filter(function (s) { return s.rows && s.rows.length; });
       var summary = [['Bilgi', 'Değer'], ['Grup', j.group && j.group.name || ''], ['Grup türü', j.group && j.group.kind === 'veli' ? 'Veli grubu' : 'Site yönetimi'],
         ['Kuruluş', cell('created_at', j.group && j.group.created_at, labels)], ['Dışa aktarma', cell('created_at', j.exported_at, labels)], ['', ''], ['Sayfa', 'Kayıt sayısı']];
-      sheets.forEach(function (s) { summary.push([s.sheet, s.rows.length]); });
+      all.forEach(function (s) { var n = (s.rows || []).length; if (n || core.indexOf(s.sheet) >= 0) summary.push([s.sheet, n ? n : '0 kayıt (sayfa eklenmedi)']); });
       summary.push(['', ''], ['Not', 'Bu dosya kişisel veriler (ad, üye numarası, IBAN) içerir. Güvenli bir yerde sakla ve başkalarıyla paylaşma. Grup sohbeti dosyaya eklenmez.']);
       var out = [{ name: 'Özet', rows: summary }].concat(sheets.map(function (s) { return { name: s.sheet, rows: toRows(s.rows, labels) }; }));
       var blob = buildXlsx(out);

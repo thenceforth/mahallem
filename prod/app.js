@@ -1531,7 +1531,7 @@ function toast(text) {
       openContextSwitcher(mobileContextSwitcher);
     };
     var mobileSignout = document.getElementById('mobile-signout');
-    if (mobileSignout) mobileSignout.onclick = async function () { var ok = await siteConfirm({ title: 'Oturumu kapat?', text: 'Bu cihazdaki oturumun kapatılacak. Yeniden giriş yapman gerekecek.', confirmLabel: 'Çıkış yap', cancelLabel: 'Vazgeç', danger: true }); if (ok) signOut(); };
+    if (mobileSignout) mobileSignout.onclick = async function () { var ok = await siteConfirm({ title: 'Çıkış yapılsın mı?', text: 'Bu cihazdaki oturumun kapatılacak. Yeniden giriş yapman gerekecek.', confirmLabel: 'Çıkış yap', cancelLabel: 'Vazgeç', danger: true }); if (ok) signOut(); };
     bindView();
     bindFeedInteractions();
     if (shellHasRail) setTimeout(ensureRailStats, 0);
@@ -4782,7 +4782,7 @@ function toast(text) {
       return;
     }
     if (el.id === 'signout' || el.id === 'signout-hero' || el.id === 'signout-account') {
-      var sureSignOut = await siteConfirm({ title: 'Oturumu kapat?', text: 'Bu cihazdaki oturumun kapatılacak. Yeniden giriş yapman gerekecek.', confirmLabel: 'Çıkış yap', cancelLabel: 'Vazgeç', danger: true });
+      var sureSignOut = await siteConfirm({ title: 'Çıkış yapılsın mı?', text: 'Bu cihazdaki oturumun kapatılacak. Yeniden giriş yapman gerekecek.', confirmLabel: 'Çıkış yap', cancelLabel: 'Vazgeç', danger: true });
       if (sureSignOut) signOut();
       return;
     }
