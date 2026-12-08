@@ -626,7 +626,7 @@
           var opts = '<option value="">Atanmamış</option>' + members.map(function (m) {
             return '<option value="' + m.profile_id + '"' + (u.resident_id === m.profile_id ? ' selected' : '') + '>' + esc(publicName(m.display_name)) + ' · ' + esc(m.user_no) + '</option>';
           }).join('');
-          return '<div class="site-unit-row"><div><b>Daire ' + esc(u.unit_no) + '</b><small>' + (u.floor ? 'Kat ' + esc(u.floor) + ' · ' : '') + (u.resident_display ? esc(publicName(u.resident_display)) : 'Atanmamış') + '</small></div><select class="prod-select site-unit-assign" data-unit-assign="' + u.unit_id + '">' + opts + '</select></div>';
+          return '<div class="site-unit-row"><div class="site-unit-info"><b>Daire ' + esc(u.unit_no) + '</b><small>' + (u.floor ? 'Kat ' + esc(u.floor) + ' · ' : '') + (u.resident_display ? esc(publicName(u.resident_display)) : 'Atanmamış') + '</small></div><div class="site-unit-controls"><select class="prod-select site-unit-assign" data-unit-assign="' + u.unit_id + '">' + opts + '</select><div class="site-unit-actions"><button class="prod-linkbtn site-unit-edit" type="button" data-unit-edit="' + u.unit_id + '">Düzenle</button><button class="prod-linkbtn site-danger-link" type="button" data-unit-delete="' + u.unit_id + '">Sil</button></div></div></div>';
         }).join('') : '<p class="prod-note">Bu binada henüz daire yok.</p>';
         return '<section class="prod-card site-building-card"><div class="site-building-head"><div><h3>' + icon('home', 16) + ' ' + esc(b.name) + '</h3><small>' + Number(b.unit_count || 0) + ' daire · ' + Number(b.assigned_count || 0) + ' atama</small></div><button class="prod-linkbtn site-danger-link" type="button" data-building-delete="' + b.building_id + '">Binayı sil</button></div><div class="site-unit-list">' + rows + '</div></section>';
       }).join('') : '<section class="prod-card"><div class="prod-empty"><b>Henüz bina yok</b>Önce bina ekleyerek daireleri oluştur.</div></section>';
@@ -1218,6 +1218,49 @@
       } catch (e) { toast(e.message || 'Daireler oluşturulamadı.'); }
     }
 
+    function openSiteUnitEditor(unitId) {
+      var sp = state.sitePanel;
+      var u = (sp.units || []).filter(function (x) { return x.unit_id === unitId; })[0];
+      if (!u) { toast('Daire bulunamadı.'); return; }
+      var overlay = document.createElement('div');
+      overlay.className = 'prod-confirm-overlay';
+      overlay.innerHTML = '<div class="prod-confirm site-unit-editor" role="dialog" aria-modal="true" aria-labelledby="site-unit-edit-title">' +
+        '<h3 id="site-unit-edit-title">Daireyi düzenle</h3><p>' + esc(u.building_name || 'Bina') + ' · daire bilgilerini güncelle.</p>' +
+        '<form id="site-unit-edit-form"><label class="prod-field"><span>Daire no</span><input class="prod-input" id="site-unit-edit-no" maxlength="20" required value="' + esc(u.unit_no) + '"></label>' +
+        '<label class="prod-field"><span>Kat</span><input class="prod-input" id="site-unit-edit-floor" maxlength="20" placeholder="Örn. 3 veya Zemin" value="' + esc(u.floor || '') + '"><small>Görünümde “Kat …” olarak gösterilir.</small></label>' +
+        '<p class="prod-error" id="site-unit-edit-error" hidden></p>' +
+        '<div class="prod-confirm-actions"><button class="prod-btn ghost" type="button" data-unit-edit-cancel="1">Vazgeç</button><button class="prod-btn" type="submit">Kaydet</button></div></form></div>';
+      document.body.appendChild(overlay);
+      var form = overlay.querySelector('#site-unit-edit-form');
+      var err = overlay.querySelector('#site-unit-edit-error');
+      function close() { if (overlay.parentNode) overlay.parentNode.removeChild(overlay); document.removeEventListener('keydown', onKey); }
+      function onKey(e) { if (e.key === 'Escape') close(); }
+      document.addEventListener('keydown', onKey);
+      overlay.addEventListener('click', function (e) { if (e.target === overlay) close(); });
+      overlay.querySelector('[data-unit-edit-cancel]').onclick = close;
+      overlay.querySelector('#site-unit-edit-no').focus();
+      form.onsubmit = async function (e) {
+        e.preventDefault();
+        var no = overlay.querySelector('#site-unit-edit-no').value.trim();
+        var floor = overlay.querySelector('#site-unit-edit-floor').value.trim();
+        if (!no) { err.textContent = 'Daire numarası gerekli.'; err.hidden = false; return; }
+        try {
+          await api('/rest/v1/rpc/site_update_unit', { method: 'POST', body: JSON.stringify({ p_unit_id: unitId, p_unit_no: no, p_floor: floor }) });
+          close(); await loadSitePanel(); toast('Daire güncellendi.');
+        } catch (e2) { err.textContent = e2.message || 'Daire güncellenemedi.'; err.hidden = false; }
+      };
+    }
+
+    async function deleteSiteUnit(unitId) {
+      var sp = state.sitePanel;
+      var u = (sp.units || []).filter(function (x) { return x.unit_id === unitId; })[0];
+      var label = u ? (u.building_name + ' · Daire ' + u.unit_no) : 'Bu daire';
+      var sure = await siteConfirm({ title: 'Daireyi sil?', text: label + ' kalıcı olarak silinecek. Daireye bağlı borç kaydı varsa silme işlemi reddedilir.', confirmLabel: 'Daireyi sil', cancelLabel: 'Vazgeç', danger: true });
+      if (!sure) return;
+      try { await api('/rest/v1/rpc/site_delete_unit', { method: 'POST', body: JSON.stringify({ p_unit_id: unitId }) }); await loadSitePanel(); toast('Daire silindi.'); }
+      catch (e) { toast(e.message || 'Daire silinemedi.'); }
+    }
+
     async function assignSiteUnit(unitId, profileId) {
       try { await api('/rest/v1/rpc/site_assign_unit', { method: 'POST', body: JSON.stringify({ p_unit_id: unitId, p_profile_id: profileId || null }) }); await loadSitePanel(); toast(profileId ? 'Daire ataması kaydedildi.' : 'Daire ataması kaldırıldı.'); }
       catch (e) { toast(e.message || 'Daire atanamadı.'); }
@@ -1462,6 +1505,8 @@
       document.querySelectorAll('[data-unit-assign]').forEach(function (s) {
         s.onchange = function () { assignSiteUnit(s.dataset.unitAssign, s.value); };
       });
+      document.querySelectorAll('[data-unit-edit]').forEach(function (b) { b.onclick = function () { openSiteUnitEditor(b.dataset.unitEdit); }; });
+      document.querySelectorAll('[data-unit-delete]').forEach(function (b) { b.onclick = function () { deleteSiteUnit(b.dataset.unitDelete); }; });
       var siteNoticeForm = document.getElementById('site-unit-notice-form');
       if (siteNoticeForm) siteNoticeForm.onsubmit = function (e) { e.preventDefault(); sendSiteUnitNotice(); };
       var noticeTarget = document.getElementById('site-notice-target');

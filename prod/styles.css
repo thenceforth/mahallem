@@ -5254,3 +5254,18 @@ body:has(.site-admin) .site-admin { max-width: 1380px; margin-left: auto; margin
 /* Talep oran sınırı bilgisi */
 .tlp-quota { margin: 10px 0 0; padding: 8px 10px; border: 1px solid var(--prod-line); border-radius: 9px; background: var(--b-f3f0e8); color: var(--prod-muted); font-size: 11.5px; line-height: 1.45; }
 .tlp-quota.is-blocked { border-color: rgba(190, 103, 42, .35); background: rgba(190, 103, 42, .08); color: #8b4c1c; font-weight: 650; }
+
+/* Daire satırı düzenleme/silme */
+.site-unit-info { min-width: 0; }
+.site-unit-controls { display: flex; align-items: center; justify-content: flex-end; gap: 6px; flex-wrap: wrap; }
+.site-unit-actions { display: flex; align-items: center; gap: 1px; padding-left: 5px; border-left: 1px solid var(--prod-line); }
+.site-unit-actions .prod-linkbtn { font-size: 10px; padding: 3px 5px; }
+.site-unit-editor { width: min(460px, 100%); }
+.site-unit-editor .prod-field { margin-top: 11px; }
+.site-unit-editor .prod-confirm-actions { margin-top: 15px; }
+.site-unit-editor .prod-error { margin-top: 8px; }
+@media (max-width: 640px) {
+  .site-unit-row { align-items: flex-start; flex-wrap: wrap; }
+  .site-unit-controls { width: 100%; justify-content: space-between; }
+  .site-unit-assign { max-width: calc(100% - 105px); }
+}
