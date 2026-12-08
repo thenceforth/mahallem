@@ -1025,7 +1025,7 @@ function toast(text) {
     if (!state.session || !state.notifications || !state.notifications.unreadGroup) return;
     var now = new Date().toISOString();
     try {
-      await api('/rest/v1/notifications?profile_id=eq.' + encodeURIComponent(state.session.user_id) + '&kind=like.group_*&read_at=is.null', {
+      await api('/rest/v1/notifications?profile_id=eq.' + encodeURIComponent(state.session.user_id) + notifCtxParam() + '&kind=like.group_*&read_at=is.null', {
         method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ read_at: now })
       });
       (state.notifications.items || []).forEach(function (x) { if (!x.read_at && String(x.kind || '').indexOf('group_') === 0) x.read_at = now; });
@@ -1040,7 +1040,7 @@ function toast(text) {
     if (!state.session || !state.notifications || !state.notifications.unreadTalep) return;
     var now = new Date().toISOString();
     try {
-      await api('/rest/v1/notifications?profile_id=eq.' + encodeURIComponent(state.session.user_id) + '&kind=eq.complaint&read_at=is.null', {
+      await api('/rest/v1/notifications?profile_id=eq.' + encodeURIComponent(state.session.user_id) + notifCtxParam() + '&kind=eq.complaint&read_at=is.null', {
         method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ read_at: now })
       });
       (state.notifications.items || []).forEach(function (x) { if (!x.read_at && x.kind === 'complaint') x.read_at = now; });
@@ -1057,6 +1057,15 @@ function toast(text) {
       el.setAttribute('aria-label', n + ' ' + label);
     });
   }
+
+  function notifCtx() {
+    var inst = activeInstitutionAccount();
+    if (inst) return 'inst:' + inst.id;
+    var biz = currentBusinessAccount();
+    if (biz) return 'biz:' + biz.id;
+    return 'resident';
+  }
+  function notifCtxParam() { return '&context=eq.' + encodeURIComponent(notifCtx()); }
 
   function updateNavBadges() {
     var gu = state.groupUnread || {};
@@ -1084,7 +1093,7 @@ function toast(text) {
   async function refreshUnreadNotifications() {
     if (!state.session || !state.profile) return;
     try {
-      var rows = await api('/rest/v1/notifications?select=id,kind&profile_id=eq.' + encodeURIComponent(state.session.user_id) + '&read_at=is.null&limit=100');
+      var rows = await api('/rest/v1/notifications?select=id,kind&profile_id=eq.' + encodeURIComponent(state.session.user_id) + notifCtxParam() + '&read_at=is.null&limit=100');
       state.notifications.unread = (rows || []).length;
       state.notifications.unreadTalep = (rows || []).filter(function (x) { return x.kind === 'complaint'; }).length;
       state.notifications.unreadGroup = (rows || []).filter(function (x) { return String(x.kind || '').indexOf('group_') === 0; }).length;
@@ -1276,9 +1285,9 @@ function toast(text) {
   }
   function activeAccountCard() {
     var a = activeAccountVisual();
-    return '<div class="prod-shell-hood prod-shell-hood--split"><button type="button" class="prod-shell-hood-gear" data-open-settings="1" aria-label="Ayarlar" title="Ayarlar">' + icon('gear', 15) + '</button>' +
+    return '<div class="prod-shell-hood prod-shell-hood--split">' +
       '<button type="button" class="prod-shell-hood-main" id="context-switcher" aria-haspopup="dialog" aria-label="Aktif hesap: ' + esc(a.title) + '. Bağlam değiştir"><span class="prod-shell-hood-ic">' + icon(a.icon, 16) + '</span>' +
-      '<div><b>' + esc(a.title) + '</b><small>' + esc(a.subtitle) + '</small></div></button></div>';
+      '<div><b>' + esc(a.title) + '</b><small>' + esc(a.subtitle) + '</small></div></button><button type="button" class="prod-shell-hood-gear" data-open-settings="1" aria-label="Ayarlar" title="Ayarlar">' + icon('gear', 15) + '</button></div>';
   }
   function mobileActiveAccountCard() {
     var a = activeAccountVisual();
@@ -2367,6 +2376,9 @@ function toast(text) {
       if (!silent && elapsed < 900) await new Promise(function (resolve) { setTimeout(resolve, 900 - elapsed); });
       overlay.remove();
       state.contextSwitching = false;
+      state.notifications.items = [];
+      state.notifications.unread = 0; state.notifications.unreadTalep = 0; state.notifications.unreadGroup = 0;
+      refreshUnreadNotifications();
       if (!silent) {
         if (to.type === 'business') toast(to.title + ' işletme hesabına geçildi.');
         else if (to.type === 'institution') toast(to.title + ' kurum bağlamına geçildi.');
@@ -3639,7 +3651,7 @@ function toast(text) {
         return Object.assign({ id: null, read_at: now, created_at: now }, x);
       });
       try {
-        var notes = await api('/rest/v1/notifications?select=id,kind,title,body,link_view,created_at,read_at&profile_id=eq.' + encodeURIComponent(state.session.user_id) + '&order=created_at.desc&limit=40');
+        var notes = await api('/rest/v1/notifications?select=id,kind,title,body,link_view,created_at,read_at&profile_id=eq.' + encodeURIComponent(state.session.user_id) + notifCtxParam() + '&order=created_at.desc&limit=40');
         noteItems = (notes || []).map(function (n) {
           return { id: n.id, kind: n.kind || 'info', title: n.title, note: n.body || '', view: n.link_view || '', created_at: n.created_at, read_at: n.read_at };
         });
@@ -3754,7 +3766,7 @@ function toast(text) {
       state.notifications.marking = true;
       readAll.disabled = true;
       try {
-        await api('/rest/v1/notifications?profile_id=eq.' + encodeURIComponent(state.session.user_id) + '&read_at=is.null', {
+        await api('/rest/v1/notifications?profile_id=eq.' + encodeURIComponent(state.session.user_id) + notifCtxParam() + '&read_at=is.null', {
           method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ read_at: new Date().toISOString() })
         });
         (state.notifications.items || []).forEach(function (x) { if (!x.read_at) x.read_at = new Date().toISOString(); });
@@ -4528,14 +4540,7 @@ function toast(text) {
       b.onclick = function () { state.view = 'businessApply'; state.businesses.error = ''; renderApp(); };
     });
     document.querySelectorAll('[data-biz-manage]').forEach(function (b) {
-      b.onclick = async function () {
-        state.businessContext = b.dataset.bizManage;
-        state.view = 'businessPanel';
-        state.businesses.panelLoading = true;
-        renderApp();
-        await loadBusinessPanel(b.dataset.bizManage);
-        renderApp();
-      };
+      b.onclick = function () { openAccountSettings('biz:' + b.dataset.bizManage); };
     });
   }
   function bindBusinessApply() {
