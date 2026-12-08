@@ -4865,3 +4865,14 @@ html[data-theme="dark"] .dm-msg.theirs .dm-bubble { background: #22312A; color: 
 .prod-shell-hood-main > div { min-width: 0; flex: 1; }
 .prod-shell-hood--split:hover { border-color: var(--l-cbdccf); }
 .prod-mobile-settings svg { width: 18px; height: 18px; }
+
+/* Mobil üst çubuk: ayarlar çarkı eklendikten sonra taşmayı önle (tema Ayarlar > Görünüm'de) */
+@media (max-width: 560px) {
+  .prod-shell-side > .theme-toggle { display: none !important; }
+  .prod-mobile-notif, .prod-mobile-wa, .prod-install-side { width: 34px !important; height: 34px !important; }
+  .prod-mobile-menu { height: 34px !important; padding: 0 7px !important; }
+}
+@media (max-width: 380px) {
+  .prod-shell-side .prod-brand { font-size: 15px !important; }
+  .prod-mobile-menu-initials { display: none !important; }
+}

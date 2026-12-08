@@ -4677,7 +4677,7 @@ function toast(text) {
     if (!el) return;
     if (el.dataset && el.dataset.switchCtx) { e.preventDefault(); switchContext(el.dataset.switchCtx); return; }
     if (el.dataset && el.dataset.ctxOpenSettings) { e.preventDefault(); openAccountSettings(el.dataset.ctxOpenSettings); return; }
-    if (el.dataset && el.dataset.openSettings) { e.preventDefault(); state.tabMenu = null; state.profileMode = 'settings'; go('profile'); window.scrollTo(0, 0); return; }
+    if (el.dataset && el.dataset.openSettings) { e.preventDefault(); state.tabMenu = null; state.profileMode = 'settings'; state.view = 'profile'; state.navOpen = navGroupOfView('profile'); renderApp(); window.scrollTo(0, 0); return; }
     if (el.dataset && el.dataset.instOpen) { e.preventDefault(); openInstitutionInfo(el.dataset.instOpen); return; }
     if (el.dataset && el.dataset.profileBack) { e.preventDefault(); state.profileMode = 'activity'; go('profile'); return; }
     if (el.dataset && el.dataset.profileTab) { e.preventDefault(); state.profileTab = el.dataset.profileTab; renderApp(); return; }
