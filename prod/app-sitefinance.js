@@ -168,7 +168,7 @@
       html += '<div class="fin-unit-list">';
       if (!rows.length) html += '<section class="prod-card"><div class="prod-empty">Henüz daire kaydı yok.</div></section>';
       rows.forEach(function (u) {
-        html += '<section class="prod-card fin-unit"><div class="fin-unit-head"><div><p class="prod-eyebrow">' + esc(u.building_name) + '</p><h2>Daire ' + esc(u.unit_no) + (u.floor ? ' · ' + esc(u.floor) : '') + '</h2></div></div>';
+        html += '<section class="prod-card fin-unit"><div class="fin-unit-head"><div><p class="prod-eyebrow">' + esc(u.building_name) + '</p><h2>Daire ' + esc(u.unit_no) + (u.floor ? ' · Kat ' + esc(u.floor) : '') + '</h2></div></div>';
         if (!u.people.length) html += '<p class="fin-muted">Bu daireye henüz sakin atanmadı.</p>';
         else {
           html += '<div class="fin-person-list">' + u.people.map(function (p) {
