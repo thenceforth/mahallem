@@ -509,7 +509,7 @@
 
       var buildingOptions = buildings.map(function (b) { return '<option value="' + b.building_id + '">' + esc(b.name) + '</option>'; }).join('');
       var forms = '<section class="prod-card site-form-card"><h2>Bina ekle</h2><p class="prod-sub site-sub-tight">Bir sitede en fazla 30 bina kaydı olabilir.</p><form id="site-building-form"><label class="prod-field"><span>Bina adı</span><input class="prod-input" id="site-building-name" maxlength="80" required placeholder="Örn. A Blok"></label><button class="prod-btn" type="submit">Bina ekle</button></form></section>' +
-        '<section class="prod-card site-form-card"><h2>Daire ekle</h2><p class="prod-sub site-sub-tight">Toplam 500 daire sınırı vardır.</p><form id="site-units-form"><label class="prod-field"><span>Bina</span><select class="prod-select" id="site-unit-building" required>' + buildingOptions + '</select></label><div class="prod-row site-row-top"><label class="prod-field site-f1"><span>Başlangıç no</span><input class="prod-input" type="number" id="site-unit-start" min="1" value="1" required></label><label class="prod-field site-f1"><span>Adet</span><input class="prod-input" type="number" id="site-unit-count" min="1" max="100" value="10" required></label><label class="prod-field site-f1"><span>Kat</span><input class="prod-input" id="site-unit-floor" maxlength="20" placeholder="Örn. 3"></label></div><button class="prod-btn" type="submit">Daireleri oluştur</button></form></section>' +
+        '<section class="prod-card site-form-card"><h2>Daire ekle</h2><p class="prod-sub site-sub-tight">Toplam 500 daire sınırı vardır.</p><form id="site-units-form"><label class="prod-field"><span>Bina</span><select class="prod-select" id="site-unit-building" required>' + buildingOptions + '</select></label><div class="prod-row site-row-top"><label class="prod-field site-f1"><span>İlk daire no</span><input class="prod-input" type="number" id="site-unit-start" min="1" value="1" required><small>Numaralandırmanın başlayacağı daire.</small></label><label class="prod-field site-f1"><span>Daire adedi</span><input class="prod-input" type="number" id="site-unit-count" min="1" max="100" value="10" required><small>Kaç daire oluşturulacak.</small></label><label class="prod-field site-f1"><span>Kat</span><input class="prod-input" id="site-unit-floor" maxlength="20" placeholder="Örn. 3"><small>Tüm bu dairelere uygulanır.</small></label></div><p class="prod-note" id="site-unit-range-hint">Örnek: ilk daire no 1, adet 10 → 1–10 arası 10 daire oluşturulur.</p><button class="prod-btn" type="submit">Daireleri oluştur</button></form></section>' +
         '<section class="prod-card site-form-card"><h2>Daire bilgilendirmesi gönder</h2><p class="prod-sub site-sub-tight">Yalnızca hedef dairelerin sorumlularına bildirim gider.</p><form id="site-unit-notice-form"><label class="prod-field"><span>Başlık</span><input class="prod-input" id="site-notice-title" maxlength="160" required></label><label class="prod-field"><span>Mesaj</span><textarea class="prod-textarea" id="site-notice-body" rows="3" maxlength="3000"></textarea></label><label class="prod-field"><span>Hedef</span><select class="prod-select" id="site-notice-target"><option value="all">Tüm site</option><option value="building">Belirli bina</option><option value="unit">Belirli daire</option></select></label><label class="prod-field" id="site-notice-building-wrap" style="display:none"><span>Bina</span><select class="prod-select" id="site-notice-building">' + buildingOptions + '</select></label><label class="prod-field" id="site-notice-unit-wrap" style="display:none"><span>Daire</span><select class="prod-select" id="site-notice-unit">' + unitOptions + '</select></label><button class="prod-btn" type="submit">Bilgilendirmeyi gönder</button></form></section>';
 
       var noticeCards = notices.length ? notices.map(function (n) {
@@ -1292,6 +1292,18 @@
       });
       var siteUnitsForm = document.getElementById('site-units-form');
       if (siteUnitsForm) siteUnitsForm.onsubmit = function (e) { e.preventDefault(); addSiteUnits(); };
+      function syncUnitRangeHint() {
+        var start = document.getElementById('site-unit-start'), count = document.getElementById('site-unit-count'), hint = document.getElementById('site-unit-range-hint');
+        if (!start || !count || !hint) return;
+        var a = Math.max(1, parseInt(start.value, 10) || 1);
+        var b = Math.max(1, parseInt(count.value, 10) || 1);
+        hint.textContent = a + '–' + (a + b - 1) + ' arası ' + b + ' daire oluşturulacak. Kat bilgisi tüm bu dairelere uygulanır.';
+      }
+      var unitStartInput = document.getElementById('site-unit-start');
+      var unitCountInput = document.getElementById('site-unit-count');
+      if (unitStartInput) unitStartInput.oninput = syncUnitRangeHint;
+      if (unitCountInput) unitCountInput.oninput = syncUnitRangeHint;
+      syncUnitRangeHint();
       document.querySelectorAll('[data-unit-assign]').forEach(function (s) {
         s.onchange = function () { assignSiteUnit(s.dataset.unitAssign, s.value); };
       });
