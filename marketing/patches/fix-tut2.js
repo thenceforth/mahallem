@@ -1,0 +1,11 @@
+const fs = require('fs');
+const p = __dirname + '/tutarlilik-2.js';
+let s = fs.readFileSync(p, 'utf8');
+const a1 = `"'<div class=\\"jb-biz\\"><b>' + esc(x.business_name) + '</b>'",`;
+const b1 = `"<div class=\\"jb-biz\\"><b>' + esc(x.business_name) + '</b>'",`;
+const a2 = `"'<div class=\\"jb-biz\\"><b><button`;
+const b2 = `"<div class=\\"jb-biz\\"><b><button`;
+if (s.indexOf(a1) < 0 || s.indexOf(a2) < 0) throw new Error('bulunamadı');
+s = s.replace(a1, b1).replace(a2, b2);
+fs.writeFileSync(p, s, 'utf8');
+console.log('düzeltildi');

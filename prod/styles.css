@@ -4881,3 +4881,10 @@ html[data-theme="dark"] .dm-msg.theirs .dm-bubble { background: #22312A; color: 
 .prod-tabbar-acct { min-width: 0; }
 .prod-tabbar-acct .prod-tabbar-acct-name { display: block; max-width: 72px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .prod-tabbar-acct.is-org { color: var(--prod-brand); font-weight: 750; }
+
+/* İşletme listesi: satır profili açar, site bağlantısı ayrı */
+.prod-biz-row .prod-biz-main { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; background: none; border: 0; padding: 0; margin: 0; text-align: left; color: inherit; font: inherit; cursor: pointer; border-radius: 10px; }
+.prod-biz-row .prod-biz-main:hover b { text-decoration: underline; }
+.prod-biz-row .prod-biz-main:focus-visible { outline: 2px solid var(--prod-brand); outline-offset: 2px; }
+.prod-biz-row .prod-biz-open { flex: none; text-decoration: none; }
+.acct-dm-note { align-self: center; font-size: 13px; }

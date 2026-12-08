@@ -124,7 +124,7 @@
             (top.length ? '<div class="inst-dashboard-list">' + top.map(function (x) { return '<div class="inst-dashboard-row"><p>' + esc((x.body || '').slice(0, 120)) + '</p><span>' + Number(x.views || 0) + ' görüntülenme · ' + Number(x.comments || 0) + ' yorum</span></div>'; }).join('') + '</div>' : '<p class="prod-note">Henüz yayınlanmış kurum paylaşımı yok.</p>') +
             '<button class="prod-btn ghost sm" type="button" id="inst-dashboard-open-posts">Paylaşım kayıtlarını gör</button></section>';
         })() +
-        '<section class="prod-card inst-section"><div class="inst-section-head"><div><h2>İletişim bilgileri</h2><p>Bu bilgiler kurum kartındaki “Bilgileri gör” penceresinde herkese açık gösterilir.</p></div><span class="prod-badge">Herkese açık</span></div>' +
+        '<section class="prod-card inst-section"><div class="inst-section-head"><div><h2>İletişim bilgileri</h2><p>Bu bilgiler kurumun profil sayfasında herkese açık gösterilir.</p></div><span class="prod-badge">Herkese açık</span></div>' +
           '<form id="inst-contact-form"><div class="inst-form-grid"><label class="prod-field"><span>Telefon</span><input class="prod-input" id="inst-contact-phone" maxlength="40" value="' + esc(x.contact_phone || '') + '" placeholder="0226 000 00 00"></label>' +
           '<label class="prod-field"><span>E-posta</span><input class="prod-input" id="inst-contact-email" type="email" maxlength="160" value="' + esc(x.contact_email || '') + '" placeholder="kurum@ornek.com"></label>' +
           '<label class="prod-field"><span>Web sitesi</span><input class="prod-input" id="inst-contact-website" maxlength="240" value="' + esc(x.contact_website || '') + '" placeholder="https://..."></label>' +

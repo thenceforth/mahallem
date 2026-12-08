@@ -160,6 +160,7 @@
     async function open(kind, id) {
       if (!kind || !id) return;
       if (popEl) popEl.hidden = true;
+      state.tabMenu = null;
       var back = state.view === 'account' && state.account ? state.account.returnView : state.view;
       state.account = { kind: kind, id: id, data: null, loading: true, error: '', returnView: back || 'feed', returnScroll: window.scrollY };
       state.view = 'account';
@@ -216,17 +217,18 @@
       var resident = viewingAsResident();
       if (d.kind === 'resident') {
         if (d.is_self) {
-          b.push('<button type="button" class="prod-btn sm" data-view="profile">' + icon('gear', 14) + ' Gizlilik ayarlarım</button>');
+          b.push('<button type="button" class="prod-btn sm" data-open-settings="1">' + icon('gear', 14) + ' Gizlilik ayarlarım</button>');
         } else {
-          if (window.MHDM && !resident) b.push('<button type="button" class="prod-btn sm" data-dm-start="resident:' + esc(d.id) + '">' + icon('message', 14) + ' Mesaj gönder</button>');
-          b.push(d.blocked
-            ? '<button type="button" class="prod-btn sm ghost" data-acct-unblock="' + esc(d.id) + '">Engeli kaldır</button>'
-            : '<button type="button" class="prod-btn sm ghost" data-acct-block="' + esc(d.id) + '">Engelle</button>');
+          if (window.MHDM && !resident) { if (d.org_dm_reason) b.push('<span class="acct-muted acct-dm-note">' + esc(d.org_dm_reason) + '</span>'); else b.push('<button type="button" class="prod-btn sm" data-dm-start="resident:' + esc(d.id) + '">' + icon('message', 14) + ' Mesaj gönder</button>'); }
+          if (resident) b.push(d.blocked ? '<button type="button" class="prod-btn sm ghost" data-acct-unblock="' + esc(d.id) + '">Engeli kaldır</button>' : '<button type="button" class="prod-btn sm ghost" data-acct-block="' + esc(d.id) + '">Engelle</button>');
+          else if (ctxIds().biz) b.push(d.biz_blocked
+            ? '<button type="button" class="prod-btn sm ghost" data-acct-resblock="0:' + esc(d.id) + '">Engeli kaldır</button>'
+            : '<button type="button" class="prod-btn sm ghost" data-acct-resblock="1:' + esc(d.id) + '">Sakini engelle</button>');
           b.push('<button type="button" class="prod-btn sm ghost" data-acct-report="profile:' + esc(d.id) + '">Şikâyet et</button>');
         }
       } else if (d.kind === 'business') {
         if (window.MHDM && resident && !d.can_manage) b.push('<button type="button" class="prod-btn sm" data-dm-start="business:' + esc(d.id) + '">' + icon('message', 14) + ' Mesaj gönder</button>');
-        if (d.site_slug) b.push('<a class="prod-btn sm ghost" href="/isletme?slug=' + encodeURIComponent(d.site_slug) + '" target="_blank" rel="noopener">' + icon('arrow', 14) + ' Web sayfası</a>');
+        if (d.site_slug) b.push('<a class="prod-btn sm ghost" href="https://' + encodeURIComponent(d.site_slug) + '.mahallemiz.net/" target="_blank" rel="noopener">' + icon('arrow', 14) + ' Web sayfası</a>');
         if (resident && !d.can_manage) {
           b.push('<button type="button" class="prod-btn sm ghost" data-acct-bizblock="' + esc(d.id) + '">' + (d.block ? 'Engel ayarları' : 'Engelle') + '</button>');
           b.push('<button type="button" class="prod-btn sm ghost" data-acct-report="business:' + esc(d.id) + '">Şikâyet et</button>');
@@ -265,7 +267,7 @@
         return head + hero + selfNote + '<div class="acct-facts">' + facts.join('') + '</div>' + groups + postsHtml(d);
       }
       if (d.kind === 'business') {
-        var site = d.site_slug ? '<a href="/isletme?slug=' + encodeURIComponent(d.site_slug) + '" target="_blank" rel="noopener">İşletmenin web sayfası</a>' : '';
+        var site = d.site_slug ? '<a href="https://' + encodeURIComponent(d.site_slug) + '.mahallemiz.net/" target="_blank" rel="noopener">İşletmenin web sayfası</a>' : '';
         var blockNote = d.block ? '<p class="acct-selfnote">Bu işletme için: ' + [d.block.block_messages ? 'mesajlar engelli' : '', d.block.hide_posts ? 'paylaşımlar gizli' : ''].filter(Boolean).join(', ') + '.</p>' : '';
         return head + hero + blockNote +
           (d.description ? '<section class="prod-card acct-section"><h3>Hakkında</h3><p>' + esc(d.description) + '</p></section>' : '') +
@@ -377,7 +379,7 @@
 
     /* ---------- tıklamalar ---------- */
     document.addEventListener('click', async function (e) {
-      var el = e.target.closest && e.target.closest('[data-acct], [data-acct-back], [data-acct-block], [data-acct-unblock], [data-acct-report], [data-acct-bizblock], [data-acct-bizunblock], [data-acct-manage]');
+      var el = e.target.closest && e.target.closest('[data-acct], [data-acct-back], [data-acct-block], [data-acct-unblock], [data-acct-report], [data-acct-bizblock], [data-acct-bizunblock], [data-acct-manage], [data-acct-resblock]');
       if (!el) return;
       var ds = el.dataset;
       if (ds.acct) {
@@ -407,6 +409,20 @@
         return;
       }
       if (ds.acctBizblock) { e.preventDefault(); openBizBlock(ds.acctBizblock); return; }
+      if (ds.acctResblock) {
+        e.preventDefault();
+        var rb = ds.acctResblock.split(':'), bz = ctxIds().biz;
+        if (!bz || !rb[1]) return;
+        if (rb[0] === '1') {
+          var okRb = await ctx.siteConfirm({ title: 'Bu sakini engelle?', text: 'İşletmen bu sakinle mesajlaşamaz. Engeli istediğin zaman kaldırabilirsin.', confirmLabel: 'Engelle', cancelLabel: 'Vazgeç', danger: true });
+          if (!okRb) return;
+        }
+        try {
+          await api('/rest/v1/rpc/dm_business_block_resident', { method: 'POST', body: JSON.stringify({ p_business_id: bz, p_profile_id: rb[1], p_block: rb[0] === '1' }) });
+          dropCache(); toast(rb[0] === '1' ? 'Sakin engellendi.' : 'Engel kaldırıldı.'); reload();
+        } catch (err) { toast(err.message || 'İşlem tamamlanamadı.'); }
+        return;
+      }
       if (ds.acctBizunblock) {
         e.preventDefault();
         try {

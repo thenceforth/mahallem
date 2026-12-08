@@ -729,6 +729,7 @@
         b.addEventListener('click', async function (e) {
           e.preventDefault(); e.stopPropagation();
           if (state.feed.guestMode) { toast('Misafir mahallede oy veremezsin.'); return; }
+          if (!inResidentContext()) { toast('Ankete sakin hesabınla oy verebilirsin. Önce sakin hesabına geç.'); return; }
           var pollPostId = b.dataset.pollVote;
           var pollOption = Number(b.dataset.pollOption);
           if (!pollVoteQueues[pollPostId]) pollVoteQueues[pollPostId] = [];
@@ -742,6 +743,7 @@
         b.addEventListener('click', async function (e) {
           e.preventDefault(); e.stopPropagation();
           if (state.feed.guestMode) { toast('Misafir mahallede katılım bildiremezsin.'); return; }
+          if (!inResidentContext()) { toast('Etkinliğe katılımı sakin hesabınla bildirebilirsin. Önce sakin hesabına geç.'); return; }
           var box = b.closest('[data-rsvp-post]');
           var rsvpId = box ? box.dataset.rsvpPost : '';
           if (!rsvpId) return;

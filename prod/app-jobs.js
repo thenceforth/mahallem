@@ -6,6 +6,7 @@
   window.MHMods = window.MHMods || {};
   window.MHMods.jobs = function (ctx) {
     var state = ctx.state, api = ctx.api, esc = ctx.esc, icon = ctx.icon, toast = ctx.toast;
+    function orgMode() { return !!(ctx.orgMode && ctx.orgMode()); }
     var EMP = { tam: 'Tam zamanlı', yari: 'Yarı zamanlı', sezonluk: 'Sezonluk', gunluk: 'Günlük', staj: 'Staj' };
     var APP_ST = { new: ['Gönderildi', 'new'], seen: ['Görüldü', 'reviewing'], shortlisted: ['Değerlendirmede', 'resolved'], rejected: ['Olumsuz', 'closed'] };
     var REASONS = [['ayrimci', 'İlan ayrımcı'], ['sahte', 'Sahte veya yanıltıcı'], ['dolandiricilik', 'Dolandırıcılık şüphesi (ön ödeme/para isteme)'], ['uygunsuz', 'Uygunsuz içerik'], ['diger', 'Diğer']];
@@ -53,6 +54,7 @@
       var desc = x.description ? '<p class="jb-desc' + (more ? ' open' : '') + '">' + esc(x.description) + '</p>' +
         (isLong ? '<button type="button" class="jb-more" data-job-more="' + x.id + '">' + (more ? 'Daha az göster' : 'Devamını oku') + '</button>' : '') : '';
       var apply = x.mine ? '<span class="jb-own">Senin işletmenin ilanı</span>'
+        : orgMode() ? ''
         : x.applied ? '<span class="jb-done">Başvurdun</span>'
         : '<button type="button" class="prod-btn sm" data-job-apply="' + x.id + '">' + (applying ? 'Vazgeç' : 'Başvur') + '</button>';
       var rep = x.mine ? '' : '<button type="button" class="jb-flag" data-job-report="' + x.id + '">' + icon('flag', 13) + '<span>' + (reporting ? 'Vazgeç' : 'Şikâyet et') + '</span></button>';
@@ -65,7 +67,7 @@
         '<p class="tlp-hint">Şikâyetin moderasyona iletilir. Aynı ilanı 3 farklı kişi bildirirse ilan incelenene kadar gizlenir.</p>' +
         '<button class="prod-btn" type="submit"' + (j.busy ? ' disabled' : '') + '>Şikâyeti gönder</button></form>' : '';
       return '<article class="jb">' + monogram(x) +
-        '<div class="jb-main"><div class="jb-biz"><b>' + esc(x.business_name) + '</b>' + (where ? ' · ' + where : '') + '</div>' +
+        '<div class="jb-main"><div class="jb-biz"><b><button type="button" class="acct-link" data-acct="business:' + esc(x.business_id) + '">' + esc(x.business_name) + '</button></b>' + (where ? ' · ' + where : '') + '</div>' +
         '<h3 class="jb-title">' + esc(x.title) + '</h3><div class="jb-facts">' + facts + '</div>' + desc +
         '<div class="jb-foot"><span class="jb-when ' + dl[1] + '">' + esc(dl[0]) + '</span>' + rep + apply + '</div></div>' + form + rform + '</article>';
     }
@@ -79,7 +81,7 @@
       var head = '<div class="prod-page-h"><div><p class="prod-eyebrow">' + esc(hood) + '</p><h1 class="prod-title">İş ilanları</h1><p class="prod-sub">Mahallendeki yerel iş fırsatları. İşletmeler ilan açar; sakinler anonim numarayla başvurur.</p></div></div>' +
         '<div class="jb-seg jb-tabs" role="group" aria-label="İşletmeler ve iş ilanları"><button type="button" data-view="businesses" aria-pressed="false">İşletmeler</button><button type="button" data-view="ilanlar" aria-pressed="true">İş ilanları</button></div><header class="jb-head"><div><h2>Mahallendeki işler</h2><p>' + sub + '</p></div><div class="jb-seg" role="group" aria-label="İlan kapsamı">' +
         SCOPES.map(function (s) { return '<button type="button" data-job-scope="' + s[0] + '" aria-pressed="' + (j.scope === s[0]) + '">' + s[1] + '</button>'; }).join('') + '</div></header>' +
-        '<p class="jb-note">Başvurduğunda adın ve profilin paylaşılmaz; işletme seni yalnızca anonim numaranla görür.</p>';
+        (orgMode() ? '<p class="jb-note">İlanlara sakin hesabınla başvurabilirsin. Başvurmak için sakin hesabına geç.</p>' : '<p class="jb-note">Başvurduğunda adın ve profilin paylaşılmaz; işletme seni yalnızca anonim numaranla görür.</p>');
       if (j.loading && !j.list.length && !j.mine.length) return '<div class="jb-wrap">' + head + '</div>';
       if (j.error) return '<div class="jb-wrap">' + head + '<div class="jb-empty"><b>İlanlar yüklenemedi</b><p>' + esc(j.error) + '</p></div></div>';
       var NEXT = { mahalle: ['ilce', 'İlçemdeki ilanlara bak'], ilce: ['il', 'İlimdeki ilanlara bak'] };
@@ -87,7 +89,7 @@
       var list = n ? '<div class="jb-list">' + j.list.map(jobCard).join('') + '</div>'
         : '<div class="jb-empty"><span class="jb-empty-ic">' + icon('briefcase', 22) + '</span><b>' + NOUN[j.scope] + ' açık ilan yok</b><p>Mahalle esnafı yeni ilan açtığında burada görünür.</p>' +
           (nx ? '<button type="button" class="prod-btn ghost sm" data-job-scope="' + nx[0] + '">' + nx[1] + '</button>' : '') + '</div>';
-      var mine = j.mine.length ? '<section class="jb-mine"><h3>Başvurularım <span>' + j.mine.length + '</span></h3><div class="jb-applist">' +
+      var mine = (j.mine.length && !orgMode()) ? '<section class="jb-mine"><h3>Başvurularım <span>' + j.mine.length + '</span></h3><div class="jb-applist">' +
         j.mine.map(function (a) {
           var st = (APP_ST[a.status] || ['', 'new'])[1];
           return '<article class="jb-app st-' + st + '"><div class="jb-app-top"><div><b>' + esc(a.title) + '</b><span>' + esc(a.business_name) + ' · ' + fmtDate(a.created_at) + (a.job_active ? '' : ' · ilan kapandı') + '</span></div>' + stPill(a.status) + '</div>' +

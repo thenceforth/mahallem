@@ -150,7 +150,7 @@
     else if (b.error) body += '<div class="prod-tabmenu-empty">' + esc(b.error) + '</div>';
     else if (!rows.length) body += '<div class="prod-tabmenu-empty">' + (isBel() ? 'Belediye sınırlarında henüz yayında işletme yok.' : 'Mahallende henüz yayında işletme yok.') + '</div>';
     else body += rows.slice(0, 6).map(function (x) {
-      return '<button type="button" class="prod-tabmenu-item" data-mobile-biz-all="1"><span class="prod-tabmenu-ic">' + icon('store', 16) + '</span><span class="prod-tabmenu-txt"><b>' + esc(x.name) + '</b><small>' + esc(x.kind || 'İşletme') + (x.address_public ? ' · ' + esc(x.address_public) : '') + '</small></span>' + icon('arrow', 14) + '</button>';
+      return '<button type="button" class="prod-tabmenu-item" data-acct="business:' + esc(x.id) + '"><span class="prod-tabmenu-ic">' + icon('store', 16) + '</span><span class="prod-tabmenu-txt"><b>' + esc(x.name) + '</b><small>' + esc(x.kind || 'İşletme') + (x.address_public ? ' · ' + esc(x.address_public) : '') + '</small></span>' + icon('arrow', 14) + '</button>';
     }).join('');
     body += '<div class="prod-tabmenu-sep"></div><button type="button" class="prod-tabmenu-item" data-mobile-biz-all="1"><span class="prod-tabmenu-ic">' + icon('globe', 16) + '</span><span class="prod-tabmenu-txt"><b>Diğer işletmeler</b><small>İlçe ve il kırılımı yakında ayrıca gösterilecek</small></span>' + icon('arrow', 14) + '</button>';
     return tabmenuShell('İşletmeler', isBel() ? 'Belediye sınırlarındaki işletmeler' : 'Mahallemdeki işletmeler ve başvurular', body);
@@ -2125,7 +2125,13 @@ function toast(text) {
     if (!g || !ctx) return false;
     if (ctx.kind === 'institution') return g.institution_id === ctx.id;
     if (ctx.kind === 'business') return g.business_id === ctx.id;
-    return !g.institution_id && !g.business_id && (!ctx.hoodId || g.hood_id === ctx.hoodId);
+    if (g.institution_id || g.business_id) return ctx.kind === 'resident' && !managesOrgOfGroup(g);
+    return !ctx.hoodId || g.hood_id === ctx.hoodId;
+  }
+  function managesOrgOfGroup(g) {
+    if (g.institution_id && institutionContexts().some(function (x) { return x.id === g.institution_id; })) return true;
+    if (g.business_id && businessContexts().some(function (x) { return x.id === g.business_id; })) return true;
+    return false;
   }
   function accountCommentIdentity() {
     var inst = activeInstitutionAccount();
@@ -3273,10 +3279,9 @@ function toast(text) {
           b.rows.length ? b.rows.map(function (x) {
             var inner = '<span class="prod-biz-ic">' + bizAvatar(x) + '</span>' +
               '<div class="prod-biz-b"><b>' + esc(x.name) + (x.verified ? ' ' + verifyBadge('✓ Onaylı işletme', 'Onaylı işletme') : '') + '</b><small>' + esc(x.kind) + (x.address_public ? ' · ' + esc(x.address_public) : '') + '</small></div>' +
-              (x.site_slug ? '<span class="prod-biz-open">Siteyi aç ↗</span>' : '');
-            return x.site_slug
-              ? '<a class="prod-biz prod-biz-link" href="https://' + esc(x.site_slug) + '.mahallemiz.net/" target="_blank" rel="noopener">' + inner + '</a>'
-              : '<div class="prod-biz">' + inner + '</div>';
+              '';
+            return '<div class="prod-biz prod-biz-row"><button type="button" class="prod-biz-main" data-acct="business:' + esc(x.id) + '">' + inner + '</button>' +
+              (x.site_slug ? '<a class="prod-biz-open" href="https://' + esc(x.site_slug) + '.mahallemiz.net/" target="_blank" rel="noopener">Siteyi aç ↗</a>' : '') + '</div>';
           }).join('') : '<div class="prod-empty"><b>Henüz yayında işletme yok</b>' + (canApplyBusiness ? 'İlk gerçek işletme başvurusunu sen yapabilirsin.' : 'Bu bölgede henüz yayında işletme yok.') + '</div>') +
       '</section></div>' +
       '<aside class="prod-side">' +
@@ -3559,23 +3564,25 @@ function toast(text) {
   function renderKurumlar() {
     var k = state.kurumlar;
     var empty = !k.loading && !k.error && !k.rows.length;
+    var orgMode = !!(activeInstitutionAccount() || currentBusinessAccount());
     return '<div class="prod-page-h"><div><p class="prod-eyebrow">' + esc(state.feed.hoodName || 'Mahallen') + ' · ' + esc(state.feed.hoodIlce || '') + '</p>' +
       '<h1 class="prod-title">Kurumlar</h1><p class="prod-sub">' + (isBel() ? 'Belediye sınırlarınızdaki belediye ve muhtarlık hesapları.' : 'Mahallenizin bağlı olduğu belediye ve muhtarlık hesapları.') + '</p></div></div>' +
       (k.loading ? '<div class="prod-card"><div class="prod-empty">Kurumlar yükleniyor…</div></div>' :
         k.error ? '<div class="prod-card"><div class="prod-empty" style="color:#A33A2A">' + esc(k.error) + '</div></div>' :
         empty ? '<section class="prod-card"><div class="prod-empty"><b>' + (isBel() ? 'Belediye sınırlarınızdaki kurum hesapları henüz aktif olmamıştır' : 'Mahallenizin bağlı olduğu kurumların hesapları henüz aktif olmamıştır') + '</b>' +
-          'Belediye veya muhtarlık henüz Mahallemiz’de resmî hesap açmamış. Kurum yetkilisiysen ücretsiz hesap başvurusu yapabilirsin.' +
+          'Belediye veya muhtarlık henüz Mahallemiz’de resmî hesap açmamış.' + (orgMode ? '</div></section>' :
+          ' Kurum yetkilisiysen ücretsiz hesap başvurusu yapabilirsin.' +
           '<div class="prod-row" style="justify-content:center;margin-top:12px"><button class="prod-btn sm" data-kurum-account="belediye">Belediye hesabı aç</button>' +
-          '<button class="prod-btn ghost sm" data-kurum-account="muhtar">Muhtar hesabı aç</button></div></div></section>' :
+          '<button class="prod-btn ghost sm" data-kurum-account="muhtar">Muhtar hesabı aç</button></div></div></section>') :
         '<div class="prod-feed-list">' + k.rows.map(function (x) {
           return '<section class="prod-card prod-inst-card" data-inst-card="' + x.id + '" role="button" tabindex="0">' +
             '<div class="prod-biz"><span class="prod-biz-ic">' + instAvatar(x) + '</span>' +
             '<div class="prod-biz-b"><b>' + esc(x.name) + ' <span class="prod-badge">' + (x.verified ? 'Onaylı kurum' : 'Kurum') + '</span></b>' +
             '<small>' + (x.kind === 'belediye' ? 'Belediye' : 'Muhtar') + ' · ' + esc(x.il) + ' / ' + esc(x.ilce) + '</small>' +
             (x.contact_phone ? '<small class="prod-inst-contact-hint">' + icon('phone', 11) + ' ' + esc(x.contact_phone) + '</small>' : '') +
-            '</div><button class="prod-btn ghost sm" type="button">Bilgileri gör</button></div></section>';
+            '</div><button class="prod-btn ghost sm" type="button">Profili gör</button></div></section>';
         }).join('') + '</div>') +
-      '<p class="prod-note" style="margin-top:14px">Kurum hesapları ücretsizdir. Resmî hesap açmak için sakin girişi ve yetki belgesi gerekir.</p>';
+      (orgMode ? '' : '<p class="prod-note" style="margin-top:14px">Kurum hesapları ücretsizdir. Resmî hesap açmak için sakin girişi ve yetki belgesi gerekir.</p>');
   }
 
   function bindKurumlar() {
@@ -3804,7 +3811,7 @@ function toast(text) {
 
   var complaintsMod = window.MHMods.complaints({ state: state, api: function () { return api.apply(this, arguments); }, esc: function () { return esc.apply(this, arguments); }, icon: function () { return icon.apply(this, arguments); }, toast: function () { return toast.apply(this, arguments); }, renderApp: function () { return renderApp(); }, activeInstitution: function () { return activeInstitutionAccount(); } });
   var bizopsMod = window.MHMods.bizops({ state: state, api: function () { return api.apply(this, arguments); }, esc: function () { return esc.apply(this, arguments); }, toast: function () { return toast.apply(this, arguments); }, siteConfirm: function () { return siteConfirm.apply(this, arguments); }, siteDate: function () { return siteDate.apply(this, arguments); }, siteDateTime: function () { return siteDateTime.apply(this, arguments); }, publicName: function () { return publicName.apply(this, arguments); } });
-  var jobsMod = window.MHMods.jobs({ confirm: function () { return siteConfirm.apply(this, arguments); }, state: state, api: function () { return api.apply(this, arguments); }, esc: function () { return esc.apply(this, arguments); }, icon: function () { return icon.apply(this, arguments); }, toast: function () { return toast.apply(this, arguments); }, renderApp: function () { return renderApp(); } });
+  var jobsMod = window.MHMods.jobs({ orgMode: function () { return !!(activeInstitutionAccount() || currentBusinessAccount()); }, confirm: function () { return siteConfirm.apply(this, arguments); }, state: state, api: function () { return api.apply(this, arguments); }, esc: function () { return esc.apply(this, arguments); }, icon: function () { return icon.apply(this, arguments); }, toast: function () { return toast.apply(this, arguments); }, renderApp: function () { return renderApp(); } });
   var eventsMod = window.MHMods.events({ state: state, api: function () { return api.apply(this, arguments); }, esc: function () { return esc.apply(this, arguments); }, icon: function () { return icon.apply(this, arguments); }, publicName: function () { return publicName.apply(this, arguments); }, renderRsvpBlock: function () { return renderRsvpBlock.apply(this, arguments); } });
   var loadEvents = eventsMod.load, renderEvents = eventsMod.render, eventDateKey = eventsMod.dateKey, renderEventCalendar = eventsMod.calendar;
 
@@ -3838,7 +3845,7 @@ function toast(text) {
       (o.loading ? '<div class="prod-card"><div class="prod-empty">Kurumlar yükleniyor…</div></div>' :
         o.error ? '<div class="prod-card"><div class="prod-empty" style="color:#A33A2A">' + esc(o.error) + '</div></div>' :
         rows.length ? '<div class="prod-feed-list">' + rows.map(function (x) {
-          return '<section class="prod-card prod-inst-card" data-other-inst-card="' + esc(x.id) + '" role="button" tabindex="0"><div class="prod-biz"><span class="prod-biz-ic">' + instAvatar(x) + '</span><div class="prod-biz-b"><b>' + esc(x.name) + ' <span class="prod-badge">' + (x.verified ? 'Onaylı kurum' : 'Kurum') + '</span></b><small>' + (x.kind === 'belediye' ? 'Belediye' : 'Muhtar') + ' · ' + esc(x.il) + ' / ' + esc(x.ilce) + '</small></div><button class="prod-btn ghost sm" type="button">Bilgileri gör</button></div></section>';
+          return '<section class="prod-card prod-inst-card" data-other-inst-card="' + esc(x.id) + '" role="button" tabindex="0"><div class="prod-biz"><span class="prod-biz-ic">' + instAvatar(x) + '</span><div class="prod-biz-b"><b>' + esc(x.name) + ' <span class="prod-badge">' + (x.verified ? 'Onaylı kurum' : 'Kurum') + '</span></b><small>' + (x.kind === 'belediye' ? 'Belediye' : 'Muhtar') + ' · ' + esc(x.il) + ' / ' + esc(x.ilce) + '</small></div><button class="prod-btn ghost sm" type="button">Profili gör</button></div></section>';
         }).join('') + '</div>' : '<section class="prod-card"><div class="prod-empty"><b>Başka kurum bulunamadı</b>Bu ilde aktif belediye veya muhtarlık hesabı yok.</div></section>');
   }
   function bindOtherInstitutions() {
@@ -3908,6 +3915,12 @@ function toast(text) {
       var mem = await api('/rest/v1/group_members?select=group_id,role,status&profile_id=eq.' + encodeURIComponent(state.session.user_id) + '&status=eq.active');
       var roles = {};
       (mem || []).forEach(function (x) { roles[x.group_id] = x.role; });
+      if (ctx.kind === 'resident' && mem && mem.length) {
+        try {
+          var orgGroups = await api('/rest/v1/groups?select=id,name,description,kind,visibility,owner_id,created_at,institution_id,business_id,hood_id&or=(institution_id.not.is.null,business_id.not.is.null)&id=in.(' + mem.map(function (x) { return x.group_id; }).join(',') + ')');
+          all = (all || []).concat(orgGroups || []);
+        } catch (oe) {}
+      }
       all = (all || []).filter(function (g) { return groupBelongsToContext(g, ctx); });
       state.groups.roles = roles;
       state.groups.context = ctx;
