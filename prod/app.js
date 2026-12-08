@@ -953,12 +953,13 @@ function toast(text) {
       state.profile.digest_enabled = false;
     }
     try {
-      var im = await api('/rest/v1/institution_members?select=role,status,can_publish,institution:institutions(id,kind,name,il,ilce,hood_id,belde,alert_scope,alert_ilce,status,verified,avatar_url,contact_phone,contact_email,contact_website)&profile_id=eq.' + encodeURIComponent(state.session.user_id) + '&status=eq.active');
+      var im = await api('/rest/v1/institution_members?select=role,status,can_publish,can_create_groups,institution:institutions(id,kind,name,il,ilce,hood_id,belde,alert_scope,alert_ilce,status,verified,avatar_url,contact_phone,contact_email,contact_website)&profile_id=eq.' + encodeURIComponent(state.session.user_id) + '&status=eq.active');
       state.profile.institutions = (im || []).map(function (x) {
         var inst = x.institution;
         if (!inst) return null;
         inst.member_role = x.role;
         inst.can_publish = !!x.can_publish;
+        inst.can_create_groups = x.role === 'sahip' || !!x.can_create_groups;
         return inst;
       }).filter(Boolean);
     } catch (e) {
@@ -3987,15 +3988,20 @@ function toast(text) {
         (x.description ? '<p style="margin:5px 0 0;color:var(--prod-muted);font-size:12.5px;line-height:1.5">' + esc(x.description) + '</p>' : '') + '</div>' +
         (joined ? '<button class="prod-btn sm" data-group-open="' + x.id + '">Gruba gir</button>' : canJoin ? '<button class="prod-btn sm" data-group-join="' + x.id + '">Katıl</button>' : '') + '</div></section>';
     }
-    return '<div class="prod-page-h"><div><p class="prod-eyebrow">Mahalle toplulukları</p><h1 class="prod-title">Gruplarım</h1>' +
-      '<p class="prod-sub">Üye olduğun gruplar ve mahallendeki açık topluluklar.</p></div>' +
-      '<button class="prod-btn sm" data-group-new="1">+ Yeni grup</button></div>' +
+    var instG = activeInstitutionAccount();
+    var canNewGroup = !instG || !!instG.can_create_groups;
+    return '<div class="prod-page-h"><div><p class="prod-eyebrow">' + (instG ? 'Kurum grupları' : 'Mahalle toplulukları') + '</p><h1 class="prod-title">Gruplarım</h1>' +
+      '<p class="prod-sub">' + (instG ? 'Kurumunun gruplarına yalnızca davetle ve yönetici onayıyla katılınır; mahallede keşfet listesinde görünmez.' : 'Üye olduğun gruplar ve mahallendeki açık topluluklar.') + '</p></div>' +
+      (canNewGroup ? '<button class="prod-btn sm" data-group-new="1">+ Yeni grup</button>' : '') + '</div>' +
+      (!canNewGroup ? '<p class="prod-note" style="margin:-4px 0 12px">Kurum adına grup açma iznin yok. Kurum sahibi, Kurumu yönet → Ekip bölümünden “Grup açma izni” verebilir.</p>' : '') +
       (g.formOpen ? '<section class="prod-card" style="margin-bottom:14px"><h2>Yeni grup</h2><form id="group-form">' +
         '<label class="prod-field"><span>Grup adı</span><input class="prod-input" id="group-name" maxlength="80" required placeholder="Örn. Site sakinleri"></label>' +
         '<div class="prod-row" style="gap:8px;align-items:flex-end"><label class="prod-field" style="flex:1"><span>Tür</span><select class="prod-select" id="group-kind">' +
-          '<option value="topluluk">Topluluk</option><option value="site">Site yönetimi</option><option value="veli">Veli grubu</option><option value="okul">Okul</option><option value="hobi">Hobi</option><option value="diger">Diğer</option></select></label>' +
-          '<label class="prod-field" style="flex:1"><span>Görünürlük</span><select class="prod-select" id="group-visibility">' +
-          '<option value="hood">Mahalle (herkes görebilir)</option><option value="invite">Davetli</option><option value="private">Özel</option></select><small id="group-visibility-hint"></small></label></div>' +
+          (instG ? '<option value="topluluk">Topluluk</option><option value="diger">Diğer</option>' : '<option value="topluluk">Topluluk</option><option value="site">Site yönetimi</option><option value="veli">Veli grubu</option><option value="okul">Okul</option><option value="hobi">Hobi</option><option value="diger">Diğer</option>') + '</select></label>' +
+          (instG
+            ? '<label class="prod-field" style="flex:1"><span>Görünürlük</span><select class="prod-select" id="group-visibility" data-locked="1" disabled><option value="invite">Davetli — davet ve onayla</option></select><small id="group-visibility-hint">Kurum grupları her zaman davetlidir.</small></label></div>'
+            : '<label class="prod-field" style="flex:1"><span>Görünürlük</span><select class="prod-select" id="group-visibility">' +
+              '<option value="hood">Mahalle (herkes görebilir)</option><option value="invite">Davetli</option><option value="private">Özel</option></select><small id="group-visibility-hint"></small></label></div>') +
         '<label class="prod-field"><span>Açıklama <small>isteğe bağlı</small></span><textarea class="prod-textarea" id="group-desc" maxlength="500" rows="2"></textarea></label>' +
         '<div class="prod-row"><button class="prod-btn" type="submit">Grubu oluştur</button><button class="prod-btn ghost" type="button" data-group-cancel="1">Vazgeç</button></div>' +
       '</form></section>' : '') +
@@ -4089,7 +4095,7 @@ function toast(text) {
     var kind = document.getElementById('group-kind');
     var vis = document.getElementById('group-visibility');
     var hint = document.getElementById('group-visibility-hint');
-    if (!kind || !vis) return;
+    if (!kind || !vis || vis.dataset.locked) return;
     if (kind.value === 'site' || kind.value === 'veli') {
       vis.innerHTML = '<option value="private">Özel — yalnızca grup üyeleri görebilir</option>';
       vis.value = 'private';

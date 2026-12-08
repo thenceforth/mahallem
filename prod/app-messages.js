@@ -77,7 +77,7 @@
       c.loading = true; c.error = '';
       renderApp();
       try {
-        c.messages = await api('/rest/v1/group_messages?select=id,sender_id,sender_display,body,edited_at,created_at&group_id=eq.' + encodeURIComponent(c.groupId) + '&order=created_at.asc&limit=100') || [];
+        c.messages = await api('/rest/v1/rpc/group_chat_messages', { method: 'POST', body: JSON.stringify({ p_group_id: c.groupId, p_limit: 100 }) }) || [];
       } catch (e) {
         c.error = e.message || 'Mesajlar yüklenemedi.';
       } finally {
@@ -115,7 +115,9 @@
       if (!c) return '<div class="prod-card"><div class="prod-empty">Sohbet bulunamadı.</div></div>';
       var lastDay = '';
       var thread = c.messages.length ? c.messages.map(function (m) {
-        var mine = m.sender_id === state.session.user_id;
+        var mine = !!m.is_mine;
+        var senderKey = m.org_kind ? m.org_kind + ':' + m.org_id : (m.sender_ref ? 'resident:' + m.sender_ref : '');
+        var senderName = m.org_kind ? (m.sender_display || 'Kurum') : publicName(m.sender_display || 'Komşu');
         var day = chatDayLabel(m.created_at);
         var sep = day !== lastDay ? '<div class="chat-day"><span>' + esc(day) + '</span></div>' : '';
         lastDay = day;
@@ -130,7 +132,7 @@
         return sep + '<div class="chat-row ' + (mine ? 'mine' : '') + '">' +
           (mine ? '' : '<span class="chat-avatar">' + esc(initials(m.sender_display)) + '</span>') +
           '<div class="chat-bubble">' +
-          (mine ? '' : '<div class="chat-sender"><button type="button" class="acct-link" data-acct="resident:' + esc(m.sender_id) + '">' + esc(publicName(m.sender_display || 'Komşu')) + '</button></div>') +
+          (mine ? '' : '<div class="chat-sender">' + (senderKey ? '<button type="button" class="acct-link" data-acct="' + esc(senderKey) + '">' + esc(senderName) + '</button>' : esc(senderName)) + (m.org_kind ? ' <span class="chat-org-badge">' + (m.org_kind === 'institution' ? 'Kurum' : 'İşletme') + '</span>' : '') + '</div>') +
           bodyHtml + '</div></div>';
       }).join('') : '<div class="chat-empty-wrap"><div class="chat-empty-ic">' + icon('message', 26) + '</div><b>Henüz mesaj yok</b><p>Grubun ilk mesajını sen yaz. Mesajlar yalnızca bu grubun üyelerine görünür.</p></div>';
       var backLabel = (c.returnView === 'groupDetail' || c.returnView === 'groupSite') ? 'Gruba dön' : 'Mesajlar';

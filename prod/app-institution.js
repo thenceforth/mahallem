@@ -89,6 +89,7 @@
           (isOwner ? '<span class="prod-badge">Sahip</span>' :
             '<label class="inst-publish-toggle" title="Kurum adına paylaşım yapabilir"><input type="checkbox" data-inst-member-publish="' + m.profile_id + '" data-inst-member-role="' + esc(m.role) + '" ' + (m.can_publish ? 'checked' : '') + '><span>Paylaşım izni</span></label>' +
             '<label class="inst-publish-toggle" title="Kurum adına sakinlerle mesajlaşabilir"><input type="checkbox" data-inst-member-message="' + m.profile_id + '" ' + (m.can_message ? 'checked' : '') + '><span>Mesaj izni</span></label>' +
+            '<label class="inst-publish-toggle" title="Kurum adına davetli grup açabilir"><input type="checkbox" data-inst-member-groups="' + m.profile_id + '" ' + (m.can_create_groups ? 'checked' : '') + '><span>Grup açma izni</span></label>' +
             '<button class="prod-linkbtn" type="button" data-inst-member-remove="' + m.profile_id + '">Çıkar</button>') + '</div>';
       }).join('');
       var uniquePosts = [];
@@ -230,6 +231,14 @@
             await api('/rest/v1/rpc/institution_member_set_message', { method: 'POST', body: JSON.stringify({ p_institution_id: row.id, p_profile_id: box.dataset.instMemberMessage, p_can_message: box.checked }) });
             toast(box.checked ? 'Mesaj izni a\u00e7\u0131ld\u0131.' : 'Mesaj izni kapat\u0131ld\u0131.');
           } catch (err) { toast(err.message || 'Yetki g\u00fcncellenemedi.'); box.checked = !box.checked; }
+        };
+      });
+      document.querySelectorAll('[data-inst-member-groups]').forEach(function (box) {
+        box.onchange = async function () {
+          try {
+            await api('/rest/v1/rpc/institution_member_set_groups', { method: 'POST', body: JSON.stringify({ p_institution_id: row.id, p_profile_id: box.dataset.instMemberGroups, p_can_create: box.checked }) });
+            toast(box.checked ? 'Grup açma izni açıldı.' : 'Grup açma izni kapatıldı.');
+          } catch (err) { toast(err.message || 'Yetki güncellenemedi.'); box.checked = !box.checked; }
         };
       });
       document.querySelectorAll('[data-inst-member-remove]').forEach(function (b) {
