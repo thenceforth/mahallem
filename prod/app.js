@@ -1100,7 +1100,8 @@ function toast(text) {
       try {
         var gc = await api('/rest/v1/rpc/group_unread_counts', { method: 'POST', body: '{}' });
         var map = {};
-        (gc || []).forEach(function (x) { map[x.group_id] = Number(x.unread) || 0; });
+        var gctx = activeGroupContext();
+        (gc || []).forEach(function (x) { if (groupBelongsToContext({ institution_id: x.institution_id, business_id: x.business_id, hood_id: x.hood_id }, gctx)) map[x.group_id] = Number(x.unread) || 0; });
         if (state.messages && state.messages.chat && state.view === 'groupChat') map[state.messages.chat.groupId] = 0;
         state.groupUnread = map;
       } catch (e2) {}
@@ -1604,6 +1605,7 @@ function toast(text) {
     if (state.view === 'groupChat') return renderGroupChat();
     if (state.view === 'notifications') return renderNotifications();
     if (state.view === 'events') return renderEvents();
+    if (state.view === 'talep' && currentBusinessAccount()) return '<div class="prod-page-h"><div><p class="prod-eyebrow">Talepler</p><h1 class="prod-title">Talepler</h1><p class="prod-sub">Belediye ve muhtarlığa talep, sakin hesabından açılır ve takip edilir. İşletme hesabının talep kutusu yoktur.</p></div></div><section class="prod-card"><div class="prod-empty"><b>' + esc(currentBusinessAccount().name) + ' hesabındasın</b>Kendi taleplerini görmek ya da yeni talep açmak için sakin hesabına geç.<div class="prod-row" style="justify-content:center;margin-top:12px"><button class="prod-btn sm" type="button" data-switch-ctx="home">Sakin hesabına geç</button></div></div></section>';
     if (state.view === 'talep') return complaintsMod.render();
     if (state.view === 'ilanlar') return jobsMod.render();
     if (state.view === 'admin') return renderAdmin();
@@ -1641,7 +1643,7 @@ function toast(text) {
     if (view === 'profile') { state.profileMode = 'activity'; loadProfilePosts().then(renderApp); return; }
     if (view === 'notifications') { loadNotifications().then(renderApp); return; }
     if (view === 'events') { loadEvents().then(renderApp); return; }
-    if (view === 'talep') { renderApp(); complaintsMod.load().then(renderApp); markTalepNotificationsRead(); return; }
+    if (view === 'talep') { renderApp(); if (!currentBusinessAccount()) complaintsMod.load().then(renderApp); markTalepNotificationsRead(); return; }
     if (view === 'ilanlar') {
       renderApp();
       jobsMod.load().then(function () { renderApp(); restoreTabScroll(); });

@@ -53,7 +53,12 @@
     try {
       await rpc('business_appointment_book', { p_slot_id: currentSlot, p_name: document.getElementById('appt-name').value, p_phone: document.getElementById('appt-phone').value, p_note: document.getElementById('appt-note').value }, s);
       modal.hidden = true; await load();
-    } catch (err) { alert(err.message || 'Randevu alınamadı.'); btn.disabled = false; }
+    } catch (err) {
+      var er = document.getElementById('appt-err');
+      if (!er) { er = document.createElement('p'); er.id = 'appt-err'; er.setAttribute('role', 'alert'); er.style.cssText = 'color:#A33A2A;margin:10px 0 0;font-size:14px'; e.target.appendChild(er); }
+      er.textContent = err.message || 'Randevu alınamadı.';
+      btn.disabled = false;
+    }
   };
   load();
 })();
