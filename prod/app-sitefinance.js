@@ -14,6 +14,93 @@
       return sp.fin;
     }
 
+    function quickOpt(type) {
+      return type === 'category' ? '<option value="__new__">+ Yeni kategori ekle…</option>' : '<option value="__new__">+ Yeni ödeme hesabı ekle…</option>';
+    }
+    function quickBox(selId, type) {
+      var actions = '<div class="fin-quick-actions"><button type="button" class="prod-btn sm" data-quick-save="' + selId + '">Ekle ve seç</button><button type="button" class="prod-btn ghost sm" data-quick-cancel="' + selId + '">Vazgeç</button></div>';
+      if (type === 'category') {
+        return '<div class="fin-quick" data-quick-box="' + selId + '" hidden><label>Yeni kategori adı<input class="prod-input" data-quick-field="name" maxlength="60" placeholder="Örn. Asansör, Temizlik, Bahçe"></label>' + actions + '</div>';
+      }
+      return '<div class="fin-quick" data-quick-box="' + selId + '" hidden>' +
+        '<label>Hesap etiketi<input class="prod-input" data-quick-field="label" maxlength="40" value="Aidat"></label>' +
+        '<label>Hesap sahibi<input class="prod-input" data-quick-field="holder" maxlength="120" placeholder="Örn. Sahil Evleri Site Yönetimi"></label>' +
+        '<label>IBAN<input class="prod-input" data-quick-field="iban" maxlength="42" placeholder="TR.."></label>' +
+        '<label>Banka <small>isteğe bağlı</small><input class="prod-input" data-quick-field="bank" maxlength="80"></label>' +
+        '<small class="fin-quick-hint">Ayrıntıları sonra Ödeme hesapları bölümünden düzenleyebilirsin.</small>' + actions + '</div>';
+    }
+    function quickClose(selId, value) {
+      var sel = document.getElementById(selId);
+      var box = document.querySelector('[data-quick-box="' + selId + '"]');
+      if (box) { box.hidden = true; box.querySelectorAll('input').forEach(function (i) { if (i.dataset.quickField !== 'label') i.value = ''; }); }
+      if (sel) sel.value = value || '';
+    }
+    async function quickSave(selId) {
+      var sel = document.getElementById(selId);
+      var box = document.querySelector('[data-quick-box="' + selId + '"]');
+      var sp = state.sitePanel;
+      if (!sel || !box || !sp) return;
+      var fin = D(sp);
+      var get = function (k) { var i = box.querySelector('[data-quick-field="' + k + '"]'); return i ? String(i.value || '').trim() : ''; };
+      var btn = box.querySelector('[data-quick-save]');
+      var type = sel.dataset.quick, id = null, text = '';
+      try {
+        if (btn) btn.disabled = true;
+        if (type === 'category') {
+          var name = get('name');
+          if (name.length < 2) { toast('Kategori adı en az 2 harf olmalı.'); return; }
+          id = await rpc('site_fin_category_add', { p_group_id: sp.groupId, p_name: name });
+          fin.categories = (fin.categories || []).concat([{ id: id, name: name }]);
+          text = name;
+        } else {
+          var label = get('label') || 'Aidat', holder = get('holder'), iban = get('iban').replace(/\s+/g, '').toUpperCase();
+          if (holder.length < 2) { toast('Hesap sahibini yaz.'); return; }
+          if (iban.length < 16) { toast('Geçerli bir IBAN yaz.'); return; }
+          id = await rpc('site_fin_account_save', { p_group_id: sp.groupId, p_id: null, p_label: label, p_account_holder: holder, p_bank_name: get('bank') || null, p_iban: iban, p_description: null, p_is_active: true });
+          fin.accounts = (fin.accounts || []).concat([{ id: id, label: label, account_holder: holder, iban: iban, bank_name: get('bank'), is_active: true }]);
+          text = label + ' · ' + iban.slice(-4);
+        }
+        if (!id) throw new Error('Kayıt oluşturulamadı.');
+        document.querySelectorAll('select[data-quick="' + type + '"]').forEach(function (s) {
+          var o = document.createElement('option'); o.value = id; o.textContent = text;
+          var nw = s.querySelector('option[value="__new__"]');
+          s.insertBefore(o, nw || null);
+        });
+        quickClose(selId, id);
+        toast(type === 'category' ? 'Kategori eklendi ve seçildi.' : 'Ödeme hesabı eklendi ve seçildi.');
+      } catch (err) { toast(err.message || 'Eklenemedi.'); }
+      finally { if (btn) btn.disabled = false; }
+    }
+    if (!window.__mhFinQuick) {
+      window.__mhFinQuick = true;
+      document.addEventListener('change', function (e) {
+        var s = e.target;
+        if (!s || s.tagName !== 'SELECT') return;
+        var v = String(s.value || '');
+        if (v.indexOf('__goto:') === 0) { s.value = ''; if (state.sitePanel) { state.sitePanel.tab = v.slice(7); renderApp(); } return; }
+        if (v === '__new__' && s.dataset.quick) {
+          var box = document.querySelector('[data-quick-box="' + s.id + '"]');
+          if (box) { box.hidden = false; var i = box.querySelector('input:not([value="Aidat"])') || box.querySelector('input'); if (i) i.focus(); }
+        } else if (s.dataset.quick) {
+          var b2 = document.querySelector('[data-quick-box="' + s.id + '"]');
+          if (b2) b2.hidden = true;
+        }
+      });
+      document.addEventListener('click', function (e) {
+        var c = e.target.closest && e.target.closest('[data-quick-cancel]');
+        if (c) { e.preventDefault(); quickClose(c.dataset.quickCancel, ''); return; }
+        var sv = e.target.closest && e.target.closest('[data-quick-save]');
+        if (sv) { e.preventDefault(); quickSave(sv.dataset.quickSave); }
+      });
+      document.addEventListener('keydown', function (e) {
+        if (e.key !== 'Enter') return;
+        var box = e.target.closest && e.target.closest('.fin-quick');
+        if (!box) return;
+        e.preventDefault();
+        quickSave(box.dataset.quickBox);
+      });
+    }
+
     function rpc(name, payload) {
       return api('/rest/v1/rpc/' + name, { method: 'POST', body: JSON.stringify(payload || {}) });
     }
@@ -160,8 +247,8 @@
       if (m) {
         html += '<details class="prod-card fin-card fin-create"><summary><span class="fin-create-plus" aria-hidden="true">+</span><span><b>Daireye sakin ekle</b><small>Bir dairede birden fazla malik ve kiracı olabilir. Yalnızca grup üyeleri eklenebilir.</small></span></summary>' +
           '<form id="fin-person-form" class="fin-form-grid">' +
-          '<label>Daire<select id="fin-person-unit" class="prod-select" required><option value="">Seç</option>' + rows.map(function (u) { return '<option value="' + esc(u.unit_id) + '">' + esc(u.building_name) + ' · ' + esc(u.unit_no) + '</option>'; }).join('') + '</select></label>' +
-          '<label>Sakin<select id="fin-person-profile" class="prod-select" required><option value="">Seç</option>' + memberOptions() + '</select></label>' +
+          '<label>Daire<select id="fin-person-unit" class="prod-select" required><option value="">Seç</option>' + rows.map(function (u) { return '<option value="' + esc(u.unit_id) + '">' + esc(u.building_name) + ' · ' + esc(u.unit_no) + '</option>'; }).join('') + '<option value="__goto:birim">+ Daire yok mu? Bina ve dairelere git</option></select></label>' +
+          '<label>Sakin<select id="fin-person-profile" class="prod-select" required><option value="">Seç</option>' + memberOptions() + '<option value="__goto:davet">+ Listede yok mu? Gruba davet et</option></select></label>' +
           '<label>Rol<select id="fin-person-role" class="prod-select"><option value="malik">Malik</option><option value="kiraci">Kiracı</option><option value="oturan">Oturan</option></select></label>' +
           '<button class="prod-btn" type="submit">Daireye ekle</button></form></details>';
       }
@@ -228,7 +315,7 @@
           '<label>Vade<input id="fin-charge-due" class="prod-input" type="date"></label>' +
           '<label>Kapsam<select id="fin-charge-scope" class="prod-select"><option value="site">Tüm site</option><option value="buildings">Bina / apartman</option><option value="units">Seçili daireler</option></select></label>' +
           '<label>Sorumlu<select id="fin-charge-role" class="prod-select"><option value="malik">Malikler</option><option value="kiraci">Kiracılar</option></select></label>' +
-          '<label>Ödeme hesabı<select id="fin-charge-account" class="prod-select"><option value="">Hesap seçilmedi</option>' + accountOptions(f) + '</select></label>' +
+          '<label>Ödeme hesabı<select id="fin-charge-account" class="prod-select" data-quick="account"><option value="">Hesap seçilmedi</option>' + accountOptions(f) + quickOpt('account') + '</select></label>' + quickBox('fin-charge-account', 'account') +
           '<label class="fin-scope-buildings" style="display:none">Bina<select id="fin-charge-buildings" class="prod-select" multiple>' + buildingOptions(f) + '</select><small>Birden fazla seçebilirsin.</small></label>' +
           '<label class="fin-scope-units" style="display:none">Daire<select id="fin-charge-units" class="prod-select" multiple>' + unitOptions(f) + '</select><small>Birden fazla seçebilirsin.</small></label>' +
           '<label class="fin-check"><input id="fin-charge-now" type="checkbox"> Bildirimi hemen gönder</label>' +
@@ -274,11 +361,11 @@
         '<form id="fin-template-form" class="fin-form-grid">' +
         '<input type="hidden" id="fin-template-id" value="' + esc(edit ? edit.id : '') + '">' +
         '<label>Kalıp adı<input id="fin-template-name" class="prod-input" required maxlength="120" value="' + esc(edit ? edit.name : '') + '" placeholder="Örn. Asansör bakımı — A Blok"></label>' +
-        '<label>Kategori<select id="fin-template-category" class="prod-select"><option value="">Kategori yok</option>' + catOptions + '</select></label>' +
+        '<label>Kategori<select id="fin-template-category" class="prod-select" data-quick="category"><option value="">Kategori yok</option>' + catOptions + quickOpt('category') + '</select></label>' + quickBox('fin-template-category', 'category') +
         '<label>Tür<select id="fin-template-kind" class="prod-select"><option value="unit"' + (edit && edit.template_kind === 'unit' ? ' selected' : '') + '>Daire borcu</option><option value="expense"' + (edit && edit.template_kind === 'expense' ? ' selected' : '') + '>Grup gideri</option></select><small>Grup gideri dairelere bölünmez; kasa gideri olur.</small></label>' +
         '<label>Kapsam<select id="fin-template-scope" class="prod-select"><option value="site"' + (edit && edit.scope_type === 'site' ? ' selected' : '') + '>Tüm site</option><option value="buildings"' + (edit && edit.scope_type === 'buildings' ? ' selected' : '') + '>Bina / apartman</option><option value="units"' + (edit && edit.scope_type === 'units' ? ' selected' : '') + '>Seçili daireler</option></select></label>' +
         '<label>Sorumlu<select id="fin-template-role" class="prod-select"><option value="malik"' + (edit && edit.responsible_role === 'malik' ? ' selected' : '') + '>Malikler</option><option value="kiraci"' + (edit && edit.responsible_role === 'kiraci' ? ' selected' : '') + '>Kiracılar</option></select></label>' +
-        '<label>Ödeme hesabı<select id="fin-template-account" class="prod-select"><option value="">Hesap seçilmedi</option>' + (f.accounts || []).map(function (a) { return '<option value="' + esc(a.id) + '"' + (edit && edit.payment_account_id === a.id ? ' selected' : '') + '>' + esc(a.label) + '</option>'; }).join('') + '</select></label>' +
+        '<label>Ödeme hesabı<select id="fin-template-account" class="prod-select" data-quick="account"><option value="">Hesap seçilmedi</option>' + (f.accounts || []).map(function (a) { return '<option value="' + esc(a.id) + '"' + (edit && edit.payment_account_id === a.id ? ' selected' : '') + '>' + esc(a.label) + '</option>'; }).join('') + quickOpt('account') + '</select></label>' + quickBox('fin-template-account', 'account') +
         '<label>Varsayılan tutar (₺)<input id="fin-template-amount" class="prod-input" type="number" min="0" step="0.01" value="' + esc(edit && edit.default_amount ? edit.default_amount : '') + '"></label>' +
         '<label>Vade günü<input id="fin-template-due" class="prod-input" type="number" min="1" max="28" value="' + esc(edit ? edit.due_day : 10) + '"></label>' +
         '<label>Bildirim gecikmesi (dk)<input id="fin-template-delay" class="prod-input" type="number" min="0" max="1440" value="' + esc(edit ? edit.notify_delay_minutes : 60) + '"></label>' +
@@ -287,9 +374,6 @@
         '<label class="fin-template-units" style="display:' + (edit && edit.scope_type === 'units' ? '' : 'none') + '">Daireler<select id="fin-template-unit-ids" class="prod-select" multiple>' + unitOptions(f) + '</select></label>' +
         '<div class="fin-form-actions"><button class="prod-btn" type="submit">' + (edit ? 'Kalıbı güncelle' : 'Kalıbı oluştur') + '</button>' + (edit ? '<button class="prod-btn ghost" type="button" data-fin-template-cancel>Vazgeç</button>' : '') + '</div>' +
         '</form></details>';
-      html += '<section class="prod-card fin-card"><div class="fin-card-head"><div><h2>Kategoriler</h2><p class="prod-sub">Asansör, temizlik, bahçe gibi başlıklarda grupla.</p></div></div>' +
-        '<div class="fin-chip-row">' + (f.categories || []).map(function (c) { return '<span class="fin-chip">' + esc(c.name) + '</span>'; }).join('') + '</div>' +
-        '<form id="fin-category-form" class="fin-inline-form"><input id="fin-category-name" class="prod-input" placeholder="Yeni kategori adı" maxlength="60" required><button class="prod-btn ghost sm" type="submit">Ekle</button></form></section>';
       html += '<div class="fin-template-list">';
       if (!(f.templates || []).length) html += '<section class="prod-card"><div class="prod-empty">Henüz maliyet kalıbı yok.</div></section>';
       (f.templates || []).forEach(function (t) {

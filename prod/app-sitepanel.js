@@ -816,7 +816,7 @@
         }).join('') + '</section>';
       }).join('') : '<section class="prod-card"><div class="prod-empty"><b>Planlı vardiya yok</b>' + (sp.canManage ? 'Güvenlik veya nöbet çizelgesine ilk vardiyayı ekle.' : 'Yönetici vardiya eklediğinde burada görünecek.') + '</div></section>';
       var form = sp.canManage ? '<section class="prod-card site-form-card"><h2>Vardiya ekle</h2><form id="shift-form">' +
-        '<label class="prod-field"><span>Personel</span><select class="prod-select" id="shift-staff"><option value="">Listeden seçmeden yaz</option>' + (sp.staff || []).map(function (s) { return '<option value="' + s.profile_id + '">' + esc(publicName(s.display_name)) + ' · ' + esc(s.title) + '</option>'; }).join('') + '</select></label>' +
+        '<label class="prod-field"><span>Personel</span><select class="prod-select" id="shift-staff"><option value="">Listeden seçmeden yaz</option>' + (sp.staff || []).map(function (s) { return '<option value="' + s.profile_id + '">' + esc(publicName(s.display_name)) + ' · ' + esc(s.title) + '</option>'; }).join('') + '<option value="__goto:personel">+ Personel ekle</option></select></label>' +
         '<label class="prod-field"><span>Görevli adı <small>personel seçtiysen boş bırakabilirsin</small></span><input class="prod-input" id="shift-person" maxlength="80" placeholder="Örn. Ahmet Bey"></label>' +
         '<div class="prod-row" style="gap:8px"><label class="prod-field site-f1"><span>Tarih</span><input class="prod-input" type="date" id="shift-date" value="' + today + '" required></label>' +
         '<label class="prod-field site-f1"><span>Başlangıç</span><input class="prod-input" type="time" id="shift-start" value="08:00" required></label>' +

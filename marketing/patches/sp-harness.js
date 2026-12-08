@@ -4,7 +4,7 @@ const root = path.join(__dirname, '..', '..');
 const tab = process.argv[2] || 'ozet', member = process.argv[3] === 'uye';
 const win = { MHMods: {} };
 win.MHMods.ops = () => ({ load: async () => {}, render: () => '<section class="prod-card"><h2>Operasyon</h2></section>', bind: () => {} });
-const ctxv = vm.createContext({ window: win, document: { querySelector: () => null, querySelectorAll: () => [] }, console, setTimeout, Promise, Date, Math, JSON, String, Number, Object, Array });
+const ctxv = vm.createContext({ window: win, document: { querySelector: () => null, querySelectorAll: () => [], addEventListener: () => {} }, console, setTimeout, Promise, Date, Math, JSON, String, Number, Object, Array });
 for (const f of ['prod/app-sitefinance.js', 'prod/app-sitepanel.js']) vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), ctxv);
 const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const icon = (n, s) => '<svg class="ic ic-' + n + '" width="' + (s || 16) + '" height="' + (s || 16) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="7"/></svg>';

@@ -5286,3 +5286,10 @@ body:has(.site-admin) .site-admin { max-width: 1380px; margin-left: auto; margin
 .site-admin--v2 .site-nav-group > .site-admin-tabs[hidden] { display: none !important; }
 .site-admin--v2 .site-nav-group > .site-admin-tabs { padding: 0; margin: 0 0 4px; }
 .site-admin--v2 .site-nav-head + .site-admin-tabs { margin-top: 0; }
+
+/* Hızlı ekleme */
+.fin-quick { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; padding: 12px; border: 1px dashed var(--prod-brand); border-radius: 12px; background: var(--prod-brand-soft); }
+.fin-quick[hidden] { display: none; }
+.fin-quick label { display: grid; gap: 4px; font-size: 12.5px; font-weight: 650; color: var(--prod-ink); }
+.fin-quick-actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.fin-quick-hint { grid-column: 1 / -1; color: var(--prod-muted); font-size: 12px; }
