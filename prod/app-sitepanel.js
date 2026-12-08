@@ -5,6 +5,7 @@
   window.MHMods.sitepanel = function (ctx) {
     var esc = ctx.esc, icon = ctx.icon, siteConfirm = ctx.siteConfirm, toast = ctx.toast, publicName = function (n) { return String(n || '').trim() || 'Komşu'; } /* adlar sunucuda kurala göre gelir */, api = ctx.api, refreshUnreadNotifications = ctx.refreshUnreadNotifications, renderApp = ctx.renderApp, openGroupDetail = ctx.openGroupDetail, groupParts = ctx.groupParts, bindGroupDetail = ctx.bindGroupDetail, openGroupChat = ctx.openGroupChat, siteMoney = ctx.siteMoney, siteDate = ctx.siteDate, siteDateTime = ctx.siteDateTime, pollOptions = ctx.pollOptions, state = ctx.state;
     var ops = window.MHMods.ops({ esc: esc, api: api, toast: toast, siteConfirm: siteConfirm, siteDate: siteDate, siteDateTime: siteDateTime, publicName: publicName, state: state, reload: function () { return state.sitePanel && state.sitePanel.staffOnly ? loadStaffData() : loadSitePanel(); } });
+    var finance = window.MHMods.sitefinance ? window.MHMods.sitefinance(ctx) : null;
 
     function openBizStaffPanel(bizId, name, title) {
       state.sitePanel = { groupId: bizId, bizId: bizId, group: { id: bizId, name: name || 'İşletme', kind: 'business' }, staffTitle: title || 'Personel', tab: 'gorev', staffOnly: true, loading: false, canManage: false, isOwner: false, shifts: [], plates: [], opsTasks: [], incidents: [], staff: [] };
@@ -69,7 +70,7 @@
       var d = state.groups.detail;
       state.sitePanel = { groupId: groupId, group: d.group, tab: 'ozet', loading: true, error: '',
         canManage: !!d.canManage, isOwner: !!d.isOwner, isTeacher: !!((state.groups.members || []).filter(function (m) { return m.profile_id === state.session.user_id; })[0] || {}).is_teacher,
-        ledger: [], editLedger: null, polls: [], votes: [], feedback: [], events: [], meetings: [], announcements: [], tasks: [], rsvps: [], buildings: [], units: [], unitNotices: [], dues: [], requests: [], students: [], forms: [], formResponses: [] };
+        ledger: [], editLedger: null, polls: [], votes: [], feedback: [], events: [], meetings: [], announcements: [], tasks: [], rsvps: [], buildings: [], units: [], unitNotices: [], dues: [], requests: [], students: [], forms: [], formResponses: [], fin: null };
       state.view = 'groupSite';
       renderApp();
       await loadSitePanel();
@@ -152,6 +153,9 @@
             sp.formResponses = cls[2] || [];
           } catch (e) { sp.students = []; sp.forms = []; sp.formResponses = []; }
         }
+        if (sp.group && sp.group.kind === 'site' && finance) {
+          try { await finance.load(sp); } catch (finErr) { sp.fin = sp.fin || { tab: 'ozet', error: finErr.message || 'Mali işler yüklenemedi.' }; }
+        }
       } catch (e) {
         sp.error = e.message || 'Site yönetimi verileri yüklenemedi.';
       } finally {
@@ -188,7 +192,7 @@
         ['İletişim', [['duyuru', 'Duyurular', 'bell'], ['gorev', 'Ödev & Görevler', 'check'], ['anket', 'Anketler', 'chart'], ['gorus', 'Öneri & Şikayet', 'message'], ['toplanti', 'Toplantı & Etkinlik', 'calendar']]]
       ] : [
         GRP,
-        ['Site', [['birim', 'Bina & Daire', 'home'], ['hizmet', 'Aidat & Talepler', 'wallet'], ['kasa', 'Kasa ve Harcamalar', 'bank']]],
+        ['Site', [['birim', 'Bina & Daire', 'home'], ['finans', 'Mali İşler', 'wallet'], ['hizmet', 'Aidat & Talepler', 'wallet'], ['kasa', 'Kasa ve Harcamalar', 'bank']]],
         ['İletişim', [['duyuru', 'Duyurular', 'bell'], ['anket', 'Anketler', 'chart'], ['gorus', 'Öneri & Şikayet', 'message'], ['toplanti', 'Toplantı & Etkinlik', 'calendar']]],
         ['Operasyon', [['ogorev', 'Görevler', 'check'], ['vardiya', 'Vardiya', 'clock'], ['plaka', 'Plaka Defteri', 'shield'], ['olay', 'Olay & Arıza', 'bell'], ['personel', 'Personel', 'users']]]
       ];
@@ -205,6 +209,7 @@
       else if (sp.error) content = '<section class="prod-card"><p class="prod-error">' + esc(sp.error) + '</p></section>';
       else if (sp.tab === 'ozet') content = renderSiteOverview(isVeli);
       else if (sp.tab === 'birim') content = renderSiteStructure();
+      else if (sp.tab === 'finans' && finance) content = finance.render(sp);
       else if (sp.tab === 'hizmet') content = renderSiteServices();
       else if (sp.tab === 'kasa') content = renderSiteLedger();
       else if (sp.tab === 'duyuru') content = renderSiteAnnouncements();
@@ -1324,6 +1329,7 @@
           await loadSitePanel();
         } catch (err) { toast(err.message || 'Duyuru yayınlanamadı.'); }
       };
+      if (finance) finance.bind(state.sitePanel);
       var decisionForm = document.getElementById('site-decision-form');
       if (decisionForm) decisionForm.onsubmit = async function (e) {
         e.preventDefault();

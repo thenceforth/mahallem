@@ -369,6 +369,23 @@ async function pushPrefsFor(env, profileId, cache) {
   return pref;
 }
 
+async function processSiteNotificationOutbox(env) {
+  var now = new Date().toISOString();
+  var rows = await newsletterDb(env, 'site_notification_outbox?sent_at=is.null&scheduled_at=lte.' + encodeURIComponent(now) + '&select=id,recipient_id,kind,title,body,link_view&order=scheduled_at.asc&limit=50');
+  var sent = 0, failed = 0;
+  for (const row of (rows || [])) {
+    try {
+      await newsletterDb(env, 'notifications', {
+        method: 'POST', prefer: 'return=minimal',
+        body: { profile_id: row.recipient_id, kind: row.kind || 'group_activity', title: row.title, body: row.body || '', link_view: row.link_view || 'groups' }
+      });
+      await newsletterDb(env, 'site_notification_outbox?id=eq.' + encodeURIComponent(row.id), { method: 'PATCH', prefer: 'return=minimal', body: { sent_at: new Date().toISOString() } });
+      sent++;
+    } catch (e) { failed++; }
+  }
+  return { ok: true, sent: sent, failed: failed, notifications: (rows || []).length };
+}
+
 async function sendPendingPushes(env) {
   if (!env.VAPID_PRIVATE_KEY || !env.VAPID_PUBLIC_KEY) return { ok: false, error: 'VAPID eksik.' };
   var rows = await newsletterDb(env, 'notifications?push_sent_at=is.null&select=id,profile_id,kind,title,body,link_view&order=created_at.asc&limit=50');
@@ -718,7 +735,7 @@ export default {
     ctx.waitUntil(cleanupSecurityRateLimits(env));
     if (event.cron === '0 7 * * SUN') ctx.waitUntil(runWeeklyDigest(env));
     else if (event.cron === '0 6 * * *') ctx.waitUntil(runInactivityRetention(env));
-    else ctx.waitUntil(sendPendingPushes(env));
+    else ctx.waitUntil((async () => { await processSiteNotificationOutbox(env); await sendPendingPushes(env); })());
   },
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -731,7 +748,9 @@ export default {
     if (url.pathname === '/api/push/run' && request.method === 'POST') {
       const auth = request.headers.get('authorization') || '';
       if (!env.NEWSLETTER_ADMIN_TOKEN || auth !== 'Bearer ' + env.NEWSLETTER_ADMIN_TOKEN) return new Response(JSON.stringify({ ok: false, error: 'Yetkisiz.' }), { status: 401, headers: { 'content-type': 'application/json' } });
-      return new Response(JSON.stringify(await sendPendingPushes(env)), { status: 200, headers: { 'content-type': 'application/json' } });
+      const outbox = await processSiteNotificationOutbox(env);
+      const push = await sendPendingPushes(env);
+      return new Response(JSON.stringify({ outbox, push }), { status: 200, headers: { 'content-type': 'application/json' } });
     }
     if (url.pathname.startsWith('/api/digest/')) return digest(request, env, url);
     if (url.pathname === '/sitemap.xml') return sitemap(env);
