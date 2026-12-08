@@ -5020,3 +5020,16 @@ body.site-admin-fs .prod-shell-main { max-width: none; min-width: 0; }
 body.site-admin-fs .site-admin { max-width: none; margin: 0; padding: 22px clamp(18px, 3.4vw, 52px) 46px; height: 100vh; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; background: var(--prod-bg, #F7F4ED); }
 body.site-admin-fs .site-admin-head { position: sticky; top: 0; z-index: 30; margin: 0 0 16px; padding: 10px 0 13px; background: var(--prod-bg, #F7F4ED); border-bottom: 1px solid var(--prod-line, #E4DDCF); }
 body.site-admin-fs .site-admin-content, body.site-admin-fs .site-kpis, body.site-admin-fs .site-nav { max-width: 1680px; margin-left: auto; margin-right: auto; }
+
+/* Site yönetimi içi sohbet */
+.site-chat-card { padding: 0; overflow: hidden; }
+.site-chat-screen { max-width: none; width: 100%; min-height: 560px; border: 0; border-radius: 14px; box-shadow: none; padding: 0 16px 14px; }
+.site-chat-screen .chat-head { background: var(--b-ffffff); }
+.site-chat-screen .chat-thread { min-height: 360px; max-height: min(58vh, 620px); }
+.site-chat-screen .chat-composer { background: var(--b-ffffff); }
+.site-admin:fullscreen .site-chat-screen { min-height: auto; }
+.site-admin:fullscreen .site-chat-screen .chat-thread { min-height: 45vh; max-height: calc(100vh - 430px); }
+@media (max-width: 620px) {
+  .site-chat-screen { padding: 0 10px 10px; min-height: 480px; }
+  .site-chat-screen .chat-thread { min-height: 300px; max-height: 52vh; }
+}

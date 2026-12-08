@@ -70,7 +70,7 @@
       var d = state.groups.detail;
       state.sitePanel = { groupId: groupId, group: d.group, tab: 'ozet', loading: true, error: '',
         canManage: !!d.canManage, isOwner: !!d.isOwner, isTeacher: !!((state.groups.members || []).filter(function (m) { return m.profile_id === state.session.user_id; })[0] || {}).is_teacher,
-        ledger: [], editLedger: null, polls: [], votes: [], feedback: [], events: [], meetings: [], announcements: [], tasks: [], rsvps: [], buildings: [], units: [], unitNotices: [], dues: [], requests: [], students: [], forms: [], formResponses: [], fin: null };
+        ledger: [], editLedger: null, polls: [], votes: [], feedback: [], events: [], meetings: [], announcements: [], tasks: [], rsvps: [], buildings: [], units: [], unitNotices: [], dues: [], requests: [], students: [], forms: [], formResponses: [], fin: null, siteChat: null };
       state.view = 'groupSite';
       renderApp();
       await loadSitePanel();
@@ -257,6 +257,79 @@
       sync();
     }
 
+    function siteChatInitials(name) {
+      var parts = String(name || 'Komşu').trim().split(/\s+/).filter(Boolean);
+      return ((parts[0] || 'K')[0] + (parts.length > 1 ? (parts[parts.length - 1] || '')[0] : '')).toUpperCase();
+    }
+
+    function siteChatDay(iso) {
+      var d = new Date(iso); if (isNaN(d.getTime())) return '';
+      var today = new Date(); var a = new Date(d.getFullYear(), d.getMonth(), d.getDate()); var b = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+      var diff = Math.round((b - a) / 86400000);
+      return diff === 0 ? 'Bugün' : diff === 1 ? 'Dün' : d.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' });
+    }
+
+    function renderSiteChat() {
+      var sp = state.sitePanel;
+      var c = sp.siteChat || { messages: [], loading: true, error: '' };
+      var lastDay = '';
+      var thread = '';
+      if (c.loading && !c.messages.length) thread = '<div class="prod-empty">Mesajlar yükleniyor…</div>';
+      else if (!c.messages.length) thread = '<div class="chat-empty-wrap"><div class="chat-empty-ic">' + icon('message', 26) + '</div><b>Henüz mesaj yok</b><p>Site grubunun ilk mesajını sen yaz. Mesajlar yalnızca bu grubun üyelerine görünür.</p></div>';
+      else {
+        thread = c.messages.map(function (m) {
+          var mine = !!m.is_mine;
+          var sender = publicName(m.sender_display || 'Komşu');
+          var day = siteChatDay(m.created_at);
+          var sep = day !== lastDay ? '<div class="chat-day"><span>' + esc(day) + '</span></div>' : '';
+          lastDay = day;
+          var time = new Date(m.created_at).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }) + (m.edited_at ? ' · düzenlendi' : '');
+          return sep + '<div class="chat-row ' + (mine ? 'mine' : '') + '">' +
+            (mine ? '' : '<span class="chat-avatar">' + esc(siteChatInitials(m.sender_display)) + '</span>') +
+            '<div class="chat-bubble">' + (mine ? '' : '<div class="chat-sender">' + esc(sender) + '</div>') +
+            '<p>' + esc(m.body) + '</p><time>' + esc(time) + '</time></div></div>';
+        }).join('');
+      }
+      return '<section class="prod-card site-chat-card"><div class="chat-screen site-chat-screen">' +
+        '<div class="chat-head"><span class="chat-head-avatar">🏢</span><div class="chat-head-b"><h1>' + esc(sp.group ? sp.group.name : 'Site sohbeti') + '</h1><small>Site yönetimi sohbeti · yalnızca üyeler</small></div>' +
+        '<button class="chat-refresh" type="button" data-site-chat-refresh="1" aria-label="Yenile">↻</button></div>' +
+        (c.error ? '<p class="prod-error">' + esc(c.error) + '</p>' : '') +
+        '<div class="chat-thread" id="site-chat-thread" aria-live="polite">' + thread + '</div>' +
+        '<form id="site-chat-form" class="chat-composer"><div class="chat-composer-in"><input class="prod-input" id="site-chat-body" maxlength="2000" placeholder="Site grubuna mesaj yaz…" autocomplete="off" required><button class="chat-send" type="submit" aria-label="Gönder">' + icon('send', 18) + '</button></div><small class="chat-hint">Grup üyeleri bu mesajı görebilir.</small></form></div></section>';
+    }
+
+    async function loadSiteChat() {
+      var sp = state.sitePanel;
+      if (!sp || !sp.groupId) return;
+      if (!sp.siteChat) sp.siteChat = { messages: [], loading: true, error: '' };
+      sp.siteChat.loading = true; sp.siteChat.error = '';
+      renderApp();
+      try {
+        sp.siteChat.messages = await api('/rest/v1/rpc/group_chat_messages', { method: 'POST', body: JSON.stringify({ p_group_id: sp.groupId, p_limit: 100 }) }) || [];
+      } catch (e) { sp.siteChat.error = e.message || 'Mesajlar yüklenemedi.'; }
+      finally { sp.siteChat.loading = false; renderApp(); }
+      if (!sp.siteChat.error) {
+        try { await api('/rest/v1/rpc/mark_group_read', { method: 'POST', body: JSON.stringify({ p_group_id: sp.groupId }) }); } catch (e2) {}
+        state.groupUnread = state.groupUnread || {}; state.groupUnread[sp.groupId] = 0;
+        if (window.MHBadges) window.MHBadges();
+      }
+      setTimeout(function () { var t = document.getElementById('site-chat-thread'); if (t) t.scrollTop = t.scrollHeight; }, 30);
+    }
+
+    async function sendSiteChatMessage() {
+      var sp = state.sitePanel;
+      var input = document.getElementById('site-chat-body');
+      var text = input ? input.value.trim() : '';
+      if (!text || !sp) return;
+      var btn = document.querySelector('#site-chat-form button[type="submit"]');
+      if (btn) btn.disabled = true;
+      try {
+        await api('/rest/v1/rpc/send_group_message', { method: 'POST', body: JSON.stringify({ p_group_id: sp.groupId, p_body: text }) });
+        input.value = '';
+        await loadSiteChat();
+      } catch (e) { toast(e.message || 'Mesaj gönderilemedi.'); if (btn) btn.disabled = false; }
+    }
+
     function renderGroupSite() {
       if (state.sitePanel && state.sitePanel.staffOnly) return renderStaffPanel(state.sitePanel);
       var sp = state.sitePanel;
@@ -304,6 +377,7 @@
       else if (sp.tab === 'ozet') content = renderSiteOverview(isVeli);
       else if (sp.tab === 'birim') content = renderSiteStructure();
       else if (sp.tab === 'finans' && finance) content = finance.render(sp);
+      else if (sp.tab === 'sohbet') content = renderSiteChat();
       else if (sp.tab === 'hizmet') content = renderSiteServices();
       else if (sp.tab === 'kasa') content = renderSiteLedger();
       else if (sp.tab === 'duyuru') content = renderSiteAnnouncements();
@@ -1127,7 +1201,6 @@
       });
       document.querySelectorAll('[data-site-tab]').forEach(function (b) {
         b.onclick = function () {
-          if (b.dataset.siteTab === 'sohbet') { var sg = state.sitePanel.group; openGroupChat(state.sitePanel.groupId, sg ? sg.name : 'Grup', 'groupSite', sg ? sg.kind : ''); return; }
           state.sitePanel.tab = b.dataset.siteTab;
           if (b.dataset.siteNavGroup != null) {
             state.sitePanel.siteNavOpen = {};
@@ -1137,6 +1210,7 @@
             openSiteNavGroupForTab(state.sitePanel, b.dataset.siteTab);
           }
           renderApp();
+          if (state.sitePanel.tab === 'sohbet') loadSiteChat();
         };
       });
       var veliMeetingForm = document.getElementById('veli-meeting-form');
@@ -1434,6 +1508,11 @@
           await loadSitePanel();
         } catch (err) { toast(err.message || 'Duyuru yayınlanamadı.'); }
       };
+      var siteChatForm = document.getElementById('site-chat-form');
+      if (siteChatForm) siteChatForm.onsubmit = function (e) { e.preventDefault(); sendSiteChatMessage(); };
+      document.querySelectorAll('[data-site-chat-refresh]').forEach(function (b) { b.onclick = function () { loadSiteChat(); }; });
+      var siteChatThread = document.getElementById('site-chat-thread');
+      if (siteChatThread) siteChatThread.scrollTop = siteChatThread.scrollHeight;
       if (finance) finance.bind(state.sitePanel);
       var decisionForm = document.getElementById('site-decision-form');
       if (decisionForm) decisionForm.onsubmit = async function (e) {
