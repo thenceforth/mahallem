@@ -343,7 +343,7 @@
         return '<div class="acct-blockrow"><button type="button" class="prod-linkbtn" data-acct="business:' + esc(b.business_id) + '">' + esc(b.name) + '</button><small>' + esc(what) + '</small><button type="button" class="prod-linkbtn" data-acct-bizunblock="' + esc(b.business_id) + '">Kaldır</button></div>';
       }).join('');
       return '<section class="prod-card prod-profile-mini acct-privacy"><h3>Profil gizliliği</h3>' +
-        '<p class="acct-muted">Profilinde adın, soyadının baş harfi, mahallen, katılım tarihin ve paylaşımların görünür. E-posta, telefon, adres ve tam soyadın asla görünmez.</p>' +
+        '<p class="acct-muted">Profilinde adın, soyadının baş harfi, mahallen, katılım tarihin ve paylaşımların görünür. E-posta, telefon, adres ve tam soyadın asla görünmez. <a class="prod-linkbtn" href="/legal#mesajlasma">Ayrıntılar</a></p>' +
         '<fieldset><legend>Profilimi kimler görebilir?</legend>' +
           opt('herkes', 'Herkes', 'Giriş yapmış tüm kullanıcılar') +
           opt('mahalle', 'Sadece mahallem', 'Yalnızca aynı mahalledeki komşular') +
