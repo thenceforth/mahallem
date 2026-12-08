@@ -4876,3 +4876,8 @@ html[data-theme="dark"] .dm-msg.theirs .dm-bubble { background: #22312A; color: 
   .prod-shell-side .prod-brand { font-size: 15px !important; }
   .prod-mobile-menu-initials { display: none !important; }
 }
+
+/* Mobil alt menü: aktif hesabın adı */
+.prod-tabbar-acct { min-width: 0; }
+.prod-tabbar-acct .prod-tabbar-acct-name { display: block; max-width: 72px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.prod-tabbar-acct.is-org { color: var(--prod-brand); font-weight: 750; }

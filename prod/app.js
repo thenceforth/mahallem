@@ -1375,7 +1375,12 @@ function toast(text) {
       '<nav class="prod-tabbar" aria-label="Mobil menü">' +
         (hasOnlyResidentAccount()
           ? '<button type="button" data-tab-feed="1" class="' + (state.view === 'feed' ? 'on' : '') + '">' + icon('home', 19) + '<span>Akış</span></button>'
-          : '<button type="button" data-tab-account="1">' + icon('refresh', 19) + '<span>Hesap</span></button>') +
+          : (function () {
+            var ti = activeInstitutionAccount(), tb = currentBusinessAccount();
+            var tName = ti ? ti.name : tb ? tb.name : state.feed.guestMode ? 'Misafir' : 'Sakin';
+            var tIcon = ti ? 'bank' : tb ? 'store' : 'user';
+            return '<button type="button" class="prod-tabbar-acct' + ((ti || tb) ? ' is-org' : '') + '" data-tab-account="1" aria-label="Aktif hesap: ' + esc(tName) + '. Hesap değiştir" title="' + esc(tName) + '">' + icon(tIcon, 19) + '<span class="prod-tabbar-acct-name">' + esc(tName) + '</span></button>';
+          })()) +
         '<button type="button" data-tab-menu="kurumlar" class="' + (state.view === 'kurumlar' || state.view === 'kurumlarDiger' ? 'on' : '') + '">' + icon('bank', 19) + '<span>Kurumlar</span></button>' +
         ((!hasOnlyResidentAccount() && state.view !== 'feed') ? '<button type="button" data-tab-feed="1" class="prod-tabbar-compose" aria-label="Akışa dön">' + icon('home', 24) + '<span>Akış</span></button>' : '<button type="button" data-tab-compose="1" class="prod-tabbar-compose" aria-label="Paylaşım yaz">' + icon('plus', 24) + '<span>Yaz</span></button>') +
         '<button type="button" data-tab-menu="businesses" class="' + (state.view.indexOf('business') === 0 ? 'on' : '') + '">' + icon('store', 19) + '<span>İşletmeler</span></button>' +
