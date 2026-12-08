@@ -370,11 +370,15 @@
       var currentTabLabel = '', currentSection = '';
       G.forEach(function (grp) { grp[1].forEach(function (t) { if (t[0] === sp.tab) { currentTabLabel = t[1]; currentSection = grp[0]; } }); });
       if (!currentTabLabel) { currentTabLabel = sp.tab === 'gorev' ? 'Görevler' : 'Özet'; currentSection = 'Genel'; }
+      var activeGroup = 0;
+      G.forEach(function (grp, gi) { if (grp[1].some(function (t) { return t[0] === sp.tab; })) activeGroup = gi; });
       var tabHtml = '<button type="button" class="site-nav-switch" data-site-nav-switch aria-expanded="' + (sp.navSheet ? 'true' : 'false') + '" aria-controls="site-nav">' + icon('layers', 16) + '<span>' + esc(currentSection) + '</span><b>' + esc(currentTabLabel) + '</b>' + icon('chevron-right', 14) + '</button>' +
-        '<nav class="site-nav site-nav--v2' + (sp.navSheet ? ' site-nav--open' : '') + '" id="site-nav" aria-label="Panel bölümleri">' + G.map(function (grp) {
-          return '<div class="site-nav-group open"><p class="site-nav-head">' + esc(grp[0]) + '</p><div class="site-admin-tabs" role="group" aria-label="' + esc(grp[0]) + '">' + grp[1].map(function (t) {
+        '<nav class="site-nav site-nav--v2' + (sp.navSheet ? ' site-nav--open' : '') + '" id="site-nav" aria-label="Panel bölümleri">' + G.map(function (grp, gi) {
+          var sectionOpen = sp.siteNavOpen && typeof sp.siteNavOpen[gi] === 'boolean' ? sp.siteNavOpen[gi] : gi === activeGroup;
+          var sectionId = 'site-nav-section-' + gi;
+          return '<div class="site-nav-group' + (sectionOpen ? ' open' : '') + '"><button type="button" class="site-nav-head" data-site-nav-toggle="' + gi + '" aria-expanded="' + (sectionOpen ? 'true' : 'false') + '" aria-controls="' + sectionId + '"><span>' + esc(grp[0]) + '</span><span class="site-nav-caret" aria-hidden="true">' + icon('chevron-right', 14) + '</span></button><div class="site-admin-tabs" id="' + sectionId + '" role="group" aria-label="' + esc(grp[0]) + '"' + (sectionOpen ? '' : ' hidden') + '>' + grp[1].map(function (t) {
             var n = BADGE[t[0]] || 0;
-            return '<button type="button" class="site-admin-tab' + (sp.tab === t[0] ? ' on' : '') + '" data-site-tab="' + t[0] + '"' + (sp.tab === t[0] ? ' aria-current="page"' : '') + '>' + icon(t[2], 16) + '<span>' + esc(t[1]) + '</span>' + (n ? '<b>' + n + '</b>' : '') + '</button>';
+            return '<button type="button" class="site-admin-tab' + (sp.tab === t[0] ? ' on' : '') + '" data-site-tab="' + t[0] + '" data-site-nav-group="' + gi + '"' + (sp.tab === t[0] ? ' aria-current="page"' : '') + '>' + icon(t[2], 16) + '<span>' + esc(t[1]) + '</span>' + (n ? '<b>' + n + '</b>' : '') + '</button>';
           }).join('') + '</div></div>';
         }).join('') + '</nav>';
       var content = '';

@@ -5273,3 +5273,16 @@ body:has(.site-admin) .site-admin { max-width: 1380px; margin-left: auto; margin
 /* Bina içindeki daire/dükkan grupları */
 .site-unit-group-label { padding: 9px 0 3px; color: var(--prod-muted); font-size: 9.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
 .site-unit-group-label:first-child { padding-top: 1px; }
+
+/* Site yönetimi v2: açılır/kapanır menü grupları */
+.site-admin--v2 .site-nav--v2 { gap: 4px; padding: 10px 8px; }
+.site-admin--v2 .site-nav--v2 .site-nav-group { border: 0; border-radius: 0; background: transparent; overflow: visible; }
+.site-admin--v2 .site-nav-head { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0; padding: 8px 10px; border: 0; border-radius: 8px; background: transparent; color: var(--prod-muted); font: inherit; font-size: 12.5px; font-weight: 750; text-align: left; cursor: pointer; }
+.site-admin--v2 .site-nav-head:hover { background: var(--prod-soft); color: var(--prod-ink); }
+.site-admin--v2 .site-nav-head:focus-visible { outline: 2px solid var(--prod-brand); outline-offset: -2px; }
+.site-admin--v2 .site-nav-caret { display: inline-flex; align-items: center; justify-content: center; color: var(--prod-muted); transition: transform .16s ease; }
+.site-admin--v2 .site-nav-caret svg { display: block; }
+.site-admin--v2 .site-nav-group.open .site-nav-caret { transform: rotate(90deg); }
+.site-admin--v2 .site-nav-group > .site-admin-tabs[hidden] { display: none !important; }
+.site-admin--v2 .site-nav-group > .site-admin-tabs { padding: 0; margin: 0 0 4px; }
+.site-admin--v2 .site-nav-head + .site-admin-tabs { margin-top: 0; }
