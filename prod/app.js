@@ -3963,6 +3963,7 @@ function toast(text) {
   }
 
   function groupKindLabel(kind) {
+    if (teamMod && teamMod.kindLabel(kind)) return teamMod.kindLabel(kind);
     return kind === 'site' ? 'Site yönetimi' : kind === 'veli' ? 'Veli grubu' : kind === 'okul' ? 'Okul' : kind === 'hobi' ? 'Hobi' : kind === 'diger' ? 'Diğer' : 'Topluluk';
   }
 
@@ -3994,14 +3995,16 @@ function toast(text) {
       '<p class="prod-sub">' + (instG ? 'Kurumunun gruplarına yalnızca davetle ve yönetici onayıyla katılınır; mahallede keşfet listesinde görünmez.' : 'Üye olduğun gruplar ve mahallendeki açık topluluklar.') + '</p></div>' +
       (canNewGroup ? '<button class="prod-btn sm" data-group-new="1">+ Yeni grup</button>' : '') + '</div>' +
       (!canNewGroup ? '<p class="prod-note" style="margin:-4px 0 12px">Kurum adına grup açma iznin yok. Kurum sahibi, Kurumu yönet → Ekip bölümünden “Grup açma izni” verebilir.</p>' : '') +
+      teamMod.requestsSection() +
       (g.formOpen ? '<section class="prod-card" style="margin-bottom:14px"><h2>Yeni grup</h2><form id="group-form">' +
         '<label class="prod-field"><span>Grup adı</span><input class="prod-input" id="group-name" maxlength="80" required placeholder="Örn. Site sakinleri"></label>' +
         '<div class="prod-row" style="gap:8px;align-items:flex-end"><label class="prod-field" style="flex:1"><span>Tür</span><select class="prod-select" id="group-kind">' +
-          (instG ? '<option value="topluluk">Topluluk</option><option value="diger">Diğer</option>' : '<option value="topluluk">Topluluk</option><option value="site">Site yönetimi</option><option value="veli">Veli grubu</option><option value="okul">Okul</option><option value="hobi">Hobi</option><option value="diger">Diğer</option>') + '</select></label>' +
+          (instG ? '<option value="topluluk">Topluluk</option>' + teamMod.kindOptions(true) + '<option value="diger">Diğer</option>' : '<option value="topluluk">Topluluk</option><option value="site">Site yönetimi</option><option value="veli">Veli grubu</option><option value="okul">Okul</option><option value="hobi">Hobi</option>' + (currentBusinessAccount() ? '' : teamMod.kindOptions(false)) + '<option value="diger">Diğer</option>') + '</select></label>' +
           (instG
             ? '<label class="prod-field" style="flex:1"><span>Görünürlük</span><select class="prod-select" id="group-visibility" data-locked="1" disabled><option value="invite">Davetli — davet ve onayla</option></select><small id="group-visibility-hint">Kurum grupları her zaman davetlidir.</small></label></div>'
             : '<label class="prod-field" style="flex:1"><span>Görünürlük</span><select class="prod-select" id="group-visibility">' +
               '<option value="hood">Mahalle (herkes görebilir)</option><option value="invite">Davetli</option><option value="private">Özel</option></select><small id="group-visibility-hint"></small></label></div>') +
+          '<p class="prod-note team-kind-info" id="team-kind-info" hidden></p>' + (instG || currentBusinessAccount() ? '' : teamMod.instSelectHtml()) +
         '<label class="prod-field"><span>Açıklama <small>isteğe bağlı</small></span><textarea class="prod-textarea" id="group-desc" maxlength="500" rows="2"></textarea></label>' +
         '<div class="prod-row"><button class="prod-btn" type="submit">Grubu oluştur</button><button class="prod-btn ghost" type="button" data-group-cancel="1">Vazgeç</button></div>' +
       '</form></section>' : '') +
@@ -4035,6 +4038,13 @@ function toast(text) {
     if (name.length < 2) { toast('Grup adı en az 2 karakter olmalı.'); return; }
     var groupKind = document.getElementById('group-kind').value;
     var visibility = (groupKind === 'site' || groupKind === 'veli') ? 'private' : document.getElementById('group-visibility').value;
+    if (teamMod.isTeamKind(groupKind) && !activeInstitutionAccount()) {
+      try {
+        var sentReq = await teamMod.submitRequest(name, document.getElementById('group-desc').value.trim(), groupKind);
+        if (sentReq) { state.groups.formOpen = false; renderApp(); }
+      } catch (reqErr) { toast(reqErr.message || 'Başvuru gönderilemedi.'); }
+      return;
+    }
     var btn = document.querySelector('#group-form button[type="submit"]');
     btn.disabled = true; btn.textContent = 'Oluşturuluyor…';
     state.groups.error = '';
@@ -4137,6 +4147,7 @@ function toast(text) {
     if (form) form.onsubmit = function (e) { e.preventDefault(); createGroup(); };
     var groupKind = document.getElementById('group-kind');
     if (groupKind) { groupKind.onchange = syncGroupVisibility; syncGroupVisibility(); }
+    teamMod.afterFormRender();
   }
 
   async function deleteGroup(groupId) {
@@ -4191,13 +4202,14 @@ function toast(text) {
     try {
       var group = (state.groups.all || []).filter(function (x) { return x.id === id; })[0];
       if (!group) {
-        var rows = await api('/rest/v1/groups?select=id,name,description,kind,visibility,owner_id,created_at&id=eq.' + encodeURIComponent(id));
+        var rows = await api('/rest/v1/groups?select=id,name,description,kind,visibility,owner_id,created_at,institution_id,business_id,hood_id&id=eq.' + encodeURIComponent(id));
         group = rows && rows[0];
       }
       if (!group) throw new Error('Grup bulunamadı.');
       var members = await api('/rest/v1/rpc/group_members_detail', { method: 'POST', body: JSON.stringify({ p_group_id: id }) });
       var self = (members || []).filter(function (m) { return m.profile_id === state.session.user_id; })[0];
-      var canManage = group.owner_id === state.session.user_id || !!(self && (self.role === 'kurucu' || self.role === 'yonetici'));
+      var instMgr = activeInstitutionAccount();
+      var canManage = group.owner_id === state.session.user_id || !!(self && (self.role === 'kurucu' || self.role === 'yonetici')) || !!(instMgr && group.institution_id && instMgr.id === group.institution_id && instMgr.can_create_groups);
       var isOwner = group.owner_id === state.session.user_id;
       var modules = [];
       try {
@@ -4305,7 +4317,7 @@ function toast(text) {
     if (state.groups.detailLoading) return '<div class="prod-card"><div class="prod-empty">Grup yükleniyor…</div></div>';
     if (!state.groups.detail) return '<div class="prod-card"><p class="prod-error">' + esc(state.groups.detailError || 'Grup bulunamadı.') + '</p><button class="prod-btn ghost" data-group-back="1">Gruplarıma dön</button></div>';
     var P = groupDetailParts();
-    return P.head + P.admin + P.members + P.chat + P.inviteNo + P.inviteLink + P.danger + '</div>';
+    return P.head + teamMod.panel(state.groups.detail.group) + P.admin + P.members + P.chat + P.inviteNo + P.inviteLink + P.danger + '</div>';
   }
 
   async function inviteGroupByNo(userNo) {
@@ -4647,6 +4659,8 @@ function toast(text) {
   // profil
   // ------------------------------------------------------------------
   var institutionMod = window.MHMods.institution({ esc: function () { return esc.apply(this, arguments); }, icon: function () { return icon.apply(this, arguments); }, verifyBadge: function () { return verifyBadge.apply(this, arguments); }, siteConfirm: function () { return siteConfirm.apply(this, arguments); }, toast: function () { return toast.apply(this, arguments); }, initials: function () { return initials.apply(this, arguments); }, api: function () { return api.apply(this, arguments); }, renderApp: function () { return renderApp.apply(this, arguments); }, openImageCrop: function () { return openImageCrop.apply(this, arguments); }, uploadProfileImage: function () { return uploadProfileImage.apply(this, arguments); }, instAvatar: function () { return instAvatar.apply(this, arguments); }, state: state });
+  var teamModStub = { isTeamKind: function () { return false; }, kindLabel: function () { return ''; }, kindOptions: function () { return ''; }, instSelectHtml: function () { return ''; }, afterFormRender: function () {}, submitRequest: function () { return Promise.resolve(false); }, requestsSection: function () { return ''; }, panel: function () { return ''; }, reset: function () {} };
+  var teamMod = !window.MHMods.team ? teamModStub : window.MHMods.team({ state: state, esc: function () { return esc.apply(this, arguments); }, icon: function () { return icon.apply(this, arguments); }, api: function () { return api.apply(this, arguments); }, toast: function () { return toast.apply(this, arguments); }, renderApp: function () { return renderApp.apply(this, arguments); }, activeInstitutionAccount: function () { return activeInstitutionAccount.apply(this, arguments); }, currentBusinessAccount: function () { return currentBusinessAccount.apply(this, arguments); }, siteConfirm: function () { return siteConfirm.apply(this, arguments); }, sitePrompt: function () { return sitePrompt.apply(this, arguments); }, loadGroups: function () { return loadGroups.apply(this, arguments); } });
   var accountMod = window.MHMods.account({ state: state, esc: function () { return esc.apply(this, arguments); }, icon: function () { return icon.apply(this, arguments); }, api: function () { return api.apply(this, arguments); }, toast: function () { return toast.apply(this, arguments); }, initials: function () { return initials.apply(this, arguments); }, verifyBadge: function () { return verifyBadge.apply(this, arguments); }, timeAgo: function () { return timeAgo.apply(this, arguments); }, currentBusinessAccount: function () { return currentBusinessAccount.apply(this, arguments); }, activeInstitutionAccount: function () { return activeInstitutionAccount.apply(this, arguments); }, renderApp: function () { return renderApp.apply(this, arguments); }, go: function () { return go.apply(this, arguments); }, openInstitutionProfile: function () { return openInstitutionProfile.apply(this, arguments); }, siteConfirm: function () { return siteConfirm.apply(this, arguments); }, sitePrompt: function () { return sitePrompt.apply(this, arguments); }, loadBlockedUsers: function () { return loadBlockedUsers.apply(this, arguments); } });
   var dmMod = window.MHMods.dm({ state: state, esc: function () { return esc.apply(this, arguments); }, icon: function () { return icon.apply(this, arguments); }, api: function () { return api.apply(this, arguments); }, toast: function () { return toast.apply(this, arguments); }, initials: function () { return initials.apply(this, arguments); }, timeAgo: function () { return timeAgo.apply(this, arguments); }, currentBusinessAccount: function () { return currentBusinessAccount.apply(this, arguments); }, activeInstitutionAccount: function () { return activeInstitutionAccount.apply(this, arguments); }, renderApp: function () { return renderApp.apply(this, arguments); }, go: function () { return go.apply(this, arguments); }, siteConfirm: function () { return siteConfirm.apply(this, arguments); }, sitePrompt: function () { return sitePrompt.apply(this, arguments); } });
   var openInstitutionInfo = function (id) { return accountMod.open('institution', id); }, openInstitutionProfile = function (id) { var ai = activeInstitutionAccount(); if (!ai || ai.id !== id) return openAccountSettings('inst:' + id); return institutionMod.openInstitutionProfile(id); }, renderInstitutionProfile = institutionMod.renderInstitutionProfile, bindInstitutionProfile = institutionMod.bindInstitutionProfile;
