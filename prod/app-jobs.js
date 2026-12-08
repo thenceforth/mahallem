@@ -57,7 +57,7 @@
         : orgMode() ? ''
         : x.applied ? '<span class="jb-done">Başvurdun</span>'
         : '<button type="button" class="prod-btn sm" data-job-apply="' + x.id + '">' + (applying ? 'Vazgeç' : 'Başvur') + '</button>';
-      var rep = x.mine ? '' : '<button type="button" class="jb-flag" data-job-report="' + x.id + '">' + icon('flag', 13) + '<span>' + (reporting ? 'Vazgeç' : 'Şikâyet et') + '</span></button>';
+      var rep = (x.mine || orgMode()) ? '' : '<button type="button" class="jb-flag" data-job-report="' + x.id + '">' + icon('flag', 13) + '<span>' + (reporting ? 'Vazgeç' : 'Şikâyet et') + '</span></button>';
       var form = applying ? '<form class="job-form jb-panel" data-job-send="' + x.id + '"><label class="prod-field"><span>Kendini kısaca tanıt <small>isteğe bağlı</small></span><textarea class="prod-textarea" rows="3" maxlength="1000" placeholder="Deneyimin, uygun olduğun saatler…"></textarea></label>' +
         '<label class="prod-field"><span>İletişim notu <small>isteğe bağlı</small></span><input class="prod-input" maxlength="120" placeholder="Telefon veya e-posta — yalnızca bu işletme görür"></label>' +
         '<p class="tlp-hint">İletişim bilgisi yazmazsan işletmenin yanıtını bu sayfada görürsün.</p>' +
@@ -81,7 +81,7 @@
       var head = '<div class="prod-page-h"><div><p class="prod-eyebrow">' + esc(hood) + '</p><h1 class="prod-title">İş ilanları</h1><p class="prod-sub">Mahallendeki yerel iş fırsatları. İşletmeler ilan açar; sakinler anonim numarayla başvurur.</p></div></div>' +
         '<div class="jb-seg jb-tabs" role="group" aria-label="İşletmeler ve iş ilanları"><button type="button" data-view="businesses" aria-pressed="false">İşletmeler</button><button type="button" data-view="ilanlar" aria-pressed="true">İş ilanları</button></div><header class="jb-head"><div><h2>Mahallendeki işler</h2><p>' + sub + '</p></div><div class="jb-seg" role="group" aria-label="İlan kapsamı">' +
         SCOPES.map(function (s) { return '<button type="button" data-job-scope="' + s[0] + '" aria-pressed="' + (j.scope === s[0]) + '">' + s[1] + '</button>'; }).join('') + '</div></header>' +
-        (orgMode() ? '<p class="jb-note">İlanlara sakin hesabınla başvurabilirsin. Başvurmak için sakin hesabına geç.</p>' : '<p class="jb-note">Başvurduğunda adın ve profilin paylaşılmaz; işletme seni yalnızca anonim numaranla görür.</p>');
+        (orgMode() ? '<p class="jb-note">Kurum ve işletme hesaplarıyla ilanları yalnızca görüntüleyebilirsin.</p>' : '<p class="jb-note">Başvurduğunda adın ve profilin paylaşılmaz; işletme seni yalnızca anonim numaranla görür.</p>');
       if (j.loading && !j.list.length && !j.mine.length) return '<div class="jb-wrap">' + head + '</div>';
       if (j.error) return '<div class="jb-wrap">' + head + '<div class="jb-empty"><b>İlanlar yüklenemedi</b><p>' + esc(j.error) + '</p></div></div>';
       var NEXT = { mahalle: ['ilce', 'İlçemdeki ilanlara bak'], ilce: ['il', 'İlimdeki ilanlara bak'] };

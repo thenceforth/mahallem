@@ -379,10 +379,13 @@
       var counts = Array.isArray(p.poll_counts) ? p.poll_counts.map(function (x) { return Number(x) || 0; }) : options.map(function () { return 0; });
       var total = counts.reduce(function (a, b) { return a + b; }, 0);
       var multiple = !!p.poll_multiple;
-      var myVotes = Array.isArray(p.poll_my_votes) ? p.poll_my_votes.map(Number) : (p.poll_my_vote == null ? [] : [Number(p.poll_my_vote)]);
+      var readOnly = !inResidentContext();
+      var myVotes = readOnly ? [] : Array.isArray(p.poll_my_votes) ? p.poll_my_votes.map(Number) : (p.poll_my_vote == null ? [] : [Number(p.poll_my_vote)]);
       var ended = p.poll_ends_at && new Date(p.poll_ends_at).getTime() <= Date.now();
       var endLabel = ended ? 'Anket sona erdi' : p.poll_ends_at ? 'Bitiş: ' + new Date(p.poll_ends_at).toLocaleString('tr-TR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : 'Anket açık';
-      var foot = ended
+      var foot = readOnly
+        ? (ended ? 'Oylama kapandı.' : 'Sonuçları görüyorsun. Kurum ve işletme hesaplarıyla oy verilmez.')
+        : ended
         ? 'Oylama kapandı.'
         : multiple
           ? (myVotes.length ? myVotes.length + ' seçenek işaretledin. Değiştirmek için seçeneklere dokun.' : 'Birden fazla seçenek işaretleyebilirsin.')
@@ -391,7 +394,7 @@
         options.map(function (label, i) {
           var pct = total ? Math.round((counts[i] || 0) / total * 100) : 0;
           var mine = myVotes.indexOf(i) > -1;
-          return '<button type="button" class="prod-poll-option' + (mine ? ' mine' : '') + (ended ? ' ended' : '') + '" data-poll-vote="' + esc(p.id) + '" data-poll-option="' + i + '" aria-pressed="' + (mine ? 'true' : 'false') + '"' + (ended ? ' disabled' : '') + '><span class="prod-poll-bar" style="width:' + pct + '%"></span><span class="prod-poll-label">' + esc(label) + '</span><span class="prod-poll-pct">' + (mine ? icon('check', 12) + ' ' : '') + pct + '%</span></button>';
+          return '<button type="button" class="prod-poll-option' + (mine ? ' mine' : '') + (ended || readOnly ? ' ended' : '') + '"' + (readOnly ? '' : ' data-poll-vote="' + esc(p.id) + '" data-poll-option="' + i + '"') + ' aria-pressed="' + (mine ? 'true' : 'false') + '"' + (ended || readOnly ? ' disabled' : '') + '><span class="prod-poll-bar" style="width:' + pct + '%"></span><span class="prod-poll-label">' + esc(label) + '</span><span class="prod-poll-pct">' + (mine ? icon('check', 12) + ' ' : '') + pct + '%</span></button>';
         }).join('') + '</div><div class="prod-poll-foot">' + esc(foot) + '<a class="prod-poll-report-link" href="/anket-rapor?id=' + encodeURIComponent(p.id) + '" target="_blank" rel="noopener">Raporu aç ↗</a></div></div>';
     }
 
@@ -400,6 +403,7 @@
       var going = Number(p.rsvp_going) || 0;
       var interested = Number(p.rsvp_interested) || 0;
       var mine = p.rsvp_my_status || '';
+      if (!inResidentContext()) return '<div class="prod-rsvp prod-rsvp--ro"><span class="prod-rsvp-title">' + icon('users', 14) + ' ' + going + ' kişi katılıyor · ' + interested + ' kişi ilgileniyor</span></div>';
       return '<div class="prod-rsvp" data-rsvp-post="' + esc(p.id) + '"><span class="prod-rsvp-title">' + icon('users', 14) + ' Etkinliğe katılım</span><div class="prod-rsvp-actions">' +
         '<button type="button" class="prod-rsvp-btn' + (mine === 'going' ? ' on' : '') + '" data-rsvp-status="going">Katılıyorum <b>' + going + '</b></button>' +
         '<button type="button" class="prod-rsvp-btn' + (mine === 'interested' ? ' on' : '') + '" data-rsvp-status="interested">İlgileniyorum <b>' + interested + '</b></button>' +

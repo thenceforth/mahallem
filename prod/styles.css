@@ -4888,3 +4888,4 @@ html[data-theme="dark"] .dm-msg.theirs .dm-bubble { background: #22312A; color: 
 .prod-biz-row .prod-biz-main:focus-visible { outline: 2px solid var(--prod-brand); outline-offset: 2px; }
 .prod-biz-row .prod-biz-open { flex: none; text-decoration: none; }
 .acct-dm-note { align-self: center; font-size: 13px; }
+.prod-rsvp--ro .prod-rsvp-title { color: var(--prod-muted); }
