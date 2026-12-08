@@ -55,9 +55,18 @@
     groups: { mine: [], all: [], discover: [], deleted: [], invites: [], requests: [], loading: false, error: '', formOpen: false, detail: null, detailLoading: false, detailError: '', members: [], candidateQuery: '', inviteLink: null, inviteLoading: false },
   };
 
+  function exitSiteFullscreen() {
+    try {
+      document.body.classList.remove('site-admin-fs');
+      delete document.body.dataset.siteFsFallback;
+      if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen();
+    } catch (x) {}
+  }
   document.addEventListener('click', function (e) {
     var nb = e.target && e.target.closest && e.target.closest('[data-nav-back]');
-    if (!nb || !window.MHNav || !window.MHNav.canBack()) return;
+    if (!nb) return;
+    exitSiteFullscreen();
+    if (!window.MHNav || !window.MHNav.canBack()) return;
     e.preventDefault(); e.stopImmediatePropagation();
     try { history.back(); } catch (x) {}
   }, true);
@@ -4927,7 +4936,12 @@ function toast(text) {
         if (r.v === 'profile' && r.mode === 'settings') { state.profileMode = 'settings'; renderApp(); }
         return true;
       }
-      if (r.v === 'groupDetail' && r.id) { await openGroupDetail(r.id); return !!state.groups.detail; }
+      if (r.v === 'groupDetail' && r.id) {
+        await openGroupDetail(r.id, true);
+        var gk = state.groups.detail && state.groups.detail.group ? state.groups.detail.group.kind : '';
+        if (gk === 'site' || gk === 'veli') { await openGroupSitePanel(r.id); return true; }
+        return !!state.groups.detail;
+      }
       if (r.v === 'groupSite' && r.id) {
         await openGroupSitePanel(r.id);
         if (state.sitePanel && state.sitePanel.groupId === r.id && r.tab) { state.sitePanel.tab = r.tab; renderApp(); }
@@ -4947,7 +4961,7 @@ function toast(text) {
   }
   window.MHRoute = { restore: restoreRoute };
   var NEEDS_ID = { groupDetail: 1, groupSite: 1, groupChat: 1, dmThread: 1, account: 1 };
-  var navLastKey = null, navDepth = 0, navApplying = false, navScrollY = 0;
+  var navLastKey = null, navLastRoute = null, navDepth = 0, navApplying = false, navScrollY = 0;
   window.addEventListener('scroll', function () { navScrollY = window.scrollY || 0; }, { passive: true });
   try { if (history.state && history.state.mh) navDepth = Number(history.state.mh.depth) || 0; } catch (e) {}
   function routeKey(r) { return [r.v, r.id || '', r.tab || '', r.kind || '', r.mode || '', r.ctx || '', r.biz || '', r.guest ? 'g' : ''].join('|'); }
@@ -4955,10 +4969,14 @@ function toast(text) {
     if (!state.session || !state.profile || !state.view || state.view === 'onboarding') return;
     var r = routeSnapshot();
     if (NEEDS_ID[r.v] && !r.id) return;
+    // Site/veli grubunun ara grup sayfası geçmişe yazılmaz (panel kendiliğinden açılır)
+    if (r.v === 'groupDetail' && state.groups.detail && state.groups.detail.group && (state.groups.detail.group.kind === 'site' || state.groups.detail.group.kind === 'veli')) return;
     var k = routeKey(r);
     if (k === navLastKey) return;
+    // Aynı site panelinde bölüm değişimi: yeni adım değil, mevcut adım güncellenir
+    var samePanel = r.v === 'groupSite' && navLastRoute && navLastRoute.v === 'groupSite' && navLastRoute.id === r.id;
     try {
-      if (navLastKey === null || navApplying) { r.depth = navDepth; history.replaceState({ mh: r }, ''); }
+      if (navLastKey === null || navApplying || samePanel) { r.depth = navDepth; history.replaceState({ mh: r }, ''); }
       else {
         var cs = history.state;
         if (cs && cs.mh) { cs.mh.sy = navScrollY; history.replaceState(cs, ''); }
@@ -4966,14 +4984,16 @@ function toast(text) {
       }
     } catch (e) {}
     navLastKey = k;
+    navLastRoute = r;
   }
   window.addEventListener('popstate', function (e) {
     if (!state.session || !e.state || !e.state.mh) return;
     var r = e.state.mh;
     navDepth = Number(r.depth) || 0;
     navApplying = true;
+    exitSiteFullscreen();
     state.tabMenu = null; state.mobileNotifOpen = false;
-    function done() { setTimeout(function () { navApplying = false; var cur = routeSnapshot(); if (!(NEEDS_ID[cur.v] && !cur.id)) navLastKey = routeKey(cur); }, 0); }
+    function done() { setTimeout(function () { navApplying = false; var cur = routeSnapshot(); if (!(NEEDS_ID[cur.v] && !cur.id)) { navLastKey = routeKey(cur); navLastRoute = cur; } }, 0); }
     applyRoute(r, true).then(function (ok) {
       if (!ok) go('feed');
       done();
