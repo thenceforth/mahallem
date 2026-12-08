@@ -172,6 +172,91 @@
       return (P.d.isOwner ? '<section class="prod-card"><h2>Yönetimi devret</h2><p class="prod-sub" style="margin-top:-3px">Grubu yönetmeyi aktif bir üyeye devredebilirsin.</p>' + P.transfer + '</section>' : '') + P.danger;
     }
 
+    function siteExpandIcon(expanded) {
+      return '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+        (expanded ? '<path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"/>' : '<path d="M3 8V3h5M21 8V3h-5M3 16v5h5M21 16v5h-5"/>') + '</svg>';
+    }
+
+    function openSiteNavGroupForTab(sp, tab) {
+      var target = document.querySelector('.site-nav [data-site-tab="' + tab + '"]');
+      if (!target) return;
+      var gi = target.dataset.siteNavGroup;
+      if (gi == null) return;
+      sp.siteNavOpen = {};
+      var groups = document.querySelectorAll('[data-site-nav-toggle]');
+      for (var i = 0; i < groups.length; i++) sp.siteNavOpen[i] = false;
+      sp.siteNavOpen[Number(gi)] = true;
+    }
+
+    function bindSiteNav() {
+      var sp = state.sitePanel;
+      if (!sp) return;
+      var groups = document.querySelectorAll('[data-site-nav-toggle]');
+      document.querySelectorAll('[data-site-nav-toggle]').forEach(function (btn) {
+        btn.onclick = function () {
+          var gi = Number(btn.dataset.siteNavToggle);
+          var wasOpen = btn.getAttribute('aria-expanded') === 'true';
+          sp.siteNavOpen = {};
+          for (var i = 0; i < groups.length; i++) sp.siteNavOpen[i] = false;
+          if (!wasOpen) sp.siteNavOpen[gi] = true;
+          renderApp();
+        };
+      });
+    }
+
+    function bindSiteFullscreen() {
+      var admin = document.querySelector('.site-admin');
+      var btn = document.querySelector('[data-site-fullscreen]');
+      if (!admin || !btn) return;
+      function fallbackOn() { try { return document.body.dataset.siteFsFallback === '1'; } catch (x) { return false; } }
+      function setFallback(on) {
+        try {
+          document.body.classList.toggle('site-admin-fs', !!on);
+          if (on) document.body.dataset.siteFsFallback = '1'; else delete document.body.dataset.siteFsFallback;
+        } catch (x) {}
+      }
+      function sync() {
+        var native = document.fullscreenElement === document.documentElement;
+        var fb = fallbackOn();
+        var on = native || fb;
+        try { document.body.classList.toggle('site-admin-fs', on); } catch (x) {}
+        btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+        btn.innerHTML = siteExpandIcon(on) + '<span>' + (on ? 'Tam ekrandan çık' : 'Tam ekran') + '</span>';
+      }
+      btn.onclick = async function () {
+        if (document.fullscreenElement) {
+          try { if (document.exitFullscreen) await document.exitFullscreen(); } catch (e) {}
+          sync();
+          return;
+        }
+        if (fallbackOn()) { setFallback(false); sync(); return; }
+        try {
+          if (document.documentElement.requestFullscreen) await document.documentElement.requestFullscreen();
+          else setFallback(true);
+        } catch (e) {
+          // Tarayıcı/iframe tam ekran izni vermediyse modülü görünüm tam ekranına al.
+          setFallback(true);
+        }
+        sync();
+      };
+      if (!window.__mhSiteFsBound) {
+        document.addEventListener('fullscreenchange', function () {
+          var b = document.querySelector('[data-site-fullscreen]');
+          var native = document.fullscreenElement === document.documentElement;
+          try { document.body.classList.toggle('site-admin-fs', native || fallbackOn()); } catch (x) {}
+          var on = native || fallbackOn();
+          if (!b) return;
+          b.setAttribute('aria-pressed', on ? 'true' : 'false');
+          b.innerHTML = siteExpandIcon(on) + '<span>' + (on ? 'Tam ekrandan çık' : 'Tam ekran') + '</span>';
+        });
+        document.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape' && fallbackOn() && !document.fullscreenElement) { setFallback(false); var b = document.querySelector('[data-site-fullscreen]'); if (b) sync(); }
+        });
+        window.__mhSiteFsBound = true;
+      }
+      sync();
+    }
+
     function renderGroupSite() {
       if (state.sitePanel && state.sitePanel.staffOnly) return renderStaffPanel(state.sitePanel);
       var sp = state.sitePanel;
@@ -197,9 +282,18 @@
         ['Operasyon', [['ogorev', 'Görevler', 'check'], ['vardiya', 'Vardiya', 'clock'], ['plaka', 'Plaka Defteri', 'shield'], ['olay', 'Olay & Arıza', 'bell'], ['personel', 'Personel', 'users']]]
       ];
       if (!isVeli && !sp.canManage) G = G.filter(function (grp) { return grp[0] !== 'Operasyon'; });
-      var tabHtml = '<nav class="site-nav" aria-label="Panel bölümleri">' + G.map(function (grp) {
-        return '<div class="site-nav-group">' + '<small>' + (grp[0] || '&nbsp;') + '</small>' + '<div class="site-admin-tabs">' + grp[1].map(function (t) {
-          return '<button type="button" class="site-admin-tab' + (sp.tab === t[0] ? ' on' : '') + '" data-site-tab="' + t[0] + '">' + icon(t[2], 15) + '<span>' + t[1] + '</span>' +
+      var activeGroup = 0;
+      G.forEach(function (grp, gi) { if (grp[1].some(function (t) { return t[0] === sp.tab; })) activeGroup = gi; });
+      var tabHtml = '<nav class="site-nav" aria-label="Panel bölümleri">' + G.map(function (grp, gi) {
+        var isOpen = sp.siteNavOpen && typeof sp.siteNavOpen[gi] === 'boolean' ? sp.siteNavOpen[gi] : gi === activeGroup;
+        var navId = 'site-nav-group-' + gi;
+        return '<div class="site-nav-group' + (isOpen ? ' open' : '') + '">' +
+          '<button type="button" class="site-nav-toggle" data-site-nav-toggle="' + gi + '" aria-expanded="' + (isOpen ? 'true' : 'false') + '" aria-controls="' + navId + '">' +
+            '<span class="site-nav-toggle-label">' + esc(grp[0] || 'Genel') + '</span>' +
+            '<span class="site-nav-toggle-caret" aria-hidden="true">' + icon('chevron-right', 14) + '</span>' +
+          '</button>' +
+          '<div class="site-admin-tabs" id="' + navId + '"' + (isOpen ? '' : ' hidden') + ' role="group" aria-label="' + esc(grp[0] || 'Genel') + ' bölümleri">' + grp[1].map(function (t) {
+          return '<button type="button" class="site-admin-tab' + (sp.tab === t[0] ? ' on' : '') + '" data-site-tab="' + t[0] + '" data-site-nav-group="' + gi + '">' + icon(t[2], 15) + '<span>' + t[1] + '</span>' +
             (t[0] === 'anket' && openPolls ? '<b>' + openPolls + '</b>' : '') +
             (t[0] === 'gorus' && pendingFeedback ? '<b>' + pendingFeedback + '</b>' : '') + '</button>';
         }).join('') + '</div></div>';
@@ -227,7 +321,8 @@
         '<div class="site-admin-head"><div class="site-admin-logo">' + icon(isVeli ? 'users' : 'bank', 24) + '</div>' +
           '<div class="site-admin-head-b"><p class="prod-eyebrow">' + (isVeli ? 'Veli grubu yönetimi paneli' : 'Site yönetimi paneli') + '</p><h1>' + esc(g.name) + '</h1>' +
           '<p class="prod-sub">' + members.length + ' üye · ' + (sp.canManage ? 'Yönetici görünümü' : 'Üye görünümü') + '</p></div>' +
-          '<button class="prod-btn ghost sm" data-site-back="1">← Gruplarım</button></div>' +
+          '<div class="site-admin-head-actions"><button type="button" class="prod-btn ghost sm site-fs-btn" data-site-fullscreen aria-pressed="false">' + siteExpandIcon(false) + '<span>Tam ekran</span></button>' +
+          '<button class="prod-btn ghost sm" data-site-back="1">← Gruplarım</button></div></div>' +
         '<div class="site-kpis">' +
           '<button type="button" class="site-kpi" data-site-tab="kasa"><span>' + (isVeli ? 'Sınıf kasası' : 'Kasa bakiyesi') + '</span><b>' + siteMoney(balance) + '</b><small>Gelir − gider</small></button>' +
           '<button type="button" class="site-kpi" data-site-tab="' + (isVeli ? 'sinif' : 'birim') + '"><span>' + (isVeli ? 'Veli sayısı' : 'Grup üyesi') + '</span><b>' + members.length + '</b><small>' + (isVeli ? 'Aktif veli' : 'Aktif sakin') + '</small></button>' +
@@ -1025,13 +1120,23 @@
     function bindGroupSite() {
       if (state.sitePanel && state.sitePanel.staffOnly) { bindStaffPanel(); return; }
       bindGroupDetail();
+      bindSiteNav();
+      bindSiteFullscreen();
       document.querySelectorAll('[data-site-back]').forEach(function (b) {
-        b.onclick = function () { state.view = 'groups'; renderApp(); };
+        b.onclick = function () { try { document.body.classList.remove('site-admin-fs'); delete document.body.dataset.siteFsFallback; } catch (x) {} state.view = 'groups'; renderApp(); };
       });
       document.querySelectorAll('[data-site-tab]').forEach(function (b) {
         b.onclick = function () {
           if (b.dataset.siteTab === 'sohbet') { var sg = state.sitePanel.group; openGroupChat(state.sitePanel.groupId, sg ? sg.name : 'Grup', 'groupSite', sg ? sg.kind : ''); return; }
-          state.sitePanel.tab = b.dataset.siteTab; renderApp();
+          state.sitePanel.tab = b.dataset.siteTab;
+          if (b.dataset.siteNavGroup != null) {
+            state.sitePanel.siteNavOpen = {};
+            document.querySelectorAll('[data-site-nav-toggle]').forEach(function (x) { state.sitePanel.siteNavOpen[Number(x.dataset.siteNavToggle)] = false; });
+            state.sitePanel.siteNavOpen[Number(b.dataset.siteNavGroup)] = true;
+          } else {
+            openSiteNavGroupForTab(state.sitePanel, b.dataset.siteTab);
+          }
+          renderApp();
         };
       });
       var veliMeetingForm = document.getElementById('veli-meeting-form');
