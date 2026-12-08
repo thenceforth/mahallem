@@ -211,7 +211,7 @@
         var hay = [p.body, p.author_display, inst && inst.name, p.event_place].filter(Boolean).join(' ').toLocaleLowerCase('tr-TR');
         return hay.indexOf(q) >= 0;
       });
-      visiblePosts = visiblePosts.filter(function (p) { return !state.blockedIds || !state.blockedIds[p.author_id]; });
+      visiblePosts = visiblePosts.filter(function (p) { return (!state.blockedIds || !state.blockedIds[p.author_id]) && !(state.hiddenBizIds && p.business_id && state.hiddenBizIds[p.business_id]); });
       if (f.sort === 'trending') visiblePosts = visiblePosts.slice().sort(function (a, b) { return (Number(b.comment_count) || 0) - (Number(a.comment_count) || 0); });
       var feedTools = (f.posts && f.posts.length) ? '<div class="prod-feed-tools" role="search">' +
         '<form class="prod-feed-search" id="feed-search-form">' +
@@ -358,7 +358,7 @@
       var html = '<div class="prod-comment' + (isReply ? ' prod-comment--reply' : '') + '" data-comment-row="' + c.id + '">' +
         '<span class="prod-comment-avatar" aria-hidden="true">' + esc(initials(name)) + '</span>' +
         '<div class="prod-comment-main">' +
-          '<div class="prod-comment-top"><span class="prod-comment-author">' + esc(name) + '</span>' + (accountComment ? accountBadge : (c.author_verified ? verifyBadge('✓', 'Onaylı sakin') : '')) +
+          '<div class="prod-comment-top"><span class="prod-comment-author">' + (function () { var k = c.institution_id ? 'institution:' + c.institution_id : c.business_id ? 'business:' + c.business_id : (c.author_id ? 'resident:' + c.author_id : ''); return k ? '<button type="button" class="acct-link" data-acct="' + esc(k) + '">' + esc(name) + '</button>' : esc(name); })() + '</span>' + (accountComment ? accountBadge : (c.author_verified ? verifyBadge('✓', 'Onaylı sakin') : '')) +
             '<time class="prod-comment-time" title="' + esc(fullTime) + '" datetime="' + esc(c.created_at || '') + '">' + esc(commentTime) + '</time></div>' +
           '<div class="prod-comment-body">' + esc(c.body) + '</div>' +
           (actions ? '<div class="prod-comment-actions">' + actions + '</div>' : '') +
@@ -418,7 +418,8 @@
       var myBiz = currentBusinessAccount();
       var canManageBizPost = !!(biz && myBiz && myBiz.id === biz.id);
       var authorName = inst ? inst.name : biz ? biz.name : publicName(p.author_display || 'Komşu');
-      var authorNameHtml = inst ? '<button class="prod-post-inst-link" type="button" data-inst-open="' + inst.id + '">' + esc(inst.name) + '</button>' : esc(authorName);
+      var acctKey = inst ? 'institution:' + inst.id : biz ? 'business:' + biz.id : (p.author_id ? 'resident:' + p.author_id : '');
+      var authorNameHtml = acctKey ? '<button class="acct-link' + (inst ? ' prod-post-inst-link' : '') + '" type="button" data-acct="' + esc(acctKey) + '">' + esc(authorName) + '</button>' : esc(authorName);
       var authorBadge = inst ? ' ' + verifyBadge('✓ Resmî', 'Onaylı kurum') : biz ? ' ' + verifyBadge('✓ Onaylı işletme', 'Onaylı işletme') : (p.author_verified ? ' ' + verifyBadge('✓ Onaylı', 'Onaylı sakin') : '');
       var authorAvatar = inst ? instAvatar(inst) : biz ? bizAvatar(biz) : esc(initials(p.author_display));
       var metaPrefix = inst ? ((inst.kind === 'belediye' ? 'Belediye' : 'Muhtarlık') + ' · ') : biz ? 'İşletme · ' : '';
