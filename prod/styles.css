@@ -4856,3 +4856,12 @@ html[data-theme="dark"] .acct-alert { background: #3A211C; color: #F2A99A; }
 .dm-block { margin: 0; padding: 12px 14px; border-top: 1px solid var(--prod-line, #E1E7E3); font-size: 13px; color: var(--prod-muted, #66756B); background: var(--b-f4f8f5, #EEF4F0); }
 html[data-theme="dark"] .dm-msg.theirs .dm-bubble { background: #22312A; color: #E4EDE7; }
 @media (max-width: 560px) { .dm-msg { max-width: 90%; } .dm-thread { max-height: 58vh; } }
+
+/* Ayarlar çarkı: masaüstü aktif hesap kartı ve mobil üst çubuk */
+.prod-shell-hood--split { gap: 8px; padding: 8px 9px; }
+.prod-shell-hood-gear { width: 32px; height: 32px; flex: none; display: grid; place-items: center; padding: 0; border: 1px solid var(--prod-line); border-radius: 9px; background: var(--b-ffffff); color: var(--prod-brand); cursor: pointer; }
+.prod-shell-hood-gear:hover, .prod-shell-hood-gear:focus-visible { background: var(--prod-brand-soft); }
+.prod-shell-hood-main { flex: 1; min-width: 0; display: flex; align-items: center; gap: 9px; padding: 0; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.prod-shell-hood-main > div { min-width: 0; flex: 1; }
+.prod-shell-hood--split:hover { border-color: var(--l-cbdccf); }
+.prod-mobile-settings svg { width: 18px; height: 18px; }

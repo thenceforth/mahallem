@@ -1276,8 +1276,9 @@ function toast(text) {
   }
   function activeAccountCard() {
     var a = activeAccountVisual();
-    return '<button type="button" class="prod-shell-hood" id="context-switcher" aria-haspopup="dialog" aria-label="Aktif hesap: ' + esc(a.title) + '. Bağlam değiştir"><span class="prod-shell-hood-ic">' + icon(a.icon, 16) + '</span>' +
-      '<div><b>' + esc(a.title) + '</b><small>' + esc(a.subtitle) + '</small></div></button>';
+    return '<div class="prod-shell-hood prod-shell-hood--split"><button type="button" class="prod-shell-hood-gear" data-open-settings="1" aria-label="Ayarlar" title="Ayarlar">' + icon('gear', 15) + '</button>' +
+      '<button type="button" class="prod-shell-hood-main" id="context-switcher" aria-haspopup="dialog" aria-label="Aktif hesap: ' + esc(a.title) + '. Bağlam değiştir"><span class="prod-shell-hood-ic">' + icon(a.icon, 16) + '</span>' +
+      '<div><b>' + esc(a.title) + '</b><small>' + esc(a.subtitle) + '</small></div></button></div>';
   }
   function mobileActiveAccountCard() {
     var a = activeAccountVisual();
@@ -1334,6 +1335,7 @@ function toast(text) {
           '<button type="button" class="prod-install-side" data-pwa-install="1" aria-label="Uygulamayı yükle" title="Uygulamayı yükle">' + icon('download', 16) + '<span class="prod-install-label">Uygulamayı yükle</span></button>' +
           '<button type="button" class="prod-mobile-wa" id="mobile-wa-btn" aria-label="WhatsApp ile davet et" aria-haspopup="dialog">' + icon('whatsapp', 19) + '</button>' +
           '<button type="button" class="prod-mobile-notif" id="mobile-notif-btn" aria-label="Bildirimler" aria-haspopup="dialog">' + icon('bell', 19) + '<span class="prod-nav-badge" data-nav-notif-badge style="display:none"></span></button>' +
+          '<button type="button" class="prod-mobile-notif prod-mobile-settings" data-open-settings="1" aria-label="Ayarlar" title="Ayarlar">' + icon('gear', 18) + '</button>' +
           '<button type="button" class="prod-mobile-menu" id="mobile-menu-btn" aria-label="Hesap menüsü" aria-expanded="false">' +
             '<span class="prod-mobile-menu-lines" aria-hidden="true"><i></i><i></i><i></i></span><span class="prod-menu-dot" data-nav-menu-dot hidden></span>' +
             '<span class="prod-mobile-menu-initials">' + esc(initials(p.display_name)) + '</span>' +
@@ -4673,6 +4675,7 @@ function toast(text) {
     }
     var el = e.target.closest('button, [data-join]');
     if (!el) return;
+    if (el.dataset && el.dataset.openSettings) { e.preventDefault(); state.tabMenu = null; state.profileMode = 'settings'; go('profile'); window.scrollTo(0, 0); return; }
     if (el.dataset && el.dataset.instOpen) { e.preventDefault(); openInstitutionInfo(el.dataset.instOpen); return; }
     if (el.dataset && el.dataset.profileBack) { e.preventDefault(); state.profileMode = 'activity'; go('profile'); return; }
     if (el.dataset && el.dataset.profileTab) { e.preventDefault(); state.profileTab = el.dataset.profileTab; renderApp(); return; }
