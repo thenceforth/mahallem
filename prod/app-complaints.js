@@ -13,7 +13,7 @@
     var STATUS_ORDER = ['open', 'in_progress', 'resolved', 'closed'];
 
     function S() {
-      if (!state.complaints) state.complaints = { loading: false, error: '', targets: [], mine: [], pub: [], inbox: [], filter: 'active', cat: 'diger', draft: { title: '', body: '' }, busy: false, formNote: '', openId: null, threadId: null, threads: {}, confirmDel: null };
+      if (!state.complaints) state.complaints = { loading: false, error: '', targets: [], mine: [], pub: [], inbox: [], filter: 'active', cat: 'diger', draft: { title: '', body: '' }, busy: false, formNote: '', quota: null, openId: null, threadId: null, threads: {}, confirmDel: null };
       return state.complaints;
     }
     function rpc(name, body) { return api('/rest/v1/rpc/' + name, { method: 'POST', body: JSON.stringify(body || {}) }); }
@@ -33,6 +33,7 @@
         } else {
           var r = await Promise.all([rpc('complaint_targets', {}), rpc('my_complaints', {}), rpc('public_complaints', {})]);
           c.targets = r[0] || []; c.mine = r[1] || []; c.pub = (r[2] || []).filter(function (x) { return !x.mine; });
+          try { c.quota = await rpc('complaint_quota', {}); } catch (eq) { c.quota = null; }
         }
       } catch (e) { c.error = e.message || 'Talepler yüklenemedi.'; }
       c.loading = false;
@@ -100,6 +101,20 @@
       return '<article class="tlp-item">' + head + body + bar + manage + (openT ? threadHtml(x, mode) : '') + '</article>';
     }
 
+    function quotaInfo() {
+      var c = S(), q = c.quota;
+      if (!q) return { html: '', blocked: false };
+      var du = Number(q.daily_used) || 0, dl = Number(q.daily_limit) || 2;
+      var wu = Number(q.weekly_used) || 0, wl = Number(q.weekly_limit) || 3;
+      var mu = Number(q.monthly_used) || 0, ml = Number(q.monthly_limit) || 10;
+      var blocked = du >= dl || wu >= wl || mu >= ml;
+      var reason = du >= dl ? ('Bugünkü talep hakkın doldu (' + du + '/' + dl + '). Yarın yeni talep gönderebilirsin.')
+        : wu >= wl ? ('Bu haftaki talep hakkın doldu (' + wu + '/' + wl + '). Gelecek hafta yeni talep gönderebilirsin.')
+        : ('Bu ayki talep hakkın doldu (' + mu + '/' + ml + '). Gelecek ay yeni talep gönderebilirsin.');
+      var summary = 'Bugün ' + du + '/' + dl + ' · Bu hafta ' + wu + '/' + wl + ' · Bu ay ' + mu + '/' + ml;
+      return { blocked: blocked, html: '<p class="tlp-quota' + (blocked ? ' is-blocked' : '') + '">' + (blocked ? esc(reason) : 'Talep hakkın: ' + summary) + '</p>' };
+    }
+
     function renderResident() {
       var c = S();
       var hero = '<section class="prod-card tlp-hero"><p class="prod-eyebrow">Belediyeye talep</p><h2 class="tlp-h">Mahallenden bir talep</h2>' +
@@ -110,12 +125,14 @@
           '<p class="prod-sub">Talebini iletebilmen için mahallendeki belediye veya muhtarlığın doğrulanmış hesabı olmalı. Davet edersen ilk talep onlara ulaşır.</p>' +
           '<div class="prod-row"><button class="prod-btn" type="button" data-tlp-invite="1">' + icon('message', 15) + ' Davet metnini kopyala</button></div></section>';
       } else {
+        var qinfo = quotaInfo();
         var chips = CATS.map(function (x) { return '<button type="button" class="tlp-chip' + (c.cat === x[0] ? ' on' : '') + '" data-tlp-cat="' + x[0] + '">' + esc(x[1]) + '</button>'; }).join('');
         var pick = c.targets.length > 1 ? '<label class="prod-field"><span>Kime</span><select class="prod-select" id="tlp-target">' + c.targets.map(function (t) { return '<option value="' + esc(t.id) + '">' + esc(t.name) + (t.kind === 'muhtar' ? ' (muhtar)' : '') + '</option>'; }).join('') + '</select></label>' : '';
         form = '<section class="prod-card"><h3>Yeni talep</h3><form id="tlp-form" novalidate><div class="tlp-chips" role="group" aria-label="Kategori">' + chips + '</div>' + pick +
           '<label class="prod-field"><span>Başlık</span><input class="prod-input" id="tlp-title" maxlength="160" placeholder="Örn. Park lambası yanmıyor" value="' + esc(c.draft.title) + '"></label>' +
           '<label class="prod-field"><span>Açıklama <small>isteğe bağlı</small></span><textarea class="prod-textarea" id="tlp-body" rows="4" maxlength="3000" placeholder="Yeri ve durumu kısaca anlat…">' + esc(c.draft.body) + '</textarea></label>' +
-          '<button class="prod-btn" type="submit"' + (c.busy ? ' disabled' : '') + '>' + (c.busy ? 'Gönderiliyor…' : 'Talebi gönder') + '</button>' +
+          '<button class="prod-btn" type="submit"' + (c.busy || qinfo.blocked ? ' disabled' : '') + '>' + (c.busy ? 'Gönderiliyor…' : qinfo.blocked ? 'Talep hakkı doldu' : 'Talebi gönder') + '</button>' +
+          qinfo.html +
           (c.formNote ? '<p class="prod-note tlp-note">' + esc(c.formNote) + '</p>' : '') + '</form></section>';
       }
       var mine = '<section class="prod-card"><div class="prod-section-head"><div><h3>Taleplerim</h3><p class="prod-sub tlp-tight">Gönderdiklerin, yanıtlar ve yazışmalar.</p></div><span class="prod-badge">' + c.mine.length + '</span></div>' +

@@ -5250,3 +5250,7 @@ body:has(.site-admin) .site-admin { max-width: 1380px; margin-left: auto; margin
 .site-admin-head { flex-wrap: wrap; }
 .site-admin-head > .prod-back { flex-basis: auto; margin: 0 100% 2px 0; }
 .chat-back svg { display: block; }
+
+/* Talep oran sınırı bilgisi */
+.tlp-quota { margin: 10px 0 0; padding: 8px 10px; border: 1px solid var(--prod-line); border-radius: 9px; background: var(--b-f3f0e8); color: var(--prod-muted); font-size: 11.5px; line-height: 1.45; }
+.tlp-quota.is-blocked { border-color: rgba(190, 103, 42, .35); background: rgba(190, 103, 42, .08); color: #8b4c1c; font-weight: 650; }
