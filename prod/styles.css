@@ -5301,3 +5301,11 @@ body:has(.site-admin) .site-admin { max-width: 1380px; margin-left: auto; margin
 .mh-tip-label { display: inline-flex; align-items: center; }
 .mh-tip-pop { position: fixed; z-index: 100000; padding: 10px 12px; border-radius: 10px; background: var(--prod-ink); color: var(--prod-card); font-size: 13px; font-weight: 500; line-height: 1.5; box-shadow: 0 12px 30px -12px rgba(0, 0, 0, .5); pointer-events: none; }
 h2 .mh-info, h3 .mh-info { width: 16px; height: 16px; font-size: 10.5px; vertical-align: 2px; }
+
+/* Site verilerini Excel olarak indir */
+.site-export-card{border-left:3px solid var(--green,#2f7d4f)}
+.site-export-card .prod-note{font-size:13px;color:var(--muted,#5b6470);margin:8px 0 12px}
+.site-export-next{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-top:14px;padding:12px 14px;border-radius:10px;background:#f2f8f4;font-size:14px}
+.site-export-next[hidden]{display:none}
+.site-export-next b{flex:0 0 100%}
+.site-export-next span{flex:1 1 260px;color:var(--muted,#5b6470)}
