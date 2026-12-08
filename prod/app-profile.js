@@ -135,6 +135,18 @@
             (x.status === 'active' ? (canEditInfo ? '<button class="prod-btn ghost sm" data-inst-photo="' + x.id + '">' + (isOwner ? 'Yönet' : 'Bilgileri düzenle') + '</button>' : '<button class="prod-btn ghost sm" data-inst-open="' + x.id + '">Bilgileri gör</button>') : '') + '</div>';
         }).join('') + '</section></section>' : '');
 
+      var bizList = (p.businesses || []).filter(function (x) { return x && x.status === 'active'; });
+      var businessCards = bizList.length ? '<section class="prod-profile-section">' + sectionHead('İşletme hesaplarım', 'Bağlı işletme hesapların', 'store') +
+        '<section class="prod-card">' + bizList.map(function (x) {
+          var role = x.member_role === 'sahip' ? 'Sahip' : x.member_role === 'yonetici' ? 'Yönetici' : 'Çalışan';
+          var av = x.avatar_url ? '<img class="prod-avatar-img" src="' + esc(x.avatar_url) + '" alt="">' : '🏪';
+          return '<div class="prod-biz"><span class="prod-biz-ic">' + av + '</span><div class="prod-biz-b"><b>' + esc(x.name) + ' <span class="prod-badge">' + role + '</span></b><small>' + esc(x.kind || 'İşletme') + ' · ' + (x.verified ? 'Onaylı işletme' : 'Yayında') + '</small></div>' +
+            '<div class="prod-row" style="gap:6px;flex-wrap:wrap;justify-content:flex-end">' +
+              '<button class="prod-btn ghost sm" type="button" data-acct="business:' + esc(x.id) + '">Profili gör</button>' +
+              (currentBusinessAccount() && currentBusinessAccount().id === x.id ? '<span class="prod-badge">Şu an bu hesaptasın</span>' : '<button class="prod-btn sm" type="button" data-rail-biz="' + esc(x.id) + '">Hesaba geç</button>') +
+            '</div></div>';
+        }).join('') + '</section></section>' : '';
+
       var account = '<section class="prod-profile-section">' + sectionHead('Hesap', 'Başvurular ve hesap işlemleri', 'user') +
         '<section class="prod-card prod-profile-account-card"><div class="prod-profile-card-head"><div><h2>Hesap aç</h2><p>Sakin hesabınla işletme, belediye veya muhtar başvurusu açabilirsin.</p></div></div><div class="prod-row"><button class="prod-btn ghost sm" data-profile-account="business">İşletme hesabı</button><button class="prod-btn ghost sm" data-profile-account="belediye">Belediye hesabı</button><button class="prod-btn ghost sm" data-profile-account="muhtar">Muhtar hesabı</button></div></section>' +
         '<section class="prod-card prod-profile-account-card"><div class="prod-profile-card-head"><div><h2>Hesap işlemleri</h2><p>Oturumunu kapat, hesabını dondur' + (isAdmin ? '.' : ' veya kalıcı olarak sil.') + '</p></div></div>' +
@@ -196,7 +208,7 @@
           '</div></section></section>';
         var settingsTitle = ppInst ? 'Kurum ayarları' : ppBiz ? 'İşletme ayarları' : state.feed.guestMode ? 'Misafir ayarları' : 'Ayarlar';
         var settingsHead = '<div class="prod-page-h" style="margin-bottom:14px"><div><p class="prod-eyebrow">Hesap</p><h1 class="prod-title">' + esc(settingsTitle) + '</h1><p class="prod-sub">Hesap güvenliği, bildirimler, mahalle ve hesap işlemleri.</p></div><button class="prod-btn ghost sm" type="button" data-profile-back="1">← Profile dön</button></div>';
-        return '<div class="prod-profile-page">' + settingsHead + '<div class="prod-profile-layout"><div class="prod-profile-main">' + appearance + security + notifications + social + institutionCards + account + '</div><aside class="prod-profile-side">' + aside + '</aside></div></div>';
+        return '<div class="prod-profile-page">' + settingsHead + '<div class="prod-profile-layout"><div class="prod-profile-main">' + appearance + security + notifications + social + institutionCards + businessCards + account + '</div><aside class="prod-profile-side">' + aside + '</aside></div></div>';
       }
       return '<div class="prod-profile-page">' + hero + profileTabsHtml + (profileTab === 'comments' ? commentsSection : postsSection) + '</div>';
     }
