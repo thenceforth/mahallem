@@ -5033,3 +5033,7 @@ body.site-admin-fs .site-admin-content, body.site-admin-fs .site-kpis, body.site
   .site-chat-screen { padding: 0 10px 10px; min-height: 480px; }
   .site-chat-screen .chat-thread { min-height: 300px; max-height: 52vh; }
 }
+
+/* Bina/daire formlari: birden fazla kart ayni anda sticky kalip ust uste binmesin */
+.site-admin-grid > .site-form-card { position: static; top: auto; }
+.site-admin-grid > .site-form-card + .site-form-card { margin-top: 10px; }

@@ -1,5 +1,5 @@
 /* Mahallemiz — uygulama kabuğu önbelleği */
-const CACHE = 'mahallemiz-shell-v68';
+const CACHE = 'mahallemiz-shell-v69';
 const SHELL = [
   '/',
   '/index.html',
