@@ -5269,3 +5269,7 @@ body:has(.site-admin) .site-admin { max-width: 1380px; margin-left: auto; margin
   .site-unit-controls { width: 100%; justify-content: space-between; }
   .site-unit-assign { max-width: calc(100% - 105px); }
 }
+
+/* Bina içindeki daire/dükkan grupları */
+.site-unit-group-label { padding: 9px 0 3px; color: var(--prod-muted); font-size: 9.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.site-unit-group-label:first-child { padding-top: 1px; }

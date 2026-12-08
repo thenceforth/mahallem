@@ -358,7 +358,7 @@
         ['Grup', [['uyeler', 'Üyeler', 'users']].concat(mgr ? [['davet', 'Davet', 'plus'], ['ayar', 'Ayarlar', 'gear']] : [])]
       ] : [
         ['Genel', [['ozet', 'Özet', 'home'], ['duyuru', 'Duyurular', 'bell'], ['sohbet', 'Sohbet', 'message']]],
-        ['Daireler', mgr ? [['birim', 'Bina ve daireler', 'home'], ['finsakin', 'Daire sakinleri', 'users'], ['uyeler', 'Grup üyeleri', 'users'], ['davet', 'Davet', 'plus']] : [['birim', 'Dairem', 'home'], ['uyeler', 'Grup üyeleri', 'users']]],
+        ['Daireler', mgr ? [['birim', 'Bina, daire ve dükkan', 'home'], ['finsakin', 'Daire sakinleri', 'users'], ['uyeler', 'Grup üyeleri', 'users'], ['davet', 'Davet', 'plus']] : [['birim', 'Dairem', 'home'], ['uyeler', 'Grup üyeleri', 'users']]],
         ['Finans', mgr ? [['finborc', 'Borç ve aidatlar', 'wallet'], ['finodeme', 'Ödemeler ve itirazlar', 'check'], ['kasa', 'Kasa defteri', 'bank'], ['finhesap', 'Ödeme hesapları', 'bank'], ['finkalip', 'Maliyet kalıpları', 'refresh'], ['fingecmis', 'İşlem geçmişi', 'clock']] : [['finborc', 'Borçlarım', 'wallet'], ['finodeme', 'Ödemelerim', 'check'], ['kasa', 'Kasa defteri', 'bank']]],
         ['Talepler', [['talep', 'Arıza ve talepler', 'flag'], ['gorus', 'Öneri ve şikâyet', 'message'], ['anket', 'Anketler', 'chart'], ['toplanti', 'Toplantı ve etkinlik', 'calendar']]]
       ].concat(mgr ? [
@@ -524,7 +524,7 @@
       if (!sp.structureLoaded) return null;
       if (!sp.setupWizard) {
         if (buildings.length && units.length) return null;
-        sp.setupWizard = { active: true, step: buildings.length ? 2 : 1, buildingId: buildings[0] ? buildings[0].building_id : null, createdCount: 0 };
+        sp.setupWizard = { active: true, step: buildings.length ? 2 : 1, buildingId: buildings[0] ? buildings[0].building_id : null, createdCount: 0, kind: 'daire' };
       }
       return sp.setupWizard.active ? sp.setupWizard : null;
     }
@@ -540,17 +540,20 @@
         body = '<form id="site-wizard-building-form" class="site-wizard-form"><label class="prod-field"><span>İlk bina / apartman adı</span><input class="prod-input" id="site-wizard-building-name" maxlength="80" required placeholder="Örn. A Blok" value=""></label><button class="prod-btn site-wizard-primary" type="submit">Devam et <span aria-hidden="true">→</span></button></form>' +
           '<button class="prod-linkbtn site-wizard-skip" type="button" data-site-wizard-dismiss>Daha sonra devam ederim</button>';
       } else if (w.step === 2) {
+        var isShop = w.kind === 'dukkan';
+        var noun = isShop ? 'Dükkan' : 'Daire';
         var buildingOpts = buildings.map(function (b) { return '<option value="' + esc(b.building_id) + '"' + (w.buildingId === b.building_id ? ' selected' : '') + '>' + esc(b.name) + '</option>'; }).join('');
-        body = '<form id="site-wizard-unit-form" class="site-wizard-form"><div class="site-wizard-grid">' +
+        body = '<form id="site-wizard-unit-form" class="site-wizard-form"><input type="hidden" id="site-wizard-kind" value="' + (isShop ? 'dukkan' : 'daire') + '"><div class="site-wizard-grid">' +
           '<label class="prod-field"><span>Bina</span><select class="prod-select" id="site-wizard-building" required>' + buildingOpts + '</select></label>' +
-          '<label class="prod-field"><span>İlk daire no</span><input class="prod-input" type="number" id="site-wizard-start" min="1" value="1" required></label>' +
-          '<label class="prod-field"><span>Daire adedi</span><input class="prod-input" type="number" id="site-wizard-count" min="1" max="100" value="10" required></label>' +
-          '<label class="prod-field"><span>Bina kat sayısı</span><input class="prod-input" type="number" id="site-wizard-floors" min="1" max="50" value="1" required><small>Daireler katlara eşit dağıtılır.</small></label></div>' +
-          '<p class="prod-note" id="site-wizard-range-hint">1–10 arası 10 daire oluşturulacak. Bina kat sayısına göre katlara dağıtılır.</p><button class="prod-btn site-wizard-primary" type="submit">Daireleri oluştur <span aria-hidden="true">→</span></button></form>' +
+          '<label class="prod-field"><span>İlk ' + noun.toLowerCase() + ' no</span><input class="prod-input" type="number" id="site-wizard-start" min="1" value="1" required></label>' +
+          '<label class="prod-field"><span>' + noun + ' adedi</span><input class="prod-input" type="number" id="site-wizard-count" min="1" max="100" value="' + (isShop ? '1' : '10') + '" required></label>' +
+          '<label class="prod-field"><span>Bina kat sayısı</span><input class="prod-input" type="number" id="site-wizard-floors" min="1" max="50" value="1" required><small>' + noun + 'lar katlara eşit dağıtılır.</small></label></div>' +
+          '<p class="prod-note" id="site-wizard-range-hint">1–' + (isShop ? '1' : '10') + ' arası ' + (isShop ? '1 dükkan' : '10 daire') + ' oluşturulacak. Bina kat sayısına göre katlara dağıtılır.</p><button class="prod-btn site-wizard-primary" type="submit">' + (isShop ? 'Dükkanları oluştur' : 'Daireleri oluştur') + ' <span aria-hidden="true">→</span></button></form>' +
           '<div class="site-wizard-back"><button class="prod-linkbtn" type="button" data-site-wizard-dismiss>Daha sonra devam ederim</button></div>';
       } else {
         var selectedBuilding = buildings.filter(function (b) { return b.building_id === w.buildingId; })[0] || buildings[0];
-        body = '<div class="site-wizard-done"><div class="site-wizard-done-ic">' + icon('check', 24) + '</div><h3>Yapı hazır</h3><p>' + esc((selectedBuilding && selectedBuilding.name) || 'Bina') + ' için ' + Number(w.createdCount || 0) + ' daire oluşturuldu.</p><div class="site-wizard-done-actions"><button class="prod-btn site-wizard-primary" type="button" data-site-wizard-complete>Kurulumu tamamla</button><button class="prod-btn ghost" type="button" data-site-tab="davet">Sakinleri davet et</button></div></div>';
+        var createdNoun = w.createdKind === 'dukkan' ? 'dükkan' : 'daire';
+        body = '<div class="site-wizard-done"><div class="site-wizard-done-ic">' + icon('check', 24) + '</div><h3>Yapı hazır</h3><p>' + esc((selectedBuilding && selectedBuilding.name) || 'Bina') + ' için ' + Number(w.createdCount || 0) + ' ' + createdNoun + ' oluşturuldu.</p><div class="site-wizard-done-actions"><button class="prod-btn site-wizard-primary" type="button" data-site-wizard-complete>Kurulumu tamamla</button><button class="prod-btn ghost" type="button" data-site-tab="davet">Sakinleri davet et</button></div></div>';
       }
       return '<section class="site-wizard"><div class="site-wizard-head"><div><p class="prod-eyebrow">Site kurulum sihirbazı</p><h2> Site yapısını oluştur</h2><p>Birkaç adımda bina ve daireleri hazırla. Sonra sakinleri davet edip borçları oluşturabilirsin.</p></div><span class="site-wizard-badge">Adım ' + w.step + ' / 3</span></div><div class="site-wizard-steps">' + stepHtml + '</div>' + body + '</section>';
     }
@@ -574,6 +577,8 @@
       var start = document.getElementById('site-wizard-start');
       var count = document.getElementById('site-wizard-count');
       var floorsInput = document.getElementById('site-wizard-floors');
+      var kindInput = document.getElementById('site-wizard-kind');
+      var kind = kindInput && kindInput.value === 'dukkan' ? 'dukkan' : 'daire';
       if (!building || !building.value) { toast('Bina seç.'); return; }
       var n = Number(count && count.value);
       if (!n || n < 1) { toast('Daire adedi gerekli.'); return; }
@@ -588,13 +593,13 @@
         for (var f = 1; f <= floors; f++) {
           var part = base + (f <= extra ? 1 : 0);
           if (!part) continue;
-          var added = await api('/rest/v1/rpc/site_add_units', { method: 'POST', body: JSON.stringify({ p_group_id: sp.groupId, p_building_id: building.value, p_start_no: startNo + offset, p_count: part, p_floor: String(f) }) });
+          var added = await api('/rest/v1/rpc/site_add_units_kind', { method: 'POST', body: JSON.stringify({ p_group_id: sp.groupId, p_building_id: building.value, p_start_no: startNo + offset, p_count: part, p_floor: String(f), p_kind: kind }) });
           addedTotal += Number(added) || part;
           offset += part;
         }
-        sp.setupWizard = { active: true, step: 3, buildingId: building.value, createdCount: addedTotal || n };
+        sp.setupWizard = { active: true, step: 3, buildingId: building.value, createdCount: addedTotal || n, kind: kind, createdKind: kind };
         await loadSitePanel();
-        renderApp(); toast((addedTotal || n) + ' daire, ' + floors + ' kata dağıtılarak oluşturuldu.');
+        renderApp(); toast((addedTotal || n) + (kind === 'dukkan' ? ' dükkan' : ' daire') + ', ' + floors + ' kata dağıtılarak oluşturuldu.');
       } catch (e) { toast(e.message || 'Daireler oluşturulamadı.'); }
     }
 
@@ -606,13 +611,14 @@
       var notices = sp.unitNotices || [];
       var members = (state.groups.members || []).filter(function (m) { return m.status === 'active'; });
       var assigned = units.filter(function (u) { return u.resident_id; }).length;
-      var unitOptions = units.map(function (u) { return '<option value="' + u.unit_id + '">' + esc(u.building_name) + ' · Daire ' + esc(u.unit_no) + '</option>'; }).join('');
+      var unitOptions = units.map(function (u) { var isShop = (u.kind || 'daire') === 'dukkan'; return '<option value="' + u.unit_id + '">' + esc(u.building_name) + ' · ' + (isShop ? 'Dükkan ' : 'Daire ') + esc(u.unit_no) + '</option>'; }).join('');
       var setupWizard = canManage ? siteWizardData(sp, buildings, units) : null;
       if (setupWizard) return renderSiteWizard(sp, setupWizard, buildings);
 
       if (!canManage) {
         var myCards = units.length ? units.map(function (u) {
-          return '<section class="prod-card site-unit-card mine"><span class="site-unit-ic">' + icon('home', 18) + '</span><div><h3>' + esc(u.building_name) + ' · Daire ' + esc(u.unit_no) + '</h3><p class="prod-sub" style="margin:3px 0 0">' + (u.floor ? 'Kat ' + esc(u.floor) + ' · ' : '') + 'Daire sorumlusu: ' + esc(publicName(u.resident_display || 'Sen')) + '</p></div></section>';
+          var isShop = (u.kind || 'daire') === 'dukkan';
+          return '<section class="prod-card site-unit-card mine"><span class="site-unit-ic">' + icon(isShop ? 'store' : 'home', 18) + '</span><div><h3>' + esc(u.building_name) + ' · ' + (isShop ? 'Dükkan ' : 'Daire ') + esc(u.unit_no) + '</h3><p class="prod-sub" style="margin:3px 0 0">' + (u.floor ? 'Kat ' + esc(u.floor) + ' · ' : '') + 'Sorumlu: ' + esc(publicName(u.resident_display || 'Sen')) + '</p></div></section>';
         }).join('') : '<section class="prod-card"><div class="prod-empty"><b>Henüz bir daireye atanmadın</b>Site yöneticisi daire atamasını yaptığında burada görünecek.</div></section>';
         var noticeCards = notices.length ? notices.map(function (n) {
           return '<section class="prod-card group-ann-card"><div class="group-ann-head"><div><span class="site-type-pill">' + esc(n.target_type === 'all' ? 'Tüm site' : n.target_type === 'building' ? n.building_name || 'Bina' : n.unit_no ? 'Daire ' + n.unit_no : 'Daire') + '</span><h3>' + esc(n.title) + '</h3><small>' + esc(publicName(n.creator_display || 'Yönetici')) + ' · ' + siteDateTime(n.created_at) + '</small></div></div>' + (n.body ? '<p class="group-ann-body">' + esc(n.body) + '</p>' : '') + '</section>';
@@ -622,14 +628,22 @@
 
       var buildingCards = buildings.length ? buildings.map(function (b) {
         var bu = units.filter(function (u) { return u.building_id === b.building_id; });
-        var rows = bu.length ? bu.map(function (u) {
+        var unitRowHtml = function (u) {
+          var isShop = (u.kind || 'daire') === 'dukkan';
+          var noun = isShop ? 'Dükkan' : 'Daire';
           var opts = '<option value="">Atanmamış</option>' + members.map(function (m) {
             return '<option value="' + m.profile_id + '"' + (u.resident_id === m.profile_id ? ' selected' : '') + '>' + esc(publicName(m.display_name)) + ' · ' + esc(m.user_no) + '</option>';
           }).join('');
-          return '<div class="site-unit-row"><div class="site-unit-info"><b>Daire ' + esc(u.unit_no) + '</b><small>' + (u.floor ? 'Kat ' + esc(u.floor) + ' · ' : '') + (u.resident_display ? esc(publicName(u.resident_display)) : 'Atanmamış') + '</small></div><div class="site-unit-controls"><select class="prod-select site-unit-assign" data-unit-assign="' + u.unit_id + '">' + opts + '</select><div class="site-unit-actions"><button class="prod-linkbtn site-unit-edit" type="button" data-unit-edit="' + u.unit_id + '">Düzenle</button><button class="prod-linkbtn site-danger-link" type="button" data-unit-delete="' + u.unit_id + '">Sil</button></div></div></div>';
-        }).join('') : '<p class="prod-note">Bu binada henüz daire yok.</p>';
-        return '<section class="prod-card site-building-card"><div class="site-building-head"><div><h3>' + icon('home', 16) + ' ' + esc(b.name) + '</h3><small>' + Number(b.unit_count || 0) + ' daire · ' + Number(b.assigned_count || 0) + ' atama</small></div><button class="prod-linkbtn site-danger-link" type="button" data-building-delete="' + b.building_id + '">Binayı sil</button></div><div class="site-unit-list">' + rows + '</div></section>';
-      }).join('') : '<section class="prod-card"><div class="prod-empty"><b>Henüz bina yok</b>Önce bina ekleyerek daireleri oluştur.</div></section>';
+          return '<div class="site-unit-row"><div class="site-unit-info"><b>' + noun + ' ' + esc(u.unit_no) + '</b><small>' + (u.floor ? 'Kat ' + esc(u.floor) + ' · ' : '') + (u.resident_display ? esc(publicName(u.resident_display)) : 'Atanmamış') + '</small></div><div class="site-unit-controls"><select class="prod-select site-unit-assign" data-unit-assign="' + u.unit_id + '">' + opts + '</select><div class="site-unit-actions"><button class="prod-linkbtn site-unit-edit" type="button" data-unit-edit="' + u.unit_id + '">Düzenle</button><button class="prod-linkbtn site-danger-link" type="button" data-unit-delete="' + u.unit_id + '">Sil</button></div></div></div>';
+        };
+        var daireler = bu.filter(function (u) { return (u.kind || 'daire') !== 'dukkan'; });
+        var dukkanlar = bu.filter(function (u) { return (u.kind || 'daire') === 'dukkan'; });
+        var rows = '';
+        if (daireler.length) rows += '<div class="site-unit-group-label">Daireler</div>' + daireler.map(unitRowHtml).join('');
+        if (dukkanlar.length) rows += '<div class="site-unit-group-label">Dükkanlar</div>' + dukkanlar.map(unitRowHtml).join('');
+        if (!bu.length) rows = '<p class="prod-note">Bu binada henüz daire veya dükkan yok.</p>';
+        return '<section class="prod-card site-building-card"><div class="site-building-head"><div><h3>' + icon('home', 16) + ' ' + esc(b.name) + '</h3><small>' + Number(b.unit_count || 0) + ' birim · ' + Number(b.assigned_count || 0) + ' atama</small></div><button class="prod-linkbtn site-danger-link" type="button" data-building-delete="' + b.building_id + '">Binayı sil</button></div><div class="site-unit-list">' + rows + '</div></section>';
+      }).join('') : '<section class="prod-card"><div class="prod-empty"><b>Henüz bina yok</b>Önce bina ekleyerek daire ve dükkanları oluştur.</div></section>';
 
       var buildingOptions = buildings.map(function (b) { return '<option value="' + b.building_id + '">' + esc(b.name) + '</option>'; }).join('');
       var forms = '<section class="prod-card site-form-card"><h2>Daire bilgilendirmesi gönder</h2><p class="prod-sub site-sub-tight">Yalnızca hedef dairelerin sorumlularına bildirim gider.</p><form id="site-unit-notice-form"><label class="prod-field"><span>Başlık</span><input class="prod-input" id="site-notice-title" maxlength="160" required></label><label class="prod-field"><span>Mesaj</span><textarea class="prod-textarea" id="site-notice-body" rows="3" maxlength="3000"></textarea></label><label class="prod-field"><span>Hedef</span><select class="prod-select" id="site-notice-target"><option value="all">Tüm site</option><option value="building">Belirli bina</option><option value="unit">Belirli daire</option></select></label><label class="prod-field" id="site-notice-building-wrap" style="display:none"><span>Bina</span><select class="prod-select" id="site-notice-building">' + buildingOptions + '</select></label><label class="prod-field" id="site-notice-unit-wrap" style="display:none"><span>Daire</span><select class="prod-select" id="site-notice-unit">' + unitOptions + '</select></label><button class="prod-btn" type="submit">Bilgilendirmeyi gönder</button></form></section>';
@@ -639,8 +653,10 @@
         return '<div class="site-notice-row"><div><b>' + esc(n.title) + '</b><small>' + esc(target) + ' · ' + esc(publicName(n.creator_display || 'Yönetici')) + ' · ' + siteDateTime(n.created_at) + '</small>' + (n.body ? '<p>' + esc(n.body) + '</p>' : '') + '</div></div>';
       }).join('') : '<p class="prod-note">Henüz daire bilgilendirmesi gönderilmedi.</p>';
 
-      var stats = '<div class="site-structure-stats"><div><b>' + buildings.length + '</b><span>Bina / 30</span></div><div><b>' + units.length + '</b><span>Daire / 500</span></div><div><b>' + assigned + '</b><span>Atanmış daire</span></div><div><b>' + (units.length - assigned) + '</b><span>Boş daire</span></div><div><b>' + notices.length + '</b><span>Bilgilendirme</span></div></div>';
-      var structureHead = '<div class="site-page-head"><div><p class="prod-eyebrow">Yapı yönetimi</p><h2>Bina & Daire</h2><p>Binaları, daireleri ve sakin atamalarını tek yerden yönet.</p></div><div class="site-page-actions"><button class="prod-btn ghost sm" type="button" data-site-wizard-new-building>' + icon('plus', 15) + '<span>Bina ekle</span></button><button class="prod-btn sm" type="button" data-site-wizard-new-units>' + icon('plus', 15) + '<span>Daire ekle</span></button></div></div>';
+      var daireCount = units.filter(function (u) { return (u.kind || 'daire') !== 'dukkan'; }).length;
+      var shopCount = units.filter(function (u) { return (u.kind || 'daire') === 'dukkan'; }).length;
+      var stats = '<div class="site-structure-stats"><div><b>' + buildings.length + '</b><span>Bina / 30</span></div><div><b>' + daireCount + '</b><span>Daire</span></div><div><b>' + shopCount + '</b><span>Dükkan</span></div><div><b>' + assigned + '</b><span>Atanmış</span></div><div><b>' + (units.length - assigned) + '</b><span>Boş</span></div><div><b>' + notices.length + '</b><span>Bilgilendirme</span></div></div>';
+      var structureHead = '<div class="site-page-head"><div><p class="prod-eyebrow">Yapı yönetimi</p><h2>Bina, Daire & Dükkan</h2><p>Binaları, daireleri ve dükkanları tek yerden yönet.</p></div><div class="site-page-actions"><button class="prod-btn ghost sm" type="button" data-site-wizard-new-building>' + icon('plus', 15) + '<span>Bina ekle</span></button><button class="prod-btn sm" type="button" data-site-wizard-new-units>' + icon('plus', 15) + '<span>Daire ekle</span></button><button class="prod-btn ghost sm" type="button" data-site-wizard-new-shops>' + icon('plus', 15) + '<span>Dükkan ekle</span></button></div></div>';
       return structureHead + '<div class="site-admin-grid"><div class="prod-feed-list">' + stats + buildingCards + '<section class="prod-card"><h2>Daire bilgilendirme geçmişi</h2>' + noticeCards + '</section></div>' + forms + '</div>';
     }
 
@@ -1199,7 +1215,7 @@
     }
 
     async function deleteSiteBuilding(id) {
-      var sure = await siteConfirm({ title: 'Binayı sil?', text: 'Bu binaya bağlı daireler de silinecek. Bu işlem geri alınamaz.', confirmLabel: 'Binayı sil', cancelLabel: 'Vazgeç', danger: true });
+      var sure = await siteConfirm({ title: 'Binayı sil?', text: 'Bu binaya bağlı daire ve dükkanlar da silinecek. Bu işlem geri alınamaz.', confirmLabel: 'Binayı sil', cancelLabel: 'Vazgeç', danger: true });
       if (!sure) return;
       try { await api('/rest/v1/rpc/site_delete_building', { method: 'POST', body: JSON.stringify({ p_building_id: id }) }); await loadSitePanel(); toast('Bina silindi.'); }
       catch (e) { toast(e.message || 'Bina silinemedi.'); }
@@ -1221,12 +1237,14 @@
     function openSiteUnitEditor(unitId) {
       var sp = state.sitePanel;
       var u = (sp.units || []).filter(function (x) { return x.unit_id === unitId; })[0];
-      if (!u) { toast('Daire bulunamadı.'); return; }
+      if (!u) { toast('Birim bulunamadı.'); return; }
+      var isShop = (u.kind || 'daire') === 'dukkan';
+      var noun = isShop ? 'Dükkan' : 'Daire';
       var overlay = document.createElement('div');
       overlay.className = 'prod-confirm-overlay';
       overlay.innerHTML = '<div class="prod-confirm site-unit-editor" role="dialog" aria-modal="true" aria-labelledby="site-unit-edit-title">' +
-        '<h3 id="site-unit-edit-title">Daireyi düzenle</h3><p>' + esc(u.building_name || 'Bina') + ' · daire bilgilerini güncelle.</p>' +
-        '<form id="site-unit-edit-form"><label class="prod-field"><span>Daire no</span><input class="prod-input" id="site-unit-edit-no" maxlength="20" required value="' + esc(u.unit_no) + '"></label>' +
+        '<h3 id="site-unit-edit-title">' + noun + (isShop ? 'ı' : 'yi') + ' düzenle</h3><p>' + esc(u.building_name || 'Bina') + ' · birim bilgilerini güncelle.</p>' +
+        '<form id="site-unit-edit-form"><label class="prod-field"><span>' + noun + ' no</span><input class="prod-input" id="site-unit-edit-no" maxlength="20" required value="' + esc(u.unit_no) + '"></label>' +
         '<label class="prod-field"><span>Kat</span><input class="prod-input" id="site-unit-edit-floor" maxlength="20" placeholder="Örn. 3 veya Zemin" value="' + esc(u.floor || '') + '"><small>Görünümde “Kat …” olarak gösterilir.</small></label>' +
         '<p class="prod-error" id="site-unit-edit-error" hidden></p>' +
         '<div class="prod-confirm-actions"><button class="prod-btn ghost" type="button" data-unit-edit-cancel="1">Vazgeç</button><button class="prod-btn" type="submit">Kaydet</button></div></form></div>';
@@ -1246,7 +1264,7 @@
         if (!no) { err.textContent = 'Daire numarası gerekli.'; err.hidden = false; return; }
         try {
           await api('/rest/v1/rpc/site_update_unit', { method: 'POST', body: JSON.stringify({ p_unit_id: unitId, p_unit_no: no, p_floor: floor }) });
-          close(); await loadSitePanel(); toast('Daire güncellendi.');
+          close(); await loadSitePanel(); toast(noun + ' güncellendi.');
         } catch (e2) { err.textContent = e2.message || 'Daire güncellenemedi.'; err.hidden = false; }
       };
     }
@@ -1254,11 +1272,13 @@
     async function deleteSiteUnit(unitId) {
       var sp = state.sitePanel;
       var u = (sp.units || []).filter(function (x) { return x.unit_id === unitId; })[0];
-      var label = u ? (u.building_name + ' · Daire ' + u.unit_no) : 'Bu daire';
-      var sure = await siteConfirm({ title: 'Daireyi sil?', text: label + ' kalıcı olarak silinecek. Daireye bağlı borç kaydı varsa silme işlemi reddedilir.', confirmLabel: 'Daireyi sil', cancelLabel: 'Vazgeç', danger: true });
+      var isShop = u && (u.kind || 'daire') === 'dukkan';
+      var noun = isShop ? 'Dükkan' : 'Daire';
+      var label = u ? (u.building_name + ' · ' + noun + ' ' + u.unit_no) : 'Bu birim';
+      var sure = await siteConfirm({ title: noun + 'ı sil?', text: label + ' kalıcı olarak silinecek. Birime bağlı borç kaydı varsa silme işlemi reddedilir.', confirmLabel: noun + 'ı sil', cancelLabel: 'Vazgeç', danger: true });
       if (!sure) return;
-      try { await api('/rest/v1/rpc/site_delete_unit', { method: 'POST', body: JSON.stringify({ p_unit_id: unitId }) }); await loadSitePanel(); toast('Daire silindi.'); }
-      catch (e) { toast(e.message || 'Daire silinemedi.'); }
+      try { await api('/rest/v1/rpc/site_delete_unit', { method: 'POST', body: JSON.stringify({ p_unit_id: unitId }) }); await loadSitePanel(); toast(noun + ' silindi.'); }
+      catch (e) { toast(e.message || (noun + ' silinemedi.')); }
     }
 
     async function assignSiteUnit(unitId, profileId) {
@@ -1462,18 +1482,20 @@
       document.querySelectorAll('[data-building-delete]').forEach(function (b) {
         b.onclick = function () { deleteSiteBuilding(b.dataset.buildingDelete); };
       });
-      document.querySelectorAll('[data-site-wizard-new-building]').forEach(function (b) { b.onclick = function () { state.sitePanel.setupWizard = { active: true, step: 1, buildingId: null, createdCount: 0 }; renderApp(); }; });
-      document.querySelectorAll('[data-site-wizard-new-units]').forEach(function (b) { b.onclick = function () { var sp = state.sitePanel, bs = sp.buildings || []; sp.setupWizard = { active: true, step: 2, buildingId: bs[0] ? bs[0].building_id : null, createdCount: 0 }; renderApp(); }; });
+      document.querySelectorAll('[data-site-wizard-new-building]').forEach(function (b) { b.onclick = function () { state.sitePanel.setupWizard = { active: true, step: 1, buildingId: null, createdCount: 0, kind: 'daire' }; renderApp(); }; });
+      document.querySelectorAll('[data-site-wizard-new-units]').forEach(function (b) { b.onclick = function () { var sp = state.sitePanel, bs = sp.buildings || []; sp.setupWizard = { active: true, step: 2, buildingId: bs[0] ? bs[0].building_id : null, createdCount: 0, kind: 'daire' }; renderApp(); }; });
+      document.querySelectorAll('[data-site-wizard-new-shops]').forEach(function (b) { b.onclick = function () { var sp = state.sitePanel, bs = sp.buildings || []; sp.setupWizard = { active: true, step: 2, buildingId: bs[0] ? bs[0].building_id : null, createdCount: 0, kind: 'dukkan' }; renderApp(); }; });
       var wizardBuildingForm = document.getElementById('site-wizard-building-form');
       if (wizardBuildingForm) wizardBuildingForm.onsubmit = function (e) { e.preventDefault(); wizardCreateBuilding(); };
       var wizardUnitForm = document.getElementById('site-wizard-unit-form');
       if (wizardUnitForm) wizardUnitForm.onsubmit = function (e) { e.preventDefault(); wizardCreateUnits(); };
       function syncWizardRangeHint() {
-        var st = document.getElementById('site-wizard-start'), co = document.getElementById('site-wizard-count'), fl = document.getElementById('site-wizard-floors'), hi = document.getElementById('site-wizard-range-hint');
+        var st = document.getElementById('site-wizard-start'), co = document.getElementById('site-wizard-count'), fl = document.getElementById('site-wizard-floors'), ki = document.getElementById('site-wizard-kind'), hi = document.getElementById('site-wizard-range-hint');
         if (!st || !co || !hi) return;
         var a = Math.max(1, parseInt(st.value, 10) || 1), b = Math.max(1, parseInt(co.value, 10) || 1);
         var f = fl ? Math.max(1, parseInt(fl.value, 10) || 1) : 1;
-        hi.textContent = a + '–' + (a + b - 1) + ' arası ' + b + ' daire, ' + f + ' kata dağıtılarak oluşturulacak.';
+        var noun = ki && ki.value === 'dukkan' ? 'dükkan' : 'daire';
+        hi.textContent = a + '–' + (a + b - 1) + ' arası ' + b + ' ' + noun + ', ' + f + ' kata dağıtılarak oluşturulacak.';
       }
       var wStart = document.getElementById('site-wizard-start'), wCount = document.getElementById('site-wizard-count'), wFloors = document.getElementById('site-wizard-floors');
       if (wStart) wStart.oninput = syncWizardRangeHint;
