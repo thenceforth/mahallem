@@ -4669,6 +4669,7 @@ function toast(text) {
   var loadProfilePosts = profileMod.loadProfilePosts, renderProfile = profileMod.renderProfile, isAccountFrozen = profileMod.isAccountFrozen, renderFrozenAccount = profileMod.renderFrozenAccount, freezeAccount = profileMod.freezeAccount, unfreezeAccount = profileMod.unfreezeAccount, openDeleteAccount = profileMod.openDeleteAccount, enablePush = profileMod.enablePush, disablePush = profileMod.disablePush, saveNotificationPrefs = profileMod.saveNotificationPrefs, toggleDigestScope = profileMod.toggleDigestScope, toggleDigest = profileMod.toggleDigest;
 
   function signOut() {
+    try { sessionStorage.removeItem('mh.prod.route.v1'); } catch (e) {}
     clearSession();
     state.consentChecked = false;
     clearPendingAccount();
@@ -4874,6 +4875,57 @@ function toast(text) {
       el.innerHTML = '<span class="prod-real-dot"></span><b>' + Number(x.profiles || 0).toLocaleString('tr-TR') + '</b> kayıtlı komşu · <b>' + Number(x.neighborhoods || 0).toLocaleString('tr-TR') + '</b> mahallede · son 24 saatte <b>' + Number(x.posts_24h || 0).toLocaleString('tr-TR') + '</b> paylaşım, <b>' + Number(x.comments_24h || 0).toLocaleString('tr-TR') + '</b> yorum';
     } catch (e) { el.hidden = true; }
   }
+  // Sayfa yenilenince kalınan yere dönme
+  var ROUTE_KEY = 'mh.prod.route.v1';
+  var ROUTE_SIMPLE = { mahalle: 1, kurumlar: 1, kurumlarDiger: 1, widget: 1, businesses: 1, groups: 1, messages: 1, notifications: 1, events: 1, talep: 1, ilanlar: 1, profile: 1, admin: 1 };
+  function routeSnapshot() {
+    var v = state.view;
+    var r = { v: v, ctx: state.accountContext || 'resident', biz: state.businessContext || null, guest: !!(state.feed && state.feed.guestMode), at: Date.now() };
+    if (v === 'groupDetail' && state.groups.detail && state.groups.detail.group) r.id = state.groups.detail.group.id;
+    if (v === 'groupSite' && state.sitePanel && !state.sitePanel.staffOnly) { r.id = state.sitePanel.groupId; r.tab = state.sitePanel.tab; }
+    if (v === 'groupChat' && state.messages.chat) { r.id = state.messages.chat.groupId; r.name = state.messages.chat.groupName; r.kind = state.messages.chat.groupKind; r.back = state.messages.chat.returnView; }
+    if (v === 'dmThread' && state.dm && state.dm.thread && state.dm.thread.id) r.id = state.dm.thread.id;
+    if (v === 'account' && state.account) { r.kind = state.account.kind; r.id = state.account.id; }
+    if (v === 'profile') r.mode = state.profileMode;
+    if (v === 'notifications') r.filter = state.notifications.filter;
+    return r;
+  }
+  function saveRoute() {
+    if (!state.session || !state.profile || !state.view) return;
+    try { sessionStorage.setItem(ROUTE_KEY, JSON.stringify(routeSnapshot())); } catch (e) {}
+  }
+  async function restoreRoute() {
+    var r = null;
+    try { r = JSON.parse(sessionStorage.getItem(ROUTE_KEY) || 'null'); } catch (e) { r = null; }
+    if (!r || !r.v || r.v === 'feed' || r.guest) return false;
+    if (Date.now() - (Number(r.at) || 0) > 12 * 3600 * 1000) return false;
+    if ((r.ctx || 'resident') !== (state.accountContext || 'resident') || (r.biz || null) !== (state.businessContext || null)) return false;
+    try {
+      if (ROUTE_SIMPLE[r.v]) {
+        if (r.v === 'notifications' && r.filter) state.notifications.filter = r.filter;
+        go(r.v);
+        if (r.v === 'profile' && r.mode === 'settings') { state.profileMode = 'settings'; renderApp(); }
+        return true;
+      }
+      if (r.v === 'groupDetail' && r.id) { await openGroupDetail(r.id); return !!state.groups.detail; }
+      if (r.v === 'groupSite' && r.id) {
+        await openGroupSitePanel(r.id);
+        if (state.sitePanel && state.sitePanel.groupId === r.id && r.tab) { state.sitePanel.tab = r.tab; renderApp(); }
+        return true;
+      }
+      if (r.v === 'groupChat' && r.id) { openGroupChat(r.id, r.name, r.back || 'messages', r.kind || ''); return true; }
+      if (r.v === 'dmThread' && r.id) { dmMod.openThread(r.id); return true; }
+      if (r.v === 'account' && r.kind && r.id) { accountMod.open(r.kind, r.id); return true; }
+      if (r.v === 'businessPanel' && state.businessContext && currentBusinessAccount()) {
+        state.view = 'businessPanel'; state.businesses.panelLoading = true; state.businesses.panelError = '';
+        renderApp(); await loadBusinessPanel(state.businessContext); renderApp();
+        return true;
+      }
+      if (r.v === 'institutionProfile' && activeInstitutionAccount()) { openInstitutionProfile(activeInstitutionAccount().id); return true; }
+    } catch (e) { return false; }
+    return false;
+  }
+  window.MHRoute = { restore: restoreRoute };
   var _talepOpened = false;
   function maybeOpenTalep() {
     if (_talepOpened || !state.session || !state.profile || !/[?&]v=(talep|ilanlar)(&|$)/.test(location.search)) return;
@@ -4881,7 +4933,7 @@ function toast(text) {
     try { history.replaceState(null, '', location.pathname); } catch (e) {}
     setTimeout(function () { go(_vw); }, 0);
   }
-  renderApp = function () { _renderApp(); maybeOpenTalep(); var _js = document.getElementById('biz-jobs-slot'); if (_js) jobsMod.mountPanel(_js); var _bo = document.getElementById('bizops-slot'); if (_bo) bizopsMod.mount(_bo, _bo.dataset.biz, _bo.dataset.mode || 'manager'); updateNavBadges(); updatePwaUi(); if (document.getElementById('landing-real-counter')) setTimeout(loadLandingStats, 0); if (state.view === 'profile') { var s = document.getElementById('signout'); if (s) s.onclick = signOut; var c = document.getElementById('change-hood'); if (c) c.onclick = function () { openOnboarding('change'); }; } };
+  renderApp = function () { _renderApp(); saveRoute(); maybeOpenTalep(); var _js = document.getElementById('biz-jobs-slot'); if (_js) jobsMod.mountPanel(_js); var _bo = document.getElementById('bizops-slot'); if (_bo) bizopsMod.mount(_bo, _bo.dataset.biz, _bo.dataset.mode || 'manager'); updateNavBadges(); updatePwaUi(); if (document.getElementById('landing-real-counter')) setTimeout(loadLandingStats, 0); if (state.view === 'profile') { var s = document.getElementById('signout'); if (s) s.onclick = signOut; var c = document.getElementById('change-hood'); if (c) c.onclick = function () { openOnboarding('change'); }; } };
 
   function applyUiPrefs() {
     var theme = 'light';

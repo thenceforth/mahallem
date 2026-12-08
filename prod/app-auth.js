@@ -620,7 +620,9 @@
         state.view = 'feed';
         await loadFeed();
         await refreshUnreadNotifications();
-        renderApp();
+        var restored = false;
+        try { restored = !!(window.MHRoute && (await window.MHRoute.restore())); } catch (re) { restored = false; }
+        if (!restored) renderApp();
         startUnreadPolling();
       } catch (e) {
         clearSession();
