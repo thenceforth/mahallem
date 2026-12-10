@@ -127,3 +127,21 @@ export function institutionLeadEmail(p) {
     text: 'Yeni kurum başvurusu\n\nTür: ' + p.kind + '\nKurum: ' + p.name + '\nİl / İlçe: ' + p.il + ' / ' + p.ilce + '\nYetkili: ' + p.contactName + '\nE-posta: ' + p.email + '\nTelefon: ' + (p.phone || '-') + '\n\nNot:\n' + (p.note || '-')
   };
 }
+
+
+// Yorum / yanıt / etiket bildirimi. p: { kind, title, body, userName, postUrl, unsubscribeUrl }
+export function activityEmail(p) {
+  const kindLine = p.kind === 'mention' ? 'Bir paylaşımda adın geçti.' : p.kind === 'comment_reply' ? 'Yorumuna yanıt geldi.' : 'Paylaşımına yeni bir yorum geldi.';
+  const quote = String(p.body || '').slice(0, 400);
+  const body =
+    mailP('Merhaba ' + esc(p.userName ? String(p.userName).split(' ')[0] : 'komşu') + ', ' + esc(kindLine), { html: true }) +
+    (quote ? mailCallout(esc(quote), 'info') : '') +
+    mailButton('Paylaşımı aç', p.postUrl) +
+    mailP('Yanıt vermek için paylaşımı Mahallemiz’de açabilirsin.', { small: true, muted: true });
+  const foot = 'Bu e-postayı, paylaşımına ya da yorumuna yanıt geldiği veya etiketlendiğin için aldın. Almak istemiyorsan <a href="' + esc(p.unsubscribeUrl) + '" style="color:#5B6B62;">yorum ve etiket e-postalarını kapat</a>. Profil → Bildirimler bölümünden yeniden açabilirsin.';
+  return {
+    subject: (p.title || 'Yeni etkinlik') + ' · Mahallemiz',
+    html: renderEmail({ badge: p.kind === 'mention' ? 'Etiket' : 'Yorum', badgeTone: 'info', title: p.title || 'Yeni etkinlik', preheader: quote.slice(0, 120), bodyHtml: body, footerNote: foot }),
+    text: userText([p.title || 'Yeni etkinlik', '', kindLine, quote ? '“' + quote + '”' : null, '', 'Paylaşımı aç: ' + p.postUrl, '', 'Bu e-postaları kapat: ' + p.unsubscribeUrl])
+  };
+}

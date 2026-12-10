@@ -951,7 +951,7 @@ function toast(text) {
       state.profile.push_enabled = false;
     }
     try {
-      var np = await api('/rest/v1/notification_preferences?select=push_comments,push_replies,push_groups,push_security,push_official,quiet_hours_enabled,quiet_start,quiet_end&profile_id=eq.' + encodeURIComponent(state.session.user_id));
+      var np = await api('/rest/v1/notification_preferences?select=push_comments,push_replies,push_groups,push_security,push_official,quiet_hours_enabled,quiet_start,quiet_end,email_activity&profile_id=eq.' + encodeURIComponent(state.session.user_id));
       var pref = np && np[0] ? np[0] : null;
       state.profile.push_comments = !pref || pref.push_comments !== false;
       state.profile.push_replies = !pref || pref.push_replies !== false;
@@ -959,6 +959,7 @@ function toast(text) {
       state.profile.push_security = !pref || pref.push_security !== false;
       state.profile.push_official = !pref || pref.push_official !== false;
       state.profile.quiet_hours_enabled = !!(pref && pref.quiet_hours_enabled);
+      state.profile.email_activity = !pref || pref.email_activity !== false;
       state.profile.quiet_start = (pref && pref.quiet_start ? String(pref.quiet_start).slice(0, 5) : '22:00');
       state.profile.quiet_end = (pref && pref.quiet_end ? String(pref.quiet_end).slice(0, 5) : '08:00');
     } catch (e) {

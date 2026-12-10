@@ -498,5 +498,17 @@
   }, true);
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeSheet(); });
 
+  // Profil → Bildirimler: yorum / etiket e-postası aç-kapat
+  document.addEventListener('change', async function (e) {
+    var el = e.target;
+    if (!C || !el || !el.matches || !el.matches('[data-email-pref="activity"]')) return;
+    var on = !!el.checked;
+    try {
+      await rpc('set_email_activity', { p_on: on });
+      var s = st(); if (s && s.profile) s.profile.email_activity = on;
+      C.toast(on ? 'Yorum ve etiket e-postaları açıldı.' : 'Yorum ve etiket e-postaları kapatıldı.');
+    } catch (er) { el.checked = !on; C.toast(er.message || 'Tercih kaydedilemedi.'); }
+  });
+
   window.MHPostX = { rich: rich, postBody: postBody, commentBody: commentBody, commentThanks: commentThanks, setup: setup, after: after, bar: bar, renderRepost: renderRepost, renderAlt: renderAlt, commentLocked: commentLocked, resolvedLabel: resolvedLabel, open: open, openSaved: openSaved, closeAlt: closeAlt, mapRow: mapRow };
 })();
