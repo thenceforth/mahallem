@@ -356,6 +356,12 @@
   function icon(name, size) {
     var s = size || 16;
     var paths = {
+      bookmark: '<path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4.5L5 21V4a1 1 0 0 1 1-1z"/>',
+      share: '<circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="m8.3 10.8 7.4-4.3M8.3 13.2l7.4 4.3"/>',
+      repost: '<path d="M17 2.5 20.5 6 17 9.5"/><path d="M3.5 11V9a3 3 0 0 1 3-3h14"/><path d="M7 21.5 3.5 18 7 14.5"/><path d="M20.5 13v2a3 3 0 0 1-3 3h-14"/>',
+      link: '<path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/>',
+      more: '<circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/>',
+      back: '<path d="m15 18-6-6 6-6"/>',
       home: '<path d="M3 10.5 12 3l9 7.5V21a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>',
       wallet: '<rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 10h18M16 15h2"/>',
       clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
@@ -2986,7 +2992,7 @@ function toast(text) {
     });
     document.querySelectorAll('[data-resolve-post]').forEach(function (b) {
       b.onclick = async function () {
-        var sure = await siteConfirm({ title: 'İlanı kapat?', text: 'Bu kayıp/yardım ilanı “Bulundu” olarak işaretlenecek. Akışta kapanmış görünecek.', confirmLabel: 'Bulundu olarak kapat', cancelLabel: 'Vazgeç' });
+        var sure = await siteConfirm({ title: 'Paylaşım kapatılsın mı?', text: 'Paylaşım çözüldü olarak işaretlenecek. Akışta kapanmış görünecek.', confirmLabel: 'Çözüldü olarak işaretle', cancelLabel: 'Vazgeç' });
         if (!sure) return;
         b.disabled = true;
         try {
@@ -3821,6 +3827,7 @@ function toast(text) {
             if (item && !item.read_at) { item.read_at = new Date().toISOString(); state.notifications.unread = Math.max(0, (state.notifications.unread || 1) - 1); if (item.kind === 'complaint') state.notifications.unreadTalep = Math.max(0, (state.notifications.unreadTalep || 1) - 1); if (String(item.kind || '').indexOf('group_') === 0) state.notifications.unreadGroup = Math.max(0, (state.notifications.unreadGroup || 1) - 1); updateNavBadges(); }
           } catch (e) {}
         }
+        if (view && view.indexOf('post:') === 0 && window.MHPostX) { window.MHPostX.open(view.slice(5)); return; }
         if (view) go(view); else renderApp();
       };
     });
@@ -4717,7 +4724,7 @@ function toast(text) {
   });
 
   function updatePostState(postId, patch) {
-    [state.feed.posts || [], state.events.items || []].forEach(function (list) {
+    [state.feed.posts || [], state.events.items || [], (state.feed.alt && state.feed.alt.posts) || []].forEach(function (list) {
       list.forEach(function (p) { if (p.id === postId) Object.assign(p, patch); });
     });
   }
@@ -5009,7 +5016,7 @@ function toast(text) {
     try { history.replaceState(history.state, '', location.pathname); } catch (e) {}
     setTimeout(function () { go(_vw); }, 0);
   }
-  renderApp = function () { _renderApp(); saveRoute(); syncHistory(); if (window.MHSiteExport) { try { window.MHSiteExport.mount(state, api); } catch (_e) {} } if (window.MHTips) { window.MHTips.hide(); window.MHTips.apply(document.getElementById('app')); } maybeOpenTalep(); var _js = document.getElementById('biz-jobs-slot'); if (_js) jobsMod.mountPanel(_js); var _bo = document.getElementById('bizops-slot'); if (_bo) bizopsMod.mount(_bo, _bo.dataset.biz, _bo.dataset.mode || 'manager'); updateNavBadges(); updatePwaUi(); if (document.getElementById('landing-real-counter')) setTimeout(loadLandingStats, 0); if (state.view === 'profile') { var s = document.getElementById('signout'); if (s) s.onclick = signOut; var c = document.getElementById('change-hood'); if (c) c.onclick = function () { openOnboarding('change'); }; } };
+  renderApp = function () { _renderApp(); saveRoute(); syncHistory(); if (window.MHPostX) { try { window.MHPostX.after(); } catch (_px) {} } if (window.MHSiteExport) { try { window.MHSiteExport.mount(state, api); } catch (_e) {} } if (window.MHTips) { window.MHTips.hide(); window.MHTips.apply(document.getElementById('app')); } maybeOpenTalep(); var _js = document.getElementById('biz-jobs-slot'); if (_js) jobsMod.mountPanel(_js); var _bo = document.getElementById('bizops-slot'); if (_bo) bizopsMod.mount(_bo, _bo.dataset.biz, _bo.dataset.mode || 'manager'); updateNavBadges(); updatePwaUi(); if (document.getElementById('landing-real-counter')) setTimeout(loadLandingStats, 0); if (state.view === 'profile') { var s = document.getElementById('signout'); if (s) s.onclick = signOut; var c = document.getElementById('change-hood'); if (c) c.onclick = function () { openOnboarding('change'); }; } };
 
   function applyUiPrefs() {
     var theme = 'light';

@@ -6,6 +6,7 @@
     var canWriteFeed = ctx.canWriteFeed, canWriteHere = ctx.canWriteHere, esc = ctx.esc, icon = ctx.icon, verifyBadge = ctx.verifyBadge, siteConfirm = ctx.siteConfirm, toast = ctx.toast, timeAgo = ctx.timeAgo, postTimeLabel = ctx.postTimeLabel, initials = ctx.initials, publicName = ctx.publicName, api = ctx.api, renderApp = ctx.renderApp, loadFeed = ctx.loadFeed, activeInstitutionAccount = ctx.activeInstitutionAccount, currentBusinessAccount = ctx.currentBusinessAccount, accountCommentIdentity = ctx.accountCommentIdentity, myAnnouncementInstitution = ctx.myAnnouncementInstitution, institutionAlertIlce = ctx.institutionAlertIlce, institutionAlertMaxScope = ctx.institutionAlertMaxScope, bizAvatar = ctx.bizAvatar, instAvatar = ctx.instAvatar, updatePostState = ctx.updatePostState, state = ctx.state, shouldShowPasskeyNudge = ctx.shouldShowPasskeyNudge, renderPasskeyNudge = ctx.renderPasskeyNudge;
   // Aktif hesap bağlamı: sakin / kurum / işletme. Aynı kullanıcı üç bağlamda da yazabilir; aksiyonlar bağlama göre ayrılır.
   function inResidentContext() { return !activeInstitutionAccount() && !currentBusinessAccount(); }
+  if (window.MHPostX) window.MHPostX.setup({ state: state, api: api, esc: esc, icon: icon, toast: toast, siteConfirm: siteConfirm, renderApp: renderApp, loadFeed: loadFeed, loadComments: function (id) { return loadComments(id); }, timeAgo: timeAgo, publicName: publicName, verifyBadge: verifyBadge, canWriteFeed: canWriteFeed, activeInstitutionAccount: activeInstitutionAccount, currentBusinessAccount: currentBusinessAccount });
   function ownsCommentInContext(c) {
     var ai = activeInstitutionAccount(), cb = currentBusinessAccount();
     if (c.institution_id) return !!(ai && ai.id === c.institution_id);
@@ -149,6 +150,7 @@
 
     function renderFeed() {
       var f = state.feed;
+      if (f.alt && window.MHPostX) return window.MHPostX.renderAlt(renderPost);
       var scope = f.scope || 'mahalle';
       var guestMode = !!f.guestMode;
       var activeInst = activeInstitutionAccount();
@@ -219,6 +221,7 @@
           '<input id="feed-search" maxlength="80" placeholder="Paylaşım, kişi veya yer ara" aria-label="Akışta ara" value="' + esc(f.search || '') + '">' +
           (f.search ? '<button class="prod-feed-search-clear" id="feed-clear" type="button" aria-label="Aramayı temizle">' + icon('x', 14) + '</button>' : '') +
         '</form>' +
+        (inResidentContext() ? '<button type="button" class="prod-btn ghost sm px-saved-btn" data-px="saved">' + icon('bookmark', 14) + '<span>Kaydettiklerim</span></button>' : '') +
         '</div>' : '';
       var passkeyNudge = state.view === 'feed' && shouldShowPasskeyNudge() ? renderPasskeyNudge() : '';
       var todayCard = '';
@@ -412,6 +415,7 @@
 
     function renderPost(p) {
       if (state.feed.editId === p.id) return renderEditPost(p);
+      if (p.repost_of && window.MHPostX) return window.MHPostX.renderRepost(p);
       var comments = state.feed.comments[p.id];
       if (comments && state.blockedIds) comments = comments.filter(function (c) { return !state.blockedIds[c.author_id]; });
       var commentCount = Number(p.comment_count) || (comments ? comments.length : 0);
@@ -438,7 +442,7 @@
         '<div class="prod-post-meta"><span class="prod-post-cat prod-post-cat--' + esc(category) + '">' + esc(categoryLabel) + '</span>' +
         '<time class="prod-post-time" title="' + esc(postFullTime) + '" datetime="' + esc(p.created_at || '') + '">' + esc(postTimeLabel(p.created_at)) + '</time>' +
         (p.edited_at ? '<span class="prod-post-edited" title="' + esc(new Date(p.edited_at).toLocaleString('tr-TR')) + '">· düzenlenmiştir</span>' : '') +
-        (resolved ? '<span class="prod-post-resolved">✓ Bulundu</span>' : '') + '</div></div></div>' +
+        (resolved ? '<span class="prod-post-resolved">✓ ' + esc(window.MHPostX ? window.MHPostX.resolvedLabel(p) : 'Bulundu') + '</span>' : '') + '</div></div></div>' +
         '<div class="prod-post-body">' + esc(p.body) + '</div>' +
       (p.category === 'etkinlik' && (p.event_at || p.event_place) ? '<div class="prod-event-meta">' +
         (p.event_at ? icon('calendar', 14) + ' ' + esc(new Date(p.event_at).toLocaleDateString('tr-TR', { weekday: 'short', day: 'numeric', month: 'short' })) + ' · ' + esc(new Date(p.event_at).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })) : '') +
@@ -455,14 +459,17 @@
           return '<div class="prod-help-box"><div><b>' + (helpCount ? helpCount + ' komşu yardım edebilir' : 'Henüz yardım teklifi yok') + '</b><small>Gönüllüler yalnızca sayı olarak görünür; kimlik paylaşılmaz.</small></div>' +
             (canOffer ? '<button type="button" class="prod-btn ' + (mine ? 'ghost' : '') + ' sm" data-help-offer="' + p.id + '" data-help-mine="' + (mine ? '1' : '0') + '">' + (mine ? 'Gönüllülüğümü geri al' : 'Yardım edebilirim') + '</button>' : '') + '</div>';
         })() : '') +
-        '<div class="prod-post-actions"><button class="prod-post-action prod-post-action--comments" data-comments="' + p.id + '">' + icon('message', 14) + '<span>Yorumlar</span>' + (commentCount > 0 ? '<b class="prod-post-action-count">' + commentCount + '</b>' : '') + '</button>' +
-          '<button class="prod-post-action" data-report="' + p.id + '">' + icon('flag', 13) + '<span>Şikâyet</span></button>' +
-          (!inst && !biz && !state.feed.guestMode && !resolved && (category === 'kayip' || category === 'yardim') && p.author_id === state.session.user_id && inResidentContext() ? '<button class="prod-post-action" data-resolve-post="' + p.id + '">' + icon('check', 13) + '<span>Bulundu / kapat</span></button>' : '') +
-          (!inst && !biz && p.author_id !== state.session.user_id ? '<button class="prod-post-action" data-block-user="' + p.author_id + '">' + icon('x', 13) + '<span>Engelle</span></button>' : '') +
-          (!inst && !biz && !p.poll_options && !state.feed.guestMode && p.author_id === state.session.user_id && inResidentContext() ? '<button class="prod-post-action" data-edit-post="' + p.id + '">' + icon('edit', 13) + '<span>Düzenle</span></button>' : '') +
-          (!inst && !biz && !state.feed.guestMode && p.author_id === state.session.user_id && inResidentContext() ? '<button class="prod-post-action prod-post-action--danger" data-delete-post="' + p.id + '">' + icon('trash', 13) + '<span>Sil</span></button>' : '') +
-          (canManageInstPost ? '<button class="prod-post-action" data-inst-post-edit="' + p.id + '">' + icon('edit', 13) + '<span>Düzenle</span></button><button class="prod-post-action prod-post-action--danger" data-inst-post-delete="' + p.id + '">' + icon('trash', 13) + '<span>Sil</span></button>' : '') +
-          (canManageBizPost ? '<button class="prod-post-action" data-biz-post-edit="' + p.id + '">' + icon('edit', 13) + '<span>Düzenle</span></button><button class="prod-post-action prod-post-action--danger" data-biz-post-delete="' + p.id + '">' + icon('trash', 13) + '<span>Sil</span></button>' : '') + '</div>' +
+        (function () {
+          var menu = '';
+          if (!inst && !biz && !p.poll_options && !state.feed.guestMode && p.author_id === state.session.user_id && inResidentContext()) menu += '<button type="button" class="px-item" data-edit-post="' + p.id + '">' + icon('edit', 13) + '<span><b>Düzenle</b></span></button>';
+          if (!inst && !biz && !state.feed.guestMode && p.author_id === state.session.user_id && inResidentContext()) menu += '<button type="button" class="px-item px-danger" data-delete-post="' + p.id + '">' + icon('trash', 13) + '<span><b>Sil</b></span></button>';
+          if (canManageInstPost) menu += '<button type="button" class="px-item" data-inst-post-edit="' + p.id + '">' + icon('edit', 13) + '<span><b>Düzenle</b></span></button><button type="button" class="px-item px-danger" data-inst-post-delete="' + p.id + '">' + icon('trash', 13) + '<span><b>Sil</b></span></button>';
+          if (canManageBizPost) menu += '<button type="button" class="px-item" data-biz-post-edit="' + p.id + '">' + icon('edit', 13) + '<span><b>Düzenle</b></span></button><button type="button" class="px-item px-danger" data-biz-post-delete="' + p.id + '">' + icon('trash', 13) + '<span><b>Sil</b></span></button>';
+          if (p.author_id !== state.session.user_id || inst || biz) menu += '<button type="button" class="px-item" data-report="' + p.id + '">' + icon('flag', 13) + '<span><b>Şikâyet et</b><small>Kurallara aykırıysa yönetime bildir</small></span></button>';
+          if (!inst && !biz && p.author_id !== state.session.user_id) menu += '<button type="button" class="px-item" data-block-user="' + p.author_id + '">' + icon('x', 13) + '<span><b>Yazarı engelle</b><small>Paylaşımlarını görmezsin</small></span></button>';
+          return '<div class="prod-post-actions"><button class="prod-post-action prod-post-action--comments" data-comments="' + p.id + '">' + icon('message', 14) + '<span>Yorumlar</span>' + (commentCount > 0 ? '<b class="prod-post-action-count">' + commentCount + '</b>' : '') + '</button>' +
+            (window.MHPostX ? window.MHPostX.bar(p, menu) : '<button class="prod-post-action" data-report="' + p.id + '">' + icon('flag', 13) + '<span>Şikâyet</span></button>') + '</div>';
+        })() +
         (comments !== undefined ? '<div class="prod-comments">' +
           '<div class="prod-comments-head"><span class="prod-comments-title">Yorumlar</span><span class="prod-comments-count">' + commentCount + '</span></div>' +
           (comments.length ? (function () {
@@ -476,7 +483,7 @@
             });
             return roots.map(function (c) { return renderCommentRow(c, p.id, byParent[c.id] || []); }).join('');
           })() : '<div class="prod-comments-empty">Henüz yorum yok. İlk yorumu sen yaz.</div>') +
-          (canWriteHere()
+          (window.MHPostX && window.MHPostX.commentLocked(p) ? window.MHPostX.commentLocked(p) : canWriteHere()
             ? '<form class="prod-comment-composer" data-cform="' + p.id + '"><span class="prod-comment-avatar prod-comment-avatar--sm" aria-hidden="true">' + esc(initials((accountCommentIdentity() ? accountCommentIdentity().name : state.profile.display_name) || 'Ben')) + '</span><input class="prod-input" data-cinput="' + p.id + '" maxlength="2000" placeholder="' + esc(accountCommentIdentity() ? accountCommentIdentity().name + ' adına yorum yaz…' : 'Bir yorum yaz…') + '"><button class="prod-btn sm" type="submit">Gönder</button></form>'
             : '<div class="prod-comment-locked">Yorum yapmak için onaylı sakin olmalısın. <button class="prod-linkbtn" data-open-verification="1">Başvur</button></div>') +
           '</div>' : '') + '</article>';
