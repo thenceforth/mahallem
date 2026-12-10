@@ -5385,3 +5385,8 @@ html.px-sheet-lock, html.px-sheet-lock body { overflow: hidden; }
 .share-foot p { margin: 0; color: var(--prod-muted); font-size: 13px; }
 .share-about { color: var(--prod-muted); font-size: 13.5px; line-height: 1.55; margin: 16px 4px; }
 .share-cta { margin-top: 12px; }
+
+/* Teşekkürler düğmesi: emoji */
+.px-emoji { font-size: 15px; line-height: 1; filter: grayscale(.35); transition: transform .15s ease, filter .15s ease; }
+.px-confirm.on .px-emoji { filter: none; transform: scale(1.12); }
+@media (prefers-reduced-motion: reduce) { .px-emoji { transition: none; } }

@@ -54,7 +54,7 @@
       '<small>' + esc(place) + ' · ' + esc(when(p.created_at)) + '</small></div></div>' +
       '<div class="share-tags"><span class="prod-post-cat prod-post-cat--' + esc(cat) + '">' + esc(CAT[cat] || cat) + '</span>' +
       (p.resolved_at ? '<span class="prod-post-resolved">✓ ' + esc(DONE[cat] || 'Çözüldü') + '</span>' : '') +
-      (confirms ? '<span class="share-confirm">✓ ' + confirms + ' komşu doğruladı</span>' : '') + '</div>' +
+      (confirms ? '<span class="share-confirm">🙏 ' + confirms + ' komşu teşekkür etti</span>' : '') + '</div>' +
       '<div class="share-body">' + esc(p.body || '') + '</div>' + event + poll +
       '<div class="share-foot"><p>Yorumlar yalnızca Mahallemiz’deki komşulara açıktır.</p>' + open + '</div>' +
       '</article>' +

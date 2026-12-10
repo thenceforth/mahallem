@@ -87,8 +87,8 @@
     var residentPost = !src.institution_id && !src.business_id;
     var canConfirm = residentPost && inResident() && !guest() && !own && x.can_comment !== false && !(x.original && x.original.author_id === me());
     var confirmBtn = canConfirm
-      ? '<button type="button" class="prod-post-action px-confirm' + (x.my_confirm ? ' on' : '') + '" data-px="confirm" data-px-id="' + C.esc(p.id) + '" aria-pressed="' + (x.my_confirm ? 'true' : 'false') + '" title="Bu bilgiyi doğrula (kim bastığı görünmez)">' + ic('check') + '<span>Doğru</span>' + (cnt ? '<b class="prod-post-action-count">' + cnt + '</b>' : '') + '</button>'
-      : (residentPost && cnt ? '<span class="prod-post-action px-confirm px-ro" title="Kaç kişinin doğruladığı">' + ic('check') + '<span>' + cnt + ' kişi doğruladı</span></span>' : '');
+      ? '<button type="button" class="prod-post-action px-confirm' + (x.my_confirm ? ' on' : '') + '" data-px="confirm" data-px-id="' + C.esc(p.id) + '" aria-pressed="' + (x.my_confirm ? 'true' : 'false') + '" title="Teşekkür et (kim bastığı görünmez)" aria-label="Teşekkürler"><span class="px-emoji" aria-hidden="true">🙏</span><span>Teşekkürler</span>' + (cnt ? '<b class="prod-post-action-count">' + cnt + '</b>' : '') + '</button>'
+      : (residentPost && cnt ? '<span class="prod-post-action px-confirm px-ro" title="Kaç kişinin teşekkür ettiği"><span class="px-emoji" aria-hidden="true">🙏</span><span>' + cnt + ' teşekkür</span></span>' : '');
     var saveBtn = inResident() ? '<button type="button" class="prod-post-action px-save' + (x.saved ? ' on' : '') + '" data-px="save" data-px-id="' + C.esc(p.id) + '" aria-pressed="' + (x.saved ? 'true' : 'false') + '">' + ic('bookmark') + '<span>' + (x.saved ? 'Kaydedildi' : 'Kaydet') + '</span></button>' : '';
     var more = [];
     if (inResident()) {
