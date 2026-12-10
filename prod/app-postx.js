@@ -318,5 +318,45 @@
     if (e.key === 'Escape') document.querySelectorAll('details.px-menu[open]').forEach(function (d) { d.open = false; });
   });
 
+  /* Telefonda menüler alt menünün üstünde açılan bir alt sayfa (bottom sheet) olarak görünür */
+  function mobile() { try { return window.matchMedia('(max-width: 760px)').matches; } catch (e) { return false; } }
+  var sheetWrap = null;
+  function closeSheet() {
+    if (!sheetWrap) return;
+    sheetWrap.remove(); sheetWrap = null;
+    document.documentElement.classList.remove('px-sheet-lock');
+  }
+  function openSheet(d) {
+    closeSheet();
+    var pop = d.querySelector('.px-pop');
+    if (!pop) return;
+    var title = d.classList.contains('px-more') ? 'Diğer işlemler' : 'Paylaş';
+    sheetWrap = document.createElement('div');
+    sheetWrap.className = 'px-sheet-backdrop';
+    sheetWrap.innerHTML = '<section class="px-sheet" role="dialog" aria-modal="true" aria-label="' + title + '"><div class="px-sheet-grip" aria-hidden="true"></div><div class="px-sheet-head"><b>' + title + '</b><button type="button" class="px-sheet-close" aria-label="Kapat">×</button></div><div class="px-sheet-body"></div></section>';
+    var body = sheetWrap.querySelector('.px-sheet-body');
+    Array.prototype.forEach.call(pop.children, function (orig) {
+      if (orig.hidden) return;
+      var clone = orig.cloneNode(true);
+      clone.addEventListener('click', function (ev) {
+        // data-px işlemleri belgeye düşen tıklamayla çalışır; diğerleri (düzenle, sil, şikâyet, engelle) asıl düğmeye iletilir
+        if (!orig.dataset.px && orig.tagName !== 'A') { ev.preventDefault(); ev.stopPropagation(); closeSheet(); orig.click(); return; }
+        setTimeout(closeSheet, 0);
+      });
+      body.appendChild(clone);
+    });
+    sheetWrap.addEventListener('click', function (ev) { if (ev.target === sheetWrap || ev.target.closest('.px-sheet-close')) closeSheet(); });
+    document.body.appendChild(sheetWrap);
+    document.documentElement.classList.add('px-sheet-lock');
+    var first = sheetWrap.querySelector('.px-item'); if (first) first.focus();
+  }
+  document.addEventListener('toggle', function (e) {
+    var d = e.target;
+    if (!d || !d.matches || !d.matches('details.px-menu') || !d.open || !mobile()) return;
+    d.open = false;
+    openSheet(d);
+  }, true);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeSheet(); });
+
   window.MHPostX = { setup: setup, after: after, bar: bar, renderRepost: renderRepost, renderAlt: renderAlt, commentLocked: commentLocked, resolvedLabel: resolvedLabel, open: open, openSaved: openSaved, closeAlt: closeAlt, mapRow: mapRow };
 })();
