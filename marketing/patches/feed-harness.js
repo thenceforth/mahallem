@@ -1,7 +1,7 @@
 // app-feed + app-postx çizimini sahte verilerle dener; çıktıyı feed-out.html'e yazar
 const fs = require('fs'), vm = require('vm'), path = require('path');
 const listeners = {};
-const win = { MHMods: {}, location: { search: '', origin: 'https://mahallemiz.net' }, scrollTo() {} };
+const win = { MHMods: {}, location: { search: '', origin: 'https://mahallemiz.net' }, scrollTo() {}, addEventListener() {}, matchMedia: () => ({ matches: false }) };
 const doc = { addEventListener(t, f) { listeners[t] = f; }, querySelectorAll() { return []; }, getElementById() { return null; } };
 const ctxv = { window: win, document: doc, location: win.location, URLSearchParams, console, navigator: {}, setTimeout, JSON, Date, Math, Number, String, Object, Array };
 vm.createContext(ctxv);

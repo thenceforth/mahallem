@@ -270,7 +270,7 @@
                 }).join('') +
               '</div></div>' +
               '<input type="hidden" id="post-cat" value="sohbet">' +
-              '<textarea class="prod-textarea" id="post-body" maxlength="5000" rows="3" placeholder="Ne paylaşmak istersin?"></textarea>' +
+              '<textarea class="prod-textarea" id="post-body" maxlength="5000" rows="3" placeholder="Ne paylaşmak istersin? @ ile işletme veya kurum etiketleyebilirsin"></textarea>' +
               '<p class="prod-note" style="margin:7px 0 0">Paylaşımın il genelinde görünür. Mahalle ve ilçe sekmeleri yalnızca görünümü daraltır.</p>' +
               '<div class="prod-event-fields" id="event-fields" style="display:none">' +
                 '<label class="prod-field"><span>Tarih</span><input class="prod-input" type="date" id="post-event-date"></label>' +
@@ -363,7 +363,7 @@
         '<div class="prod-comment-main">' +
           '<div class="prod-comment-top"><span class="prod-comment-author">' + (function () { var k = c.institution_id ? 'institution:' + c.institution_id : c.business_id ? 'business:' + c.business_id : (c.author_id ? 'resident:' + c.author_id : ''); return k ? '<button type="button" class="acct-link" data-acct="' + esc(k) + '">' + esc(name) + '</button>' : esc(name); })() + '</span>' + (accountComment ? accountBadge : (c.author_verified ? verifyBadge('✓', 'Onaylı sakin') : '')) +
             '<time class="prod-comment-time" title="' + esc(fullTime) + '" datetime="' + esc(c.created_at || '') + '">' + esc(commentTime) + '</time></div>' +
-          '<div class="prod-comment-body">' + esc(c.body) + '</div>' +
+          '<div class="prod-comment-body">' + (window.MHPostX ? window.MHPostX.commentBody(c) : esc(c.body)) + '</div>' +
           (actions ? '<div class="prod-comment-actions">' + actions + '</div>' : '') +
         '</div></div>';
       if (replies && replies.length) {
@@ -443,7 +443,7 @@
         '<time class="prod-post-time" title="' + esc(postFullTime) + '" datetime="' + esc(p.created_at || '') + '">' + esc(postTimeLabel(p.created_at)) + '</time>' +
         (p.edited_at ? '<span class="prod-post-edited" title="' + esc(new Date(p.edited_at).toLocaleString('tr-TR')) + '">· düzenlenmiştir</span>' : '') +
         (resolved ? '<span class="prod-post-resolved">✓ ' + esc(window.MHPostX ? window.MHPostX.resolvedLabel(p) : 'Bulundu') + '</span>' : '') + '</div></div></div>' +
-        '<div class="prod-post-body">' + esc(p.body) + '</div>' +
+        '<div class="prod-post-body">' + (window.MHPostX ? window.MHPostX.postBody(p) : esc(p.body)) + '</div>' +
       (p.category === 'etkinlik' && (p.event_at || p.event_place) ? '<div class="prod-event-meta">' +
         (p.event_at ? icon('calendar', 14) + ' ' + esc(new Date(p.event_at).toLocaleDateString('tr-TR', { weekday: 'short', day: 'numeric', month: 'short' })) + ' · ' + esc(new Date(p.event_at).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })) : '') +
         (p.event_place ? (p.event_at ? ' · ' : '') + icon('pin', 14) + ' ' + esc(p.event_place) : '') +
@@ -484,7 +484,7 @@
             return roots.map(function (c) { return renderCommentRow(c, p.id, byParent[c.id] || []); }).join('');
           })() : '<div class="prod-comments-empty">Henüz yorum yok. İlk yorumu sen yaz.</div>') +
           (window.MHPostX && window.MHPostX.commentLocked(p) ? window.MHPostX.commentLocked(p) : canWriteHere()
-            ? '<form class="prod-comment-composer" data-cform="' + p.id + '"><span class="prod-comment-avatar prod-comment-avatar--sm" aria-hidden="true">' + esc(initials((accountCommentIdentity() ? accountCommentIdentity().name : state.profile.display_name) || 'Ben')) + '</span><input class="prod-input" data-cinput="' + p.id + '" maxlength="2000" placeholder="' + esc(accountCommentIdentity() ? accountCommentIdentity().name + ' adına yorum yaz…' : 'Bir yorum yaz…') + '"><button class="prod-btn sm" type="submit">Gönder</button></form>'
+            ? '<form class="prod-comment-composer" data-cform="' + p.id + '"><span class="prod-comment-avatar prod-comment-avatar--sm" aria-hidden="true">' + esc(initials((accountCommentIdentity() ? accountCommentIdentity().name : state.profile.display_name) || 'Ben')) + '</span><input class="prod-input" data-cinput="' + p.id + '" maxlength="2000" placeholder="' + esc(accountCommentIdentity() ? accountCommentIdentity().name + ' adına yorum yaz…' : 'Bir yorum yaz… (@ ile bu paylaşıma yazanları, kurum veya işletmeleri etiketle)') + '"><button class="prod-btn sm" type="submit">Gönder</button></form>'
             : '<div class="prod-comment-locked">Yorum yapmak için onaylı sakin olmalısın. <button class="prod-linkbtn" data-open-verification="1">Başvur</button></div>') +
           '</div>' : '') + '</article>';
     }

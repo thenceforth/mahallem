@@ -11,6 +11,7 @@
   var loading = {};
   var fetching = false;
   var CX = {};           // yorum id -> { count, mine }
+  var MP = {}, MC = {};  // paylaşım / yorum id -> [{ kind, id, name }]
   var cFetching = false;
   var RESOLVABLE = { kayip: 'Bulundu', yardim: 'Yardım alındı', soru: 'Cevaplandı', duyuru: 'Çözüldü', sohbet: 'Çözüldü' };
 
@@ -51,7 +52,12 @@
     fetching = true;
     need.forEach(function (id) { loading[id] = 1; });
     try {
-      var res = await rpc('post_engagement', { p_post_ids: need }) || {};
+      var both = await Promise.all([rpc('post_engagement', { p_post_ids: need }), rpc('content_mentions_for', { p_post_ids: need, p_comment_ids: [] }).catch(function () { return null; })]);
+      var res = both[0] || {};
+      need.forEach(function (id) { MP[id] = (both[1] && both[1].posts && both[1].posts[id]) || []; });
+      var origs = [];
+      Object.keys(res).forEach(function (k) { var o = res[k] && res[k].original; if (o && !MP[o.id] && origs.indexOf(o.id) < 0) origs.push(o.id); });
+      if (origs.length) { try { var mo = await rpc('content_mentions_for', { p_post_ids: origs, p_comment_ids: [] }); origs.forEach(function (oid) { MP[oid] = (mo && mo.posts && mo.posts[oid]) || []; }); } catch (eo) {} }
       Object.keys(res).forEach(function (k) { X[k] = res[k]; if (X[k].original) mapRow(X[k].original); });
       need.forEach(function (id) { if (!X[id]) X[id] = { confirms: 0, my_confirm: false, saved: false, following: false, can_comment: true }; });
       applyAll();
@@ -71,8 +77,9 @@
     cFetching = true;
     ids.forEach(function (id) { CX[id] = { count: 0, mine: false, pending: true }; });
     try {
-      var res = await rpc('comment_thanks_info', { p_comment_ids: ids }) || {};
-      ids.forEach(function (id) { CX[id] = res[id] || { count: 0, mine: false }; });
+      var both = await Promise.all([rpc('comment_thanks_info', { p_comment_ids: ids }), rpc('content_mentions_for', { p_post_ids: [], p_comment_ids: ids }).catch(function () { return null; })]);
+      var res = both[0] || {};
+      ids.forEach(function (id) { CX[id] = res[id] || { count: 0, mine: false }; MC[id] = (both[1] && both[1].comments && both[1].comments[id]) || []; });
       C.renderApp();
     } catch (e) { ids.forEach(function (id) { delete CX[id]; }); }
     finally { cFetching = false; }
@@ -96,6 +103,100 @@
       if (r && r.count != null) { x.count = Number(r.count); C.renderApp(); }
     } catch (e) { CX[id] = prev; C.renderApp(); C.toast(e.message || 'İşlem yapılamadı.'); }
   }
+
+  function rich(text, list) {
+    var html = C.esc(text || '');
+    if (!list || !list.length) return html;
+    list.slice().sort(function (a, b) { return String(b.name).length - String(a.name).length; }).forEach(function (m) {
+      var needle = '@' + C.esc(m.name);
+      var low = html.toLocaleLowerCase('tr-TR'), n = needle.toLocaleLowerCase('tr-TR');
+      var out = '', i = 0, j;
+      while ((j = low.indexOf(n, i)) >= 0) {
+        // önceki bir etiketin içinde değilse değiştir
+        var before = html.slice(0, j);
+        if ((before.match(/<button/g) || []).length > (before.match(/<\/button>/g) || []).length) { out += html.slice(i, j + n.length); i = j + n.length; continue; }
+        out += html.slice(i, j) + '<button type="button" class="acct-link px-mention px-mention--' + (m.kind === 'institution' ? 'inst' : m.kind === 'business' ? 'biz' : 'res') + '" data-acct="' + C.esc(m.kind + ':' + m.id) + '">' + html.slice(j, j + n.length) + '</button>';
+        i = j + n.length;
+      }
+      html = out + html.slice(i);
+    });
+    return html;
+  }
+  function postBody(p) { return rich(p.body, MP[p.id]); }
+  function commentBody(c) { return rich(c.body, MC[c.id]); }
+
+  /* ---------- @ ile kurum / işletme önerisi ---------- */
+  var MENTION_FIELDS = '#post-body, #biz-post-body, #inst-announce-body, #edit-body, [data-cinput], [data-rinput], #comment-edit-input, .prod-comment-edit input, .prod-comment-edit textarea';
+  var sug = null, sugField = null, sugItems = [], sugIndex = 0, sugTimer = null, sugSeq = 0;
+  function tokenAt(el) {
+    var pos = el.selectionStart, v = el.value.slice(0, pos);
+    var m = v.match(/(^|\s)@([^\s@][^@\n]{0,40})$/);
+    if (!m) return null;
+    var q = m[2];
+    if (q.split(/\s+/).length > 4) return null;
+    return { q: q, start: pos - q.length - 1, end: pos };
+  }
+  function closeSug() { if (sug) sug.remove(); sug = null; sugField = null; sugItems = []; }
+  function placeSug() {
+    if (!sug || !sugField) return;
+    var r = sugField.getBoundingClientRect();
+    sug.style.left = Math.max(8, Math.min(r.left, window.innerWidth - sug.offsetWidth - 8)) + 'px';
+    var below = r.bottom + 6, h = sug.offsetHeight;
+    sug.style.top = (below + h > window.innerHeight - 70 ? Math.max(8, r.top - h - 6) : below) + 'px';
+  }
+  function drawSug() {
+    if (!sugItems.length) { closeSug(); return; }
+    if (!sug) { sug = document.createElement('div'); sug.className = 'px-mention-pop'; sug.setAttribute('role', 'listbox'); document.body.appendChild(sug); }
+    sug.innerHTML = '<div class="px-mention-head">Etiketle' + (sugItems.some(function (x) { return x.kind === 'resident'; }) ? ' · bu paylaşıma yazanlar ve kurumlar' : '') + '</div>' + sugItems.map(function (x, i) {
+      var av = x.avatar ? '<img src="' + C.esc(x.avatar) + '" alt="">' : C.esc(String(x.name || '?').charAt(0).toLocaleUpperCase('tr-TR'));
+      return '<button type="button" class="px-mention-item' + (i === sugIndex ? ' on' : '') + '" data-mi="' + i + '" role="option" aria-selected="' + (i === sugIndex) + '"><span class="px-mention-av">' + av + '</span><span><b>' + C.esc(x.name) + '</b><small>' + C.esc(x.sub || '') + '</small></span></button>';
+    }).join('');
+    placeSug();
+  }
+  function pick(i) {
+    var x = sugItems[i], el = sugField;
+    if (!x || !el) return;
+    var t = tokenAt(el);
+    if (!t) { closeSug(); return; }
+    var ins = '@' + x.name + ' ';
+    el.value = el.value.slice(0, t.start) + ins + el.value.slice(t.end);
+    var caret = t.start + ins.length;
+    el.focus(); el.setSelectionRange(caret, caret);
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+    closeSug();
+  }
+  document.addEventListener('input', function (e) {
+    var el = e.target;
+    if (!C || !el || !el.matches || !el.matches(MENTION_FIELDS)) return;
+    var t = tokenAt(el);
+    if (!t || t.q.trim().length < 1) { if (sugField === el) closeSug(); return; }
+    clearTimeout(sugTimer);
+    var seq = ++sugSeq;
+    sugTimer = setTimeout(async function () {
+      try {
+        // yorum alanındaysa o paylaşıma yazmış kişiler de önerilir
+        var art = el.closest && el.closest('[data-post-id]');
+        var postId = el.dataset && el.dataset.cinput ? el.dataset.cinput : (art && (el.matches('[data-rinput]') || el.closest('.prod-comments')) ? art.dataset.postId : null);
+        var rows = await rpc('mention_search', { p_q: t.q.trim(), p_post_id: postId || null }) || [];
+        if (seq !== sugSeq) return;
+        sugField = el; sugItems = rows; sugIndex = 0; drawSug();
+      } catch (er) { closeSug(); }
+    }, 180);
+  });
+  document.addEventListener('keydown', function (e) {
+    if (!sug || e.target !== sugField) return;
+    if (e.key === 'ArrowDown') { e.preventDefault(); sugIndex = (sugIndex + 1) % sugItems.length; drawSug(); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); sugIndex = (sugIndex - 1 + sugItems.length) % sugItems.length; drawSug(); }
+    else if (e.key === 'Enter' || e.key === 'Tab') { e.preventDefault(); e.stopPropagation(); pick(sugIndex); }
+    else if (e.key === 'Escape') { closeSug(); }
+  }, true);
+  document.addEventListener('mousedown', function (e) {
+    var it = e.target.closest && e.target.closest('.px-mention-item');
+    if (it) { e.preventDefault(); pick(Number(it.dataset.mi)); return; }
+    if (sug && !sug.contains(e.target) && e.target !== sugField) closeSug();
+  }, true);
+  window.addEventListener('scroll', placeSug, true);
+  window.addEventListener('resize', placeSug);
 
   /* ---------- çizim ---------- */
   function ic(n, s) { return C.icon(n, s || 13); }
@@ -162,7 +263,7 @@
       '<button type="button" class="px-embed" data-px="open" data-px-id="' + C.esc(o.id) + '">' +
         '<span class="px-embed-top"><b>' + C.esc(name) + '</b>' + badge + '<span class="prod-post-cat prod-post-cat--' + C.esc(o.category || 'sohbet') + '">' + C.esc(catLabels[o.category] || o.category || '') + '</span>' +
         (o.resolved_at ? '<span class="prod-post-resolved">✓ ' + C.esc(RESOLVABLE[o.category] || 'Çözüldü') + '</span>' : '') + '</span>' +
-        '<span class="px-embed-body">' + C.esc(o.body || '') + '</span>' +
+        '<span class="px-embed-body">' + rich(o.body, MP[o.id]) + '</span>' +
         '<span class="px-embed-foot">' + ic('pin', 12) + ' ' + C.esc([o.hood_name, o.hood_ilce, o.hood_il].filter(Boolean).join(', ')) + ' · ' + C.esc(C.timeAgo(o.created_at)) + '</span>' +
       '</button>' +
       '<div class="prod-post-actions"><button type="button" class="prod-post-action" data-px="open" data-px-id="' + C.esc(o.id) + '">' + ic('message', 14) + '<span>Yorumlar</span>' + (cc ? '<b class="prod-post-action-count">' + cc + '</b>' : '') + '</button>' + bar(p) + '</div></article>';
@@ -397,5 +498,5 @@
   }, true);
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeSheet(); });
 
-  window.MHPostX = { commentThanks: commentThanks, setup: setup, after: after, bar: bar, renderRepost: renderRepost, renderAlt: renderAlt, commentLocked: commentLocked, resolvedLabel: resolvedLabel, open: open, openSaved: openSaved, closeAlt: closeAlt, mapRow: mapRow };
+  window.MHPostX = { rich: rich, postBody: postBody, commentBody: commentBody, commentThanks: commentThanks, setup: setup, after: after, bar: bar, renderRepost: renderRepost, renderAlt: renderAlt, commentLocked: commentLocked, resolvedLabel: resolvedLabel, open: open, openSaved: openSaved, closeAlt: closeAlt, mapRow: mapRow };
 })();
