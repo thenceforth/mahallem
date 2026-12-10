@@ -15,7 +15,7 @@ async function run(context) {
   const r = await fetch(base + '/rest/v1/rpc/claim_activity_emails', { method: 'POST', headers: svc, body: JSON.stringify({ p_limit: 20 }) });
   if (!r.ok) return new Response(JSON.stringify({ ok: false, error: 'kuyruk okunamadı ' + r.status }), { status: 502, headers: { 'Content-Type': 'application/json' } });
   const rows = await r.json();
-  let sent = 0, failed = 0;
+  let sent = 0, failed = 0; const errors = [];
   for (const row of rows || []) {
     try {
       const origin = 'https://mahallemiz.net';
@@ -31,15 +31,19 @@ async function run(context) {
         method: 'POST',
         headers: { Authorization: 'Bearer ' + env.RESEND_API_KEY, 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          from: 'Mahallemiz <bildirim@mahallemiz.net>', to: [row.email], reply_to: 'destek@mahallemiz.net',
+          from: 'Mahallemiz <noreply@mahallemiz.net>', to: [row.email], reply_to: 'destek@mahallemiz.net',
           subject: mail.subject, html: mail.html, text: mail.text,
           headers: { 'List-Unsubscribe': '<' + origin + '/api/notify/unsubscribe?token=' + encodeURIComponent(row.email_token) + '>' }
         })
       });
-      if (res.ok) sent++; else failed++;
-    } catch (e) { failed++; }
+      if (res.ok) sent++; else {
+        failed++; errors.push(res.status + ' ' + (await res.text()).slice(0, 200));
+        // gitmeyen e-posta saatlik sınıra sayılmasın
+        await fetch(base + '/rest/v1/notifications?id=eq.' + encodeURIComponent(row.notification_id), { method: 'PATCH', headers: Object.assign({ Prefer: 'return=minimal' }, svc), body: JSON.stringify({ email_delivered: false }) }).catch(function () {});
+      }
+    } catch (e) { failed++; errors.push(String(e && e.message || e).slice(0, 200)); }
   }
-  return new Response(JSON.stringify({ ok: true, sent, failed, claimed: (rows || []).length }), { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
+  return new Response(JSON.stringify({ ok: true, sent, failed, claimed: (rows || []).length, errors }), { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
 }
 
 export const onRequestPost = run;
