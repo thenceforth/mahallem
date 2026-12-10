@@ -1,0 +1,8 @@
+{
+  "name": "mahallemiz-pages-functions",
+  "private": true,
+  "description": "Cloudflare Pages Functions bağımlılıkları (paylaşım önizleme görseli)",
+  "dependencies": {
+    "workers-og": "^0.0.25"
+  }
+}

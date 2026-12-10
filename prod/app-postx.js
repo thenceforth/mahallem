@@ -110,7 +110,6 @@
     if (canRepost && myHood && Number(p.hood_id) === Number(myHood)) canRepost = false;
     return '<details class="px-menu"><summary class="prod-post-action" aria-label="Paylaş">' + ic('share') + '<span>Paylaş</span></summary><div class="px-pop" role="menu">' +
       '<button type="button" class="px-item" data-px="share" data-px-id="' + C.esc(id) + '">' + ic('share') + '<span><b>Bağlantıyı paylaş</b><small>Herkes açabilir; yorumlar görünmez</small></span></button>' +
-      '<a class="px-item" href="https://wa.me/?text=' + encodeURIComponent('Mahallemiz’de bir paylaşım: ' + shareUrl(id)) + '" target="_blank" rel="noopener">' + ic('whatsapp') + '<span><b>WhatsApp’ta gönder</b></span></a>' +
       '<button type="button" class="px-item" data-px="copy" data-px-id="' + C.esc(id) + '">' + ic('link') + '<span><b>Bağlantıyı kopyala</b></span></button>' +
       (canRepost ? '<button type="button" class="px-item" data-px="repost" data-px-id="' + C.esc(id) + '">' + ic('repost') + '<span><b>Mahallemde paylaş</b><small>Kendi mahalle akışına taşınır, yorumları taşınmaz</small></span></button>' : '') +
       '</div></details>';

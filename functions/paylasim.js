@@ -28,11 +28,17 @@ export async function onRequestGet(context) {
     const title = clip(who + ' · ' + (CAT[p.category] || 'Paylaşım') + (where ? ' · ' + where : ''), 90);
     const desc = clip(p.body, 180);
     const set = (attr) => ({ element(el) { el.setAttribute('content', attr); } });
+    const origin = new URL(request.url).origin;
+    const ver = String(p.edited_at || p.created_at || '').replace(/[^0-9]/g, '').slice(0, 14) + (p.resolved_at ? 'r' : '');
+    const image = origin + '/og/paylasim?id=' + encodeURIComponent(p.id) + '&v=' + ver;
+    const pageUrl = origin + '/paylasim?id=' + encodeURIComponent(p.id);
     const out = new HTMLRewriter()
       .on('title', { element(el) { el.setInnerContent(title + ' · Mahallemiz'); } })
       .on('meta[property="og:title"]', set(title))
       .on('meta[property="og:description"]', set(desc))
       .on('meta[name="description"]', set(desc))
+      .on('meta[property="og:image"]', set(image))
+      .on('head', { element(el) { el.append('<meta property="og:url" content="' + pageUrl + '"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:type" content="image/png"><meta name="twitter:image" content="' + image + '">', { html: true }); } })
       .transform(res);
     const headers = new Headers(out.headers);
     headers.set('Cache-Control', 'public, max-age=300');
