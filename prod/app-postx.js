@@ -10,6 +10,8 @@
   var X = {};            // paylaşım id -> etkileşim bilgisi
   var loading = {};
   var fetching = false;
+  var CX = {};           // yorum id -> { count, mine }
+  var cFetching = false;
   var RESOLVABLE = { kayip: 'Bulundu', yardim: 'Yardım alındı', soru: 'Cevaplandı', duyuru: 'Çözüldü', sohbet: 'Çözüldü' };
 
   function setup(ctx) { C = ctx; }
@@ -41,6 +43,7 @@
     var s = st();
     if (!C || !s || !s.session || s.view !== 'feed') return;
     if (pendingOpen && s.profile) { var id = pendingOpen; pendingOpen = null; open(id); return; }
+    loadCommentThanks();
     if (fetching) return;
     var need = allPosts().filter(function (p) { return p && p.id && !X[p.id] && !loading[p.id]; }).map(function (p) { return p.id; });
     if (!need.length) { applyAll(); return; }
@@ -56,6 +59,42 @@
     } catch (e) {
       need.forEach(function (id) { delete loading[id]; });
     } finally { fetching = false; }
+  }
+
+  async function loadCommentThanks() {
+    var s = st();
+    if (cFetching || !s || !s.feed || !s.feed.comments) return;
+    var ids = [];
+    Object.keys(s.feed.comments).forEach(function (k) { (s.feed.comments[k] || []).forEach(function (c) { if (c && c.id && !CX[c.id]) ids.push(c.id); }); });
+    if (!ids.length) return;
+    ids = ids.slice(0, 300);
+    cFetching = true;
+    ids.forEach(function (id) { CX[id] = { count: 0, mine: false, pending: true }; });
+    try {
+      var res = await rpc('comment_thanks_info', { p_comment_ids: ids }) || {};
+      ids.forEach(function (id) { CX[id] = res[id] || { count: 0, mine: false }; });
+      C.renderApp();
+    } catch (e) { ids.forEach(function (id) { delete CX[id]; }); }
+    finally { cFetching = false; }
+  }
+  function commentThanks(c) {
+    if (!C || !c || !c.id) return '';
+    var x = CX[c.id] || {};
+    var cnt = Number(x.count) || 0;
+    var own = c.author_id === me();
+    var can = inResident() && !guest() && !own;
+    if (!can) return cnt ? '<span class="prod-comment-action px-cthanks px-ro" title="Kaç kişinin teşekkür ettiği"><span class="px-emoji" aria-hidden="true">🙏</span> ' + cnt + '</span>' : '';
+    return '<button type="button" class="prod-comment-action px-cthanks' + (x.mine ? ' on' : '') + '" data-px="cthanks" data-px-id="' + C.esc(c.id) + '" aria-pressed="' + (x.mine ? 'true' : 'false') + '" title="Teşekkür et (kim bastığı görünmez)"><span class="px-emoji" aria-hidden="true">🙏</span> Teşekkürler' + (cnt ? ' <b>' + cnt + '</b>' : '') + '</button>';
+  }
+  async function toggleCommentThanks(id) {
+    var x = CX[id] || (CX[id] = { count: 0, mine: false });
+    var prev = { count: x.count, mine: x.mine };
+    x.mine = !x.mine; x.count = Math.max(0, (Number(x.count) || 0) + (x.mine ? 1 : -1));
+    C.renderApp();
+    try {
+      var r = await rpc('comment_thanks_toggle', { p_comment_id: id, p_on: x.mine });
+      if (r && r.count != null) { x.count = Number(r.count); C.renderApp(); }
+    } catch (e) { CX[id] = prev; C.renderApp(); C.toast(e.message || 'İşlem yapılamadı.'); }
   }
 
   /* ---------- çizim ---------- */
@@ -301,6 +340,7 @@
     var k = b.dataset.px, id = b.dataset.pxId;
     var menu = b.closest('details.px-menu'); if (menu) menu.open = false;
     if (k === 'confirm') { e.preventDefault(); var xc = X[id] || {}; toggle(id, 'confirm', !xc.my_confirm); }
+    else if (k === 'cthanks') { e.preventDefault(); toggleCommentThanks(id); }
     else if (k === 'save') { e.preventDefault(); var xs = X[id] || {}; toggle(id, 'save', !xs.saved); }
     else if (k === 'follow') { e.preventDefault(); var xf = X[id] || {}; toggle(id, 'follow', !xf.following); }
     else if (k === 'hide') { e.preventDefault(); hide(id); }
@@ -358,5 +398,5 @@
   }, true);
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeSheet(); });
 
-  window.MHPostX = { setup: setup, after: after, bar: bar, renderRepost: renderRepost, renderAlt: renderAlt, commentLocked: commentLocked, resolvedLabel: resolvedLabel, open: open, openSaved: openSaved, closeAlt: closeAlt, mapRow: mapRow };
+  window.MHPostX = { commentThanks: commentThanks, setup: setup, after: after, bar: bar, renderRepost: renderRepost, renderAlt: renderAlt, commentLocked: commentLocked, resolvedLabel: resolvedLabel, open: open, openSaved: openSaved, closeAlt: closeAlt, mapRow: mapRow };
 })();

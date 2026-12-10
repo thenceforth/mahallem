@@ -351,7 +351,7 @@
       var accountBadge = c.institution_id ? verifyBadge('✓ Kurum', 'Kurum hesabı') : c.business_id ? verifyBadge('✓ İşletme', 'İşletme hesabı') : '';
       var commentTime = timeAgo(c.created_at);
       var fullTime = c.created_at ? new Date(c.created_at).toLocaleString('tr-TR') : '';
-      var actions = '';
+      var actions = window.MHPostX ? window.MHPostX.commentThanks(c) : '';
       if (own) {
         actions += '<button class="prod-comment-action" type="button" data-edit-comment="' + c.id + '">Düzenle</button>';
         actions += '<button class="prod-comment-action prod-comment-action--danger" type="button" data-delete-comment="' + c.id + '">Sil</button>';

@@ -5390,3 +5390,11 @@ html.px-sheet-lock, html.px-sheet-lock body { overflow: hidden; }
 .px-emoji { font-size: 15px; line-height: 1; filter: grayscale(.35); transition: transform .15s ease, filter .15s ease; }
 .px-confirm.on .px-emoji { filter: none; transform: scale(1.12); }
 @media (prefers-reduced-motion: reduce) { .px-emoji { transition: none; } }
+
+/* Yorumda teşekkür */
+.px-cthanks { display: inline-flex; align-items: center; gap: 4px; }
+.px-cthanks b { font-weight: 700; }
+.px-cthanks.on { color: var(--prod-brand); }
+.px-cthanks.on .px-emoji { filter: none; transform: scale(1.12); }
+.px-cthanks .px-emoji { font-size: 13px; }
+.px-cthanks.px-ro { cursor: default; }

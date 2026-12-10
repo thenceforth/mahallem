@@ -22,9 +22,10 @@ state.feed.posts = [
   Object.assign({}, base, { id: 'p5', author_id: 'u6', institution_id: 'i1', institution: { id: 'i1', name: 'Kartal Belediyesi', kind: 'belediye' }, body: 'Resmî duyuru', category: 'duyuru', _x: { confirms: 0 } })
 ];
 state.feed.comments.p3 = [];
+state.feed.comments.p1 = [{ id: 'c1', author_id: 'u2', author_display: 'Ayşe K.', body: 'Belediyeye bildirdim', created_at: '2026-12-10T08:30:00Z' }, { id: 'c2', author_id: me, author_display: 'Mehmet Ö.', body: 'Teşekkürler', created_at: '2026-12-10T08:40:00Z' }];
 if (mode === 'saved') state.feed.alt = { mode: 'saved', posts: [state.feed.posts[0]] };
 if (mode === 'single') state.feed.alt = { mode: 'post', posts: [state.feed.posts[2]] };
 const html = feed.renderFeed();
 fs.writeFileSync(path.join(__dirname, 'feed-out.html'), html, 'utf8');
 const count = (re) => (html.match(re) || []).length;
-console.log(JSON.stringify({ mode, len: html.length, dogru: count(/data-px="confirm"/g), kaydet: count(/data-px="save"/g), paylas: count(/aria-label="Paylaş"/g), repostBtn: count(/data-px="repost"/g), menu: count(/px-more/g), embed: count(/class="px-embed"/g), kilit: count(/başka bir ilde/g), cozuldu: count(/data-px="resolve"/g), kaydettiklerim: count(/data-px="saved"/g), ro: count(/kişi doğruladı/g), undef: count(/undefined/g) }));
+console.log(JSON.stringify({ mode, len: html.length, dogru: count(/data-px="confirm"/g), kaydet: count(/data-px="save"/g), paylas: count(/aria-label="Paylaş"/g), repostBtn: count(/data-px="repost"/g), menu: count(/px-more/g), embed: count(/class="px-embed"/g), kilit: count(/başka bir ilde/g), cozuldu: count(/data-px="resolve"/g), kaydettiklerim: count(/data-px="saved"/g), ro: count(/kişi doğruladı/g), undef: count(/undefined/g), cthanks: count(/data-px="cthanks"/g) }));
